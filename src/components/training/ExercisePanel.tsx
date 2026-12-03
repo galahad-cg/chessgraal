@@ -35,7 +35,7 @@ import { loadMateFadeStart, mateFadeMessage } from "../../lib/mateFade";
 import { puzzleLevel, recordPuzzleAttempt, type PuzzleState } from "../../lib/puzzles";
 import { ENDGAME_GOAL_LABELS, recordEndgameAttempt } from "../../lib/endgames";
 import { recordRepertoireAttempt } from "../../lib/repertoire";
-import { useLineCue, useSaid } from "./useLineCue";
+import { useLineCue } from "./useLineCue";
 import { ANSWER_KEYS, lineWalkthrough, lineWinsMaterial, type OpponentChoice } from "../../lib/hints";
 import { soundKindForMove } from "../../lib/boardSound";
 import { useBoardSound } from "../../hooks/useBoardSound";
@@ -285,10 +285,6 @@ export default function ExercisePanel({
   })();
   // Galahad shows what he explains: the variation is played for the length of the sentence, without touching the exercise.
   const cueStep = lineIndex !== null && predicting === null && settings.showArrows ? lineSteps?.[lineIndex] : undefined;
-  // A wrong answer shows the threat while it is being said; « À toi de jouer » then gives the board back, without arrows.
-  const revealSaid = useSaid(revealFor && message === revealFor.text ? revealFor.text : null, settings.coachVoice && settings.showCoach);
-  // While the arrows step follows, the explanation stays above its instruction (it would otherwise vanish before being read).
-  useEffect(() => { if (revealSaid && !candidates.asking) setMessage(yourTurn()); }, [revealSaid]);
   const cue = useLineCue(cueStep && (punishments[cueStep.fen]?.cues ?? cueStep.cues), bubbleBody, settings.coachVoice && settings.showCoach);
   const asleep = useCoachAsleep(bubble.key, checking);
   // The answers to multiple-choice questions (refutation, weakness, « Quel est le thème tactique ? ») are not placed in the bubble: like the A–D ones, they go in the action bar (under Galahad on desktop, under the board on phone).

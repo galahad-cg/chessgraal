@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import ExercisePanel from "../components/training/ExercisePanel";
 import { recordPracticeAttempt } from "../lib/trainingQueue";
 import { loadAdaptive, recordAdaptiveAttempt } from "../lib/adaptiveStore";
@@ -482,18 +482,26 @@ describe("ExercisePanel : que veut l'adversaire ?", () => {
     expect(screen.getByRole("button", { name: /Indice/ })).toBeInTheDocument();
   });
 
-  it("pose la question quand une pièce est en prise, et donne la menace après la réponse", async () => {
-    render(<ExercisePanel move={hanging} onClose={vi.fn()} onAttemptRecorded={vi.fn()} />);
-    expect(screen.queryByRole("group", { name: "Que veut l’adversaire ?" })).toBeNull();
-    fireEvent.click(screen.getByRole("button", { name: "D" }));
-    expect(screen.queryByRole("button", { name: "D" })).toBeNull();
-    await waitFor(() => expect(screen.getByRole("log").textContent).toContain("Non : il menace Fxc3+."));
-    expect(screen.getByRole("log").textContent).not.toContain("c’était");
-    const arrows = () => document.querySelectorAll(".best-moves-arrows").length;
-    const shown = arrows();
-    await waitFor(() => expect(screen.getByRole("log").textContent).toContain("À toi de jouer."), { timeout: 8000 });
-    expect(arrows()).toBeLessThan(shown);
-    expect(loadThreatReading().capture).toMatchObject({ right: 0, total: 1 });
+  it("pose la question quand une pièce est en prise, et donne la menace après la réponse, qui reste affichée jusqu'à « Réessayer »", async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    try {
+      render(<ExercisePanel move={hanging} onClose={vi.fn()} onAttemptRecorded={vi.fn()} />);
+      expect(screen.queryByRole("group", { name: "Que veut l’adversaire ?" })).toBeNull();
+      fireEvent.click(screen.getByRole("button", { name: "D" }));
+      expect(screen.queryByRole("button", { name: "D" })).toBeNull();
+      await waitFor(() => expect(screen.getByRole("log").textContent).toContain("Non : il menace Fxc3+."));
+      expect(screen.getByRole("log").textContent).not.toContain("c’était");
+      const arrows = () => document.querySelectorAll(".best-moves-arrows").length;
+      const shown = arrows();
+      // Nothing changes by itself, however long the player takes.
+      await act(async () => { vi.advanceTimersByTime(60000); });
+      expect(screen.getByRole("log").textContent).toContain("Non : il menace Fxc3+.");
+      expect(screen.getByRole("log").textContent).not.toContain("À toi de jouer.");
+      expect(arrows()).toBe(shown);
+      expect(loadThreatReading().capture).toMatchObject({ right: 0, total: 1 });
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it("après une mauvaise réponse, « Réessayer » repose la question sans le choix refusé, et la statistique ne compte que la première réponse", async () => {
