@@ -525,7 +525,7 @@ function TrainingCenter({ active = true, sessionRequest = null, onOpenGame, onBa
     const resuming = !sessionActive && pausedItems.length > 0;
     return <>
       {resuming && <div className="training-home-actions">
-        <button type="button" className="primary-button" title={`${L("Reprendre la session", "Resume the session")} · ${pausedItems.length} ${L("position(s) restante(s)", "position(s) left")}`} onClick={resumeSession}><Play size={16} aria-hidden="true" />{L("Reprendre", "Resume")} · {paused ? `${paused.index + 1}/${paused.keys.length}` : pausedItems.length}</button>
+        <button type="button" className="primary-button" title={`${L("Reprendre la session", "Resume the session")} · ${pausedItems.length} ${L("position(s) restante(s)", "position(s) left")}`} onClick={resumeSession}><Play size={16} aria-hidden="true" />{L("Reprendre", "Resume")} · {paused ? `${(paused.offset ?? 0) + paused.index + 1}/${(paused.offset ?? 0) + paused.keys.length}` : pausedItems.length}</button>
         <button type="button" className="text-button" onClick={() => setConfirmAbandon(true)}>{t("training.abandon")}</button>
       </div>}
       {/* Resuming replaces « Mes erreurs »: both would launch the same queue. */}
