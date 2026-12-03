@@ -7,13 +7,17 @@ import { cacheEvaluations, getCachedEvaluation } from "./evaluationCache";
 import { accuracyFromExpectedLosses, expectedScoreLoss } from "./accuracy";
 import { evaluateMoveClassification } from "./exploration";
 import { whitePovScore } from "./reviewFormat";
+import { isTouchDevice } from "./analysisDepth";
 import type {
   EngineEval,
   ReviewResult,
 } from "./types";
 
-/** Cap on Stockfish engines launched in parallel (one single-threaded WASM worker each). */
-const MAX_PARALLEL_ENGINES = 4;
+/**
+ * Cap on Stockfish engines launched in parallel (one single-threaded WASM worker each). Measured on 12 logical cores, 80 positions at depth 20:
+ * 4 engines 51 s, 6 engines 36 s, 8 engines 33 s, 11 engines 29 s: beyond 6 the gain is small. A touch device keeps 4 (heat, battery, big.LITTLE cores).
+ */
+const maxParallelEngines = () => (isTouchDevice() ? 4 : 6);
 /** At the end of the analysis, a position still in progress after this delay is also entrusted to the engines that have become free. */
 const HEDGE_AFTER_MS = 20000;
 const HEDGE_CHECK_MS = 1000;
@@ -84,7 +88,7 @@ export async function reviewPgn(
   assertNotAborted();
   if (missing.length > 0) {
     // The positions are independent: several single-threaded engines analyse them in parallel.
-    const workerCount = Math.min(missing.length, MAX_PARALLEL_ENGINES, Math.max(1, (globalThis.navigator?.hardwareConcurrency ?? 2) - 1));
+    const workerCount = Math.min(missing.length, maxParallelEngines(), Math.max(1, (globalThis.navigator?.hardwareConcurrency ?? 2) - 1));
     const engines = Array.from({ length: workerCount }, () => acquireEngine());
     let nextStep = 0;
     let done = 0;
