@@ -1,6 +1,7 @@
 import { lazy, Suspense, useCallback, useEffect, useRef, useState } from "react";
 import { TrainingSkeleton } from "./components/TrainingSkeleton";
 import { ReviewSkeleton } from "./components/ReviewSkeleton";
+import { PositionSkeleton } from "./components/PositionSkeleton";
 import { useIsMobile } from "./lib/mobile";
 import type { ReviewResult } from "./lib/types";
 import { SAMPLE_PGN } from "./lib/samplePgn";
@@ -504,7 +505,7 @@ export default function App() {
         )}
 
         {activeTab === "position" && (
-          <Suspense fallback={null}><PositionView depth={depth} playBoardSound={playBoardSound} /></Suspense>
+          <Suspense fallback={<PositionSkeleton />}><PositionView depth={depth} playBoardSound={playBoardSound} /></Suspense>
         )}
 
         {activeTab === "results" && result && (

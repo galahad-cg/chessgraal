@@ -119,6 +119,13 @@
 .skeleton-row { height:30px; border-radius:6px; }
 .skeleton-graph { height:110px; border-radius:10px; }
 .skeleton-start { margin-top:auto; }
+/* Position: coach's bubble, move chips (phone), navigation bar, variations line (desktop). */
+.skeleton-bubble { height:90px; border-radius:16px; }
+.skeleton-chips { display:none; }
+.skeleton-chip { height:36px; flex:0 0 122px; border-radius:10px; }
+.skeleton-bar { display:flex; gap:8px; }
+.skeleton-nav { width:46px; height:40px; border-radius:10px; }
+.skeleton-nav-wide { width:100px; }
 .skeleton-card-tall { height:96px; }
 .skeleton-title { width:62%; height:22px; }
 .skeleton-line { width:92%; height:12px; }
@@ -130,6 +137,7 @@
  .skeleton-gauge { visibility:hidden; width:30px; height:max(280px, min(60vw, var(--board-size), calc(100cqw - 446px))); border-radius:3px; }
  .skeleton-board { width:100%; border-radius:3px; }
  .skeleton-inspector { align-self:stretch; }
+ .position-skeleton .skeleton-gauge { visibility:visible; }
 }
 /* Phone and tablet portrait (same breakpoint as the real page): the coach's row on top (a few lines), then the edge-to-edge board. */
 @media (max-width: 900px), (pointer: coarse) {
@@ -145,6 +153,17 @@
  .skeleton-pair { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
  .skeleton-metrics .skeleton-card { height:64px; }
  .review-skeleton .skeleton-body { flex:1; padding-bottom:84px; }
+ /* Position on a phone: everything stacks in the real view's order (tabs, thin gauge, bubble, edge-to-edge board, chips, bar). */
+ .position-skeleton .skeleton-inspector, .position-skeleton .skeleton-body { display:contents; }
+ .position-skeleton .skeleton-tabs { order:0; padding:16px 20px; gap:20px; }
+ .position-skeleton .skeleton-gauge { display:block; visibility:visible; order:1; width:auto; height:20px; margin:8px 8px 0; border-radius:10px; }
+ .position-skeleton .skeleton-bubble { order:2; height:84px; margin:14px 10px 18px; }
+ .position-skeleton .skeleton-board { display:block; order:3; width:100%; border-radius:0; }
+ .position-skeleton .skeleton-chips { order:4; display:flex; gap:8px; margin:14px 8px 0; }
+ .position-skeleton .skeleton-bar { order:5; justify-content:space-between; margin:14px 8px 0; }
+ .position-skeleton .skeleton-nav { width:44px; }
+ .position-skeleton .skeleton-nav-wide { width:120px; }
+ .position-skeleton .skeleton-variations { display:none; }
 }
 @media (prefers-reduced-motion: reduce) { .sk-block { animation:none; } }
 @keyframes sk-appear { from { opacity:0; } to { opacity:1; } }
