@@ -2519,3 +2519,11 @@ div.line-nav > button:active:not(:disabled) { transform: scale(.97); filter: bri
   /* Stuck to the bottom of the screen, edge to edge, where Exploration has its arrows. */
   .position-layout:not(.game-review-layout) .position-editor > .position-edit-moves { margin: auto 0 0; padding: 0; }
 }
+
+/* Exercises and puzzle rush (touch): action buttons and the line's move strip get 44 px. The coach slot is left as is: there is room under the controls for the extra 12 px. */
+@media (pointer: coarse) {
+  .exercise-panel-workspace .exercise-actions > button { min-height: var(--tap-l); }
+  .exercise-panel-workspace .exercise-actions.is-finished > button:not(.exercise-back) { min-height: var(--tap-l); }
+  .exercise-panel-workspace .exercise-actions :is(.review-live-controls.move-strip-bar > button, .review-move-strip, .review-move-strip button) { height: var(--tap-l); }
+  .exercise-panel-workspace .calc-session:not(.trap-session) :is(.calc-choices button, .primary-button, .secondary-button) { min-height: var(--tap-l); }
+}
