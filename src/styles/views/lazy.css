@@ -2469,3 +2469,14 @@ div.line-nav > button:active:not(:disabled) { transform: scale(.97); filter: bri
     background: linear-gradient(color-mix(in srgb, var(--plate-1) 70%, var(--plate-2)), color-mix(in srgb, var(--plate-1) 48%, var(--plate-2)) 50%, color-mix(in srgb, var(--plate-1) 10%, var(--plate-2)));
   }
 }
+/* Touch screens: 44 px targets for the controls the audit found smaller (settings fields and chips, text links, folds).
+   The back button sits in fixed-height bars, so its hit area grows with an invisible overlay instead of its box. */
+@media (pointer: coarse) {
+  .app-theme-chip, .choice-chips .app-theme-chip { min-height: var(--tap-l); }
+  .choice-chips .app-theme-chip { min-width: var(--tap-l); }
+  :is(.settings-grid, .settings-overlay) .review-setting-row input:is([type="text"], [type="time"]) { min-height: var(--tap-l); }
+  :is(.library-sample-link, .pgn-toggle) { display: inline-flex; align-items: center; min-height: var(--tap-l); }
+  .summary-fold > summary { display: flex; align-items: center; min-height: var(--tap-l); }
+  .back-bar-button { position: relative; }
+  .back-bar-button::before { content: ""; position: absolute; inset: -8px -4px; }
+}
