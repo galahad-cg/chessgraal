@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { Chess, type Square } from "chess.js";
-import { legalCaptureSquares, legalCapturesOn, legalMoves, legalMovesWithAfter } from "../lib/legalMoves";
+import { firstMatingSquare, legalCaptureSquares, legalCapturesOn, legalMoves, legalMovesWithAfter, withMovePlayed } from "../lib/legalMoves";
 
 const FIELDS = ["color", "from", "to", "piece", "captured", "promotion", "flags", "san", "lan", "before", "after"] as const;
 
@@ -59,6 +59,52 @@ describe("legalMovesWithAfter", () => {
       expect(actual).toHaveLength(expected.length);
       expect(position.isThreefoldRepetition()).toBe(false);
     }
+  });
+});
+
+describe("firstMatingSquare and withMovePlayed", () => {
+  function mateByVerbose(position: Chess): string | null {
+    for (const move of position.moves({ verbose: true })) {
+      position.move(move);
+      const mate = position.isCheckmate();
+      position.undo();
+      if (mate) return move.to;
+    }
+    return null;
+  }
+
+  it("rend l'arrivée du premier mat comme le parcours des coups verbeux, position intacte", { timeout: 30000 }, () => {
+    let seed = 99;
+    const random = () => { seed = (seed * 1103515245 + 12345) % 2147483648; return seed / 2147483648; };
+    const check = (position: Chess) => {
+      const fen = position.fen();
+      expect(firstMatingSquare(position)).toBe(mateByVerbose(position));
+      expect(position.fen()).toBe(fen);
+    };
+    for (const fen of SPECIAL) check(new Chess(fen));
+    for (let game = 0; game < 3; game++) {
+      const position = new Chess();
+      for (let ply = 0; ply < 80 && !position.isGameOver(); ply++) {
+        check(position);
+        const moves = position.moves({ verbose: true });
+        position.move(moves[Math.floor(random() * moves.length)]);
+      }
+    }
+  });
+
+  it("joue un coup sur la position, lit le résultat, puis le reprend", () => {
+    for (const fen of SPECIAL) {
+      const position = new Chess(fen);
+      const before = position.fen();
+      for (const move of position.moves({ verbose: true })) {
+        const copy = new Chess(before);
+        copy.move({ from: move.from, to: move.to, promotion: move.promotion });
+        const seen = withMovePlayed(position, move, (played) => [played.fen(), played.isCheck(), played.isGameOver(), played.turn()]);
+        expect(seen).toEqual([copy.fen(), copy.isCheck(), copy.isGameOver(), copy.turn()]);
+        expect(position.fen()).toBe(before);
+      }
+    }
+    expect(() => withMovePlayed(new Chess(), { from: "e2", to: "e5" }, () => 0)).toThrow();
   });
 });
 

@@ -1,5 +1,5 @@
 import { Chess, type Square } from "chess.js";
-import { legalMoves } from "./legalMoves";
+import { legalCapturesOn, legalMoves, withMovePlayed } from "./legalMoves";
 import type { ParsedGame, TacticalMotif } from "./types";
 import { PIECE_NAMES, pieceValue } from "./pieceInfo";
 
@@ -49,7 +49,7 @@ function withTurn(fen: string, color: Side): Chess | null {
 
 /** Attackers of a square whose capture is legal (a pinned piece does not count). Position where `attacker` is to move. */
 function legalCaptures(position: Chess, square: string) {
-  return legalMoves(position).filter((m) => m.to === square && m.flags.includes("c"));
+  return legalCapturesOn(position, square as Square);
 }
 
 // --- Discovered attack ----------------------------------------------------------------------------------------
@@ -126,6 +126,7 @@ function detectTrappedPiece(move: Played, before: Chess, after: Chess): Tactical
   if (!passPosition || after.isCheck()) return null;
 
   const opponentMoves = legalMoves(after);
+  const scratch = new Chess(after.fen()); // moves are played on it then taken back, one at a time
 
   for (const row of after.board()) {
     for (const target of row) {
@@ -148,27 +149,25 @@ function detectTrappedPiece(move: Played, before: Chess, after: Chess): Tactical
 
       // The piece must have no way out: safe move, check, or capture that makes up for its value.
       const ownMoves = opponentMoves.filter((m) => m.from === square);
-      const escapes = ownMoves.some((m) => {
-        const next = new Chess(after.fen());
-        next.move({ from: m.from, to: m.to, promotion: m.promotion });
+      const escapes = ownMoves.some((m) => withMovePlayed(scratch, m, (next) => {
         if (next.isCheck()) return true;
         const gained = m.captured ? pieceValue(m.captured) : 0;
         return !isLostAfterMove(next, m.to, target.type, opponent) || gained >= value;
-      });
+      }));
       if (escapes) continue;
 
       // No other opposing move must save the piece: capture or blocking of the attacker, defender brought in, intermediate check.
       const saved = opponentMoves.some((m) => {
         if (m.from === square) return false;
-        const next = new Chess(after.fen());
-        next.move({ from: m.from, to: m.to, promotion: m.promotion });
-        if (next.isCheck()) return true;
-        const pass = next.isGameOver() ? null : next;
-        if (!pass) return true;
-        const remaining = legalCaptures(pass, square);
-        if (!remaining.length) return true;
-        const stillDefenders = (pass.attackers(square, opponent) as string[]).length;
-        return !(Math.min(...remaining.map((c) => pieceValue(c.piece))) < value || stillDefenders === 0);
+        return withMovePlayed(scratch, m, (next) => {
+          if (next.isCheck()) return true;
+          const pass = next.isGameOver() ? null : next;
+          if (!pass) return true;
+          const remaining = legalCaptures(pass, square);
+          if (!remaining.length) return true;
+          const stillDefenders = (pass.attackers(square, opponent) as string[]).length;
+          return !(Math.min(...remaining.map((c) => pieceValue(c.piece))) < value || stillDefenders === 0);
+        });
       });
       if (saved) continue;
 

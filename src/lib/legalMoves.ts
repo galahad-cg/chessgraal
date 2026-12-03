@@ -81,6 +81,39 @@ export function legalCaptureSquares(position: Chess, square: Square): Square[] {
 }
 
 /**
+ * Plays `move` (a legal move of `position`) on `position` itself, runs `read` on the resulting position and takes the move back:
+ * the result of `read` is what a copy of the position with `move()` played would give, without the FEN round trip and the
+ * notation chess.js 1.x computes for each `move()`. `read` must not keep the position, which is restored on return.
+ */
+export function withMovePlayed<T>(position: Chess, move: Pick<Move, "from" | "to" | "promotion">, read: (played: Chess) => T): T {
+  const internal = position as unknown as Internals;
+  const found = internal._moves({ legal: true, square: move.from }).find((candidate) => squareName(candidate.to) === move.to && candidate.promotion === move.promotion);
+  if (!found) throw new Error(`Illegal move ${move.from}${move.to}`);
+  internal._makeMove(found);
+  try {
+    return read(position);
+  } finally {
+    internal._undoMove();
+  }
+}
+
+/**
+ * Arrival square of the first legal move (in `legalMoves` order) that checkmates, or null: the same answer as playing each
+ * `moves({ verbose: true })` move and asking `isCheckmate()`, without the notation chess.js 1.x computes for every `move()`.
+ * The position is returned to its original state.
+ */
+export function firstMatingSquare(position: Chess): Square | null {
+  const internal = position as unknown as Internals;
+  for (const move of internal._moves({ legal: true })) {
+    internal._makeMove(move);
+    const mate = position.isCheckmate();
+    internal._undoMove();
+    if (mate) return squareName(move.to);
+  }
+  return null;
+}
+
+/**
  * Like `legalMoves`, but the arrival position of each move is computed upfront, as chess.js does for `Move.after`
  * (play the move, read the FEN, take it back): to filter moves on their arrival position without paying for their notation.
  * The position is returned to its original state.

@@ -3,7 +3,7 @@ import { Chess, type Move, type Square } from "chess.js";
 import { detectExtraMotifs } from "../tacticalExtra";
 import type { TacticThemeId } from "../tacticThemes";
 import { deflectionText, lineDeflection } from "../deflection";
-import { legalMoves } from "../legalMoves";
+import { firstMatingSquare, legalMoves } from "../legalMoves";
 import type { TacticalMotif } from "../types";
 import { afterMoves, definite, describePiece, feminine, finding, type Finding, inFrench, L, materialOf, materialPoints, MAX_LINE_PLIES, parseUci, PIECE_ARTICLES, PIECE_NAMES, PIECE_POSSESSIVES, PIECE_VALUES, pick, piecesAlongRay, playUci, quietLines, replayLine, SLIDER_DIRECTIONS, SQUARES, theirs, withTurn } from "./core";
 import { deflectionWeight, firstMoverGain, passedPawns } from "./line";
@@ -248,12 +248,7 @@ function mateThreatSquare(fen: string, color: "w" | "b"): Square | null {
   try {
     const chess = withTurn(fen, color === "w" ? "b" : "w");
     if (chess.isCheck()) return null;
-    for (const move of chess.moves({ verbose: true })) {
-      chess.move(move);
-      const mate = chess.isCheckmate();
-      chess.undo();
-      if (mate) return move.to;
-    }
+    return firstMatingSquare(chess);
   } catch {
     // Illegal position once the move has passed: no threat to read.
   }
