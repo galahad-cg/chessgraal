@@ -1,17 +1,18 @@
 import "../styles/views/lazy.css";
-import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type PointerEvent as ReactPointerEvent } from "react";
 import { Chess } from "chess.js";
 import { soundKindForMove, type BoardSoundKind } from "../lib/boardSound";
 import { matedKingSquare } from "../lib/exerciseSequence";
 import { ARROW_COLORS, checkSquareStyles, interactionSquareStyles, mergeSquareStyles, threatSquareStyles } from "../lib/lastMove";
 import type { PromotionPiece } from "../lib/promotion";
-import { X, Eraser, FlipVertical2, RotateCcw, Save, Trash2, Crown } from "lucide-react";
+import { X, Eraser, Undo2, FlipVertical2, RotateCcw, Save, Trash2, Crown } from "lucide-react";
 import { Chessboard, ChessboardProvider, SparePiece, type ChessboardOptions } from "react-chessboard";
 import CandidateExplorer from "./review/CandidateExplorer";
 import LineNavBar from "./review/LineNavBar";
 import BoardWorkspace from "./review/BoardWorkspace";
 import PositionCatalog from "./PositionCatalog";
 import { PositionMoveStrip } from "./PositionMoveStrip";
+import { MoveStripBar } from "./MoveStrip";
 import { usePositionOpening } from "../lib/useOpeningMatch";
 import { addPosition, loadPositions, removePosition, restorePosition, updatePosition, type SavedPosition } from "../lib/positionCatalog";
 import UndoToast from "./UndoToast";
@@ -238,6 +239,29 @@ export default function PositionView({ depth, playBoardSound }: PositionViewProp
   /** Switches to exploration (from editing or the catalogue): the move history starts again from zero. */
   const startExploring = () => { setView("editor"); setPlaying(true); setHistory([]); setRing(null); };
 
+  // Eraser active: no piece dragging (a touch on a piece would start a drag and cancel the click); pressing and sliding over the board erases piece after piece instead.
+  const erasing = editable && !playing && view !== "catalogue" && tool === ERASE_TOOL;
+  const erasePointer = useRef(false);
+  const eraseBase = useRef<FenParts | null>(null);
+  const eraseAt = (event: ReactPointerEvent<HTMLElement>) => {
+    const square = document.elementFromPoint(event.clientX, event.clientY)?.closest("[data-square]")?.getAttribute("data-square");
+    if (!square) return;
+    const next = setPiece(eraseBase.current ?? current, square, null);
+    eraseBase.current = next;
+    update(next);
+  };
+  const eraseGesture = useRef(false);
+  const eraseEnd = () => { erasePointer.current = false; eraseBase.current = null; eraseGesture.current = false; };
+  const eraseHandlers = erasing ? {
+    onPointerDown: (event: ReactPointerEvent<HTMLElement>) => {
+      if (event.button !== 0 || !(event.target as Element).closest("[data-square]")) return;
+      erasePointer.current = true; eraseBase.current = current; eraseAt(event);
+    },
+    onPointerMove: (event: ReactPointerEvent<HTMLElement>) => { if (erasePointer.current) eraseAt(event); },
+    onPointerUp: eraseEnd,
+    onPointerCancel: eraseEnd,
+  } : {};
+
   const boardOptions: ChessboardOptions = {
     ...BASE_BOARD_OPTIONS,
     // Alt+drag copies: the original stays visible on its square.
@@ -245,7 +269,7 @@ export default function PositionView({ depth, playBoardSound }: PositionViewProp
     pieces,
     position: shownFen,
     boardOrientation: orientation,
-    allowDragging: editable || playing,
+    allowDragging: (editable || playing) && !erasing,
     allowDragOffBoard: !playing,
     showAnimations: (!editable || playing) && boardIsMeasurable(),
     // Click on Galahad: return of the previous move then 1st move of the variation, more gently.
@@ -315,7 +339,30 @@ export default function PositionView({ depth, playBoardSound }: PositionViewProp
 
   /* Edit: the pieces are placed around the board, like chess.com / lichess: Black's row above the black side, White's below the white side (they swap when the board is flipped). Touching the chosen piece again goes back to moving. */
   const editing = !playing && view !== "catalogue";
-  const paletteRow = (color: "w" | "b", extra: ReactNode) => (
+  /* Undo in Edit: the previous texts of the position (a press-and-slide erasure counts as one step). Leaving Edit forgets them. */
+  const undoStack = useRef<string[]>([]);
+  const [undoDepth, setUndoDepth] = useState(0);
+  const previousText = useRef(text);
+  const undoing = useRef(false);
+  useEffect(() => {
+    const before = previousText.current;
+    previousText.current = text;
+    if (before === text) return;
+    if (undoing.current) { undoing.current = false; return; }
+    if (!editing) { undoStack.current = []; setUndoDepth(0); return; }
+    if (eraseBase.current) { if (eraseGesture.current) return; eraseGesture.current = true; }
+    undoStack.current = [...undoStack.current.slice(-49), before];
+    setUndoDepth(undoStack.current.length);
+  }, [text, editing]);
+  const undo = () => {
+    const previous = undoStack.current[undoStack.current.length - 1];
+    if (previous === undefined) return;
+    undoStack.current = undoStack.current.slice(0, -1);
+    if (previous !== text) undoing.current = true;
+    setText(previous);
+    setUndoDepth(undoStack.current.length);
+  };
+  const paletteRow = (color: "w" | "b") => (
     <div className="position-palette" role="group" aria-label={`${t("position.palette")} · ${color === "w" ? t("position.sideWhite") : t("position.sideBlack")}`}>
       {PALETTE.filter((item) => item.key[0] === color).map((item) => (
         <button key={item.key} type="button" className="position-tool" aria-pressed={tool === item.key} aria-label={item.label} title={item.label} onClick={() => { toolFromRing.current = false; setTool(tool === item.key ? null : item.key); }}>
@@ -323,13 +370,17 @@ export default function PositionView({ depth, playBoardSound }: PositionViewProp
           {ring ? pieces[item.key]?.() : <SparePiece pieceType={item.key} />}
         </button>
       ))}
-      {extra}
     </div>
   );
-  /* Eraser (top row) and menu (bottom row): seventh column, at the pieces' size; the menu groups the side to move, the actions, castling and the FEN. */
+  /* Eraser and menu (side to move, actions, castling, FEN): in the panel on computer, in the bottom bar on phone — where Exploration has its arrows and its menu. */
   const eraserButton = (
     <button type="button" className="position-icon-button position-eraser" aria-pressed={tool === ERASE_TOOL} aria-label={t("position.eraser")} title={t("position.eraser")} onClick={() => { toolFromRing.current = false; setTool(tool === ERASE_TOOL ? null : ERASE_TOOL); }}>
       <Eraser size={18} aria-hidden="true" />
+    </button>
+  );
+  const undoButton = (
+    <button type="button" className="position-icon-button position-undo" disabled={undoDepth === 0} aria-label={t("position.undo")} title={t("position.undo")} onClick={undo}>
+      <Undo2 size={18} aria-hidden="true" />
     </button>
   );
   const editMenu = (
@@ -361,7 +412,7 @@ export default function PositionView({ depth, playBoardSound }: PositionViewProp
   );
 
   return (
-    <section ref={layoutRef} className={`review-layout position-layout highlights-mode${view === "catalogue" ? " catalogue-open" : ""}${editing && tool === ERASE_TOOL ? " position-erasing" : ""}${playing && view !== "catalogue" ? " game-review-layout" : ""}`} style={(squareSize > 0 ? { "--position-square": `${squareSize}px` } : undefined) as CSSProperties | undefined}>
+    <section ref={layoutRef} {...eraseHandlers} className={`review-layout position-layout highlights-mode${view === "catalogue" ? " catalogue-open" : ""}${editing && tool === ERASE_TOOL ? " position-erasing" : ""}${playing && view !== "catalogue" ? " game-review-layout" : ""}`} style={(squareSize > 0 ? { "--position-square": `${squareSize}px` } : undefined) as CSSProperties | undefined}>
       <section className="game-review-highlights" aria-label={t("position.sectionLabel")}>
         <ChessboardProvider options={boardOptions}>
         {ring && <PieceRing center={ring} size={squareSize || 56} tool={tool} onPick={(key) => { toolFromRing.current = true; setTool(tool === key ? null : key); }} />}
@@ -372,8 +423,8 @@ export default function PositionView({ depth, playBoardSound }: PositionViewProp
           maskedLabel={t("position.evalOff")}
           computing={candidates.computing}
           panelLabel={t("position.boardPanel")}
-          top={editing ? paletteRow(topColor, eraserButton) : <ReviewPlayerProfile name={topColor === "w" ? t("position.sideWhite") : t("position.sideBlack")} color={topColor} captured={shownCaptured} />}
-          bottom={editing ? paletteRow(topColor === "w" ? "b" : "w", editMenu) : <ReviewPlayerProfile name={topColor === "w" ? t("position.sideBlack") : t("position.sideWhite")} color={topColor === "w" ? "b" : "w"} captured={shownCaptured} />}
+          top={editing ? paletteRow(topColor) : <ReviewPlayerProfile name={topColor === "w" ? t("position.sideWhite") : t("position.sideBlack")} color={topColor} captured={shownCaptured} />}
+          bottom={editing ? paletteRow(topColor === "w" ? "b" : "w") : <ReviewPlayerProfile name={topColor === "w" ? t("position.sideBlack") : t("position.sideWhite")} color={topColor === "w" ? "b" : "w"} captured={shownCaptured} />}
           board={
             <>
               <Chessboard />
@@ -474,6 +525,11 @@ export default function PositionView({ depth, playBoardSound }: PositionViewProp
                   </>
                 ) : (
                   <>
+                {mobile ? (
+                  <div className="position-moves position-edit-moves"><MoveStripBar label={t("position.tabEdit")} items={[]} leading={editMenu} trailing={<>{undoButton}{eraserButton}</>} /></div>
+                ) : (
+                  <div className="position-edit-bar"><div className="position-edit-tools">{eraserButton}{undoButton}</div>{editMenu}</div>
+                )}
                 <p className="inspector-muted position-tool-hint">
                   {tool === ERASE_TOOL ? t("position.hintErase") : toolLetter ? t("position.hintPlace") : t("position.hintChoose")}
                 </p>

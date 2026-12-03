@@ -276,6 +276,7 @@ export const fr = {
   "position.nextMove": "Coup suivant",
   "position.palette": "Pièces à poser",
   "position.eraser": "Gomme : touche une pièce pour la retirer",
+  "position.undo": "Annuler la dernière modification",
   "position.actionsTitle": "Actions, roques et FEN",
   "position.blackToMove": "Trait aux Noirs",
   "position.startPosition": "Position de départ",
