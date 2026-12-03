@@ -2068,8 +2068,11 @@ button.candidate-step:disabled { opacity: .4; cursor: not-allowed; }
   .review-layout.highlights-mode .review-material-stack:not([data-count="1"])::after { content: "×" attr(data-count); margin-left: -2px; color: var(--c-text); font-size: 10px; font-weight: 800; letter-spacing: -.5px; font-variant-numeric: tabular-nums; }
   .review-layout.highlights-mode [data-player-color="b"] .review-material-stack::after { color: #f4eddc; }
   .review-layout.highlights-mode [data-player-color="w"] .review-material-stack::after { color: #2a2018; }
-  /* Phone in landscape (low screen): no vertical stack fits with a decent board; the board keeps at least the room it had, the rest scrolls. */
-  @media (max-height: 500px) { .review-layout.highlights-mode { --board-reserve: 215px; } }
+  /* Phone in landscape (low screen): no vertical stack fits, so the column keeps its portrait size (the width of a phone held upright), centred, and the page scrolls. */
+  @media (max-height: 500px) and (orientation: landscape) {
+    .review-layout.highlights-mode { --col-w: min(100vw, 400px); --edge: 8px; }
+    .review-layout.highlights-mode .review-live-workspace { width: min(100%, 400px); }
+  }
   /* Training home (Review / Off-game tabs, no board): the column does not depend on the screen's height, it takes the full width (570 px max). */
   .review-layout.highlights-mode.training-home .review-live-workspace { width: min(100%, 570px); }
   /* Full-width tab background and hairline (like the bottom navigation); only the active underline stays in the column. Height = that of the tab bar (45 px). */
