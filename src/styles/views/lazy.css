@@ -2482,7 +2482,7 @@ div.line-nav > button:active:not(:disabled) { transform: scale(.97); filter: bri
 }
 /* Move strip (Review, Position): 44 px buttons on a touch screen. Not in the training sessions, whose coach slot is computed from the strip's height. */
 @media (pointer: coarse) {
-  :is(.game-review-layout, .position-moves) :is(.review-live-controls.move-strip-bar > button, .review-move-strip, .review-move-strip button) { height: var(--tap-l); }
+  :is(.game-review-layout, .position-moves) :is(.review-live-controls.move-strip-bar > button, .review-live-controls > button:not(.review-nav-edge), .review-move-strip, .review-move-strip button) { height: var(--tap-l); }
   .position-moves .review-live-controls.move-strip-bar .position-icon-button { height: var(--tap-l); }
 }
 
