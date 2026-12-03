@@ -2551,3 +2551,9 @@ div.line-nav > button:active:not(:disabled) { transform: scale(.97); filter: bri
 @media (max-height: 600px) and ((max-width: 900px) or (pointer: coarse)) {
   .exercise-panel-workspace .trap-session .trap-heading { display: none; }
 }
+/* Trap discovery on a 640 px-tall phone: bar + « Practise » button were ~35 px too low, under the bottom tabs. Heading out, Galahad and the bar's bottom padding give a little. */
+@media (max-height: 700px) and ((max-width: 900px) or (pointer: coarse)) {
+  .exercise-panel-workspace .review-live-workspace:has(.trap-session > .calc-choices) .coach-chat { min-height: 84px; }
+  .exercise-panel-workspace .trap-session:has(> .calc-choices) > .trap-heading { display: none; }
+  .exercise-panel-workspace .trap-session:has(> .calc-choices) > .move-strip-bar { padding-bottom: 4px; }
+}
