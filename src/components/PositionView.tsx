@@ -1,5 +1,5 @@
 import "../styles/views/lazy.css";
-import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type PointerEvent as ReactPointerEvent, type ReactNode } from "react";
 import { Chess } from "chess.js";
 import { soundKindForMove, type BoardSoundKind } from "../lib/boardSound";
 import { matedKingSquare } from "../lib/exerciseSequence";
@@ -238,6 +238,28 @@ export default function PositionView({ depth, playBoardSound }: PositionViewProp
   /** Switches to exploration (from editing or the catalogue): the move history starts again from zero. */
   const startExploring = () => { setView("editor"); setPlaying(true); setHistory([]); setRing(null); };
 
+  // Eraser active: no piece dragging (a touch on a piece would start a drag and cancel the click); pressing and sliding over the board erases piece after piece instead.
+  const erasing = editable && !playing && view !== "catalogue" && tool === ERASE_TOOL;
+  const erasePointer = useRef(false);
+  const eraseBase = useRef<FenParts | null>(null);
+  const eraseAt = (event: ReactPointerEvent<HTMLElement>) => {
+    const square = document.elementFromPoint(event.clientX, event.clientY)?.closest("[data-square]")?.getAttribute("data-square");
+    if (!square) return;
+    const next = setPiece(eraseBase.current ?? current, square, null);
+    eraseBase.current = next;
+    update(next);
+  };
+  const eraseEnd = () => { erasePointer.current = false; eraseBase.current = null; };
+  const eraseHandlers = erasing ? {
+    onPointerDown: (event: ReactPointerEvent<HTMLElement>) => {
+      if (event.button !== 0 || !(event.target as Element).closest("[data-square]")) return;
+      erasePointer.current = true; eraseBase.current = current; eraseAt(event);
+    },
+    onPointerMove: (event: ReactPointerEvent<HTMLElement>) => { if (erasePointer.current) eraseAt(event); },
+    onPointerUp: eraseEnd,
+    onPointerCancel: eraseEnd,
+  } : {};
+
   const boardOptions: ChessboardOptions = {
     ...BASE_BOARD_OPTIONS,
     // Alt+drag copies: the original stays visible on its square.
@@ -245,7 +267,7 @@ export default function PositionView({ depth, playBoardSound }: PositionViewProp
     pieces,
     position: shownFen,
     boardOrientation: orientation,
-    allowDragging: editable || playing,
+    allowDragging: (editable || playing) && !erasing,
     allowDragOffBoard: !playing,
     showAnimations: (!editable || playing) && boardIsMeasurable(),
     // Click on Galahad: return of the previous move then 1st move of the variation, more gently.
@@ -361,7 +383,7 @@ export default function PositionView({ depth, playBoardSound }: PositionViewProp
   );
 
   return (
-    <section ref={layoutRef} className={`review-layout position-layout highlights-mode${view === "catalogue" ? " catalogue-open" : ""}${editing && tool === ERASE_TOOL ? " position-erasing" : ""}${playing && view !== "catalogue" ? " game-review-layout" : ""}`} style={(squareSize > 0 ? { "--position-square": `${squareSize}px` } : undefined) as CSSProperties | undefined}>
+    <section ref={layoutRef} {...eraseHandlers} className={`review-layout position-layout highlights-mode${view === "catalogue" ? " catalogue-open" : ""}${editing && tool === ERASE_TOOL ? " position-erasing" : ""}${playing && view !== "catalogue" ? " game-review-layout" : ""}`} style={(squareSize > 0 ? { "--position-square": `${squareSize}px` } : undefined) as CSSProperties | undefined}>
       <section className="game-review-highlights" aria-label={t("position.sectionLabel")}>
         <ChessboardProvider options={boardOptions}>
         {ring && <PieceRing center={ring} size={squareSize || 56} tool={tool} onPick={(key) => { toolFromRing.current = true; setTool(tool === key ? null : key); }} />}
