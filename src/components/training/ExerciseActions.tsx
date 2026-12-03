@@ -117,7 +117,7 @@ export default function ExerciseActions({
   // Multiple-choice question in full: neither hint (it would give the answer) nor retry, the answers take their place.
   const textAnswers = answers.some((answer) => answer.text);
   const answerButton = (answer: (typeof answers)[number]) => (
-    <button key={answer.key} type="button" className="secondary-button answer-choice" style={{ "--col": ARROW_COLORS[ANSWER_KEYS.indexOf(answer.key)] } as CSSProperties} data-arrow-answer={answer.text ? undefined : "true"} aria-keyshortcuts={answer.key} onClick={answer.onClick} onMouseEnter={() => answer.onHover?.(true)} onMouseLeave={() => answer.onHover?.(false)} onFocus={() => answer.onHover?.(true)} onBlur={() => answer.onHover?.(false)}>
+    <button key={answer.key} type="button" className="secondary-button answer-choice" style={(answer.onHover ? { "--col": ARROW_COLORS[ANSWER_KEYS.indexOf(answer.key)] } : undefined) as CSSProperties | undefined} data-arrow-answer={answer.text ? undefined : "true"} aria-keyshortcuts={answer.key} onClick={answer.onClick} onMouseEnter={() => answer.onHover?.(true)} onMouseLeave={() => answer.onHover?.(false)} onFocus={() => answer.onHover?.(true)} onBlur={() => answer.onHover?.(false)}>
       {/* The letter in a block of the answer's colour (that of its arrow): visible on every screen, it is also the keyboard shortcut. */}
       <span className="answer-key" aria-hidden={answer.text ? "true" : undefined}>{answer.key}</span>
       <span className="answer-text">{answer.text ? answer.label : null}{answer.icon}</span>
