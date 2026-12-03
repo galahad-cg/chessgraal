@@ -2534,3 +2534,10 @@ div.line-nav > button:active:not(:disabled) { transform: scale(.97); filter: bri
   .settings-grid .review-setting-row :is(input[type="time"], input[type="text"]) { min-height: var(--tap-l); }
   .settings-overlay .settings-licenses-link { display: inline-flex; align-items: center; min-height: var(--tap-l); padding-inline: 8px; }
 }
+
+/* Narrow screens: a row with three or more chips (Stockfish lines, depth, pieces…) puts them under its label and lets them wrap, instead of overflowing on the right. */
+@media (max-width: 420px) {
+  .settings-overlay .review-setting-row.choice-chips-row:has(> .choice-chips > :nth-child(3)) { flex-wrap: wrap; row-gap: 8px; }
+  .settings-overlay .review-setting-row.choice-chips-row:has(> .choice-chips > :nth-child(3)) > span { flex: 1 1 100%; }
+  .settings-overlay .review-setting-row.choice-chips-row:has(> .choice-chips > :nth-child(3)) > .choice-chips { flex: 1 1 100%; flex-wrap: wrap; }
+}
