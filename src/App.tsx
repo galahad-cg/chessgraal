@@ -1,5 +1,6 @@
 import { Suspense, useCallback, useEffect, useRef, useState } from "react";
 import { lazyPreloaded } from "./lib/lazyPreloaded";
+import { prefetchEngine } from "./lib/enginePrefetch";
 import { TrainingSkeleton } from "./components/TrainingSkeleton";
 import { ReviewSkeleton } from "./components/ReviewSkeleton";
 import { PositionSkeleton } from "./components/PositionSkeleton";
@@ -109,7 +110,7 @@ export default function App() {
     SettingsView.preload().catch(() => undefined);
     ImportView.preload().catch(() => undefined);
     // Slow link or data saver: only the light views are fetched ahead; training and position (the heavy ones) wait to be opened.
-    const preload = () => { Object.entries(preloadable).forEach(([name, view]) => { if (!savingData() || (name !== "training" && name !== "position")) view.preload().catch(() => undefined); }); };
+    const preload = () => { if (!savingData()) prefetchEngine(); Object.entries(preloadable).forEach(([name, view]) => { if (!savingData() || (name !== "training" && name !== "position")) view.preload().catch(() => undefined); }); };
     if (typeof window.requestIdleCallback === "function") {
       const idle = window.requestIdleCallback(preload, { timeout: 4000 });
       return () => window.cancelIdleCallback(idle);
