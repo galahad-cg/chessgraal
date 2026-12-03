@@ -111,13 +111,14 @@ export function VerdictBadge({ square, orientation, classification, san, calcula
   );
 }
 
-/** Lettered badges (A, B, C, D) placed in a square's corner, the size of the verdict badges: link an answer to the piece it cites (same colour and letter as its button). */
-export function SquareBadges({ badges, orientation }: { badges: { square: string; letter: string; color: string }[]; orientation: "white" | "black" }) {
+/** Squares tinted in the colour of an answer (A, B, C, D): link an answer to the piece it cites, the colour being that of its button's letter block. */
+export function SquareTints({ tints, orientation }: { tints: { square: string; color: string }[]; orientation: "white" | "black" }) {
   return (
     <>
-      {badges.map(({ square, letter, color }) => (
-        <span key={square} className="review-square-verdict" style={{ ...verdictBadgePosition(square, orientation), background: color, color: "#10151c" }} aria-hidden="true">{letter}</span>
-      ))}
+      {tints.map(({ square, color }) => {
+        const { column, row } = squareToCell(square, orientation);
+        return <span key={square} className="square-tint" style={{ left: `${column * 12.5}%`, top: `${row * 12.5}%`, ["--tint" as string]: color }} aria-hidden="true" />;
+      })}
     </>
   );
 }

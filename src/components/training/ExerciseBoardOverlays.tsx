@@ -1,7 +1,6 @@
 import type { ComponentProps } from "react";
-import { BestMovesArrows, ContestLines, SquareBadges, VerdictBadge } from "../review/BoardOverlays";
+import { BestMovesArrows, ContestLines, SquareTints, VerdictBadge } from "../review/BoardOverlays";
 import PromotionPicker from "../board/PromotionPicker";
-import { ANSWER_KEYS } from "../../lib/hints";
 import { ARROW_COLORS, OpponentArrows } from "./OpponentChoices";
 import type { OpponentChoice, OpponentQuestion } from "../../lib/hints";
 import type { TacticIllustration } from "../../lib/tacticIllustration";
@@ -93,7 +92,7 @@ export default function ExerciseBoardOverlays({
       )}
       {asksQuestion && question && arrowsEnabled && <OpponentArrows choices={question.choices.map((choice, index) => (refusedChoices.includes(index) ? { ...choice, uci: undefined } : choice))} orientation={orientation} highlighted={hoveredChoice} />}
       {quizChoices && arrowsEnabled && <OpponentArrows choices={quizChoices} orientation={orientation} highlighted={hoveredChoice} />}
-      {weaknessChoices && arrowsEnabled && <SquareBadges orientation={orientation} badges={weaknessChoices.flatMap((choice, index) => choice.square ? [{ square: choice.square, letter: ANSWER_KEYS[index], color: ARROW_COLORS[index] }] : [])} />}
+      {weaknessChoices && arrowsEnabled && <SquareTints orientation={orientation} tints={weaknessChoices.flatMap((choice, index) => choice.square ? [{ square: choice.square, color: ARROW_COLORS[index] }] : [])} />}
       {candidateArrows && arrowsEnabled && (
         <BestMovesArrows orientation={orientation} highlightedRank={null} color={TRACED} arrows={candidateArrows.found.map((uci) => ({ uci, rank: 0 }))} />
       )}
