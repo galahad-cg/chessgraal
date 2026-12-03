@@ -103,6 +103,28 @@ describe("EvaluationChart — glissement différé (accueil mobile)", () => {
     view.rerender(<EvaluationChart scores={scores} index={5} onSelect={onSelect} deferSelect onAim={onAim} renderPreview={(ply) => <i data-testid="apercu">{ply}</i>} />);
     expect(screen.queryByTestId("apercu")).toBeNull();
   });
+
+  it("un appui en dehors de l'aperçu (ou Échap) le referme ; un appui dessus ou sur la courbe le garde", () => {
+    const aim = () => {
+      const view = render(<EvaluationChart scores={scores} index={0} onSelect={vi.fn()} deferSelect onAim={vi.fn()} renderPreview={(ply) => <i data-testid="apercu">{ply}</i>} />);
+      const svg = view.container.querySelector("svg") as SVGSVGElement;
+      svg.getBoundingClientRect = () => ({ left: 0, top: 0, width: 720, height: 180, right: 720, bottom: 180, x: 0, y: 0, toJSON: () => ({}) });
+      pointer("pointerDown", svg, 1, 12);
+      pointer("pointerMove", svg, 1, 244);
+      pointer("pointerUp", svg, 1, 244);
+      return svg;
+    };
+    const svg = aim();
+    fireEvent.pointerDown(screen.getByTestId("apercu"));
+    fireEvent.pointerDown(svg);
+    expect(screen.queryByTestId("apercu")).not.toBeNull();
+    fireEvent.pointerDown(document.body);
+    expect(screen.queryByTestId("apercu")).toBeNull();
+    cleanup();
+    aim();
+    fireEvent.keyDown(document, { key: "Escape" });
+    expect(screen.queryByTestId("apercu")).toBeNull();
+  });
 });
 
 describe("EvaluationChart — clic glissé", () => {
