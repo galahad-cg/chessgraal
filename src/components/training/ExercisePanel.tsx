@@ -22,7 +22,7 @@ import { useActionShortcuts } from "../../hooks/useActionShortcuts";
 import { ReviewPlayerProfile } from "../board/ReviewPlayerProfile";
 import { CoachBubble, foldPoint, MoreLines, TermOpenContext, TypedText, type CoachAvatarAction } from "./ExerciseFeedback";
 import BoardWorkspace from "../review/BoardWorkspace";
-import { ARROW_COLORS, ArrowGlyph, LetterBadge } from "./OpponentChoices";
+import { ARROW_COLORS, ArrowGlyph } from "./OpponentChoices";
 import ExerciseActions from "./ExerciseActions";
 import { useExploreMode } from "./useExploreMode";
 import type { Tentative } from "./exerciseTypes";
@@ -292,8 +292,8 @@ export default function ExercisePanel({
     key: ANSWER_KEYS[index],
     label: choice.text,
     text: true,
-    badge: letters || (arrows && choices.some((choice) => choice.square !== undefined)),
-    icon: letters ? <LetterBadge letter={ANSWER_KEYS[index]} color={ARROW_COLORS[index]} /> : arrows ? (choice.square ? <LetterBadge letter={ANSWER_KEYS[index]} color={ARROW_COLORS[index]} /> : choice.uci ? <ArrowGlyph uci={choice.uci} orientation={move.color === "w" ? "white" : "black"} color={ARROW_COLORS[index]} size={15} /> : <Minus size={15} strokeWidth={3} aria-hidden="true" />) : null,
+    // The letter is in the button's coloured block (same colour as the badge on the board's piece): the icon is only the arrow.
+    icon: letters ? null : arrows ? (choice.square ? null : choice.uci ?<ArrowGlyph uci={choice.uci} orientation={move.color === "w" ? "white" : "black"} color={ARROW_COLORS[index]} size={15} /> : <Minus size={15} strokeWidth={3} aria-hidden="true" />) : null,
     onClick: () => { setHoveredPick(null); onAnswer(choice); },
     onHover: choice.square || choice.uci ? (on: boolean) => setHoveredPick(on ? index : null) : undefined,
   }));

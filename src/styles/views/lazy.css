@@ -2264,7 +2264,6 @@ div.line-nav > button:active:not(:disabled) { transform: scale(.97); filter: bri
    Desktop: the four answers on one line under Galahad, badge above the label. Phone: two columns under the board, without the keyboard shortcut. */
 .training-inspector-content .exercise-actions .exercise-answers { display: grid; flex: 1 1 100%; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
 .training-inspector-content .exercise-actions .exercise-answers > button { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; width: 100%; min-height: 64px; padding: 8px 6px; font-size: var(--fs-sm); line-height: 1.2; text-align: center; white-space: normal; }
-.exercise-actions .answer-badge { display: inline-flex; align-items: center; justify-content: center; padding-bottom: 1px; box-sizing: border-box; flex: none; width: 20px; height: 20px; border: 1.5px solid rgba(255, 255, 255, .92); border-radius: 50%; color: #10151c; font-size: var(--fs-s); font-weight: 850; line-height: 1; box-shadow: 0 2px 7px rgba(0, 0, 0, .45); }
 .exercise-actions .exercise-answers > button { cursor: pointer; }
 /* Step cue « 1 pick A–D → 2 draw arrows »: full-width row above the buttons of the preliminary questions. */
 .training-inspector-content .exercise-actions:not(.is-finished):has(> .exercise-steps) { flex-wrap: wrap; }
@@ -2456,6 +2455,23 @@ div.line-nav > button:active:not(:disabled) { transform: scale(.97); filter: bri
 .training-inspector-content .exercise-actions button[data-arrow-answer]:active:not(:disabled), .training-inspector-content .exercise-actions .exercise-answers > button:active:not(:disabled) { transform: translateY(1px); box-shadow: none; }
 .exercise-panel-workspace .exercise-actions > button[data-arrow-answer] { min-height: var(--tap-xl); padding-inline: 6px; }
 .exercise-actions button[data-arrow-answer] svg { width: 22px; height: 22px; }
+/* A–D answers, "letter block" look: the letter sits in a solid block (colour of the answer's arrow) fused to the button's left edge. */
+.training-inspector-content .exercise-actions button.answer-choice { display: flex; flex-direction: row; align-items: stretch; justify-content: flex-start; gap: 0; padding: 0; overflow: hidden; border-radius: 12px; text-align: left; }
+.exercise-actions .answer-choice .answer-key { flex: 0 0 36px; display: grid; place-items: center; font-size: var(--fs-md, 15px); font-weight: 800; line-height: 1; color: #1b130d; background: var(--col); }
+.exercise-actions .answer-choice .answer-text { flex: 1 1 auto; flex-direction: row; align-items: center; justify-content: space-between; gap: 8px; padding: 6px 10px; }
+.exercise-actions .exercise-answers .answer-choice .answer-text { justify-content: flex-start; padding-block: 8px; }
+.training-inspector-content .exercise-actions .exercise-answers { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+.training-inspector-content .exercise-actions .exercise-answers > button.answer-choice { min-height: 46px; font-size: var(--fs-sm); font-weight: 700; }
+.training-inspector-content .exercise-actions > button.answer-choice[data-arrow-answer] { font-size: var(--fs-xl); }
+.training-inspector-content .exercise-actions > button.answer-choice[data-arrow-answer] .answer-text { justify-content: center; padding-inline: 4px; }
+@media (max-width: 700px) {
+  .exercise-actions .answer-choice .answer-key { flex-basis: 26px; font-size: var(--fs-m); }
+  .exercise-actions .answer-choice .answer-text { gap: 4px; padding-inline: 6px; }
+}
+@media (max-height: 700px) {
+  .training-inspector-content .exercise-actions .exercise-answers > button.answer-choice { min-height: var(--tap-l, 44px); }
+  .exercise-actions .exercise-answers .answer-choice .answer-text { padding-block: 5px; }
+}
 @media (min-width: 901px) and (pointer: fine) {
   :is(.review-layout .review-live-inspector .coach-chat, .exercise-inspector-body > .coach-chat) .coach-message:not(.plain) > .coach-tail { align-self: stretch; height: auto; --tail-d: calc(var(--coach-size) / 2 - 18px); --tail-top: calc(var(--coach-size) / 2 - var(--tail-s) / 2 + clamp(0px, calc(var(--coach-size) + var(--tail-d) - 100%), var(--tail-d))); }
   :is(.review-layout .review-live-inspector .coach-chat, .exercise-inspector-body > .coach-chat) .coach-message:not(.plain) > .coach-tail::before { bottom: auto; top: var(--tail-top); }

@@ -48,11 +48,6 @@ export function ArrowGlyph({ uci, orientation, color, size: baseSize = 16 }: { u
   );
 }
 
-/** An answer's badge (letter on a background of its colour): the same as the one placed on the board's piece. */
-export function LetterBadge({ letter, color }: { letter: string; color: string }) {
-  return <span className="answer-badge" style={{ background: color }} aria-hidden="true">{letter}</span>;
-}
-
 /** One arrow per answer, in the colour of its button; `only` keeps just one, that of the answer given. */
 export function OpponentArrows({ choices, only, orientation, highlighted = null }: { choices: OpponentChoice[]; only?: OpponentChoice; orientation: "white" | "black"; /** Index of the hovered answer: the other arrows fade. */ highlighted?: number | null }) {
   const length = (uci: string) => Math.hypot(uci.charCodeAt(2) - uci.charCodeAt(0), uci.charCodeAt(3) - uci.charCodeAt(1));
