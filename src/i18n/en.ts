@@ -275,6 +275,7 @@ export const en: Record<MessageKey, string> = {
   "position.nextMove": "Next move",
   "position.palette": "Pieces to place",
   "position.eraser": "Eraser: tap a piece to remove it",
+  "position.undo": "Undo the last change",
   "position.actionsTitle": "Actions, castling and FEN",
   "position.blackToMove": "Black to move",
   "position.startPosition": "Starting position",

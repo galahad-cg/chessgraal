@@ -2344,7 +2344,7 @@ div.line-nav > button:active:not(:disabled) { transform: scale(.97); filter: bri
 :root[data-app-scheme="light"] .position-tag-badge { color: color-mix(in srgb, var(--app-green) 62%, #000); }
 /* Edit: the pieces are placed around the board (Black above, White below, swapped when it is flipped), in the usual places of the player names. */
 .review-live-player:has(> .position-palette) { flex: 0 0 auto; min-height: 0; width: min(100%, var(--board-size, 100%)); }
-.review-live-player > .position-palette { width: 100%; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 0; }
+.review-live-player > .position-palette { width: 100%; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 0; }
 .review-live-player > .position-palette .position-tool { aspect-ratio: auto; height: 44px; padding: 1px; }
 .review-live-player > .position-palette .position-tool > svg { height: 100%; width: auto; margin: 0 auto; }
 .review-live-player > .position-palette .position-tool > div { height: 100% !important; width: auto !important; aspect-ratio: 1; margin: 0 auto; }
@@ -2357,7 +2357,7 @@ div.line-nav > button:active:not(:disabled) { transform: scale(.97); filter: bri
   .position-layout .review-live-player:has(> .position-palette) { display: flex; width: 100%; padding: 0; margin: 0; }
 
   /* The board keeps its top common to all tabs: the top row takes the place the palette took. */
-  .position-layout:not(.game-review-layout):not(.catalogue-open) .review-live-workspace > .review-live-board-panel { margin-top: max(6px, calc(var(--pos-board-top) - var(--pos-tabs-h) - var(--pos-tool-h))); }
+  .position-layout:not(.game-review-layout):not(.catalogue-open) .review-live-workspace > .review-live-board-panel { margin-top: max(6px, calc(var(--pos-board-top) - var(--pos-tabs-h) - 44px)); }
 }
 /* Palette as a storage board: square bar of the chessboard's width, stuck to it, pieces separated by a fine line. */
 .review-live-player:has(> .position-palette) { box-sizing: border-box; padding: 0; border-radius: 0; background: color-mix(in srgb, var(--board-dark) 58%, #000); overflow: hidden; }
@@ -2502,4 +2502,20 @@ div.line-nav > button:active:not(:disabled) { transform: scale(.97); filter: bri
 @media (pointer: coarse) {
   .exercise-panel-workspace .review-live-workspace:has(.trap-session.opening-session) { --coach-slot: clamp(54px, calc(100dvh - 100vw - 226px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px)), 290px); }
   .exercise-panel-workspace .review-live-workspace:has(.trap-session.opening-session) .coach-chat { min-height: 54px; }
+}
+/* Edit: eraser and menu leave the rows of pieces. Computer: a bar at the top of the panel (eraser left, menu right), like Exploration's arrows and menu. */
+.position-edit-bar { display: flex; align-items: center; justify-content: space-between; gap: 6px; margin-bottom: 4px; }
+.position-edit-tools { display: flex; gap: 6px; }
+.position-edit-tools > .position-icon-button { box-sizing: border-box; width: 52px; height: 40px; min-height: var(--tap-m); border-radius: var(--app-radius-md); background: var(--app-surface-2); }
+.position-edit-bar .position-menu { display: grid; }
+.position-edit-bar .position-menu .position-icon-button { width: 44px; height: 40px; min-height: var(--tap-m); border-radius: var(--app-radius-md); }
+/* Phone: the same bottom bar as Exploration (menu left, the tool on the right at the « next » arrow's place), the strip between them stays empty. */
+@media (max-width: 900px), (pointer: coarse) {
+  .position-edit-moves .review-live-controls.move-strip-bar.has-leading.has-trailing { grid-template-columns: 44px minmax(0, 1fr) 60px 60px; }
+  .position-edit-moves .review-move-strip { visibility: hidden; }
+  .position-edit-moves .review-live-controls.move-strip-bar :is(.position-eraser, .position-undo) { width: 100%; }
+}
+@media (max-width: 900px), (pointer: coarse) {
+  /* Stuck to the bottom of the screen, edge to edge, where Exploration has its arrows. */
+  .position-layout:not(.game-review-layout) .position-editor > .position-edit-moves { margin: auto 0 0; padding: 0; }
 }
