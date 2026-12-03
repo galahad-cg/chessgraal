@@ -1,4 +1,5 @@
-import { lazy, Suspense, useCallback, useEffect, useRef, useState } from "react";
+import { Suspense, useCallback, useEffect, useRef, useState } from "react";
+import { lazyPreloaded } from "./lib/lazyPreloaded";
 import { TrainingSkeleton } from "./components/TrainingSkeleton";
 import { ReviewSkeleton } from "./components/ReviewSkeleton";
 import { PositionSkeleton } from "./components/PositionSkeleton";
@@ -36,18 +37,12 @@ import { useI18n } from "./hooks/useI18n";
 
 // Views loaded on demand: the library (first screen) no longer waits for the training, review, position, settings and import code.
 // The same chunks are fetched when the browser is idle (see the effect below), so opening a view after launch is instant.
-const loaders = {
-  training: () => import("./components/training/TrainingCenter"),
-  settings: () => import("./components/SettingsView"),
-  import: () => import("./components/ImportView"),
-  position: () => import("./components/PositionView"),
-  review: () => import("./components/review/ReviewView"),
-};
-const TrainingCenter = lazy(loaders.training);
-const SettingsView = lazy(loaders.settings);
-const ImportView = lazy(loaders.import);
-const PositionView = lazy(loaders.position);
-const ReviewView = lazy(loaders.review);
+const TrainingCenter = lazyPreloaded(() => import("./components/training/TrainingCenter"));
+const SettingsView = lazyPreloaded(() => import("./components/SettingsView"));
+const ImportView = lazyPreloaded(() => import("./components/ImportView"));
+const PositionView = lazyPreloaded(() => import("./components/PositionView"));
+const ReviewView = lazyPreloaded(() => import("./components/review/ReviewView"));
+const preloadable = { training: TrainingCenter, settings: SettingsView, import: ImportView, position: PositionView, review: ReviewView };
 
 /** Tab with no address: Games, the first entry of the navigation (import welcome while the library is empty). */
 function defaultTab(_games: LibraryGame[]): "library" | "training" {
@@ -111,7 +106,7 @@ export default function App() {
   // The other views are downloaded in the background once the first screen is up: without it the first visit would wait on the network.
   useEffect(() => {
     // Slow link or data saver: only the light views are fetched ahead; training and position (the heavy ones) wait to be opened.
-    const preload = () => { Object.entries(loaders).forEach(([name, load]) => { if (!savingData() || (name !== "training" && name !== "position")) load().catch(() => undefined); }); };
+    const preload = () => { Object.entries(preloadable).forEach(([name, view]) => { if (!savingData() || (name !== "training" && name !== "position")) view.preload().catch(() => undefined); }); };
     if (typeof window.requestIdleCallback === "function") {
       const idle = window.requestIdleCallback(preload, { timeout: 4000 });
       return () => window.cancelIdleCallback(idle);
