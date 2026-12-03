@@ -5,7 +5,7 @@
   --c-text: #c0caf5; --c-text2: #a9b1d6; --c-mut: #9199ba; --c-mut2: #9298b9;
   --c-acc: #7aa2f7; --c-acc-hover: #97b6fa; --c-acc-text: #b4c9fb; --c-acc-soft: #2c3b66; --c-acc-soft2: #1c2339; --c-acc-line: #5878c8; --c-on-acc: #16161e;
   --c-acc2: #ff9e64; color-scheme: dark;
-  --board-light: #c0caf5; --board-dark: #5f6da6; --lm-w: #19e6ff; --lm-b: #ff9e64;
+  --board-light: #c0caf5; --board-dark: #5f6da6; --lm-w: #19e6ff; --lm-b: #ff9e64; --arrow-choice: #9ece6a; --arrow-choice-d: #7dcfff;
   /* Galahad's bubble in the Review: neutral slate grey, so that the avatar (verdict colour) stands out. */
   --c-coach: #aab3d1;
   /* « Metallic » pieces: black and white take up the theme's favicon tints (Galahad's knight included); steel white here (ivory for Sienne, grey-white for Brocéliande). */
