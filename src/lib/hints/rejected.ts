@@ -64,9 +64,11 @@ export function describeThreatFindings(chess: Chess, square: Square, attackerCol
     if (!piece || piece.color !== victimColor || piece.type === "k") continue;
     const attacked = capturable ? capturable.has(target) : chess.attackers(target, attackerColor).includes(square);
     if (!attacked) continue;
+    // A refuted attacker (taken by a cheaper piece or with no defender) never reaches the lines below: no need to look at the defence.
+    if (refuted) continue;
     // The attacker leaves its square when capturing: it no longer prevents the recapture, even by the king.
     const loose = !isDefended(chess, target, victimColor, square);
-    if (!refuted && (loose || PIECE_VALUES[piece.type] > PIECE_VALUES[attacker.type])) {
+    if (loose || PIECE_VALUES[piece.type] > PIECE_VALUES[attacker.type]) {
       targets.push(describePiece(piece.type, target));
       targetSquares.push(target);
       targetValues.push(PIECE_VALUES[piece.type]);
@@ -111,18 +113,19 @@ export function describeThreatFindings(chess: Chess, square: Square, attackerCol
       }
       const frontValue = PIECE_VALUES[front.type];
       const behindValue = PIECE_VALUES[behind.type];
-      const frontDefended = isDefended(chess, front.square, victimColor);
+      // Computed only when a branch below reads them (each one is a position copy and a move generation).
+      const frontDefended = () => isDefended(chess, front.square, victimColor);
       // The front piece no longer defends the one behind once moved aside.
-      const behindDefended = isDefended(chess, behind.square, victimColor, front.square);
+      const behindDefended = () => isDefended(chess, behind.square, victimColor, front.square);
       const lineMark = () => marks?.push({ square: front.square, from: square, kind: "pin" }, { square: behind.square, from: front.square, kind: "anchor" });
       if (front.type !== "k" && behind.type === "k") {
         lineMark();
         phrases.push(finding("tactic", L(`${describePiece(front.type, front.square)} est cloué${feminine(front.type)} contre ton roi`, `${describePiece(front.type, front.square)} is pinned to your king`), frontValue + 2));
-      } else if (front.type !== "k" && front.type !== "p" && behindValue > frontValue && (!frontDefended || frontValue > PIECE_VALUES[attacker.type])) {
+      } else if (front.type !== "k" && front.type !== "p" && behindValue > frontValue && (!frontDefended() || frontValue > PIECE_VALUES[attacker.type])) {
         lineMark();
         phrases.push(finding("tactic", L(`${describePiece(front.type, front.square)} est cloué${feminine(front.type)} devant ${describePiece(behind.type, behind.square)}`, `${describePiece(front.type, front.square)} is pinned in front of ${describePiece(behind.type, behind.square)}`), behindValue + 2));
       // In check, the opponent must first parry: the front piece has no time to move aside, unless it is the king.
-      } else if ((front.type === "k" || !chess.isCheck()) && frontValue > behindValue && behind.type !== "k" && (front.type === "k" || !frontDefended || frontValue > PIECE_VALUES[attacker.type]) && (!behindDefended || behindValue > PIECE_VALUES[attacker.type])) {
+      } else if ((front.type === "k" || !chess.isCheck()) && frontValue > behindValue && behind.type !== "k" && (front.type === "k" || !frontDefended() || frontValue > PIECE_VALUES[attacker.type]) && (!behindDefended() || behindValue > PIECE_VALUES[attacker.type])) {
         lineMark();
         const canTake = front.type !== "k" && chess.attackers(square, victimColor).includes(front.square);
         const skewer = L(

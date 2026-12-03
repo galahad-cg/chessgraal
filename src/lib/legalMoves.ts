@@ -1,4 +1,4 @@
-import { Chess, type Move } from "chess.js";
+import { Chess, type Move, type Square } from "chess.js";
 
 /** The fields of a chess.js verbose move that the tactical detection reads. */
 export type LegalMove = Pick<Move, "color" | "from" | "to" | "piece" | "captured" | "promotion" | "flags" | "san" | "lan" | "before" | "after">;
@@ -61,7 +61,24 @@ export function legalMoves(position: Chess): LegalMove[] {
   return internals.map((internal) => new LazyMove(before, internal));
 }
 
-type Internals = { _moves(options: { legal: boolean }): InternalMove[]; _makeMove(move: InternalMove): void; _undoMove(): unknown };
+type Internals = { _moves(options: { legal: boolean; square?: Square }): InternalMove[]; _makeMove(move: InternalMove): void; _undoMove(): unknown };
+
+/**
+ * Legal captures on `square` by the side to move, as `position.moves({ verbose: true })` would list them (same moves) but
+ * far cheaper: only the pieces that attack the square are examined, and no notation is computed (each `Move` of chess.js 1.x
+ * regenerates every legal move to write its SAN).
+ */
+export function legalCapturesOn(position: Chess, square: Square): { from: Square; piece: Move["piece"] }[] {
+  const internal = position as unknown as Internals;
+  return position.attackers(square, position.turn()).flatMap((from) =>
+    internal._moves({ legal: true, square: from }).filter((move) => move.captured && squareName(move.to) === square).map((move) => ({ from, piece: move.piece })),
+  );
+}
+
+/** Squares that the piece on `square` can legally capture (the side to move is its own), with no notation computed. */
+export function legalCaptureSquares(position: Chess, square: Square): Square[] {
+  return (position as unknown as Internals)._moves({ legal: true, square }).filter((move) => move.captured).map((move) => squareName(move.to));
+}
 
 /**
  * Like `legalMoves`, but the arrival position of each move is computed upfront, as chess.js does for `Move.after`
