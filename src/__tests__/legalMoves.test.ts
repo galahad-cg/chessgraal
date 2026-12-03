@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { Chess } from "chess.js";
-import { legalMoves, legalMovesWithAfter } from "../lib/legalMoves";
+import { Chess, type Square } from "chess.js";
+import { firstMatingSquare, legalCaptureSquares, legalCapturesOn, legalMoves, legalMovesWithAfter, withMovePlayed } from "../lib/legalMoves";
 
 const FIELDS = ["color", "from", "to", "piece", "captured", "promotion", "flags", "san", "lan", "before", "after"] as const;
 
@@ -58,6 +58,87 @@ describe("legalMovesWithAfter", () => {
       actual.forEach((move, i) => { for (const field of FIELDS) expect([field, move[field]]).toEqual([field, expected[i][field]]); });
       expect(actual).toHaveLength(expected.length);
       expect(position.isThreefoldRepetition()).toBe(false);
+    }
+  });
+});
+
+describe("firstMatingSquare and withMovePlayed", () => {
+  function mateByVerbose(position: Chess): string | null {
+    for (const move of position.moves({ verbose: true })) {
+      position.move(move);
+      const mate = position.isCheckmate();
+      position.undo();
+      if (mate) return move.to;
+    }
+    return null;
+  }
+
+  it("rend l'arrivée du premier mat comme le parcours des coups verbeux, position intacte", { timeout: 30000 }, () => {
+    let seed = 99;
+    const random = () => { seed = (seed * 1103515245 + 12345) % 2147483648; return seed / 2147483648; };
+    const check = (position: Chess) => {
+      const fen = position.fen();
+      expect(firstMatingSquare(position)).toBe(mateByVerbose(position));
+      expect(position.fen()).toBe(fen);
+    };
+    for (const fen of SPECIAL) check(new Chess(fen));
+    for (let game = 0; game < 3; game++) {
+      const position = new Chess();
+      for (let ply = 0; ply < 80 && !position.isGameOver(); ply++) {
+        check(position);
+        const moves = position.moves({ verbose: true });
+        position.move(moves[Math.floor(random() * moves.length)]);
+      }
+    }
+  });
+
+  it("joue un coup sur la position, lit le résultat, puis le reprend", () => {
+    for (const fen of SPECIAL) {
+      const position = new Chess(fen);
+      const before = position.fen();
+      for (const move of position.moves({ verbose: true })) {
+        const copy = new Chess(before);
+        copy.move({ from: move.from, to: move.to, promotion: move.promotion });
+        const seen = withMovePlayed(position, move, (played) => [played.fen(), played.isCheck(), played.isGameOver(), played.turn()]);
+        expect(seen).toEqual([copy.fen(), copy.isCheck(), copy.isGameOver(), copy.turn()]);
+        expect(position.fen()).toBe(before);
+      }
+    }
+    expect(() => withMovePlayed(new Chess(), { from: "e2", to: "e5" }, () => 0)).toThrow();
+  });
+});
+
+describe("legalCapturesOn and legalCaptureSquares", () => {
+  const SQUARES = ["a", "b", "c", "d", "e", "f", "g", "h"].flatMap((file) => [1, 2, 3, 4, 5, 6, 7, 8].map((rank) => `${file}${rank}` as Square));
+
+  function expectSameAsVerbose(position: Chess) {
+    const verbose = position.moves({ verbose: true });
+    for (const square of SQUARES) {
+      const expected = verbose.filter((move) => move.to === square && move.captured).map((move) => `${move.from}${move.piece}`);
+      const actual = legalCapturesOn(position, square).map(({ from, piece }) => `${from}${piece}`);
+      // Promotions appear four times in chess.js, once here per generated move: the set of capturers is what counts.
+      expect([...new Set(actual)].sort()).toEqual([...new Set(expected)].sort());
+      const own = position.get(square);
+      if (own?.color === position.turn()) {
+        expect(new Set(legalCaptureSquares(position, square))).toEqual(new Set(position.moves({ square, verbose: true }).filter((move) => move.captured).map((move) => move.to)));
+      }
+    }
+  }
+
+  it("rend les mêmes captures que les coups verbeux de chess.js sur des positions particulières", () => {
+    for (const fen of SPECIAL) expectSameAsVerbose(new Chess(fen));
+  });
+
+  it("rend les mêmes captures le long de parties aléatoires", { timeout: 30000 }, () => {
+    let seed = 777;
+    const random = () => { seed = (seed * 1103515245 + 12345) % 2147483648; return seed / 2147483648; };
+    for (let game = 0; game < 3; game++) {
+      const position = new Chess();
+      for (let ply = 0; ply < 70 && !position.isGameOver(); ply++) {
+        expectSameAsVerbose(position);
+        const moves = position.moves({ verbose: true });
+        position.move(moves[Math.floor(random() * moves.length)]);
+      }
     }
   });
 });

@@ -1,6 +1,7 @@
 /** Explanation of the opponent's reply and positional flaws. */
 import { Chess, type Color, type Move, type Square } from "chess.js";
 import { deflectionText, lineDeflection } from "../deflection";
+import { legalCapturesOn } from "../legalMoves";
 import { definite, exchangeGain, feminine, finding, type Finding, HARMLESS_GAP_CP, inFrench, isDefended, L, materialOf, noThreatFallback, parseUci, pick, PIECE_ARTICLES, PIECE_NAMES, PIECE_POSSESSIVES, PIECE_VALUES, piecesAlongRay, replayLine, type ReplyContext, SQUARES, squareValues, threatVerbs, withTurn } from "./core";
 import { declinedCapture, deflectionWeight, lineFollowUp, passedPawns } from "./line";
 import { type ThreatMark } from "./marks";
@@ -266,11 +267,11 @@ export function replyExplanation(candidateFen: string, replyUci: string, pv?: st
   const followUp = !findings.length && pv ? lineFollowUp(candidateFen, pv) : null;
   if (followUp) findings.push(finding("line", followUp, findingWeight(followUp)));
   // Capture with check that can be recaptured: the recapture changes everything, nobody stays en prise for all that.
-  const exchangeGoesOn = Boolean(move.captured) && chess.isCheck() && chess.moves({ verbose: true }).some((m) => m.to === move.to && m.captured);
+  const exchangeGoesOn = Boolean(move.captured) && chess.isCheck() && legalCapturesOn(chess, move.to).length > 0;
   if (!findings.length && move.captured && !exchangeGoesOn) {
     const victimColor = move.color === "w" ? "b" : "w";
     // If the piece that has just captured can be recaptured, it no longer attacks anything after the exchange.
-    const recapturable = chess.moves({ verbose: true }).some((m) => m.to === move.to && m.captured);
+    const recapturable = legalCapturesOn(chess, move.to).length > 0;
     const hanging = SQUARES.flatMap((sq) => {
       const piece = chess.get(sq);
       return piece && piece.color === victimColor && piece.type !== "k" && piece.type !== "p" && sq !== move.to && chess.attackers(sq, move.color).some((from) => !(recapturable && from === move.to)) && !isDefended(chess, sq, victimColor) ? [{ type: piece.type, square: sq }] : [];
@@ -429,7 +430,7 @@ export function captureReason(before: Chess, square: Square, attackerColor: "w" 
     simulated.remove(square);
     simulated.remove(mover);
     simulated.put({ type: victim.type, color: attackerColor }, square);
-    legalFrom = new Set(simulated.moves({ verbose: true }).filter((m) => m.to === square && m.captured).map((m) => m.from));
+    legalFrom = new Set(legalCapturesOn(simulated, square).map(({ from }) => from));
   } catch {
     return null;
   }
@@ -440,7 +441,7 @@ export function captureReason(before: Chess, square: Square, attackerColor: "w" 
     try {
       const played = new Chess(before.fen().split(" ").map((part, index) => (index === 1 ? attackerColor : index === 3 ? "-" : part)).join(" "));
       played.move({ from: mover, to: square, promotion: "q" });
-      if (played.moves({ verbose: true }).some((m) => m.to === square && m.captured)) return null;
+      if (legalCapturesOn(played, square).length > 0) return null;
     } catch {
       // Move that cannot be replayed: we keep the static analysis.
     }

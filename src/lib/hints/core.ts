@@ -1,6 +1,7 @@
 /** Constants, piece names and small utilities shared by the other hint files. */
 import { Chess, type Move, type Square } from "chess.js";
 import { applyUci } from "../exerciseSequence";
+import { legalCaptureSquares, legalCapturesOn } from "../legalMoves";
 import { getActiveLanguage } from "../../i18n";
 
 /**
@@ -196,7 +197,7 @@ export const describePiece = (type: keyof typeof PIECE_NAMES, square: Square) =>
 /** Squares the piece on `square` can legally capture (pins respected); null if the position does not lend itself to it. */
 export function legalCaptureTargets(chess: Chess, square: Square, color: "w" | "b"): Set<Square> | null {
   try {
-    return new Set(withTurn(chess.fen(), color).moves({ square, verbose: true }).filter((m) => m.captured).map((m) => m.to));
+    return new Set(legalCaptureSquares(withTurn(chess.fen(), color), square));
   } catch {
     return null;
   }
@@ -217,8 +218,7 @@ export function isDefended(chess: Chess, square: Square, color: "w" | "b", ignor
     // In check, only the moves that parry are legal: the guard will recapture once the check is parried.
     const guards = simulated.attackers(square, color);
     if (simulated.isCheck()) return guards.length > 0;
-    // A legal recapture comes from a piece that attacks the square: only those are examined (and only their own moves), not the whole position.
-    return guards.some((from) => simulated.moves({ square: from, verbose: true }).some((m) => m.to === square && m.captured));
+    return legalCapturesOn(simulated, square).length > 0;
   } catch {
     return chess.attackers(square, color).length > 0;
   }
@@ -227,9 +227,7 @@ export function isDefended(chess: Chess, square: Square, color: "w" | "b", ignor
 /** Value of the least valuable piece of `color` that can legally capture on `square`; null if none. */
 export function cheapestRecapture(chess: Chess, square: Square, color: "w" | "b"): number | null {
   try {
-    const side = withTurn(chess.fen(), color);
-    // Only the pieces that attack the square can capture there: their moves are generated one by one, not those of the whole position.
-    const values = side.attackers(square, color).flatMap((from) => side.moves({ square: from, verbose: true }).filter((m) => m.to === square && m.captured).map((m) => PIECE_VALUES[m.piece]));
+    const values = legalCapturesOn(withTurn(chess.fen(), color), square).map(({ piece }) => PIECE_VALUES[piece]);
     return values.length ? Math.min(...values) : null;
   } catch {
     return null;
