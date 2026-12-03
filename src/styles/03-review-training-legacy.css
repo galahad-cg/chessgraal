@@ -5,7 +5,7 @@
   --cls-ink: #16161e;
 }
 .candidate-controls { display:flex; flex-wrap:wrap; align-items:center; gap:7px; margin-top:10px; }
-.candidate-controls span { flex:1 1 100%; color:var(--c-mut); font-size:12px; }
+.candidate-controls span { flex:1 1 100%; color:var(--c-mut); font-size: var(--fs-s); }
 .candidate-controls button { border:1px solid var(--app-border); background:var(--app-surface-2); color:inherit; padding:7px 9px; border-radius:var(--app-radius-sm); cursor:pointer; }
 .candidate-controls button:disabled { opacity:.4; cursor:not-allowed; }
 /* Iteration 8 — training center */
@@ -20,7 +20,7 @@
    ========================================================= */
 @media (min-width: 901px) and (pointer: fine) {
   .app-shell:has(.review-layout) { height: 100dvh; min-height: 0; overflow: hidden; }
-  .app-shell:has(.review-layout) .app-tabs { flex: 0 0 48px; min-height: 48px; }
+  .app-shell:has(.review-layout) .app-tabs { flex: 0 0 48px; min-height: var(--tap-xl); }
   .app-shell:has(.review-layout) .app-view { min-height: 0; overflow: hidden; }
           }
 /* All boards (Review, Position, Training…): a gesture on a square does not scroll the page (otherwise Chrome reports « Ignored attempt to cancel a touchend »). */

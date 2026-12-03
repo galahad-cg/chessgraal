@@ -2,7 +2,6 @@
   display: grid;
   grid-template-columns: 84px minmax(0, 1fr);
   grid-template-rows: minmax(0, 1fr);
-  height: 100dvh;
   min-height: 0;
   overflow: hidden;
   background: var(--app-bg-fx), var(--app-bg);
@@ -19,7 +18,7 @@
   padding: 14px 4px 12px;
   border-right: 1px solid var(--app-border);
   background: var(--app-surface);
-}.sidebar-section-label { display:none; }.app-tabs { display:flex; flex-direction:column; align-items:stretch; align-self:stretch; gap:6px; padding:0; overflow:visible; border:0; background:transparent; }.app-tab { position:relative; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:4px; width:100%; min-height:54px; padding:6px 0; border:1px solid transparent; border-radius:10px; color:var(--c-text2); font-size:11px; font-weight:650; }.app-tab>span { display:block; max-width:100%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; line-height:1.1; }/* The label is always displayed under the icon (no more tooltip). */.app-tab[data-label]::after { display:none; }.app-tab svg { flex:0 0 auto; color:var(--c-mut); }
+}.sidebar-section-label { display:none; }.app-tabs { display:flex; flex-direction:column; align-items:stretch; align-self:stretch; gap:6px; padding:0; overflow:visible; border:0; background:transparent; }.app-tab { position:relative; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:4px; width:100%; min-height:54px; padding:6px 0; border:1px solid transparent; border-radius: var(--app-radius-md); color:var(--c-text2); font-size: var(--fs-xs); font-weight:650; }.app-tab>span { display:block; max-width:100%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; line-height:1.1; }/* The label is always displayed under the icon (no more tooltip). */.app-tab[data-label]::after { display:none; }.app-tab svg { flex:0 0 auto; color:var(--c-mut); }
 @media (hover: hover) { .app-tab:hover:not(:disabled) { border-color:var(--c-line); background:var(--c-surf); } }
 .app-tab.active { border-color:var(--c-acc-soft); background:var(--c-acc-soft); color:var(--c-text); }
 .app-tab.active svg { color:var(--c-acc-text); }
@@ -34,7 +33,7 @@
  .app-sidebar { order:2; flex:0 0 auto; flex-direction:row; align-items:stretch; gap:0; min-height:0; padding:8px 6px calc(4px + env(safe-area-inset-bottom)); border-right:0; border-top:1px solid var(--c-surf2); }
  .app-tabs { flex:3 1 0; flex-direction:row; justify-content:stretch; gap:4px; overflow:visible; }
  .app-tabs-bottom { flex:1 1 0; margin:0 0 0 4px; }
- .app-tab { flex:1 1 0; flex-direction:column; gap:1px; width:auto; min-width:0; min-height:44px; padding:3px 2px; font-size:11px; }
+ .app-tab { flex:1 1 0; flex-direction:column; gap:1px; width:auto; min-width:0; min-height: var(--tap-l); padding:3px 2px; font-size: var(--fs-xs); }
  .app-tab>span { display:block; max-width:100%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
  .app-tab svg { width:18px; height:18px; }
  .app-tab[data-label]::after { display:none; }
@@ -45,7 +44,7 @@
 /* Back from a sub-screen: thin bar at the top of the content; the screen below takes the remaining height. */
 .back-bar { flex:0 0 auto; display:flex; align-items:center; padding:6px 10px 0; }
 .back-bar.is-covered { visibility:hidden; }
-.back-bar-button { display:inline-flex; align-items:center; gap:2px; max-width:100%; min-height:36px; padding:0 12px 0 6px; border:0; border-radius:8px; background:transparent; color:var(--c-text2); font-size:var(--fs-s); font-weight:650; cursor:pointer; }
+.back-bar-button { display:inline-flex; align-items:center; gap:2px; max-width:100%; min-height: var(--tap-s); padding:0 12px 0 6px; border:0; border-radius: var(--app-radius-md); background:transparent; color:var(--c-text2); font-size:var(--fs-s); font-weight:650; cursor:pointer; }
 .back-bar-button span { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
 .back-bar-button svg { flex:0 0 auto; color:var(--c-mut); }
 @media (hover: hover) { .back-bar-button:hover { background:var(--c-surf2); color:var(--c-text); } }
@@ -74,7 +73,7 @@
 @media (min-width: 901px) and (pointer: fine) {
   /* Board screens (Review, Training): the bar floats so the board keeps its height. The Review is mounted behind the other tabs, hence the tab test. */
   .app-shell:has(.review-layout) .app-view:is([data-tab="results"], [data-tab="training"]) .back-bar { position:absolute; top:2px; left:8px; z-index:5; padding:0; }
-  .app-shell:has(.review-layout) .app-view:is([data-tab="results"], [data-tab="training"]) .back-bar-button { min-height:30px; padding:0 4px; }
+  .app-shell:has(.review-layout) .app-view:is([data-tab="results"], [data-tab="training"]) .back-bar-button { min-height: 30px; padding:0 4px; }
 }
 /* =========================================================
    ITERATION 23 — Evaluation bar and comparative Review (White / Black, per phase)
@@ -85,7 +84,7 @@
 .training-center { display:flex; flex-direction:column; width:100%; height:100%; min-width:0; min-height:0; margin:0; padding:0 13px; overflow:hidden; color:var(--app-text); }
 .action-icon { flex:none; }
 .training-details { margin:0 0 10px; border:1px solid var(--app-border); border-radius:var(--app-radius-lg); background:var(--app-surface); }
-.training-details > summary { padding:12px 14px; color:var(--c-text2); font-size:12px; font-weight:700; cursor:pointer; list-style:none; }
+.training-details > summary { padding:12px 14px; color:var(--c-text2); font-size: var(--fs-s); font-weight:700; cursor:pointer; list-style:none; }
 .training-details > summary::-webkit-details-marker { display:none; }
 .training-details > summary::after { content:"▾"; float:right; transition:transform .15s; }
 .training-details[open] > summary::after { transform:rotate(180deg); }
@@ -100,31 +99,31 @@
 /* Training page placeholder: it is mounted by TrainingSkeleton only after a delay (a fast load never shows it) and fades in, then keeps the layout of the real page. */
 .training-skeleton { animation:sk-appear .25s ease-out; }
 .training-skeleton .sk-block { opacity:.55; }
-.sk-block { display:block; border-radius:8px; background:linear-gradient(90deg, var(--c-line) 25%, var(--c-line2) 50%, var(--c-line) 75%); background-size:200% 100%; animation:sk-shimmer 1.6s ease-in-out infinite; }
+.sk-block { display:block; border-radius: var(--app-radius-md); background:linear-gradient(90deg, var(--c-line) 25%, var(--c-line2) 50%, var(--c-line) 75%); background-size:200% 100%; animation:sk-shimmer 1.6s ease-in-out infinite; }
 .skeleton-grid { box-sizing:border-box; display:flex; flex-direction:column; width:100%; height:100%; padding-inline:12px; }
 .skeleton-board { aspect-ratio:1; }
 .skeleton-inspector { display:flex; flex-direction:column; min-width:0; overflow:hidden; border-radius:var(--app-radius-md); background:var(--app-surface); }
 .skeleton-tabs { display:flex; gap:14px; padding:16px 20px; border-bottom:1px solid var(--c-line); }
 .skeleton-tab { flex:1; height:12px; }
 .skeleton-body { display:flex; flex-direction:column; gap:14px; padding:14px; }
-.skeleton-pill { height:38px; border-radius:10px; }
-.skeleton-card { height:76px; border-radius:12px; }
+.skeleton-pill { height:38px; border-radius: var(--app-radius-md); }
+.skeleton-card { height:76px; border-radius: var(--app-radius-lg); }
 .skeleton-switch { display:grid; grid-template-columns:repeat(4, 1fr); gap:6px; }
-.skeleton-switch .sk-block { height:36px; border-radius:10px; }
+.skeleton-switch .sk-block { height:36px; border-radius: var(--app-radius-md); }
 .skeleton-metrics { display:grid; grid-template-columns:repeat(2, 1fr); gap:8px; }
 .skeleton-actions { display:none; }
 .skeleton-link { align-self:center; height:10px; }
 /* Review summary: table of rows, curve, « Start » button. */
 .skeleton-table { display:flex; flex-direction:column; gap:3px; }
-.skeleton-row { height:30px; border-radius:6px; }
-.skeleton-graph { height:110px; border-radius:10px; }
+.skeleton-row { height:30px; border-radius: var(--app-radius-sm); }
+.skeleton-graph { height:110px; border-radius: var(--app-radius-md); }
 .skeleton-start { margin-top:auto; }
 /* Position: coach's bubble, move chips (phone), navigation bar, variations line (desktop). */
-.skeleton-bubble { height:90px; border-radius:16px; }
+.skeleton-bubble { height:90px; border-radius: var(--app-radius-lg); }
 .skeleton-chips { display:none; }
-.skeleton-chip { height:36px; flex:0 0 122px; border-radius:10px; }
+.skeleton-chip { height:36px; flex:0 0 122px; border-radius: var(--app-radius-md); }
 .skeleton-bar { display:flex; gap:8px; }
-.skeleton-nav { width:46px; height:40px; border-radius:10px; }
+.skeleton-nav { width:46px; height:40px; border-radius: var(--app-radius-md); }
 .skeleton-nav-wide { width:100px; }
 .skeleton-card-tall { height:96px; }
 .skeleton-title { width:62%; height:22px; }
@@ -134,8 +133,8 @@
 @media (min-width: 901px) and (pointer: fine) {
  .skeleton-grid { --board-size:min(900px, max(280px, calc(100dvh - 96px))); display:grid; grid-template-columns:30px minmax(280px, min(60vw, var(--board-size), calc(100% - 446px))) clamp(372px, calc(100% - var(--board-size) - 74px), 460px); justify-content:center; align-items:center; gap:22px; container-type:inline-size; }
  /* The training home shows no evaluation bar, but its column stays reserved: the gauge is invisible so the board keeps the real page's position. */
- .skeleton-gauge { visibility:hidden; width:30px; height:max(280px, min(60vw, var(--board-size), calc(100cqw - 446px))); border-radius:3px; }
- .skeleton-board { width:100%; border-radius:3px; }
+ .skeleton-gauge { visibility:hidden; width:30px; height:max(280px, min(60vw, var(--board-size), calc(100cqw - 446px))); border-radius: var(--app-radius-xs); }
+ .skeleton-board { width:100%; border-radius: var(--app-radius-xs); }
  .skeleton-inspector { align-self:stretch; }
  .position-skeleton .skeleton-gauge { visibility:visible; }
 }
@@ -156,7 +155,7 @@
  /* Position on a phone: everything stacks in the real view's order (tabs, thin gauge, bubble, edge-to-edge board, chips, bar). */
  .position-skeleton .skeleton-inspector, .position-skeleton .skeleton-body { display:contents; }
  .position-skeleton .skeleton-tabs { order:0; padding:16px 20px; gap:20px; }
- .position-skeleton .skeleton-gauge { display:block; visibility:visible; order:1; width:auto; height:20px; margin:8px 8px 0; border-radius:10px; }
+ .position-skeleton .skeleton-gauge { display:block; visibility:visible; order:1; width:auto; height:20px; margin:8px 8px 0; border-radius: var(--app-radius-md); }
  .position-skeleton .skeleton-bubble { order:2; height:84px; margin:14px 10px 18px; }
  .position-skeleton .skeleton-board { display:block; order:3; width:100%; border-radius:0; }
  .position-skeleton .skeleton-chips { order:4; display:flex; gap:8px; margin:14px 8px 0; }

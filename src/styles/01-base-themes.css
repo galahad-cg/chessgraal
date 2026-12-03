@@ -117,10 +117,22 @@
   unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
 }:root {
   --font-display: "Fraunces", "Iowan Old Style", "Palatino Linotype", Georgia, serif;
-  /* Text scale: small (labels, captions), medium (body), large (card titles). */
+  /* Text scale. Under 11 px (micro labels) and SVG units stay literal. */
+  --fs-xs: 11px;
   --fs-s: 12px;
+  --fs-sm: 13px;
   --fs-m: 14px;
   --fs-l: 16px;
+  --fs-xl: 18px;
+  --fs-2xl: 20px;
+  --fs-3xl: 24px;
+  --fs-4xl: 28px;
+  /* Minimum heights of controls: compact, small, medium, touch (44 px, the usual minimum on touch screens), large. */
+  --tap-xs: 32px;
+  --tap-s: 36px;
+  --tap-m: 40px;
+  --tap-l: 44px;
+  --tap-xl: 48px;
   font-family: Inter, ui-sans-serif, system-ui, -apple-system,
     BlinkMacSystemFont, "Segoe UI", sans-serif;  color: var(--app-text);
   background: var(--app-bg);
@@ -151,6 +163,7 @@
   --c-danger-bg: #291c19; --c-danger-bg-hover: #38211e; --c-danger-line: #59302b; --c-danger-line-hover: #8a443b; --c-danger-text: #e5a096;
   --app-surface-raised: var(--c-surf3);
   --app-accent-soft: var(--c-line);
+  --app-radius-xs: 4px;
   --app-radius-sm: 6px;
   --app-radius-md: 10px;
   --app-radius-lg: 14px;
@@ -205,7 +218,7 @@ select {
   left: 8px;
   padding: 10px 16px;
   border: 0;
-  border-radius: 8px;
+  border-radius: var(--app-radius-md);
   background: var(--c-acc);
   color: var(--c-on-acc);
   font: inherit;
@@ -224,11 +237,12 @@ select:focus-visible {
 }button:disabled {
   cursor: not-allowed;
   opacity: 0.55;
-}.app-shell {
+}/* Pinned to the visible window rather than sized in dvh: in an installed PWA on Android, 100dvh can be taller than the visible area
+   (stale after a resume or a bar change), which pushed the bottom navigation bar off screen. */.app-shell {
+  position: fixed;
+  inset: 0;
   display: flex;
   flex-direction: column;
-  width: 100%;
-  height: 100dvh;
   min-height: 0;
   overflow: hidden;
   background: transparent;

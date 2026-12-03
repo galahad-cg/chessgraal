@@ -90,11 +90,11 @@
 .coach-avatar[data-mood="sleeping"] .coach-lid { transition-duration: 2.4s; }
 .coach-zzz { position: absolute; z-index: 1; top: -8px; left: 22%; width: 20px; height: 24px; pointer-events: none; }
 .coach-zzz i { position: absolute; left: 0; bottom: 0; color: color-mix(in srgb, var(--sleep) 70%, #fff); font-family: inherit; font-size: var(--fs-s); font-style: normal; font-weight: 800; opacity: 0; animation: coach-zzz 3.6s ease-in 3.4s infinite; }
-.coach-zzz i:nth-child(2) { animation-delay: 4.6s; font-size: 13px; }
-.coach-zzz i:nth-child(3) { animation-delay: 5.8s; font-size: 15px; }
+.coach-zzz i:nth-child(2) { animation-delay: 4.6s; font-size: var(--fs-sm); }
+.coach-zzz i:nth-child(3) { animation-delay: 5.8s; font-size: var(--fs-l); }
 .coach-message.asleep .coach-bubble { border-color: color-mix(in srgb, var(--sleep) 30%, transparent); background: linear-gradient(150deg, color-mix(in srgb, var(--sleep) 14%, #1b1d22), color-mix(in srgb, var(--sleep) 8%, #14161a)); box-shadow: 0 8px 20px rgba(0, 0, 0, .45); color: color-mix(in srgb, var(--sleep) 50%, #e6e6e6); }
 .coach-message.plain .coach-bubble { flex: 1; max-width: 100%; }
-.coach-bubble { position: relative; min-width: 0; max-width: calc(100% - var(--coach-size) - 12px); padding: 11px 14px 12px; border: 1px solid color-mix(in srgb, var(--coach-tint) 50%, transparent); border-radius: 18px; background: linear-gradient(150deg, color-mix(in srgb, var(--coach-tint) 18%, var(--c-surf)), color-mix(in srgb, var(--coach-tint) 9%, var(--c-surf))); box-shadow: 0 8px 20px rgba(0, 0, 0, .35); color: var(--c-text); font-size: 13px; line-height: 1.55; }
+.coach-bubble { position: relative; min-width: 0; max-width: calc(100% - var(--coach-size) - 12px); padding: 11px 14px 12px; border: 1px solid color-mix(in srgb, var(--coach-tint) 50%, transparent); border-radius: 18px; background: linear-gradient(150deg, color-mix(in srgb, var(--coach-tint) 18%, var(--c-surf)), color-mix(in srgb, var(--coach-tint) 9%, var(--c-surf))); box-shadow: 0 8px 20px rgba(0, 0, 0, .35); color: var(--c-text); font-size: var(--fs-sm); line-height: 1.55; }
 .coach-bubble p { margin: 0; }
 .coach-bubble strong + p { margin-top: 4px; }
 .coach-rest { visibility: hidden; }
