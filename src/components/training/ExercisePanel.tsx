@@ -189,9 +189,10 @@ export default function ExercisePanel({
   // « Où est sa faiblesse ? »: the proposed pieces can be clicked, the hand cursor says so.
   // Hovering an A–D button lights up its piece's square in the same way.
   const [hoveredPick, setHoveredPick] = useState<number | null>(null);
-  const pickHalo = (index: number): CSSProperties => ({ boxShadow: `inset 0 0 0 4px ${ARROW_COLORS[index]}`, backgroundColor: `color-mix(in srgb, ${ARROW_COLORS[index]} 28%, transparent)` });
+  // The square itself is tinted in the answer's colour (its background, so the piece keeps its own colours); hovered, the tint is stronger.
+  const pickTint = (index: number, strong: boolean): CSSProperties => ({ boxShadow: `inset 0 0 0 ${strong ? 4 : 3}px ${ARROW_COLORS[index]}`, backgroundColor: `color-mix(in srgb, ${ARROW_COLORS[index]} ${strong ? 70 : 55}%, transparent)` });
   const hintedSquareStyles = asksWeakness && weakness
-    ? mergeSquareStyles(hintedBase, Object.fromEntries(weakness.choices.flatMap((choice, index) => choice.square ? [[choice.square, { cursor: "pointer", "--pick": ARROW_COLORS[index], ...(hoveredPick === index ? pickHalo(index) : {}) } as CSSProperties]] : [])))
+    ? mergeSquareStyles(hintedBase, Object.fromEntries(weakness.choices.flatMap((choice, index) => choice.square ? [[choice.square, { cursor: "pointer", "--pick": ARROW_COLORS[index], ...(settings.showArrows ? pickTint(index, hoveredPick === index) : {}) } as CSSProperties]] : [])))
     : hintedBase;
   // Bubble term touched (fork, pin, discovery…): the move is played on the board and its arrows are drawn there.
   const { termShown, onTermOpen } = useTermIllustration({ fen, lineSteps, lineIndex, lineStartFen, tentative, finished, wrong, currentStepFen, expectedUci: stepExpectedUci ?? move.bestUci ?? move.pv?.[0], playBoardSound });
@@ -515,7 +516,6 @@ hintLevel={hintLevel}
             refusedChoices={refusedAsk}
             quizChoices={asksRefutation ? quiz?.choices : null}
             hoveredChoice={hoveredPick}
-            weaknessChoices={asksWeakness ? weakness?.choices : null}
             candidateArrows={candidates.arrows}
             asksQuestion={asksQuestion}
             dragArrow={dragArrow.uci}

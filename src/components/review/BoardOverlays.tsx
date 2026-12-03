@@ -111,18 +111,6 @@ export function VerdictBadge({ square, orientation, classification, san, calcula
   );
 }
 
-/** Squares tinted in the colour of an answer (A, B, C, D): link an answer to the piece it cites, the colour being that of its button's letter block. */
-export function SquareTints({ tints, orientation }: { tints: { square: string; color: string }[]; orientation: "white" | "black" }) {
-  return (
-    <>
-      {tints.map(({ square, color }) => {
-        const { column, row } = squareToCell(square, orientation);
-        return <span key={square} className="square-tint" style={{ left: `${column * 12.5}%`, top: `${row * 12.5}%`, ["--tint" as string]: color }} aria-hidden="true" />;
-      })}
-    </>
-  );
-}
-
 // Hairline per side, in board units (1 = one square): ≈ 0.75 px for a ~600 px board.
 const ARROW_EDGE = 0.007;
 /** Offset (in squares) of the knight lines' elbow towards the inside of the L. */
