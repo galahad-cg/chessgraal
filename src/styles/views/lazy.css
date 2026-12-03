@@ -2456,7 +2456,7 @@ div.line-nav > button:active:not(:disabled) { transform: scale(.97); filter: bri
 .exercise-panel-workspace .exercise-actions > button[data-arrow-answer] { min-height: var(--tap-xl); padding-inline: 6px; }
 .exercise-actions button[data-arrow-answer] svg { width: 22px; height: 22px; }
 /* A–D answers, "letter block" look: the letter sits in a solid block (colour of the answer's arrow) fused to the button's left edge. */
-.training-inspector-content .exercise-actions button.answer-choice { display: flex; flex-direction: row; align-items: stretch; justify-content: flex-start; gap: 0; padding: 0; overflow: hidden; border-radius: 12px; text-align: left; }
+:is(.training-inspector-content, .exercise-panel-workspace) .exercise-actions button.answer-choice.answer-choice { display: flex; flex-direction: row; align-items: stretch; justify-content: flex-start; gap: 0; padding: 0; overflow: hidden; border-radius: 12px; text-align: left; }
 .exercise-actions .answer-choice .answer-key { flex: 0 0 36px; display: grid; place-items: center; font-size: var(--fs-md, 15px); font-weight: 800; line-height: 1; color: #1b130d; background: var(--col, color-mix(in srgb, var(--app-text) 18%, var(--app-surface-2))); }
 /* An answer that designates nothing on the board (« the other », « why it works ») has no colour to link: its letter block stays neutral. */
 .exercise-actions .answer-choice:not([style*="--col"]) .answer-key { color: var(--app-text); }
@@ -2466,6 +2466,7 @@ div.line-nav > button:active:not(:disabled) { transform: scale(.97); filter: bri
 .training-inspector-content .exercise-actions .exercise-answers > button.answer-choice { min-height: 46px; font-size: var(--fs-sm); font-weight: 700; }
 .training-inspector-content .exercise-actions > button.answer-choice[data-arrow-answer] { font-size: var(--fs-xl); }
 .training-inspector-content .exercise-actions > button.answer-choice[data-arrow-answer] .answer-text { justify-content: center; padding-inline: 4px; }
+.exercise-actions button.answer-choice[data-arrow-answer] .answer-text svg { width: 17px; height: 17px; flex: none; }
 @media (max-width: 700px) {
   .exercise-actions .answer-choice .answer-key { flex-basis: 26px; font-size: var(--fs-m); }
   .exercise-actions .answer-choice .answer-text { gap: 4px; padding-inline: 6px; }
