@@ -1,8 +1,7 @@
 import type { ComponentProps } from "react";
-import { BestMovesArrows, ContestLines, SquareBadges, VerdictBadge } from "../review/BoardOverlays";
+import { BestMovesArrows, ContestLines, VerdictBadge } from "../review/BoardOverlays";
 import PromotionPicker from "../board/PromotionPicker";
-import { ANSWER_KEYS } from "../../lib/hints";
-import { ARROW_COLORS, OpponentArrows } from "./OpponentChoices";
+import { OpponentArrows } from "./OpponentChoices";
 import type { OpponentChoice, OpponentQuestion } from "../../lib/hints";
 import type { TacticIllustration } from "../../lib/tacticIllustration";
 import type { LineCue } from "../../lib/hints";
@@ -29,7 +28,6 @@ export default function ExerciseBoardOverlays({
   quizChoices,
   hoveredChoice = null,
   refusedChoices = [],
-  weaknessChoices = null,
   candidateArrows = null,
   dragArrow = null,
   reveal,
@@ -61,7 +59,6 @@ export default function ExerciseBoardOverlays({
   refusedChoices?: number[];
   /** « Tes échecs et tes prises ? »: the moves shown by the player, then those that were missing. */
   /** « Où est sa faiblesse ? »: a coloured lettered badge on the piece of each answer. */
-  weaknessChoices?: OpponentChoice[] | null;
   candidateArrows?: { found: string[]; missed: string[] } | null;
   /** Arrow being drawn during a drag (arrow exercises), from the piece's square to the hovered square. */
   dragArrow?: string | null;
@@ -93,7 +90,6 @@ export default function ExerciseBoardOverlays({
       )}
       {asksQuestion && question && arrowsEnabled && <OpponentArrows choices={question.choices.map((choice, index) => (refusedChoices.includes(index) ? { ...choice, uci: undefined } : choice))} orientation={orientation} highlighted={hoveredChoice} />}
       {quizChoices && arrowsEnabled && <OpponentArrows choices={quizChoices} orientation={orientation} highlighted={hoveredChoice} />}
-      {weaknessChoices && arrowsEnabled && <SquareBadges orientation={orientation} badges={weaknessChoices.flatMap((choice, index) => choice.square ? [{ square: choice.square, letter: ANSWER_KEYS[index], color: ARROW_COLORS[index] }] : [])} />}
       {candidateArrows && arrowsEnabled && (
         <BestMovesArrows orientation={orientation} highlightedRank={null} color={TRACED} arrows={candidateArrows.found.map((uci) => ({ uci, rank: 0 }))} />
       )}

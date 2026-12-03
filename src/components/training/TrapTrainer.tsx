@@ -235,7 +235,6 @@ export default function TrapTrainer({ stage = null, busy = false, onBack, onEval
               next={{ disabled: view === total, onStep: () => stepRef.current(1), repeat: () => stepRef.current(1) }}
             />
             <div className="calc-choices">
-              <button type="button" className="secondary-button" title={L("Retour aux pièges", "Back to the traps")} onClick={() => setSession(null)}><CornerUpLeft size={16} aria-hidden="true" />{L("Retour", "Back")}</button>
               <button type="button" className="primary-button" onClick={() => begin(trap, "practice")}><Play size={16} aria-hidden="true" />{L("S’entraîner", "Practise")}</button>
             </div>
           </>

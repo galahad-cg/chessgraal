@@ -8,7 +8,7 @@ import { BestMovesArrows, spreadOffsets } from "../review/BoardOverlays";
 
 // Neither red nor green: the colour links an answer to its arrow, it does not say whether the answer is right.
 // Four colours: « Trouve la réfutation » offers four moves (A–D), each with its arrow.
-export const ARROW_COLORS = ["var(--arrow-choice, #4aa8ff)", "#f5a524", "#c77dff", "#26c6da"];
+export const ARROW_COLORS = ["var(--arrow-choice, #4aa8ff)", "#f5a524", "#e0709f", "var(--arrow-choice-d, #5f8fd0)"];
 
 /**
  * An answer's arrow in miniature, as seen on the board (same direction, same elbow for a knight).
@@ -46,11 +46,6 @@ export function ArrowGlyph({ uci, orientation, color, size: baseSize = 16 }: { u
       <polygon points={[target, ...wings].map(at).join(" ")} fill={color} />
     </svg>
   );
-}
-
-/** An answer's badge (letter on a background of its colour): the same as the one placed on the board's piece. */
-export function LetterBadge({ letter, color }: { letter: string; color: string }) {
-  return <span className="answer-badge" style={{ background: color }} aria-hidden="true">{letter}</span>;
 }
 
 /** One arrow per answer, in the colour of its button; `only` keeps just one, that of the answer given. */

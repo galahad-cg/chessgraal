@@ -1,4 +1,4 @@
-import type { ReactNode, Ref } from "react";
+import type { CSSProperties, ReactNode, Ref } from "react";
 import { ChevronLeft, ChevronRight, CornerUpLeft } from "lucide-react";
 import { MoveStripBar, lineStripItems } from "../MoveStrip";
 import LineNavBar from "../review/LineNavBar";
@@ -6,7 +6,8 @@ import KeyCap from "../KeyCap";
 import { useFirstStepCue } from "../../hooks/useFirstStepCue";
 import { onPress } from "../../lib/press";
 import { L } from "../../lib/hints/core";
-import type { LineStep } from "../../lib/hints";
+import { ANSWER_KEYS, type LineStep } from "../../lib/hints";
+import { ARROW_COLORS } from "./OpponentChoices";
 import type { HintLevel } from "../../lib/adaptive";
 import { ActionIcon } from "./ExerciseFeedback";
 import HintButton from "./HintButton";
@@ -102,7 +103,7 @@ export default function ExerciseActions({
   /** Action specific to the current mode (« Valider », « Voir la suite »…): it is placed here, with the other buttons, not in Galahad's bubble. */
   modeAction?: { label: string; icon: ReactNode; onClick: () => void; disabled?: boolean } | null;
   /** A–D answers to the question about the opponent, in addition to the move played on the board; `key` is also their keyboard shortcut. */
-  answers?: { key: string; label: string; icon: ReactNode; onClick: () => void; /** Answer written in full (« Son fou d6 »): one per line, with its key, instead of a simple letter. */ text?: boolean; /** The letter is already in a coloured badge (icon): no extra key. */ badge?: boolean; /** Hover or focus of the button: the board highlights the piece it designates. */ onHover?: (on: boolean) => void }[];
+  answers?: { key: string; label: string; icon: ReactNode; onClick: () => void; /** Answer written in full (« Son fou d6 »): one per line, with its key, instead of a simple letter. */ text?: boolean; /** Hover or focus of the button: the board highlights the piece it designates. */ onHover?: (on: boolean) => void }[];
   /** « Tes échecs et tes prises ? » in progress: neither hint (it would close the question) nor retry, the buttons are removed. */
   candidatesOpen?: boolean;
   /** Question asked by Galahad when the answers are written in full: accessible name of the button group. */
@@ -116,9 +117,10 @@ export default function ExerciseActions({
   // Multiple-choice question in full: neither hint (it would give the answer) nor retry, the answers take their place.
   const textAnswers = answers.some((answer) => answer.text);
   const answerButton = (answer: (typeof answers)[number]) => (
-    <button key={answer.key} type="button" className="secondary-button" data-arrow-answer={answer.text ? undefined : "true"} aria-keyshortcuts={answer.key} onClick={answer.onClick} onMouseEnter={() => answer.onHover?.(true)} onMouseLeave={() => answer.onHover?.(false)} onFocus={() => answer.onHover?.(true)} onBlur={() => answer.onHover?.(false)}>
-      {answer.text ? <span className="answer-text">{answer.icon}{answer.label}</span> : <>{answer.icon}{answer.label}</>}
-      {answer.text && !answer.badge && <KeyCap>{answer.key}</KeyCap>}
+    <button key={answer.key} type="button" className="secondary-button answer-choice" style={(answer.onHover ? { "--col": ARROW_COLORS[ANSWER_KEYS.indexOf(answer.key)] } : undefined) as CSSProperties | undefined} data-arrow-answer={answer.text ? undefined : "true"} aria-keyshortcuts={answer.key} onClick={answer.onClick} onMouseEnter={() => answer.onHover?.(true)} onMouseLeave={() => answer.onHover?.(false)} onFocus={() => answer.onHover?.(true)} onBlur={() => answer.onHover?.(false)}>
+      {/* The letter in a block of the answer's colour (that of its arrow): visible on every screen, it is also the keyboard shortcut. */}
+      <span className="answer-key" aria-hidden={answer.text ? "true" : undefined}>{answer.key}</span>
+      <span className="answer-text">{answer.text ? answer.label : null}{answer.icon}</span>
     </button>
   );
   const cueNext = useFirstStepCue(lineIndex !== null, line !== null && lineIndex !== null && lineIndex <= line.floor);

@@ -111,17 +111,6 @@ export function VerdictBadge({ square, orientation, classification, san, calcula
   );
 }
 
-/** Lettered badges (A, B, C, D) placed in a square's corner, the size of the verdict badges: link an answer to the piece it cites (same colour and letter as its button). */
-export function SquareBadges({ badges, orientation }: { badges: { square: string; letter: string; color: string }[]; orientation: "white" | "black" }) {
-  return (
-    <>
-      {badges.map(({ square, letter, color }) => (
-        <span key={square} className="review-square-verdict" style={{ ...verdictBadgePosition(square, orientation), background: color, color: "#10151c" }} aria-hidden="true">{letter}</span>
-      ))}
-    </>
-  );
-}
-
 // Hairline per side, in board units (1 = one square): ≈ 0.75 px for a ~600 px board.
 const ARROW_EDGE = 0.007;
 /** Offset (in squares) of the knight lines' elbow towards the inside of the L. */

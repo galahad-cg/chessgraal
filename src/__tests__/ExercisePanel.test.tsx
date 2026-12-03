@@ -230,7 +230,7 @@ describe("ExercisePanel : parcours d'un exercice", () => {
     play("e2", "e4");
     const group = await screen.findByRole("group", { name: "Quel est le thème tactique ?" });
     const decoy = within(group).getAllByRole("button").find((button) => !/Fourchette/.test(button.textContent ?? ""))!;
-    const label = decoy.querySelector(".answer-text")!.textContent!.replace(decoy.querySelector(".answer-badge")!.textContent!, "");
+    const label = decoy.querySelector(".answer-text")!.textContent!;
     fireEvent.click(decoy);
     await waitFor(() => expect(screen.getByRole("log").textContent).toMatch(new RegExp(`^Non, pas ${label}\\.`)));
   });
@@ -653,7 +653,7 @@ describe("ExercisePanel : trouve la réfutation", () => {
     play("d1", "c3");
     const choices = await screen.findByRole("group", { name: "Que répond l’adversaire ?" });
     const decoy = within(choices).getAllByRole("button").find((button) => !/Fxc3/.test(button.textContent ?? ""))!;
-    const san = decoy.textContent!.replace(/[A-D]$/, "");
+    const san = decoy.querySelector(".answer-text")!.textContent!;
     fireEvent.click(decoy);
     expect(await screen.findByLabelText(new RegExp(`^Non, pas ${san.replace(/[+]/g, "\+")}\.`))).toBeInTheDocument();
   });
