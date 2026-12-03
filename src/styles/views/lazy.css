@@ -1635,8 +1635,10 @@ button.candidate-step:disabled { opacity: .4; cursor: not-allowed; }
   .exercise-panel-workspace .exercise-actions.is-finished > button:not(.exercise-back) { gap: 5px; padding-inline: 6px; }
   .exercise-panel-workspace .exercise-actions.is-finished .action-icon { display: inline-block; flex: none; }
   /* The line's move strip (↩ ‹ › bar at the bottom): across the whole width of the row. */
-  .exercise-panel-workspace .exercise-actions > .move-strip-bar { flex: 1 1 100%; min-width: 0; grid-template-columns: minmax(0, 1fr) 52px 52px; }
-  .exercise-panel-workspace .exercise-actions > .move-strip-bar > .review-move-strip { order: -1; }
+  .exercise-panel-workspace .exercise-actions > .move-strip-bar { flex: 1 1 100%; min-width: 0; }
+  /* Right thumb, as in the Review: the move strip on the left, « previous » and « next » side by side on the right — same bar in exercises and trap/opening sessions. */
+  .exercise-panel-workspace :is(.exercise-actions > .move-strip-bar, .trap-session .move-strip-bar) { grid-template-columns: minmax(0, 1fr) 52px 52px; }
+  .exercise-panel-workspace :is(.exercise-actions > .move-strip-bar, .trap-session .move-strip-bar) > .review-move-strip { order: -1; }
   /* The « Forced mate sequence » title is superfluous (Galahad announces it); the header disappears when only this title remains. */
   .exercise-panel-workspace .live-inspector-heading h3 { display: none; }
   .exercise-panel-workspace .live-inspector-heading:not(:has(button)) { display: none; }
@@ -1667,9 +1669,7 @@ button.candidate-step:disabled { opacity: .4; cursor: not-allowed; }
   .exercise-panel-workspace .trap-session .trap-practice > .trap-practice-bar { grid-area: 2 / 1 / 3 / 3; margin: 0; }
   /* Edge-to-edge move bar; the way back is the « Back » / « Cancel » button under the bar. */
   .exercise-panel-workspace .calc-session > .move-strip-bar { margin-inline: 0; }
-  /* Right thumb, as in the Review: the move strip on the left, « previous » and « next » side by side on the right; the action buttons are also set to the right. */
-  .exercise-panel-workspace .trap-session .move-strip-bar { grid-template-columns: minmax(0, 1fr) 52px 52px; }
-  .exercise-panel-workspace .trap-session .move-strip-bar > .review-move-strip { order: -1; }
+  /* The action buttons are also set to the right (the bar's own columns are above, shared with the exercises). */
   .exercise-panel-workspace .trap-session .calc-choices { justify-content: flex-end; }
   .exercise-panel-workspace .trap-session .trap-heading p { margin: 0; min-width: 0; overflow: hidden; font-size: var(--fs-s); text-overflow: ellipsis; white-space: nowrap; }
   /* During an exercise: no tabs (Queue, Themes…), they stay on the first page; only « 1/10 » sits above Galahad's head. */
@@ -2491,7 +2491,6 @@ div.line-nav > button:active:not(:disabled) { transform: scale(.97); filter: bri
 
 /* Trap and opening sessions (touch): the move strip gets 44 px buttons too; the coach slot gives back the 4 px (184 -> 188). */
 @media (pointer: coarse) {
-  .trap-session :is(.review-live-controls.move-strip-bar > button, .review-move-strip, .review-move-strip button) { height: var(--tap-l); }
   .exercise-panel-workspace .review-live-workspace:has(.trap-session .move-strip-bar) { --coach-slot: clamp(100px, calc(100dvh - 100vw - 188px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px)), 290px); }
   .exercise-panel-workspace .review-live-workspace:has(.trap-session .trap-practice) { --coach-slot: clamp(100px, calc(100dvh - 100vw - 188px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px)), 290px); }
 }
@@ -2524,7 +2523,7 @@ div.line-nav > button:active:not(:disabled) { transform: scale(.97); filter: bri
 @media (pointer: coarse) {
   .exercise-panel-workspace .exercise-actions > button { min-height: var(--tap-l); }
   .exercise-panel-workspace .exercise-actions.is-finished > button:not(.exercise-back) { min-height: var(--tap-l); }
-  .exercise-panel-workspace .exercise-actions :is(.review-live-controls.move-strip-bar > button, .review-move-strip, .review-move-strip button) { height: var(--tap-l); }
+  .exercise-panel-workspace :is(.exercise-actions, .trap-session) :is(.review-live-controls.move-strip-bar > button, .review-move-strip, .review-move-strip button) { height: var(--tap-l); }
   .exercise-panel-workspace .calc-session:not(.trap-session) :is(.calc-choices button, .primary-button, .secondary-button) { min-height: var(--tap-l); }
 }
 
