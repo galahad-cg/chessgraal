@@ -2547,3 +2547,7 @@ div.line-nav > button:active:not(:disabled) { transform: scale(.97); filter: bri
   .exercise-panel-workspace .exercise-actions > .move-strip-bar { margin-inline: -8px; }
   .exercise-panel-workspace .calc-session > .move-strip-bar { padding-inline: 10px; }
 }
+/* Very short screens: the board, the heading and the bar no longer fit under the coach: the heading (also shown on the trap list) gives way. */
+@media (max-height: 600px) and ((max-width: 900px) or (pointer: coarse)) {
+  .exercise-panel-workspace .trap-session .trap-heading { display: none; }
+}
