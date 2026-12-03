@@ -1528,7 +1528,9 @@ button.candidate-step:disabled { opacity: .4; cursor: not-allowed; }
   .position-layout.game-review-layout.slot-coach .inspector-coach-tab > .candidate-explorer { display: none; }
   .app-shell .position-layout.game-review-layout.slot-variants .inspector-coach-tab > .candidate-explorer { display: block; grid-row: 2; align-self: end; margin: 0 0 14px; padding: 0 var(--edge, 10px); }
   /* Gesture help: compact banner between the move strip and the dots, off the board; closes at the first swipe or long press. */
-  .game-review-layout .review-gesture-hint { grid-row: 6; grid-column: 1 / -1; display: flex; align-items: center; gap: 4px; margin: 6px 10px 0; padding: 6px 4px 6px 12px; border: 1px solid var(--c-line); border-radius: var(--app-radius-lg); background: var(--c-surf); font-size: var(--fs-sm); line-height: 1.35; color: var(--c-text2); }
+  /* Overlay just above the move strip (never in the grid flow: on a short screen it pushed the strip up over the board). */
+  .game-review-layout .review-live-workspace { position: relative; }
+  .game-review-layout .review-gesture-hint { position: absolute; left: 0; right: 0; bottom: 66px; z-index: 6; display: flex; align-items: center; gap: 4px; margin: 0 10px; box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35); padding: 6px 4px 6px 12px; border: 1px solid var(--c-line); border-radius: var(--app-radius-lg); background: var(--c-surf); font-size: var(--fs-sm); line-height: 1.35; color: var(--c-text2); }
   .game-review-layout .review-gesture-hint ul { display: grid; flex: 1 1 auto; gap: 2px; margin: 0; padding: 0; list-style: none; }
   .game-review-layout .review-gesture-hint li span { display: inline-block; width: 1.4em; text-align: center; opacity: 0.75; }
   .game-review-layout .review-gesture-hint .gesture-hint-close { flex: 0 0 auto; display: inline-grid; place-items: center; width: 44px; height: 44px; margin: -8px 0; border: 0; border-radius: var(--app-radius-md); background: transparent; color: var(--c-mut); cursor: pointer; }
@@ -1633,8 +1635,10 @@ button.candidate-step:disabled { opacity: .4; cursor: not-allowed; }
   .exercise-panel-workspace .exercise-actions.is-finished > button:not(.exercise-back) { gap: 5px; padding-inline: 6px; }
   .exercise-panel-workspace .exercise-actions.is-finished .action-icon { display: inline-block; flex: none; }
   /* The line's move strip (↩ ‹ › bar at the bottom): across the whole width of the row. */
-  .exercise-panel-workspace .exercise-actions > .move-strip-bar { flex: 1 1 100%; min-width: 0; grid-template-columns: minmax(0, 1fr) 52px 52px; }
-  .exercise-panel-workspace .exercise-actions > .move-strip-bar > .review-move-strip { order: -1; }
+  .exercise-panel-workspace .exercise-actions > .move-strip-bar { flex: 1 1 100%; min-width: 0; }
+  /* Right thumb, as in the Review: the move strip on the left, « previous » and « next » side by side on the right — same bar in exercises and trap/opening sessions. */
+  .exercise-panel-workspace :is(.exercise-actions > .move-strip-bar, .trap-session .move-strip-bar) { grid-template-columns: minmax(0, 1fr) 52px 52px; }
+  .exercise-panel-workspace :is(.exercise-actions > .move-strip-bar, .trap-session .move-strip-bar) > .review-move-strip { order: -1; }
   /* The « Forced mate sequence » title is superfluous (Galahad announces it); the header disappears when only this title remains. */
   .exercise-panel-workspace .live-inspector-heading h3 { display: none; }
   .exercise-panel-workspace .live-inspector-heading:not(:has(button)) { display: none; }
@@ -1665,9 +1669,7 @@ button.candidate-step:disabled { opacity: .4; cursor: not-allowed; }
   .exercise-panel-workspace .trap-session .trap-practice > .trap-practice-bar { grid-area: 2 / 1 / 3 / 3; margin: 0; }
   /* Edge-to-edge move bar; the way back is the « Back » / « Cancel » button under the bar. */
   .exercise-panel-workspace .calc-session > .move-strip-bar { margin-inline: 0; }
-  /* Right thumb, as in the Review: the move strip on the left, « previous » and « next » side by side on the right; the action buttons are also set to the right. */
-  .exercise-panel-workspace .trap-session .move-strip-bar { grid-template-columns: minmax(0, 1fr) 52px 52px; }
-  .exercise-panel-workspace .trap-session .move-strip-bar > .review-move-strip { order: -1; }
+  /* The action buttons are also set to the right (the bar's own columns are above, shared with the exercises). */
   .exercise-panel-workspace .trap-session .calc-choices { justify-content: flex-end; }
   .exercise-panel-workspace .trap-session .trap-heading p { margin: 0; min-width: 0; overflow: hidden; font-size: var(--fs-s); text-overflow: ellipsis; white-space: nowrap; }
   /* During an exercise: no tabs (Queue, Themes…), they stay on the first page; only « 1/10 » sits above Galahad's head. */
@@ -2324,14 +2326,12 @@ div.line-nav > button:active:not(:disabled) { transform: scale(.97); filter: bri
   .chesscom-fetch label, .chesscom-fetch label.file-button, .import-sources .chesscom-fetch .secondary-button, .pgn-editor-footer :is(.primary-button, .secondary-button) { font-size: var(--fs-sm); }
   .import-sources .chesscom-fetch h3 { font-size: var(--fs-l); }
 }
-/* Mobile Games, tall screen (≥ 800 px): the board row takes its real height so that the variations go under the bottom player, and the gesture tip overlays instead of compressing Galahad's place. Small screens (iPhone SE) keep the compact layout. */
+/* Mobile Games, tall screen (≥ 800 px): the board row takes its real height so that the variations go under the bottom player, Small screens (iPhone SE) keep the compact layout. */
 @media ((max-width: 900px) or (pointer: coarse)) and (min-height: 800px) {
   .app-shell:has(.review-layout) .review-layout.game-review-layout:is(.review-tab-coup, .review-tab-variantes) .review-live-workspace:not([data-eval-bar="top"]) { grid-template-rows: auto minmax(0, calc(var(--board-top) - 32px)) max-content minmax(auto, 1fr) auto auto auto auto; }
   .app-shell:has(.review-layout) .review-layout.game-review-layout:is(.review-tab-coup, .review-tab-variantes) .review-live-workspace[data-eval-bar="top"] { grid-template-rows: auto minmax(0, calc(var(--board-top) - 56px)) max-content minmax(auto, 1fr) auto auto auto auto; }
   .app-shell:has(.review-layout) .review-layout.game-review-layout.review-spare.review-tab-coup .review-live-workspace:not([data-eval-bar="top"]) { grid-template-rows: auto minmax(0, calc(var(--board-top) - 32px)) max-content minmax(104px, 1fr) auto auto auto auto; }
   .app-shell:has(.review-layout) .review-layout.game-review-layout.review-spare.review-tab-coup .review-live-workspace[data-eval-bar="top"] { grid-template-rows: auto minmax(0, calc(var(--board-top) - 56px)) max-content minmax(104px, 1fr) auto auto auto auto; }
-  .app-shell:has(.review-layout) .game-review-layout .review-live-workspace { position: relative; }
-  .app-shell:has(.review-layout) .game-review-layout .review-gesture-hint { position: absolute; left: 0; right: 0; bottom: 6px; z-index: 6; margin: 0 10px; box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35); }
 }
 /* Tablet (561–900 px): the main button of the Training home keeps a button width, centred in the 570 px column instead of stretching across its full width. */
 @media (min-width: 561px) and (max-width: 900px) and (min-height: 601px) {
@@ -2491,7 +2491,6 @@ div.line-nav > button:active:not(:disabled) { transform: scale(.97); filter: bri
 
 /* Trap and opening sessions (touch): the move strip gets 44 px buttons too; the coach slot gives back the 4 px (184 -> 188). */
 @media (pointer: coarse) {
-  .trap-session :is(.review-live-controls.move-strip-bar > button, .review-move-strip, .review-move-strip button) { height: var(--tap-l); }
   .exercise-panel-workspace .review-live-workspace:has(.trap-session .move-strip-bar) { --coach-slot: clamp(100px, calc(100dvh - 100vw - 188px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px)), 290px); }
   .exercise-panel-workspace .review-live-workspace:has(.trap-session .trap-practice) { --coach-slot: clamp(100px, calc(100dvh - 100vw - 188px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px)), 290px); }
 }
@@ -2524,7 +2523,7 @@ div.line-nav > button:active:not(:disabled) { transform: scale(.97); filter: bri
 @media (pointer: coarse) {
   .exercise-panel-workspace .exercise-actions > button { min-height: var(--tap-l); }
   .exercise-panel-workspace .exercise-actions.is-finished > button:not(.exercise-back) { min-height: var(--tap-l); }
-  .exercise-panel-workspace .exercise-actions :is(.review-live-controls.move-strip-bar > button, .review-move-strip, .review-move-strip button) { height: var(--tap-l); }
+  .exercise-panel-workspace :is(.exercise-actions, .trap-session) :is(.review-live-controls.move-strip-bar > button, .review-move-strip, .review-move-strip button) { height: var(--tap-l); }
   .exercise-panel-workspace .calc-session:not(.trap-session) :is(.calc-choices button, .primary-button, .secondary-button) { min-height: var(--tap-l); }
 }
 
@@ -2540,4 +2539,10 @@ div.line-nav > button:active:not(:disabled) { transform: scale(.97); filter: bri
   .settings-overlay .review-setting-row.choice-chips-row:has(> .choice-chips > :nth-child(3)) { flex-wrap: wrap; row-gap: 8px; }
   .settings-overlay .review-setting-row.choice-chips-row:has(> .choice-chips > :nth-child(3)) > span { flex: 1 1 100%; }
   .settings-overlay .review-setting-row.choice-chips-row:has(> .choice-chips > :nth-child(3)) > .choice-chips { flex: 1 1 100%; flex-wrap: wrap; }
+}
+
+/* Line move strip in an exercise: edge to edge like the traps' bar (the controls' inset made it look like a floating card); the column is centred, so the bar overflows by half the difference to the screen. */
+@media (max-width: 900px), (pointer: coarse) {
+  .exercise-panel-workspace .exercise-actions:has(> .move-strip-bar) { margin-inline: 0; }
+  .exercise-panel-workspace .exercise-actions > .move-strip-bar { margin-inline: calc(50% - 50vw); }
 }
