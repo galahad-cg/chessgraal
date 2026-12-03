@@ -1,0 +1,115 @@
+import { describe, it, expect } from "vitest";
+import { solutionExplanation, solutionThemes } from "../lib/hints";
+
+const START = "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1";
+
+describe("solutionExplanation : motifs tactiques", () => {
+  it("mentionne une pièce piégée", () => {
+    expect(solutionExplanation("n3k3/2p5/B7/P7/8/8/8/4K3 w - - 0 1", "a6b7")).toContain("pièce piégée");
+  });
+
+  it("mentionne la menace de mat du couloir", () => {
+    expect(solutionExplanation("6k1/5ppp/8/N7/8/8/8/R5K1 w - - 0 1", "a5b3")).toContain("menace de mat du couloir");
+  });
+
+  it("ne mentionne aucun motif extra sur un coup sans rapport", () => {
+    expect(solutionExplanation("n3k3/2p5/B7/8/8/8/8/4K3 w - - 0 1", "a6b7") ?? "").not.toContain("piégée");
+  });
+});
+
+describe("solutionExplanation : échanges, reprises et fianchetto", () => {
+  it("nomme un échange de dames au lieu d'une capture", () => {
+    expect(solutionExplanation("3k4/8/8/8/8/3q4/8/3QK3 b - - 0 1", "d3d1")).toContain("pour échanger les dames");
+  });
+
+  it("parle de reprise quand on reprend la pièce qu'on vient de perdre", () => {
+    expect(solutionExplanation("3k4/8/8/8/8/8/6K1/3q3R w - - 0 1", "h1d1")).toContain("pour reprendre la dame");
+  });
+
+  it("annonce le fianchetto", () => {
+    expect(solutionExplanation(START, "g2g3")).toContain("prépare le fianchetto du fou");
+    expect(solutionExplanation("rnbqkbnr/pppppppp/8/8/8/6P1/PPPPPP1P/RNBQKBNR w KQkq - 0 1", "f1g2")).toContain("fianchetto");
+  });
+});
+
+describe("solutionExplanation sur des parties réelles", () => {
+  it("annonce la promotion même sans gain concret", () => {
+    expect(solutionExplanation("6k1/PQ3p1p/3bb1np/3p4/5P2/6K1/2B3PP/8 w - - 1 36", "a7a8q")).toContain("en promouvant en dame");
+  });
+
+  it("ne parle pas de fourchette quand l'échec vient d'une autre pièce (échec à la découverte)", () => {
+    const text = solutionExplanation("2r4r/1bq1nk2/p3pnp1/3p2Q1/8/1P4P1/P1p1PPB1/2KR3R b - - 1 25", "c2d1n") ?? "";
+    expect(text).not.toContain("fourchette");
+    expect(text).toContain("échec à la découverte");
+  });
+});
+
+describe("solutionExplanation : coups calmes", () => {
+  const start = "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1";
+
+  it("compte la reprise dans le gain et nomme la pièce jouée sans sa case d'arrivée", () => {
+    const fen = "rn1qkbnr/ppp2ppp/3p4/4P3/4P3/5b2/PPP2PPP/RNBQKB1R w KQkq - 0 5";
+    const text = solutionExplanation(fen, "d1f3", ["d1f3", "d6e5", "f1c4", "d8d7", "b1c3", "g8f6"]);
+    expect(text).toContain("après sa réponse, tu gagnes 2 points de matériel");
+    expect(text).not.toContain("à l'abri");
+  });
+
+  it("varie sa phrase d'une position à l'autre, sans changer pour un même coup", () => {
+    const moves = ["a2a3", "h2h3", "a2a4", "h2h4", "b2b3", "g2g3"];
+    const texts = moves.map((uci) => solutionExplanation(START, uci)?.replace(/^\S+ : /, ""));
+    expect(new Set(texts).size).toBeGreaterThan(1);
+    expect(solutionExplanation(START, "a2a3")).toBe(solutionExplanation(START, "a2a3"));
+  });
+
+  it("raccorde une prise et une raison à verbe par « et », sans deux-points", () => {
+    const text = solutionExplanation("4k3/8/8/3pp3/2N5/8/8/4K3 w - - 0 1", "c4e5", undefined, true);
+    expect(text).toMatch(/^Nxe5 pour capturer un pion et met ton cavalier à l'abri/);
+    expect(text).not.toContain(" : ");
+  });
+
+  it("donne le but d'un coup sans menace, pour les deux camps", () => {
+    expect(solutionExplanation(start, "e2e4", undefined, true)).toBe("e4 : occupe le centre.");
+    expect(solutionExplanation(start, "g1f3", undefined, true)).toBe("Nf3 : développe le cavalier.");
+    expect(solutionExplanation("rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b KQkq - 0 1", "e7e5", undefined, true)).toBe("e5 : occupe le centre.");
+    expect(solutionExplanation("r1bqk2r/pppp1ppp/2n2n2/2b1p3/2B1P3/2N2N2/PPPP1PPP/R1BQK2R w KQkq - 0 1", "e1g1", undefined, true)).toBe("O-O : met le roi à l'abri et active la tour.");
+    expect(solutionExplanation("6k1/5ppp/8/8/8/8/5PPP/R5K1 w - - 0 1", "a1d1", undefined, true)).toBe("Rd1 : prend la colonne ouverte.");
+  });
+
+  it("ne redit pas que le coup est le meilleur, la phrase d'avant s'en charge", () => {
+    expect(solutionExplanation(start, "e2e4")).toBe("e4 : occupe le centre.");
+  });
+
+  it("n'invente pas de but à un coup qui n'en a pas de reconnu", () => {
+    expect(solutionExplanation(start, "h2h3", undefined, true)).toBe("h3.");
+    expect(solutionExplanation(start, "h2h3")).toMatch(/rien de spectaculaire|coup d’éclat|paie pas de mine|rien de brillant/);
+  });
+});
+
+describe("solutionExplanation : échange en cours", () => {
+  const fen = "rnbqkbnr/pppp1ppp/8/4p3/3P4/8/PPP1PPPP/RNBQKBNR w KQkq - 0 2";
+  it("une prise qui suit une prise sur la même case poursuit l’échange au lieu de répéter « pour capturer »", () => {
+    expect(solutionExplanation(fen, "d4e5", undefined, true)).toContain("pour capturer un pion");
+    expect(solutionExplanation(fen, "d4e5", undefined, true, "e5")).toContain("pour poursuivre l’échange en e5");
+    expect(solutionExplanation(fen, "d4e5", undefined, true, "f3")).toContain("pour capturer un pion");
+  });
+});
+
+describe("solutionExplanation : coup tranquille sans motif", () => {
+  it("dit quelle pièce le coup vient protéger quand rien ne la défendait", () => {
+    expect(solutionExplanation("4k3/8/8/8/3P4/2N5/8/4K3 w - - 0 1", "c3e2", undefined, true)).toBe("Ne2 : protège le pion d4, que rien ne défendait.");
+  });
+
+  it("dit le repli d'une pièce plutôt que de se taire", () => {
+    expect(solutionExplanation("4k3/8/8/8/8/2N5/8/4K3 w - - 0 1", "c3e2", undefined, true)).toBe("Ne2 : recule le cavalier.");
+  });
+});
+
+describe("solutionThemes : clouage né dans la suite de la ligne", () => {
+  const fen = "r2qk1nr/ppp2ppp/3p4/3Pn3/8/2N1P3/PPP3PP/R2QK1NR b KQkq - 0 8";
+  it("Dh4+ n'est pas un clouage : g3 n'est pas forcé, Db4 ne clouerait le cavalier c3 qu'ensuite", () => {
+    expect(solutionThemes(fen, "d8h4", ["d8h4", "g2g3", "h4b4"])).not.toContain("pin");
+  });
+  it("un clouage donné au premier coup reste reconnu", () => {
+    expect(solutionThemes("4k3/8/2n5/8/8/8/8/4KB2 w - - 0 1", "f1b5")).toContain("pin");
+  });
+});

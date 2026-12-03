@@ -1,0 +1,80 @@
+import { Chess, type Move } from "chess.js";
+
+/** The fields of a chess.js verbose move that the tactical detection reads. */
+export type LegalMove = Pick<Move, "color" | "from" | "to" | "piece" | "captured" | "promotion" | "flags" | "san" | "lan" | "before" | "after">;
+
+/** Move as chess.js 1.x generates it internally (squares in 0x88, flags as bits). */
+type InternalMove = Pick<Move, "color" | "piece" | "captured" | "promotion"> & { from: number; to: number; flags: number };
+
+// Same order as chess.js's flags: the resulting string is identical to `Move.flags`.
+const FLAG_LETTERS: ReadonlyArray<readonly [number, string]> = [[1, "n"], [2, "c"], [4, "b"], [8, "e"], [16, "p"], [32, "k"], [64, "q"], [128, "-"]];
+
+const squareName = (square: number) => ("abcdefgh"[square & 15] + "87654321"[square >> 4]) as Move["from"];
+
+/** Light move: the SAN notation and the arrival position, which are costly, are only computed on reading. */
+class LazyMove implements LegalMove {
+  readonly color: Move["color"];
+  readonly from: Move["from"];
+  readonly to: Move["to"];
+  readonly piece: Move["piece"];
+  readonly captured?: Move["captured"];
+  readonly promotion?: Move["promotion"];
+  readonly flags: string;
+  readonly lan: string;
+  readonly before: string;
+  private played?: Move;
+  private readonly knownAfter?: string;
+
+  constructor(before: string, internal: InternalMove, after?: string) {
+    this.before = before;
+    this.knownAfter = after;
+    this.color = internal.color;
+    this.piece = internal.piece;
+    this.from = squareName(internal.from);
+    this.to = squareName(internal.to);
+    this.flags = FLAG_LETTERS.filter(([bit]) => internal.flags & bit).map(([, letter]) => letter).join("");
+    this.lan = this.from + this.to;
+    if (internal.captured) this.captured = internal.captured;
+    if (internal.promotion) {
+      this.promotion = internal.promotion;
+      this.lan += internal.promotion;
+    }
+  }
+
+  private play(): Move {
+    this.played ??= new Chess(this.before).move({ from: this.from, to: this.to, promotion: this.promotion });
+    return this.played;
+  }
+
+  get san(): string { return this.play().san; }
+  get after(): string { return this.knownAfter ?? this.play().after; }
+}
+
+/**
+ * Equivalent of `position.moves({ verbose: true })` (same moves, same order, same fields) at far lower cost:
+ * chess.js 1.x regenerates all the legal moves for the notation of each one and computes two FENs per move.
+ * Relies on chess.js's internal generation; `legalMoves.test.ts` checks the equivalence field by field.
+ */
+export function legalMoves(position: Chess): LegalMove[] {
+  const internals = (position as unknown as Internals)._moves({ legal: true });
+  const before = position.fen();
+  return internals.map((internal) => new LazyMove(before, internal));
+}
+
+type Internals = { _moves(options: { legal: boolean }): InternalMove[]; _makeMove(move: InternalMove): void; _undoMove(): unknown };
+
+/**
+ * Like `legalMoves`, but the arrival position of each move is computed upfront, as chess.js does for `Move.after`
+ * (play the move, read the FEN, take it back): to filter moves on their arrival position without paying for their notation.
+ * The position is returned to its original state.
+ */
+export function legalMovesWithAfter(position: Chess): LegalMove[] {
+  const internal = position as unknown as Internals;
+  const before = position.fen();
+  return internal._moves({ legal: true }).map((move) => {
+    internal._makeMove(move);
+    const after = position.fen();
+    internal._undoMove();
+    return new LazyMove(before, move, after);
+  });
+}

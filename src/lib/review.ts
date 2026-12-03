@@ -1,0 +1,239 @@
+﻿import { parsePgn, uciToSan } from "./pgn";
+import { tr } from "../i18n";
+import { BASE_EVALUATE_TIMEOUT_MS, EngineTimeoutError } from "./stockfish";
+import { acquireEngine, type EngineLease } from "./enginePool";
+import { detectTacticalMotifs } from "./tactical";
+import { cacheEvaluations, getCachedEvaluation } from "./evaluationCache";
+import { accuracyFromExpectedLosses, expectedScoreLoss } from "./accuracy";
+import { evaluateMoveClassification } from "./exploration";
+import { whitePovScore } from "./reviewFormat";
+import type {
+  EngineEval,
+  ReviewResult,
+} from "./types";
+
+/** Cap on Stockfish engines launched in parallel (one single-threaded WASM worker each). */
+const MAX_PARALLEL_ENGINES = 4;
+/** At the end of the analysis, a position still in progress after this delay is also entrusted to the engines that have become free. */
+const HEDGE_AFTER_MS = 20000;
+const HEDGE_CHECK_MS = 1000;
+/** A « Missed » follows an opponent's mistake of at least 10 points of expected score. */
+const MISS_OPPONENT_LOSS = 10;
+
+function validateEvaluation(
+  evaluation: EngineEval | undefined,
+  index: number,
+): EngineEval {
+  if (
+    !evaluation ||
+    !Number.isFinite(evaluation.scoreCp) ||
+    !Number.isFinite(evaluation.depth) ||
+    evaluation.depth < 0 ||
+    !Array.isArray(evaluation.pv)
+  ) {
+    throw new Error(
+      `Évaluation Stockfish invalide pour la position ${index + 1}.`,
+    );
+  }
+
+  return evaluation;
+}
+
+/**
+ * A position that is too slow (loaded machine) must not make the whole game fail: a single new attempt with a tripled delay.
+ * `fresh` searches: otherwise the score, hence the verdict, would vary with the engine and the order in which positions are distributed.
+ */
+async function evaluateWithRetry(engine: EngineLease, fen: string, depth: number, onRetry: () => void): Promise<EngineEval> {
+  try {
+    return await engine.evaluate(fen, depth, undefined, true);
+  } catch (error) {
+    if (!(error instanceof EngineTimeoutError)) throw error;
+    onRetry();
+    return engine.evaluate(fen, depth, BASE_EVALUATE_TIMEOUT_MS(depth) * 3, true);
+  }
+}
+
+export async function reviewPgn(
+  pgn: string,
+  depth: number,
+  onProgress: (done: number, total: number, label: string) => void,
+  signal?: AbortSignal,
+  /** Reanalysis requested: all the positions go through the engine again, the cache is only completed. */
+  ignoreCache = false,
+): Promise<ReviewResult> {
+  const game = parsePgn(pgn);
+
+  if (game.positions.length !== game.moves.length + 1) {
+    throw new Error(
+      "La partie PGN contient un nombre incohérent de positions et de coups.",
+    );
+  }
+
+  const evaluations: EngineEval[] = new Array(game.positions.length);
+  const missing: number[] = [];
+  for (let i = 0; i < game.positions.length; i++) {
+    const cached = ignoreCache ? undefined : getCachedEvaluation(game.positions[i], depth);
+    if (cached && cached.depth >= depth) evaluations[i] = cached;
+    else missing.push(i);
+  }
+
+  const cachedCount = game.positions.length - missing.length;
+  const assertNotAborted = () => {
+    if (signal?.aborted) throw new DOMException("Analyse interrompue par l’utilisateur.", "AbortError");
+  };
+  assertNotAborted();
+  if (missing.length > 0) {
+    // The positions are independent: several single-threaded engines analyse them in parallel.
+    const workerCount = Math.min(missing.length, MAX_PARALLEL_ENGINES, Math.max(1, (globalThis.navigator?.hardwareConcurrency ?? 2) - 1));
+    const engines = Array.from({ length: workerCount }, () => acquireEngine());
+    let nextStep = 0;
+    let done = 0;
+    let slowPositions = 0;
+    let settled = false;
+    let finish!: () => void;
+    let fail!: (error: unknown) => void;
+    const finished = new Promise<void>((resolve, reject) => {
+      finish = () => { settled = true; resolve(); };
+      fail = (error) => { settled = true; reject(error); };
+    });
+    const onAbort = () => {
+      engines.forEach((engine) => engine.stop());
+      fail(new DOMException("Analyse interrompue par l’utilisateur.", "AbortError"));
+    };
+    signal?.addEventListener("abort", onAbort, { once: true });
+
+    // An engine that no longer responds must not block the end of the analysis: the free engines redo the straggling position.
+    const startedAt = new Map<number, number>();
+    const attempts = new Map<number, number>();
+    const hedged = new Set<number>();
+    // Written in one go at the end (even if interrupted): the cache fits in localStorage, whose write blocks the main thread.
+    const computed: Array<[string, EngineEval]> = [];
+    const evaluateOne = async (engine: EngineLease, i: number) => {
+      if (!startedAt.has(i)) startedAt.set(i, Date.now());
+      attempts.set(i, (attempts.get(i) ?? 0) + 1);
+      try {
+        const evaluation = validateEvaluation(await evaluateWithRetry(engine, game.positions[i], depth, () => { slowPositions += 1; }), i);
+        if (settled || evaluations[i]) return;
+        evaluations[i] = evaluation;
+        computed.push([game.positions[i], evaluation]);
+        done += 1;
+        onProgress(
+          cachedCount + done,
+          game.positions.length,
+          `${tr("an.positions", { cached: cachedCount, engines: tr(workerCount > 1 ? "an.engineMany" : "an.engineOne", { n: workerCount }) })}${slowPositions ? tr(slowPositions > 1 ? "an.slowMany" : "an.slowOne", { n: slowPositions }) : ""}`,
+        );
+        if (done === missing.length) finish();
+      } catch (error) {
+        const left = (attempts.get(i) ?? 1) - 1;
+        attempts.set(i, left);
+        // A backup attempt that fails does not matter as long as the original attempt is still running.
+        if (!evaluations[i] && left === 0) fail(error);
+      }
+    };
+    const run = async (engine: EngineLease) => {
+      while (!settled) {
+        if (nextStep < missing.length) {
+          await evaluateOne(engine, missing[nextStep++]);
+          continue;
+        }
+        const slow = missing.find((i) => !evaluations[i] && !hedged.has(i) && Date.now() - (startedAt.get(i) ?? Date.now()) > HEDGE_AFTER_MS);
+        if (slow !== undefined) {
+          hedged.add(slow);
+          await evaluateOne(engine, slow);
+          continue;
+        }
+        await new Promise<void>((resolve) => { globalThis.setTimeout(resolve, HEDGE_CHECK_MS); });
+      }
+    };
+    engines.forEach((engine) => { run(engine).catch(fail); });
+    try {
+      await finished;
+    } finally {
+      signal?.removeEventListener("abort", onAbort);
+      engines.forEach((engine) => engine.release());
+      cacheEvaluations(computed);
+    }
+  }
+  assertNotAborted();
+
+  const moves = game.moves.map((move, i) => {
+    const before = validateEvaluation(evaluations[i], i);
+    const after = validateEvaluation(evaluations[i + 1], i + 1);
+
+    /*
+     * Stockfish evaluates from the point of view of the side to move.
+     * After the move, the point of view is the opponent's.
+     */
+    const evalAfterForMover = -after.scoreCp;
+    // Same classification as on the exploration board (for mates, the loss in centipawns is a heuristic).
+    const { classification, cpLoss, bestUci, bestSan } = evaluateMoveClassification(before, after, move.uci, move.fenBefore);
+    const tacticalMotifs = detectTacticalMotifs(move, before);
+    // Missed: the opportunity offered by an opponent's mistake (or a mate in 1) is let go without committing a blunder.
+    const opponentLoss = i > 0 ? expectedScoreLoss(evaluations[i - 1], evaluations[i]) : 0;
+    const missed =
+      (classification === "inaccuracy" || classification === "mistake") &&
+      (opponentLoss >= MISS_OPPONENT_LOSS || tacticalMotifs.some((motif) => motif.type === "missed-mate"));
+    const refutationUci =
+      (classification === "mistake" || classification === "blunder") && after.pv[0] ? after.pv[0] : undefined;
+    let refutationSan: string | undefined;
+    if (refutationUci) {
+      try {
+        refutationSan = uciToSan(move.fenAfter, refutationUci);
+      } catch {
+        refutationSan = undefined;
+      }
+    }
+
+    return {
+      ply: i + 1,
+      moveNumber: move.moveNumber,
+      color: move.color,
+      san: move.san,
+      uci: move.uci,
+      fenBefore: move.fenBefore,
+      fenAfter: move.fenAfter,
+      evalBefore: before.scoreCp,
+      evalBeforeMate: before.mate,
+      evalAfterForMover,
+      evalAfterMate: after.mate,
+      cpLoss,
+      classification,
+      bestUci,
+      bestSan,
+      refutationUci: refutationSan ? refutationUci : undefined,
+      refutationSan,
+      ...(refutationSan ? { refutationPv: after.pv.slice(0, 8) } : {}),
+      pv: before.pv,
+      tacticalMotifs,
+      ...(missed ? { missed } : {}),
+    };
+  });
+
+  const whiteLosses = moves
+    .filter((move) => move.color === "w")
+    .map((move) => expectedScoreLoss(evaluations[move.ply - 1], evaluations[move.ply]));
+
+  const blackLosses = moves
+    .filter((move) => move.color === "b")
+    .map((move) => expectedScoreLoss(evaluations[move.ply - 1], evaluations[move.ply]));
+
+  // Conversion of the evaluations to White's point of view.
+  // The side to move comes from each position's FEN, not from the index's parity:
+  // with a starting FEN where Black moves first, the parity would invert the whole curve.
+  const evaluationsWhitePov = evaluations.map((evaluation, i) => whitePovScore(evaluation.scoreCp, game.positions[i]));
+
+  onProgress(
+    game.positions.length,
+    game.positions.length,
+    missing.length === 0 ? tr("an.doneCached") : tr("an.done"),
+  );
+
+  return {
+    game,
+    moves,
+    whiteAccuracy: accuracyFromExpectedLosses(whiteLosses),
+    blackAccuracy: accuracyFromExpectedLosses(blackLosses),
+    depth,
+    evaluationsWhitePov,
+  };
+}

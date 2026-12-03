@@ -1,0 +1,429 @@
+/** Explanation of the solution and tactical themes of the combination. */
+import { Chess, type Move, type Square } from "chess.js";
+import { detectExtraMotifs } from "../tacticalExtra";
+import type { TacticThemeId } from "../tacticThemes";
+import { deflectionText, lineDeflection } from "../deflection";
+import type { TacticalMotif } from "../types";
+import { afterMoves, definite, describePiece, feminine, finding, type Finding, inFrench, L, materialOf, materialPoints, MAX_LINE_PLIES, parseUci, PIECE_ARTICLES, PIECE_NAMES, PIECE_POSSESSIVES, PIECE_VALUES, pick, piecesAlongRay, playUci, quietLines, replayLine, SLIDER_DIRECTIONS, SQUARES, theirs, withTurn } from "./core";
+import { deflectionWeight, firstMoverGain, passedPawns } from "./line";
+import { describeThreatFindings, pinNote, rankFindings } from "./rejected";
+import { captureReason, FILES, pawnCanChase } from "./reply";
+import { aboutOpponent } from "./theme";
+
+/** The motif as a clause without a capital, in the active language (the label saved by the analysis is always in French). */
+function motifText(motif: TacticalMotif): string {
+  const english: Record<string, string> = {
+    "discovered-attack": "possible discovered attack",
+    "trapped-piece": "possible trapped piece",
+    "back-rank-mate": "back-rank mate",
+    "back-rank-threat": "back-rank mate threat",
+  };
+  return inFrench() || !english[motif.type] ? motif.label.charAt(0).toLowerCase() + motif.label.slice(1) : english[motif.type];
+}
+
+/*Player's material loss in the engine line
+ (the opponent plays first); a list of moves without a conclusion would teach nothing. */
+export function lineContinuation(candidateFen: string, pv: string[], playerCaptured?: string): string | null {
+  const swing = firstMoverGain(candidateFen, pv, -(playerCaptured ? PIECE_VALUES[playerCaptured as keyof typeof PIECE_VALUES] ?? 0 : 0));
+  return swing ? `${afterMoves(swing.moves, candidateFen, L("après ta réponse", "after your reply"))}, ${L("tu perds", "you lose")} ${materialPoints(swing.gain)}` : null;
+}
+
+/**
+ * What the opponent's mistake offers the player, said plainly: « You can now win a bishop. » `fen` is the position after their move,
+ * `pv` the engine line (the player opens). The piece is named when it is worth the net gain; otherwise the gain is counted in points. Forced mate: « force mate in N ».
+ */
+export function concession(fen: string, pv: string[]): string | null {
+  try {
+    const mate = lineMate(fen, pv);
+    if (mate) return L(`Tu peux maintenant forcer le mat en ${mate}.`, `You can now force mate in ${mate}.`);
+    const swing = firstMoverGain(fen, pv);
+    const line = swing ? replayLine(fen, pv.slice(0, MAX_LINE_PLIES)) : null;
+    if (!swing || !line) return null;
+    // The player's captures up to the moment the gain is secured: the most expensive is the piece won.
+    const taken = line.slice(0, swing.moves * 2 - 1).filter((move, index) => index % 2 === 0 && move.captured);
+    const prey = [...taken].sort((a, b) => PIECE_VALUES[b.captured!] - PIECE_VALUES[a.captured!])[0];
+    const piece = prey?.captured;
+    if (piece && PIECE_VALUES[piece] === swing.gain) {
+      const named = `${PIECE_ARTICLES[piece]} ${PIECE_NAMES[piece]}`;
+      // Pinned piece that the player's first move has just pressed (without taking it): it is the path to the gain, said like chess.com.
+      const first = line[0];
+      const afterFirst = new Chess(first.after);
+      const target = afterFirst.get(prey.to);
+      const pin = prey !== first && target?.type === piece && afterFirst.attackers(prey.to, first.color).includes(first.to)
+        ? pinNote(afterFirst, prey.to, target.color, first.to) : "";
+      return pin
+        ? L(`Tu peux maintenant gagner ${named}${pin.replace(/^,/, "")} : ${first.san} augmente la pression.`, `You can now win ${named}${pin.replace(/^,/, "")}: ${first.san} increases the pressure.`)
+        : L(`Tu peux maintenant gagner ${named}.`, `You can now win ${named}.`);
+    }
+    return L(`Tu peux maintenant gagner ${materialPoints(swing.gain)}.`, `You can now win ${materialPoints(swing.gain)}.`);
+  } catch {
+    return null;
+  }
+}
+
+/** Squares of the pieces (except the king) of `me` that are attacked and poorly protected, or attacked by a piece of lesser value. */
+function threatenedSquares(chess: Chess, me: "w" | "b"): Square[] {
+  const opponent = me === "w" ? "b" : "w";
+  return SQUARES.filter((square) => {
+    const piece = chess.get(square);
+    if (!piece || piece.color !== me || piece.type === "k") return false;
+    const attackers = chess.attackers(square, opponent);
+    if (!attackers.length) return false;
+    const cheapest = Math.min(...attackers.map((from) => PIECE_VALUES[chess.get(from)?.type ?? "k"]));
+    return chess.attackers(square, me).length === 0 || cheapest < PIECE_VALUES[piece.type];
+  });
+}
+
+/**
+ * Why `bestUci` is the best move: mate, piece brought to safety, capture (free or not), threats created
+ * (fork, pin…) and material gain in the engine line; failing that, the honest finding of a positional move.
+ */
+/** `neutral`: any move (not necessarily the best) — no fallback sentence claiming the engine judges it the soundest. */
+/** `exchangeSquare`: square where the previous move has just captured; a capture on the same square continues the exchange. */
+export function solutionExplanation(fen: string, bestUci: string, pv?: string[], neutral = false, exchangeSquare: string | null = null): string | null {
+  const parts = parseUci(bestUci);
+  if (!parts) return null;
+  try {
+    const before = new Chess(fen);
+    const me = before.turn();
+    const threatened = threatenedSquares(before, me);
+    const chess = new Chess(fen);
+    const move = chess.move(parts);
+    if (!move) return null;
+    const colon = L(" : ", ": ");
+    if (chess.isCheckmate()) return smotheredMate(chess, move) ? L(`${move.san.replace("#", "")} : mat étouffé, le roi est muré par ses propres pièces.`, `${move.san.replace("#", "")}: smothered mate, the king is walled in by its own pieces.`) : L(`${move.san.replace("#", "")} : échec et mat.`, `${move.san.replace("#", "")}: checkmate.`);
+    const findings: Finding[] = [];
+    const { attraction, intermezzo } = pv?.[0] === bestUci ? walkCombination(fen, pv) : { attraction: null, intermezzo: null };
+    if (intermezzo) {
+      const name = PIECE_NAMES[intermezzo.piece];
+      findings.push(finding("tactic", L(`coup intermédiaire : l’échec d’abord, ${definite(intermezzo.piece)} ${name} en ${intermezzo.square} se prendra ensuite`, `intermediate move: check first, the ${name} on ${intermezzo.square} will be taken afterwards`), 15));
+    }
+    if (attraction) {
+      const type = attraction.piece;
+      const article = definite(type);
+      findings.push(finding("tactic", L(`sacrifice qui attire ${article} ${PIECE_NAMES[type]} adverse en ${attraction.square}, où ${attraction.san} ${article} frappe ensuite`, `sacrifice that lures the enemy ${PIECE_NAMES[type]} to ${attraction.square}, where ${attraction.san} then strikes it`), 20));
+    }
+    // A line that ends in mate is said as such: the pawn taken on the way is not the reason for the move.
+    const mateIn = pv?.[0] === bestUci ? lineMate(fen, pv) : null;
+    if (mateIn) return `${move.san} ${L("force le mat en", "forces mate in")} ${mateIn}${findings.length ? `${colon}${findings.map((item) => item.text).join(" ; ")}` : ""}.`;
+    // Defensive move: the opponent was mating on the next move, they no longer can (a check only delays the threat).
+    const mateThreat = before.isCheck() || chess.isCheck() ? null : mateThreatSquare(fen, me);
+    if (mateThreat && !mateThreatSquare(chess.fen(), me)) findings.push(finding("tactic", L(`pare la menace de mat en ${mateThreat}`, `parries the mate threat on ${mateThreat}`), 50));
+    const threatenedAfter = threatenedSquares(chess, me);
+    const saved = threatened.map((square) => (square === move.from ? move.to : square)).filter((square) => chess.get(square)?.color === me && !threatenedAfter.includes(square));
+    // The piece played is named without a square: its arrival square would suggest it was already threatened there.
+    // Only one piece was threatening: we name it, unless the move has just taken it.
+    const sources = [...new Set(threatened.filter((square) => saved.includes(square === move.from ? move.to : square)).flatMap((square) => before.attackers(square, me === "w" ? "b" : "w")))];
+    const source = sources.length === 1 && sources[0] !== move.to ? before.get(sources[0])!.type : null;
+    const safeFrom = source ? L(` de ${theirs(source)} ${PIECE_NAMES[source]}`, ` from ${theirs(source)} ${PIECE_NAMES[source]}`) : "";
+    // Taking the only piece that was threatening is not « bringing to safety »: the capture is already said.
+    const tookThreat = sources.length > 0 && sources.every((square) => square === move.to);
+    if (saved.length && !tookThreat) {
+      const savedNames = saved.map((square) => { const { type } = chess.get(square)!; return square === move.to ? `${PIECE_POSSESSIVES[type]} ${PIECE_NAMES[type]}` : describePiece(type, square); }).join(L(" et ", " and "));
+      findings.push(finding("saved", L(`met ${savedNames} à l'abri${safeFrom}`, `moves ${savedNames} to safety${safeFrom}`), Math.max(...saved.map((square) => PIECE_VALUES[chess.get(square)!.type])) + 1));
+    }
+    const reason = move.captured && !move.isEnPassant() ? captureReason(before, move.to, move.color, move.from) : null;
+    // A piece with no defender: « to capture a knight » already says it, the count teaches nothing more.
+    if (reason && !(reason.plain && reason.defenders === 0)) findings.push(finding("capture", aboutOpponent(reason.text), Infinity));
+    findings.push(...describeThreatFindings(chess, move.to, move.color).map((item) => ({ ...item, text: aboutOpponent(item.text) })));
+    const played = { san: move.san, uci: bestUci, color: move.color, fenBefore: fen, fenAfter: chess.fen(), moveNumber: 0 };
+    for (const motif of detectExtraMotifs(played, before, chess)) findings.push(finding("tactic", motifText(motif), 3));
+    const deflection = lineDeflection(fen, pv?.[0] === bestUci ? pv : [bestUci]);
+    if (deflection) findings.push(finding("tactic", deflectionText(deflection, "son"), deflectionWeight(deflection)));
+    const swing = pv && pv[0] === bestUci ? firstMoverGain(fen, pv) : null;
+    const gain = swing ? `${afterMoves(swing.moves, fen, L("après sa réponse", "after their reply"))}, ${L("tu gagnes", "you win")} ${materialPoints(swing.gain)}` : null;
+    if (swing && gain) findings.push(finding("line", gain, swing.gain));
+    // The promotion is self-sufficient: the new queen's threat to a pawn is not its reason.
+    const reasons = rankFindings(findings).map((item) => item.text).filter((text) => !(move.promotion && /^(menace (son|ses)|threatens their) pions?\b|^threatens their pawns?\b/.test(text)));
+    const captured = move.captured ? captureWording(before, chess, move, exchangeSquare === move.to) : "";
+    const promotion = move.promotion ? L(` en promouvant en ${PIECE_NAMES[move.promotion]}`, ` promoting to a ${PIECE_NAMES[move.promotion]}`) : "";
+    const check = chess.isCheck();
+    const purpose = reasons.length ? null : quietPurpose(chess, move);
+    // « The best move » is already said by the previous sentence or by « Solution »: only a move with nothing to say keeps a formula.
+    if (!reasons.length && (neutral || purpose || captured || check || promotion)) return `${move.san}${captured}${promotion}${purpose ? `${colon}${purpose}` : ""}.`;
+    const seed = `${fen}${bestUci}`;
+    // Two ideas at most; the material gain remains one, it is what justifies the move.
+    const kept = mergeSavedThreat(gain && reasons.indexOf(gain) > 1 ? [reasons[0], gain] : reasons.slice(0, 2));
+    const shown = kept.length ? kept.join(" ; ") : pick("quiet-move", quietLines(), seed);
+    // A capture (or promotion) followed by a reason that starts with a verb: « Nxe5 to capture a pawn and puts his knight to safety », no colon.
+    const VERB_START = inFrench() ? /^(met|menace|pare|attaque) / : /^(moves|threatens|parries|attacks) /;
+    const joinsWithAnd = Boolean(captured || promotion) && kept.length > 0 && kept.every((reason) => VERB_START.test(reason));
+    return `${move.san}${captured}${promotion}${joinsWithAnd ? L(" et ", " and ") : colon}${shown}.`;
+  } catch {
+    return null;
+  }
+}
+
+/** « puts her queen d8 to safety from his bishop; threatens his bishop g5 » → « puts her queen d8 to safety from his bishop and threatens it »: the same piece is not named twice. */
+function mergeSavedThreat(reasons: string[]): string[] {
+  if (!inFrench()) {
+    const savedEn = reasons[0]?.match(/^moves .+ to safety from their (bishop|knight|pawn|rook|queen)$/);
+    const threatEn = reasons[1]?.match(/^threatens their (\S+) [a-h][1-8]$/);
+    return savedEn && threatEn && savedEn[1] === threatEn[1] ? [`${reasons[0]} and threatens it`, ...reasons.slice(2)] : reasons;
+  }
+  const saved = reasons[0]?.match(/^met .+ à l'abri de (son|sa) (fou|cavalier|pion|tour|dame)$/);
+  const threat = reasons[1]?.match(/^menace (?:son|sa) (\S+) [a-h][1-8]$/);
+  if (!saved || !threat || saved[2] !== threat[1]) return reasons;
+  return [`${reasons[0]} et ${saved[1] === "sa" ? "la" : "le"} menace`, ...reasons.slice(2)];
+}
+
+/**
+ * How a capture is said: « to recapture the queen » when it restores the material lost on the previous move,
+ * « to trade queens » when the piece taken can be recaptured at equal value, otherwise « to capture a queen ».
+ */
+function captureWording(before: Chess, after: Chess, move: Move, continuesExchange = false): string {
+  const taken = move.captured!;
+  // Five recaptures in a row on the same square would not say « to recapture the bishop » five times: we say where the exchange stands.
+  if (continuesExchange && !move.isEnPassant()) return L(` pour poursuivre l’échange en ${move.to}`, ` to continue the exchange on ${move.to}`);
+  const me = move.color;
+  const foe = me === "w" ? "b" : "w";
+  const balanceBefore = materialOf(before, me) - materialOf(before, foe);
+  if (!move.isEnPassant() && balanceBefore < 0 && balanceBefore + PIECE_VALUES[taken] >= 0) return L(` pour reprendre ${definite(taken)} ${PIECE_NAMES[taken]}`, ` to win back the ${PIECE_NAMES[taken]}`);
+  if (after.attackers(move.to, foe).length > 0 && PIECE_VALUES[taken] === PIECE_VALUES[move.piece]) {
+    return taken === move.piece ? L(` pour échanger les ${PIECE_NAMES[taken]}s`, ` to trade ${PIECE_NAMES[taken]}s`) : L(" pour échanger des pièces de même valeur", " to trade pieces of equal value");
+  }
+  return L(` pour capturer ${PIECE_ARTICLES[taken]} ${PIECE_NAMES[taken]}`, ` to capture ${PIECE_ARTICLES[taken]} ${PIECE_NAMES[taken]}`);
+}
+
+/** Tactical findings recognised by their text (that of `describeThreatFindings`), to sort an exercise by theme. */
+const THREAT_THEMES: [RegExp, TacticThemeId][] = [
+  [/^(fourchette|fork)/, "fork"],
+  [/est cloué|is pinned/, "pin"],
+  [/s’écarter et laisser|move away and leave/, "skewer"],
+  [/^(double échec|double check)/, "double-check"],
+  [/^(échec à la découverte|discovered check)/, "discovered"],
+];
+
+/**
+ * Tactical themes of the solution `bestUci`: same detectors as `solutionExplanation`, on the first move
+ * (the deflection also reads the engine line). A tactic that is born only on the line's second move is not seen.
+ */
+/** Mate given by a knight to a king surrounded by its own pieces. */
+function smotheredMate(after: Chess, move: Move): boolean {
+  if (move.piece !== "n") return false;
+  const king = after.findPiece({ type: "k", color: after.turn() })[0];
+  if (!king) return false;
+  const file = king.charCodeAt(0);
+  const rank = Number(king[1]);
+  for (let df = -1; df <= 1; df++) {
+    for (let dr = -1; dr <= 1; dr++) {
+      const square = `${String.fromCharCode(file + df)}${rank + dr}` as Square;
+      if ((!df && !dr) || file + df < 97 || file + df > 104 || rank + dr < 1 || rank + dr > 8) continue;
+      if (after.get(square)?.color !== after.turn()) return false;
+    }
+  }
+  return true;
+}
+
+/** Themes of a move of the combination. Simple captures and trapped pieces count only on the first move: further on, they are consequences. */
+function moveThemes(before: Chess, after: Chess, move: Move, first: boolean): Set<TacticThemeId> {
+  const themes = new Set<TacticThemeId>();
+  if (after.isCheckmate()) themes.add("mate");
+  if (after.isCheckmate() && smotheredMate(after, move)) themes.add("smothered");
+  if (move.promotion) themes.add("promotion");
+  if (first && move.captured && !move.isEnPassant() && captureReason(before, move.to, move.color, move.from)) themes.add("hanging");
+  for (const { text } of describeThreatFindings(after, move.to, move.color)) {
+    for (const [pattern, theme] of THREAT_THEMES) if (pattern.test(text)) themes.add(theme);
+  }
+  const played = { san: move.san, uci: move.lan, color: move.color, fenBefore: before.fen(), fenAfter: after.fen(), moveNumber: 0 };
+  for (const motif of detectExtraMotifs(played, before, after)) {
+    if (motif.type === "discovered-attack") themes.add("discovered");
+    if (motif.type === "trapped-piece" && first) themes.add("trapped");
+    if (motif.type === "back-rank-mate" || motif.type === "back-rank-threat") themes.add("back-rank");
+  }
+  return themes;
+}
+
+/** Moves of the side on the move up to the mate, when the engine line ends with its mate; otherwise null. */
+function lineMate(fen: string, line: string[]): number | null {
+  const chess = new Chess(fen);
+  const me = chess.turn();
+  for (const uci of line) if (!playUci(chess, uci)) return null;
+  return chess.isCheckmate() && chess.turn() !== me ? Math.ceil(line.length / 2) : null;
+}
+
+/** Square where the opponent of `color` would mate in one move if they had the move on `fen`; null otherwise (or if `color` gives check). */
+function mateThreatSquare(fen: string, color: "w" | "b"): Square | null {
+  try {
+    const chess = withTurn(fen, color === "w" ? "b" : "w");
+    if (chess.isCheck()) return null;
+    for (const move of chess.moves({ verbose: true })) {
+      chess.move(move);
+      const mate = chess.isCheckmate();
+      chess.undo();
+      if (mate) return move.to;
+    }
+  } catch {
+    // Illegal position once the move has passed: no threat to read.
+  }
+  return null;
+}
+
+/** Moves of the side playing the combination being examined: we follow the line as long as it forces (check or capture). */
+const COMBINATION_MOVES = 3;
+
+/** The attraction found in the line: the piece attracted, its square, and the move that then hits it. */
+type Attraction = { square: Square; piece: keyof typeof PIECE_NAMES; san: string };
+
+/** The intermediate move of the first move: the check slipped in before an already possible capture, and the square of that capture. */
+type Intermezzo = { square: Square; piece: keyof typeof PIECE_NAMES };
+
+function walkCombination(fen: string, line: string[]): { themes: Set<TacticThemeId>; attraction: Attraction | null; intermezzo: Intermezzo | null } {
+  const themes = new Set<TacticThemeId>();
+  let attraction: Attraction | null = null;
+  let intermezzo: Intermezzo | null = null;
+  try {
+    const chess = new Chess(fen);
+    let bait: Square | null = null;
+    // The opponent's last reply was their only legal move.
+    let forcedReply = false;
+    // Captures possible before a check: if the same capture follows the check, that check was an intermediate move.
+    let postponed: { ply: number; captures: Map<Square, string> } | null = null;
+    for (let ply = 0; ply < line.length && ply < COMBINATION_MOVES * 2; ply += 2) {
+      const before = new Chess(chess.fen());
+      const captures = new Map(before.moves({ verbose: true }).filter((option) => option.captured).map((option) => [option.to, option.captured!] as [Square, string]));
+      const move = playUci(chess, line[ply]);
+      if (!move) break;
+      const found = moveThemes(before, chess, move, ply === 0);
+      // A pin born on a later move depends on a reply the opponent was free not to play: it is not the motif of the move shown.
+      if (ply > 0 && !forcedReply) found.delete("pin");
+      if (postponed && move.captured && postponed.captures.get(move.to) === move.captured) {
+        found.add("intermezzo");
+        if (postponed.ply === 0) intermezzo ??= { square: move.to, piece: move.captured };
+      }
+      postponed = chess.isCheck() ? { ply, captures: new Map([...captures].filter(([square]) => square !== move.to)) } : null;
+      // Attraction: the sacrificed piece was taken, and the next move hits the one that took it.
+      if (bait && found.size && (chess.attackers(bait, move.color).includes(move.to) || (chess.get(bait)?.type === "k" && chess.isCheck()))) {
+        found.add("attraction");
+        attraction ??= { square: bait, piece: chess.get(bait)?.type ?? "p", san: move.san };
+      }
+      for (const theme of found) themes.add(theme);
+      if (chess.isGameOver() || !(chess.isCheck() || move.captured)) break;
+      forcedReply = chess.moves().length === 1;
+      const reply = line[ply + 1] ? playUci(chess, line[ply + 1]) : null;
+      if (!reply) break;
+      // The targeted piece has moved, or another has replaced it: it is no longer the same capture.
+      postponed?.captures.delete(reply.from);
+      postponed?.captures.delete(reply.to);
+      const lost = PIECE_VALUES[move.piece] - (move.captured ? PIECE_VALUES[move.captured] : 0);
+      bait = reply.to === move.to && lost > 0 ? move.to : null;
+    }
+    const deflection = lineDeflection(fen, line);
+    if (deflection) themes.add(deflection.kind);
+  } catch {
+    // Unreadable line: we keep what we have seen so far.
+  }
+  return { themes, attraction, intermezzo };
+}
+
+export function solutionThemes(fen: string, bestUci: string, pv?: string[]): TacticThemeId[] {
+  if (!parseUci(bestUci)) return [];
+  return [...walkCombination(fen, pv?.[0] === bestUci ? pv : [bestUci]).themes];
+}
+
+/** The opposing piece that `move` targets through one of its own: the attack only waits for this piece to move aside. */
+export function maskedAim(after: Chess, move: Move): { text: string; uci: string; say: string } | null {
+  if (after.isCheck() || (move.piece !== "r" && move.piece !== "b" && move.piece !== "q")) return null;
+  const before = new Chess(move.before);
+  for (const direction of SLIDER_DIRECTIONS[move.piece]) {
+    const [mask, target] = piecesAlongRay(after, move.to, direction);
+    if (!mask || !target || mask.color !== move.color || target.color === move.color) continue;
+    if (mask.type === "p" || mask.type === "k" || PIECE_VALUES[target.type] <= PIECE_VALUES[move.piece]) continue;
+    // Already on this line before the move: it changes nothing about the threat.
+    if (piecesAlongRay(before, move.from, direction)[1]?.square === target.square) continue;
+    if (!withTurn(after.fen(), move.color).moves({ square: mask.square }).length) continue;
+    const hit = target.type === "k" ? L("c’est échec", "it is check") : L(feminine(target.type) ? "elle est attaquée" : "il est attaqué", "it is attacked");
+    const say = L(`${theirs(target.type)} ${PIECE_NAMES[target.type]} derrière`, `${theirs(target.type)} ${PIECE_NAMES[target.type]} behind`);
+    const own = PIECE_POSSESSIVES[mask.type];
+    return { say, uci: `${move.to}${target.square}`, text: L(`vise ${say} ${own} ${PIECE_NAMES[mask.type]} ${mask.square} : dès ${feminine(mask.type) ? "qu’elle" : "qu’il"} bouge, ${hit}`, `aims at ${say} ${own} ${PIECE_NAMES[mask.type]} ${mask.square}: as soon as it moves, ${hit}`) };
+  }
+  return null;
+}
+
+/** Purpose of a quiet move, with no threat or gain, always verified on the position: parrying a check, developing, taking the centre, castling, occupying an open file, pushing a passed pawn, holding an outpost, doubling or connecting the rooks, protecting, hampering an opposing piece, freeing a piece, giving the king air, supporting a pawn, activating the king, improving a piece. Written without a possessive, it holds for both sides. */
+function quietPurpose(after: Chess, move: Move): string | null {
+  if (move.captured) return null;
+  const before = new Chess(move.before);
+  if (before.isCheck()) return L("pare l'échec", "parries the check");
+  if (move.san.startsWith("O-O")) return L("met le roi à l'abri et active la tour", "puts the king to safety and activates the rook");
+  const homeRank = move.color === "w" ? "1" : "8";
+  const pawnRank = move.color === "w" ? "3" : "6";
+  const ownAt = (square: string, type: string) => { const piece = after.get(square as Square); return piece?.color === move.color && piece.type === type; };
+  // Fianchettoed bishop: on b2/g2 (b7/g7), behind its pawn advanced one square; the pawn that announces it prepares it.
+  if (move.piece === "b" && ["b", "g"].includes(move.to[0]) && move.to[1] === (move.color === "w" ? "2" : "7") && ownAt(`${move.to[0]}${pawnRank}`, "p")) return L("place le fou en fianchetto sur la grande diagonale", "places the bishop on the long diagonal in a fianchetto");
+  if (move.piece === "p" && ["b", "g"].includes(move.to[0]) && move.to[1] === pawnRank && move.from[0] === move.to[0] && ownAt(`${move.to[0] === "g" ? "f" : "c"}${homeRank}`, "b")) return L("prépare le fianchetto du fou", "prepares the bishop's fianchetto");
+  if ((move.piece === "n" || move.piece === "b") && move.from[1] === homeRank) return L(`développe le ${PIECE_NAMES[move.piece]}`, `develops the ${PIECE_NAMES[move.piece]}`);
+  if (move.piece === "p" && ["d4", "e4", "d5", "e5"].includes(move.to)) return L("occupe le centre", "occupies the centre");
+  const aim = maskedAim(after, move);
+  if (aim) return aim.text;
+  const openFile = [..."12345678"].every((rank) => after.get(`${move.to[0]}${rank}` as Square)?.type !== "p");
+  if (move.piece === "r" && move.from[0] !== move.to[0] && openFile) return L("prend la colonne ouverte", "takes the open file");
+  if (move.promotion || after.isCheck()) return null;
+  if (move.piece === "p" && passedPawns(after.fen(), move.color).includes(move.to)) return L("pousse le pion passé", "pushes the passed pawn");
+  const foe = move.color === "w" ? "b" : "w";
+  const own = (square: string, type: string) => { const piece = after.get(square as Square); return piece?.color === move.color && piece.type === type; };
+  const covered = after.attackers(move.to, move.color);
+  if (move.piece === "n" && (move.color === "w" ? "56" : "43").includes(move.to[1]) && covered.some((square) => own(square, "p")) && !pawnCanChase(after, move.to, foe)) return L("installe le cavalier, qu'aucun pion ne peut chasser", "settles the knight where no pawn can chase it away");
+  if (move.piece === "r") {
+    const seventh = move.color === "w" ? "7" : "2";
+    const last = move.color === "w" ? "8" : "1";
+    const onRank = (rank: string, type: string) => [...FILES].filter((file) => { const piece = after.get(`${file}${rank}` as Square); return piece?.color === foe && piece.type === type; }).length;
+    if (move.to[1] === seventh && move.from[1] !== seventh && !after.attackers(move.to, foe).length && (onRank(last, "k") || onRank(seventh, "p") >= 2)) return L("installe la tour sur la septième rangée", "places the rook on the seventh rank");
+    if (move.from[0] !== move.to[0] && covered.some((square) => square[0] === move.to[0] && own(square, "r"))) return L("double les tours", "doubles the rooks");
+  }
+  const byValue = (x: { type: keyof typeof PIECE_NAMES }, y: { type: keyof typeof PIECE_NAMES }) => PIECE_VALUES[y.type] - PIECE_VALUES[x.type];
+  const pieces = (color: "w" | "b") => SQUARES.flatMap((square) => {
+    const piece = after.get(square);
+    return piece?.color === color && piece.type !== "k" ? [{ type: piece.type, square }] : [];
+  });
+  const guarded = pieces(move.color).filter(({ square }) => square !== move.to && after.attackers(square, foe).length > 0 && after.attackers(square, move.color).includes(move.to) && !before.attackers(square, move.color).includes(move.from)).sort(byValue)[0];
+  if (guarded) return L(`protège ${definite(guarded.type)} ${PIECE_NAMES[guarded.type]} ${guarded.square}`, `protects the ${PIECE_NAMES[guarded.type]} on ${guarded.square}`);
+  const foeBefore = withTurn(move.before, foe);
+  const hindered = pieces(foe).filter(({ type }) => type !== "p").map((piece) => ({ ...piece, lost: foeBefore.moves({ square: piece.square }).length - after.moves({ square: piece.square }).length })).filter(({ lost }) => lost >= MOBILITY_STEP).sort((x, y) => y.lost - x.lost || byValue(x, y))[0];
+  if (hindered) return L(`prive ${definite(hindered.type)} ${PIECE_NAMES[hindered.type]} adverse ${hindered.square} de ${hindered.lost} cases`, `takes ${hindered.lost} squares away from the enemy ${PIECE_NAMES[hindered.type]} on ${hindered.square}`);
+  const rooks = pieces(move.color).filter(({ type }) => type === "r").map(({ square }) => square);
+  const home = move.color === "w" ? "1" : "8";
+  if (move.piece !== "r" && rooks.length === 2 && rooks.every((square) => square[1] === home) && after.attackers(rooks[0], move.color).includes(rooks[1]) && !before.attackers(rooks[0], move.color).includes(rooks[1])) return L("relie les tours", "connects the rooks");
+  const mine = withTurn(after.fen(), move.color);
+  if (move.piece === "p") {
+    const king = SQUARES.find((square) => own(square, "k"))!;
+    const heavy = pieces(foe).some(({ type }) => type === "r" || type === "q");
+    const beside = !"de".includes(king[0]) && Math.abs(FILES.indexOf(move.from[0]) - FILES.indexOf(king[0])) <= 1;
+    const escapes = (chess: Chess) => chess.moves({ square: king, verbose: true }).some(({ to }) => to[1] !== home);
+    if (heavy && beside && king[1] === home && !escapes(before) && escapes(mine)) return L("donne de l'air au roi", "gives the king some air");
+    // Pawn break: the pawn comes into contact with an opposing pawn chain (the targeted pawn protects a pawn or is protected by one).
+    const diagonals = (square: string, rankStep: number) => [-1, 1].map((side) => FILES[FILES.indexOf(square[0]) + side]).filter(Boolean).map((file) => `${file}${Number(square[1]) + rankStep}` as Square);
+    const foePawn = (square: Square) => after.get(square)?.type === "p" && after.get(square)?.color === foe;
+    const forward = move.color === "w" ? 1 : -1;
+    const contact = diagonals(move.to, forward).find((square) => foePawn(square) && [...diagonals(square, forward), ...diagonals(square, -forward)].some(foePawn));
+    if (contact) return L(`coup de rupture contre le pion ${contact}`, `pawn break against the pawn on ${contact}`);
+    const freed = pieces(move.color).filter(({ type, square }) => (type === "b" || type === "q") && square !== move.to).map((piece) => ({ ...piece, gained: mine.moves({ square: piece.square }).length - before.moves({ square: piece.square }).length })).filter(({ gained }) => gained >= MOBILITY_STEP).sort((x, y) => y.gained - x.gained)[0];
+    if (freed) return L(`libère ${definite(freed.type)} ${PIECE_NAMES[freed.type]} ${freed.square}`, `frees the ${PIECE_NAMES[freed.type]} on ${freed.square}`);
+    const ahead = String(Number(move.to[1]) + (move.color === "w" ? 1 : -1));
+    const held = [-1, 1].map((side) => `${FILES[FILES.indexOf(move.to[0]) + side]}${ahead}`).find((square) => own(square, "p") && (move.color === "w" ? square[1] >= "4" : square[1] <= "5") && !before.attackers(square as Square, move.color).some((from) => before.get(from)?.type === "p"));
+    if (held) return L(`soutient le pion ${held}`, `supports the pawn on ${held}`);
+    const attacked = [-1, 1].map((side) => FILES[FILES.indexOf(move.to[0]) + side]).filter(Boolean).map((file) => `${file}${Number(move.to[1]) + forward}`);
+    const central = attacked.find((square) => ["d4", "e4", "d5", "e5"].includes(square));
+    return central ? L(`contrôle la case centrale ${central}`, `controls the central square ${central}`) : null;
+  }
+  if (move.piece === "k") {
+    const fromCentre = (square: string) => Math.max(Math.abs(FILES.indexOf(square[0]) - 3.5), Math.abs(Number(square[1]) - 4.5));
+    // In the endgame only: with pieces on the board, a king that advances exposes itself.
+    const endgame = [...pieces("w"), ...pieces("b")].filter(({ type }) => type !== "p").length <= ENDGAME_PIECES;
+    const queens = SQUARES.some((square) => after.get(square)?.type === "q");
+    return endgame && !queens && fromCentre(move.to) < fromCentre(move.from) ? L("active le roi", "activates the king") : null;
+  }
+  const gained = withTurn(after.fen(), move.color).moves({ square: move.to }).length - before.moves({ square: move.from }).length;
+  if (gained >= MOBILITY_STEP) return L(`améliore ${definite(move.piece)} ${PIECE_NAMES[move.piece]}, qui gagne ${gained} cases`, `improves the ${PIECE_NAMES[move.piece]}, which gains ${gained} squares`);
+  // Last resort, facts rather than silence: the piece this move has just defended (nothing guarded it before), otherwise a fallback.
+  const unprotected = pieces(move.color).filter(({ square }) => square !== move.to && after.attackers(square, move.color).includes(move.to) && before.attackers(square, move.color).length === 0).sort(byValue)[0];
+  if (unprotected) return L(`protège ${definite(unprotected.type)} ${PIECE_NAMES[unprotected.type]} ${unprotected.square}, que rien ne défendait`, `protects the ${PIECE_NAMES[unprotected.type]} on ${unprotected.square}, which nothing defended`);
+  const rankStep = Number(move.to[1]) - Number(move.from[1]);
+  return (move.color === "w" ? rankStep < 0 : rankStep > 0) ?L(`recule ${definite(move.piece)} ${PIECE_NAMES[move.piece]}`, `pulls the ${PIECE_NAMES[move.piece]} back`) : null;
+}
+
+/** Number of squares gained or removed from which a piece's mobility deserves to be cited. */
+const MOBILITY_STEP = 3;
+
+/** Pieces (excluding kings and pawns) remaining from which a king can advance safely. */
+const ENDGAME_PIECES = 4;

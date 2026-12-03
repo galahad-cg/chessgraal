@@ -1,0 +1,134 @@
+/* Redesigned review space: side navigation + central board + inspector on the right */.app-shell {
+  display: grid;
+  grid-template-columns: 84px minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
+  height: 100dvh;
+  min-height: 0;
+  overflow: hidden;
+  background: var(--app-bg-fx), var(--app-bg);
+}.app-sidebar {
+  position: relative;
+  z-index: 30;
+  grid-column: 1;
+  grid-row: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 0;
+  min-height: 0;
+  padding: 14px 4px 12px;
+  border-right: 1px solid var(--app-border);
+  background: var(--app-surface);
+}.sidebar-section-label { display:none; }.app-tabs { display:flex; flex-direction:column; align-items:stretch; align-self:stretch; gap:6px; padding:0; overflow:visible; border:0; background:transparent; }.app-tab { position:relative; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:4px; width:100%; min-height:54px; padding:6px 0; border:1px solid transparent; border-radius:10px; color:var(--c-text2); font-size:11px; font-weight:650; }.app-tab>span { display:block; max-width:100%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; line-height:1.1; }/* The label is always displayed under the icon (no more tooltip). */.app-tab[data-label]::after { display:none; }.app-tab svg { flex:0 0 auto; color:var(--c-mut); }
+@media (hover: hover) { .app-tab:hover:not(:disabled) { border-color:var(--c-line); background:var(--c-surf); } }
+.app-tab.active { border-color:var(--c-acc-soft); background:var(--c-acc-soft); color:var(--c-text); }
+.app-tab.active svg { color:var(--c-acc-text); }
+.app-tab.active i { position:absolute; left:-9px; top:9px; bottom:9px; width:3px; border-radius:0 3px 3px 0; background:var(--c-acc-hover); }
+.app-tabs-bottom { margin-top:auto; }
+.sidebar-footer { display:flex; align-items:center; justify-content:center; align-self:stretch; margin-top:12px; padding:14px 0 2px; border-top:1px solid var(--app-border); }
+.sidebar-footer span { color:var(--c-mut2); font-size: var(--fs-s); font-weight:500; letter-spacing:.02em; }
+.app-view { grid-column:2; grid-row:1; width:100%; min-width:0; min-height:0; overflow:hidden; }
+@media (max-width: 900px), (pointer: coarse) {
+ .app-shell { display:flex; flex-direction:column; box-sizing:border-box; padding-top:env(safe-area-inset-top, 0px); }
+ /* Navigation bar at the bottom, tabs spread over the full width with their name. */
+ .app-sidebar { order:2; flex:0 0 auto; flex-direction:row; align-items:stretch; gap:0; min-height:0; padding:8px 6px calc(4px + env(safe-area-inset-bottom)); border-right:0; border-top:1px solid var(--c-surf2); }
+ .app-tabs { flex:3 1 0; flex-direction:row; justify-content:stretch; gap:4px; overflow:visible; }
+ .app-tabs-bottom { flex:1 1 0; margin:0 0 0 4px; }
+ .app-tab { flex:1 1 0; flex-direction:column; gap:1px; width:auto; min-width:0; min-height:44px; padding:3px 2px; font-size:11px; }
+ .app-tab>span { display:block; max-width:100%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+ .app-tab svg { width:18px; height:18px; }
+ .app-tab[data-label]::after { display:none; }
+ .app-tab.active i { display:none; }
+ .sidebar-footer,.sidebar-section-label { display:none; }
+ .app-view { flex:1 1 auto; min-height:0; }
+}
+/* Back from a sub-screen: thin bar at the top of the content; the screen below takes the remaining height. */
+.back-bar { flex:0 0 auto; display:flex; align-items:center; padding:6px 10px 0; }
+.back-bar.is-covered { visibility:hidden; }
+.back-bar-button { display:inline-flex; align-items:center; gap:2px; max-width:100%; min-height:36px; padding:0 12px 0 6px; border:0; border-radius:8px; background:transparent; color:var(--c-text2); font-size:var(--fs-s); font-weight:650; cursor:pointer; }
+.back-bar-button span { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.back-bar-button svg { flex:0 0 auto; color:var(--c-mut); }
+@media (hover: hover) { .back-bar-button:hover { background:var(--c-surf2); color:var(--c-text); } }
+/* The guided tour uses the right rail instead of creating a long section below the board. */
+.app-view { position:relative; }
+/* Old rule of iteration 13 (horizontal tab bar): it overrode the 48px navigation in the Review view. */
+@media (min-width: 901px) and (pointer: fine) { .app-shell:has(.review-layout) .app-tabs { flex:0 0 auto; min-height:0; } }
+@media (max-height:600px) and (min-width: 901px) and (pointer: fine) { .sidebar-footer { display:none; } }
+/* =========================================================
+   ITERATION 22 — Chess.com-style theme (Review view) + neutral side bar
+   Palette : fond var(--c-bg), panneaux var(--c-surf) / var(--c-surf2), lignes var(--c-line), vert var(--c-acc).
+   ========================================================= */
+.app-sidebar { background:var(--app-surface); border-right:1px solid var(--app-border); }
+.app-tab { color:var(--c-text2); }
+/* No « stuck » hover on touch screens: after a tap, the tab left would remain highlighted as if it were active. */
+@media (hover: hover) { .app-tab:hover:not(:disabled) { border-color:transparent; background:var(--app-surface-raised); color:var(--c-strong); } }
+.app-tab.active { border-color:transparent; background:var(--app-accent-soft); color:var(--c-strong); }
+.app-tab.active svg { color:var(--app-green); }
+.app-tab.active i { background:var(--app-green); }
+.sidebar-footer { border-top-color:var(--app-border); }
+.app-tab[data-label]::after { border-color:var(--app-border); background:var(--app-surface); color:var(--c-strong); }
+
+.app-shell:has(.review-layout) { background:var(--app-bg-fx), var(--app-bg); }
+.app-shell:has(.review-layout) .app-view { background:transparent; }
+/* Desktop: the back button floats in the empty margin above the gauge (icon only) instead of cropping 42 px of height from the board. */
+@media (min-width: 901px) and (pointer: fine) {
+  /* Board screens (Review, Training): the bar floats so the board keeps its height. The Review is mounted behind the other tabs, hence the tab test. */
+  .app-shell:has(.review-layout) .app-view:is([data-tab="results"], [data-tab="training"]) .back-bar { position:absolute; top:2px; left:8px; z-index:5; padding:0; }
+  .app-shell:has(.review-layout) .app-view:is([data-tab="results"], [data-tab="training"]) .back-bar-button { min-height:30px; padding:0 4px; }
+}
+/* =========================================================
+   ITERATION 23 — Evaluation bar and comparative Review (White / Black, per phase)
+   ========================================================= */
+@property --eval-share { syntax:"<percentage>"; inherits:true; initial-value:50%; }
+@property --eval-white { syntax:"<color>"; inherits:true; initial-value:#fff; }
+/* Training center uses the same fixed-height board and tabbed inspector as the game review. */
+.training-center { display:flex; flex-direction:column; width:100%; height:100%; min-width:0; min-height:0; margin:0; padding:0 13px; overflow:hidden; color:var(--app-text); }
+.action-icon { flex:none; }
+.training-details { margin:0 0 10px; border:1px solid var(--app-border); border-radius:var(--app-radius-lg); background:var(--app-surface); }
+.training-details > summary { padding:12px 14px; color:var(--c-text2); font-size:12px; font-weight:700; cursor:pointer; list-style:none; }
+.training-details > summary::-webkit-details-marker { display:none; }
+.training-details > summary::after { content:"▾"; float:right; transition:transform .15s; }
+.training-details[open] > summary::after { transform:rotate(180deg); }
+.training-details[open] { padding-bottom:6px; }
+.training-details > :not(summary) { margin-left:10px; margin-right:10px; }
+.training-session-result { padding:18px 14px; border:1px solid var(--app-green-border); border-radius:var(--app-radius-md); background:var(--app-green-soft); }
+.training-session-result h3 { margin:8px 0; color:var(--c-text); }
+.training-session-result p { margin:0; color:var(--c-text2); font-size: var(--fs-s); line-height:1.55; }
+@media (max-width: 900px), (pointer: coarse) {
+ .training-center { height:100%; padding:0; overflow-y:auto; }
+ }
+/* Training page placeholder: it is mounted by TrainingSkeleton only after a delay (a fast load never shows it) and fades in, then keeps the layout of the real page. */
+.training-skeleton { animation:sk-appear .25s ease-out; }
+.training-skeleton .sk-block { opacity:.55; }
+.sk-block { display:block; border-radius:8px; background:linear-gradient(90deg, var(--c-line) 25%, var(--c-line2) 50%, var(--c-line) 75%); background-size:200% 100%; animation:sk-shimmer 1.6s ease-in-out infinite; }
+.skeleton-grid { box-sizing:border-box; display:flex; flex-direction:column; width:100%; height:100%; padding-inline:12px; }
+.skeleton-board { aspect-ratio:1; }
+.skeleton-inspector { display:flex; flex-direction:column; min-width:0; overflow:hidden; border-radius:var(--app-radius-md); background:var(--app-surface); }
+.skeleton-tabs { display:flex; gap:14px; padding:16px 20px; border-bottom:1px solid var(--c-line); }
+.skeleton-tab { flex:1; height:12px; }
+.skeleton-body { display:flex; flex-direction:column; gap:14px; padding:14px; }
+.skeleton-pill { height:38px; border-radius:10px; }
+.skeleton-card { height:76px; border-radius:12px; }
+.skeleton-card-tall { height:96px; }
+.skeleton-title { width:62%; height:22px; }
+.skeleton-line { width:92%; height:12px; }
+.skeleton-line-short { width:68%; }
+/* Desktop: same grid as the real page (gauge, board, panel), centred horizontally and vertically; the board follows the same size rules. */
+@media (min-width: 901px) and (pointer: fine) {
+ .skeleton-grid { --board-size:min(900px, max(280px, calc(100dvh - 96px))); display:grid; grid-template-columns:30px minmax(280px, min(60vw, var(--board-size), calc(100% - 446px))) clamp(372px, calc(100% - var(--board-size) - 74px), 460px); justify-content:center; align-items:center; gap:22px; container-type:inline-size; }
+ /* The training home shows no evaluation bar, but its column stays reserved: the gauge is invisible so the board keeps the real page's position. */
+ .skeleton-gauge { visibility:hidden; width:30px; height:max(280px, min(60vw, var(--board-size), calc(100cqw - 446px))); border-radius:3px; }
+ .skeleton-board { width:100%; border-radius:3px; }
+ .skeleton-inspector { align-self:stretch; }
+}
+/* Phone and tablet portrait (same breakpoint as the real page): the coach's row on top (a few lines), then the edge-to-edge board. */
+@media (max-width: 900px), (pointer: coarse) {
+ .skeleton-grid { padding-inline:0; }
+ .skeleton-gauge, .skeleton-tabs, .skeleton-pill, .skeleton-card { display:none; }
+ .skeleton-inspector { order:-1; min-height:150px; background:transparent; }
+ .skeleton-body { padding:16px 13px; }
+ .skeleton-board { width:min(100%, calc(100dvh - 260px)); align-self:center; border-radius:0; }
+}
+@media (prefers-reduced-motion: reduce) { .sk-block { animation:none; } }
+@keyframes sk-appear { from { opacity:0; } to { opacity:1; } }
+@keyframes sk-shimmer { from { background-position:200% 0; } to { background-position:-200% 0; } }

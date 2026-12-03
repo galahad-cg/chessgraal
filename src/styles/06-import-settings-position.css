@@ -1,0 +1,126 @@
+/* « action done — Undo » banner: bottom right on a computer, above the tab bar on mobile. */
+.undo-toast { position: fixed; left: 0; right: 0; bottom: 28px; z-index: 90; display: flex; align-items: center; justify-content: space-between; gap: 24px; box-sizing: border-box; width: max-content; min-width: 360px; max-width: calc(100vw - 32px); margin-inline: auto; padding: 12px 12px 14px 20px; border: 1px solid var(--c-acc-line); border-radius: 14px; background: var(--app-surface-raised); color: var(--c-text); font-size: 15px; font-weight: 600; box-shadow: 0 0 0 1px color-mix(in srgb, var(--c-acc) 25%, transparent), 0 16px 44px rgba(0, 0, 0, .45); animation: coach-fade .18s ease-out; }
+.undo-toast { overflow: hidden; }
+/* Global analysis banner: same place and template as the undo banner; the progress bar runs along its bottom edge. */
+.analysis-dock { gap: 12px; }
+.analysis-dock-text { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.analysis-dock-pct { flex: 0 0 auto; font-variant-numeric: tabular-nums; }
+.analysis-dock-bar { position: absolute; left: 0; right: 0; bottom: 0; height: 4px; background: var(--c-acc); transform-origin: left; transition: transform .3s linear; }
+.analysis-dock-stop, .analysis-dock-close { display: inline-flex; flex: 0 0 auto; align-items: center; justify-content: center; border-radius: 50%; cursor: pointer; font: inherit; }
+.analysis-dock-stop { width: 34px; height: 34px; padding: 0; border: 1px solid color-mix(in srgb, var(--cls-blunder) 55%, transparent); background: transparent; color: var(--cls-blunder); }
+.analysis-dock-stop:hover { background: color-mix(in srgb, var(--cls-blunder) 12%, transparent); }
+.analysis-dock-close { width: 30px; height: 30px; padding: 0; border: 0; background: transparent; color: var(--c-text2); }
+.analysis-dock-close:hover { color: var(--c-text); }
+/* Minimise sits far from the destructive Stop button so a tap cannot hit the wrong one. */
+.analysis-dock-close + .analysis-dock-stop { margin-left: 18px; }
+/* Collapsed: a small badge in the corner, off the board. */
+.undo-toast.analysis-dock.is-collapsed { left: auto; right: 16px; width: auto; min-width: 0; gap: 6px; margin-inline: 0; padding: 7px 12px 9px; cursor: pointer; font: inherit; font-size: 13px; font-weight: 700; }
+.undo-toast-timer { position: absolute; left: 0; right: 0; bottom: 0; height: 4px; background: var(--c-acc); transform-origin: left; animation: undo-toast-drain var(--undo-duration, 8s) linear forwards; }
+@keyframes undo-toast-drain { from { transform: scaleX(1); } to { transform: scaleX(0); } }
+.undo-toast-action { min-height: 40px; padding: 0 18px; border: 1px solid var(--c-acc); border-radius: 9px; background: color-mix(in srgb, var(--c-acc) 14%, transparent); font-size: 14px; color: var(--c-acc); font: inherit; font-weight: 700; cursor: pointer; }
+.undo-toast-action:hover { background: color-mix(in srgb, var(--c-acc) 14%, transparent); }
+@media (max-width: 900px), (pointer: coarse) { .undo-toast { right: 16px; left: 16px; width: auto; min-width: 0; margin-inline: 0; bottom: calc(76px + env(safe-area-inset-bottom)); font-size: 14px; } .undo-toast-action { min-height: 44px; } }
+@media (min-width: 901px) and (pointer: fine) {
+  .undo-toast { min-width: 280px; gap: 16px; padding: 8px 8px 10px 16px; border-radius: 12px; font-size: 13px; bottom: 20px; }
+  .undo-toast-action { min-height: 30px; padding: 0 12px; font-size: 13px; }
+}
+.confirm-backdrop { position: fixed; inset: 0; z-index: 100; display: grid; place-items: center; padding: 16px; background: rgba(0, 0, 0, .55); backdrop-filter: blur(2px); }
+.confirm-dialog { width: min(440px, 100%); padding: 22px; border: 1px solid var(--app-border); border-radius: var(--app-radius-lg); background: var(--app-surface-2); color: var(--app-text); box-shadow: 0 24px 60px rgba(0, 0, 0, .5); }
+.confirm-dialog h3 { margin: 0 0 10px; font-size: 17px; font-weight: 800; }
+.confirm-body { color: var(--app-muted); font-size: 13px; line-height: 1.6; }
+.confirm-body ul { margin: 8px 0; padding-left: 18px; }
+.confirm-body strong { color: var(--c-bad-text); }
+.confirm-actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 20px; }
+.theme-trends h3 { margin: 18px 0 10px; }
+.theme-trend-list { display: grid; gap: 8px; }
+.theme-trend { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(70px, 1fr) auto; align-items: center; gap: 12px; padding: 10px 12px; border: 1px solid var(--app-border); border-radius: 10px; background: var(--app-surface); }
+.theme-trend-name { display: grid; gap: 2px; min-width: 0; }
+.theme-trend-name strong { font-size: 13px; }
+.theme-trend-name span { font-size: var(--fs-s); color: var(--app-muted); }
+.theme-trend-spark { width: 100%; height: 24px; color: var(--app-muted); }
+.theme-trend.is-better .theme-trend-spark { color: var(--c-good-text); }
+.theme-trend.is-worse .theme-trend-spark { color: var(--c-bad-text); }
+.threat-reading h3 { margin: 18px 0 10px; }
+.threat-reading-trend { margin-top: 10px; }
+.threat-reading-advice { margin: 10px 0 0; color: var(--c-text2); font-size: var(--fs-s); line-height: 1.5; }
+.session-habits { margin: 12px 0 0; text-align: left; }
+.session-habits h3 { margin: 0 0 6px; font-size: 13px; }
+.session-habits ul { display: grid; gap: 4px; margin: 0; padding: 0; list-style: none; font-size: 12px; }
+.session-habits li { display: flex; gap: 8px; align-items: baseline; }
+.session-habits li span { flex: 1; }
+.session-habits em { color: var(--c-text2); font-style: normal; }
+.session-habits li.is-better em { color: var(--c-good-text); }
+.session-habits li.is-worse em { color: var(--c-bad-text); }
+:is(.training-home-actions, .training-focus-sessions) > button { display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
+@keyframes setting-input-glow {
+  0%, 65% { border-color: var(--c-acc); background: color-mix(in srgb, var(--c-text) 10%, transparent); box-shadow: 0 0 0 3px var(--c-acc), 0 0 14px color-mix(in srgb, var(--c-acc) 70%, transparent); }
+  100% { border-color: var(--app-border); background: transparent; box-shadow: 0 0 0 3px transparent, 0 0 0 transparent; }
+}
+@keyframes settings-drawer-in { from { transform: translateX(-100%); } to { transform: none; } }
+@keyframes settings-drawer-out { from { transform: translateX(var(--drag, 0px)); } to { transform: translateX(-100%); } }
+.position-actions { display: flex; flex-wrap: wrap; gap: 6px; }
+.position-tabs { display: flex; gap: 4px; padding: 3px; border-radius: 9px; background: color-mix(in srgb, var(--c-text) 6%, transparent); }
+.position-tabs button { flex: 1; padding: 6px 8px; border: 0; border-radius: 7px; background: transparent; color: inherit; font: inherit; font-size: 12px; font-weight: 700; cursor: pointer; }
+.position-tabs button[aria-selected="true"], .position-tabs button[aria-pressed="true"] { background: color-mix(in srgb, var(--c-text) 14%, transparent); }
+/* Checkboxes displayed as switches. */
+input[type="checkbox"].switch { appearance: none; -webkit-appearance: none; position: relative; flex: 0 0 auto; width: 32px; height: 18px; margin: 0; border-radius: var(--radius-pill); background: color-mix(in srgb, var(--c-text) 14%, transparent); cursor: pointer; transition: background .15s; }
+input[type="checkbox"].switch::after { content: ""; position: absolute; top: 2px; left: 2px; width: 14px; height: 14px; border-radius: 50%; background: #fff; transition: transform .15s; }
+input[type="checkbox"].switch:checked { background: var(--app-green-border); }
+input[type="checkbox"].switch:checked::after { transform: translateX(14px); }
+input[type="checkbox"].switch:disabled { opacity: .45; cursor: not-allowed; }
+input[type="checkbox"].switch:focus-visible { outline: 2px solid var(--app-green); outline-offset: 2px; }
+.candidate-controls .candidate-step-label { flex: 1 1 0; min-width: 0; }
+button.candidate-step-nudge { border-color: #8cc4ff; color: #8cc4ff; animation: step-nudge 1.5s ease-out infinite; }
+button.candidate-step-nudge svg { animation: step-nudge-chevron 1.5s ease-in-out infinite; }
+@keyframes step-nudge { from { box-shadow: 0 0 0 0 rgba(140, 196, 255, .7); } to { box-shadow: 0 0 0 9px rgba(140, 196, 255, 0); } }
+@keyframes step-nudge-chevron { 0%, 100% { transform: translateX(0); } 50% { transform: translateX(2px); } }
+@keyframes eval-computing { from { --eval-white: #fff; } to { --eval-white: color-mix(in srgb, #fff 55%, var(--eval-black, var(--c-line))); } }
+@media (prefers-reduced-motion: reduce) { button.candidate-step-nudge, button.candidate-step-nudge svg { animation: none; } }
+/* Position panel actions: 2-column grid, icon + label left-aligned. */
+.position-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.position-actions .secondary-button { display: inline-flex; align-items: center; justify-content: flex-start; gap: 8px; min-height: 38px; padding: 8px 12px; text-align: left; white-space: nowrap; }
+.position-actions .secondary-button svg { flex: 0 0 auto; opacity: .85; }
+.coach-bubble p { white-space: pre-line; }
+.coach-bubble .coach-engine { animation: coach-fade .3s ease-out both; margin-top: 6px; color: var(--c-text2); font-size: var(--fs-s); line-height: 1.4; }
+.coach-bubble .coach-more { display: block; margin-top: 4px; padding: 2px 0; background: none; border: 0; color: var(--c-text2); font: inherit; font-size: var(--fs-s); text-decoration: underline; cursor: pointer; }
+.coach-bubble .coach-more:hover, .coach-bubble .coach-more:focus-visible { color: var(--c-text); }
+.coach-bubble .coach-step-body { line-height: 1.45; font-size: var(--fs-s); }
+/* Name of the recognised opening, announced by Galahad at the head of his bubble. */
+.coach-bubble .coach-opening { display: block; margin: 0 0 2px; font-size: 12px; font-weight: 700; line-height: 1.3; color: var(--c-acc); }
+/* A slightly more elaborate bubble: highlight at the top, halo in the verdict's colour, and the opening's name under a book icon, separated from the comment by a hairline. */
+/* Clean tail: the corner on Galahad's side is almost straight (the tail comes out of it without hitting the rounding), and the tail passes over the bubble's border to open it, without overflowing inside; its background takes up the gradient's tint at that spot. */
+.coach-tail::before, .coach-tail::after { z-index: 1; bottom: 9px; }
+.coach-tail::before { --tail-shape: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M14 1.5L2.5 7.2Q1 8 2.5 8.8L14 14.5Z'/%3E%3C/svg%3E"); }
+.coach-tail::after { --tail-shape: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M15 2.1L3.8 7.4Q3.2 8 3.8 8.6L15 13.9Z'/%3E%3C/svg%3E"); background: color-mix(in srgb, var(--coach-tint) 15%, var(--c-surf)); }
+/* Flat comic bubble (no gradient or halo): in the dark theme « night comic » (steel flat colour, cream outline like the avatar's ring), in the light theme « classic comic » (cream paper, ink outline, small hard shadow). The verdict only slightly tints background and outline; the tail takes up the same colours. */
+.coach-message:not(.asleep) { --bub-fill: color-mix(in srgb, var(--coach-tint) 5%, #1b222a); --bub-edge: color-mix(in srgb, var(--coach-tint) 22%, #e6d8bd); }
+.coach-message:not(.asleep) .coach-bubble { border-width: 1.5px; }
+/* Comic bubble tail: solid triangle whose apex points down towards the avatar, backed by a slightly smaller background triangle (the outline thus has the border's thickness) that opens the bubble's border at its foot. */
+.coach-tail::before, .coach-tail::after { -webkit-mask: none; mask: none; }
+.coach-message:not(.plain) { --coach-gap: 22px; --tail-s: calc(var(--coach-gap) - 4px); }
+.coach-tail::before { left: calc(var(--coach-gap) + 1.5px - var(--tail-s)); width: var(--tail-s); height: var(--tail-s); clip-path: polygon(100% 0, 0 100%, 100% 100%); }
+.coach-tail::after { left: calc(var(--coach-gap) + 5.1px - var(--tail-s)); width: calc(var(--tail-s) - 1.6px); height: calc(var(--tail-s) - 1.6px); margin: .1px 0 1.5px; clip-path: polygon(100% 0, 0 100%, 100% 100%); }
+.coach-message:not(.asleep) .coach-tail::before { background: var(--bub-edge); }
+.coach-message:not(.asleep) .coach-tail::after { background: var(--bub-fill); }
+.coach-message:not(.asleep) .coach-bubble { border-color: var(--bub-edge); background: var(--bub-fill); box-shadow: 0 4px 12px rgba(0, 0, 0, .3); }
+/* Language choice at first launch */
+.language-choice { min-height: 100dvh; display: grid; place-items: center; padding: 24px 16px; background: radial-gradient(ellipse 90% 55% at 50% 0%, var(--c-acc-soft), transparent 70%), var(--c-bg); color: var(--c-text); }
+.language-choice-card { width: min(420px, 100%); display: grid; gap: 26px; text-align: center; padding: 36px 24px 26px; border-radius: 22px; border: 1px solid var(--c-line); background: var(--c-surf); box-shadow: 0 18px 50px rgba(0, 0, 0, .22); }
+.language-choice-head { display: grid; justify-items: center; gap: 6px; }
+.language-choice-head .coach-avatar-badge { margin-bottom: 8px; }
+.language-choice-brand { font-size: 13px; font-weight: 700; letter-spacing: .22em; text-transform: uppercase; color: var(--c-acc-text); }
+.language-choice-card h1 { margin: 6px 0 0; font-size: 24px; letter-spacing: -.01em; line-height: 1.25; }
+.language-choice-sub { font-size: 15px; color: var(--c-text2); }
+.language-choice-card p { margin: 0; font-size: 13px; opacity: .7; }
+.language-choice-options { display: grid; gap: 12px; }
+.language-choice-option { display: flex; align-items: center; gap: 14px; width: 100%; min-height: 60px; padding: 0 18px; border: 1px solid var(--c-line); border-radius: 14px; background: var(--c-surf2); color: var(--c-text); font: inherit; font-size: 17px; font-weight: 600; text-align: left; cursor: pointer; transition: border-color .15s, background .15s, transform .15s; }
+.language-choice-option > span { flex: 1; }
+.language-choice-option svg:last-child { color: var(--c-mut); transition: transform .15s, color .15s; }
+.language-choice-option:hover, .language-choice-option:focus-visible { border-color: var(--c-acc-line); background: var(--c-acc-soft); }
+.language-choice-option:hover svg:last-child, .language-choice-option:focus-visible svg:last-child { color: var(--c-acc-text); transform: translateX(3px); }
+.language-choice-option:active { transform: scale(.985); }
+.language-choice-try { justify-self: center; padding: 6px 10px; border: 0; background: none; color: var(--c-text2); font: inherit; font-size: 14px; text-decoration: underline; cursor: pointer; }
+.language-choice-try:hover, .language-choice-try:focus-visible { color: var(--c-text); }
+.language-choice-option > svg:first-child { color: var(--c-acc-text); flex: none; }
+.language-choice-option .language-flag { width: 36px; height: 24px; }
+.language-flag { width: 30px; height: 20px; flex: none; border-radius: 3px; box-shadow: 0 0 0 1px rgba(0, 0, 0, .35); }

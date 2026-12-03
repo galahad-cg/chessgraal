@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#f3eee7" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <!-- Stable PNG (multiple of 48 px) for crawlers: the SVG above is swapped by the theme script below, which makes it unreliable for Google's favicon. -->
+    <link rel="icon" type="image/png" sizes="192x192" href="/icons/icon-192.png" />
+    <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <title>Chessgraal – Progresser aux échecs à partir de tes propres parties</title>
+    <meta name="description" content="Chessgraal analyse tes parties d’échecs avec Stockfish, puis t’entraîne sur tes propres erreurs avec Galahad, un coach pédagogue. Gratuit, hors ligne, sans compte : tes données restent dans ton navigateur." />
+    <meta name="google-site-verification" content="0HuUlgK2-TMpAD7Fe1GdpXu7U0F68hHuXXYKBTQgrwY" />
+    <link rel="canonical" href="https://chessgraal.pages.dev/fr/" />
+    <link rel="alternate" hreflang="en" href="https://chessgraal.pages.dev/" />
+    <link rel="alternate" hreflang="fr" href="https://chessgraal.pages.dev/fr/" />
+    <link rel="alternate" hreflang="x-default" href="https://chessgraal.pages.dev/" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Chessgraal" />
+    <meta property="og:title" content="Chessgraal – Progresser aux échecs à partir de tes propres parties" />
+    <meta property="og:description" content="Importe tes parties, obtiens une revue Stockfish et entraîne-toi sur tes propres erreurs avec Galahad, un coach pédagogue. Gratuit, hors ligne, sans compte." />
+    <meta property="og:url" content="https://chessgraal.pages.dev/fr/" />
+    <meta property="og:locale" content="fr_FR" />
+    <meta property="og:locale:alternate" content="en_US" />
+    <meta property="og:image" content="https://chessgraal.pages.dev/icons/icon-512.png" />
+    <meta name="twitter:card" content="summary" />
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "WebSite",
+        "name": "Chessgraal",
+        "alternateName": "Chess Graal",
+        "url": "https://chessgraal.pages.dev/",
+        "inLanguage": ["en", "fr"]
+      }
+    </script>
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "WebApplication",
+        "name": "Chessgraal",
+        "url": "https://chessgraal.pages.dev/fr/",
+        "inLanguage": "fr",
+        "applicationCategory": "GameApplication",
+        "operatingSystem": "Any",
+        "browserRequirements": "Nécessite JavaScript et WebAssembly",
+        "description": "Analyse de parties d’échecs avec Stockfish et entraînement personnalisé sur tes propres erreurs, avec le coach Galahad. Gratuit, hors ligne, sans compte.",
+        "offers": { "@type": "Offer", "price": "0", "priceCurrency": "EUR" }
+      }
+    </script>
+    <!-- Thème posé avant React : sinon la page se peint d'abord en thème sombre et les transitions (avatar de Galahad) rejouent vers le thème clair à chaque rechargement. Clés et thèmes clairs : voir lib/reviewSettings.ts. -->
+    <script>
+      try {
+        var t = (JSON.parse(localStorage.getItem("chessgraal-review-settings-v1")) || {}).appTheme;
+        var known = ["sienne", "clair", "broceliande", "broceliande-clair", "tokyo"].indexOf(t) >= 0;
+        if (t === "tournoi") t = "sienne"; else if (t === "vert") t = "broceliande"; else if (!known) t = "sienne";
+        var light = t === "clair" || t === "broceliande-clair";
+        document.documentElement.dataset.appScheme = light ? "light" : "dark";
+        document.documentElement.dataset.appTheme = t;
+        document.querySelector('link[rel="icon"][type="image/svg+xml"]').setAttribute("href", t === "tokyo" ? "/favicon.svg" : t === "clair" ? "/favicon-light.svg" : "/favicon-" + t + ".svg");
+        if (light) document.querySelector('meta[name="theme-color"]').setAttribute("content", t === "clair" ? "#f3eee7" : "#f3f2ee");
+      } catch (e) {}
+    </script>
+    <noscript>
+      <style>
+        #seo-fallback { position: static !important; width: auto !important; height: auto !important; overflow: visible !important; clip: auto !important; white-space: normal !important; font: 16px/1.5 system-ui, sans-serif; max-width: 40rem; margin: 8vh auto !important; padding: 0 1rem !important; }
+      </style>
+    </noscript>
+  </head>
+  <body>
+    <!-- Static text for crawlers and visitors without JavaScript: visually hidden so that it never flashes before React mounts and replaces the content of #root; shown as normal text when JavaScript is off (see the noscript style in the head). -->
+    <div id="root">
+      <main id="seo-fallback" style="position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0">
+        <h1 style="font-size: 1.5rem">Chessgraal</h1>
+        <p>Chessgraal t’aide à progresser aux échecs à partir de tes propres parties. Importe tes PGN (ou tes parties Chess.com / Lichess), obtiens une revue coup par coup avec Stockfish, puis entraîne-toi sur des exercices tirés de tes propres erreurs, avec Galahad, un coach pédagogue.</p>
+        <ul>
+          <li>Bibliothèque de parties et analyse Stockfish (WebAssembly, dans ton navigateur)</li>
+          <li>Exercices tirés de tes erreurs, avec indices et explications</li>
+          <li>Diagnostic de ton jeu, et ateliers sur les ouvertures, les finales, les pièges et les problèmes</li>
+        </ul>
+        <p>Gratuit, utilisable hors ligne, sans compte ni API payante : tes données restent sur ton appareil. Disponible en français et en anglais.</p>
+        <noscript><p>Chessgraal a besoin de JavaScript pour fonctionner.</p></noscript>
+      </main>
+    </div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

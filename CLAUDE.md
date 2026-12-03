@@ -1,0 +1,44 @@
+# Chessgraal — instructions for Claude Code
+
+Project: React 19 + TypeScript + Vite, chess.js, Stockfish WASM, Vitest.
+
+## Context
+- `AGENT.md` is a short summary (OK to read); its "Shared components" table lists what to reuse before coding a board, a tab or a badge. History is in `git log`.
+- Do not re-read a file already read in the conversation or one that was just edited.
+- Read only the useful ranges (offset/limit) of large files (`src/styles/*.css`, `ExercisePanel.tsx`, `hints.ts`, `LibraryPanel.css`).
+
+## Direction
+- Chessgraal helps its user **improve at chess** from their own games: PGN import → Stockfish analysis → exercises drawn from their mistakes → diagnosis and workshops (openings, endgames, traps, puzzles), with the teaching coach Galahad. Everything is local and offline, with no paid API.
+- Delivered as web (PWA) and as an Android APK (Capacitor, `com.chessgraal.app`, version in `android/app/build.gradle`).
+- Priority: analysis, trends, training. Playing against Stockfish is deprioritised (do not suggest it).
+
+## Working conventions
+- End of a task: commit; finish with a single proposal for the next iteration.
+- Chess vocabulary: established terms only (Lichess themes: "Defensive move", "Exposed king"…), never a made-up name. Galahad's festive mood (`data-mood="knight"`) is reserved for a knight's best move: do not generalise it.
+- Never build the APK unless asked. Release APK: do not bump the version (only a deploy, "mep", bumps it: +0.01, `versionCode` +1, `package.json` aligned), then `npm run android:build`.
+
+## Repository tooling (`.claude/`)
+- Automatic `tsc -b` hook after every Edit/Write of a `.ts`/`.tsx` file in `src/` (errors are returned in context): no need to run `tsc` by hand after a small change.
+- Pre-approved permissions: `npx tsc|vitest|vite`, `git status|diff|log|add|commit`, `node .claude/skills`.
+- Skill `run-chessgraal`: launch the app, import a PGN, analyse, drive training and take screenshots (Playwright).
+- Skill `galahad-coherence`: run whenever the appearance of Galahad's avatar changes (or a favicon, an Excalibur piece, an Android icon): it propagates to board pieces, favicons, PWA/launcher/notification icons and settings.
+
+## Replies
+- Answer only what is asked. No restating the question, no recap of what is visible in the diff.
+- No unrequested options: give a recommendation, not a survey.
+- End of a task: 1 to 3 lines (what changed, what was actually verified).
+- Do not paste code in the chat when it is written in the files.
+
+## Tools
+- Edit for small changes, never rewrite a whole file.
+- Grep/Glob before Read; independent calls in parallel.
+- No sub-agents unless explicitly asked.
+- Verify with targeted `npx vitest run <file>` or `npx tsc -b`; run the full build only at the end of a task.
+- Filter long command output.
+
+## Docs
+- Update `README.md` / `AGENT.md` only on request or when a real feature ships, with a short addition (no rewrite).
+
+## Reliability reminders
+- Stockfish scores are from the point of view of the side to move; convert before comparing. Mate ≠ centipawns.
+- Preserve existing localStorage keys. Never claim a test/build passed without having run it.

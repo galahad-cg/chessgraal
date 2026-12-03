@@ -1,0 +1,100 @@
+import { describe, expect, it } from "vitest";
+import { Chess } from "chess.js";
+import { deflectionMotif, deflectionText, lineDeflection } from "../lib/deflection";
+import { detectTacticalMotifs } from "../lib/tactical";
+import { bestMoveTheme, replyExplanation } from "../lib/hints";
+import { detectExtraMotifs } from "../lib/tacticalExtra";
+
+describe("surcharge et déviation", () => {
+  it("voit la surcharge : la dame garde deux pièces, reprendre lâche l'autre", () => {
+    const found = lineDeflection("3r2k1/5pp1/p2p3B/b3p3/q3P1PQ/2p2P1P/Pr3R2/2KR4 b - - 0 41", ["b2f2", "h4f2", "g7h6"]);
+    expect(found?.kind).toBe("overload");
+    expect(deflectionText(found!, "ton")).toBe("surcharge : ta dame h4 ne peut pas reprendre sans lâcher ton fou h6");
+  });
+  it("voit la déviation vers un mat, même quand le moteur ne prend pas le leurre", () => {
+    const found = lineDeflection("3r2k1/2p3pp/p4p2/8/2R1QPq1/1r5n/7P/4NR1K w - - 3 33", ["c4d4", "b3b8"]);
+    expect(found).toMatchObject({ kind: "deflection", mate: true });
+    expect(deflectionText(found!, "son")).toBe("déviation : sa tour d8 ne peut pas prendre en d4 sans lâcher e8, et c’est mat");
+  });
+  it("dit le mat même si une simple reprise punissait déjà", () => {
+    expect(lineDeflection("r4rk1/1p3ppp/4bn2/q2p4/3R4/2N2PP1/PpPQ2BP/1K2R3 b - - 3 18", ["b7b5"])?.mate).toBe(true);
+  });
+  it("ne prend pas une dame en prise pour un leurre", () => {
+    expect(lineDeflection("2kr4/pp3p2/n1p2q1p/2bQrp2/6P1/P1N3P1/1PP1NP2/2K2R1R b - - 1 21", ["c6d5"])).toBeNull();
+  });
+  it("se tait quand reprendre coûte déjà sur la case même", () => {
+    expect(lineDeflection("rnb2rk1/ppp1nppp/8/3P4/1q6/1PN5/P4PPP/R1B1QRK1 w - - 5 15", ["a2a4"])).toBeNull();
+  });
+  it("se tait quand un autre défenseur garde encore la pièce", () => {
+    expect(lineDeflection("2kr4/pp3ppp/n1p1rq1n/2b2p2/5B2/2N2QP1/PPP2P1P/2KR2NR w - - 12 15", ["d1d8"])).toBeNull();
+  });
+  it("donne le thème sans la solution", () => {
+    expect(bestMoveTheme("3r2k1/2p3pp/p4p2/8/2R1QPq1/1r5n/7P/4NR1K w - - 3 33", "c4d4")).toBe("une déviation");
+  });
+  it("le dit dans la bulle quand c'est l'adversaire qui la joue", () => {
+    const fen = "rnb1k2r/ppp1nppp/3P4/8/2q5/8/PP2NPPP/R1BQ1RK1 b kq - 0 12";
+    const text = replyExplanation(fen, "c7d6", ["c7d6", "b2b3"], { playedCp: -300, bestCp: 0 });
+    expect(text).toContain("urcharge : ta dame d1 ne peut pas reprendre sans lâcher ton cavalier e2");
+  });
+  it("le signale au Bilan, sans dire à qui est la pièce", () => {
+    const fenBefore = "3r2k1/5pp1/p2p3B/b3p3/q3P1PQ/2p2P1P/Pr3R2/2KR4 b - - 0 41";
+    expect(deflectionMotif({ san: "Rxf2", uci: "b2f2", fenBefore })).toMatchObject({ type: "overload", description: "Après Rxf2, la dame h4 ne peut pas reprendre sans lâcher le fou h6." });
+    const chess = new Chess(fenBefore);
+    const move = chess.move("Rxf2");
+    expect(detectExtraMotifs({ san: move.san, uci: "b2f2", color: "b", fenBefore, fenAfter: chess.fen(), moveNumber: 41 }, new Chess(fenBefore), chess).some((motif) => motif.type === "overload")).toBe(false);
+  });
+});
+
+describe("élimination du défenseur", () => {
+  const knight = "r2qkbnr/ppp1pppp/2n5/3pP3/6b1/5N2/PPPPBPPP/RNBQK2R b KQkq - 4 4";
+  const mate = "2r1brk1/4qppp/4pn2/p2p2B1/1p5Q/2P5/P1B1NPP1/2R4K w - - 4 26";
+  it("voit la pièce qui tombe une fois son défenseur pris", () => {
+    const found = lineDeflection(knight, ["g4f3", "e2f3", "c6e5"]);
+    expect(found?.kind).toBe("removal");
+    expect(deflectionText(found!, "ton")).toBe("élimination du défenseur : ton cavalier f3 ne garde plus ton pion e5");
+  });
+  it("voit le mat qu'un défenseur empêchait", () => {
+    const found = lineDeflection(mate, ["g5f6"]);
+    expect(found).toMatchObject({ kind: "removal", mate: true });
+    expect(deflectionText(found!, "son")).toBe("élimination du défenseur : son cavalier f6 ne garde plus h7, et c’est mat");
+  });
+  it("se tait quand un autre défenseur garde encore la pièce", () => {
+    expect(lineDeflection("r2qk2r/1bppn1pp/p4p2/n2Np3/1b2P3/1B1P1N2/PP1BQPPP/2R2RK1 b kq - 4 14", ["a5b3"])).toBeNull();
+  });
+  it("ne parle ni de simple échange ni de pièce en prise en plus du motif", () => {
+    const fen = "r4rk1/1p3ppp/1p1p1b2/3Pn3/5Bb1/3B4/PPP1NPPP/R4RK1 b - - 1 14";
+    const text = replyExplanation(fen, "e5d3", ["e5d3", "c2d3", "g4e2"], { playedCp: -300, bestCp: 0 });
+    expect(text).toContain("limination du défenseur : ton fou d3 ne garde plus ton cavalier e2");
+    expect(text).not.toContain("simple échange");
+    expect(text).not.toContain("reste en prise");
+    expect(text).not.toContain("puis le fou prend");
+  });
+  it("se tait quand le moteur ne reprend pas et ne perd pas ce qui devait tomber", () => {
+    const fen = "r2q1rk1/pp3ppp/3p1b2/3Pn3/1Q4b1/3B4/PPP1NPPP/R1B2RK1 b - - 4 12";
+    expect(lineDeflection(fen, ["e5d3"])?.kind).toBe("removal");
+    const line = ["e5d3", "b4g4", "d3c1", "a1c1", "f6b2", "c1b1", "b2e5", "b1b7"];
+    expect(lineDeflection(fen, line)).toBeNull();
+    expect(replyExplanation(fen, "e5d3", line, { playedCp: -300, bestCp: 0 })).not.toContain("limination");
+  });
+  it("le dit encore quand le moteur refuse de reprendre parce que ça coûte plus", () => {
+    expect(lineDeflection(mate, ["g5f6", "h7h6", "f6e7", "g7g5"])?.kind).toBe("removal");
+  });
+  it("donne le thème et le signale au Bilan", () => {
+    expect(bestMoveTheme(knight, "g4f3")).toBe("une élimination du défenseur");
+    expect(deflectionMotif({ san: "Bxf3", uci: "g4f3", fenBefore: knight })).toMatchObject({ type: "removal", description: "Après Bxf3, le cavalier f3 ne garde plus le pion e5." });
+  });
+});
+
+describe("double échec", () => {
+  const fenBefore = "4k3/8/8/8/8/8/4B3/4R1K1 w - - 0 1";
+  it("donne le thème", () => {
+    expect(bestMoveTheme(fenBefore, "e2b5")).toBe("un double échec");
+  });
+  it("le signale au Bilan, sans le prendre pour un simple échec à la découverte", () => {
+    const chess = new Chess(fenBefore);
+    const move = chess.move("Bb5+");
+    const motifs = detectTacticalMotifs({ san: move.san, uci: "e2b5", color: "w", fenBefore, fenAfter: chess.fen(), moveNumber: 1 } as never, { mate: null } as never);
+    expect(motifs.map((motif) => motif.type)).toContain("double-check");
+    expect(motifs.map((motif) => motif.type)).not.toContain("discovered-check");
+  });
+});

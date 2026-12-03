@@ -1,0 +1,33 @@
+/* Personal diagnosis and 4-week plan (Training Centre) */
+.dx-panel { display: grid; gap: 16px; min-width: 0; }
+.dx-panel h3 { margin: 0 0 4px; }
+.dx-panel h4 { margin: 0 0 8px; color: var(--c-strong); font-size: 13px; }
+.dx-panel h5 { margin: 12px 0 6px; color: var(--c-text); font-size: var(--fs-s); letter-spacing: .04em; text-transform: uppercase; }
+.dx-panel p { margin: 0; }
+.dx-notice { padding: 12px; border: 1px solid var(--c-line2); border-radius: var(--app-radius-md, 10px); background: var(--c-surf2); color: var(--c-text2); font-size: var(--fs-s); line-height: 1.55; }
+.dx-notice strong { display: block; margin-bottom: 4px; color: var(--c-strong); font-size: 12px; }
+.dx-notice ol { margin: 6px 0 0; padding-left: 18px; display: grid; gap: 4px; }
+.dx-weakness { padding: 12px; border: 1px solid var(--app-border, var(--c-line)); border-radius: var(--app-radius-md, 10px); background: var(--app-surface-2, var(--c-surf2)); }
+.dx-chip { padding: 2px 8px; border-radius: 99px; font-size: var(--fs-s); font-weight: 700; }
+.dx-chip.is-recurrent { background: var(--c-danger-bg); color: var(--c-danger-text); }
+.dx-chip.is-watch { background: var(--c-line); color: var(--c-text2); }
+.dx-summary { color: var(--c-text2); font-size: var(--fs-s); line-height: 1.5; }
+.dx-examples { display: grid; gap: 6px; margin: 8px 0; padding: 0; list-style: none; }
+.dx-examples li { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 8px; border-radius: 8px; background: var(--app-bg, var(--c-bg)); color: var(--c-text2); font-size: var(--fs-s); line-height: 1.45; }
+.dx-examples li strong { color: var(--c-text); }
+.dx-examples button { flex: none; padding: 6px 9px; font-size: var(--fs-s); }
+.dx-rule { color: var(--c-acc-text); font-size: var(--fs-s); line-height: 1.55; }
+.dx-rule strong { color: var(--app-green-text, var(--c-acc-text)); }
+/* Five tabs in the training inspector: tightened labels. */
+.training-center .training-inspector .inspector-tabs button { padding: 0 2px; overflow: hidden; font-size: var(--fs-s); text-overflow: ellipsis; white-space: nowrap; }
+.dx-weakness > header { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 6px; }
+.dx-verdict { display: flex; align-items: center; gap: 14px; padding: 12px; border: 1px solid var(--app-border, var(--c-line)); border-radius: var(--app-radius-md, 10px); }
+.dx-verdict > strong { flex: none; font-size: 28px; line-height: 1; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.dx-verdict span { color: var(--c-text2); font-size: var(--fs-s); }
+.dx-verdict p { margin: 2px 0 0; font-size: var(--fs-s); }
+.dx-train { margin-top: 10px; display: inline-flex; align-items: center; gap: 6px; }
+.dx-weakness > header h4 { margin: 0; font-size: var(--fs-m); }
+.dx-weakness .dx-rule, .dx-weakness .dx-examples { margin-top: 8px; }
+.dx-views { display: grid; gap: 10px; }
+.dx-view h3, .dx-view .training-footnote { display: none; }
+.dx-view .opening-group + .opening-group { margin-top: 10px; }

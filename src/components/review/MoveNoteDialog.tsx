@@ -1,0 +1,16 @@
+import { useRef } from "react";
+import { useFocusTrap } from "../../hooks/useFocusTrap";
+import MoveNote from "./MoveNote";
+
+/** Desktop: input of the personal note in a modal window (the right-hand panel does not shift). Escape cancels; a click outside does not close, so as not to lose the text. */
+export default function MoveNoteDialog({ gameId, ply, label, onClose }: { gameId: string | null; ply: number; label: string; onClose: () => void }) {
+  const dialog = useRef<HTMLDivElement>(null);
+  useFocusTrap(dialog, true);
+  return (
+    <div className="confirm-backdrop">
+      <div ref={dialog} className="confirm-dialog move-note-dialog" role="dialog" aria-modal="true" aria-label={label}>
+        <MoveNote gameId={gameId} ply={ply} label={label} startEditing onDone={onClose} />
+      </div>
+    </div>
+  );
+}

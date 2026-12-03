@@ -1,0 +1,31 @@
+import { adoptDefaultPlayer, getDefaultPlayer, setDefaultPlayer } from "../lib/defaultPlayer";
+import { resolvePlayerColor } from "../lib/diagnostic";
+
+beforeEach(() => localStorage.clear());
+
+describe("defaultPlayer", () => {
+  it("n'a aucun pseudo tant qu'il n'est pas réglé, et ne devine aucune couleur", () => {
+    expect(getDefaultPlayer()).toBe("");
+    expect(resolvePlayerColor("Alice", "Bob", "")).toBeNull();
+  });
+
+  it("mémorise un autre pseudo et l'utilise pour trouver la couleur", () => {
+    setDefaultPlayer("  Magnus  ");
+    expect(getDefaultPlayer()).toBe("Magnus");
+    expect(resolvePlayerColor("adversaire", "magnus_2", "")).toBe("b");
+    expect(resolvePlayerColor("Joueur1", "adversaire", "")).toBeNull();
+  });
+
+  it("un import de compte donne son pseudo par défaut, sans écraser celui déjà réglé", () => {
+    adoptDefaultPlayer(" Hikaru ");
+    expect(getDefaultPlayer()).toBe("Hikaru");
+    adoptDefaultPlayer("Magnus");
+    expect(getDefaultPlayer()).toBe("Hikaru");
+  });
+
+  it("un champ vide efface le pseudo", () => {
+    setDefaultPlayer("Magnus");
+    setDefaultPlayer("  ");
+    expect(getDefaultPlayer()).toBe("");
+  });
+});

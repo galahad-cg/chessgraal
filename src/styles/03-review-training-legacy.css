@@ -1,0 +1,31 @@
+/* A distinct colour per classification (dots, badges of the analysis and the board) */
+:root {
+  --cls-brilliant: #7dcfff; --cls-great: #7aa2f7; --cls-best: #9ece6a; --cls-excellent: #c3e88d; --cls-good: #9aa5ce; --cls-book: #c8a27a;
+  --cls-inaccuracy: #e0af68; --cls-miss: #d08a3c; --cls-mistake: #ff9e64; --cls-blunder: #f7768e;
+  --cls-ink: #16161e;
+}
+.candidate-controls { display:flex; flex-wrap:wrap; align-items:center; gap:7px; margin-top:10px; }
+.candidate-controls span { flex:1 1 100%; color:var(--c-mut); font-size:12px; }
+.candidate-controls button { border:1px solid var(--app-border); background:var(--app-surface-2); color:inherit; padding:7px 9px; border-radius:var(--app-radius-sm); cursor:pointer; }
+.candidate-controls button:disabled { opacity:.4; cursor:not-allowed; }
+/* Iteration 8 — training center */
+.training-center { width: min(1440px, 100%); margin: 0 auto; padding: 28px; overflow: auto; color: var(--app-text); }
+.training-themes { display:grid; gap:12px; margin:18px 0; }
+.training-theme { display:grid; grid-template-columns:minmax(90px,1fr) 2fr 30px; gap:10px; align-items:center; font-size:.86rem; }
+.training-theme strong { text-align:right; font-variant-numeric:tabular-nums; }
+@media (max-width:800px), (pointer: coarse) { .training-center { padding:14px; } }
+/* =========================================================
+   ITERATION 13 — REBUILT GAME REVIEW
+   Dense workspace: board + analysis, summary out of the main flow.
+   ========================================================= */
+@media (min-width: 901px) and (pointer: fine) {
+  .app-shell:has(.review-layout) { height: 100dvh; min-height: 0; overflow: hidden; }
+  .app-shell:has(.review-layout) .app-tabs { flex: 0 0 48px; min-height: 48px; }
+  .app-shell:has(.review-layout) .app-view { min-height: 0; overflow: hidden; }
+          }
+/* All boards (Review, Position, Training…): a gesture on a square does not scroll the page (otherwise Chrome reports « Ignored attempt to cancel a touchend »). */
+[data-square], [data-piece] { touch-action: none; }
+@keyframes verdict-pulse { from { opacity:.65; transform:translate(-50%,-50%) scale(.88); } to { opacity:1; transform:translate(-50%,-50%) scale(1.1); } }
+@keyframes verdict-pop { from { opacity:0; scale:.55; } to { opacity:1; scale:1; } }
+[data-piece] svg, [data-piece] img { display:block; }
+[role="button"]:has(> [data-piece]):focus-visible { outline:3px solid #fff; outline-offset:-5px; box-shadow:inset 0 0 0 7px #16161e; }

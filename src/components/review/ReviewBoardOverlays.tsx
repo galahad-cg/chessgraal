@@ -1,0 +1,127 @@
+import { useMemo } from "react";
+import type { ComponentProps } from "react";
+import PromotionPicker from "../board/PromotionPicker";
+import { BestMovesArrows, VerdictBadge } from "./BoardOverlays";
+import type { useBoardExploration } from "../../hooks/useBoardExploration";
+import type { useCandidateLines } from "../../hooks/useCandidateLines";
+import { weakCandidateLines } from "../../lib/candidateWeakness";
+import { matedKingSquare } from "../../lib/exerciseSequence";
+import { playedThreatArrows } from "../../lib/hints";
+import { ARROW_COLORS } from "../../lib/lastMove";
+import type { displayClassification } from "../../lib/reviewFormat";
+import type { TacticIllustration } from "../../lib/tacticIllustration";
+import type { ReviewMove } from "../../lib/types";
+import type { usePositionCoach } from "../PositionCoach";
+
+/** Gap given to two arrows that follow each other in opposite directions (they would overlap). */
+const ARROW_CLASH_OFFSET = 0.2;
+const reverseUci = (uci: string) => `${uci.slice(2, 4)}${uci.slice(0, 2)}`;
+const clashOffset = (uci: string, others: string[]) => (others.includes(reverseUci(uci)) ? ARROW_CLASH_OFFSET : 0);
+
+/** Everything placed on the Review's board: arrows (best moves, threats, reply), verdict badges, promotion. */
+export default function ReviewBoardOverlays({
+  showArrows,
+  showBestArrows = true,
+  orientation,
+  pieces,
+  boardFen,
+  currentMove,
+  currentClass,
+  playerColor,
+  guessMasked,
+  forkArrows,
+  candidates,
+  exploration,
+  explorationBestUci,
+  lineFen,
+  previewPly,
+  coachInfo,
+  lineCount,
+  resignedKing = null,
+}: {
+  showArrows: boolean;
+  /** Best-move arrows; the red arrows (refutation, threats, reply) do not depend on this setting. */
+  showBestArrows?: boolean;
+  orientation: "white" | "black";
+  pieces: ComponentProps<typeof PromotionPicker>["pieces"];
+  /** Position displayed on the board. */
+  boardFen: string;
+  currentMove: ReviewMove | null;
+  currentClass: ReturnType<typeof displayClassification> | null;
+  playerColor: "w" | "b";
+  guessMasked: boolean;
+  forkArrows: TacticIllustration | null;
+  candidates: ReturnType<typeof useCandidateLines>;
+  exploration: ReturnType<typeof useBoardExploration>;
+  explorationBestUci: string | null;
+  lineFen: string | null;
+  previewPly: number | null;
+  coachInfo: ReturnType<typeof usePositionCoach>;
+  lineCount: number;
+  /** Resigned game, king laid down: square of the king that receives the white flag in place of the mate's « # ». */
+  resignedKing?: string | null;
+}) {
+  const explorationFen = exploration.fen;
+  const lastExplorationMove = exploration.lastMove;
+  const showMoveVerdicts = !guessMasked && !explorationFen && !lineFen;
+  const matedKing = useMemo(() => (guessMasked ? null : matedKingSquare(boardFen)), [guessMasked, boardFen]);
+  // Best-move arrows: always shown, even when the move played is part of the top 3; the move played also has its arrow.
+  // The arrows follow the list's lines exactly (same order, same rank); before they are computed, only the analysis's best move.
+  const topMoves = candidates.lines.slice(0, Math.min(lineCount, candidates.extraFrom)).map((line) => line.pv[0]);
+  const faulty = currentClass === "blunder" || currentClass === "mistake" || currentClass === "inaccuracy";
+  // Opponent's mistake: the red arrow shows what their move threatens (not your reply, which the comment gives) next to their best move.
+  const opponentFault = faulty && !!currentMove && currentMove.color !== playerColor;
+  const playedThreats = useMemo(() => (opponentFault && currentMove ? playedThreatArrows(currentMove.fenBefore, currentMove.uci) : []), [opponentFault, currentMove]);
+  // A line worse than the move played has no arrow (its card stays, greyed out).
+  const weakLines = weakCandidateLines(candidates.lines, currentMove?.uci);
+  const bestArrows = topMoves
+    .map((uci, rank) => ({ uci, rank }))
+    .filter((arrow, i, all) => arrow.uci && !weakLines[arrow.rank] && all.findIndex((other) => other.uci === arrow.uci) === i);
+  // A red arrow (threat, reply) and a best-move arrow that follow each other in opposite directions would overlap: they are shifted.
+  const redUcis = [currentMove?.refutationUci, ...playedThreats.slice(0, 2), coachInfo?.replyUci].filter((uci): uci is string => Boolean(uci));
+  const bestUcis = bestArrows.map((arrow) => arrow.uci);
+  const bestArrowsShifted = bestArrows.map((arrow) => ({ ...arrow, offset: clashOffset(arrow.uci, redUcis) }));
+  const redArrow = (uci: string) => ({ uci, rank: 0, offset: clashOffset(uci, bestUcis) });
+
+  return (
+    <>
+      {showArrows && showMoveVerdicts && currentMove?.refutationUci && !explorationBestUci && !forkArrows && !opponentFault && (
+        <BestMovesArrows orientation={orientation} highlightedRank={null} color="#e5484d" arrows={[redArrow(currentMove.refutationUci)]} />
+      )}
+      {showArrows && showMoveVerdicts && playedThreats.length > 0 && !forkArrows && (
+        <BestMovesArrows orientation={orientation} highlightedRank={null} color="#e5484d" arrows={playedThreats.slice(0, 2).map(redArrow)} />
+      )}
+      {/* Move played by hand: the reply that Galahad announces (« l'adversaire peut répondre… ») is drawn in red. */}
+      {showArrows && explorationFen && !lineFen && previewPly === null && !guessMasked && !forkArrows && coachInfo?.replyUci && !coachInfo.opponentMoves && (
+        <BestMovesArrows orientation={orientation} highlightedRank={null} color="#e5484d" arrows={[redArrow(coachInfo.replyUci)]} />
+      )}
+      {forkArrows && <BestMovesArrows orientation={orientation} highlightedRank={null} color="#e5484d" arrows={forkArrows.arrows.map((uci) => ({ uci, rank: 0 }))} />}
+      {showArrows && showBestArrows && showMoveVerdicts && bestArrows.length > 0 && !forkArrows && (
+        <BestMovesArrows orientation={orientation} highlightedRank={candidates.hovered} arrows={bestArrowsShifted} color={currentMove ? ARROW_COLORS[currentMove.color] : undefined} />
+      )}
+      {showArrows && lineFen && currentMove && candidates.ply === 1 && candidates.selectedLine?.pv[1] && (
+        <BestMovesArrows orientation={orientation} highlightedRank={null} color={ARROW_COLORS[currentMove.color === "w" ? "b" : "w"]} arrows={[{ uci: candidates.selectedLine.pv[1], rank: 0 }]} />
+      )}
+      {matedKing && <VerdictBadge square={matedKing} orientation={orientation} classification="checkmate" />}
+      {!matedKing && resignedKing && <VerdictBadge square={resignedKing} orientation={orientation} classification="resignation" />}
+      {!matedKing && !resignedKing && !forkArrows && showMoveVerdicts && currentMove?.uci && currentClass && <VerdictBadge square={currentMove.uci.slice(2, 4)} orientation={orientation} classification={currentClass} san={currentMove.san} />}
+      {!matedKing && !guessMasked && lineFen && candidates.lineMove && (candidates.lineMove.classification || candidates.lineMove.calculating) && (
+        <VerdictBadge square={candidates.lineMove.square} orientation={orientation} classification={candidates.lineMove.classification} calculating={candidates.lineMove.calculating} />
+      )}
+      {/* On a mate, only the mating move's badge gives way to the « # »; the other explored moves keep theirs. */}
+      {!guessMasked && explorationFen && !lineFen && previewPly === null && exploration.badges.filter((badge) => !matedKing || badge.square !== lastExplorationMove?.to).map((badge) => (
+        <VerdictBadge key={`badge-${badge.square}-${badge.san}`} square={badge.square} orientation={orientation} classification={badge.classification ?? null} san={badge.san} calculating={badge.isCalculating} />
+      ))}
+      {exploration.pendingPromotion && (
+        <PromotionPicker
+          square={exploration.pendingPromotion.to}
+          color={exploration.pendingPromotion.color}
+          orientation={orientation}
+          pieces={pieces}
+          onSelect={exploration.choosePromotion}
+          onCancel={exploration.cancelPromotion}
+        />
+      )}
+    </>
+  );
+}

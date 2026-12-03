@@ -1,0 +1,38 @@
+import { defineConfig, type Connect, type Plugin } from 'vite';
+import react from '@vitejs/plugin-react';
+
+// Origin isolation: without it, Galahad's voice is synthesised on a single thread, hence much slower.
+// Not `server.headers`: Vite forgets them on its 304s, and the browser then refuses the Stockfish worker it kept in cache without these headers.
+const isolate: Connect.NextHandleFunction = (_request, response, next) => {
+  response.setHeader("Cross-Origin-Opener-Policy", "same-origin");
+  response.setHeader("Cross-Origin-Embedder-Policy", "credentialless");
+  next();
+};
+const crossOriginIsolation: Plugin = {
+  name: "cross-origin-isolation",
+  configureServer: (server) => { server.middlewares.use(isolate); },
+  configurePreviewServer: (server) => { server.middlewares.use(isolate); },
+};
+
+export default defineConfig({
+  plugins: [react(), crossOriginIsolation],
+  server: { port: 5173 },
+  worker: { format: "es" },
+  build: {
+    rollupOptions: {
+      // Two entry pages sharing the same application: the root (English) and the static French page /fr/ (what French searches land on).
+      input: { main: "index.html", fr: "fr/index.html" },
+      output: {
+        // Dependencies in separate chunks: the application bundle goes under the 500 kB limit and caches better.
+        manualChunks(id) {
+          if (id.indexOf("node_modules") === -1) return undefined;
+          if (id.indexOf("react-chessboard") !== -1 || id.indexOf("@dnd-kit") !== -1) return "chessboard";
+          if (id.indexOf("chess.js") !== -1) return "chess";
+          // Imported on demand (download.ts): outside « vendor », otherwise loaded at startup.
+          if (id.indexOf("@capacitor/filesystem") !== -1 || id.indexOf("@capacitor/share") !== -1) return undefined;
+          return "vendor";
+        },
+      },
+    },
+  },
+});

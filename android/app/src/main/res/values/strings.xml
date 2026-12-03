@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Chessgraal</string>
+    <string name="title_activity_main">Chessgraal</string>
+    <string name="package_name">com.chessgraal.app</string>
+    <string name="custom_url_scheme">com.chessgraal.app</string>
+</resources>

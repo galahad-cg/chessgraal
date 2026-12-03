@@ -1,0 +1,251 @@
+import { Chess } from "chess.js";
+import { clearAnalyses, loadAnalyses, removeAnalyses } from "./analysisStore";
+import { forgetBackupReminder } from "./backupReminder";
+import { readStoredJson } from "./storageSafety";
+import { L } from "./hints/core";
+
+export type LibraryGame = {
+  id: string;
+  date: string;
+  white: string;
+  black: string;
+  result: string;
+  pgn: string;
+  lastAnalysis?: string;
+};
+
+const KEY = "chessgraal-library";
+
+export function splitPgnGames(content: string): string[] {
+  const normalized = content
+    .replace(/^\uFEFF/, "")
+    .replace(/\r\n?/g, "\n")
+    .trim();
+
+  if (!normalized) return [];
+
+  const chunks = normalized
+    .split(/(?=^\s*\[Event\s+")/gm)
+    .map((chunk) => chunk.trim())
+    .filter(Boolean);
+
+  const validGames: string[] = [];
+
+  for (const chunk of chunks) {
+    try {
+      const chess = new Chess();
+      chess.loadPgn(chunk);
+      validGames.push(chunk);
+    } catch {
+      // Ignores invalid PGN games.
+    }
+  }
+
+  return validGames;
+}
+
+function getHeader(
+  pgn: string,
+  name: string,
+  fallback: string,
+): string {
+  // Escapes the special characters of the header's name.
+  const escapedName = name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+
+  // Exemple : [Date "2025.01.01"]
+  const expression = new RegExp(
+    "^\\s*\\[" + escapedName + '\\s+"([^"]*)"\\]',
+    "m",
+  );
+
+  const match = expression.exec(pgn);
+  const value = match?.[1]?.trim();
+
+  return !value || value === "?" ? fallback : value;
+}
+
+function normalizePgn(pgn: string): string {
+  return pgn.trim() + "\n";
+}
+
+/**
+ * Identity of a game, independent of the PGN's formatting (extra headers, clocks, line breaks):
+ * players and moves (the date is ignored). The same PGN downloaded from the site or via the API gives the same key.
+ */
+function gameKey(pgn: string): string {
+  const known = gameKeys.get(pgn);
+  if (known !== undefined) return known;
+  let key: string;
+  try {
+    const chess = new Chess();
+    chess.loadPgn(pgn);
+    const players = `${getHeader(pgn, "White", "")}|${getHeader(pgn, "Black", "")}`.toLowerCase();
+    key = `${players}|${chess.history().join(" ")}`;
+  } catch {
+    key = pgn.trim();
+  }
+  if (gameKeys.size >= MAX_GAME_KEYS) gameKeys.clear();
+  gameKeys.set(pgn, key);
+  return key;
+}
+
+/** Keys already computed (replaying each PGN of the library at every search is costly). */
+const gameKeys = new Map<string, string>();
+const MAX_GAME_KEYS = 5000;
+
+/** Library game matching this PGN, whatever its formatting. */
+export function findLibraryGame(pgn: string): LibraryGame | undefined {
+  const key = gameKey(pgn);
+  return loadLibrary().find((game) => gameKey(game.pgn) === key);
+}
+
+// Last validated read: rereading and analysing all the PGNs at each addition or tab return is heavy, while the stored text rarely changes.
+let libraryCache: { raw: string; games: LibraryGame[] } | null = null;
+
+/** Copy of the list (the caller may modify it); the games themselves are shared and are not modified. */
+export function loadLibrary(): LibraryGame[] {
+  try {
+    let raw: string | null = null;
+    try { raw = localStorage.getItem(KEY); } catch { raw = null; }
+    if (raw !== null && libraryCache?.raw === raw) return [...libraryCache.games];
+
+    const parsed = readStoredJson(KEY, []);
+
+    if (!Array.isArray(parsed)) return [];
+
+    const games = parsed.filter(
+      (item): item is LibraryGame =>
+        !!item &&
+        typeof item === "object" &&
+        typeof item.id === "string" &&
+        typeof item.pgn === "string",
+    );
+    if (raw !== null) libraryCache = { raw, games };
+    return [...games];
+  } catch {
+    return [];
+  }
+}
+
+/**
+ * Removes the analyses whose game is no longer in the library. They survive when only the localStorage is emptied
+ * (the analyses are in IndexedDB) and would then offer usernames from vanished games. No effect if the stored list is unreadable.
+ */
+export function pruneOrphanAnalyses(): void {
+  try {
+    const raw = localStorage.getItem(KEY);
+    if (raw !== null && !Array.isArray(JSON.parse(raw))) return;
+    const ids = new Set(loadLibrary().map((game) => game.id));
+    const orphans = loadAnalyses().filter((analysis) => !ids.has(analysis.gameId)).map((analysis) => analysis.gameId);
+    if (orphans.length > 0) removeAnalyses(orphans);
+  } catch {
+    /* read impossible: we delete nothing */
+  }
+}
+
+export function saveLibrary(items: LibraryGame[]): void {
+  localStorage.setItem(KEY, JSON.stringify(items));
+}
+
+export function clearAllData(): void {
+  clearAnalyses();
+  localStorage.removeItem(KEY);
+  localStorage.removeItem("chessgraal-history");
+  localStorage.removeItem("chessgraal-coach-exercises-v1");
+  localStorage.removeItem("chessgraal-training-sessions-v1");
+  localStorage.removeItem("chessgraal-training-player-v1");
+  localStorage.removeItem("chessgraal-training-plan-v1");
+  localStorage.removeItem("chessgraal-adaptive-v1");
+  localStorage.removeItem("chessgraal-library-filters-v1");
+  localStorage.removeItem("chessgraal-library-collapsed-months-v1");
+  localStorage.removeItem("chessgraal-opened-games-v1");
+  localStorage.removeItem("chessgraal-coach-avatar-hint-v1");
+  localStorage.removeItem("chessgraal-arrow-gesture-taught-v1");
+  localStorage.removeItem("chessgraal-default-player-v1");
+  localStorage.removeItem("chessgraal-positions-v1");
+  forgetBackupReminder();
+}
+
+/** `content`: PGN text, or games already split by `splitPgnGames`. */
+export function addPgnToLibrary(content: string | string[]): LibraryGame[] {
+  const chunks = typeof content === "string" ? splitPgnGames(content) : content;
+
+  if (chunks.length === 0) {
+    throw new Error(L("Aucune partie PGN valide trouvée. Vérifie le contenu collé.", "No valid PGN game found. Check the pasted content."));
+  }
+
+  const games = loadLibrary();
+  const added: LibraryGame[] = [];
+  const knownKeys = new Set(games.map((game) => gameKey(game.pgn)));
+
+  for (const chunk of chunks) {
+    const normalizedPgn = normalizePgn(chunk);
+
+    const key = gameKey(normalizedPgn);
+    if (knownKeys.has(key)) continue;
+    knownKeys.add(key);
+
+    const game: LibraryGame = {
+      id: crypto.randomUUID(),
+      date: getHeader(chunk, "Date", ""),
+      white: getHeader(chunk, "White", "Blancs"),
+      black: getHeader(chunk, "Black", "Noirs"),
+      result: getHeader(chunk, "Result", "*"),
+      pgn: normalizedPgn,
+    };
+
+    games.unshift(game);
+    added.push(game);
+  }
+
+  if (added.length > 0) {
+    saveLibrary(games);
+  }
+
+  return added;
+}
+
+/**
+ * Removes duplicate games (same key: players and moves). Preferably keeps the one that already has an analysis,
+ * otherwise the oldest. Returns the number of games removed.
+ */
+export function removeLibraryDuplicates(hasAnalysis: (gameId: string) => boolean): number {
+  const games = loadLibrary();
+  const groups = new Map<string, LibraryGame[]>();
+  for (const game of games) {
+    const key = gameKey(game.pgn);
+    groups.set(key, [...(groups.get(key) ?? []), game]);
+  }
+  const removed = new Set<string>();
+  for (const group of groups.values()) {
+    if (group.length < 2) continue;
+    // The library is sorted from most recent to oldest: the last of the group is the oldest.
+    const keeper = group.find((game) => hasAnalysis(game.id)) ?? group[group.length - 1];
+    for (const game of group) if (game.id !== keeper.id) removed.add(game.id);
+  }
+  if (removed.size > 0) saveLibrary(games.filter((game) => !removed.has(game.id)));
+  return removed.size;
+}
+
+/** Removes the chosen games from the library. Returns the number of games removed. */
+/** Puts back removed games (undoing a deletion); ignores those already present. */
+export function restoreLibraryGames(games: LibraryGame[]): void {
+  const current = loadLibrary();
+  const present = new Set(current.map((game) => game.id));
+  const back = games.filter((game) => !present.has(game.id));
+  if (back.length > 0) saveLibrary([...back, ...current]);
+}
+
+export function removeLibraryGames(ids: string[]): number {
+  const drop = new Set(ids);
+  const games = loadLibrary();
+  const kept = games.filter((game) => !drop.has(game.id));
+  if (kept.length !== games.length) saveLibrary(kept);
+  return games.length - kept.length;
+}
+
+export async function importPgnFile(
+  content: string,
+): Promise<number> {
+  return addPgnToLibrary(content).length;
+}

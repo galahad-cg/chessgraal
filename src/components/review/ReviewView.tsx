@@ -1,0 +1,563 @@
+import "../../styles/views/lazy.css";
+import { Play } from "lucide-react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import type { Dispatch, SetStateAction } from "react";
+import { Chessboard } from "react-chessboard";
+import { useIsMobile } from "../../lib/mobile";
+import { ReviewPlayerProfile } from "../board/ReviewPlayerProfile";
+import { getCapturedPieces } from "../../lib/captured";
+import { asLineFromBefore } from "../../lib/engineScore";
+import PositionCoach from "../PositionCoach";
+import CandidateExplorer from "./CandidateExplorer";
+import { exerciseThemes, motifNote, punishNote } from "../../lib/tacticThemes";
+
+/** « Coup défensif » alone would repeat the best move, already explained in the bubble (« Tf1, protège le pion f2 »). */
+const onlyDefense = (move: ReviewMove): boolean => { const themes = exerciseThemes(move); return themes.length === 1 && themes[0] === "defense"; };
+import { TermOpenContext } from "../training/ExerciseFeedback";
+import { LifeReactionContext } from "./GalahadReactions";
+import { useGalahadLife } from "../../hooks/useGalahadLife";
+import BoardWorkspace from "./BoardWorkspace";
+import InspectorTabs from "../InspectorTabs";
+import SlotDots from "../SlotDots";
+import { useCandidateLines } from "../../hooks/useCandidateLines";
+import { useSquareAnnotations } from "../../hooks/useSquareAnnotations";
+import { RESIGN_FALL_MS, soundKindForMove, type BoardSoundKind } from "../../lib/boardSound";
+import { BASE_BOARD_OPTIONS, boardIsMeasurable, nextBoardStep } from "../../lib/boardTheme";
+import { useStuckPieceGuard } from "../../lib/useStuckPieceGuard";
+import { useOpeningMatch } from "../../lib/useOpeningMatch";
+import { theoryExitNote } from "../../lib/openings";
+import { adviceFor } from "../../lib/coachAdvice";
+import { openingPrincipleNote } from "../../lib/openingPrinciples";
+import { endgamePrincipleNote } from "../../lib/endgamePrinciples";
+import { pressShortcut } from "../../lib/keyboard";
+import { clampReviewPly } from "../../lib/route";
+import { boardPiecesForTheme } from "../../lib/boardPieces";
+import { resignedKingSquare } from "../../lib/gameSummary";
+import { downloadTextFile } from "../../lib/download";
+import { annotatedPgn } from "../../lib/pgnExport";
+import { getDefaultPlayer } from "../../lib/defaultPlayer";
+import { clockAfterPlies, formatClock, inspectClocks } from "../../lib/clocks";
+import { checkSquareStyles, interactionSquareStyles, lastMoveFromFen, lastMoveSquareStyles, mergeSquareStyles } from "../../lib/lastMove";
+import { displayClassification, getPlayerName, getTacticalMotifs, whitePovScore } from "../../lib/reviewFormat";
+import { tr } from "../../i18n";
+import { useI18n } from "../../hooks/useI18n";
+import { useSettings } from "../../hooks/useSettings";
+import type { ReviewResult, ReviewMove } from "../../lib/types";
+import { withPieceReturn } from "../../lib/pieceReturn";
+import ReviewBoardOverlays from "./ReviewBoardOverlays";
+import ReviewMoveList from "./ReviewMoveList";
+import ReviewNavControls from "./ReviewNavControls";
+import ReviewSummaryBlock from "./ReviewSummaryBlock";
+import { AnalysisProgress, GestureHint, LiveEngineBar } from "./ReviewInspectorParts";
+import { useForkIllustration } from "./useForkIllustration";
+import { useMoveStripScroll } from "./useMoveStripScroll";
+import { useReviewCoach } from "./useReviewCoach";
+import { useReviewExploration } from "./useReviewExploration";
+import { useReviewNavigation } from "./useReviewNavigation";
+import { variationView } from "./variationView";
+import MoveNote from "./MoveNote";
+import MoveNoteDialog from "./MoveNoteDialog";
+import { L } from "../../lib/hints/core";
+import { usePersonalNotes } from "../../hooks/usePersonalNotes";
+import { notedPlies } from "../../lib/personalNotes";
+import { frenchSan } from "../../lib/reviewFormat";
+
+type InspectorTab = "coup" | "variantes" | "bilan";
+
+/** Sliding of a piece when advancing or going back one move: long enough to be smooth, without delaying reading. */
+const BOARD_STEP_ANIMATION_MS = 220;
+/** Opening of a variation by Galahad: return of the previous move then the 1st move, slower than a navigation step. */
+const BOARD_LINE_INTRO_MS = 380;
+/** Two position changes closer together than this: the second is placed without animation (fast navigation). */
+const BOARD_QUICK_STEP_MS = 140;
+
+type ReviewViewProps = {
+  result: ReviewResult;
+  /** Source PGN, for the clocks (%clk). */
+  pgn: string;
+  index: number;
+  onIndexChange: Dispatch<SetStateAction<number>>;
+  depth: number;
+  busy: boolean;
+  analysisProgress: { done: number; total: number; label: string };
+  analysisError: string;
+  /** Phone: false = game summary page, true = Review. The state lives in App, because the tab bar's back arrow depends on it. */
+  started: boolean;
+  onStartedChange: (started: boolean) => void;
+  /** Interrupts the analysis in progress: the Review keeps the previous version. */
+  onStopAnalysis: () => void;
+  playBoardSound: (kind?: BoardSoundKind) => void;
+  /** Library game displayed: personal notes attach to it (null: no notes). */
+  gameId: string | null;
+};
+
+const GESTURE_HINT_KEY = "chessgraal-review-gesture-hint-v1";
+
+export default function ReviewView({ result, pgn, index, onIndexChange: setIndex, depth, busy, analysisProgress, analysisError, started, onStartedChange: setStarted, onStopAnalysis, playBoardSound, gameId }: ReviewViewProps) {
+  const settings = useSettings();
+  const [chosenTab, setInspectorTab] = useState<InspectorTab>("coup");
+  const mobile = useIsMobile();
+  // Phone: a game home page (summary, curve) comes before the Review; it is skipped when arriving from an exercise (specific move).
+  // Board gesture help, shown only once on mobile.
+  const [gestureHintSeen, setGestureHintSeen] = useState(() => {
+    try { return localStorage.getItem(GESTURE_HINT_KEY) === "1"; } catch { return true; }
+  });
+  function dismissGestureHint() {
+    setGestureHintSeen(true);
+    try { localStorage.setItem(GESTURE_HINT_KEY, "1"); } catch { /* storage unavailable: the help will come back */ }
+  }
+  // The Variations tab exists only on mobile (on a large screen, they are under the moves, in the Move tab).
+  // Desktop has « Summary » and « Curve », phone has « Variations »: a tab remembered from the other mode falls back to « Move ».
+  // Mobile without Galahad: a single page (the variations), without dots or swipe.
+  // Tall enough screen: the variations are shown under Galahad, near the arrows, with no page to swipe.
+  const spareBelow = mobile && settings.showCoach;
+  const inspectorTab: InspectorTab = mobile ? ((chosenTab === "variantes" && !spareBelow) || !settings.showCoach ? "variantes" : "coup") : chosenTab === "variantes" ? "coup" : chosenTab;
+  const moveTab = inspectorTab === "coup" || inspectorTab === "variantes";
+  // « Masquer les coups » mode: move list and verdict hidden until the player has played and confirmed their move.
+  // Phone: the mode comes from the Settings (the page's button was removed to save height); elsewhere, it is the page's button.
+  const [pageGuessMode, setGuessMode] = useState(false);
+  const guessMode = mobile ? settings.hideMoves : pageGuessMode;
+  const [guessValidated, setGuessValidated] = useState(false);
+  useEffect(() => { setGuessValidated(false); }, [settings.hideMoves]);
+  const guessMasked = guessMode && !guessValidated;
+  // Hidden moves: no comment or variations to show, so no dots or swipe (the space would stay empty).
+  const slotPages = mobile && settings.showCoach && !guessMasked && !spareBelow;
+  const resetGuess = () => setGuessValidated(false);
+  const toggleGuess = () => { resetGuess(); setGuessMode((prev) => !prev); };
+  const { annotatedSquares, toggleSquareAnnotation, clearAnnotations } = useSquareAnnotations();
+
+  const currentMove = result.moves[index - 1] ?? null;
+  const noteLabel = currentMove ? `${L("Ma note", "My note")} · ${currentMove.moveNumber}${currentMove.color === "w" ? "." : "…"} ${frenchSan(currentMove.san)}` : L("Ma note sur la partie", "My note on this game");
+  const [noteSheet, setNoteSheet] = useState(false);
+  /** Desktop: half-move whose note is being typed in the modal window (0: the game), null when nothing is being typed. */
+  const [noteDialogPly, setNoteDialogPly] = useState<number | null>(null);
+  // The note sheet rises to the bottom of the board (measured on opening).
+  const [noteTop, setNoteTop] = useState<number | null>(null);
+  useLayoutEffect(() => {
+    if (!noteSheet) return;
+    // `.review-board-swipe` is display: contents: its first visible child, the board, is measured.
+    const board = [...(document.querySelector(".review-board-swipe")?.children ?? [])].find((el) => el.getBoundingClientRect().height > 0);
+    setNoteTop(board ? Math.round(board.getBoundingClientRect().bottom) : null);
+  }, [noteSheet]);
+  const notes = usePersonalNotes();
+  const noted = useMemo(() => notedPlies(notes, gameId), [notes, gameId]);
+  const firstPly = clampReviewPly(0, result.moves.length);
+  const currentFen = result.game.positions[index] ?? "start";
+  // The selected move is analysed from the position BEFORE the move.
+  const reviewPositionFen = currentMove?.fenBefore ?? currentFen;
+  // Identity of the displayed position: exploration, variation, annotations and mask start again from zero when it changes.
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  const positionKey = useMemo(() => ({}), [index, result]);
+
+  // The analysis's best move is displayed (variation 1, arrow, button) without waiting for the live computation, which is slow on a phone.
+  const storedBest = useMemo(
+    () => (currentMove?.pv.length ? [{ scoreCp: currentMove.evalBefore, mate: currentMove.evalBeforeMate ?? null, depth, pv: currentMove.pv }] : undefined),
+    [currentMove, depth],
+  );
+  // The move played keeps, in the variations, the analysis score (that of the bar).
+  const playedScore = useMemo(
+    () => (currentMove ? { uci: currentMove.uci, ...asLineFromBefore({ scoreCp: -currentMove.evalAfterForMover, mate: currentMove.evalAfterMate ?? null }) } : undefined),
+    [currentMove],
+  );
+  // During a free exploration, the computation of the three variations (analysis depth) is suspended: it would double that of the moves played.
+  const [exploring, setExploring] = useState(false);
+  const lineCount = settings.bestLines;
+  // Next move, then previous move: their variations are computed in advance to be displayed right away.
+  const prefetchFens = useMemo(
+    () => [result.moves[index]?.fenBefore, result.moves[index - 2]?.fenBefore].filter((fen): fen is string => !!fen),
+    [result, index],
+  );
+  const candidates = useCandidateLines({
+    fen: reviewPositionFen,
+    depth,
+    enabled: currentMove !== null && !busy && !guessMasked && !exploring,
+    resetKey: positionKey,
+    seed: storedBest,
+    playedScore,
+    prefetch: prefetchFens,
+    playBoardSound,
+    count: lineCount,
+    openFrom: currentMove?.fenAfter,
+  });
+  const lineFen = candidates.lineFen;
+
+  const mainLineCaptured = useMemo(() => getCapturedPieces(result, index), [result, index]);
+  const beforeMoveCaptured = useMemo(() => getCapturedPieces(result, Math.max(0, index - 1)), [result, index]);
+  const gameFen = currentMove?.fenAfter ?? currentFen;
+  const { forkArrows, onTermOpen } = useForkIllustration({ currentMove, gameFen, index, lineSelected: candidates.selected, linePly: candidates.ply, playBoardSound });
+  const { exploration, explorationPly, setExplorationPly, branchOrigin, explorationLine, explorationAfterFen, explorationReplay, previewPly, previewFen } = useReviewExploration({
+    currentMove, currentFen, mainLineCaptured, beforeMoveCaptured, depth, candidates, positionKey, playBoardSound, onChange: resetGuess, setExploring,
+  });
+  const explorationFen = exploration.fen;
+  const lastExplorationMove = exploration.lastMove;
+  const hasExplorationMoves = exploration.moves.length > 0;
+  const liveBoardFen = forkArrows?.fen ?? lineFen ?? previewFen ?? explorationFen ?? currentMove?.fenAfter ?? currentFen;
+
+  // Resigned game: at the last move, 200 ms after it is placed, the resigning side's king is laid down; the sound of the impact falls at the end of its fall.
+  const fallenKing = useMemo(
+    () => resignedKingSquare(result.game.headers, result.moves.at(-1)?.san, result.game.positions[result.moves.length]),
+    [result],
+  );
+  const atResignation = fallenKing !== null && index === result.moves.length && liveBoardFen === gameFen;
+  const [kingDownFor, setKingDownFor] = useState<object | null>(null);
+  const kingDown = atResignation && kingDownFor === positionKey;
+  const playBoardSoundRef = useRef(playBoardSound);
+  useLayoutEffect(() => { playBoardSoundRef.current = playBoardSound; });
+  useEffect(() => {
+    if (!atResignation || kingDownFor === positionKey) return;
+    const timer = window.setTimeout(() => {
+      setKingDownFor(positionKey);
+      playBoardSoundRef.current("resign");
+    }, 200);
+    return () => window.clearTimeout(timer);
+  }, [atResignation, kingDownFor, positionKey]);
+  // Open Stockfish variation or free exploration: ‹ › browse the variation, « Reprise » (or Backspace) returns to the game.
+  const { shownLine, inVariation, variationTrail, lineStrip, explorationStrip } = variationView({ candidates, exploration, previewPly, explorationReplay, mobile });
+  const controlsRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!inVariation) return;
+    const onKey = (event: KeyboardEvent) => pressShortcut(event, controlsRef.current);
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [inVariation]);
+
+  useEffect(() => {
+    resetGuess();
+    clearAnnotations();
+  }, [positionKey, clearAnnotations]);
+
+  const lineCaptured = useMemo(
+    () => getCapturedPieces(result, Math.max(0, index - 1), lineFen && candidates.selectedLine ? candidates.selectedLine.pv.slice(0, candidates.ply) : []),
+    [result, index, lineFen, candidates.selectedLine, candidates.ply],
+  );
+  const previewCaptured = useMemo(
+    () => previewPly !== null ? getCapturedPieces(result, index, [...exploration.moves.map((move) => move.uci), ...explorationLine!.pv.slice(0, previewPly)]) : null,
+    [result, index, exploration.moves, explorationLine, previewPly],
+  );
+  const displayedCaptured = lineFen ? lineCaptured : previewCaptured ?? exploration.captured ?? mainLineCaptured;
+
+  const displayedEvaluation = useMemo(() => {
+    // Variation open: the bar follows the displayed position, as in the Position view.
+    if (lineFen && candidates.whiteEval !== undefined) return candidates.whiteEval;
+    if (explorationFen && lastExplorationMove?.evalAfter) return whitePovScore(lastExplorationMove.evalAfter.scoreCp, explorationFen);
+    // Starting position: the side to move's advantage returned by Stockfish (~+0.3) is only an artefact, equality is shown.
+    if (index === 0) return 0;
+    return result.evaluationsWhitePov[index];
+  }, [lineFen, candidates.whiteEval, explorationFen, lastExplorationMove, result, index]);
+  // Best move of the explored position, when the move played is not that one.
+  const explorationBestUci = explorationFen && lastExplorationMove?.bestUci && lastExplorationMove.bestUci !== lastExplorationMove.uci ? lastExplorationMove.bestUci : null;
+  const opening = useOpeningMatch(result.moves);
+  const lastTheoryPly = opening?.lastTheoryPly ?? 0;
+  // The verdict of the game's analysis is authoritative: the live computation of the variations does not revise it.
+  const shownClass = (shown: ReviewMove) => displayClassification(shown, shown.ply <= lastTheoryPly);
+  const currentClass = currentMove ? shownClass(currentMove) : null;
+
+  const whitePlayer = getPlayerName(result.game.headers, "White");
+  const blackPlayer = getPlayerName(result.game.headers, "Black");
+  const trackedPlayer = getDefaultPlayer().toLocaleLowerCase();
+  // Centred on the tracked player; failing identification, on White.
+  const playerColor: "w" | "b" = trackedPlayer && blackPlayer.toLocaleLowerCase().includes(trackedPlayer) && !whitePlayer.toLocaleLowerCase().includes(trackedPlayer) ? "b" : "w";
+  const orientation = playerColor === "b" ? "black" : "white";
+  const reaction = useGalahadLife(result, index, playerColor, displayedEvaluation, inVariation);
+  // At the move that leaves theory, Galahad names the opening and the known moves. Under a mistake by the player, he names the motif that the best move exploited, then the one it offered the opponent.
+  const { language } = useI18n();
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- `language`: the notes are written in the active language.
+  const motif = useMemo(() => {
+    if (!currentMove) return null;
+    const theory = opening && currentMove.ply === opening.lastTheoryPly + 1 ? theoryExitNote(opening, currentMove.color === playerColor) : null;
+    const mine = currentMove.color === playerColor;
+    const faulty = currentClass === "inaccuracy" || currentClass === "mistake" || currentClass === "blunder";
+    const at = result.moves.indexOf(currentMove);
+    const principle = mine ? openingPrincipleNote(result.moves, at, faulty) ?? endgamePrincipleNote(result.moves, at, faulty) : null;
+    const fault = mine && (currentClass === "mistake" || currentClass === "blunder" || currentClass === "miss") ? [onlyDefense(currentMove) ? null : motifNote(currentMove), punishNote(currentMove)] : [];
+    const notes = [theory, principle, ...fault].filter(Boolean);
+    // A move without reproach and without other remark: sometimes a tip, linked to that move.
+    if (!notes.length && mine && !faulty) notes.push(adviceFor(currentMove.fenBefore, currentMove.uci));
+    return notes.filter(Boolean).join(" ") || null;
+  }, [currentMove, currentClass, playerColor, opening, result.moves, language]);
+  const pieces = boardPiecesForTheme(settings.pieceTheme);
+
+  // « Coups de l'adversaire » setting unchecked: no Galahad, no best-move arrows, no variations on its moves (red arrows kept).
+  const skipOpponent = !settings.opponentMoves && currentMove !== null && currentMove.color !== playerColor;
+  const { coachInfo, coachScrubbing, avatarAction } = useReviewCoach({
+    showCoach: settings.showCoach, skipMove: skipOpponent, guessMasked, index, depth, moves: result.moves, currentMove, playerColor, reviewPositionFen,
+    candidates, exploration, explorationLine, explorationAfterFen, explorationPly, setExplorationPly, previewPly,
+  });
+
+  /** `silent`: the sound waits for the press to be confirmed (finger lifted without scrolling the move strip). */
+  function goTo(ply: number, silent = false) {
+    ply = clampReviewPly(ply, result.moves.length);
+    setIndex(ply);
+    pendingMoveSound.current = silent ? null : ply;
+  }
+  const moveSoundKind = (ply: number) => (ply > 0 ? soundKindForMove(result.moves[ply - 1].san) : "move");
+  // The sound goes with the piece being placed, not at the click: the board places pieces in a render that follows that of the
+  // new move, hence the deferred task. Image and sound land together.
+  const pendingMoveSound = useRef<number | null>(null);
+  useEffect(() => {
+    if (pendingMoveSound.current !== index) return;
+    pendingMoveSound.current = null;
+    const kind = moveSoundKind(index);
+    // No cancellation at the next render: when moves scroll fast (arrow held, button held down), the
+    // next render arrives before the task has run and used to suppress the sound of every move but the last.
+    window.setTimeout(() => playBoardSound(kind), 0);
+  }, [index, result, playBoardSound]);
+
+  const { swipeTo, backBlocked, slotHandlers, showSlotPage } = useReviewNavigation({
+    slotPages, inspectorTab, setInspectorTab, candidates, exploration, explorationPly, setExplorationPly,
+    explorationReplayLength: explorationReplay?.moves.length ?? 0, branchOrigin, shownLine, inVariation, lineFen,
+    index, moveCount: result.moves.length, firstPly, goTo, toggleGuess, onGesture: dismissGestureHint,
+  });
+
+  const { setMoveStrip, handleStripScroll } = useMoveStripScroll({ index, guessMasked, moveCount: result.moves.length, goTo, playMoveSound: (ply) => playBoardSound(moveSoundKind(ply)) });
+
+  // Outline of the last move played (origin and arrival squares), colour according to the side that has just played.
+  // Depends only on the highlighted move: the automatic selection of line 1 (variations arrived) does not redraw the board.
+  let lastMoveUci: string | undefined;
+  if (forkArrows) {
+    lastMoveUci = forkArrows.uci;
+  } else if (lineFen) {
+    const line = candidates.selectedLine;
+    // Variation: last move replayed; at the start of the variation, it is the move preceding the selected move.
+    lastMoveUci = line && candidates.ply > 0 ? line.pv[Math.min(candidates.ply, line.pv.length) - 1] : result.moves[index - 2]?.uci;
+  } else if (previewPly !== null && previewPly > 0) {
+    lastMoveUci = explorationLine!.pv[previewPly - 1];
+  } else if (explorationFen) {
+    lastMoveUci = lastExplorationMove?.uci;
+  } else {
+    lastMoveUci = currentMove?.uci;
+  }
+  const boardSquareStyles = useMemo(() => mergeSquareStyles(
+    mergeSquareStyles(
+      checkSquareStyles(liveBoardFen),
+      // « Tournoi » theme: the last move's squares take the colour of the move's badge (main game only).
+      lastMoveSquareStyles(lastMoveFromFen(liveBoardFen, lastMoveUci), (settings.appTheme === "sienne" || settings.appTheme === "clair") && !guessMasked && !explorationFen && !lineFen && lastMoveUci === currentMove?.uci ? currentClass : null),
+    ),
+    interactionSquareStyles(annotatedSquares, exploration.selectedSquare, exploration.legalTargets),
+  ), [liveBoardFen, lastMoveUci, annotatedSquares, exploration.selectedSquare, exploration.legalTargets, settings.appTheme, guessMasked, explorationFen, lineFen, currentMove?.uci, currentClass]);
+
+  // Clocks read from the PGN (%clk comments), checked against the analysed moves. During a variation, the
+  // times stay those of the game position (before the selected move): a variation has no clock.
+  const clockInspection = useMemo(() => inspectClocks(pgn, result.game.moves, result.game.headers), [pgn, result]);
+  const clockPlies = lineFen ? Math.max(0, index - 1) : index;
+  // Without usable clocks, a greyed « --:-- » explains why (tooltip) instead of silently disappearing.
+  const clockLabel = (color: "w" | "b") => {
+    const seconds = clockInspection.clocks ? clockAfterPlies(clockInspection.clocks, clockPlies, color) : null;
+    return seconds === null ? "--:--" : formatClock(seconds);
+  };
+  const clockNote = clockInspection.status !== "ok" ? clockInspection.detail : undefined;
+
+  // Critical moves and tactical motifs of the tracked player, summarised in the Summary tab.
+  const moveStats = useMemo(() => {
+    const personalMoves = result.moves.filter((move) => move.color === playerColor);
+    return {
+      criticalCount: personalMoves.filter(
+        (move) =>
+          ["blunder", "mistake", "inaccuracy"].includes(move.classification) ||
+          getTacticalMotifs(move).some((motif) => motif.type === "missed-mate"),
+      ).length,
+      tacticalCount: personalMoves.reduce((total, move) => total + getTacticalMotifs(move).length, 0),
+    };
+  }, [result, playerColor]);
+
+  const playerProfile = (color: "w" | "b") => (
+    <ReviewPlayerProfile
+      name={color === "w" ? whitePlayer : blackPlayer}
+      rating={result.game.headers[color === "w" ? "WhiteElo" : "BlackElo"]}
+      color={color}
+      captured={displayedCaptured}
+      clock={clockLabel(color)}
+      clockNote={clockNote}
+    />
+  );
+
+
+  // Memoised board: renders that change neither the position nor the highlights (comment being written,
+  // Galahad's deferred computation, tabs) do not redraw it. Gestures go through an always up-to-date reference.
+  const boardActions = useRef({ exploration, clearAnnotations, toggleSquareAnnotation, candidates });
+  useLayoutEffect(() => {
+    boardActions.current = { exploration, clearAnnotations, toggleSquareAnnotation, candidates };
+  });
+  const greenArrowUci = settings.showArrows && !guessMasked ? explorationBestUci : null;
+  const stuckPieceKey = useStuckPieceGuard();
+  const pieceDroppedAt = useRef(-Infinity);
+  const dropPiece = useMemo(() => withPieceReturn<{ sourceSquare: string; targetSquare: string | null }>(({ sourceSquare, targetSquare }) => {
+    pieceDroppedAt.current = performance.now();
+    if (targetSquare === null) return false;
+    // Variation open: playing its next move by hand amounts to pressing › (the variation stays browsable).
+    const { candidates: lines, exploration: explore } = boardActions.current;
+    const next = lines.selected !== null ? lines.lines[lines.selected]?.pv[lines.ply] : undefined;
+    if (next && explore.moves.length === 0 && next.startsWith(`${sourceSquare}${targetSquare}`)) {
+      lines.showLine(lines.selected!, lines.ply + 1);
+      return true;
+    }
+    return explore.handleDrop(sourceSquare, targetSquare);
+  }), []);
+  // The piece slides when advancing or going back a single move. Jump of several moves, fast navigation (held key,
+  // chained clicks) or piece dropped by hand: the position is placed right away, without waiting for the animation.
+  // Placing a position without animation while an animation is running leaves react-chessboard with pieces still
+  // offset towards their old square (display no longer matching the move): the board is then remounted (`epoch`).
+  const lastBoard = useRef({ fen: liveBoardFen, at: -Infinity, animate: false, epoch: 0 });
+  const { animate: animateBoard, epoch: boardEpoch } = useMemo(() => {
+    lastBoard.current = nextBoardStep(lastBoard.current, liveBoardFen, performance.now(), {
+      measurable: boardIsMeasurable(), droppedAt: pieceDroppedAt.current, quickMs: BOARD_QUICK_STEP_MS, animationMs: BOARD_LINE_INTRO_MS + 100,
+    });
+    return lastBoard.current;
+  }, [liveBoardFen]);
+  const forkShown = forkArrows !== null;
+  // Click on Galahad: the return of the previous move and the 1st move of the variation slide more gently, so that the eye can follow them.
+  const lineIntro = Boolean(avatarAction?.active) && (hasExplorationMoves ? explorationPly ?? 0 : candidates.ply) <= 1;
+  const chessboard = useMemo(() => (
+    <Chessboard key={`${stuckPieceKey}-${boardEpoch}`} options={{
+      ...BASE_BOARD_OPTIONS,
+      pieces,
+      position: liveBoardFen,
+      boardOrientation: orientation,
+      allowDragging: !forkShown && previewPly === null,
+      allowDragOffBoard: false,
+      onPieceDrag: ({ square }) => { if (square) boardActions.current.exploration.showLegalMoves(square); },
+      onPieceDrop: dropPiece,
+      showAnimations: animateBoard,
+      animationDurationInMs: lineIntro ? BOARD_LINE_INTRO_MS : BOARD_STEP_ANIMATION_MS,
+      onSquareClick: ({ square }) => {
+        if (forkShown) return;
+        boardActions.current.clearAnnotations();
+        boardActions.current.exploration.handleSquareClick(square);
+      },
+      onSquareRightClick: ({ square }) => boardActions.current.toggleSquareAnnotation(square),
+      squareStyles: boardSquareStyles,
+      arrows: greenArrowUci ? [{ startSquare: greenArrowUci.slice(0, 2), endSquare: greenArrowUci.slice(2, 4), color: "#86d66f" }] : [],
+    }} />
+  ), [stuckPieceKey, boardEpoch, pieces, liveBoardFen, animateBoard, lineIntro, orientation, forkShown, previewPly, boardSquareStyles, greenArrowUci, dropPiece]);
+  if (mobile && !started) {
+    return (
+      <section className="review-intro" aria-label={tr("rv.gameSummary")}>
+        <ReviewSummaryBlock
+          result={result}
+          index={index}
+          whiteName={whitePlayer}
+          blackName={blackPlayer}
+          playerColor={playerColor}
+          stats={moveStats}
+          caption={tr("rv.captionMobile")}
+          onSelect={(ply) => { goTo(ply); setStarted(true); }}
+          deferSelect
+          onAim={(ply) => goTo(ply, true)}
+        />
+        <button type="button" className="primary-button" title={tr("rv.startReviewTitle")} onClick={() => setStarted(true)}><Play size={16} aria-hidden="true" />{tr("rv.startReview")}</button>
+      </section>
+    );
+  }
+  return (
+    <section className={`review-layout highlights-mode game-review-layout review-tab-${inspectorTab}${spareBelow ? " review-spare" : ""}`}>
+      <section className="game-review-highlights" aria-label={tr("rv.gameReview")}>
+        <BoardWorkspace
+          orientation={orientation}
+          evalBarSwipe={slotHandlers}
+          evaluation={displayedEvaluation}
+          computing={candidates.computing}
+          masked={guessMasked}
+          top={playerProfile(orientation === "black" ? "w" : "b")}
+          bottom={playerProfile(orientation === "black" ? "b" : "w")}
+          board={<>
+              <div className="review-board-swipe">
+              {chessboard}
+              {fallenKing && <style>{`.review-board-swipe [data-square="${fallenKing}"] [data-piece="${result.game.headers.Result === "1-0" ? "bK" : "wK"}"] > * { transition: transform ${RESIGN_FALL_MS}ms cubic-bezier(.5, 0, .9, .5);${kingDown ? " transform: rotate(90deg);" : ""} }`}</style>}
+              </div>
+              <ReviewBoardOverlays
+                showArrows={settings.showArrows}
+                showBestArrows={!skipOpponent}
+                orientation={orientation}
+                pieces={pieces}
+                boardFen={liveBoardFen}
+                currentMove={currentMove}
+                currentClass={currentClass}
+                playerColor={playerColor}
+                guessMasked={guessMasked}
+                forkArrows={forkArrows}
+                candidates={candidates}
+                exploration={exploration}
+                explorationBestUci={explorationBestUci}
+                lineFen={lineFen}
+                previewPly={previewPly}
+                coachInfo={coachInfo}
+                lineCount={lineCount}
+                resignedKing={kingDown ? fallenKing : null}
+              />
+          </>}
+          inspector={
+          <aside className="review-live-inspector">
+            {mobile && !gestureHintSeen && <GestureHint coach={slotPages} onDismiss={dismissGestureHint} />}
+            {/* Mobile: no tabs, the two dots under Galahad (or the swipe) change page. */}
+            {!mobile && <div className="review-inspector-bar">
+              <InspectorTabs label={tr("rv.infoTabs")} value={inspectorTab} onChange={setInspectorTab} tabs={[{ id: "coup", label: tr("rv.tabMove") }, { id: "bilan", label: tr("nav.summary") }]} />
+            </div>}
+            {busy && <AnalysisProgress progress={analysisProgress} onStop={onStopAnalysis} />}
+            {analysisError && <p className="review-inspector-error" role="alert">{analysisError}</p>}
+            {!mobile && noteDialogPly !== null && <MoveNoteDialog gameId={gameId} ply={noteDialogPly} label={noteDialogPly ? noteLabel : L("Ma note sur la partie", "My note on this game")} onClose={() => setNoteDialogPly(null)} />}
+            {mobile && noteSheet && <div className="move-note-sheet" role="dialog" aria-label={tr("rv.moveNote")} style={noteTop === null ? undefined : { top: noteTop }}>
+              <MoveNote gameId={gameId} ply={index} label={noteLabel} startEditing onDone={() => setNoteSheet(false)} />
+            </div>}
+            {moveTab && <>
+            <ReviewNavControls
+              moves={result.moves}
+              index={index}
+              firstPly={firstPly}
+              currentMove={currentMove}
+              guessMasked={guessMasked}
+              guessMode={guessMode}
+              guessValidated={guessValidated}
+              candidates={candidates}
+              exploration={exploration}
+              explorationPly={explorationPly}
+              explorationReplayLength={explorationReplay?.moves.length ?? 0}
+              lineLength={shownLine ? shownLine.pv.length : null}
+              lineStrip={lineStrip}
+              explorationStrip={explorationStrip}
+              inVariation={inVariation}
+              backBlocked={backBlocked}
+              controlsRef={controlsRef}
+              step={(step, held) => swipeTo.current(step, held)}
+              shownClass={shownClass}
+              setMoveStrip={setMoveStrip}
+              onStripScroll={handleStripScroll}
+              onSelectPly={(ply) => goTo(ply)}
+              onNote={mobile && !guessMasked ? { open: () => { setNoteSheet(true); dismissGestureHint(); }, has: (ply) => noted.has(ply) } : undefined}
+              onShowReport={() => setGuessValidated(true)}
+              coachCloses={Boolean(avatarAction?.active)}
+            />
+            {!mobile && <LiveEngineBar guessMode={guessMode} hint={lineFen !== null ? tr("rv.leaveLineHint") : null} disabled={lineFen !== null} depth={depth} onToggleGuess={toggleGuess} swipe={slotHandlers} />}
+            </>}
+            {moveTab && <div className="inspector-tab-content inspector-coach-tab" {...slotHandlers}>
+              {slotPages && <i className="slot-swipe-area" aria-hidden="true" />}
+              {slotPages && <SlotDots second={inspectorTab === "variantes"} onChange={showSlotPage} />}
+              <ReviewMoveList moves={result.moves} index={index} masked={guessMasked} variationTrail={variationTrail} tab={inspectorTab} shownClass={shownClass} noted={noted} onSelect={(ply) => goTo(ply)} />
+              {/* Stays available in a variation: the note attaches to the game move from which the variation starts (its label names it). */}
+              {!mobile && !guessMasked && inspectorTab === "coup" && <MoveNote gameId={gameId} ply={index} label={noteLabel} onEdit={() => setNoteDialogPly(index)} />}
+              {currentMove && !skipOpponent && !guessMasked && <CandidateExplorer fen={reviewPositionFen} candidates={candidates} playedUci={currentMove.uci} playedClass={currentClass} />}
+              {coachInfo && !coachScrubbing && inspectorTab === "coup" && <LifeReactionContext.Provider value={guessMasked || skipOpponent ? null : reaction}><TermOpenContext.Provider value={onTermOpen}><PositionCoach info={coachInfo} calm={skipOpponent} thinking={candidates.loading} delta={lastExplorationMove || guessMasked ? null : reaction.delta} muteWhileHeld coachStyle={settings.coachStyle} white={playerColor === "w"} badge={lastExplorationMove ? null : currentClass} motif={lastExplorationMove || guessMasked ? null : motif} avatarAction={avatarAction} tablebase={lastExplorationMove || guessMasked ? null : { fen: reviewPositionFen, playedUci: currentMove?.uci ?? null }} /></TermOpenContext.Provider></LifeReactionContext.Provider>}
+              {/* During fast scrolling (or without a comment), Galahad's slot stays: otherwise the move list rises under the finger and a click lands on another move. */}
+              {!mobile && inspectorTab === "coup" && !(coachInfo && !coachScrubbing) && <div className="coach-chat position-coach coach-slot-empty" aria-hidden="true" />}
+            </div>}
+            {inspectorTab === "bilan" && <div className="inspector-tab-content inspector-summary-tab">
+              <ReviewSummaryBlock
+                result={result}
+                index={index}
+                whiteName={whitePlayer}
+                blackName={blackPlayer}
+                playerColor={playerColor}
+                stats={moveStats}
+                caption={tr("rv.captionChart")}
+                onSelect={goTo}
+              />
+              <MoveNote gameId={gameId} ply={0} label={L("Ma note sur la partie", "My note on this game")} onEdit={mobile ? undefined : () => setNoteDialogPly(0)} />
+              <button type="button" className="summary-export" onClick={() => void downloadTextFile(`${whitePlayer}-${blackPlayer}-${tr("rv.exportSuffix")}.pgn`.replace(/[^\w.-]+/g, "_"), annotatedPgn(result, gameId ? notes.games[gameId]?.plies : undefined), "application/x-chess-pgn").catch(() => undefined)}>{tr("rv.exportPgn")}</button>
+
+            </div>}
+          </aside>
+          }
+        />
+      </section>
+    </section>
+  );
+}

@@ -1,0 +1,9 @@
+/* Chessgraal stylesheets. The import order is that of the cascade: do not change it without checking the rendering. */
+@import './01-base-themes.css';
+@import './02-navigation-import.css';
+@import './03-review-training-legacy.css';
+@import './04-review-layout.css';
+@import './05-coach-galahad.css';
+@import './06-import-settings-position.css';
+@import './07-mobile.css';
+@import './08-polish-overrides.css';

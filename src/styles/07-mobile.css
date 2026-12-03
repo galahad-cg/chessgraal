@@ -1,0 +1,45 @@
+/* Mobile: Galahad speaks above the board, then come the controls, the tabs, the engine and the moves.
+   His bubble is capped (it scrolls) so that the avatar and the board stay on screen. */
+@media (max-width: 900px), (pointer: coarse) {
+  @keyframes slot-in-left { from { translate: -48px 0; opacity: 0; } }
+  @keyframes slot-in-right { from { translate: 48px 0; opacity: 0; } }
+}
+/* Mobile: discreeter square coordinates (react-chessboard writes them at 13 px inline, hence !important). */
+@media (max-width: 900px), (pointer: coarse) {
+  [data-square] span { font-size: var(--fs-s) !important; line-height: 1; }
+  :root { --lm-thick: 2px; }
+}
+/* Review: the bubble's title is the move's verdict (« h3 · Mistake »), in place of « Your move », on phone as on computer. */
+/* Phone: Galahad on the left, his bubble on the right (as on computer); the avatar grows instead of staying a 38 px corner. */
+@media (max-width: 900px) and (min-height: 640px), (pointer: coarse) and (min-height: 640px) {
+  /* The button (« See the best move ») sits at the top right of the bubble, on the title's line, instead of getting in the way under the text. */
+}
+/* Training, phone: same layout as the Review — Galahad on the left and his bubble on the right above the board,
+   edge-to-edge board, then controls, progress and tabs. The inspector's wrappers become `contents`
+   so that the bubble becomes a row of the board; the coach's previous messages are hidden (a single bubble, as in the Review). */
+@media (max-width: 900px), (pointer: coarse) {
+  .training-center.is-exercising { padding: 0 0 8px; }
+}
+.position-play-actions .secondary-button:disabled { opacity: .45; }
+.position-play-actions { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto; gap: 6px; align-items: stretch; }
+/* Clickable Galahad (variation playback): ▶ / ✕ (cancel) / ↻ badge on the avatar, halo that pulses as long as there is a line to look at. */
+.coach-avatar[role="button"] { cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.coach-avatar[role="button"]:focus-visible { outline: 2px solid var(--coach-tint); outline-offset: 3px; }
+.coach-avatar-badge-action { position: absolute; right: -3px; bottom: -3px; z-index: 2; display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: var(--coach-tint); color: #0d1417; box-shadow: 0 0 0 2px #0d1417; pointer-events: none; transition: transform .15s ease; }
+/* The Play icon's triangle has its centre of gravity to the left of the icon's box: shifted by half a pixel to look centred in the badge. */
+.coach-badge-play { transform: translateX(.7px); }
+.coach-avatar[role="button"]:active .coach-avatar-badge-action { transform: scale(.92); }
+.coach-avatar-halo { position: absolute; inset: -4px; border-radius: 50%; border: 2px solid var(--coach-tint); opacity: 0; pointer-events: none; }
+.coach-avatar[data-action="play"] .coach-avatar-halo { animation: coach-halo 2.2s ease-out infinite; }
+@keyframes coach-halo { 0% { opacity: .75; transform: scale(.94); } 70%, 100% { opacity: 0; transform: scale(1.28); } }
+@media (prefers-reduced-motion: reduce) { .coach-avatar[data-action="play"] .coach-avatar-halo { animation: none; opacity: .5; } }
+/* First-use tooltip (only once, see lib/coachHint.ts) */
+.coach-avatar-hint { position: fixed; z-index: 1000; transform: translateY(-100%); width: max-content; max-width: min(240px, calc(100vw - 16px)); padding: 6px 10px; border-radius: 8px; --hint-bg: var(--coach-tint); background: var(--hint-bg); color: #0d1417; font-size: 12px; font-weight: 600; line-height: 1.3; text-align: left; box-shadow: 0 4px 14px rgba(0, 0, 0, .35); pointer-events: none; animation: coach-hint-in .25s ease-out backwards .4s; }
+.coach-avatar-hint[data-below] { transform: none; }
+.coach-avatar-hint::after { content: ""; position: absolute; left: var(--arrow, 14px); top: 100%; border: 6px solid transparent; border-top-color: var(--hint-bg); }
+.coach-avatar-hint[data-below]::after { top: auto; bottom: 100%; border-top-color: transparent; border-bottom-color: var(--hint-bg); }
+/* Light theme: the verdict tints are darkened there (legible on a white background); under the tooltip's dark text they are too dark, so we lighten them. */
+:root[data-app-scheme="light"] .coach-avatar-hint { --hint-bg: color-mix(in srgb, var(--coach-tint) 45%, #fff); }
+@keyframes coach-hint-in { from { opacity: 0; } }
+@keyframes step-cue-pulse { 0%, 100% { box-shadow: 0 0 0 0 transparent; } 50% { box-shadow: 0 0 0 4px color-mix(in srgb, var(--c-acc) 28%, transparent); } }
+@media (prefers-reduced-motion: reduce) { .coach-avatar-hint { animation: none; } }

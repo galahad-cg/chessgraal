@@ -1,0 +1,388 @@
+diff --git a/node_modules/react-chessboard/dist/index.esm.js b/node_modules/react-chessboard/dist/index.esm.js
+index 68631b2..05e5690 100644
+--- a/node_modules/react-chessboard/dist/index.esm.js
++++ b/node_modules/react-chessboard/dist/index.esm.js
+@@ -964,7 +964,34 @@ function isScrollable(element, computedStyle) {
+   });
+ }
+ 
++// Chessgraal : les 64 cases partagent les mêmes ancêtres ; au début d'un glisser, dnd-kit mesure chaque case et remontait
++// à chaque fois toute la chaîne des parents (getComputedStyle sur chacun). Les ancêtres défilables d'un parent sont
++// mis en cache le temps de la tâche en cours (le DOM et les styles ne changent pas pendant une mesure synchrone).
++const scrollableAncestorsCache = new Map();
++function scrollableAncestorsFrom(node, element) {
++  const cached = scrollableAncestorsCache.get(node);
++  if (cached) return cached;
++  if (scrollableAncestorsCache.size === 0) queueMicrotask(() => scrollableAncestorsCache.clear());
++  const scrollParents = [];
++  for (let current = node; current;) {
++    if (isDocument(current)) {
++      if (current.scrollingElement != null && !scrollParents.includes(current.scrollingElement)) scrollParents.push(current.scrollingElement);
++      break;
++    }
++    if (!isHTMLElement(current) || isSVGElement(current) || scrollParents.includes(current)) break;
++    const computedStyle = getWindow(element).getComputedStyle(current);
++    if (isScrollable(current, computedStyle)) scrollParents.push(current);
++    if (isFixed(current, computedStyle)) break;
++    current = current.parentNode;
++  }
++  scrollableAncestorsCache.set(node, scrollParents);
++  return scrollParents;
++}
+ function getScrollableAncestors(element, limit) {
++  if (limit == null && element && !isDocument(element) && isHTMLElement(element) && !isSVGElement(element)) {
++    if (isFixed(element, getWindow(element).getComputedStyle(element))) return [];
++    return scrollableAncestorsFrom(element.parentNode, element).slice();
++  }
+   const scrollParents = [];
+ 
+   function findScrollableAncestors(node) {
+@@ -1039,7 +1066,28 @@ function getScrollableElement(element) {
+   return null;
+ }
+ 
++// Chessgraal : pendant la recherche de la case survolée, les 64 cases relisent quatre fois chacune le défilement de leurs
++// ancêtres (communs). Ces lectures sont mémorisées le temps de cette recherche seulement (aucun défilement ne peut s'y produire).
++let scrollReadCache = null;
++function withScrollReadCache(run) {
++  scrollReadCache = new Map();
++  try {
++    return run();
++  } finally {
++    scrollReadCache = null;
++  }
++}
++function cachedScrollRead(element, axis, read) {
++  if (!scrollReadCache) return read();
++  let entry = scrollReadCache.get(element);
++  if (!entry) scrollReadCache.set(element, entry = {});
++  if (!(axis in entry)) entry[axis] = read();
++  return entry[axis];
++}
+ function getScrollXCoordinate(element) {
++  return cachedScrollRead(element, "x", () => readScrollXCoordinate(element));
++}
++function readScrollXCoordinate(element) {
+   if (isWindow(element)) {
+     return element.scrollX;
+   }
+@@ -1047,6 +1095,9 @@ function getScrollXCoordinate(element) {
+   return element.scrollLeft;
+ }
+ function getScrollYCoordinate(element) {
++  return cachedScrollRead(element, "y", () => readScrollYCoordinate(element));
++}
++function readScrollYCoordinate(element) {
+   if (isWindow(element)) {
+     return element.scrollY;
+   }
+@@ -4862,6 +4913,8 @@ class RightClickCancelSensor extends PointerSensor {
+ 
+ const ChessboardContext = createContext(null);
+ const useChessboardContext = () => use(ChessboardContext);
++// Chessgraal : contexte des cases et des pièces, stable d'un coup à l'autre (voir patches/react-chessboard+5.12.1.patch).
++const SquareContext = createContext(null);
+ function ChessboardProvider({ children, options, }) {
+     const { 
+     // id
+@@ -5169,26 +5222,20 @@ function ChessboardProvider({ children, options, }) {
+         });
+         return;
+     }, [currentPosition]);
+-    const pointerActivationConstraint = dragActivationDistance > 0
+-        ? {
+-            distance: dragActivationDistance,
+-        }
+-        : undefined;
+-    const sensors = useSensors(useSensor(RightClickCancelSensor, {
+-        activationConstraint: pointerActivationConstraint,
+-    }), useSensor(KeyboardSensor), useSensor(TouchSensor, {
+-        activationConstraint: pointerActivationConstraint,
+-    }), useSensor(MouseSensor));
++    const sensorOptions = useMemo(() => ({
++        activationConstraint: dragActivationDistance > 0 ? { distance: dragActivationDistance } : undefined,
++    }), [dragActivationDistance]);
++    const sensors = useSensors(useSensor(RightClickCancelSensor, sensorOptions), useSensor(KeyboardSensor), useSensor(TouchSensor, sensorOptions), useSensor(MouseSensor));
+     // collision detection that first tries pointer-based detection and then falls back to rectangle intersection for keyboards
+     function collisionDetection(args) {
+         // if a pointer is found, return those
+         if (args.pointerCoordinates) {
+-            return pointerWithin(args);
++            return withScrollReadCache(() => pointerWithin(args));
+         }
+         // otherwise fall back to rectangle intersection
+         return rectIntersection(args);
+     }
+-    return (jsx(ChessboardContext.Provider, { value: {
++    const contextValue = {
+             // chessboard options
+             id,
+             pieces,
+@@ -5237,7 +5284,20 @@ function ChessboardProvider({ children, options, }) {
+             internalArrows,
+             drawArrow,
+             clearArrows,
+-        }, children: jsx(DndContext, { autoScroll: allowAutoScroll, collisionDetection: collisionDetection, onDragStart: handleDragStart, onDragEnd: handleDragEnd, onDragCancel: handleDragCancel, sensors: sensors, id: dndId, children: children }) }));
++        };
++    const latestContext = useRef(contextValue);
++    useLayoutEffect(() => {
++        latestContext.current = contextValue;
++    });
++    const squareContext = useMemo(() => ({
++        id, allowDragging, allowDrawingArrows, animationDurationInMs, boardOrientation, canDragPiece, chessboardColumns, chessboardRows,
++        squareStyle, darkSquareStyle, lightSquareStyle, dropSquareStyle, darkSquareNotationStyle, lightSquareNotationStyle,
++        alphaNotationStyle, numericNotationStyle, showNotation, squareRenderer, draggingPieceStyle, draggingPieceGhostStyle, pieces,
++        latest: latestContext,
++    }), [id, allowDragging, allowDrawingArrows, animationDurationInMs, boardOrientation, canDragPiece, chessboardColumns, chessboardRows,
++        squareStyle, darkSquareStyle, lightSquareStyle, dropSquareStyle, darkSquareNotationStyle, lightSquareNotationStyle,
++        alphaNotationStyle, numericNotationStyle, showNotation, squareRenderer, draggingPieceStyle, draggingPieceGhostStyle, pieces]);
++    return (jsx(ChessboardContext.Provider, { value: contextValue, children: jsx(SquareContext.Provider, { value: squareContext, children: jsx(DndContext, { autoScroll: allowAutoScroll, collisionDetection: collisionDetection, onDragStart: handleDragStart, onDragEnd: handleDragEnd, onDragCancel: handleDragCancel, sensors: sensors, id: dndId, children: children }) }) }));
+ }
+ 
+ function Arrows() {
+@@ -5338,7 +5398,7 @@ function Arrows() {
+ }
+ 
+ function Draggable({ children, isSparePiece = false, pieceType, position, }) {
+-    const { allowDragging, canDragPiece } = useChessboardContext();
++    const { allowDragging, canDragPiece } = useContext(SquareContext);
+     const { setNodeRef, attributes, listeners } = useDraggable({
+         id: position,
+         data: {
+@@ -5363,8 +5423,8 @@ function Droppable({ children, squareId }) {
+     return jsx("div", { ref: setNodeRef, children: children({ isOver }) });
+ }
+ 
+-const Piece = memo(function Piece({ clone, isSparePiece = false, position, pieceType, }) {
+-    const { id, allowDragging, animationDurationInMs, boardOrientation, canDragPiece, draggingPiece, draggingPieceStyle, draggingPieceGhostStyle, pieces, positionDifferences, onPieceClick, } = useChessboardContext();
++const Piece = memo(function Piece({ clone, isSparePiece = false, position, pieceType, moveTo, ghost = false, }) {
++    const { id, allowDragging, animationDurationInMs, boardOrientation, canDragPiece, draggingPieceStyle, draggingPieceGhostStyle, pieces, latest, } = useContext(SquareContext);
+     const [animationStyle, setAnimationStyle] = useState({});
+     let cursorStyle = clone ? 'grabbing' : 'grab';
+     if (!allowDragging ||
+@@ -5373,9 +5433,9 @@ const Piece = memo(function Piece({ clone, isSparePiece = false, position, piece
+         cursorStyle = 'pointer';
+     }
+     useEffect(() => {
+-        if (positionDifferences[position]) {
++        if (moveTo) {
+             const sourceSquare = position;
+-            const targetSquare = positionDifferences[position];
++            const targetSquare = moveTo;
+             const squareWidth = document
+                 .querySelector(`#${id}-square-${sourceSquare}`)
+                 ?.getBoundingClientRect().width;
+@@ -5396,47 +5456,49 @@ const Piece = memo(function Piece({ clone, isSparePiece = false, position, piece
+         else {
+             setAnimationStyle({});
+         }
+-    }, [positionDifferences]);
++    }, [moveTo]);
+     const PieceSvg = pieces[pieceType];
+     return (jsx("div", { id: `${id}-piece-${pieceType}-${position}`, "data-piece": pieceType, style: {
+             ...animationStyle,
+             ...(clone
+                 ? { ...defaultDraggingPieceStyle, ...draggingPieceStyle }
+                 : {}),
+-            ...(!clone && draggingPiece?.position === position
++            ...(!clone && ghost
+                 ? { ...defaultDraggingPieceGhostStyle, ...draggingPieceGhostStyle }
+                 : {}),
+             width: '100%',
+             height: '100%',
+             cursor: cursorStyle,
+             touchAction: 'none', // prevent zooming and scrolling on touch devices
+-        }, onClick: () => onPieceClick?.({ isSparePiece, piece: { pieceType }, square: position }), children: jsx(PieceSvg, { square: position }) }));
++        }, onClick: () => latest.current.onPieceClick?.({ isSparePiece, piece: { pieceType }, square: position }), children: jsx(PieceSvg, { square: position }) }));
+ });
+ 
+-const Square = memo(function Square({ children, squareId, isLightSquare, isOver, }) {
++const Square = memo(function Square({ children, squareId, isLightSquare, isOver, pieceType, extraStyle, dragging, }) {
+     // track if we are drawing an arrow so that onSquareRightClick is not fired when we finish drawing an arrow
+     const [isDrawingArrow, setIsDrawingArrow] = useState(false);
+     const [isClickingOnMobile, setIsClickingOnMobile] = useState(false);
+-    const { id, allowDrawingArrows, boardOrientation, chessboardColumns, chessboardRows, currentPosition, draggingPiece, squareStyle, squareStyles, darkSquareStyle, lightSquareStyle, dropSquareStyle, darkSquareNotationStyle, lightSquareNotationStyle, alphaNotationStyle, numericNotationStyle, showNotation, onMouseOutSquare, onMouseOverSquare, onSquareClick, onSquareMouseDown, onSquareMouseUp, onSquareRightClick, squareRenderer, newArrowStartSquare, setNewArrowStartSquare, setNewArrowOverSquare, drawArrow, clearArrows, } = useChessboardContext();
++    const { id, allowDrawingArrows, boardOrientation, chessboardColumns, chessboardRows, squareStyle, darkSquareStyle, lightSquareStyle, dropSquareStyle, darkSquareNotationStyle, lightSquareNotationStyle, alphaNotationStyle, numericNotationStyle, showNotation, squareRenderer, latest, } = useContext(SquareContext);
++    const piece = pieceType ? { pieceType } : null;
++    const draggingPiece = dragging;
+     // track previous isOver to only fire onMouseOutSquare on transition
+     const prevIsOverRef = useRef(isOver);
+     // handle firing onMouseOverSquare and onMouseOutSquare during drag operations
+     // as onMouseOver and onMouseLeave do not fire during dragging
+     useEffect(() => {
+         if (isOver && draggingPiece) {
+-            onMouseOverSquare?.({
+-                piece: currentPosition[squareId] ?? null,
++            latest.current.onMouseOverSquare?.({
++                piece: piece,
+                 square: squareId,
+             });
+         }
+         else if (!isOver && draggingPiece && prevIsOverRef.current) {
+-            onMouseOutSquare?.({
+-                piece: currentPosition[squareId] ?? null,
++            latest.current.onMouseOutSquare?.({
++                piece: piece,
+                 square: squareId,
+             });
+         }
+         prevIsOverRef.current = isOver;
+-    }, [currentPosition, draggingPiece, isOver, squareId]);
++    }, [pieceType, draggingPiece, isOver, squareId]);
+     // if we are dragging a piece, we are no longer clicking on mobile as that is a drag operation, so reset the clicking on mobile state
+     useEffect(() => {
+         if (draggingPiece && isClickingOnMobile) {
+@@ -5454,8 +5516,8 @@ const Square = memo(function Square({ children, squareId, isLightSquare, isOver,
+             ...(isOver ? { ...defaultDropSquareStyle, ...dropSquareStyle } : {}),
+         }, "data-column": column, "data-row": row, "data-square": squareId, onClick: (e) => {
+             if (e.button === 0) {
+-                onSquareClick?.({
+-                    piece: currentPosition[squareId] ?? null,
++                latest.current.onSquareClick?.({
++                    piece: piece,
+                     square: squareId,
+                 });
+             }
+@@ -5468,8 +5530,8 @@ const Square = memo(function Square({ children, squareId, isLightSquare, isOver,
+             // we only want to fire onSquareClick if the touch event ended within the same square as it started
+             const within = isTouchEndWithinSquare(id, squareId, e);
+             if (within && isClickingOnMobile) {
+-                onSquareClick?.({
+-                    piece: currentPosition[squareId] ?? null,
++                latest.current.onSquareClick?.({
++                    piece: piece,
+                     square: squareId,
+                 });
+             }
+@@ -5477,75 +5539,75 @@ const Square = memo(function Square({ children, squareId, isLightSquare, isOver,
+         }, onContextMenu: (e) => {
+             e.preventDefault();
+             if (!isDrawingArrow) {
+-                onSquareRightClick?.({
+-                    piece: currentPosition[squareId] ?? null,
++                latest.current.onSquareRightClick?.({
++                    piece: piece,
+                     square: squareId,
+                 });
+             }
+             setIsDrawingArrow(false);
+         }, onMouseDown: (e) => {
+             if (e.button === 0) {
+-                clearArrows();
++                latest.current.clearArrows();
+             }
+             if (e.button === 2 && allowDrawingArrows) {
+-                setNewArrowStartSquare(squareId);
++                latest.current.setNewArrowStartSquare(squareId);
+             }
+-            onSquareMouseDown?.({
+-                piece: currentPosition[squareId] ?? null,
++            latest.current.onSquareMouseDown?.({
++                piece: piece,
+                 square: squareId,
+             }, e);
+         }, onMouseUp: (e) => {
+             if (e.button === 2) {
+                 if (allowDrawingArrows &&
+-                    newArrowStartSquare &&
+-                    newArrowStartSquare !== squareId) {
++                    latest.current.newArrowStartSquare &&
++                    latest.current.newArrowStartSquare !== squareId) {
+                     setIsDrawingArrow(true);
+-                    drawArrow(squareId, {
++                    latest.current.drawArrow(squareId, {
+                         shiftKey: e.shiftKey,
+                         ctrlKey: e.ctrlKey,
+                         altKey: e.altKey,
+                         metaKey: e.metaKey,
+                     });
+                 }
+-                else if (newArrowStartSquare === squareId) {
++                else if (latest.current.newArrowStartSquare === squareId) {
+                     // right clicked the same square - clear the arrow start square
+-                    setNewArrowStartSquare(null);
+-                    setNewArrowOverSquare(null);
++                    latest.current.setNewArrowStartSquare(null);
++                    latest.current.setNewArrowOverSquare(null);
+                 }
+             }
+-            onSquareMouseUp?.({
+-                piece: currentPosition[squareId] ?? null,
++            latest.current.onSquareMouseUp?.({
++                piece: piece,
+                 square: squareId,
+             }, e);
+         }, onMouseOver: (e) => {
+             // right mouse button is held down and we are drawing an arrow
+             if (e.buttons === 2 &&
+                 allowDrawingArrows &&
+-                newArrowStartSquare &&
+-                newArrowStartSquare !== squareId) {
+-                setNewArrowOverSquare(squareId, {
++                latest.current.newArrowStartSquare &&
++                latest.current.newArrowStartSquare !== squareId) {
++                latest.current.setNewArrowOverSquare(squareId, {
+                     shiftKey: e.shiftKey,
+                     ctrlKey: e.ctrlKey,
+                     altKey: e.altKey,
+                     metaKey: e.metaKey,
+                 });
+             }
+-            else if (newArrowStartSquare === squareId) {
++            else if (latest.current.newArrowStartSquare === squareId) {
+                 // hovering back over the starting square - clear the over square
+-                setNewArrowOverSquare(null);
++                latest.current.setNewArrowOverSquare(null);
+             }
+             // don't fire when dragging as that is handled by the useEffect
+             if (!draggingPiece) {
+-                onMouseOverSquare?.({
+-                    piece: currentPosition[squareId] ?? null,
++                latest.current.onMouseOverSquare?.({
++                    piece: piece,
+                     square: squareId,
+                 });
+             }
+         }, onMouseLeave: () => {
+             // don't fire when dragging as that is handled by the useEffect
+             if (!draggingPiece) {
+-                onMouseOutSquare?.({
+-                    piece: currentPosition[squareId] ?? null,
++                latest.current.onMouseOutSquare?.({
++                    piece: piece,
+                     square: squareId,
+                 });
+             }
+@@ -5567,13 +5629,13 @@ const Square = memo(function Square({ children, squareId, isLightSquare, isOver,
+                             ...defaultNumericNotationStyle,
+                             ...numericNotationStyle,
+                         }, children: row }))] })) : null, squareRenderer?.({
+-                piece: currentPosition[squareId] ?? null,
++                piece: piece,
+                 square: squareId,
+                 children,
+             }) || (jsx("div", { style: {
+                     width: '100%',
+                     height: '100%',
+-                    ...squareStyles[squareId],
++                    ...extraStyle,
+                 }, children: children }))] }));
+ });
+ 
+@@ -5622,11 +5684,13 @@ const preventDragOffBoard = (boardId, draggingPiecePosition) => {
+     };
+ };
+ 
++const BoardSquare = memo(function BoardSquare({ square, pieceType, extraStyle, moveTo, ghost, dragging }) {
++    return (jsx(Droppable, { squareId: square.squareId, children: ({ isOver }) => (jsx(Square, { isOver: isOver, ...square, pieceType: pieceType, extraStyle: extraStyle, dragging: dragging, children: pieceType ? (jsx(Draggable, { isSparePiece: false, position: square.squareId, pieceType: pieceType, children: jsx(Piece, { pieceType: pieceType, position: square.squareId, moveTo: moveTo, ghost: ghost }) })) : null })) }));
++});
+ function Board() {
+-    const { allowDragOffBoard, board, boardStyle, chessboardColumns, currentPosition, draggingPiece, id, } = useChessboardContext();
++    const { allowDragOffBoard, board, boardStyle, chessboardColumns, currentPosition, draggingPiece, id, squareStyles, positionDifferences, } = useChessboardContext();
+     return (jsxs(Fragment$1, { children: [jsxs("div", { id: `${id}-board`, style: { ...defaultBoardStyle(chessboardColumns), ...boardStyle }, children: [board.map((row) => row.map((square) => {
+-                        const piece = currentPosition[square.squareId];
+-                        return (jsx(Droppable, { squareId: square.squareId, children: ({ isOver }) => (jsx(Square, { isOver: isOver, ...square, children: piece ? (jsx(Draggable, { isSparePiece: false, position: square.squareId, pieceType: piece.pieceType, children: jsx(Piece, { ...piece, position: square.squareId }) })) : null })) }, square.squareId));
++                        return (jsx(BoardSquare, { square: square, pieceType: currentPosition[square.squareId]?.pieceType, extraStyle: squareStyles[square.squareId], moveTo: positionDifferences[square.squareId], ghost: draggingPiece?.position === square.squareId, dragging: Boolean(draggingPiece) }, square.squareId));
+                     })), jsx(Arrows, {})] }), jsx(DragOverlay, { dropAnimation: null, modifiers: [
+                     snapCenterToCursor,
+                     ...(allowDragOffBoard

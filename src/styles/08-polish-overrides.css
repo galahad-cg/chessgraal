@@ -1,0 +1,256 @@
+/* ── Surface relief (modernisation): same treatment as the Games cards; removing this block gives the flat look ── */
+:is(
+  .highlights-mode .review-live-inspector,
+  .exercise-panel-workspace .exercise-inspector-content
+) {
+  border-color: transparent;
+  background:
+    linear-gradient(180deg, color-mix(in srgb, var(--c-surf) 92%, white), var(--c-surf)) padding-box,
+    linear-gradient(145deg, var(--c-line2), var(--c-line) 55%, var(--c-line2)) border-box;
+  box-shadow: var(--shadow-card);
+}
+/* Light themes: no dark gradient hairline (designed for the dark background); soft line, the tinted shadow comes from --shadow-card. */
+:root[data-app-scheme="light"] :where(
+  .highlights-mode .review-live-inspector,
+  .exercise-panel-workspace .exercise-inspector-content,
+  .position-card,
+  .game-settings-panel,
+  .position-menu-panel
+) {
+  background: linear-gradient(var(--c-surf), var(--c-surf)) padding-box, linear-gradient(var(--c-line), var(--c-line)) border-box;
+}
+:is(.theme-trend, .opening-row):is(:hover, :focus-visible) { border-color: var(--c-acc-line); background: var(--c-surf2); }
+/* ── Relief: Position (catalogue cards, ☰ menu) and Settings; removing this block gives the flat look ── */
+:is(.position-card, .game-settings-panel, .position-menu-panel) {
+  border-color: transparent;
+  background:
+    linear-gradient(180deg, color-mix(in srgb, var(--c-surf) 92%, white), var(--c-surf)) padding-box,
+    linear-gradient(145deg, var(--c-line2), var(--c-line) 55%, var(--c-line2)) border-box;
+  box-shadow: var(--shadow-card);
+}
+/* ── Motion (modernisation): view-opening fade, staggered card appearance, buttons ── */
+@keyframes view-in { from { opacity: 0; } }
+@keyframes card-in { from { opacity: 0; } }
+.app-view > :is(section, div, main):not([hidden]),
+.app-view > [style*="display: contents"] > :is(section, div, main) { animation: view-in .3s cubic-bezier(.2, .7, .2, 1); }
+:is(.library-card, .theme-trend, .opening-row) { animation: card-in .32s cubic-bezier(.2, .7, .2, 1) backwards; }
+:is(.library-card, .theme-trend, .opening-row):nth-child(2) { animation-delay: 30ms; }
+:is(.library-card, .theme-trend, .opening-row):nth-child(3) { animation-delay: 60ms; }
+:is(.library-card, .theme-trend, .opening-row):nth-child(4) { animation-delay: 90ms; }
+:is(.library-card, .theme-trend, .opening-row):nth-child(5) { animation-delay: 120ms; }
+:is(.library-card, .theme-trend, .opening-row):nth-child(6) { animation-delay: 150ms; }
+:is(.library-card, .theme-trend, .opening-row):nth-child(7) { animation-delay: 180ms; }
+:is(.library-card, .theme-trend, .opening-row):nth-child(8) { animation-delay: 210ms; }
+:is(.library-card, .theme-trend, .opening-row):nth-child(n+9) { animation-delay: 240ms; }
+/* Gradient that never lightens above the accent colour: the text (--c-on-acc) keeps ≥ 4.5:1 (WCAG 1.4.3). */
+.primary-button {
+  color: var(--c-on-acc);
+  background: linear-gradient(180deg, var(--app-green), color-mix(in srgb, var(--app-green) 90%, black));
+  box-shadow: var(--shadow-glow);
+}
+.primary-button:hover:not(:disabled) {
+  background: linear-gradient(180deg, var(--app-green-hover), color-mix(in srgb, var(--app-green-hover) 90%, black));
+}
+.secondary-button {
+  background: linear-gradient(180deg, color-mix(in srgb, var(--c-surf) 90%, white), var(--c-surf));
+  box-shadow: 0 1px 0 color-mix(in srgb, white 6%, transparent) inset, 0 6px 12px -10px rgb(0 0 0 / .7);
+}
+.secondary-button:hover:not(:disabled) {
+  background: linear-gradient(180deg, color-mix(in srgb, var(--c-surf2) 90%, white), var(--c-surf2));
+}
+.danger-button {
+  background: linear-gradient(180deg, color-mix(in srgb, var(--c-danger-bg) 90%, white), var(--c-danger-bg));
+  box-shadow: 0 1px 0 color-mix(in srgb, white 5%, transparent) inset, 0 6px 12px -10px rgb(0 0 0 / .7);
+}
+.danger-button:hover:not(:disabled) {
+  background: linear-gradient(180deg, color-mix(in srgb, var(--c-danger-bg-hover) 90%, white), var(--c-danger-bg-hover));
+}
+:is(.primary-button, .secondary-button, .danger-button, .library-open, .library-import-button, .file-button) { transition: transform var(--dur-fast) var(--ease-out), background-color var(--dur-base) ease, border-color var(--dur-base) ease, box-shadow var(--dur-base) ease; }
+:is(.primary-button, .secondary-button, .danger-button, .library-open, .library-import-button, .file-button):active:not(:disabled) { transform: scale(.97); }
+/* Typography: tighter headings (Inter is designed for body text, its large sizes benefit from being tightened); fixed-width digits where they align. */
+:is(h1, h2, h3) { letter-spacing: -.015em; }
+:is(.live-move-cell, .opening-score, .opening-stats, .library-stat, .library-accuracy, .line-nav-counter, .motif-stats, .flaw-stats, .inspector-stat-pair) { font-variant-numeric: tabular-nums; }
+/* King in check (lib/lastMove.checkSquareStyles): the animation is set as a square style, hence the attribute selector. */
+@keyframes check-glow {
+  0% { box-shadow: inset 0 0 8px 1px rgb(239 68 68 / .45); }
+  45% { box-shadow: inset 0 0 20px 5px rgb(239 68 68 / .85); }
+  100% { box-shadow: inset 0 0 14px 3px rgb(239 68 68 / .7); }
+}
+/* The king itself (child of the square) trembles for a brief instant when the check appears; the square does not move. */
+@keyframes check-shake {
+  0%, 100% { transform: translateX(0) rotate(0); }
+  15% { transform: translateX(-7%) rotate(-5deg); }
+  30% { transform: translateX(6%) rotate(4deg); }
+  45% { transform: translateX(-5%) rotate(-3deg); }
+  60% { transform: translateX(4%) rotate(2deg); }
+  80% { transform: translateX(-2%) rotate(-1deg); }
+}
+[style*="check-glow"] > [role="button"] { animation: check-shake .5s ease-in-out 1; transform-origin: 50% 90%; }
+@media (prefers-reduced-motion: reduce) {
+  [style*="check-glow"] { animation: none !important; box-shadow: inset 0 0 14px 3px rgb(239 68 68 / .7); }
+  [style*="check-glow"] > [role="button"] { animation: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .app-view > *, :is(.library-card, .theme-trend, .opening-row) { animation: none; }
+  :is(.primary-button, .secondary-button, .danger-button, .library-open, .library-import-button) { transition: none; }
+  :is(.primary-button, .secondary-button, .danger-button, .library-open, .library-import-button):active:not(:disabled) { transform: none; }
+}
+
+@keyframes session-gauge-fill { from { stroke-dashoffset: 213.63; } }
+
+@keyframes session-confetti-fall {
+  0% { opacity: 1; transform: translate3d(0, 0, 0) rotate(0); }
+  100% { opacity: 0; transform: translate3d(var(--drift), 520px, 0) rotate(var(--spin)); }
+}
+
+@keyframes accuracy-fill { from { transform: scaleX(0); } }
+
+/* Mobile layout (≤ 720 px or touch): coach, board and buttons fit in a centred column, as wide as the board.
+   The board exceeds neither the screen's height nor 570 px in width (beyond that, it no longer widens: otherwise the page scrolls).
+   Training, Review and Position have the SAME board: when changing tabs, it does not move. Its size follows the most demanding screen, the Review
+   (coach, player names, move strip, variations + navigation). On a tall screen (≥ 810 px), the Review also shows the variations (131 px) under the board. */
+@media (max-width: 900px), (pointer: coarse) {
+  /* The navigation bar stays full width, but its buttons align on the board's column. */
+  .app-sidebar { padding-inline: max(6px, calc((100% - 570px) / 2)); border-right: 0; }
+}
+/* Fallback screen (ErrorBoundary): readable, copyable error detail instead of a black screen. */
+.error-boundary { box-sizing:border-box; min-height:100dvh; padding:calc(20px + env(safe-area-inset-top, 0px)) 16px 24px; background:var(--app-bg, #1f1b19); color:var(--app-text, #f4eee8); }
+.error-boundary h1 { margin:0 0 8px; font-size:18px; }
+.error-boundary p { margin:0 0 14px; font-size:13px; line-height:1.5; }
+.error-boundary-actions { display:flex; flex-wrap:wrap; gap:8px; margin-bottom:14px; }
+.error-boundary pre { margin:0; padding:10px; max-height:55dvh; overflow:auto; border:1px solid var(--app-border, #4a403a); border-radius:8px; background:var(--app-surface, #2a2522); font:11px/1.5 ui-monospace, Consolas, monospace; white-space:pre-wrap; word-break:break-word; user-select:text; }
+/* Corner on Galahad's side rounded under the comic tail, as in the `?bulles` prototype (the tail sits 9 px above the bottom). Last because the compact layouts (desktop) redefine border-radius. */
+.coach-message:not(.plain) .coach-bubble { border-bottom-left-radius: 14px !important; }
+/* Even a single line keeps a bubble tall enough for the tail to look good, the text staying centred (« safe »: if it overflows, the top stays legible). */
+.coach-message:not(.plain) .coach-bubble { min-height: 48px; align-content: safe center !important; }
+/* Previous / next buttons (variation bar, Review controls, move strip): background and frame drawn from the theme's text, to stay sharp on each theme (frame ≥ 3:1 on the panel, icon ≥ 6:1 on the button). At the end of the file: comes after the .highlights-mode and .move-strip-bar settings. */
+:root { --nav-bg: color-mix(in srgb, var(--c-text) 16%, var(--c-surf)); --nav-bg-hover: color-mix(in srgb, var(--c-text) 24%, var(--c-surf)); --nav-border: color-mix(in srgb, var(--c-text) 45%, var(--c-surf)); }
+@media (max-width: 900px), (pointer: coarse) { .training-center { scrollbar-gutter: stable; } }
+/* Button hierarchy, everywhere: solid (main action, only one per screen) > tint (secondary) > text (tertiary); « danger » stays apart.
+   Dense contexts (exercise, board, position) keep their own size further down in 05–07. */
+.secondary-button {
+  border-color: transparent;
+  background: color-mix(in srgb, var(--c-acc) 14%, var(--c-surf));
+  color: var(--c-text);
+  box-shadow: none;
+}
+.secondary-button:hover:not(:disabled) {
+  border-color: transparent;
+  background: color-mix(in srgb, var(--c-acc) 24%, var(--c-surf));
+}
+:is(.primary-button, .secondary-button, .danger-button, .file-button, .text-button):focus-visible { outline: 2px solid var(--c-acc); outline-offset: 2px; }
+:is(.primary-button, .secondary-button, .danger-button, .file-button):disabled { opacity: .45; cursor: not-allowed; box-shadow: none; }
+/* Touch screen: target of at least 44 px for buttons that have no more specific dense setting. */
+@media (pointer: coarse) {
+  :is(.primary-button, .secondary-button, .danger-button, .file-button) { min-height: 44px; }
+}
+/* 44 px touch targets (WCAG 2.5.5) on a touch or narrow screen; desktop density does not change. */
+@media (pointer: coarse), (max-width: 900px) {
+  :is(.inspector-tabs button, .atelier-switch button, .theme-group-body button, .theme-level-filter button, .library-segmented button, .library-open, .search-field-input, .select-field, .library-menu-trigger, .position-loaded-close, .close-button, .library-import-button, .library-month button, .chesscom-fetch input, .position-icon-button) { min-height: 44px; }
+  :is(.library-open.is-open, .library-import-button, .position-icon-button, .library-menu-trigger, .position-loaded-close, .close-button) { min-width: 44px; }
+  .library-segmented { padding: 1px; }
+  .library-check { position: relative; }
+  .library-check::before { content: ""; position: absolute; inset: -14px; }
+}
+@media (max-width: 900px) {
+  :is(.training-home-actions, .training-focus-sessions) > button { min-height: 44px; }
+}
+/* Primary/secondary buttons with an icon: icon + label centred, at their natural width (:where = zero specificity, any context rule keeps control). */
+:where(.primary-button, .secondary-button, .danger-button, .file-button):has(> svg) { display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
+/* Very small screens (iPhone SE, 320 px wide or 568 px tall): no label must be truncated (« Training », « Off-game »). */
+@media (max-width: 340px), (max-height: 600px) {
+  .app-tab { font-size: 10px; letter-spacing: -0.01em; }
+  .app-tab > span { text-overflow: clip; }
+}
+@keyframes step-pulse { 0%, 100% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--c-acc) 55%, transparent); } 50% { box-shadow: 0 0 0 5px transparent; } }
+/* Illumination: display serif (Fraunces) for card titles and key figures; labels, tables and body text stay in Inter. */
+:is(.training-board-empty h2, .library-welcome > strong, .library-title, .live-inspector-heading h3, .training-card-heading h3, .settings-licenses-heading h2) {
+  font-family: var(--font-display);
+  font-weight: 600;
+  letter-spacing: -.01em;
+  font-optical-sizing: auto;
+}
+:is(.library-card b, .library-welcome-steps b) { font-family: var(--font-display); font-weight: 600; }
+/* A single amber action per screen: in the Games header, « Import » keeps the accent, « Fetch the new games » becomes neutral. */
+.library-sync-button { border-color: var(--c-line2); background: var(--c-surf2); color: var(--c-text); box-shadow: none; }
+.library-sync-button:hover { border-color: var(--c-acc-line); background: var(--c-surf3); }
+/* Exercise solved: a single green flash that fades around the board (data-solved set by ExerciseActions). Sober, once, without motion for those who refuse it. */
+@keyframes solved-glow {
+  0% { box-shadow: 0 0 0 1px var(--app-green, #5fae7a), 0 0 0 0 color-mix(in srgb, var(--app-green, #5fae7a) 55%, transparent); }
+  100% { box-shadow: 0 0 0 1px color-mix(in srgb, var(--c-acc) 22%, var(--c-line2)), 0 0 0 18px transparent; }
+}
+/* Review: accuracy and summary counters in serif, like the other key figures. */
+:is(.summary-accuracy-row td, .inspector-stat-pair strong) { font-family: var(--font-display); font-weight: 600; }
+/* Import and Settings: card and group titles in serif, text at 13 px minimum (except small screens, already handled above). */
+:is(.pgn-editor-header h3, .import-sources .chesscom-fetch h3, .settings-group-title) { font-family: var(--font-display); font-weight: 600; letter-spacing: 0; }
+.error-boundary summary { cursor:pointer; margin-bottom:8px; font-size:13px; opacity:.8; }
+/* Galahad's bubble = the avatar's badge, same frame (dark outer ring, bevelled hairline light at top left and dark at bottom right, thin dark inner line), in relief: gradient steel plate, bevelled hairline (light at top left, dark at bottom right), halo in the verdict's colour. In a light theme, the same drawing in warm paper. Last in the sheet: it goes in front of the flat colours of 06 and 01. */
+:root .coach-message:not(.asleep):not(.plain) {
+  --rim-hi: color-mix(in srgb, var(--c-surf) 22%, #b3b6ba); --rim-mid: color-mix(in srgb, var(--c-surf) 30%, #5c6064); --rim-lo: color-mix(in srgb, var(--c-surf) 20%, #050505);
+  --plate-1: color-mix(in srgb, var(--coach-tint) 6%, color-mix(in srgb, var(--c-surf) 84%, #fff)); --plate-2: color-mix(in srgb, var(--coach-tint) 4%, color-mix(in srgb, var(--c-surf) 40%, #000));
+  --bub-edge: color-mix(in srgb, var(--rim-hi) 42%, var(--rim-mid)); --bub-fill: color-mix(in srgb, var(--plate-1) 24%, var(--plate-2));
+  --bub-halo: color-mix(in srgb, var(--coach-tint) 38%, transparent); --bub-out: rgb(0 0 0 / .75); --bub-in: rgb(0 0 0 / .7); --bub-drop: rgb(0 0 0 / .55);
+}
+:root[data-app-scheme="light"] .coach-message:not(.asleep):not(.plain) {
+  --rim-hi: color-mix(in srgb, var(--coach-tint) 8%, #a98757); --rim-mid: #4a3216; --rim-lo: #150c04;
+  --plate-1: color-mix(in srgb, var(--coach-tint) 2%, color-mix(in srgb, var(--c-surf) 45%, #fffaf0)); --plate-2: color-mix(in srgb, var(--coach-tint) 6%, color-mix(in srgb, var(--c-surf) 30%, #ecdab2));
+  --bub-fill: color-mix(in srgb, var(--plate-1) 24%, var(--plate-2)); --bub-halo: color-mix(in srgb, var(--coach-tint) 34%, transparent); --bub-out: rgb(40 24 6 / .8); --bub-in: rgb(40 24 6 / .7); --bub-drop: rgb(60 40 10 / .34);
+}
+:root .coach-message:not(.asleep):not(.plain) .coach-bubble {
+  border: 2px solid transparent;
+  background: radial-gradient(130% 150% at 30% 0%, var(--plate-1), var(--plate-2) 78%) padding-box, linear-gradient(135deg, var(--rim-hi), var(--rim-mid) 45%, var(--rim-lo)) border-box;
+  box-shadow: inset 0 0 0 1px var(--bub-in), 0 0 0 1px var(--bub-out), 0 0 14px var(--bub-halo), 0 6px 14px -5px var(--bub-drop);
+}
+/* Light theme: text of the term badges a bit darker to hold 4.5:1 (WCAG AA) on the plate. */
+:root[data-app-scheme="light"] .coach-message:not(.asleep):not(.plain) .gloss-chip { color: color-mix(in srgb, var(--c-acc-text) 78%, #000); }
+/* Tail: outline as thick as the bubble's hairline (2 px), plate background. */
+:root .coach-message:not(.asleep):not(.plain) .coach-tail::after { left: calc(var(--coach-gap) + 6.9px - var(--tail-s)); width: calc(var(--tail-s) - 3.4px); height: calc(var(--tail-s) - 3.4px); margin: .1px 0 2px; }
+/* The plate darkens towards the bottom: the tail's background follows this gradient so as to leave no dividing line with the bubble. */
+:root .coach-message:not(.asleep):not(.plain) .coach-tail::after { background: linear-gradient(color-mix(in srgb, var(--plate-1) 29%, var(--plate-2)), color-mix(in srgb, var(--plate-1) 16%, var(--plate-2))); }
+/* Tail: same thin dark line as the bubble's outline, on the two visible sides. */
+:root .coach-message:not(.asleep):not(.plain) .coach-tail { filter: drop-shadow(-.8px -.8px 0 var(--bub-out)) drop-shadow(0 .8px 0 var(--bub-out)); }
+/* Small phone: slightly thinner hairline to save room. */
+@media (max-width: 900px) and (max-height: 780px) {
+  :root .coach-message:not(.asleep):not(.plain) .coach-bubble { border-width: 1.5px; }
+}
+/* Light theme: Galahad's avatar rests on a cream plate (like the bubble) instead of dark steel; dark brown graduations ringed in cream, softer bevel. */
+/* Light theme: same frame as the dark theme (bevel lit from the top left, halo in the verdict's colour), only the colours change: cream and brown bevel, brown hairline in place of the steel's contrast. */
+:root[data-app-scheme="light"] .coach-avatar[data-robot] { background: linear-gradient(135deg, #9a7b4f, #4a3216 50%, #150c04); box-shadow: inset 0 0 0 1px #150c04, 0 0 12px color-mix(in srgb, var(--coach-tint) 40%, transparent); }
+:root[data-app-scheme="light"] .coach-avatar[data-robot][data-mood="furious"] { background: linear-gradient(135deg, #9a7b4f, #4a3216 50%, #150c04); box-shadow: inset 0 0 0 1px #150c04, 0 0 20px color-mix(in srgb, var(--coach-tint) 65%, transparent); }
+/* Dark themes: avatar plate derived from the theme's surface (warm brown on Sienne, olive-grey on Brocéliande), no more fixed steel blue. */
+:root:not([data-app-scheme="light"]) .coach-avatar { --av-plate-1: color-mix(in srgb, var(--c-surf) 84%, #fff); --av-plate-2: color-mix(in srgb, var(--c-surf) 40%, #000); }
+:root[data-app-scheme="light"] .coach-avatar { --av-plate-1: color-mix(in srgb, var(--c-surf) 30%, #fff6dc); --av-plate-2: color-mix(in srgb, var(--c-surf) 15%, #8a6a38); --av-ring: #4f381b; --av-ring-out: #fff6e0; --av-bevel-hi-c: #6e5230; --av-bevel-hi: 1; --av-bevel-lo-c: #0c0601; --av-bevel-lo: 1;
+  /* Warm brown knight (instead of black): medium brown body, sand highlight at the top, cream hairline, dark brown outline. */
+  --crown-out: #241608; --crown-fill: #e2ad3a; --crown-edge: #8a5c10; --crown-back: #a97b1e; --crown-back-edge: #5e400a; --av-hard: .26; --av-hard-fill: #4a3416; }
+/* Light theme: « Furious » smoke dark brown-grey (light grey blended into the cream plate). */
+:root[data-app-scheme="light"] .coach-smoke circle { fill: #6b5a47; stroke: #3f3225; stroke-width: .35; }
+/* Light theme: asleep, the avatar darkens less (blue veil and filter attenuated) so that the Zzz stay legible. */
+:root[data-app-scheme="light"] .coach-avatar[data-mood="sleeping"] > svg { filter: brightness(.88) saturate(.6) sepia(.1); }
+:root[data-app-scheme="light"] .coach-avatar::after { background: rgb(70 100 160 / .25); }
+/* Desktop: Galahad's head is at the top and the bubble at the bottom of the row; the tail therefore aims at the middle of the head when the bubble is tall, and drops towards the bottom of the bubble when it is short (to stay on the right edge, outside the corner's rounding). */
+@media (min-width: 901px) and (pointer: fine) {
+  :is(.review-layout .review-live-inspector .coach-chat, .exercise-inspector-body > .coach-chat) .coach-message:not(.plain) > .coach-tail { align-self: stretch; height: auto; --tail-d: calc(var(--coach-size) / 2 - 18px); --tail-top: calc(var(--coach-size) / 2 - var(--tail-s) / 2 + clamp(0px, calc(var(--coach-size) + var(--tail-d) - 100%), var(--tail-d))); }
+  :is(.review-layout .review-live-inspector .coach-chat, .exercise-inspector-body > .coach-chat) .coach-message:not(.plain) > .coach-tail::before { bottom: auto; top: var(--tail-top); }
+  :is(.review-layout .review-live-inspector .coach-chat, .exercise-inspector-body > .coach-chat) .coach-message:not(.plain) > .coach-tail::after { bottom: auto; margin: 0; top: calc(var(--tail-top) + 1.4px); }
+}
+/* The tail's background follows the plate's gradient along the bubble's left edge (light at the top, darker at the bottom), at the height where it sits: the tail covers the whole height of the row and shows only its triangle (clip-path). */
+@media (min-width: 901px) and (pointer: fine) {
+  :is(.review-layout .review-live-inspector .coach-chat, .exercise-inspector-body > .coach-chat) .coach-message:not(.plain):not(.asleep) > .coach-tail::after {
+    top: 0; height: 100%; margin: 0;
+    --tail-y: calc(var(--tail-top) + 1.4px); --tail-h: calc(var(--tail-s) - 3.4px);
+    clip-path: polygon(100% var(--tail-y), 0 calc(var(--tail-y) + var(--tail-h)), 100% calc(var(--tail-y) + var(--tail-h)));
+    background: linear-gradient(color-mix(in srgb, var(--plate-1) 70%, var(--plate-2)), color-mix(in srgb, var(--plate-1) 48%, var(--plate-2)) 50%, color-mix(in srgb, var(--plate-1) 10%, var(--plate-2)));
+  }
+}
+/* Avatar action badge (follow the variation, close, replay): same frame as the avatar and the bubble (gradient plate, bevelled hairline, dark ring), glyph in the verdict's colour. */
+.coach-avatar .coach-avatar-badge-action {
+  --ba-hi: color-mix(in srgb, var(--c-surf) 22%, #b3b6ba); --ba-mid: color-mix(in srgb, var(--c-surf) 30%, #5c6064); --ba-lo: color-mix(in srgb, var(--c-surf) 20%, #050505);
+  border: 1.5px solid transparent; color: var(--coach-tint);
+  background: radial-gradient(130% 130% at 30% 0%, var(--av-plate-1), var(--av-plate-2) 80%) padding-box, linear-gradient(135deg, var(--ba-hi), var(--ba-mid) 45%, var(--ba-lo)) border-box;
+  box-shadow: inset 0 0 0 1px rgb(0 0 0 / .65), 0 0 0 1px rgb(0 0 0 / .8), 0 2px 5px rgb(0 0 0 / .45);
+}
+:root[data-app-scheme="light"] .coach-avatar .coach-avatar-badge-action {
+  --ba-hi: #a98757; --ba-mid: #4a3216; --ba-lo: #150c04; color: #3a2008; --av-plate-1: #fbf0d6; --av-plate-2: #dcc08c;
+  box-shadow: inset 0 0 0 1px rgb(40 24 6 / .7), 0 0 0 1px rgb(40 24 6 / .8), 0 2px 5px rgb(60 40 10 / .35);
+}

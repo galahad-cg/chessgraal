@@ -1,0 +1,206 @@
+/**
+ * Bundled bank of tactical puzzles (sample of the Lichess database, CC0: `scripts/build-puzzles.mjs`), the player's rating
+ * on these puzzles and choice of sessions. Pure logic, except the file loading and the storage at the end of the module.
+ *
+ * The rating is a simple Elo on the Lichess puzzle scale: a personal landmark, not a game rating.
+ */
+import { Chess } from "chess.js";
+import { scheduleNext, isDue, type AdaptiveEntry, type AttemptOutcome, type Difficulty } from "./adaptive";
+import type { TacticThemeId } from "./tacticThemes";
+import type { ReviewMove } from "./types";
+import { readStoredJson } from "./storageSafety";
+
+export const PUZZLE_STORAGE_KEY = "chessgraal-puzzles-v1";
+export const PUZZLE_START_RATING = 1200;
+export const PUZZLE_SESSION_SIZE = 10;
+/** Share of the session reserved for puzzles that were failed or are due for review, when there are any. */
+const REVIEW_SHARE = 0.4;
+const MAX_LOG = 200;
+const MAX_ENTRIES = 1500;
+
+export type Puzzle = { id: string; fen: string; moves: string[]; rating: number; theme: TacticThemeId };
+/** What the exercise keeps from the original puzzle (read by `ExercisePanel` so as not to treat it as a game mistake). */
+export type PuzzleInfo = { id: string; rating: number; theme: TacticThemeId; setupUci: string };
+
+export type PuzzleLogEntry = { id: string; theme: TacticThemeId; puzzleRating: number; ok: boolean; ratingAfter: number; at: string };
+export type PuzzleState = {
+  version: 1;
+  rating: number;
+  entries: Record<string, AdaptiveEntry>;
+  log: PuzzleLogEntry[];
+};
+
+/* ------------------------------------------------------------------ loading and conversion */
+
+let cache: Promise<Puzzle[]> | null = null;
+
+/** Loads the bank on demand (separate file, absent from the application's first load). */
+export function loadPuzzles(): Promise<Puzzle[]> {
+  cache ??= import("../data/puzzles.json").then((module) =>
+    (module.default as [string, string, string, number, TacticThemeId][]).map(([id, fen, moves, rating, theme]) => ({ id, fen, moves: moves.split(" "), rating, theme })),
+  );
+  return cache;
+}
+
+/** Difficulty level (1 to 3) of a puzzle from its rating. */
+export function puzzleLevel(rating: number): Difficulty {
+  return rating < 1200 ? 1 : rating < 1700 ? 2 : 3;
+}
+
+function playUci(chess: Chess, uci: string) {
+  return chess.move({ from: uci.slice(0, 2), to: uci.slice(2, 4), promotion: uci[4] });
+}
+
+/**
+ * Playable exercise from a puzzle: the position is the one after the first move (the opponent's, shown as the
+ * last move), the solution is the rest. No engine score is invented: only a mate announced by the theme carries a distance.
+ */
+export function puzzleToMove(puzzle: Puzzle): ReviewMove | null {
+  try {
+    const chess = new Chess(puzzle.fen);
+    const [setupUci, ...solution] = puzzle.moves;
+    if (!setupUci || solution.length === 0) return null;
+    playUci(chess, setupUci);
+    const fenBefore = chess.fen();
+    const color = chess.turn();
+    const first = playUci(new Chess(fenBefore), solution[0]);
+    return {
+      ply: 1,
+      moveNumber: Number(fenBefore.split(" ")[5]) || 1,
+      color,
+      san: first.san,
+      uci: `puzzle-${puzzle.id}`,
+      fenBefore,
+      fenAfter: fenBefore,
+      evalBefore: 0,
+      evalBeforeMate: puzzle.theme === "mate" || puzzle.theme === "back-rank" || puzzle.theme === "smothered" ? Math.ceil(solution.length / 2) : null,
+      evalAfterForMover: 0,
+      cpLoss: 0,
+      classification: "blunder",
+      bestUci: solution[0],
+      bestSan: first.san,
+      pv: solution,
+      tacticalMotifs: [],
+      puzzle: { id: puzzle.id, rating: puzzle.rating, theme: puzzle.theme, setupUci },
+    };
+  } catch {
+    return null;
+  }
+}
+
+/* ------------------------------------------------------------------ rating and choice */
+
+export function emptyPuzzleState(): PuzzleState {
+  return { version: 1, rating: PUZZLE_START_RATING, entries: {}, log: [] };
+}
+
+/** Elo coefficient: large at the start, more stable afterwards. */
+function kFactor(played: number): number {
+  return played < 20 ? 40 : played < 60 ? 28 : 20;
+}
+
+/** Solved on the first try, with no solution or advanced hint: only this result raises the rating. */
+export function isCleanSolve(outcome: AttemptOutcome): boolean {
+  return outcome.ok && !outcome.solutionShown && outcome.hints < 2;
+}
+
+/** New rating value after a puzzle (Elo: score 1 if solved cleanly, 0 otherwise). */
+export function nextRating(rating: number, puzzleRating: number, success: boolean, played: number): number {
+  const expected = 1 / (1 + 10 ** ((puzzleRating - rating) / 400));
+  return Math.max(400, Math.round(rating + kFactor(played) * ((success ? 1 : 0) - expected)));
+}
+
+export function recordPuzzleResult(state: PuzzleState, puzzle: PuzzleInfo, outcome: AttemptOutcome, now: number = Date.now()): PuzzleState {
+  const ok = isCleanSolve(outcome);
+  const rating = nextRating(state.rating, puzzle.rating, ok, state.log.length);
+  const entries = { ...state.entries, [puzzle.id]: scheduleNext(state.entries[puzzle.id] ?? null, outcome, now) };
+  const ids = Object.keys(entries);
+  if (ids.length > MAX_ENTRIES) {
+    ids.sort((a, b) => Date.parse(entries[a].lastAt) - Date.parse(entries[b].lastAt)).slice(0, ids.length - MAX_ENTRIES).forEach((id) => delete entries[id]);
+  }
+  const entry: PuzzleLogEntry = { id: puzzle.id, theme: puzzle.theme, puzzleRating: puzzle.rating, ok, ratingAfter: rating, at: new Date(now).toISOString() };
+  return { version: 1, rating, entries, log: [entry, ...state.log].slice(0, MAX_LOG) };
+}
+
+/** Puzzles already worked on whose review is due (failed ones first). */
+export function duePuzzleCount(state: PuzzleState, now: number): number {
+  return Object.values(state.entries).filter((entry) => isDue(entry, now)).length;
+}
+
+/**
+ * Session: the puzzles to review first (at most 40 %), then new puzzles close to the player's rating, with a bit
+ * of randomness so as not to replay always the same ones. `theme` limits the session to one motif.
+ */
+export function pickPuzzles(
+  all: Puzzle[],
+  state: PuzzleState,
+  options: { theme?: TacticThemeId | null; count?: number; now?: number; random?: () => number } = {},
+): Puzzle[] {
+  const { theme = null, count = PUZZLE_SESSION_SIZE, now = Date.now(), random = Math.random } = options;
+  const pool = theme ? all.filter((puzzle) => puzzle.theme === theme) : all;
+  const toReview = pool
+    .filter((puzzle) => state.entries[puzzle.id] && isDue(state.entries[puzzle.id], now))
+    .sort((a, b) => Date.parse(state.entries[a.id].dueAt) - Date.parse(state.entries[b.id].dueAt))
+    .slice(0, Math.floor(count * REVIEW_SHARE));
+  const taken = new Set(toReview.map((puzzle) => puzzle.id));
+  const fresh = pool
+    .filter((puzzle) => !state.entries[puzzle.id] && !taken.has(puzzle.id))
+    .map((puzzle) => ({ puzzle, distance: Math.abs(puzzle.rating - state.rating) + random() * 150 }))
+    .sort((a, b) => a.distance - b.distance)
+    .slice(0, count - toReview.length)
+    .map(({ puzzle }) => puzzle);
+  // Bank exhausted on this theme: we fill in with puzzles already seen, the oldest first.
+  const filler = fresh.length + toReview.length >= count ? [] : pool
+    .filter((puzzle) => state.entries[puzzle.id] && !taken.has(puzzle.id))
+    .sort((a, b) => Date.parse(state.entries[a.id].lastAt) - Date.parse(state.entries[b.id].lastAt))
+    .slice(0, count - toReview.length - fresh.length);
+  return [...toReview, ...fresh, ...filler];
+}
+
+/** Clean success rate per theme over the recent log, from the weakest to the strongest (at least `minimum` puzzles). */
+export function themeResults(log: PuzzleLogEntry[], minimum = 3): { theme: TacticThemeId; played: number; rate: number }[] {
+  const byTheme = new Map<TacticThemeId, { played: number; solved: number }>();
+  for (const entry of log) {
+    const stat = byTheme.get(entry.theme) ?? { played: 0, solved: 0 };
+    stat.played += 1;
+    stat.solved += entry.ok ? 1 : 0;
+    byTheme.set(entry.theme, stat);
+  }
+  return [...byTheme.entries()]
+    .filter(([, stat]) => stat.played >= minimum)
+    .map(([theme, stat]) => ({ theme, played: stat.played, rate: stat.solved / stat.played }))
+    .sort((a, b) => a.rate - b.rate);
+}
+
+/* ------------------------------------------------------------------ stockage */
+
+/** Rereads the saved state; anything that does not have the right format is ignored (we do not guess). */
+export function parsePuzzleState(value: unknown): PuzzleState {
+  if (!value || typeof value !== "object") return emptyPuzzleState();
+  const data = value as Partial<PuzzleState>;
+  if (data.version !== 1 || !Number.isFinite(data.rating)) return emptyPuzzleState();
+  const entries = data.entries && typeof data.entries === "object" && !Array.isArray(data.entries) ? data.entries : {};
+  const log = Array.isArray(data.log)
+    ? data.log.filter((entry): entry is PuzzleLogEntry => !!entry && typeof entry.id === "string" && typeof entry.ok === "boolean" && Number.isFinite(entry.puzzleRating) && typeof entry.theme === "string")
+    : [];
+  return { version: 1, rating: Number(data.rating), entries: entries as Record<string, AdaptiveEntry>, log: log.slice(0, MAX_LOG) };
+}
+
+export function loadPuzzleState(): PuzzleState {
+  try {
+    return parsePuzzleState(readStoredJson(PUZZLE_STORAGE_KEY, null));
+  } catch {
+    return emptyPuzzleState();
+  }
+}
+
+/** Records a result (reread, pure update, write) and returns the new state. */
+export function recordPuzzleAttempt(puzzle: PuzzleInfo, outcome: AttemptOutcome, now: number = Date.now()): PuzzleState {
+  const next = recordPuzzleResult(loadPuzzleState(), puzzle, outcome, now);
+  try {
+    localStorage.setItem(PUZZLE_STORAGE_KEY, JSON.stringify(next));
+  } catch {
+    // This session's rating stays displayed if the storage is unavailable.
+  }
+  return next;
+}

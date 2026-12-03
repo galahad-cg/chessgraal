@@ -1,0 +1,512 @@
+import "../styles/views/lazy.css";
+import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { Chess } from "chess.js";
+import { soundKindForMove, type BoardSoundKind } from "../lib/boardSound";
+import { matedKingSquare } from "../lib/exerciseSequence";
+import { ARROW_COLORS, checkSquareStyles, interactionSquareStyles, mergeSquareStyles, threatSquareStyles } from "../lib/lastMove";
+import type { PromotionPiece } from "../lib/promotion";
+import { X, Eraser, FlipVertical2, RotateCcw, Save, Trash2, Crown } from "lucide-react";
+import { Chessboard, ChessboardProvider, SparePiece, type ChessboardOptions } from "react-chessboard";
+import CandidateExplorer from "./review/CandidateExplorer";
+import LineNavBar from "./review/LineNavBar";
+import BoardWorkspace from "./review/BoardWorkspace";
+import PositionCatalog from "./PositionCatalog";
+import { PositionMoveStrip } from "./PositionMoveStrip";
+import { usePositionOpening } from "../lib/useOpeningMatch";
+import { addPosition, loadPositions, removePosition, restorePosition, updatePosition, type SavedPosition } from "../lib/positionCatalog";
+import UndoToast from "./UndoToast";
+import { useCandidateLines } from "../hooks/useCandidateLines";
+import { useMoveInput } from "../hooks/useMoveInput";
+import { useSquareAnnotations } from "../hooks/useSquareAnnotations";
+import { ReviewPlayerProfile } from "./board/ReviewPlayerProfile";
+import { capturedPiecesFromFen } from "../lib/captured";
+import { useLineAutoplay } from "../hooks/useLineAutoplay";
+import { useModeSlide } from "../hooks/useModeSlide";
+import KeyCap from "./KeyCap";
+import PositionMenu from "./PositionMenu";
+import { usePositionKeys, type JumpSteps } from "./usePositionKeys";
+import { usePositionHistory } from "./usePositionHistory";
+
+/** Mac: ⌥ (Option) and ⌘ (Command); elsewhere Alt and Ctrl. Ctrl + click acts as right click there, hence ⌘ in the tip. */
+const IS_MAC = typeof navigator !== "undefined" && /Mac|iPhone|iPad/i.test(navigator.platform);
+const ALT_KEY = IS_MAC ? "⌥" : "Alt";
+const CTRL_KEY = IS_MAC ? "⌘" : "Ctrl";
+import InspectorTabs from "./InspectorTabs";
+import { useIsMobile } from "../lib/mobile";
+import PositionCoach, { usePositionCoach, useReferenceEval } from "./PositionCoach";
+import { BestMovesArrows, VerdictBadge } from "./review/BoardOverlays";
+import PromotionPicker from "./board/PromotionPicker";
+import { BASE_BOARD_OPTIONS, boardIsMeasurable } from "../lib/boardTheme";
+import { boardPiecesForTheme } from "../lib/boardPieces";
+import { useSettings } from "../hooks/useSettings";
+import { useI18n } from "../hooks/useI18n";
+import { EMPTY_FEN, START_FEN, availableCastling, buildFen, clearBoard, parseFenParts, setPiece, type FenParts } from "../lib/fenEditor";
+import { withPieceReturn } from "../lib/pieceReturn";
+import PieceRing from "./PieceRing";
+import { CASTLING_RIGHTS, ERASE_TOOL, PALETTE, parseFen, ringLayout, ringOffset } from "./positionEditorData";
+
+/** Alt+drag (copy): the original stays visible; constant so as not to re-render the 64 squares at every render. */
+const COPY_DRAG_GHOST = { opacity: 1 };
+
+type PositionViewProps = {
+  depth: number;
+  playBoardSound: (kind?: BoardSoundKind) => void;
+};
+
+/** Last state of the editor: kept in memory when changing tab (the view is unmounted), lost on page reload. */
+const session = { text: START_FEN, flipped: false, tool: null as string | null, lastPiece: null as string | null, analysing: true, loadedId: null as string | null, playing: true, view: "editor" as "editor" | "catalogue" };
+
+/** Editor and Stockfish analysis of an isolated position: pieces placed by hand or pasted FEN, three best variations. */
+export default function PositionView({ depth, playBoardSound }: PositionViewProps) {
+  const { showTips, showCoach, coachStyle, pieceTheme, bestLines } = useSettings();
+  const { t, language } = useI18n();
+  const [text, setText] = useState(session.text);
+  const [flipped, setFlipped] = useState(session.flipped);
+  const [tool, setTool] = useState<string | null>(session.tool);
+  /** Last piece placed (FEN letter): Ctrl+click places a copy again. */
+  const [lastPiece, setLastPiece] = useState(session.lastPiece);
+  // react-chessboard does not pass on the mouse event: the keys held at the moment of pressing are remembered.
+  const pressed = useRef({ alt: false, ctrl: false });
+  // Stockfish only computes on request: each piece placed would otherwise restart an analysis.
+  const [analysisOn, setAnalysing] = useState(session.analysing);
+  const [squareSize, setSquareSize] = useState(0);
+  const [view, setView] = useState(session.view);
+  const [positions, setPositions] = useState(loadPositions);
+  const [undoPosition, setUndoPosition] = useState<{ item: SavedPosition; index: number } | null>(null);
+  const dismissUndoPosition = useCallback(() => setUndoPosition(null), []);
+  const [loadedId, setLoadedId] = useState(session.loadedId);
+  // Position opened from the catalogue: it is played (legal moves) instead of edited.
+  const [playing, setPlaying] = useState(session.playing);
+  /** Last move played on the board (outside variations), commented by Galahad as long as the displayed position is the one after that move. */
+  const [lastPlayed, setLastPlayed] = useState<{ fenBefore: string; fenAfter: string; uci: string } | null>(null);
+  // Analysis, variations and Galahad exist only in exploration; editing only places pieces.
+  const analysing = analysisOn && playing;
+  Object.assign(session, { text, flipped, tool, lastPiece, analysing: analysisOn, loadedId, playing, view });
+  const loaded = positions.find((item) => item.id === loadedId);
+  // Ring of pieces (P key) centred on the cursor: the pieces are slid directly onto the board.
+  const [ring, setRing] = useState<{ x: number; y: number } | null>(null);
+  const pointer = useRef({ x: 0, y: 0 });
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- `language`: the error message changes with the language.
+  const parsed = useMemo(() => parseFen(text), [text, language]);
+  const fen = "fen" in parsed ? parsed.fen : null;
+  const parts = useMemo(() => parseFenParts(text), [text]);
+  const pieces = useMemo(() => boardPiecesForTheme(pieceTheme), [pieceTheme]);
+
+  const candidates = useCandidateLines({ fen: fen ?? START_FEN, depth, enabled: fen !== null && analysing, resetKey: fen, playBoardSound, count: bestLines });
+  const { history, setHistory, setRedo, redo, moveLine, jumpTo } = usePositionHistory({ fen, playing, exitLine: candidates.exitLine, setText });
+  // A position being edited (without a king, for example) stays displayed even if it cannot be analysed.
+  const shownFen = candidates.lineFen ?? fen ?? (parts ? buildFen(parts) : START_FEN);
+  // Scores always from White's point of view (« + »: White is better), whatever the side to move or the board orientation.
+  const whiteEvaluation = fen && analysing ? candidates.whiteEval : undefined;
+  const orientation = flipped ? "black" : "white";
+  /** Side shown at the top of the board; captured pieces are deduced from the position (exploration only: in editing, the position is free). */
+  const topColor = flipped ? "w" : "b";
+  const shownCaptured = useMemo(() => (playing ? capturedPiecesFromFen(shownFen) : { w: [], b: [] }), [shownFen, playing]);
+  const playedNow = showCoach && analysing && playing && lastPlayed && lastPlayed.fenAfter === fen && (candidates.selected === null || candidates.ply === 0) ? lastPlayed : null;
+  const reference = useReferenceEval(playedNow?.fenBefore ?? null, depth);
+  const coachInfo = usePositionCoach({
+    reference,
+    fen: showCoach && analysing && fen ? fen : "",
+    lines: showCoach && analysing && fen ? candidates.lines : [],
+    selected: candidates.selected,
+    ply: candidates.ply,
+    played: playedNow,
+    playerColor: orientation === "white" ? "w" : "b",
+  });
+  // Square of the mated king of the displayed position (« # » badge like the Review's verdicts).
+  const matedKing = useMemo(() => matedKingSquare(shownFen), [shownFen]);
+
+  const editable = !candidates.lineFen;
+  const current: FenParts = parts ?? parseFenParts(EMPTY_FEN)!;
+  const update = (next: FenParts) => setText(buildFen(next));
+  const place = (square: string, letter: string, base: FenParts = current) => {
+    update(setPiece(base, square, letter));
+    setLastPiece(letter);
+    playBoardSound("move");
+  };
+  const toolLetter = PALETTE.find((item) => item.key === tool)?.letter ?? null;
+  // A tool chosen in the palette stays active (as on lichess / chess.com); the « P » ring's tool is used only once.
+  const toolFromRing = useRef(false);
+  // Galahad is optional in exploration (a setting specific to Position, off by default): enabling it also starts the analysis.
+  const [galahad, setGalahadState] = useState(() => { try { return localStorage.getItem("chessgraal-position-galahad-v1") !== "0"; } catch { return true; } });
+  const setGalahad = (on: boolean) => {
+    setGalahadState(on);
+    try { localStorage.setItem("chessgraal-position-galahad-v1", on ? "1" : "0"); } catch { /* stockage indisponible */ }
+    if (on) setAnalysing(true);
+  };
+  // Mobile: Galahad above the board, the variations below (as in the Review), with no page to swipe.
+  const mobile = useIsMobile();
+  const layoutRef = useRef<HTMLElement>(null);
+  useModeSlide(layoutRef, !mobile ? "desktop" : view === "catalogue" ? "catalogue" : playing ? "explore" : "edit");
+  // Click on Galahad: the best line (or the one that is open) plays by itself, at the pace of his explanations.
+  const avatarAction = useLineAutoplay({
+    candidates, coachInfo, available: galahad && showCoach && analysing && playing && fen !== null,
+  });
+  // Variation open (click on a line or on Galahad): as in the Review, no more arrows of the best moves, only the reply to the first move.
+  const inVariant = candidates.lineFen !== null && candidates.selected !== null;
+  /** Phone: it is Galahad who announces the opening (at the head of his bubble), not one more line under the board. */
+  const coachShown = galahad && showCoach && analysing;
+  const openingByCoach = mobile && coachShown;
+  // Stockfish's best lines (« Lignes Stockfish » setting): their first move as arrows (decreasing thickness), outside an open variation.
+  const rootArrows = useMemo(
+    () => (analysing && fen && !inVariant ? candidates.lines.slice(0, Math.min(bestLines, candidates.extraFrom)).flatMap((line, rank) => (line.pv[0] ? [{ uci: line.pv[0], rank }] : [])) : []),
+    [analysing, fen, inVariant, candidates.lines, candidates.extraFrom, bestLines],
+  );
+  const variantTotal = candidates.selectedLine?.pv.length ?? 0;
+  // Leaving the variation: after a click on Galahad, restores the state from before it was opened; otherwise, a simple return to the position.
+  const leaveVariant = () => { if (avatarAction?.step) avatarAction.onToggle(); else candidates.exitLine(); };
+  // Side to move at the start of the variations: its arrows have its colour (ARROW_COLORS, as in the Review), the reply in the first variation has the opponent's.
+  const rootSide = (fen ?? START_FEN).split(" ")[1] === "b" ? "b" : "w";
+  const replyUci = inVariant && candidates.ply === 1 ? candidates.selectedLine?.pv[1] : undefined;
+  const possibleCastling = availableCastling(current.board);
+
+  // The piece dragged from the palette must be the size of a board square: the board is measured for the CSS.
+  useEffect(() => {
+    const board = document.getElementById("chessboard-board");
+    if (!board || typeof ResizeObserver === "undefined") return;
+    const observer = new ResizeObserver(() => { const width = board.getBoundingClientRect().width; if (width > 0) setSquareSize(width / 8); });
+    observer.observe(board);
+    return () => observer.disconnect();
+  }, []);
+
+  // We play from the displayed position: that of the variation if one is open.
+  const baseFen = candidates.lineFen ?? fen;
+
+  /** Plays a legal move from the displayed position; false if the move is illegal. */
+  const playMove = (from: string, to: string, promotion?: PromotionPiece) => {
+    if (!baseFen) return false;
+    try {
+      const chess = new Chess(baseFen);
+      const move = chess.move({ from, to, promotion: promotion ?? "q" });
+      const { selected, selectedLine, ply, lines, showLine, exitLine } = candidates;
+      const uci = move.from + move.to + (move.promotion ?? "");
+      // The move played follows a variation (the open one, or one of the three at the first move): it is continued without restarting Stockfish.
+      const onOpenLine = selected !== null && ply > 0 && selectedLine?.pv[ply] === uci;
+      const firstMove = onOpenLine || (selected !== null && ply > 0) ? -1 : lines.findIndex((line) => line.pv[0] === uci);
+      if (onOpenLine || firstMove >= 0) {
+        showLine(onOpenLine ? selected : firstMove, onOpenLine ? ply + 1 : 1);
+        return true;
+      }
+      // From the starting position, a move outside the variations becomes one more line, computed then explorable.
+      if (lines.length > 0 && !candidates.lineFen) {
+        candidates.playExtra(uci, chess.fen());
+        return true;
+      }
+      // Otherwise we leave the variation and the game continues from the position played.
+      exitLine();
+      setHistory((past) => [...past, fen ?? baseFen]);
+      setLastPlayed({ fenBefore: baseFen, fenAfter: chess.fen(), uci });
+      setText(chess.fen());
+      playBoardSound(soundKindForMove(move.san, Boolean(move.captured)));
+      return true;
+    } catch {
+      return false;
+    }
+  };
+  // Selection, legal moves and promotion: same input as the Review and the exercises.
+  const [copyDrag, setCopyDrag] = useState(false);
+  const input = useMoveInput({ fen: baseFen, enabled: playing, onMove: playMove });
+  const { clearSelection } = input;
+  // Right click: square highlighted in red, as in the Review; cleared on left click and on change of position.
+  const { annotatedSquares, toggleSquareAnnotation, clearAnnotations } = useSquareAnnotations();
+  useEffect(() => { clearAnnotations(); }, [shownFen, clearAnnotations]);
+
+  const variantFens = useMemo(() => (candidates.lineFens ? [candidates.fen, ...candidates.lineFens] : []), [candidates.fen, candidates.lineFens]);
+  // Variation open: the opening is read on the variation's line, up to the displayed half-move.
+  const gameOpening = usePositionOpening(inVariant ? variantFens : moveLine, inVariant ? candidates.ply : history.length);
+  // « Variations » page of the slot: the variations banner already takes this place, the opening name is read on Galahad's page.
+  const openingInSlot = mobile && view !== "catalogue" && !coachShown && gameOpening !== null;
+  // Read by the held press (lib/press.ts): must reflect the up-to-date history/moveLine, not those of the render where the press began.
+  const jumpStepsRef = useRef<JumpSteps>({ prev: () => {}, next: () => {}, keysActive: false, leaveVariant: null });
+  jumpStepsRef.current = {
+    prev: () => jumpTo(history.length - 1),
+    next: () => jumpTo(history.length + 1),
+    // Keyboard arrows: only in exploration; an open variation keeps its own (CandidateExplorer).
+    keysActive: playing && view !== "catalogue" && candidates.selected === null,
+    // Backspace: leaves the open variation (as in the Review).
+    leaveVariant: playing && inVariant ? leaveVariant : null,
+  };
+  // Same for the open variation: the held press on ‹ › also scrolls through it.
+  const variantStepRef = useRef<(delta: number) => void>(() => {});
+  variantStepRef.current = (delta) => {
+    if (candidates.selected === null) return;
+    const ply = candidates.ply + delta;
+    if (ply >= 0 && ply <= variantTotal) candidates.showLine(candidates.selected, ply);
+  };
+  usePositionKeys({ pointer, pressed, jumpStepsRef, isPlaying: () => session.playing, setRing, clearSelection });
+
+  /** Switches to exploration (from editing or the catalogue): the move history starts again from zero. */
+  const startExploring = () => { setView("editor"); setPlaying(true); setHistory([]); setRing(null); };
+
+  const boardOptions: ChessboardOptions = {
+    ...BASE_BOARD_OPTIONS,
+    // Alt+drag copies: the original stays visible on its square.
+    ...(copyDrag ? { draggingPieceGhostStyle: COPY_DRAG_GHOST } : {}),
+    pieces,
+    position: shownFen,
+    boardOrientation: orientation,
+    allowDragging: editable || playing,
+    allowDragOffBoard: !playing,
+    showAnimations: (!editable || playing) && boardIsMeasurable(),
+    // Click on Galahad: return of the previous move then 1st move of the variation, more gently.
+    ...(avatarAction?.active && candidates.ply <= 1 ? { animationDurationInMs: 380 } : {}),
+    squareStyles: mergeSquareStyles(mergeSquareStyles(checkSquareStyles(shownFen), threatSquareStyles(coachInfo?.marks ?? [])), interactionSquareStyles(annotatedSquares, input.selectedSquare, input.legalTargets)),
+    // Play: grabbing a piece of the side to move shows its legal moves, like a click.
+    onPieceDrag: ({ isSparePiece, square }) => { clearAnnotations(); setCopyDrag(editable && pressed.current.alt); if (!isSparePiece && square) input.showLegalMoves(square); },
+    onPieceDragCancel: clearSelection,
+    // Dragging a piece of the board moves it wherever you want (occupied square overwritten); dropping it outside the board removes it. With Alt, it is a copy: the original stays.
+    onPieceDrop: withPieceReturn(({ piece: dragged, sourceSquare, targetSquare }) => {
+      if (!editable && !playing) return false;
+      if (playing) return !dragged.isSparePiece && targetSquare !== null && input.handleDrop(sourceSquare, targetSquare);
+      // Palette piece (SparePiece): placed on the targeted square, no effect outside the board.
+      if (dragged.isSparePiece) {
+        const letter = PALETTE.find((item) => item.key === dragged.pieceType)?.letter;
+        if (!targetSquare || !letter) return false;
+        // Piece released on its own place in the ring: cancellation, nothing is placed.
+        if (ring) {
+          const layout = ringLayout(ring, squareSize || 56);
+          const slot = ringOffset(dragged.pieceType, layout.radius);
+          if (Math.hypot(pointer.current.x - (layout.x + slot.left), pointer.current.y - (layout.y + slot.top)) < layout.piece * 0.6) return false;
+        }
+        place(targetSquare, letter);
+        return true;
+      }
+      const piece = current.board[8 - Number(sourceSquare[1])][sourceSquare.charCodeAt(0) - 97];
+      if (targetSquare === sourceSquare) return true;
+      const copying = pressed.current.alt;
+      if (!targetSquare) { if (!copying) update(setPiece(current, sourceSquare, null)); }
+      else if (piece) place(targetSquare, piece, copying ? current : setPiece(current, sourceSquare, null));
+      return true;
+    }),
+    // Click: places the piece chosen in the palette; Ctrl+click: places the last piece again; right click: red highlight of the square (in Edit: removes the piece).
+    onSquareClick: ({ square }) => {
+      clearAnnotations();
+      // Variation displayed outside a game: the board is read-only (navigation by arrows / buttons).
+      if (!editable && !playing) return;
+      if (playing) return input.handleSquareClick(square);
+      const { ctrl } = pressed.current;
+      if (tool === ERASE_TOOL) { update(setPiece(current, square, null)); return; }
+      const letter = toolLetter ?? (ctrl ? lastPiece : null);
+      if (letter) place(square, letter);
+      if (!ctrl && toolFromRing.current) setTool(null);
+    },
+    onSquareRightClick: ({ square }) => {
+      // Edit: right click removes the piece from the square (no red highlight).
+      if (!playing && editable) { update(setPiece(current, square, null)); return; }
+      if (playing) clearSelection();
+      toggleSquareAnnotation(square);
+    },
+  };
+
+  /** Menu of the play bar (analysis, Galahad, Restart, Flip), the same under « Previous / Next » and under the variation navigation. */
+  const menu = <PositionMenu title={t("position.menuTitle")}>{(closeMenu) => <>
+    <label className="position-menu-item position-menu-toggle">
+      <input type="checkbox" className="switch" checked={analysisOn} onChange={(event) => setAnalysing(event.target.checked)} />
+      {t("position.analysis")}
+    </label>
+    <label className="position-menu-item position-menu-toggle" title={showCoach ? undefined : t("position.galahadOff")}>
+      <input type="checkbox" className="switch" checked={galahad && showCoach && analysisOn} disabled={!showCoach} onChange={(event) => setGalahad(event.target.checked)} />
+      {t("position.galahad")}
+    </label>
+    {/* Return to the starting position: the open catalogue one, otherwise the first of the line played (undone moves included, erased). */}
+    <button type="button" className="position-menu-item" onClick={() => { candidates.exitLine(); const start = loaded?.fen ?? moveLine[0]; if (start) setText(start); setHistory([]); setRedo({ at: "", fens: [] }); closeMenu(); }}><RotateCcw size={16} aria-hidden="true" />{t("position.restart")}</button>
+    <button type="button" className="position-menu-item" onClick={() => { setFlipped((value) => !value); closeMenu(); }}><FlipVertical2 size={16} aria-hidden="true" />{t("position.flip")}</button>
+  </>}</PositionMenu>;
+
+  /* Edit: the pieces are placed around the board, like chess.com / lichess: Black's row above the black side, White's below the white side (they swap when the board is flipped). Touching the chosen piece again goes back to moving. */
+  const editing = !playing && view !== "catalogue";
+  const paletteRow = (color: "w" | "b", extra: ReactNode) => (
+    <div className="position-palette" role="group" aria-label={`${t("position.palette")} · ${color === "w" ? t("position.sideWhite") : t("position.sideBlack")}`}>
+      {PALETTE.filter((item) => item.key[0] === color).map((item) => (
+        <button key={item.key} type="button" className="position-tool" aria-pressed={tool === item.key} aria-label={item.label} title={item.label} onClick={() => { toolFromRing.current = false; setTool(tool === item.key ? null : item.key); }}>
+          {/* Same drag-and-drop identifier as the ring: the palette can be dragged only when the ring is closed. */}
+          {ring ? pieces[item.key]?.() : <SparePiece pieceType={item.key} />}
+        </button>
+      ))}
+      {extra}
+    </div>
+  );
+  /* Eraser (top row) and menu (bottom row): seventh column, at the pieces' size; the menu groups the side to move, the actions, castling and the FEN. */
+  const eraserButton = (
+    <button type="button" className="position-icon-button position-eraser" aria-pressed={tool === ERASE_TOOL} aria-label={t("position.eraser")} title={t("position.eraser")} onClick={() => { toolFromRing.current = false; setTool(tool === ERASE_TOOL ? null : ERASE_TOOL); }}>
+      <Eraser size={18} aria-hidden="true" />
+    </button>
+  );
+  const editMenu = (
+    <PositionMenu title={t("position.actionsTitle")}>{(closeMenu) => <>
+      <label className="position-menu-item position-menu-toggle">
+        <input type="checkbox" className="switch" checked={current.turn === "b"} onChange={(event) => update({ ...current, turn: event.target.checked ? "b" : "w" })} />
+        {t("position.blackToMove")}
+      </label>
+      <button type="button" className="position-menu-item" onClick={() => { setText(START_FEN); closeMenu(); }}><Crown size={16} aria-hidden="true" />{t("position.startPosition")}</button>
+      <button type="button" className="position-menu-item" onClick={() => { update(clearBoard(current)); closeMenu(); }}><Trash2 size={16} aria-hidden="true" />{t("position.clearBoard")}</button>
+      <button type="button" className="position-menu-item" onClick={() => { setFlipped((value) => !value); closeMenu(); }}><FlipVertical2 size={16} aria-hidden="true" />{t("position.flip")}</button>
+      <button type="button" className="position-menu-item" disabled={!fen} onClick={() => { setView("catalogue"); closeMenu(); }}><Save size={16} aria-hidden="true" />{t("position.saveToCatalogue")}</button>
+      <div className="position-castling" role="group" aria-label={t("position.castlingLabel")}>
+        {CASTLING_RIGHTS.map(({ right }) => (
+          <label key={right}>
+            <input
+              type="checkbox"
+              className="switch"
+              checked={current.castling.includes(right) && possibleCastling.includes(right)}
+              disabled={!possibleCastling.includes(right)}
+              onChange={(event) => update({ ...current, castling: event.target.checked ? current.castling + right : current.castling.replace(right, "") })}
+            />
+            {t(`position.castle.${right}`)}
+          </label>
+        ))}
+      </div>
+      <textarea className="pgn-textarea position-fen" rows={2} value={text} spellCheck={false} aria-label={t("position.fenLabel")} onChange={(event) => setText(event.target.value)} />
+    </>}</PositionMenu>
+  );
+
+  return (
+    <section ref={layoutRef} className={`review-layout position-layout highlights-mode${view === "catalogue" ? " catalogue-open" : ""}${editing && tool === ERASE_TOOL ? " position-erasing" : ""}${playing && view !== "catalogue" ? " game-review-layout" : ""}`} style={(squareSize > 0 ? { "--position-square": `${squareSize}px` } : undefined) as CSSProperties | undefined}>
+      <section className="game-review-highlights" aria-label={t("position.sectionLabel")}>
+        <ChessboardProvider options={boardOptions}>
+        {ring && <PieceRing center={ring} size={squareSize || 56} tool={tool} onPick={(key) => { toolFromRing.current = true; setTool(tool === key ? null : key); }} />}
+        <BoardWorkspace
+          orientation={orientation}
+          evaluation={whiteEvaluation}
+          masked={!analysing}
+          maskedLabel={t("position.evalOff")}
+          computing={candidates.computing}
+          panelLabel={t("position.boardPanel")}
+          top={editing ? paletteRow(topColor, eraserButton) : <ReviewPlayerProfile name={topColor === "w" ? t("position.sideWhite") : t("position.sideBlack")} color={topColor} captured={shownCaptured} />}
+          bottom={editing ? paletteRow(topColor === "w" ? "b" : "w", editMenu) : <ReviewPlayerProfile name={topColor === "w" ? t("position.sideBlack") : t("position.sideWhite")} color={topColor === "w" ? "b" : "w"} captured={shownCaptured} />}
+          board={
+            <>
+              <Chessboard />
+              {rootArrows.length > 0 && <BestMovesArrows orientation={orientation} highlightedRank={candidates.hovered} color={ARROW_COLORS[rootSide]} arrows={rootArrows} />}
+              {replyUci && <BestMovesArrows orientation={orientation} highlightedRank={null} color={ARROW_COLORS[rootSide === "w" ? "b" : "w"]} arrows={[{ uci: replyUci, rank: 0 }]} />}
+              {coachInfo?.moveUci && rootArrows.length === 0 && <BestMovesArrows orientation={orientation} highlightedRank={null} color={ARROW_COLORS[rootSide]} arrows={[{ uci: coachInfo.moveUci, rank: 0 }]} />}
+              {!matedKing && coachInfo?.verdict && coachInfo.verdictUci && <VerdictBadge square={coachInfo.verdictUci.slice(2, 4)} orientation={orientation} classification={coachInfo.verdict} />}
+              {matedKing && <VerdictBadge square={matedKing} orientation={orientation} classification="checkmate" />}
+              {input.pendingPromotion && (
+                <PromotionPicker square={input.pendingPromotion.to} color={input.pendingPromotion.color} orientation={orientation} pieces={pieces} onSelect={input.choosePromotion} onCancel={input.cancelPromotion} />
+              )}
+            </>
+          }
+          inspector={
+            <aside className="review-live-inspector">
+              <InspectorTabs
+                label={t("position.tabsLabel")}
+                value={view === "catalogue" ? "catalogue" : playing ? "explore" : "edit"}
+                onChange={(tab) => {
+                  if (tab === "explore") startExploring();
+                  else if (tab === "catalogue") setView("catalogue");
+                  else { if (candidates.lineFen) setText(candidates.lineFen); setView("editor"); setPlaying(false); }
+                }}
+                tabs={[
+                  { id: "explore", label: t("position.tabExplore"), disabled: !fen, title: fen ? undefined : t("position.invalidTab") },
+                  { id: "edit", label: t("position.tabEdit") },
+                  { id: "catalogue", label: t("position.tabCatalogue") },
+                ]}
+              />
+              <div className={`inspector-tab-content position-editor${playing && view !== "catalogue" ? ` inspector-coach-tab${analysing ? "" : " analysis-off"}${galahad && showCoach ? "" : " coach-hidden"}` : ""}`}>
+                {view === "catalogue" ? (
+                  <PositionCatalog
+                    key={loaded?.id ?? "nouvelle"}
+                    positions={positions}
+                    currentFen={fen}
+                    pieces={pieces}
+                    activeId={loaded?.id ?? null}
+                    onSave={(title, subtitle, tag) => { if (!fen) return; const next = addPosition(fen, title, subtitle, tag); setPositions(next); setLoadedId(next[0].id); }}
+                    onUpdate={(id, title, subtitle, tag) => { if (fen) setPositions(updatePosition(id, fen, title, subtitle, tag)); }}
+                    onLoad={(saved) => { setText(saved.fen); setLoadedId(saved.id); startExploring(); }}
+                    onDelete={(id) => {
+                      const index = positions.findIndex((item) => item.id === id);
+                      if (index < 0) return;
+                      setUndoPosition({ item: positions[index], index });
+                      setPositions(removePosition(id));
+                    }}
+                  />
+                ) : (
+                <>
+                {loaded && (
+                  <p className="position-loaded">
+                    <strong>{loaded.title || t("position.untitled")}</strong>
+                    <small>{loaded.subtitle}{loaded.tag && ` · ${loaded.tag}`}{playing ? ` · ${t("position.inPlay")}` : loaded.fen !== fen && ` · ${t("position.modified")}`}</small>
+                    <button type="button" className="position-loaded-close" title={t("position.leaveTitle")} aria-label={t("position.leave")} onClick={() => { setLoadedId(null); setPlaying(false); setHistory([]); }}><X size={16} aria-hidden="true" /></button>
+                  </p>
+                )}
+                {playing ? (
+                  <>
+                    {/* Variation open (clicked line or Galahad): the strip shows its moves (as in the Review), not those of the game. */}
+                    {inVariant && candidates.lineFens
+                      ? <PositionMoveStrip
+                          fens={variantFens}
+                          index={candidates.ply}
+                          onJump={(ply) => candidates.showLine(candidates.selected!, ply)}
+                          hideOpening={mobile}
+                          bar={mobile ? {
+                            leading: menu,
+                            previous: { disabled: candidates.ply <= 0, onStep: () => candidates.showLine(candidates.selected!, candidates.ply - 1), repeat: () => variantStepRef.current(-1) },
+                            next: { disabled: candidates.ply >= variantTotal, onStep: () => candidates.showLine(candidates.selected!, candidates.ply + 1), repeat: () => variantStepRef.current(1) },
+                                          } : undefined}
+                        />
+                      : <PositionMoveStrip fens={moveLine} index={history.length} onJump={jumpTo} hideOpening={mobile && !inVariant} bar={mobile ? { previous: { disabled: history.length === 0, onStep: () => jumpTo(history.length - 1), repeat: () => jumpStepsRef.current.prev() }, next: { disabled: redo.length === 0, onStep: () => jumpTo(history.length + 1), repeat: () => jumpStepsRef.current.next() }, leading: menu } : undefined} />}
+                    {/* Previous / next arrows without a label, as in the rest of the app; the menu groups the analysis, Galahad, Restart and Flip. */}
+                    {inVariant ? (mobile ? null : (
+                      /* Variation open: the same bar as the Review and Training (variation number and current half-move), then the menu. */
+                      <LineNavBar
+                        onPrevious={() => { if (candidates.ply > 0) candidates.showLine(candidates.selected!, candidates.ply - 1); }}
+                        onNext={() => { if (candidates.ply < variantTotal) candidates.showLine(candidates.selected!, candidates.ply + 1); }}
+                        repeatPrevious={() => variantStepRef.current(-1)}
+                        repeatNext={() => variantStepRef.current(1)}
+                        canPrevious={candidates.ply > 0}
+                        canNext={candidates.ply < variantTotal}
+                        counter={t("position.variantCounter", { n: candidates.selected! + 1, ply: candidates.ply, total: variantTotal })}
+                      >{menu}</LineNavBar>
+                    )) : mobile ? null : (
+                    /* Same arrow bar as in a variation, the Review and Training (without a « back » button). */
+                    <LineNavBar
+                      onPrevious={() => jumpTo(history.length - 1)}
+                      onNext={() => jumpTo(history.length + 1)}
+                      repeatPrevious={() => jumpStepsRef.current.prev()}
+                      repeatNext={() => jumpStepsRef.current.next()}
+                      canPrevious={history.length > 0}
+                      canNext={redo.length > 0}
+                      previousLabel={t("position.prevMove")}
+                      nextLabel={t("position.nextMove")}
+                    >{menu}</LineNavBar>
+                    )}
+                  </>
+                ) : (
+                  <>
+                <p className="inspector-muted position-tool-hint">
+                  {tool === ERASE_TOOL ? t("position.hintErase") : toolLetter ? t("position.hintPlace") : t("position.hintChoose")}
+                </p>
+                {"error" in parsed && <p className="import-feedback is-error" role="alert">{parsed.error}</p>}
+                {showTips && <p className="key-hint" role="note" aria-label={t("position.tipRingLabel")}><KeyCap>P</KeyCap>{t("position.tipRing")}</p>}
+                {showTips && <p className="key-hint" role="note"><KeyCap>{ALT_KEY}</KeyCap>{t("position.tipCopy")}</p>}
+                {showTips && <p className="key-hint" role="note"><KeyCap>{CTRL_KEY}</KeyCap>{t("position.tipRepose")}</p>}
+                  </>
+                )}
+                {playing && (
+                  <>
+                {analysing && <CandidateExplorer fen={fen ?? START_FEN} candidates={candidates} />}
+                {/* Without Galahad: the opening name is written in his place (above the board). */}
+                {openingInSlot && <p className="position-opening position-opening-slot">{gameOpening}</p>}
+                {coachShown && <PositionCoach info={coachInfo} thinking={candidates.loading} coachStyle={coachStyle} white={(fen ?? START_FEN).split(" ")[1] === "w"} avatarAction={avatarAction} opening={openingByCoach ? gameOpening : null} tablebase={playedNow ? { fen: playedNow.fenBefore, playedUci: playedNow.uci } : { fen: fen ?? START_FEN }} />}
+                  </>
+                )}
+                </>
+                )}
+              </div>
+            </aside>
+          }
+        />
+        </ChessboardProvider>
+      </section>
+      {undoPosition && (
+        <UndoToast
+          key={undoPosition.item.id}
+          message={t("position.deleted", { title: undoPosition.item.title || t("position.untitled") })}
+          onUndo={() => { setPositions(restorePosition(undoPosition.item, undoPosition.index)); setUndoPosition(null); }}
+          onDismiss={dismissUndoPosition}
+        />
+      )}
+    </section>
+  );
+}

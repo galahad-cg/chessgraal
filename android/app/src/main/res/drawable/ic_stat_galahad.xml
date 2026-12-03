@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Petite icône des notifications (barre d'état) : la silhouette de Galahad, le cavalier de l'appli, blanche sur transparent
+     (Android n'affiche que la transparence de cette icône ; sans elle il montre un « ! »). L'œil est évidé. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="32"
+    android:viewportHeight="32">
+    <group android:translateX="0.4" android:translateY="-0.65">
+        <path
+            android:fillColor="#FFFFFFFF"
+            android:fillType="evenOdd"
+            android:pathData="M7,29.5L7.3,26.9C7.4,26 8.4,25.4 9.5,25.2C10.5,22.5 12.2,21 13.6,19.6C12,19.8 10.2,20.8 8.4,20.4C6.4,20 5.2,18.4 5.6,16.8C6,15.2 8.2,13.6 10,11.2C11,9.6 11.6,8 12.2,6L13.8,3.8L15.4,5.9C18,5.2 21,6.2 23,9C26,13 26.6,19 24.4,25C25.4,25.2 25.8,25.8 25.8,26.9L26,29.5Z M9.9,16.2L12.4,13.1L18,14L16.9,15.8L12.1,16.3Z" />
+    </group>
+</vector>

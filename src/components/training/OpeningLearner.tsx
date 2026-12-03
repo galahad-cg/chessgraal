@@ -1,0 +1,473 @@
+import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
+import { createPortal } from "react-dom";
+import { Chess } from "chess.js";
+import { CornerUpLeft, FastForward, Flag, Play, RotateCcw } from "lucide-react";
+import { Chessboard } from "react-chessboard";
+import { MoveStripBar, lineStripItems } from "../MoveStrip";
+import CoachSays from "./CoachSays";
+import { useSettings } from "../../hooks/useSettings";
+import { useBoardSound } from "../../hooks/useBoardSound";
+import { useIdleStage } from "../../hooks/useIdleStage";
+import { useMoveInput } from "../../hooks/useMoveInput";
+import { useSquareAnnotations } from "../../hooks/useSquareAnnotations";
+import { BASE_BOARD_OPTIONS, boardIsMeasurable } from "../../lib/boardTheme";
+import { soundKindForMove } from "../../lib/boardSound";
+import { matedKingSquare } from "../../lib/exerciseSequence";
+import { VerdictBadge } from "../review/BoardOverlays";
+import { useReferenceEval } from "../PositionCoach";
+import { whitePovScore } from "../../lib/reviewFormat";
+import { boardPiecesForTheme } from "../../lib/boardPieces";
+import { checkSquareStyles, interactionSquareStyles, lastMoveFromFen, lastMoveSquareStyles, mergeSquareStyles } from "../../lib/lastMove";
+import { acquireEngine, type EngineLease } from "../../lib/enginePool";
+import { cacheEvaluation, getCachedEvaluation } from "../../lib/evaluationCache";
+import { formatNumber } from "../../i18n";
+import { L } from "../../lib/hints/core";
+import { englishFamilyName, openingName } from "../../lib/openings";
+import { FEATURED_FAMILIES, openingIdea, positionVerdict } from "../../lib/openingIdeas";
+import {
+  buildFamilies, buildTree, dueStudies, findFamily, loadOpeningLines, loadOpeningStudy, mainMove, nameAt, nodeAt, pickReply, recordOpeningStudy, studyId, studyStatus,
+  type BookFamily, type BookNode,
+} from "../../lib/openingBook";
+import type { EngineEval } from "../../lib/types";
+import type { TrapEval } from "./TrapTrainer";
+import HintButton from "./HintButton";
+import { useActionShortcuts } from "../../hooks/useActionShortcuts";
+import SearchField from "../SearchField";
+import SelectField from "../SelectField";
+
+type Color = "w" | "b";
+/** `sans`: the moves played since the start; `bookEnd`: number of half-moves at the end of theory (null while still in the book). */
+type Session = {
+  family: BookFamily; variation: string | null; color: Color; sans: string[];
+  bookEnd: number | null; errors: number; hint: 0 | 1 | 2; reveal: string | null; message: { text: string; tone: "warning" | "neutral" } | null;
+  extra: number; ended: boolean; recorded: boolean;
+};
+
+/** Half-moves played freely against Stockfish after the theory, before Galahad's conclusion (« Continuer » adds as many). */
+const FREE_PLIES = 6;
+/** Delay before theory's reply, to let the move just played be seen. */
+const REPLY_DELAY_MS = 650;
+const REPLY_DEPTH = 10;
+const EVAL_DEPTH = 12;
+/** Families listed without a search: those whose idea Galahad knows. */
+const FEATURED = new Set(FEATURED_FAMILIES);
+
+const camp = (side: Color) => (side === "w" ? L("Blancs", "White") : L("Noirs", "Black"));
+const hintStyle = (square: string): Record<string, CSSProperties> => ({ [square]: { boxShadow: "inset 0 0 0 5px #f59e0b", backgroundColor: "rgba(245,158,11,.4)" } });
+const plain = (text: string) => text.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
+const variationLabel = (id: string | null) => (id === null ? L("Toutes les variantes", "All variations") : id === "" ? L("Ligne de base", "Base line") : id);
+
+/** Stockfish evaluation of a position, via the cache shared with the Review. */
+async function evaluateFen(fen: string, depth: number, lease: { current: EngineLease | null }): Promise<EngineEval> {
+  const cached = getCachedEvaluation(fen, depth);
+  if (cached) return cached;
+  lease.current ??= acquireEngine();
+  const evaluation = await lease.current.evaluate(fen, depth, 8000, true);
+  cacheEvaluation(fen, depth, evaluation);
+  return evaluation;
+}
+
+type Replay = { fens: string[]; steps: { san: string; from: string; to: string; uci: string }[] };
+function replay(sans: readonly string[]): Replay {
+  const chess = new Chess();
+  const fens = [chess.fen()];
+  const steps: Replay["steps"] = [];
+  for (const san of sans) {
+    const move = chess.move(san);
+    steps.push({ san: move.san, from: move.from, to: move.to, uci: move.from + move.to });
+    fens.push(chess.fen());
+  }
+  return { fens, steps };
+}
+
+/**
+ * Learning an opening: you choose a family (among all those of the Lichess base), a side and a variation; the theory is played
+ * on both sides (the opponent varies), then Stockfish takes over for a few moves and Galahad concludes on the evaluation.
+ * `focus`: opening coming from the Diagnosis (French or English name of the family), which preselects family and side.
+ */
+export default function OpeningLearner({ stage = null, busy = false, focus = null, onBack, onEval }: {
+  stage?: HTMLElement | null; busy?: boolean; focus?: { opening: string; color: Color; at: number } | null;
+  onBack?: (back: { label: string; go: () => void } | null) => void; onEval?: (evaluation: TrapEval | null) => void;
+}) {
+  const settings = useSettings();
+  const pieces = useMemo(() => boardPiecesForTheme(settings.pieceTheme), [settings.pieceTheme]);
+  const [families, setFamilies] = useState<BookFamily[] | null>(null);
+  const [study, setStudy] = useState(loadOpeningStudy);
+  const [listColor, setListColor] = useState<Color>("w");
+  const [search, setSearch] = useState("");
+  const [selected, setSelected] = useState<{ family: BookFamily; variation: string | null } | null>(null);
+  const [session, setSession] = useState<Session | null>(null);
+  const { annotatedSquares, toggleSquareAnnotation, clearAnnotations } = useSquareAnnotations();
+  const { playBoardSound } = useBoardSound(true, 1.0);
+  const lease = useRef<EngineLease | null>(null);
+  const judging = useRef(0);
+
+  useEffect(() => {
+    let cancelled = false;
+    void loadOpeningLines().then((lines) => { if (!cancelled) setFamilies(buildFamilies(lines)); }).catch(() => { if (!cancelled) setFamilies([]); });
+    return () => { cancelled = true; };
+  }, []);
+  useEffect(() => () => { lease.current?.release(); lease.current = null; }, []);
+
+  // Arrival from the Diagnosis: the family and the side are preselected, it only remains to start.
+  const handledFocus = useRef(0);
+  useEffect(() => {
+    if (!focus || !families || handledFocus.current === focus.at) return;
+    handledFocus.current = focus.at;
+    const family = findFamily(families, englishFamilyName(focus.opening));
+    setSession(null);
+    setListColor(focus.color);
+    if (family) setSelected({ family, variation: null });
+  }, [focus, families]);
+
+  const tree = useMemo(() => {
+    if (!session) return null;
+    const lines = session.variation === null ? session.family.lines : session.family.variations.find((variation) => variation.id === session.variation)?.lines ?? session.family.lines;
+    return buildTree(lines);
+  }, [session?.family, session?.variation]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  const sans = session?.sans;
+  const { fens, steps } = useMemo(() => replay(sans ?? []), [sans]);
+  const fen = fens[fens.length - 1];
+  const chessNow = useMemo(() => new Chess(fen), [fen]);
+  const turn = chessNow.turn();
+  const over = chessNow.isGameOver();
+  const color = session?.color ?? "w";
+  const userToMove = turn === color;
+  const node: BookNode | null = session && tree && session.bookEnd === null ? nodeAt(tree, session.sans) : null;
+  const freePlayed = session && session.bookEnd !== null ? session.sans.length - session.bookEnd : 0;
+  const finished = Boolean(session && (session.ended || over || (session.bookEnd !== null && userToMove && freePlayed >= FREE_PLIES + session.extra)));
+  const userTurn = Boolean(session && !finished && userToMove);
+  const inSession = Boolean(session);
+
+  useIdleStage(stage, !session);
+  useEffect(() => { clearAnnotations(); }, [fen, clearAnnotations]);
+
+  // Phone: the back arrow is in the bottom bar.
+  const leaveRef = useRef(() => {});
+  const actionsRef = useRef<HTMLDivElement>(null);
+  useActionShortcuts(actionsRef);
+  leaveRef.current = () => { setSession(null); setStudy(loadOpeningStudy()); };
+  useEffect(() => {
+    onBack?.(inSession ? { label: L("Ouvertures", "Openings"), go: () => leaveRef.current() } : null);
+    return () => onBack?.(null);
+  }, [inSession, onBack]);
+
+  // End of theory: no known move left in the book. The session counts once, based on the theory's mistakes.
+  useEffect(() => {
+    if (!session || !tree || session.bookEnd !== null) return;
+    const current = nodeAt(tree, session.sans);
+    if (!current || current.children.length) return;
+    const outcome = { ok: session.errors === 0, hints: session.hint, solutionShown: session.hint >= 2, seconds: null };
+    setStudy(recordOpeningStudy(studyId(session.color, session.family.id, session.variation), outcome));
+    setSession({ ...session, bookEnd: session.sans.length, recorded: true, message: null, reveal: null });
+  }, [session, tree]);
+
+  // Opponent's reply in theory: one of the known moves, at random (the most followed come back more often).
+  useEffect(() => {
+    if (!session || !tree || finished || userToMove || session.bookEnd !== null) return;
+    const current = nodeAt(tree, session.sans);
+    if (!current?.children.length) return;
+    const length = session.sans.length;
+    const timer = window.setTimeout(() => {
+      const reply = pickReply(current);
+      if (!reply) return;
+      playBoardSound(soundKindForMove(reply.san));
+      setSession((state) => (state && state.sans.length === length ? { ...state, sans: [...state.sans, reply.san], message: null, reveal: null } : state));
+    }, REPLY_DELAY_MS);
+    return () => window.clearTimeout(timer);
+  }, [session, tree, finished, userToMove, playBoardSound]);
+
+  // After the theory, Stockfish plays the opposing side.
+  useEffect(() => {
+    if (!session || finished || userToMove || session.bookEnd === null) return;
+    const length = session.sans.length;
+    let cancelled = false;
+    void (async () => {
+      let san: string | null = null;
+      try {
+        const [evaluation] = await Promise.all([evaluateFen(fen, REPLY_DEPTH, lease), new Promise((resolve) => window.setTimeout(resolve, REPLY_DELAY_MS))]);
+        const uci = evaluation.pv[0];
+        if (uci) san = new Chess(fen).move({ from: uci.slice(0, 2), to: uci.slice(2, 4), promotion: uci[4] }).san;
+      } catch {
+        // Engine unavailable: any legal move keeps the game alive.
+      }
+      if (cancelled) return;
+      if (!san) san = chessNow.moves()[0] ?? null;
+      if (!san) return;
+      const played = san;
+      playBoardSound(soundKindForMove(played));
+      setSession((state) => (state && state.sans.length === length ? { ...state, sans: [...state.sans, played], message: null } : state));
+    })();
+    return () => { cancelled = true; };
+  }, [session, finished, userToMove, fen, chessNow, playBoardSound]);
+
+  /** The move played leaves theory: we say so, then Stockfish compares with the book move (never confusing mate and centipawns). */
+  function judgeDeviation(played: string, book: string, token: number) {
+    void (async () => {
+      try {
+        const after = (san: string) => { const chess = new Chess(fen); chess.move(san); return chess.fen(); };
+        const [mine, theirs] = await Promise.all([evaluateFen(after(played), EVAL_DEPTH, lease), evaluateFen(after(book), EVAL_DEPTH, lease)]);
+        if (judging.current !== token || mine.mate !== null || theirs.mate !== null) return;
+        // The scores are from the opponent's point of view (to move after the move): they are flipped to speak only of your side.
+        const gap = (-theirs.scoreCp - -mine.scoreCp) / 100;
+        const text = gap <= 0.3
+          ? L(`Stockfish juge ton coup ${played} jouable (écart de ${formatNumber(Math.max(0, gap))} pion) : ce n'est simplement pas la ligne étudiée.`, `Stockfish rates ${played} as playable (gap of ${formatNumber(Math.max(0, gap))} pawn): it is just not the line you are studying.`)
+          : gap <= 1
+            ? L(`Stockfish préfère le coup de la théorie : ton coup ${played} coûte environ ${formatNumber(gap)} pion.`, `Stockfish prefers the book move: ${played} costs about ${formatNumber(gap)} pawn.`)
+            : L(`Ton coup ${played} est une vraie erreur : environ ${formatNumber(gap)} pions de moins que ${book}.`, `${played} is a real mistake: about ${formatNumber(gap)} pawns worse than ${book}.`);
+        setSession((state) => (state && judging.current === token && state.message ? { ...state, message: { ...state.message, text: `${state.message.text} ${text}` } } : state));
+      } catch {
+        // No numerical comparison: the theory message is enough.
+      }
+    })();
+  }
+
+  function play(from: string, to: string): boolean {
+    if (!session || !userTurn) return false;
+    let move;
+    try { move = new Chess(fen).move({ from, to, promotion: "q" }); } catch { return false; }
+    const length = session.sans.length;
+    if (session.bookEnd !== null || !node) {
+      playBoardSound(soundKindForMove(move.san));
+      setSession({ ...session, sans: [...session.sans, move.san], message: null, reveal: null });
+      return true;
+    }
+    if (node.children.some((child) => child.san === move.san)) {
+      playBoardSound(soundKindForMove(move.san));
+      setSession({ ...session, sans: [...session.sans, move.san], hint: 0, message: null, reveal: null });
+      return true;
+    }
+    const book = mainMove(node)!.san;
+    const options = node.children.slice(0, 3).map((child) => child.san);
+    const listed = options.length > 1 ? L(`les coups de la théorie ici : ${options.join(", ")}`, `book moves here: ${options.join(", ")}`) : L(`la théorie joue ${book}`, `the book move is ${book}`);
+    const idea = openingIdea(session.family.id);
+    const token = ++judging.current;
+    setSession({
+      ...session, errors: session.errors + 1, reveal: book,
+      message: { tone: "warning", text: L(`${move.san} sort de la théorie de ${openingName(nameAt(tree!, session.sans) ?? session.family.id)} : ${listed}.${idea ? ` ${idea}` : ""}`, `${move.san} leaves the theory of ${openingName(nameAt(tree!, session.sans) ?? session.family.id)}: ${listed}.${idea ? ` ${idea}` : ""}`) },
+    });
+    if (session.sans.length === length) judgeDeviation(move.san, book, token);
+    return false;
+  }
+
+  const input = useMoveInput({ fen, enabled: userTurn, onMove: play });
+
+  function begin(family: BookFamily, variation: string | null, side: Color) {
+    setSelected(null);
+    setSession({ family, variation, color: side, sans: [], bookEnd: null, errors: 0, hint: 0, reveal: null, message: null, extra: 0, ended: false, recorded: false });
+  }
+
+  // Book move to show (hint or after a mistake): origin and arrival squares.
+  const bookStep = useMemo(() => {
+    if (!node || !userTurn) return null;
+    const best = mainMove(node);
+    if (!best) return null;
+    try { const move = new Chess(fen).move(best.san); return { san: move.san, from: move.from, to: move.to }; } catch { return null; }
+  }, [node, userTurn, fen]);
+
+  let squareStyles: Record<string, CSSProperties> = {};
+  if (session) {
+    const last = steps.length ? lastMoveFromFen(fen, steps[steps.length - 1].uci) : null;
+    squareStyles = mergeSquareStyles(lastMoveSquareStyles(last), checkSquareStyles(fen));
+    if (bookStep && session.reveal) squareStyles = mergeSquareStyles(mergeSquareStyles(squareStyles, hintStyle(bookStep.from)), hintStyle(bookStep.to));
+    else if (bookStep && session.hint >= 1) squareStyles = mergeSquareStyles(squareStyles, hintStyle(bookStep.from));
+    squareStyles = mergeSquareStyles(squareStyles, interactionSquareStyles(annotatedSquares, input.selectedSquare, input.legalTargets));
+  } else {
+    squareStyles = interactionSquareStyles(annotatedSquares, null, []);
+  }
+
+  const matedKing = useMemo(() => matedKingSquare(fen), [fen]);
+  const orientation = color === "b" ? "black" : "white";
+
+  // Evaluation bar: Stockfish judges the displayed position (score from White's point of view).
+  const reference = useReferenceEval(session && !matedKing ? fen : null, EVAL_DEPTH);
+  const mateScore = matedKing ? whitePovScore(-100000, fen) : undefined;
+  const freshScore = mateScore ?? (reference ? whitePovScore(reference.scoreCp, fen) : undefined);
+  const lastScore = useRef<number | undefined>(undefined);
+  if (!session) lastScore.current = undefined;
+  else if (freshScore !== undefined) lastScore.current = freshScore;
+  const evalScore = session ? (freshScore ?? lastScore.current) : undefined;
+  const evalComputing = Boolean(session) && freshScore === undefined;
+  useEffect(() => {
+    onEval?.(session ? { score: evalScore, computing: evalComputing } : null);
+  }, [Boolean(session), evalScore, evalComputing, onEval]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => () => onEval?.(null), [onEval]);
+
+  const board = (
+    <>
+      <Chessboard
+        options={{
+          ...BASE_BOARD_OPTIONS,
+          pieces,
+          position: fen,
+          boardOrientation: orientation,
+          allowDragging: userTurn,
+          showAnimations: boardIsMeasurable(),
+          squareStyles,
+          onPieceDrag: ({ square }) => { clearAnnotations(); if (square) input.showLegalMoves(square); },
+          onPieceDragCancel: input.clearSelection,
+          onPieceDrop: ({ sourceSquare, targetSquare }) => userTurn && targetSquare !== null && input.handleDrop(sourceSquare, targetSquare),
+          onSquareClick: ({ square }) => { clearAnnotations(); if (userTurn) input.handleSquareClick(square); },
+          onSquareRightClick: ({ square }) => { input.clearSelection(); toggleSquareAnnotation(square); },
+        }}
+      />
+      {matedKing && <VerdictBadge square={matedKing} orientation={orientation} classification="checkmate" />}
+    </>
+  );
+
+  if (session && tree) {
+    const { family } = session;
+    const current = nameAt(tree, session.sans) ?? family.id;
+    const idea = openingIdea(family.id);
+    const inBook = session.bookEnd === null;
+    const userScore = freshScore === undefined ? undefined : color === "w" ? freshScore : -freshScore;
+    let coach: { text: string; tone?: "neutral" | "success" | "warning"; mood?: "neutral" | "happy" | "doubtful" | "hint" };
+    if (finished) {
+      const theory = session.errors === 0 ? L("Théorie sans faute.", "Theory without a mistake.") : L(`${session.errors} erreur(s) ou indice(s) dans la théorie : rejoue-la pour la fixer.`, `${session.errors} mistake(s) or hint(s) in the theory: play it again to fix it.`);
+      const verdict = userScore === undefined ? L("Stockfish évalue la position…", "Stockfish is evaluating the position…") : L(`Stockfish juge la position ainsi : ${positionVerdict(userScore)}.`, `Stockfish's verdict on the position: ${positionVerdict(userScore)}.`);
+      coach = { text: `${L(`Fin de l'exercice sur ${openingName(current)}.`, `End of the exercise on ${openingName(current)}.`)} ${theory} ${verdict}${idea ? ` ${idea}` : ""}`, tone: session.errors === 0 ? "success" : "neutral", mood: session.errors === 0 ? "happy" : "neutral" };
+    } else if (session.message) {
+      coach = { text: session.message.text, tone: "warning", mood: "doubtful" };
+    } else if (inBook && session.hint >= 2 && bookStep) {
+      coach = { text: L(`Le coup : ${bookStep.san}`, `The move: ${bookStep.san}`) };
+    } else if (!inBook) {
+      coach = { text: L(`Tu connais la ligne : ${openingName(current)}. Maintenant, joue librement : Stockfish te répond.`, `You know the line: ${openingName(current)}. Now play freely: Stockfish answers.`) };
+    } else if (!session.sans.length) {
+      coach = { text: L(`${openingName(family.id)}, avec les ${camp(color)} : ${idea ?? "joue les coups de la théorie, l'adversaire répond seul et ne joue pas toujours la même chose."}`, `${openingName(family.id)}, as ${camp(color)}: ${idea ?? "play the book moves; your opponent answers on their own and does not always play the same thing."}`) };
+    } else {
+      coach = { text: L(`Théorie : ${openingName(current)}. Joue le coup suivant de la ligne.`, `Theory: ${openingName(current)}. Play the next move of the line.`) };
+    }
+    const stripItems = lineStripItems(steps.map((step) => step.san), { view: steps.length, onSelect: () => {} });
+    return (
+      <div className="theme-exercises calc-session trap-session">
+        {stage && createPortal(board, stage)}
+        <div className="training-card-heading trap-heading">
+          <div>
+            <h3>{openingName(family.id)}</h3>
+            <p>{L("tu joues les ", "you play ")}{camp(color)} · {variationLabel(session.variation)} · {inBook ? L("théorie", "theory") : L("jeu libre", "free play")}</p>
+          </div>
+        </div>
+        <CoachSays white={color === "w"} text={coach.text} tone={coach.tone} mood={coach.mood} />
+        <div className="trap-practice">
+          <p className="calc-hint">{finished ? L("Terminé", "Finished") : userTurn ? (inBook ? L(`Coup ${Math.floor(session.sans.length / 2) + 1} : joue la théorie`, `Move ${Math.floor(session.sans.length / 2) + 1}: play the book`) : L("À toi de jouer", "Your move")) : L("L'adversaire joue…", "Your opponent is playing…")}</p>
+          <div className="trap-practice-bar">
+            <MoveStripBar label={L("Coups joués", "Moves played")} items={stripItems} />
+          </div>
+          <div className="calc-choices" ref={actionsRef}>
+            <button type="button" className="secondary-button" title={L("Revenir au choix des ouvertures", "Back to the opening list")} onClick={() => leaveRef.current()}><CornerUpLeft size={16} aria-hidden="true" />{L("Retour", "Back")}</button>
+            {!finished && inBook && (
+              <HintButton
+                given={session.hint}
+                total={2}
+                solution={session.hint === 1}
+                title={session.hint === 0 ? L("Indice : la pièce à jouer (I)", "Hint: the piece to move (I)") : session.hint === 1 ? L("Indice suivant : voir le coup (I)", "Next hint: show the move (I)") : undefined}
+                disabled={!userTurn || session.hint >= 2}
+                onClick={() => setSession({ ...session, hint: Math.min(2, session.hint + 1) as 1 | 2, errors: session.errors + (session.hint === 1 ? 1 : 0) })}
+              />
+            )}
+            {!finished && !inBook && <button type="button" className="secondary-button" title={L("Arrêter ici et connaître le verdict de Stockfish", "Stop here and get Stockfish's verdict")} onClick={() => setSession({ ...session, ended: true })}><Flag size={16} aria-hidden="true" />{L("Terminer", "Finish")}</button>}
+            {finished && !over && <button type="button" className="secondary-button" onClick={() => setSession({ ...session, ended: false, extra: Math.max(session.extra, freePlayed - FREE_PLIES + 1) + FREE_PLIES })}><FastForward size={16} aria-hidden="true" />{L("Continuer", "Keep playing")}</button>}
+            {finished && <button type="button" className="primary-button" onClick={() => begin(family, session.variation, color)}><RotateCcw size={16} aria-hidden="true" />{L("Rejouer", "Play again")}</button>}
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  /* ---------------------------------------------------------------- choice of the opening */
+  const now = Date.now();
+  const query = plain(search.trim());
+  const all = families ?? [];
+  const shown = (query
+    ? all.filter((family) => plain(family.id).includes(query) || plain(openingName(family.id)).includes(query))
+    : all.filter((family) => FEATURED.has(family.id))
+  ).slice(0, 60);
+  const dueList = dueStudies(study, now).slice(0, 3).flatMap((id) => {
+    const [side, familyId, variation] = id.split("|");
+    const family = all.find((candidate) => candidate.id === familyId);
+    return family && (side === "w" || side === "b") ? [{ id, family, side: side as Color, variation: variation === "*" ? null : variation }] : [];
+  });
+  // The list is the same for both sides: the study state indicates, per side already worked, whether it is known or to be reviewed.
+  const statusText = (family: BookFamily) => (["w", "b"] as const).map((side) => {
+    const status = studyStatus(study, studyId(side, family.id, null), now);
+    return status === "new" ? "" : ` · ${camp(side)} : ${status === "solid" ? L("sue", "known") : L("à revoir", "to review")}`;
+  }).join("");
+  const studied = Object.keys(study).length;
+
+  return (
+    <div className="theme-exercises">
+      {stage && createPortal(board, stage)}
+      <div className="training-card-heading"><div>
+        <h3>{L("Apprendre une ouverture", "Learn an opening")}</h3>
+        <p>{L("Joue la théorie d'une ouverture avec les Blancs ou les Noirs : l'adversaire répond, Galahad commente, puis Stockfish prend le relais.", "Play the theory of an opening as White or Black: your opponent answers, Galahad comments, then Stockfish takes over.")}</p>
+      </div></div>
+      <div className="training-progress-metrics">
+        <article><span>{L("Ouvertures connues", "Openings in the base")}</span><strong>{families ? all.length : "…"}</strong></article>
+        <article><span>{L("Déjà travaillées", "Already studied")}</span><strong>{studied}</strong></article>
+      </div>
+      {dueList.length > 0 && (
+        <div className="training-queue">
+          {dueList.map((entry) => (
+            <article key={entry.id} className="training-queue-item is-selected">
+              <div><strong>{openingName(entry.family.id)} · {camp(entry.side)}</strong><span>{L("À revoir aujourd'hui", "Due for review")} · {variationLabel(entry.variation)}</span></div>
+              <button type="button" className="secondary-button" disabled={busy} onClick={() => begin(entry.family, entry.variation, entry.side)}><Play size={16} aria-hidden="true" />{L("Revoir", "Review")}</button>
+            </article>
+          ))}
+        </div>
+      )}
+      {selected ? (
+        <div className="training-queue">
+          <article className="training-queue-item is-selected" style={{ flexWrap: "wrap" }}>
+            <div style={{ flex: "1 1 220px" }}>
+              <strong>{openingName(selected.family.id)} · {camp(listColor)}</strong>
+              <span>{openingIdea(selected.family.id) ?? L(`${selected.family.lines.length} lignes dans la base : Galahad annonce le nom, le coup attendu et l'évaluation de Stockfish.`, `${selected.family.lines.length} lines in the base: Galahad gives the name, the expected move and Stockfish's evaluation.`)}</span>
+            </div>
+            <div style={{ display: "grid", gap: 4, flex: "1 1 100%" }}>
+              <span>{L("Ton camp", "Your side")}</span>
+              <div className="library-segmented" style={{ justifySelf: "start" }} role="group" aria-label={L("Ton camp", "Your side")}>
+                {(["w", "b"] as const).map((side) => (
+                  <button key={side} type="button" className={listColor === side ? "is-active" : ""} aria-pressed={listColor === side} onClick={() => setListColor(side)}>{camp(side)}</button>
+                ))}
+              </div>
+            </div>
+            <label style={{ display: "grid", gap: 4, flex: "1 1 100%" }}>
+              <span>{L("Variante", "Variation")}</span>
+              <SelectField
+                label={L("Variante", "Variation")}
+                value={selected.variation ?? "*"}
+                onChange={(value) => setSelected({ ...selected, variation: value === "*" ? null : value })}
+                options={[
+                  { value: "*", label: `${variationLabel(null)} · ${selected.family.lines.length}` },
+                  ...selected.family.variations.map((variation) => ({ value: variation.id, label: `${variationLabel(variation.id)} · ${variation.lines.length}` })),
+                ]}
+              />
+            </label>
+            <div className="calc-choices" style={{ flex: "1 1 100%" }}>
+              <button type="button" className="secondary-button" onClick={() => setSelected(null)}><CornerUpLeft size={16} aria-hidden="true" />{L("Retour", "Back")}</button>
+              <button type="button" className="primary-button" disabled={busy} onClick={() => begin(selected.family, selected.variation, listColor)}><Play size={16} aria-hidden="true" />{L("Jouer", "Play")}</button>
+            </div>
+          </article>
+        </div>
+      ) : (
+        <>
+          <SearchField value={search} onChange={setSearch} label={L("Chercher une ouverture", "Search an opening")} placeholder={L("Chercher parmi toutes les ouvertures…", "Search among all openings…")} clearLabel={L("Effacer la recherche", "Clear the search")} />
+          {!families && <p className="training-footnote" role="status">{L("Chargement des ouvertures…", "Loading the openings…")}</p>}
+          <div className="training-queue">
+            {shown.map((family) => (
+              <article key={family.id} className="training-queue-item">
+                <div>
+                  <strong>{openingName(family.id)}</strong>
+                  <span>{family.lines.length} {L("lignes", "lines")}{statusText(family)}</span>
+                </div>
+                <button type="button" className="secondary-button" disabled={busy} onClick={() => setSelected({ family, variation: null })}><Play size={16} aria-hidden="true" />{L("Choisir", "Choose")}</button>
+              </article>
+            ))}
+            {families && !shown.length && <p className="training-footnote">{L("Aucune ouverture de ce nom.", "No opening with that name.")}</p>}
+            {!query && families && <p className="training-footnote">{L("Les grandes ouvertures sont listées ; cherche un nom pour accéder aux autres.", "The main openings are listed; search a name to reach the others.")}</p>}
+          </div>
+        </>
+      )}
+    </div>
+  );
+}
