@@ -105,8 +105,9 @@ export default function App() {
   const trainingVisited = useTrainingMount(activeTab);
   // The other views are downloaded in the background once the first screen is up: without it the first visit would wait on the network.
   useEffect(() => {
-    // Settings is always one click away in the navigation: fetched right after the first render, not at the idle moment.
+    // Settings and Import are light and always one click away: fetched right after the first render, not at the idle moment.
     SettingsView.preload().catch(() => undefined);
+    ImportView.preload().catch(() => undefined);
     // Slow link or data saver: only the light views are fetched ahead; training and position (the heavy ones) wait to be opened.
     const preload = () => { Object.entries(preloadable).forEach(([name, view]) => { if (!savingData() || (name !== "training" && name !== "position")) view.preload().catch(() => undefined); }); };
     if (typeof window.requestIdleCallback === "function") {
