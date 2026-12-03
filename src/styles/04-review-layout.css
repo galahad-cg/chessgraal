@@ -114,6 +114,11 @@
 .skeleton-metrics { display:grid; grid-template-columns:repeat(2, 1fr); gap:8px; }
 .skeleton-actions { display:none; }
 .skeleton-link { align-self:center; height:10px; }
+/* Review summary: table of rows, curve, « Start » button. */
+.skeleton-table { display:flex; flex-direction:column; gap:3px; }
+.skeleton-row { height:30px; border-radius:6px; }
+.skeleton-graph { height:110px; border-radius:10px; }
+.skeleton-start { margin-top:auto; }
 .skeleton-card-tall { height:96px; }
 .skeleton-title { width:62%; height:22px; }
 .skeleton-line { width:92%; height:12px; }
@@ -139,6 +144,7 @@
  .skeleton-actions .skeleton-pill { height:46px; }
  .skeleton-pair { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
  .skeleton-metrics .skeleton-card { height:64px; }
+ .review-skeleton .skeleton-body { flex:1; padding-bottom:84px; }
 }
 @media (prefers-reduced-motion: reduce) { .sk-block { animation:none; } }
 @keyframes sk-appear { from { opacity:0; } to { opacity:1; } }

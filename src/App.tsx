@@ -1,5 +1,6 @@
 import { lazy, Suspense, useCallback, useEffect, useRef, useState } from "react";
 import { TrainingSkeleton } from "./components/TrainingSkeleton";
+import { ReviewSkeleton } from "./components/ReviewSkeleton";
 import { useIsMobile } from "./lib/mobile";
 import type { ReviewResult } from "./lib/types";
 import { SAMPLE_PGN } from "./lib/samplePgn";
@@ -507,7 +508,7 @@ export default function App() {
         )}
 
         {activeTab === "results" && result && (
-          <Suspense fallback={null}>
+          <Suspense fallback={<ReviewSkeleton />}>
           <ReviewView
             result={result}
             pgn={pgn}
