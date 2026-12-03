@@ -3,6 +3,7 @@ import { Chess, type Move, type Square } from "chess.js";
 import { detectExtraMotifs } from "../tacticalExtra";
 import type { TacticThemeId } from "../tacticThemes";
 import { deflectionText, lineDeflection } from "../deflection";
+import { legalMoves } from "../legalMoves";
 import type { TacticalMotif } from "../types";
 import { afterMoves, definite, describePiece, feminine, finding, type Finding, inFrench, L, materialOf, materialPoints, MAX_LINE_PLIES, parseUci, PIECE_ARTICLES, PIECE_NAMES, PIECE_POSSESSIVES, PIECE_VALUES, pick, piecesAlongRay, playUci, quietLines, replayLine, SLIDER_DIRECTIONS, SQUARES, theirs, withTurn } from "./core";
 import { deflectionWeight, firstMoverGain, passedPawns } from "./line";
@@ -281,7 +282,6 @@ function walkCombination(fen: string, line: string[]): { themes: Set<TacticTheme
     let postponed: { ply: number; captures: Map<Square, string> } | null = null;
     for (let ply = 0; ply < line.length && ply < COMBINATION_MOVES * 2; ply += 2) {
       const before = new Chess(chess.fen());
-      const captures = new Map(before.moves({ verbose: true }).filter((option) => option.captured).map((option) => [option.to, option.captured!] as [Square, string]));
       const move = playUci(chess, line[ply]);
       if (!move) break;
       const found = moveThemes(before, chess, move, ply === 0);
@@ -291,7 +291,10 @@ function walkCombination(fen: string, line: string[]): { themes: Set<TacticTheme
         found.add("intermezzo");
         if (postponed.ply === 0) intermezzo ??= { square: move.to, piece: move.captured };
       }
-      postponed = chess.isCheck() ? { ply, captures: new Map([...captures].filter(([square]) => square !== move.to)) } : null;
+      // The captures possible before the move are only listed when it gives check (the light generator skips the notation of each move).
+      postponed = chess.isCheck()
+        ? { ply, captures: new Map(legalMoves(before).filter((option) => option.captured && option.to !== move.to).map((option) => [option.to, option.captured!] as [Square, string])) }
+        : null;
       // Attraction: the sacrificed piece was taken, and the next move hits the one that took it.
       if (bait && found.size && (chess.attackers(bait, move.color).includes(move.to) || (chess.get(bait)?.type === "k" && chess.isCheck()))) {
         found.add("attraction");
@@ -299,8 +302,9 @@ function walkCombination(fen: string, line: string[]): { themes: Set<TacticTheme
       }
       for (const theme of found) themes.add(theme);
       if (chess.isGameOver() || !(chess.isCheck() || move.captured)) break;
-      forcedReply = chess.moves().length === 1;
-      const reply = line[ply + 1] ? playUci(chess, line[ply + 1]) : null;
+      if (!line[ply + 1]) break;
+      forcedReply = legalMoves(chess).length === 1;
+      const reply = playUci(chess, line[ply + 1]);
       if (!reply) break;
       // The targeted piece has moved, or another has replaced it: it is no longer the same capture.
       postponed?.captures.delete(reply.from);
