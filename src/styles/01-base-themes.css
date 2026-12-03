@@ -237,11 +237,12 @@ select:focus-visible {
 }button:disabled {
   cursor: not-allowed;
   opacity: 0.55;
-}.app-shell {
+}/* Pinned to the visible window rather than sized in dvh: in an installed PWA on Android, 100dvh can be taller than the visible area
+   (stale after a resume or a bar change), which pushed the bottom navigation bar off screen. */.app-shell {
+  position: fixed;
+  inset: 0;
   display: flex;
   flex-direction: column;
-  width: 100%;
-  height: 100dvh;
   min-height: 0;
   overflow: hidden;
   background: transparent;

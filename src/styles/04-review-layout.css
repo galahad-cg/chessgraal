@@ -2,7 +2,6 @@
   display: grid;
   grid-template-columns: 84px minmax(0, 1fr);
   grid-template-rows: minmax(0, 1fr);
-  height: 100dvh;
   min-height: 0;
   overflow: hidden;
   background: var(--app-bg-fx), var(--app-bg);
@@ -74,7 +73,7 @@
 @media (min-width: 901px) and (pointer: fine) {
   /* Board screens (Review, Training): the bar floats so the board keeps its height. The Review is mounted behind the other tabs, hence the tab test. */
   .app-shell:has(.review-layout) .app-view:is([data-tab="results"], [data-tab="training"]) .back-bar { position:absolute; top:2px; left:8px; z-index:5; padding:0; }
-  .app-shell:has(.review-layout) .app-view:is([data-tab="results"], [data-tab="training"]) .back-bar-button { min-height: var(--tap-xs); padding:0 4px; }
+  .app-shell:has(.review-layout) .app-view:is([data-tab="results"], [data-tab="training"]) .back-bar-button { min-height: 30px; padding:0 4px; }
 }
 /* =========================================================
    ITERATION 23 — Evaluation bar and comparative Review (White / Black, per phase)
