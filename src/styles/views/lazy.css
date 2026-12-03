@@ -2527,3 +2527,10 @@ div.line-nav > button:active:not(:disabled) { transform: scale(.97); filter: bri
   .exercise-panel-workspace .exercise-actions :is(.review-live-controls.move-strip-bar > button, .review-move-strip, .review-move-strip button) { height: var(--tap-l); }
   .exercise-panel-workspace .calc-session:not(.trap-session) :is(.calc-choices button, .primary-button, .secondary-button) { min-height: var(--tap-l); }
 }
+
+/* Settings (touch): switch rows, text fields and the licences link reach 44 px. */
+@media (pointer: coarse) {
+  .settings-overlay .review-setting-row { box-sizing: border-box; min-height: var(--tap-l); }
+  .settings-grid .review-setting-row :is(input[type="time"], input[type="text"]) { min-height: var(--tap-l); }
+  .settings-overlay .settings-licenses-link { display: inline-flex; align-items: center; min-height: var(--tap-l); padding-inline: 8px; }
+}
