@@ -340,7 +340,7 @@ export default function OpeningLearner({ stage = null, busy = false, focus = nul
     }
     const stripItems = lineStripItems(steps.map((step) => step.san), { view: steps.length, onSelect: () => {} });
     return (
-      <div className="theme-exercises calc-session trap-session">
+      <div className="theme-exercises calc-session trap-session opening-session">
         {stage && createPortal(board, stage)}
         <div className="training-card-heading trap-heading">
           <div>

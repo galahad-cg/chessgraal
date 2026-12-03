@@ -2498,3 +2498,8 @@ div.line-nav > button:active:not(:disabled) { transform: scale(.97); filter: bri
 @media (pointer: coarse) {
   .exercise-panel-workspace .review-live-workspace:has(.trap-session) .coach-chat { min-height: 96px; }
 }
+/* Opening learner (touch): its practice row is taller than a trap's, so on short phones the strip slid under the navigation; the coach gives the space back (184 -> 226). */
+@media (pointer: coarse) {
+  .exercise-panel-workspace .review-live-workspace:has(.trap-session.opening-session) { --coach-slot: clamp(54px, calc(100dvh - 100vw - 226px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px)), 290px); }
+  .exercise-panel-workspace .review-live-workspace:has(.trap-session.opening-session) .coach-chat { min-height: 54px; }
+}
