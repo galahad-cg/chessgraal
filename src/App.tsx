@@ -218,7 +218,8 @@ export default function App() {
     }
     setSettingsOpen(false);
     if (tab === "library") {
-      // From the Review, « Parties » returns to the list; from another tab, it reopens the Review that was left.
+      // « Parties » is one tab for the list, the import and the Review: from another tab it reopens the screen that was left, and on it nothing happens (the Back bar goes up a screen).
+      if (activeTab === "library" || activeTab === "import" || activeTab === "results") return;
       setActiveTab(reviewParkedRef.current && result ? "results" : "library");
       reviewParkedRef.current = false;
       return;
@@ -410,7 +411,6 @@ export default function App() {
       <AppNavigation
         activeTab={settingsOpen && !settingsClosing ? "settings" : activeTab}
         onNavigate={navigate}
-        parkedLabel={mobile && result && reviewParkedRef.current && activeTab !== "results" && activeTab !== "import" && activeTab !== "library" ? (reviewStarted ? t("nav.review") : t("nav.summary")) : undefined}
         engineDepth={depth}
       />
 

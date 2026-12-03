@@ -13,8 +13,6 @@ export type AppTab = "library" | "import" | "results" | "training" | "settings" 
 type AppNavigationProps = {
   activeTab: AppTab;
   onNavigate: (tab: AppTab) => void;
-  /** Phone, from another tab: name (without arrow) of the screen that « Parties » reopens (Summary, Review). */
-  parkedLabel?: string;
   /** Configured Stockfish depth, shown as a tooltip on the engine indicator. */
   engineDepth?: number;
 };
@@ -27,13 +25,12 @@ const tabs = [
 const settingsTab = { id: "settings", label: "nav.settings", Icon: Settings } as const;
 
 /** Main navigation, isolated from the application's business flow. */
-export default function AppNavigation({ activeTab, onNavigate, parkedLabel, engineDepth }: AppNavigationProps) {
+export default function AppNavigation({ activeTab, onNavigate, engineDepth }: AppNavigationProps) {
   const { t } = useI18n();
   // « Parties » covers the list, the import screen and the Review, which are a single one for the user.
   const isActive = (id: AppTab) => (id === "library" ? activeTab === "library" || activeTab === "import" || activeTab === "results" : activeTab === id);
   const renderTab = ({ id, label: labelKey, Icon }: { id: AppTab; label: MessageKey; Icon: typeof BookOpen }) => {
-    const label = t(labelKey);
-    const shownLabel = (id === "library" ? parkedLabel : undefined) ?? label;
+    const shownLabel = t(labelKey);
     return (
       <button
         key={id}
