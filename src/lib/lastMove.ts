@@ -124,12 +124,16 @@ export function interactionSquareStyles(
   annotatedSquares: Iterable<string>,
   selectedSquare: string | null,
   legalTargets: readonly string[],
+  /** Legal targets that hold a piece (captures): a dot would sit behind it, they get a ring around the piece instead. */
+  captureTargets: readonly string[] = [],
 ): Record<string, CSSProperties> {
   const styles: Record<string, CSSProperties> = {};
   for (const square of annotatedSquares) styles[square] = { background: "rgba(196, 73, 61, 0.72)" };
   if (selectedSquare) styles[selectedSquare] = { background: "rgba(246, 220, 86, .48)" };
   for (const square of legalTargets) {
-    styles[square] = { background: "radial-gradient(circle, rgba(24,32,38,.38) 23%, transparent 26%)" };
+    styles[square] = captureTargets.includes(square)
+      ? { background: "radial-gradient(circle, transparent 0%, transparent 78%, rgba(24,32,38,.5) 80%)" }
+      : { background: "radial-gradient(circle, rgba(24,32,38,.38) 23%, transparent 26%)" };
   }
   return styles;
 }

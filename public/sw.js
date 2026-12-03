@@ -42,8 +42,10 @@ self.addEventListener("fetch", (event) => {
       fetch(request)
         .then((response) => {
           if (response.ok && cacheable) {
+            // Both clones are taken now, synchronously: once the page reads the body, clone() throws "body already used".
             const copy = response.clone();
-            caches.open(CACHE).then((cache) => purgeOldAssets(cache, response.clone()).then(() => cache.put("/", copy)));
+            const forPurge = response.clone();
+            caches.open(CACHE).then((cache) => purgeOldAssets(cache, forPurge).then(() => cache.put("/", copy)));
           }
           return response;
         })

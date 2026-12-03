@@ -272,7 +272,7 @@ export default function OpeningLearner({ stage = null, busy = false, focus = nul
     squareStyles = mergeSquareStyles(lastMoveSquareStyles(last), checkSquareStyles(fen));
     if (bookStep && session.reveal) squareStyles = mergeSquareStyles(mergeSquareStyles(squareStyles, hintStyle(bookStep.from)), hintStyle(bookStep.to));
     else if (bookStep && session.hint >= 1) squareStyles = mergeSquareStyles(squareStyles, hintStyle(bookStep.from));
-    squareStyles = mergeSquareStyles(squareStyles, interactionSquareStyles(annotatedSquares, input.selectedSquare, input.legalTargets));
+    squareStyles = mergeSquareStyles(squareStyles, interactionSquareStyles(annotatedSquares, input.selectedSquare, input.legalTargets, input.captureTargets));
   } else {
     squareStyles = interactionSquareStyles(annotatedSquares, null, []);
   }

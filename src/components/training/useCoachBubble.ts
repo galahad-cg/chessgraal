@@ -7,7 +7,7 @@ import { motifLesson, motifNote, punishNote, recurringMotifNote } from "../../li
 import { adviceFor } from "../../lib/coachAdvice";
 import { openingPrincipleNote } from "../../lib/openingPrinciples";
 import { endgamePrincipleNote } from "../../lib/endgamePrinciples";
-import type { HintLevel } from "../../lib/adaptive";
+import { ASSISTED_HINT_LEVEL, type HintLevel } from "../../lib/adaptive";
 import type { MoveClass, ReviewMove } from "../../lib/types";
 import { moodForVerdict, toneForVerdict, type CoachEntry, type CoachMood } from "./ExerciseFeedback";
 import { yourTurn } from "./exerciseConstants";
@@ -126,7 +126,7 @@ export function useCoachBubble({
   const bubble: CoachEntry = quizAsk
     ? { key: `quiz-${message}`, tone: coachTone, verdict: wrongKind === "offline" ? null : wrongKind, text: quizAsk, note: quizStatus && frenchSan(quizStatus) }
     : saysHint
-    ? { key: `hint-${hintLevel}`, tone: "neutral", text: hintSpeechText, note: hintLevel >= 2 ? L("Avec cet indice, une réussite ne fait pas avancer la révision de cette position.", "With this hint, a success does not move this position’s review forward.") : null }
+    ? { key: `hint-${hintLevel}`, tone: "neutral", text: hintSpeechText, note: hintLevel === ASSISTED_HINT_LEVEL ? L("Avec cet indice, une réussite ne fait pas avancer la révision de cette position.", "With this hint, a success does not move this position’s review forward.") : null }
     : message
       ? { key: quizPrefix ? `${quizPrefix}${message}` : message, tone: coachTone, verdict: exploring ? exploreVerdict : wrongKind === "offline" ? null : wrongKind, text: quizPrefix ? `${quizPrefix}\n${message}` : message, note: [quizRule, lessonText ?? (showSolution || (finished && !exploring) ? motif : null)].filter(Boolean).join("\n") || null }
       : asksQuestion

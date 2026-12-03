@@ -27,18 +27,28 @@ export function TrainingSkeleton() {
         <i className="sk-block skeleton-gauge" />
         <div className="skeleton-board sk-block" />
         <div className="skeleton-inspector">
+          {/* Same order as the Training home: tabs (My game / Workshops), sub-tabs, start buttons (phone only), figures, goals. */}
           <div className="skeleton-tabs">
-            <i className="sk-block skeleton-tab" />
             <i className="sk-block skeleton-tab" />
             <i className="sk-block skeleton-tab" />
           </div>
           <div className="skeleton-body">
-            <i className="sk-block skeleton-pill" />
-            <i className="sk-block skeleton-card" />
-            <i className="sk-block skeleton-card skeleton-card-tall" />
-            <i className="sk-block skeleton-title" />
-            <i className="sk-block skeleton-line" />
+            <div className="skeleton-switch">
+              <i className="sk-block" /><i className="sk-block" /><i className="sk-block" /><i className="sk-block" />
+            </div>
+            <div className="skeleton-actions">
+              <i className="sk-block skeleton-pill" />
+              <i className="sk-block skeleton-line skeleton-line-short skeleton-link" />
+              <div className="skeleton-pair"><i className="sk-block skeleton-pill" /><i className="sk-block skeleton-pill" /></div>
+            </div>
+            <div className="skeleton-metrics">
+              <i className="sk-block skeleton-card" /><i className="sk-block skeleton-card" /><i className="sk-block skeleton-card" /><i className="sk-block skeleton-card" />
+            </div>
             <i className="sk-block skeleton-line skeleton-line-short" />
+            <i className="sk-block skeleton-card skeleton-card-tall" />
+            <i className="sk-block skeleton-card skeleton-card-tall" />
+            <i className="sk-block skeleton-line" />
+            <i className="sk-block skeleton-card skeleton-card-tall" />
           </div>
         </div>
       </div>

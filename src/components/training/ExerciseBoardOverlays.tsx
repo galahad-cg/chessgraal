@@ -31,7 +31,6 @@ export default function ExerciseBoardOverlays({
   refusedChoices = [],
   weaknessChoices = null,
   candidateArrows = null,
-  blindArrows = null,
   dragArrow = null,
   reveal,
   matedKing,
@@ -64,8 +63,6 @@ export default function ExerciseBoardOverlays({
   /** « Où est sa faiblesse ? »: a coloured lettered badge on the piece of each answer. */
   weaknessChoices?: OpponentChoice[] | null;
   candidateArrows?: { found: string[]; missed: string[] } | null;
-  /** Blind calculation: the half-moves calculated by the player, then the real line when they deviate. */
-  blindArrows?: { played: string[]; line: string[] } | null;
   /** Arrow being drawn during a drag (arrow exercises), from the piece's square to the hovered square. */
   dragArrow?: string | null;
   /** What the wrong answer shows on the board (the real move in red), as long as Galahad says it. A right answer leaves no arrow. */
@@ -102,12 +99,6 @@ export default function ExerciseBoardOverlays({
       )}
       {candidateArrows && arrowsEnabled && candidateArrows.missed.length > 0 && (
         <BestMovesArrows orientation={orientation} highlightedRank={null} color={RED} arrows={candidateArrows.missed.map((uci) => ({ uci, rank: 0 }))} />
-      )}
-      {blindArrows && arrowsEnabled && (
-        <BestMovesArrows orientation={orientation} highlightedRank={null} color={TRACED} arrows={blindArrows.played.map((uci) => ({ uci, rank: 0 }))} />
-      )}
-      {blindArrows && arrowsEnabled && blindArrows.line.length > 0 && (
-        <BestMovesArrows orientation={orientation} highlightedRank={null} color={RED} arrows={blindArrows.line.map((uci) => ({ uci, rank: 0 }))} />
       )}
       {dragArrow && arrowsEnabled && <BestMovesArrows orientation={orientation} highlightedRank={null} color={TRACED} arrows={[{ uci: dragArrow, rank: 0 }]} />}
       {reveal && "uci" in reveal && <BestMovesArrows orientation={orientation} highlightedRank={null} color={reveal.correct ? undefined : RED} arrows={[{ uci: reveal.uci, rank: 0 }]} />}

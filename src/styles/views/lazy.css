@@ -1594,7 +1594,8 @@ button.candidate-step:disabled { opacity: .4; cursor: not-allowed; }
   .exercise-panel-workspace .review-live-board-panel { order: -2; flex: 0 0 auto; padding: 0; border-radius: 0; }
   .exercise-panel-workspace .review-live-board { width: 100%; margin: 0; border-radius: 0; }
   /* Same board (--pos-board-top) and same avatar → board gap (16 px) as in Position: Galahad does not jump from one tab to the other. */
-  .exercise-panel-workspace .coach-chat { order: -3; box-sizing: border-box; height: var(--coach-slot); margin: 0; padding: 6px calc(var(--edge, 8px) * 1.75) 16px; justify-content: flex-end; overflow: clip; overflow-clip-margin: 24px; }
+  .exercise-panel-workspace { --coach-pad: 18px; }
+  .exercise-panel-workspace .coach-chat { order: -3; box-sizing: border-box; height: var(--coach-slot); margin: 0; padding: 6px var(--coach-pad) 16px; justify-content: flex-end; overflow: clip; overflow-clip-margin: 24px; }
   .exercise-panel-workspace .coach-message:not(.plain) { --coach-gap: 12px; display: flex; flex: 1 1 0; align-items: flex-end; min-height: 0; overflow: visible; }
   .exercise-panel-workspace .coach-message:not(.plain) .coach-avatar { position: relative; flex: 0 0 auto; width: 68px; height: 68px; }
   .exercise-panel-workspace .coach-message:not(.plain) .coach-bubble { flex: 1 1 0; min-width: 0; max-width: none; max-height: 100%; overflow-y: auto; padding: 9px 12px 10px; border-radius: 14px; scrollbar-width: thin; }
@@ -1651,7 +1652,7 @@ button.candidate-step:disabled { opacity: .4; cursor: not-allowed; }
   .exercise-panel-workspace .review-live-workspace > .training-inspector:has(.calc-session),
   .exercise-panel-workspace .training-inspector:has(.calc-session) > .training-inspector-content,
   .exercise-panel-workspace .calc-session { display: contents; }
-  .exercise-panel-workspace .calc-session .coach-chat { order: -3; padding: 6px 8px 16px; }
+  .exercise-panel-workspace .calc-session .coach-chat { order: -3; padding: 6px var(--coach-pad) 16px; }
   .exercise-panel-workspace .calc-session > :not(.coach-chat) { margin: 6px 10px 0; }
   .exercise-panel-workspace .calc-session .calc-choices button, .exercise-panel-workspace .calc-session .primary-button { min-height: 32px; padding-block: 4px; }
   /* Traps: same information as on computer (name, objective, moves played), but the name and objective fit on a single line under the board. */
@@ -1674,9 +1675,10 @@ button.candidate-step:disabled { opacity: .4; cursor: not-allowed; }
   .exercise-panel-workspace .review-live-workspace { position: relative; }
   /* Progress badge: exercise number in bold, total discreet, and a thin gauge below. */
   /* Galahad disabled: no head to overhang, the badge takes the avatar's place, to the left of the bubble. */
-  .exercise-panel-workspace:has(.coach-message.plain) .coach-chat { padding-left: 84px; }
-  .exercise-panel-workspace:has(.coach-message.plain) .inspector-session { top: calc(var(--coach-slot) - 16px - 36px); }
-  .exercise-panel-workspace .inspector-session { position: absolute; z-index: 1; left: 8px; top: calc(var(--coach-slot) - 16px - 68px - 36px); display: flex; flex-direction: column; align-items: stretch; gap: 3px; width: 52px; margin-left: 8px; padding: 0; border: 0; background: none; text-align: center; }
+  .exercise-panel-workspace:has(.coach-message.plain) .coach-chat { padding-left: calc(var(--coach-pad) + 68px); }
+  .exercise-panel-workspace:has(.coach-message.plain) .inspector-session { top: calc(var(--coach-slot) - 16px - 36px); left: var(--coach-pad); margin-left: 0; }
+  /* The badge (52 px) is centred on the avatar (68 px): both start from the same side padding. */
+  .exercise-panel-workspace .inspector-session { position: absolute; z-index: 1; left: calc(var(--coach-pad) + 8px); top: calc(var(--coach-slot) - 16px - 68px - 36px); display: flex; flex-direction: column; align-items: stretch; gap: 3px; width: 52px; margin-left: 0; padding: 0; border: 0; background: none; text-align: center; }
 }
 /* « 1/10 » badge above Galahad's head, phone as computer. */
 @media (min-width: 901px) and (pointer: fine) {
@@ -2066,8 +2068,15 @@ button.candidate-step:disabled { opacity: .4; cursor: not-allowed; }
   .review-layout.highlights-mode .review-material-stack:not([data-count="1"])::after { content: "×" attr(data-count); margin-left: -2px; color: var(--c-text); font-size: 10px; font-weight: 800; letter-spacing: -.5px; font-variant-numeric: tabular-nums; }
   .review-layout.highlights-mode [data-player-color="b"] .review-material-stack::after { color: #f4eddc; }
   .review-layout.highlights-mode [data-player-color="w"] .review-material-stack::after { color: #2a2018; }
-  /* Phone in landscape (low screen): no vertical stack fits with a decent board; the board keeps at least the room it had, the rest scrolls. */
-  @media (max-height: 500px) { .review-layout.highlights-mode { --board-reserve: 215px; } }
+  /* Phone in landscape (low screen): no vertical stack fits, so the column keeps its portrait size (the width of a phone held upright), centred, and the page scrolls. */
+  @media (max-height: 500px) and (orientation: landscape) {
+    .review-layout.highlights-mode { --col-w: min(100vw, 400px); --edge: 8px; }
+    .review-layout.highlights-mode .review-live-workspace { width: min(100%, 400px); }
+    /* Review and Position are fixed screens (height of the viewport, nothing scrolls): here the column takes its natural height and the layout scrolls. */
+    .app-shell:has(.review-layout) .review-layout.highlights-mode { overflow-y: auto; }
+    .app-shell:has(.review-layout) .review-layout.highlights-mode .game-review-highlights { height: auto; overflow: visible; }
+    .app-shell:has(.review-layout) .review-layout.highlights-mode .review-live-workspace { height: auto; flex: 0 0 auto; }
+  }
   /* Training home (Review / Off-game tabs, no board): the column does not depend on the screen's height, it takes the full width (570 px max). */
   .review-layout.highlights-mode.training-home .review-live-workspace { width: min(100%, 570px); }
   /* Full-width tab background and hairline (like the bottom navigation); only the active underline stays in the column. Height = that of the tab bar (45 px). */

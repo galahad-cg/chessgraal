@@ -170,6 +170,20 @@ export default function EvaluationChart({ scores, index, moves, onSelect, deferS
     svg.addEventListener("wheel", onWheel, { passive: false });
     return () => svg.removeEventListener("wheel", onWheel);
   }, [last]);
+  // The pinned preview closes on a press outside it and outside the curve (the curve itself re-aims), or on Escape.
+  const pinned = preview !== null && !aiming;
+  useEffect(() => {
+    if (!pinned) return;
+    const onDown = (event: globalThis.PointerEvent) => {
+      const target = event.target as Element | null;
+      if (target?.closest(".chart-scrub-preview") || (target && svgRef.current?.contains(target))) return;
+      setPreview(null);
+    };
+    const onKey = (event: KeyboardEvent) => { if (event.key === "Escape") setPreview(null); };
+    document.addEventListener("pointerdown", onDown, true);
+    document.addEventListener("keydown", onKey);
+    return () => { document.removeEventListener("pointerdown", onDown, true); document.removeEventListener("keydown", onKey); };
+  }, [pinned]);
   // The displayed move changes elsewhere (arrows, direct press on the curve): the pinned aim no longer has a reason to be.
   useEffect(() => { setPreview((current) => (current !== null && current !== index ? null : current)); }, [index]);
   // The cursor (displayed move) stays in the zoomed window when the move changes elsewhere (arrows, keyboard).

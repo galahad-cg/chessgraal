@@ -6,36 +6,6 @@ import { typingDuration } from "./ExerciseFeedback";
 /** The time to look at the last arrow once the sentence is over. */
 const CUE_HOLD_MS = 2500;
 
-/** With no news from the voice, we do not wait any longer. */
-const VOICE_SILENCE_MS = 10000;
-
-/** Has `text` been said (or written when Galahad does not speak), the time to look at it included? */
-export function useSaid(text: string | null, voiced: boolean): boolean {
-  const [said, setSaid] = useState<string | null>(null);
-  useEffect(() => {
-    if (!text) return;
-    const done = () => setSaid(text);
-    if (!voiced || !voiceAvailable()) {
-      const timer = window.setTimeout(done, typingDuration(text.length) + CUE_HOLD_MS);
-      return () => window.clearTimeout(timer);
-    }
-    let heard = false;
-    let hold = 0;
-    const silence = window.setTimeout(done, VOICE_SILENCE_MS);
-    const follow = () => {
-      if (voiceSpeaking()) {
-        heard = true;
-        window.clearTimeout(silence);
-        window.clearTimeout(hold);
-        hold = 0;
-      } else if (heard && !hold) hold = window.setTimeout(done, CUE_HOLD_MS);
-    };
-    const unsubscribe = subscribeVoice(follow);
-    return () => { unsubscribe(); window.clearTimeout(silence); window.clearTimeout(hold); };
-  }, [text, voiced]);
-  return text !== null && said === text;
-}
-
 /** The moment of `cues` that Galahad is explaining in `text`: it follows his voice, or the bubble's writing when he does not speak. */
 export function useLineCue(cues: LineCue[] | undefined, text: string, voiced: boolean): LineCue | null {
   const [index, setIndex] = useState<number | null>(null);
