@@ -2541,8 +2541,9 @@ div.line-nav > button:active:not(:disabled) { transform: scale(.97); filter: bri
   .settings-overlay .review-setting-row.choice-chips-row:has(> .choice-chips > :nth-child(3)) > .choice-chips { flex: 1 1 100%; flex-wrap: wrap; }
 }
 
-/* Line move strip in an exercise: edge to edge like the traps' bar (the controls' inset made it look like a floating card); the column is centred, so the bar overflows by half the difference to the screen. */
+/* Exercise and trap move strips: same look as the Review and Position bars (no dark card, no top line, the strip and the arrows sit on the page; the exercise's bar lines up with the board). */
 @media (max-width: 900px), (pointer: coarse) {
-  .exercise-panel-workspace .exercise-actions:has(> .move-strip-bar) { margin-inline: 0; }
-  .exercise-panel-workspace .exercise-actions > .move-strip-bar { margin-inline: calc(50% - 50vw); }
+  .exercise-panel-workspace .review-live-controls.move-strip-bar { border-top: 0; background: none; box-shadow: none; padding: 4px var(--edge, 8px) 10px; }
+  .exercise-panel-workspace .exercise-actions > .move-strip-bar { margin-inline: -8px; }
+  .exercise-panel-workspace .calc-session > .move-strip-bar { padding-inline: 10px; }
 }
