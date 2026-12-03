@@ -2466,6 +2466,7 @@ div.line-nav > button:active:not(:disabled) { transform: scale(.97); filter: bri
 .training-inspector-content .exercise-actions .exercise-answers > button.answer-choice { min-height: 46px; font-size: var(--fs-sm); font-weight: 700; }
 .training-inspector-content .exercise-actions > button.answer-choice[data-arrow-answer] { font-size: var(--fs-xl); }
 .training-inspector-content .exercise-actions > button.answer-choice[data-arrow-answer] .answer-text { justify-content: center; padding-inline: 4px; }
+.exercise-actions button.answer-choice[data-arrow-answer] .answer-text svg { width: 17px; height: 17px; flex: none; }
 @media (max-width: 700px) {
   .exercise-actions .answer-choice .answer-key { flex-basis: 26px; font-size: var(--fs-m); }
   .exercise-actions .answer-choice .answer-text { gap: 4px; padding-inline: 6px; }
