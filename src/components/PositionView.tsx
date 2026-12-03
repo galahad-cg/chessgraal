@@ -250,7 +250,7 @@ export default function PositionView({ depth, playBoardSound }: PositionViewProp
     showAnimations: (!editable || playing) && boardIsMeasurable(),
     // Click on Galahad: return of the previous move then 1st move of the variation, more gently.
     ...(avatarAction?.active && candidates.ply <= 1 ? { animationDurationInMs: 380 } : {}),
-    squareStyles: mergeSquareStyles(mergeSquareStyles(checkSquareStyles(shownFen), threatSquareStyles(coachInfo?.marks ?? [])), interactionSquareStyles(annotatedSquares, input.selectedSquare, input.legalTargets)),
+    squareStyles: mergeSquareStyles(mergeSquareStyles(checkSquareStyles(shownFen), threatSquareStyles(coachInfo?.marks ?? [])), interactionSquareStyles(annotatedSquares, input.selectedSquare, input.legalTargets, input.captureTargets)),
     // Play: grabbing a piece of the side to move shows its legal moves, like a click.
     onPieceDrag: ({ isSparePiece, square }) => { clearAnnotations(); setCopyDrag(editable && pressed.current.alt); if (!isSparePiece && square) input.showLegalMoves(square); },
     onPieceDragCancel: clearSelection,

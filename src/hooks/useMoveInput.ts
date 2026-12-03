@@ -29,12 +29,13 @@ export function useMoveInput({ fen, enabled, onMove }: Options) {
     setPendingPromotion(null);
   }
 
-  const legalTargets = useMemo(() => {
-    if (!position || !selectedSquare) return [];
+  const { legalTargets, captureTargets } = useMemo(() => {
+    if (!position || !selectedSquare) return { legalTargets: [], captureTargets: [] };
     try {
-      return new Chess(position).moves({ square: selectedSquare as Square, verbose: true }).map((move) => move.to as string);
+      const moves = new Chess(position).moves({ square: selectedSquare as Square, verbose: true });
+      return { legalTargets: moves.map((move) => move.to as string), captureTargets: moves.filter((move) => move.captured).map((move) => move.to as string) };
     } catch {
-      return [];
+      return { legalTargets: [], captureTargets: [] };
     }
   }, [position, selectedSquare]);
 
@@ -85,6 +86,7 @@ export function useMoveInput({ fen, enabled, onMove }: Options) {
   return {
     selectedSquare,
     legalTargets,
+    captureTargets,
     pendingPromotion,
     showLegalMoves,
     clearSelection,

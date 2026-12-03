@@ -185,7 +185,7 @@ export default function TimedPuzzles({ puzzles, rating, best, stage, onBack, onE
 
   let squareStyles = mergeSquareStyles(lastMoveSquareStyles(run ? lastMoveFromFen(fen, run.lastUci) : null), checkSquareStyles(fen));
   if (wrong) squareStyles = mergeSquareStyles(squareStyles, wrongStyle(wrong.from, wrong.to));
-  squareStyles = mergeSquareStyles(squareStyles, interactionSquareStyles(annotatedSquares, input.selectedSquare, input.legalTargets));
+  squareStyles = mergeSquareStyles(squareStyles, interactionSquareStyles(annotatedSquares, input.selectedSquare, input.legalTargets, input.captureTargets));
 
   const board = (
     <>

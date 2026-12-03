@@ -3,7 +3,6 @@ import type { AnswerKind } from "./threatReading";
 import type { ReviewMove } from "./types";
 import { whyQuestion } from "./whyQuestion";
 import { candidateExercise } from "./candidateMoves";
-import { blindExercise } from "./blindLine";
 
 /**
  * Does this position exercise the question where the player goes wrong most? The sessions then offer more of them.
@@ -32,6 +31,7 @@ export function trainsAnswerKind(move: ReviewMove, kind: AnswerKind): boolean {
     case "candidates":
       return candidateExercise(move) !== null;
     case "visualize":
-      return blindExercise(move, true);
+      // The « follow-up as arrows » step no longer exists.
+      return false;
   }
 }

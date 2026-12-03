@@ -154,7 +154,7 @@ export default function TrapTrainer({ stage = null, busy = false, onBack, onEval
     const last = shownIndex > 0 ? lastMoveFromFen(shownFen, steps[shownIndex - 1]?.uci) : null;
     squareStyles = mergeSquareStyles(lastMoveSquareStyles(last), checkSquareStyles(shownFen));
     if (expected && session.hint >= 1) squareStyles = mergeSquareStyles(squareStyles, hintStyle(expected.from));
-    squareStyles = mergeSquareStyles(squareStyles, interactionSquareStyles(annotatedSquares, input.selectedSquare, input.legalTargets));
+    squareStyles = mergeSquareStyles(squareStyles, interactionSquareStyles(annotatedSquares, input.selectedSquare, input.legalTargets, input.captureTargets));
   } else {
     squareStyles = interactionSquareStyles(annotatedSquares, null, []);
   }

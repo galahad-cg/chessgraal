@@ -11,7 +11,7 @@ import type { Tentative, WrongAttempt } from "./exerciseTypes";
 /** What the exercise board displays: theme pieces, captured pieces, coloured squares (last move, check, threats, selection) and mated king. */
 export function useExerciseBoardView({
   pieceTheme, move, context, fen, tentative, exploring, wrong, finished, showSolution, verdict, currentStepFen,
-  lineSteps, lineStartFen, lineIndex, annotatedSquares, selectedSquare, legalTargets,
+  lineSteps, lineStartFen, lineIndex, annotatedSquares, selectedSquare, legalTargets, captureTargets,
 }: {
   pieceTheme: BoardPieceTheme;
   move: ReviewMove;
@@ -30,6 +30,7 @@ export function useExerciseBoardView({
   annotatedSquares: Iterable<string>;
   selectedSquare: string | null;
   legalTargets: readonly string[];
+  captureTargets: readonly string[];
 }) {
   const pieces = useMemo(() => boardPiecesForTheme(pieceTheme), [pieceTheme]);
   const baseCaptured = useMemo(() => {
@@ -54,9 +55,9 @@ export function useExerciseBoardView({
   const squareStyles = useMemo(
     () => mergeSquareStyles(
       mergeSquareStyles(lastMoveStyles, threatSquareStyles((lineIndex === null ? wrong?.marks : undefined) ?? [])),
-      interactionSquareStyles(annotatedSquares, selectedSquare, legalTargets),
+      interactionSquareStyles(annotatedSquares, selectedSquare, legalTargets, captureTargets),
     ),
-    [selectedSquare, legalTargets, lastMoveStyles, annotatedSquares, wrong, lineIndex],
+    [selectedSquare, legalTargets, captureTargets, lastMoveStyles, annotatedSquares, wrong, lineIndex],
   );
   // While the line is being read, the pieces taken in the line are added to those of the displayed starting position.
   const captured = useMemo(() => {

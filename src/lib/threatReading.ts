@@ -83,7 +83,8 @@ export function recordThreatAnswer(kind: AnswerKind, correct: boolean, now: numb
 export function weakestAnswer(reading: ThreatTallies & Partial<Record<HabitKind, ThreatTally>>): AnswerKind | null {
   const rate = (kind: AnswerKind) => reading[kind]!.right / reading[kind]!.total;
   return ANSWER_KINDS
-    .filter((kind) => reading[kind])
+    // The « follow-up as arrows » step was removed: a stored tally for it must not steer the training.
+    .filter((kind) => kind !== "visualize" && reading[kind])
     .filter((kind) => reading[kind]!.total >= MIN_ANSWERS && rate(kind) < WEAK_RATE)
     .sort((first, second) => rate(first) - rate(second))[0] ?? null;
 }

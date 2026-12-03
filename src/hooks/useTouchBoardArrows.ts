@@ -1,4 +1,5 @@
 import { useEffect } from "react";
+import { ARROW_GESTURE_CANCEL } from "../lib/useStuckPieceGuard";
 
 /** Finger left (almost) motionless on a square for this long: the gesture becomes an arrow drawing if it then slides. */
 const ARM_MS = 350;
@@ -32,7 +33,7 @@ export function useTouchBoardArrows() {
     /** The piece move (dnd-kit) and the Review's swipe stop: touchcancel (ignored by our own listener). */
     const cancelPieceDrag = () => {
       ownCancel = true;
-      document.dispatchEvent(new Event("touchcancel", { bubbles: true }));
+      document.dispatchEvent(new CustomEvent("touchcancel", { bubbles: true, detail: ARROW_GESTURE_CANCEL }));
       ownCancel = false;
     };
 

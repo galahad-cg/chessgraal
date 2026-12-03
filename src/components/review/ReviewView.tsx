@@ -333,8 +333,8 @@ export default function ReviewView({ result, pgn, index, onIndexChange: setIndex
       // « Tournoi » theme: the last move's squares take the colour of the move's badge (main game only).
       lastMoveSquareStyles(lastMoveFromFen(liveBoardFen, lastMoveUci), (settings.appTheme === "sienne" || settings.appTheme === "clair") && !guessMasked && !explorationFen && !lineFen && lastMoveUci === currentMove?.uci ? currentClass : null),
     ),
-    interactionSquareStyles(annotatedSquares, exploration.selectedSquare, exploration.legalTargets),
-  ), [liveBoardFen, lastMoveUci, annotatedSquares, exploration.selectedSquare, exploration.legalTargets, settings.appTheme, guessMasked, explorationFen, lineFen, currentMove?.uci, currentClass]);
+    interactionSquareStyles(annotatedSquares, exploration.selectedSquare, exploration.legalTargets, exploration.captureTargets),
+  ), [liveBoardFen, lastMoveUci, annotatedSquares, exploration.selectedSquare, exploration.legalTargets, exploration.captureTargets, settings.appTheme, guessMasked, explorationFen, lineFen, currentMove?.uci, currentClass]);
 
   // Clocks read from the PGN (%clk comments), checked against the analysed moves. During a variation, the
   // times stay those of the game position (before the selected move): a variation has no clock.

@@ -1,6 +1,6 @@
 import { act, render } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { useStuckPieceGuard } from "../lib/useStuckPieceGuard";
+import { ARROW_GESTURE_CANCEL, useStuckPieceGuard } from "../lib/useStuckPieceGuard";
 
 function Probe({ onKey }: { onKey: (key: number) => void }) {
   onKey(useStuckPieceGuard());
@@ -43,6 +43,24 @@ describe("useStuckPieceGuard", () => {
     const keys: number[] = [];
     endGesture((key) => keys.push(key));
     expect(keys.at(-1)).toBe(0);
+  });
+
+  it("ignore le touchcancel synthétique du tracé de flèche au doigt", () => {
+    addPiece("opacity: 0; cursor: grab;");
+    const keys: number[] = [];
+    render(<Probe onKey={(key) => keys.push(key)} />);
+    act(() => { window.dispatchEvent(new CustomEvent("touchcancel", { detail: ARROW_GESTURE_CANCEL })); vi.advanceTimersByTime(400); });
+    expect(keys.at(-1)).toBe(0);
+  });
+
+  it("attend que le doigt soit levé avant de contrôler", () => {
+    addPiece("opacity: 0; cursor: grab;");
+    const keys: number[] = [];
+    render(<Probe onKey={(key) => keys.push(key)} />);
+    act(() => { window.dispatchEvent(new Event("touchstart")); window.dispatchEvent(new Event("mouseup")); vi.advanceTimersByTime(1200); });
+    expect(keys.at(-1)).toBe(0);
+    act(() => { window.dispatchEvent(new Event("touchend")); vi.advanceTimersByTime(400); });
+    expect(keys.at(-1)).toBe(1);
   });
 
   it("attend la fin d'un glisser en cours (pièce en main à l'écran)", () => {

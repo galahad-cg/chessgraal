@@ -72,6 +72,14 @@ describe("Galahad : revue FR/EN des nouvelles phrases", () => {
     }
   });
 
+  it("quand même le meilleur coup laissait une position moins bonne, la phrase ne le fait pas passer pour une meilleure position", () => {
+    for (const [played, best] of [[-150, -60], [-400, -100], [-600, -200]]) {
+      const { fr } = inBoth(() => scoreSentence({ playedCp: played, bestCp: best } as Parameters<typeof scoreSentence>[0]));
+      expect(fr).toMatch(/^(Avec le meilleur coup, ta position restait|Le meilleur coup limitait les dégâts)/);
+      expect(fr).not.toMatch(/donnait/);
+    }
+  });
+
   it("les mots de position et les phrases de score existent dans les deux langues, sans chiffre", () => {
     for (const cp of CP) {
       const { fr, en } = inBoth(() => positionWord(cp));

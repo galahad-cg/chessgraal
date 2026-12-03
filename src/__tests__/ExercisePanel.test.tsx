@@ -27,8 +27,6 @@ vi.mock("../lib/stockfish", () => ({
   },
 }));
 
-// The « blind calculation » step only comes up on one position in three: the tests always want it.
-vi.mock("../lib/blindLine", async (original) => ({ ...(await original<typeof import("../lib/blindLine")>()), blindSampled: () => true }));
 vi.mock("../lib/trainingQueue", () => ({ recordPracticeAttempt: vi.fn() }));
 vi.mock("../lib/adaptiveStore", () => ({ recordAdaptiveAttempt: vi.fn(), loadAdaptive: vi.fn(() => ({ version: 1, entries: {}, log: [] })) }));
 
@@ -259,25 +257,9 @@ describe("ExercisePanel : parcours d'un exercice", () => {
     render(<ExercisePanel move={twoBest} onClose={vi.fn()} onAttemptRecorded={vi.fn()} />);
     play("e2", "c3");
     await answerWhy();
-    // « La suite, en flèches ? »: abandoned, Galahad gives it under the success message.
-    fireEvent.click(await screen.findByRole("button", { name: "Voir la suite" }));
-    expect(await screen.findByLabelText(/est le meilleur coup[\s\S]*La suite : Rd7, puis Cd5\./)).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "Voir la ligne recommandée" }));
     expect(await screen.findByLabelText(/Tu as joué Cxc3\./)).toBeInTheDocument();
     expect(screen.queryByLabelText(/Fxc3/)).toBeNull();
-  });
-
-  it("calcul à l'aveugle : la suite jouée sur le plateau figé, puis le verdict", async () => {
-    const twoBest = { ...move, san: "Nxc3", uci: "e2c3", fenBefore: "4k3/8/8/8/1B6/2r5/4N3/4K3 w - - 0 1", bestUci: "b4c3", bestSan: "Bxc3", pv: ["b4c3", "e8d7"] } as ReviewMove;
-    engineResults.push(evaluation(300, ["e2c3", "e8d7"]), evaluation(-300, ["e8d7", "c3d5"]));
-    render(<ExercisePanel move={twoBest} onClose={vi.fn()} onAttemptRecorded={vi.fn()} />);
-    play("e2", "c3");
-    await answerWhy();
-    expect(await screen.findByLabelText(/Trace sa meilleure réponse en flèche, puis ton coup suivant/)).toBeInTheDocument();
-    drawArrow("e8", "d7");
-    expect(await screen.findByText(/Calculé : Rd7\./)).toBeInTheDocument();
-    drawArrow("c3", "d5");
-    expect(await screen.findByLabelText(/Tu as vu toute la suite : Rd7, puis Cd5\./)).toBeInTheDocument();
   });
 
   it("refuse un coup nettement moins bon et compte une tentative ratée", async () => {
