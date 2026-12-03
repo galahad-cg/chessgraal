@@ -98,13 +98,13 @@ if (process.argv.includes("--solution")) {
 
 // --pre B: answers (key press) the question asked before playing, e.g. « Où est sa faiblesse ? ».
 if (arg("pre", "")) { await page.keyboard.press(arg("pre", "").toLowerCase()); await page.waitForTimeout(1500); }
+// Flipped board (Black at the bottom): files h→a from left to right, ranks 1→8 from top to bottom; 87.5 px squares from (161,100).
+const white = process.argv.includes("--white"); // the player being worked on has White: board not flipped
+const at = (sq) => {
+  const file = sq.charCodeAt(0) - 97, rank = Number(sq[1]) - 1;
+  return { x: 161 + ((white ? file : 7 - file) + 0.5) * 87.5, y: 100 + ((white ? 7 - rank : rank) + 0.5) * 87.5 };
+};
 if (play) {
-  // Flipped board (Black at the bottom): files h→a from left to right, ranks 1→8 from top to bottom; 87.5 px squares from (161,100).
-  const white = process.argv.includes("--white"); // the player being worked on has White: board not flipped
-  const at = (sq) => {
-    const file = sq.charCodeAt(0) - 97, rank = Number(sq[1]) - 1;
-    return { x: 161 + ((white ? file : 7 - file) + 0.5) * 87.5, y: 100 + ((white ? 7 - rank : rank) + 0.5) * 87.5 };
-  };
   const from = at(play.slice(0, 2));
   const to = at(play.slice(2, 4));
   await page.mouse.click(from.x, from.y);
@@ -121,11 +121,30 @@ if (arg("answer", "")) {
   await page.screenshot({ path: join(out, "reponse.png") });
   console.log((await page.getByRole("log").innerText()).split("\n").filter(Boolean).slice(-6).join("\n"));
 }
+// --trace d1f3,g8f6: draws these arrows (right-button drag) for the « Trace les flèches » step.
+for (const uci of arg("trace", "").split(",").filter(Boolean)) {
+  const from = at(uci.slice(0, 2)), to = at(uci.slice(2, 4));
+  await page.mouse.move(from.x, from.y);
+  await page.mouse.down({ button: "right" });
+  await page.mouse.move(to.x, to.y, { steps: 5 });
+  await page.mouse.up({ button: "right" });
+  await page.waitForTimeout(300);
+}
 // --validate: clicks « Valider » (« tes échecs et tes prises » step) then captures valide.png: often « Pourquoi ça marche ? ».
 if (process.argv.includes("--validate")) {
   await page.getByRole("button", { name: /^Valider/ }).click();
   await page.waitForTimeout(3000);
   await page.screenshot({ path: join(out, "valide.png") });
+}
+// --then d1f3: plays this move after the steps above (step 3 « Joue le coup »); captures apres-then.png (often the theme question « Pourquoi ça marche ? »).
+if (arg("then", "")) {
+  const m = arg("then", "");
+  const from = at(m.slice(0, 2)), to = at(m.slice(2, 4));
+  await page.mouse.click(from.x, from.y);
+  await page.waitForTimeout(300);
+  await page.mouse.click(to.x, to.y);
+  await page.waitForTimeout(3000);
+  await page.screenshot({ path: join(out, "apres-then.png") });
 }
 // --line 2: opens the line (recommended or refutation), advances by N half-moves (→), captures ligne.png and reads the bubble.
 if (arg("line", "")) {
