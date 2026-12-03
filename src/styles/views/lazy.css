@@ -2072,6 +2072,10 @@ button.candidate-step:disabled { opacity: .4; cursor: not-allowed; }
   @media (max-height: 500px) and (orientation: landscape) {
     .review-layout.highlights-mode { --col-w: min(100vw, 400px); --edge: 8px; }
     .review-layout.highlights-mode .review-live-workspace { width: min(100%, 400px); }
+    /* Review and Position are fixed screens (height of the viewport, nothing scrolls): here the column takes its natural height and the layout scrolls. */
+    .app-shell:has(.review-layout) .review-layout.highlights-mode { overflow-y: auto; }
+    .app-shell:has(.review-layout) .review-layout.highlights-mode .game-review-highlights { height: auto; overflow: visible; }
+    .app-shell:has(.review-layout) .review-layout.highlights-mode .review-live-workspace { height: auto; flex: 0 0 auto; }
   }
   /* Training home (Review / Off-game tabs, no board): the column does not depend on the screen's height, it takes the full width (570 px max). */
   .review-layout.highlights-mode.training-home .review-live-workspace { width: min(100%, 570px); }
