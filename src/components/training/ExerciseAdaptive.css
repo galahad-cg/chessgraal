@@ -7,7 +7,7 @@
 @media (max-width: 900px), (pointer: coarse) { .training-center.is-exercising { padding: 0 8px; } }
 .training-center .training-workspace { padding-top: 0; }
 .inspector-session { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 8px 10px; padding: 10px 12px; border-bottom: 1px solid rgba(255,255,255,.07); color: var(--c-text2); font-size: var(--fs-s); line-height: 1.45; }
-.inspector-session strong { display: block; color: var(--c-text); font-size: 12px; }
+.inspector-session strong { display: block; color: var(--c-text); font-size: var(--fs-s); }
 .inspector-session span { display: block; }
 .inspector-session strong span { display: inline; }
 .inspector-session button { padding: 6px 10px; font-size: var(--fs-s); }

@@ -116,14 +116,14 @@
 }
 /* Fallback screen (ErrorBoundary): readable, copyable error detail instead of a black screen. */
 .error-boundary { box-sizing:border-box; min-height:100dvh; padding:calc(20px + env(safe-area-inset-top, 0px)) 16px 24px; background:var(--app-bg, #1f1b19); color:var(--app-text, #f4eee8); }
-.error-boundary h1 { margin:0 0 8px; font-size:18px; }
-.error-boundary p { margin:0 0 14px; font-size:13px; line-height:1.5; }
+.error-boundary h1 { margin:0 0 8px; font-size: var(--fs-xl); }
+.error-boundary p { margin:0 0 14px; font-size: var(--fs-sm); line-height:1.5; }
 .error-boundary-actions { display:flex; flex-wrap:wrap; gap:8px; margin-bottom:14px; }
-.error-boundary pre { margin:0; padding:10px; max-height:55dvh; overflow:auto; border:1px solid var(--app-border, #4a403a); border-radius:8px; background:var(--app-surface, #2a2522); font:11px/1.5 ui-monospace, Consolas, monospace; white-space:pre-wrap; word-break:break-word; user-select:text; }
+.error-boundary pre { margin:0; padding:10px; max-height:55dvh; overflow:auto; border:1px solid var(--app-border, #4a403a); border-radius: var(--app-radius-md); background:var(--app-surface, #2a2522); font:11px/1.5 ui-monospace, Consolas, monospace; white-space:pre-wrap; word-break:break-word; user-select:text; }
 /* Corner on Galahad's side rounded under the comic tail, as in the `?bulles` prototype (the tail sits 9 px above the bottom). Last because the compact layouts (desktop) redefine border-radius. */
 .coach-message:not(.plain) .coach-bubble { border-bottom-left-radius: 14px !important; }
 /* Even a single line keeps a bubble tall enough for the tail to look good, the text staying centred (« safe »: if it overflows, the top stays legible). */
-.coach-message:not(.plain) .coach-bubble { min-height: 48px; align-content: safe center !important; }
+.coach-message:not(.plain) .coach-bubble { min-height: var(--tap-xl); align-content: safe center !important; }
 /* Previous / next buttons (variation bar, Review controls, move strip): background and frame drawn from the theme's text, to stay sharp on each theme (frame ≥ 3:1 on the panel, icon ≥ 6:1 on the button). At the end of the file: comes after the .highlights-mode and .move-strip-bar settings. */
 :root { --nav-bg: color-mix(in srgb, var(--c-text) 16%, var(--c-surf)); --nav-bg-hover: color-mix(in srgb, var(--c-text) 24%, var(--c-surf)); --nav-border: color-mix(in srgb, var(--c-text) 45%, var(--c-surf)); }
 @media (max-width: 900px), (pointer: coarse) { .training-center { scrollbar-gutter: stable; } }
@@ -143,18 +143,18 @@
 :is(.primary-button, .secondary-button, .danger-button, .file-button):disabled { opacity: .45; cursor: not-allowed; box-shadow: none; }
 /* Touch screen: target of at least 44 px for buttons that have no more specific dense setting. */
 @media (pointer: coarse) {
-  :is(.primary-button, .secondary-button, .danger-button, .file-button) { min-height: 44px; }
+  :is(.primary-button, .secondary-button, .danger-button, .file-button) { min-height: var(--tap-l); }
 }
 /* 44 px touch targets (WCAG 2.5.5) on a touch or narrow screen; desktop density does not change. */
 @media (pointer: coarse), (max-width: 900px) {
-  :is(.inspector-tabs button, .atelier-switch button, .theme-group-body button, .theme-level-filter button, .library-segmented button, .library-open, .search-field-input, .select-field, .library-menu-trigger, .position-loaded-close, .close-button, .library-import-button, .library-month button, .chesscom-fetch input, .position-icon-button) { min-height: 44px; }
+  :is(.inspector-tabs button, .atelier-switch button, .theme-group-body button, .theme-level-filter button, .library-segmented button, .library-open, .search-field-input, .select-field, .library-menu-trigger, .position-loaded-close, .close-button, .library-import-button, .library-month button, .chesscom-fetch input, .position-icon-button) { min-height: var(--tap-l); }
   :is(.library-open.is-open, .library-import-button, .position-icon-button, .library-menu-trigger, .position-loaded-close, .close-button) { min-width: 44px; }
   .library-segmented { padding: 1px; }
   .library-check { position: relative; }
   .library-check::before { content: ""; position: absolute; inset: -14px; }
 }
 @media (max-width: 900px) {
-  :is(.training-home-actions, .training-focus-sessions) > button { min-height: 44px; }
+  :is(.training-home-actions, .training-focus-sessions) > button { min-height: var(--tap-l); }
 }
 /* Primary/secondary buttons with an icon: icon + label centred, at their natural width (:where = zero specificity, any context rule keeps control). */
 :where(.primary-button, .secondary-button, .danger-button, .file-button):has(> svg) { display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
@@ -184,7 +184,7 @@
 :is(.summary-accuracy-row td, .inspector-stat-pair strong) { font-family: var(--font-display); font-weight: 600; }
 /* Import and Settings: card and group titles in serif, text at 13 px minimum (except small screens, already handled above). */
 :is(.pgn-editor-header h3, .import-sources .chesscom-fetch h3, .settings-group-title) { font-family: var(--font-display); font-weight: 600; letter-spacing: 0; }
-.error-boundary summary { cursor:pointer; margin-bottom:8px; font-size:13px; opacity:.8; }
+.error-boundary summary { cursor:pointer; margin-bottom:8px; font-size: var(--fs-sm); opacity:.8; }
 /* Galahad's bubble = the avatar's badge, same frame (dark outer ring, bevelled hairline light at top left and dark at bottom right, thin dark inner line), in relief: gradient steel plate, bevelled hairline (light at top left, dark at bottom right), halo in the verdict's colour. In a light theme, the same drawing in warm paper. Last in the sheet: it goes in front of the flat colours of 06 and 01. */
 :root .coach-message:not(.asleep):not(.plain) {
   --rim-hi: color-mix(in srgb, var(--c-surf) 22%, #b3b6ba); --rim-mid: color-mix(in srgb, var(--c-surf) 30%, #5c6064); --rim-lo: color-mix(in srgb, var(--c-surf) 20%, #050505);

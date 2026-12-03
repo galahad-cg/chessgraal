@@ -1,12 +1,12 @@
 /* Shared dropdown (SelectField): same height, border, radius and focus as SearchField. The chevron is drawn with gradients to follow --c-mut on each theme. */
 .select-field {
   box-sizing: border-box; min-width: 0; height: 38px; padding: 0 30px 0 10px;
-  border: 1px solid var(--c-line); border-radius: 10px;
+  border: 1px solid var(--c-line); border-radius: var(--app-radius-md);
   background-color: var(--c-surf); color: var(--c-text);
   background-image: linear-gradient(45deg, transparent 50%, var(--c-mut) 50%), linear-gradient(135deg, var(--c-mut) 50%, transparent 50%);
   background-position: calc(100% - 17px) 50%, calc(100% - 12px) 50%;
   background-size: 5px 5px, 5px 5px; background-repeat: no-repeat;
-  font: inherit; font-size: 13px; text-overflow: ellipsis; outline: none; cursor: pointer;
+  font: inherit; font-size: var(--fs-sm); text-overflow: ellipsis; outline: none; cursor: pointer;
   -webkit-appearance: none; appearance: none;
 }
 .select-field:hover:not(:disabled) { border-color: var(--c-acc-line, var(--c-line)); }
