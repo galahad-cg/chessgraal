@@ -109,6 +109,11 @@
 .skeleton-body { display:flex; flex-direction:column; gap:14px; padding:14px; }
 .skeleton-pill { height:38px; border-radius:10px; }
 .skeleton-card { height:76px; border-radius:12px; }
+.skeleton-switch { display:grid; grid-template-columns:repeat(4, 1fr); gap:6px; }
+.skeleton-switch .sk-block { height:36px; border-radius:10px; }
+.skeleton-metrics { display:grid; grid-template-columns:repeat(2, 1fr); gap:8px; }
+.skeleton-actions { display:none; }
+.skeleton-link { align-self:center; height:10px; }
 .skeleton-card-tall { height:96px; }
 .skeleton-title { width:62%; height:22px; }
 .skeleton-line { width:92%; height:12px; }
@@ -124,10 +129,16 @@
 /* Phone and tablet portrait (same breakpoint as the real page): the coach's row on top (a few lines), then the edge-to-edge board. */
 @media (max-width: 900px), (pointer: coarse) {
  .skeleton-grid { padding-inline:0; }
- .skeleton-gauge, .skeleton-tabs, .skeleton-pill, .skeleton-card { display:none; }
- .skeleton-inspector { order:-1; min-height:150px; background:transparent; }
- .skeleton-body { padding:16px 13px; }
- .skeleton-board { width:min(100%, calc(100dvh - 260px)); align-self:center; border-radius:0; }
+ /* The phone home has no board: tabs, sub-tabs, start buttons, figures and goals fill the page, as in the real one. */
+ .skeleton-gauge, .skeleton-board { display:none; }
+ .skeleton-grid { overflow:hidden; }
+ .skeleton-inspector { flex:1; background:transparent; border-radius:0; }
+ .skeleton-tabs { padding:18px 20px; gap:20px; }
+ .skeleton-body { padding:14px 13px; gap:12px; }
+ .skeleton-actions { display:flex; flex-direction:column; gap:10px; }
+ .skeleton-actions .skeleton-pill { height:46px; }
+ .skeleton-pair { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+ .skeleton-metrics .skeleton-card { height:64px; }
 }
 @media (prefers-reduced-motion: reduce) { .sk-block { animation:none; } }
 @keyframes sk-appear { from { opacity:0; } to { opacity:1; } }
