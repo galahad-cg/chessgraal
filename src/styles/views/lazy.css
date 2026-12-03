@@ -2488,3 +2488,13 @@ div.line-nav > button:active:not(:disabled) { transform: scale(.97); filter: bri
 
 /* Eraser active: pressing and sliding over the board erases (no scrolling or text selection during the gesture). */
 .position-erasing [data-square] { touch-action: none; user-select: none; -webkit-user-select: none; }
+
+/* Trap and opening sessions (touch): the move strip gets 44 px buttons too; the coach slot gives back the 4 px (184 -> 188). */
+@media (pointer: coarse) {
+  .trap-session :is(.review-live-controls.move-strip-bar > button, .review-move-strip, .review-move-strip button) { height: var(--tap-l); }
+  .exercise-panel-workspace .review-live-workspace:has(.trap-session .move-strip-bar) { --coach-slot: clamp(100px, calc(100dvh - 100vw - 188px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px)), 290px); }
+  .exercise-panel-workspace .review-live-workspace:has(.trap-session .trap-practice) { --coach-slot: clamp(100px, calc(100dvh - 100vw - 188px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px)), 290px); }
+}
+@media (pointer: coarse) {
+  .exercise-panel-workspace .review-live-workspace:has(.trap-session) .coach-chat { min-height: 96px; }
+}
