@@ -548,7 +548,7 @@ export default function ReviewView({ result, pgn, index, onIndexChange: setIndex
               {currentMove && !guessMasked && <CandidateExplorer fen={reviewPositionFen} candidates={candidates} playedUci={currentMove.uci} playedClass={currentClass} idle={skipOpponent} />}
               {coachInfo && !coachScrubbing && inspectorTab === "coup" && <LifeReactionContext.Provider value={around.reaction}><TermOpenContext.Provider value={onTermOpen}><PositionCoach info={coachInfo} silent={around.silent} thinking={candidates.loading} delta={around.delta} muteWhileHeld coachStyle={settings.coachStyle} white={playerColor === "w"} badge={around.badge} motif={around.motif} avatarAction={avatarAction} tablebase={around.tablebase} /></TermOpenContext.Provider></LifeReactionContext.Provider>}
               {/* During fast scrolling, the bubble stays in place with the typing dots instead of vanishing (and the move list does not rise under the finger). */}
-              {coachScrubbing && settings.showCoach && !guessMasked && inspectorTab === "coup" && <PositionCoach info={null} thinking silent={around.silent} coachStyle={settings.coachStyle} white={playerColor === "w"} />}
+              {coachScrubbing && settings.showCoach && !guessMasked && inspectorTab === "coup" && <PositionCoach info={null} thinking coachStyle={settings.coachStyle} white={playerColor === "w"} />}
               {/* Without a comment, Galahad's slot stays: otherwise the move list rises under the finger and a click lands on another move. */}
               {!mobile && inspectorTab === "coup" && !(coachInfo && !coachScrubbing) && !(coachScrubbing && settings.showCoach && !guessMasked) && <div className="coach-chat position-coach coach-slot-empty" aria-hidden="true" />}
             </div>}
