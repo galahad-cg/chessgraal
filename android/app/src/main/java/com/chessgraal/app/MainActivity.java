@@ -4,6 +4,7 @@ import android.os.Bundle;
 import android.os.SystemClock;
 import android.widget.Toast;
 
+import androidx.activity.EdgeToEdge;
 import androidx.activity.OnBackPressedCallback;
 
 import com.getcapacitor.BridgeActivity;
@@ -16,6 +17,7 @@ public class MainActivity extends BridgeActivity {
     @Override
     public void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        EdgeToEdge.enable(this);
         // Enregistré après celui de Capacitor, donc prioritaire : l'historique de la page (onglets, Bilan) reste remonté
         // comme avant ; seul le dernier Retour, qui quittait l'application d'un coup, demande une confirmation.
         getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
