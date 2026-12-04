@@ -11,7 +11,16 @@ describe("first launch: a single language screen, Galahad's voice off", () => {
   beforeEach(() => { localStorage.removeItem("chessgraal-language-v1"); localStorage.removeItem("chessgraal-review-settings-v1"); });
   afterEach(() => { cleanup(); vi.restoreAllMocks(); localStorage.setItem("chessgraal-language-v1", "fr"); });
 
-  it("choosing the language ends the welcome, with the voice off", () => {
+  it("applies the browser's language without asking, with the voice off", () => {
+    browserLanguages(["fr-CA", "en"]);
+    render(app());
+    expect(screen.getByText("Application")).toBeTruthy();
+    expect(localStorage.getItem("chessgraal-language-v1")).toBe("fr");
+    expect(loadReviewSettings().coachVoice).toBe(false);
+  });
+
+  it("asks for the language when the browser's is not supported, and ends with the voice off", () => {
+    browserLanguages(["de-DE"]);
     render(app());
     fireEvent.click(screen.getByRole("button", { name: /English/ }));
     expect(screen.getByText("Application")).toBeTruthy();
@@ -20,17 +29,10 @@ describe("first launch: a single language screen, Galahad's voice off", () => {
   });
 
   it("nothing is saved before the choice", () => {
+    browserLanguages(["de-DE"]);
     render(app());
     expect(screen.queryByText("Application")).toBeNull();
     expect(localStorage.getItem("chessgraal-language-v1")).toBeNull();
-  });
-
-  it("lists the browser's language first", () => {
-    browserLanguages(["fr-CA", "en"]);
-    render(app());
-    const names = screen.getAllByRole("button").map((button) => button.textContent);
-    expect(names[0]).toMatch(/Français/);
-    expect(names[1]).toMatch(/English/);
   });
 
   it("detects the first supported language, ignoring region and unsupported ones", () => {

@@ -1,5 +1,5 @@
 import { ChevronRight } from "lucide-react";
-import { detectBrowserLanguage, LANGUAGE_OPTIONS, translate, type Language } from "../i18n";
+import { LANGUAGE_OPTIONS, translate, type Language } from "../i18n";
 import { CoachAvatarBadge } from "./training/ExerciseFeedback";
 
 /** SVG flags: emoji flags do not display on Windows (two letters instead). */
@@ -23,9 +23,6 @@ export function Flag({ language }: { language: Language }) {
 
 /** First-launch screen: written in English (default language), the languages being named in their own with their flag. */
 export default function LanguageChoice({ onChoose }: { onChoose: (language: Language) => void }) {
-  // The browser's language comes first and is highlighted; the other stays one tap away.
-  const suggested = detectBrowserLanguage();
-  const options = suggested ? [...LANGUAGE_OPTIONS].sort((a, b) => Number(b.value === suggested) - Number(a.value === suggested)) : LANGUAGE_OPTIONS;
   return (
     <main className="language-choice">
       <div className="language-choice-card" role="dialog" aria-modal="true" aria-labelledby="language-choice-title">
@@ -36,8 +33,8 @@ export default function LanguageChoice({ onChoose }: { onChoose: (language: Lang
           <span className="language-choice-sub" lang="fr">Choisis ta langue</span>
         </header>
         <div className="language-choice-options">
-          {options.map((option) => (
-            <button key={option.value} type="button" className={`language-choice-option${option.value === suggested ? " is-suggested" : ""}`} lang={option.value} onClick={() => onChoose(option.value)}>
+          {LANGUAGE_OPTIONS.map((option) => (
+            <button key={option.value} type="button" className="language-choice-option" lang={option.value} onClick={() => onChoose(option.value)}>
               <Flag language={option.value} />
               <span>{option.label}</span>
               <ChevronRight size={18} aria-hidden="true" />

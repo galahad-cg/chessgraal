@@ -119,7 +119,6 @@ button.candidate-step-nudge svg { animation: step-nudge-chevron 1.5s ease-in-out
 .language-choice-option:hover, .language-choice-option:focus-visible { border-color: var(--c-acc-line); background: var(--c-acc-soft); }
 .language-choice-option:hover svg:last-child, .language-choice-option:focus-visible svg:last-child { color: var(--c-acc-text); transform: translateX(3px); }
 .language-choice-option:active { transform: scale(.985); }
-.language-choice-option.is-suggested { border-color: var(--c-acc-line); background: var(--c-acc-soft); }
 .language-choice-try { justify-self: center; padding: 6px 10px; border: 0; background: none; color: var(--c-text2); font: inherit; font-size: var(--fs-m); text-decoration: underline; cursor: pointer; }
 .language-choice-try:hover, .language-choice-try:focus-visible { color: var(--c-text); }
 .language-choice-option > svg:first-child { color: var(--c-acc-text); flex: none; }
