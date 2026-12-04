@@ -16,6 +16,12 @@ describe("surcharge et déviation", () => {
     expect(found).toMatchObject({ kind: "deflection", mate: true });
     expect(deflectionText(found!, "son")).toBe("déviation : sa tour d8 ne peut pas prendre en d4 sans lâcher e8, et c’est mat");
   });
+  it("voit la surcharge quand le roi ne pouvait pas prendre tant que le défenseur gardait la pièce", () => {
+    // Nxf6+ Nxf6: the knight d7 no longer guards e5, and the king takes the rook, which it could not do before.
+    const found = lineDeflection("r1b3k1/p2n1p2/1pp2p1p/2Ppr2N/1P1K4/5PP1/P6P/R4B1R w - - 1 24", ["h5f6", "d7f6", "d4e5"]);
+    expect(found?.kind).toBe("overload");
+    expect(found?.blow.captured).toBe("r");
+  });
   it("dit le mat même si une simple reprise punissait déjà", () => {
     expect(lineDeflection("r4rk1/1p3ppp/4bn2/q2p4/3R4/2N2PP1/PpPQ2BP/1K2R3 b - - 3 18", ["b7b5"])?.mate).toBe(true);
   });

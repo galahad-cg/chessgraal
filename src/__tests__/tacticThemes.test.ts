@@ -17,6 +17,19 @@ describe("solutionThemes", () => {
     expect(solutionThemes("4k3/8/2n5/8/8/8/8/4KB2 w - - 0 1", "f1b5")).toContain("pin");
   });
 
+  it("reconnaît le clouage exploité : une pièce déjà clouée au roi est attaquée et ne peut pas fuir", () => {
+    // The bishop b5 already pins the knight c6 to the king e8: the pawn d5 attacks it.
+    expect(solutionThemes("4k3/8/2n5/1B6/3P4/8/8/4K3 w - - 0 1", "d4d5")).toContain("pin");
+    // Without the bishop's pin, the same pawn push is not a pin.
+    expect(solutionThemes("4k3/8/2n5/8/3P4/8/8/4KB2 w - - 0 1", "d4d5")).not.toContain("pin");
+  });
+
+  it("voit la promotion que la ligne du moteur finit par obtenir, même après des coups calmes", () => {
+    const fen = "8/8/P7/8/8/8/8/k1K5 w - - 0 1";
+    expect(solutionThemes(fen, "a6a7", ["a6a7", "a1a2", "a7a8q"])).toContain("promotion");
+    expect(solutionThemes(fen, "a6a7", ["a6a7"])).not.toContain("promotion");
+  });
+
   it("reconnaît la pièce mal défendue", () => {
     expect(solutionThemes("4k3/8/8/3n4/8/8/8/3RK3 w - - 0 1", "d1d5")).toContain("hanging");
   });
