@@ -38,7 +38,8 @@ function gainWithDefender(lureAfter: string, blow: LegalMove): number | null {
     parts[3] = "-";
     const position = new Chess(parts.join(" "));
     const same = legalMoves(position).find((move) => move.from === blow.from && move.to === blow.to);
-    return same?.captured ? exchangeResult(position, same) : null;
+    // Illegal before (a king may not take a guarded piece): the defender's departure is what makes the capture possible, it earned nothing until then.
+    return same?.captured ? exchangeResult(position, same) : 0;
   } catch {
     return null;
   }

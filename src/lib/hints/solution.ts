@@ -216,12 +216,41 @@ function smotheredMate(after: Chess, move: Move): boolean {
   return true;
 }
 
+/**
+ * A pin that already existed is exploited: a piece pinned to its king (it cannot leave the line) is attacked by the piece that has just moved,
+ * or taken while another piece guards it. A pin created by the move itself is seen elsewhere (`describeThreatFindings`).
+ */
+function exploitsPin(before: Chess, after: Chess, move: Move): boolean {
+  const foe = move.color === "w" ? "b" : "w";
+  const king = before.findPiece({ type: "k", color: foe })[0];
+  if (!king) return false;
+  for (const direction of SLIDER_DIRECTIONS.q) {
+    const [pinned, pinner] = piecesAlongRay(before, king, direction);
+    if (!pinned || !pinner || pinned.color !== foe || pinner.color !== move.color || pinned.type === "k" || pinned.type === "p") continue;
+    const [df, dr] = direction;
+    if (pinner.type !== "q" && pinner.type !== (df && dr ? "b" : "r")) continue;
+    if (move.to === pinned.square) {
+      // The pinned piece is taken: the pin matters if it was guarded (otherwise it fell anyway).
+      if (before.attackers(pinned.square, foe).length > 0) return true;
+      continue;
+    }
+    // The pinned piece cannot flee: it is attacked by the piece that has just moved, and that attack is worth something.
+    const attacked = after.attackers(pinned.square, move.color).includes(move.to);
+    // The pinner itself always attacks the piece it pins: only another attacker counts.
+    const attackedBefore = before.attackers(pinned.square, move.color).some((square) => square !== pinner.square);
+    const guarded = after.attackers(pinned.square, foe).length > 0;
+    if (attacked && !attackedBefore && move.to !== pinner.square && (!guarded || PIECE_VALUES[pinned.type] > PIECE_VALUES[move.piece])) return true;
+  }
+  return false;
+}
+
 /** Themes of a move of the combination. Simple captures and trapped pieces count only on the first move: further on, they are consequences. */
 function moveThemes(before: Chess, after: Chess, move: Move, first: boolean): Set<TacticThemeId> {
   const themes = new Set<TacticThemeId>();
   if (after.isCheckmate()) themes.add("mate");
   if (after.isCheckmate() && smotheredMate(after, move)) themes.add("smothered");
   if (move.promotion) themes.add("promotion");
+  if (exploitsPin(before, after, move)) themes.add("pin");
   if (first && move.captured && !move.isEnPassant() && captureReason(before, move.to, move.color, move.from)) themes.add("hanging");
   for (const { text } of describeThreatFindings(after, move.to, move.color)) {
     for (const [pattern, theme] of THREAT_THEMES) if (pattern.test(text)) themes.add(theme);
@@ -317,7 +346,11 @@ function walkCombination(fen: string, line: string[]): { themes: Set<TacticTheme
 
 export function solutionThemes(fen: string, bestUci: string, pv?: string[]): TacticThemeId[] {
   if (!parseUci(bestUci)) return [];
-  return [...walkCombination(fen, pv?.[0] === bestUci ? pv : [bestUci]).themes];
+  const line = pv?.[0] === bestUci ? pv : [bestUci];
+  const themes = walkCombination(fen, line).themes;
+  // The walk stops at the first quiet move: a pawn that queens later in the engine's line is still the point of the solution.
+  if (line.slice(0, 8).some((uci, ply) => ply % 2 === 0 && uci.length === 5)) themes.add("promotion");
+  return [...themes];
 }
 
 /** The opposing piece that `move` targets through one of its own: the attack only waits for this piece to move aside. */
