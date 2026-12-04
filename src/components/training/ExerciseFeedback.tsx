@@ -496,10 +496,25 @@ export type CoachAvatarAction = {
 };
 
 /** Coach message bubble (messaging style); `verdict` gives it the colour of that move's badge, `typing` shows the typing indicator in place of the content, `plain` removes the avatar and the name (Galahad disabled), `speech` is the text read aloud if the setting is active. */
-export function CoachBubble({ silent = false, tone = "neutral", verdict, typing = false, asleep: sleeping = false, avatarStyle = "merlin", white = false, mood, plain: plainProp = false, speech, lateSpeech, avatarAction, remember = false, pondering = false, children }: { /** Galahad is thinking (thought bubble) while his text stays displayed. */ pondering?: boolean; tone?: CoachTone; verdict?: string | null; typing?: boolean; asleep?: boolean; avatarStyle?: CoachStyle; white?: boolean; mood?: CoachMood; plain?: boolean; /** Galahad reacts without a word: the bubble stays, with resting dots in place of the text. */ silent?: boolean; speech?: string; lateSpeech?: string; avatarAction?: CoachAvatarAction; remember?: boolean; children?: ReactNode }) {
+/** Size of the last bubble that held text: a bubble without text (resting dots) keeps it, so the layout does not jump from one move to the next. */
+let lastTextBubbleSize: { width: number; height: number } | null = null;
+
+export function CoachBubble({ keepSize = false, silent = false, tone = "neutral", verdict, typing = false, asleep: sleeping = false, avatarStyle = "merlin", white = false, mood, plain: plainProp = false, speech, lateSpeech, avatarAction, remember = false, pondering = false, children }: { /** The bubble without text (dots) keeps the size of the last bubble that had some. */ keepSize?: boolean; /** Galahad is thinking (thought bubble) while his text stays displayed. */ pondering?: boolean; tone?: CoachTone; verdict?: string | null; typing?: boolean; asleep?: boolean; avatarStyle?: CoachStyle; white?: boolean; mood?: CoachMood; plain?: boolean; /** Galahad reacts without a word: the bubble stays, with resting dots in place of the text. */ silent?: boolean; speech?: string; lateSpeech?: string; avatarAction?: CoachAvatarAction; remember?: boolean; children?: ReactNode }) {
   // Galahad disabled in the settings: neither avatar nor voice, wherever a bubble appears.
   const { coachVoice, showCoach } = useSettings();
   const plain = plainProp || !showCoach;
+  const bubbleRef = useRef<HTMLDivElement>(null);
+  const holdsSize = silent || (keepSize && typing);
+  useEffect(() => {
+    const el = bubbleRef.current;
+    if (!el || holdsSize || typing || sleeping || plain) return;
+    const measure = () => { lastTextBubbleSize = { width: el.offsetWidth, height: el.offsetHeight }; };
+    measure();
+    if (typeof ResizeObserver === "undefined") return;
+    const observer = new ResizeObserver(measure);
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [holdsSize, typing, sleeping, plain]);
   // Review: Galahad's state (mate, in bad shape) and his reactions to mistakes; elsewhere, none.
   const reaction = useContext(LifeReactionContext);
   // Little trick: five quick clicks in a row on the avatar put him to sleep; the slightest following click or key wakes him.
@@ -656,7 +671,7 @@ export function CoachBubble({ silent = false, tone = "neutral", verdict, typing 
         document.body,
       )}
       {!plain && <span className="coach-tail" aria-hidden="true" />}
-      <div className="coach-bubble" data-skipped={skips > 0 ? "" : undefined} data-held={held ? "" : undefined} onClick={() => { setVoiced(spoken); setSkips((count) => count + 1); }}>
+      <div className="coach-bubble" ref={bubbleRef} style={holdsSize && lastTextBubbleSize ? { minWidth: lastTextBubbleSize.width, minHeight: lastTextBubbleSize.height } : undefined} data-skipped={skips > 0 ? "" : undefined} data-held={held ? "" : undefined} onClick={() => { setVoiced(spoken); setSkips((count) => count + 1); }}>
         {/* No more « Galahad · Entraîneur » label (the avatar is enough): only the useful information about the voice remains (loading, failure…). */}
         {silent ? (
           <span className="coach-typing" aria-hidden="true"><i /><i /><i /></span>
