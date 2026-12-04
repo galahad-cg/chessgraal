@@ -1719,11 +1719,8 @@ button.candidate-step:disabled { opacity: .4; cursor: not-allowed; }
   .exercise-panel-workspace:not(.training-home) .inspector-tabs, .exercise-panel-workspace:not(.training-home) .training-inspector > [role="tablist"] { display: none; }
   .exercise-panel-workspace .review-live-workspace { position: relative; }
   /* Progress badge: exercise number in bold, total discreet, and a thin gauge below. */
-  /* Galahad disabled: no head to overhang, the badge takes the avatar's place, to the left of the bubble. */
-  .exercise-panel-workspace:has(.coach-message.plain) .coach-chat { padding-left: calc(var(--coach-pad) + 68px); }
-  .exercise-panel-workspace:has(.coach-message.plain) .inspector-session { top: calc(var(--coach-slot) - 48px - 36px); left: var(--coach-pad); margin-left: 0; }
-  /* The badge (52 px) is centred on the avatar (68 px): both start from the same side padding. */
-  .exercise-panel-workspace .inspector-session { position: absolute; z-index: 1; left: calc(var(--coach-pad) + 8px); top: calc(var(--coach-slot) - 48px - 68px - 36px); display: flex; flex-direction: column; align-items: stretch; gap: 3px; width: 52px; margin-left: 0; padding: 0; border: 0; background: none; text-align: center; }
+  /* It sits in the 32 px band above the board that the coach area already reserves (48 px bottom padding): where the Review shows the player name and captured pieces. */
+  .exercise-panel-workspace .inspector-session { position: absolute; z-index: 1; left: var(--edge, 8px); top: calc(var(--coach-slot) - 30px); display: flex; flex-direction: column; align-items: stretch; gap: 3px; width: 52px; margin-left: 0; padding: 0; border: 0; background: none; text-align: center; }
 }
 /* « 1/10 » badge above Galahad's head, phone as computer. */
 @media (min-width: 901px) and (pointer: fine) {
