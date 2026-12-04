@@ -90,9 +90,11 @@ export default function App() {
   const { progress, setProgress, busy, analyzingGameId, bulkAnalysis, bulkStatus, finished, dismissFinished, error, setError, analyze, analyzeSelectedGames, cancelBulkAnalysis, stopAnalysis } = useAnalysisRunner({ pgn, depth, setLibrary, setPgn, setResult, setIndex, setReviewOrigin, setReviewStarted, setActiveTab, openGameIdRef });
   // Global analysis banner: the library has its own bar, the Review its banner during the computation. « Terminée » clears as soon as the list is shown.
   const [focusGame, setFocusGame] = useState<{ id: string; at: number } | null>(null);
+  /** Sample game just analysed: the game list offers to open it or to go and train. */
+  const [sampleReady, setSampleReady] = useState<LibraryGame | null>(null);
   useEffect(() => {
     if (activeTab === "library" && finished) dismissFinished();
-    if (activeTab !== "library") setFocusGame(null);
+    if (activeTab !== "library") { setFocusGame(null); setSampleReady(null); }
   }, [activeTab, finished, dismissFinished]);
   const mobile = useIsMobile();
   // Settings open as an overlay over the current page (close: cross, click outside or Escape).
@@ -200,7 +202,9 @@ export default function App() {
     if (!game) return;
     adoptSamplePlayer();
     const failure = await analyze(game, { openResult: false });
-    if (!failure) setFocusGame({ id: game.id, at: Date.now() });
+    if (failure) return;
+    setFocusGame({ id: game.id, at: Date.now() });
+    setSampleReady(game);
   }
 
   /** Click on « terminée »: one game opens; several go back to the list, scrolled to the last one analysed. */
@@ -440,6 +444,7 @@ export default function App() {
               onNotice={setInfoToast}
               syncing={sync.syncing}
               onTrySample={() => void trySample()}
+              nextSteps={sampleReady && { onReview: () => openSavedAnalysis(sampleReady), onTrain: () => setActiveTab("training"), onDismiss: () => setSampleReady(null) }}
               onOpenSettings={() => { setHighlightPlayer(true); setSettingsOpen(true); }}
               onRemoveDuplicates={handleRemoveDuplicates}
               onDeleteGames={handleDeleteGames}

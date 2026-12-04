@@ -213,7 +213,11 @@
 .library-welcome-steps b { display: inline-grid; place-items: center; flex: none; width: 30px; height: 30px; border: 1px solid var(--c-acc-line); border-radius: 50%; background: var(--c-acc-soft); color: var(--c-acc-text); font-size: var(--fs-m); }
 .library-welcome .primary-button { min-height: var(--tap-xl); padding: 0 32px; font-size: var(--fs-l); }
 .library-welcome small { color: var(--c-mut); font-size: var(--fs-sm); }
-.library-sample-link { padding: 0; border: 0; background: none; color: var(--c-acc-text); font: inherit; font-weight: 700; text-decoration: underline; cursor: pointer; }
+.library-next { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin: 0 0 14px; padding: 12px 14px; border: 1px solid var(--c-acc-line); border-radius: var(--app-radius-lg); background: var(--c-acc-soft2); }
+.library-next strong { margin-right: auto; color: var(--c-text); font-size: var(--fs-m); }
+.library-next-close { padding: 0 6px; border: 0; background: none; color: var(--c-mut); font-size: var(--fs-xl, 20px); line-height: 1; cursor: pointer; }
+.library-next-close:hover { color: var(--c-text); }
+.library-sample-link {padding: 0; border: 0; background: none; color: var(--c-acc-text); font: inherit; font-weight: 700; text-decoration: underline; cursor: pointer; }
 .library-sample-link:hover { color: var(--c-acc); }
 @media (max-width: 560px) {
   .library-welcome { margin-top: 12px; padding: 28px 16px 22px; }

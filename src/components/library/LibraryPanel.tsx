@@ -45,6 +45,8 @@ type LibraryPanelProps = {
   /** Adds the sample game to the library (welcome card of the empty library). */
   /** Empty library: imports the sample game, analyses it and opens the exercises drawn from its mistakes. */
   onTrySample?: () => void;
+  /** Sample game just analysed: invitation to open its analysis or to go and train. */
+  nextSteps?: { onReview: () => void; onTrain: () => void; onDismiss: () => void } | null;
   onOpenSettings?: () => void;
   onRemoveDuplicates?: () => void;
   onResetAll?: () => void;
@@ -74,6 +76,7 @@ export default function LibraryPanel({
   onNotice,
   syncing = false,
   onTrySample,
+  nextSteps,
   onOpenSettings,
   onRemoveDuplicates,
   onResetAll,
@@ -415,6 +418,15 @@ export default function LibraryPanel({
             {filteredGames.length === games.length ? t(games.length !== 1 ? 'library.countMany' : 'library.countOne', { count: games.length }) : t('library.countOf', { shown: filteredGames.length, total: games.length })}
           </span>
         </div>}
+
+        {nextSteps && (
+          <div className="library-next" role="status">
+            <strong>{t("library.nextTitle")}</strong>
+            <button type="button" className="primary-button" onClick={nextSteps.onReview}>{t("library.nextReview")}</button>
+            <button type="button" className="secondary-button" onClick={nextSteps.onTrain}>{t("library.nextTrain")}</button>
+            <button type="button" className="library-next-close" aria-label={t("common.close")} onClick={nextSteps.onDismiss}>×</button>
+          </div>
+        )}
 
         {games.length === 0 ? (
           <div className="library-empty library-welcome">
