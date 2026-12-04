@@ -167,8 +167,9 @@ export default function ReviewView({ result, pgn, index, onIndexChange: setIndex
   const trackedPlayer = getDefaultPlayer().toLocaleLowerCase();
   // Centred on the tracked player; failing identification, on White.
   const playerColor: "w" | "b" = trackedPlayer && blackPlayer.toLocaleLowerCase().includes(trackedPlayer) && !whitePlayer.toLocaleLowerCase().includes(trackedPlayer) ? "b" : "w";
+  // Checkmate against the tracked player is always commented (animation included), whatever the setting.
   // « Coups de l'adversaire » setting unchecked: Galahad stays but only reacts (avatar alone, on the tracked player's side), no best-move arrows, no variations on its moves (red arrows kept).
-  const skipOpponent = !settings.opponentMoves && currentMove !== null && currentMove.color !== playerColor;
+  const skipOpponent = !settings.opponentMoves && currentMove !== null && currentMove.color !== playerColor && !currentMove.san.endsWith("#");
   // Next move, then previous move: their variations are computed in advance to be displayed right away.
   const prefetchFens = useMemo(
     // Opponent's moves left uncommented have no variations: they are not prepared.
