@@ -17,7 +17,7 @@ export default function ExerciseSteps({ step, mobile, withArrows = true }: { ste
     <ol className="exercise-steps" aria-label={L("Étapes de l’exercice", "Exercise steps")}>
       {items.map(({ n, label, hint }) => (
         <li key={n} className="exercise-step" data-state={n < step ? "done" : n === step ? "current" : "todo"} aria-current={n === step ? "step" : undefined}>
-          <span className="exercise-step-num" aria-hidden="true">{n < step ? <Check size={12} strokeWidth={3} /> : n}</span>
+          <span className="exercise-step-num" aria-hidden="true">{n < step ? <><Check className="exercise-step-check" size={12} strokeWidth={3} /><span className="exercise-step-n">{n}</span></> : n}</span>
           <span className="exercise-step-label">{label}{hint && <> <span className="exercise-step-hint">{hint}</span></>}</span>
         </li>
       ))}

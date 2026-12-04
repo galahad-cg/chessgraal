@@ -2276,12 +2276,17 @@ div.line-nav > button:active:not(:disabled) { transform: scale(.97); filter: bri
 .exercise-step[data-state="done"] .exercise-step-num { background: var(--app-green); border-color: var(--app-green); color: var(--c-on-acc, #10151c); }
 @media (prefers-reduced-motion: reduce) { .exercise-step[data-state="current"] .exercise-step-num { animation: none; } }
 .exercise-step-hint { white-space: nowrap; }
+.exercise-step-n { display: none; }
 /* Under the cue, A–D share one row whatever the board's width (a small screen shrinks the board: they must not wrap onto a second row). */
 .exercise-actions:has(> .exercise-steps) > button:not(.exercise-back) { flex: 1 1 0; min-width: 0; padding-inline: 6px; }
 /* Narrow screens: only the step in progress shows its label (the others shrink to their number), so the cue stays one row tall and the exercise fits without scrolling. */
 @media (max-width: 700px) {
   .exercise-step { padding: 6px 8px; gap: 8px; font-size: var(--fs-s); }
+  /* Each step is as wide as its content (no empty box to the right of the label); a finished one keeps its number, in green, instead of a bare tick. */
+  .exercise-step { flex: 0 1 auto; }
   .exercise-step:not([data-state="current"]) { flex: 0 0 auto; padding: 6px; }
+  .exercise-step[data-state="done"] .exercise-step-check { display: none; }
+  .exercise-step[data-state="done"] .exercise-step-n { display: inline; }
   .exercise-actions:has(> .exercise-steps) > button[data-arrow-answer] { gap: 2px; padding-inline: 2px; font-size: var(--fs-m); }
   .exercise-actions:has(> .exercise-steps) > button[data-arrow-answer] svg { width: 16px; height: 16px; }
   .exercise-step:not([data-state="current"]) .exercise-step-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
