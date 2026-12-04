@@ -2503,13 +2503,9 @@ div.line-nav > button:active:not(:disabled) { transform: scale(.97); filter: bri
 .training-inspector-content .exercise-actions button[data-arrow-answer]:active:not(:disabled), .training-inspector-content .exercise-actions .exercise-answers > button:active:not(:disabled) { transform: translateY(1px); box-shadow: none; }
 .exercise-panel-workspace .exercise-actions > button[data-arrow-answer] { min-height: var(--tap-xl); padding-inline: 6px; }
 .exercise-actions button[data-arrow-answer] svg { width: 22px; height: 22px; }
-/* A–D answers, "letter block" look: the letter sits in a solid block (colour of the answer's arrow) fused to the button's left edge. */
+/* A–D answers: a plain button like the others; the letter sits at its left edge, the arrow's colour is carried only by the glyph beside it. */
 :is(.training-inspector-content, .exercise-panel-workspace) .exercise-actions button.answer-choice.answer-choice { display: flex; flex-direction: row; align-items: stretch; justify-content: flex-start; gap: 0; padding: 0; overflow: hidden; border-radius: 12px; text-align: left; }
-.exercise-actions .answer-choice .answer-key { flex: 0 0 36px; display: grid; place-items: center; font-size: var(--fs-md, 15px); font-weight: 800; line-height: 1; color: var(--app-text); background: color-mix(in srgb, var(--app-text) 18%, var(--app-surface-2)); }
-/* An answer that designates nothing on the board (« the other », « why it works ») has no colour to link: its letter block stays neutral. */
-.exercise-actions .answer-choice:not([style*="--col"]) .answer-key { color: var(--app-text); }
-/* Calm: the block stays neutral like the other buttons; only the letter takes its arrow's colour (the glyph beside it too). */
-.exercise-actions .answer-choice[style*="--col"] .answer-key { color: color-mix(in srgb, var(--col) 88%, var(--app-text)); }
+.exercise-actions .answer-choice .answer-key { flex: 0 0 36px; display: grid; place-items: center; font-size: var(--fs-md, 15px); font-weight: 800; line-height: 1; color: var(--app-text); }
 .exercise-actions .answer-choice .answer-text { flex: 1 1 auto; flex-direction: row; align-items: center; justify-content: space-between; gap: 8px; padding: 6px 10px; }
 .exercise-actions .exercise-answers .answer-choice .answer-text { justify-content: flex-start; padding-block: 8px; }
 .training-inspector-content .exercise-actions .exercise-answers { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
