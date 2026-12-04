@@ -19,9 +19,7 @@ Project: React 19 + TypeScript + Vite, chess.js, Stockfish WASM, Vitest.
 
 ## Repository tooling (`.claude/`)
 - Automatic `tsc -b` hook after every Edit/Write of a `.ts`/`.tsx` file in `src/` (errors are returned in context): no need to run `tsc` by hand after a small change.
-- Pre-approved permissions: `npx tsc|vitest|vite`, `git status|diff|log|add|commit`, `node .claude/skills`.
-- Skill `run-chessgraal`: launch the app, import a PGN, analyse, drive training and take screenshots (Playwright).
-- Skill `galahad-coherence`: run whenever the appearance of Galahad's avatar changes (or a favicon, an Excalibur piece, an Android icon): it propagates to board pieces, favicons, PWA/launcher/notification icons and settings.
+- Pre-approved permissions: `npx tsc|vitest|vite`, `git status|diff|log|add|commit`.
 
 ## Replies
 - Answer only what is asked. No restating the question, no recap of what is visible in the diff.
