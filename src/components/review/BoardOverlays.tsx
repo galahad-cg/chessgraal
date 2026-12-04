@@ -16,8 +16,6 @@ const BEST_ARROW_WIDTHS = [0.2, 0.15, 0.11, 0.08, 0.055];
 const BEST_ARROW_STRENGTH = [100, 75, 55, 40, 28];
 /** Gap between two side-by-side arrows, in squares (a little more than the sum of their half-thicknesses). */
 const ARROW_SPREAD = 0.22;
-const ARROW_OUTLINE = "rgba(20, 12, 6, .55)";
-
 /**
  * Arrows starting from the same square in the same direction (e7→e6 and e7→e5): they would overlap, so they are moved apart on either
  * side of the axis, the best on the reference side. Knight moves (bent path) are not grouped.
@@ -90,13 +88,8 @@ export function BestMovesArrows({ arrows, orientation, highlightedRank, color = 
         return (
           <g key={uci} opacity={highlightedRank === null || highlightedRank === rank ? 1 : 0.18}>
             <g className="best-arrow-shape">
-              {/* Thin dark outline: the arrow stays readable on light squares and over pieces; the dot marks where it starts. */}
-              <polyline fill="none" stroke={ARROW_OUTLINE} strokeWidth={width + 0.05} strokeLinejoin="round" points={shaft} />
-              <polygon fill={ARROW_OUTLINE} stroke={ARROW_OUTLINE} strokeWidth={0.05} strokeLinejoin="round" points={head} />
-              <circle cx={from.x} cy={from.y} r={width * 0.7 + 0.025} fill={ARROW_OUTLINE} />
               <polyline fill="none" style={{ stroke: tint }} strokeWidth={width} points={shaft} />
               <polygon style={{ fill: tint }} points={head} />
-              <circle cx={from.x} cy={from.y} r={width * 0.7} style={{ fill: tint }} />
             </g>
           </g>
         );
