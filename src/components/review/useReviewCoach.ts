@@ -51,8 +51,13 @@ export function useReviewCoach({ showCoach, skipMove, guessMasked, index, depth,
   // The board changes move right away; the comment (heavier computation) follows in a non-blocking render,
   // and only once navigation has stopped when moves are scrolled quickly.
   const coachKey = `${index}|${candidates.selected}|${candidates.ply}|${lastExplorationMove?.fenAfter ?? ""}|${previewPly ?? ""}`;
-  const [calmCoachInput, coachWaiting] = useCalmValue(coachInput, coachKey, COACH_QUIET_MS);
-  const coachInfo = usePositionCoach(useDeferredValue(calmCoachInput));
+  // The input travels with its key: the comment, computed one render later, is known to belong to such a move (see `coachFresh`).
+  const keyedInput = useMemo(() => ({ input: coachInput, key: coachKey }), [coachInput, coachKey]);
+  const [calmCoachInput, coachWaiting] = useCalmValue(keyedInput, coachKey, COACH_QUIET_MS);
+  const shown = useDeferredValue(calmCoachInput);
+  const coachInfo = usePositionCoach(shown.input);
+  /** False for the frame or two where the comment still belongs to the previous move: what is added around it (motif, badge…) must not change before it does. */
+  const coachFresh = shown.key === coachKey;
   // Moves scrolling by (button held down, arrows in bursts): no bubble, Galahad waits for the move where we stop.
   // During the press itself, he keeps quiet: he starts speaking only once the button is released.
   // Only `repeating` is tracked here: a click (press then release) does not re-render the whole Review; PositionCoach tracks `held` itself.
@@ -81,5 +86,5 @@ export function useReviewCoach({ showCoach, skipMove, guessMasked, index, depth,
   const avatarAction = useLineAutoplay({
     candidates: hasExplorationMoves ? explorationSource : candidates, coachInfo, available: Boolean(currentMove) && !skipMove && !guessMasked && showCoach,
   });
-  return { coachInfo, coachScrubbing, avatarAction };
+  return { coachInfo, coachScrubbing, coachFresh, avatarAction };
 }

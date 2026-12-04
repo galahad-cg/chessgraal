@@ -281,7 +281,7 @@ export default function ReviewView({ result, pgn, index, onIndexChange: setIndex
   }, [currentMove, currentClass, playerColor, opening, result.moves, language]);
   const pieces = boardPiecesForTheme(settings.pieceTheme);
 
-  const { coachInfo, coachScrubbing, avatarAction } = useReviewCoach({
+  const { coachInfo, coachScrubbing, coachFresh, avatarAction } = useReviewCoach({
     showCoach: settings.showCoach, skipMove: skipOpponent, guessMasked, index, depth, moves: result.moves, currentMove, playerColor, reviewPositionFen,
     candidates, exploration, explorationLine, explorationAfterFen, explorationPly, setExplorationPly, previewPly,
   });
@@ -432,6 +432,11 @@ export default function ReviewView({ result, pgn, index, onIndexChange: setIndex
     }} />
   ), [stuckPieceKey, boardEpoch, pieces, liveBoardFen, animateBoard, lineIntro, orientation, forkShown, previewPly, boardSquareStyles, greenArrowUci, dropPiece]);
   // The review opens on the move aimed on the curve: the button says so instead of a bare "Start".
+  // What surrounds Galahad's comment (motif, badge, reaction…) follows the move at once, the comment one render later: for that frame, it keeps what matches the comment still shown.
+  const bubbleAround = { reaction: guessMasked || skipOpponent ? null : reaction, silent: skipOpponent && !lastExplorationMove, delta: lastExplorationMove || guessMasked ? null : reaction.delta, badge: lastExplorationMove ? null : currentClass, motif: lastExplorationMove || guessMasked ? null : motif, tablebase: lastExplorationMove || guessMasked ? null : { fen: reviewPositionFen, playedUci: currentMove?.uci ?? null } };
+  const bubbleAroundRef = useRef(bubbleAround);
+  if (coachFresh) bubbleAroundRef.current = bubbleAround;
+  const around = bubbleAroundRef.current;
   const startLabel = currentMove ? tr("rv.startReviewAt", { move: `${currentMove.moveNumber}${currentMove.color === "w" ? "." : "…"} ${L(frenchSan(currentMove.san), currentMove.san)}` }) : tr("rv.startReview");
   if (mobile && !started) {
     return (
@@ -539,7 +544,7 @@ export default function ReviewView({ result, pgn, index, onIndexChange: setIndex
               {/* Stays available in a variation: the note attaches to the game move from which the variation starts (its label names it). */}
               {!mobile && !guessMasked && inspectorTab === "coup" && <MoveNote gameId={gameId} ply={index} label={noteLabel} onEdit={() => setNoteDialogPly(index)} />}
               {currentMove && !guessMasked && <CandidateExplorer fen={reviewPositionFen} candidates={candidates} playedUci={currentMove.uci} playedClass={currentClass} idle={skipOpponent} />}
-              {coachInfo && !coachScrubbing && inspectorTab === "coup" && <LifeReactionContext.Provider value={guessMasked || skipOpponent ? null : reaction}><TermOpenContext.Provider value={onTermOpen}><PositionCoach info={coachInfo} silent={skipOpponent && !lastExplorationMove} thinking={candidates.loading} delta={lastExplorationMove || guessMasked ? null : reaction.delta} muteWhileHeld coachStyle={settings.coachStyle} white={playerColor === "w"} badge={lastExplorationMove ? null : currentClass} motif={lastExplorationMove || guessMasked ? null : motif} avatarAction={avatarAction} tablebase={lastExplorationMove || guessMasked ? null : { fen: reviewPositionFen, playedUci: currentMove?.uci ?? null }} /></TermOpenContext.Provider></LifeReactionContext.Provider>}
+              {coachInfo && !coachScrubbing && inspectorTab === "coup" && <LifeReactionContext.Provider value={around.reaction}><TermOpenContext.Provider value={onTermOpen}><PositionCoach info={coachInfo} silent={around.silent} thinking={candidates.loading} delta={around.delta} muteWhileHeld coachStyle={settings.coachStyle} white={playerColor === "w"} badge={around.badge} motif={around.motif} avatarAction={avatarAction} tablebase={around.tablebase} /></TermOpenContext.Provider></LifeReactionContext.Provider>}
               {/* During fast scrolling (or without a comment), Galahad's slot stays: otherwise the move list rises under the finger and a click lands on another move. */}
               {!mobile && inspectorTab === "coup" && !(coachInfo && !coachScrubbing) && <div className="coach-chat position-coach coach-slot-empty" aria-hidden="true" />}
             </div>}
