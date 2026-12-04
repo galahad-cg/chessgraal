@@ -48,9 +48,11 @@ describe("humeur de Galahad selon la classe du coup", () => {
     expect(silentReaction(verdict)).toEqual({ mood, tone });
   });
 
-  it("sans commentaire, l'avatar reste affiché mais la bulle disparaît", () => {
+  it("sans commentaire, l'avatar et la bulle restent, avec des points à la place du texte", () => {
     const { container } = render(<CoachBubble silent mood="happy" tone="success">Texte.</CoachBubble>);
     expect(container.querySelector(".coach-message.silent .coach-avatar")?.getAttribute("data-mood")).toBe("happy");
+    expect(container.querySelector(".coach-message.silent .coach-bubble .coach-typing")).not.toBeNull();
+    expect(container.textContent).not.toContain("Texte.");
   });
 
   it("garde l'humeur imposée (l'exercice la choisit lui-même)", () => {
