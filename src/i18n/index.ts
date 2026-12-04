@@ -28,6 +28,16 @@ export function loadStoredLanguage(): Language | null {
   }
 }
 
+/** First supported language among the browser's preferences (`fr-CA` → `fr`), or `null` when none matches. */
+export function detectBrowserLanguage(): Language | null {
+  const preferred = typeof navigator === "undefined" ? [] : navigator.languages?.length ? navigator.languages : [navigator.language];
+  for (const tag of preferred) {
+    const base = tag?.toLowerCase().split("-")[0];
+    if (isLanguage(base)) return base;
+  }
+  return null;
+}
+
 export function saveLanguage(language: Language): void {
   try {
     localStorage.setItem(LANGUAGE_KEY, language);

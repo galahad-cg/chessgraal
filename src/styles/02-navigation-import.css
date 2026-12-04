@@ -32,6 +32,14 @@
   }
 }
 
+/* Spotlight: the page dims around one element (thin pulsing ring), never blocking it or the page. */
+.spotlight { position: fixed; inset: 0; z-index: 900; pointer-events: none; animation: spotlight-in .35s ease both; }
+.spotlight-ring { position: fixed; border: 1.5px solid var(--c-acc); box-shadow: 0 0 0 100vmax rgba(0, 0, 0, .62); transition: left .35s ease, top .35s ease, width .35s ease, height .35s ease, border-radius .35s ease; animation: spotlight-pulse 1.4s ease-in-out infinite; }
+.spotlight-caption { position: fixed; max-width: min(240px, 70vw); padding: 7px 11px; border-radius: var(--app-radius-md); background: var(--c-surf2); border: 1px solid var(--c-acc-line); color: var(--c-text); font-size: var(--fs-sm); font-weight: 650; text-align: center; box-shadow: 0 6px 18px rgba(0, 0, 0, .45); }
+@keyframes spotlight-in { from { opacity: 0; } }
+@keyframes spotlight-pulse { 0%, 100% { outline: 0 solid transparent; } 50% { outline: 2px solid var(--c-acc-line); } }
+@media (prefers-reduced-motion: reduce) { .spotlight, .spotlight-ring { animation: none; transition: none; } }
+
 .app-tab.active {
   border-color: var(--c-acc-soft);
   background: var(--c-acc-soft2);

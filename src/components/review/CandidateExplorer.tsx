@@ -45,6 +45,8 @@ type CandidateExplorerProps = {
   /** Move actually played in the game (UCI) and its class: the line that starts with it carries the verdict badge. */
   playedUci?: string | null;
   playedClass?: string | null;
+  /** Lines not computed on purpose (opponent's move left uncommented): line 1 (game analysis) is shown, the others stay as an empty skeleton, so the block does not vanish and reappear from one move to the next. */
+  idle?: boolean;
 };
 
 const FOLD_KEY = "chessgraal-variants-open-v1";
@@ -53,7 +55,7 @@ function readOpen(): boolean {
 }
 
 /** Stockfish's top 3 for the position, replayable half-move by half-move on the board. On desktop, the list is folded by default (Galahad first); the choice is remembered. */
-export default function CandidateExplorer({ fen, candidates, playedUci = null, playedClass = null }: CandidateExplorerProps) {
+export default function CandidateExplorer({ fen, candidates, playedUci = null, playedClass = null, idle = false }: CandidateExplorerProps) {
   // The engine gives scores from the point of view of the side that is playing; they are shown from White's point of view, like the evaluation bar (lichess, chess.com): +4.86 here is +4.86 on the bar.
   const whiteSign = fen.split(" ")[1] === "b" ? -1 : 1;
   const { lines, count, loading, error, retry, selected, selectedLine, ply, showLine, exitLine, setHovered, extraFrom, pendingIndex, evaluating } = candidates;
@@ -72,7 +74,7 @@ export default function CandidateExplorer({ fen, candidates, playedUci = null, p
     </div>
   );
   // Only line 1 (analysis of the game) is known: the following ones arrive with the multi-line computation.
-  const pendingRanks = loading && !error ? Array.from({ length: Math.max(0, count - lines.length) }, (_, i) => lines.length + i) : [];
+  const pendingRanks = (loading || idle) && !error ? Array.from({ length: Math.max(0, count - lines.length) }, (_, i) => lines.length + i) : [];
   // Recomputed only when the variations change, not on every hover.
   const sanLines = useMemo(() => lines.map((line) => pvToSan(fen, line.pv)), [fen, lines]);
   const weakLines = useMemo(() => weakCandidateLines(lines, playedUci), [lines, playedUci]);
@@ -122,13 +124,13 @@ export default function CandidateExplorer({ fen, candidates, playedUci = null, p
   };
 
   return (
-    <section className={`candidate-explorer${unfolded ? "" : " is-folded"}`} aria-label={tr("rv.compareLines")}>
+    <section className={`candidate-explorer${unfolded ? "" : " is-folded"}${idle ? " is-idle" : ""}`} aria-label={tr("rv.compareLines")}>
       <button type="button" className="candidate-fold" aria-expanded={unfolded} onClick={toggle} disabled={selected !== null && !open}>
         {unfolded ? <ChevronDown size={14} aria-hidden="true" /> : <ChevronRight size={14} aria-hidden="true" />}
         {tr("rv.stockfishLines")}
       </button>
       {error && <p className="candidate-error" role="alert">{error} <button type="button" className="secondary-button" onClick={retry}><RotateCcw size={16} aria-hidden="true" />{tr("rv.retry")}</button></p>}
-      {lines.length === 0 && !error && (
+      {lines.length === 0 && (idle || !error) && (
         <>
         <div className="candidate-list" aria-hidden="true">
           {Array.from({ length: count }, (_, rank) => skeletonRow(rank))}

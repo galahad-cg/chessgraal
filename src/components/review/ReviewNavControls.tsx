@@ -151,7 +151,7 @@ export default function ReviewNavControls({
           };
         })}
       />
-      <button type="button" {...onPress(() => step(1), { repeat: () => step(1, true) })} disabled={explorationPly !== null ? explorationPly >= explorationReplayLength : index >= moves.length} aria-label={tr("position.nextMove")} aria-keyshortcuts="ArrowRight" title={`${tr("position.nextMove")} (→)`}><ChevronRight size={20} aria-hidden="true" /></button>
+      <button type="button" {...onPress(() => step(1), { repeat: () => step(1, true) })} disabled={explorationPly !== null ? explorationPly >= explorationReplayLength : index >= moves.length} data-nav="next" aria-label={tr("position.nextMove")} aria-keyshortcuts="ArrowRight" title={`${tr("position.nextMove")} (→)`}><ChevronRight size={20} aria-hidden="true" /></button>
     </div>
   );
 }

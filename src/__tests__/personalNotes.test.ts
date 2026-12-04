@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { MAX_NOTE_LENGTH, emptyNotes, noteAt, noteCount, notedPlies, parseNotes, setNote } from "../lib/personalNotes";
+import { MAX_NOTE_LENGTH, emptyNotes, noteAt, noteCount, noteSearchText, notedPlies, parseNotes, setNote } from "../lib/personalNotes";
 
 describe("notes personnelles", () => {
   it("écrit, relit et efface une note ; une partie sans note disparaît", () => {
@@ -20,4 +20,12 @@ describe("notes personnelles", () => {
     const parsed = parseNotes({ version: 1, games: { a: { plies: { 3: "ok", x: "non", 4: 5, 5: " " } }, b: null } });
     expect(parsed.games).toEqual({ a: { plies: { 3: "ok" }, updatedAt: "" } });
   });
+  it("rassemble les notes de la partie et des coups en minuscules pour la recherche", () => {
+    let state = setNote(emptyNotes(), "g1", 0, "Partie à Revoir");
+    state = setNote(state, "g1", 12, "Je devais ROQUER");
+    expect(noteSearchText(state, "g1")).toContain("roquer");
+    expect(noteSearchText(state, "g1")).toContain("partie à revoir");
+    expect(noteSearchText(state, "autre")).toBe("");
+  });
+
 });

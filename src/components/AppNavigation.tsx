@@ -15,6 +15,7 @@ type AppNavigationProps = {
   onNavigate: (tab: AppTab) => void;
   /** Configured Stockfish depth, shown as a tooltip on the engine indicator. */
   engineDepth?: number;
+  /** Tab that glows to draw the eye (new data to explore there). */
 };
 
 const tabs = [
@@ -34,6 +35,7 @@ export default function AppNavigation({ activeTab, onNavigate, engineDepth }: Ap
     return (
       <button
         key={id}
+        data-tab-id={id}
         type="button"
         className={`app-tab ${isActive(id) ? "active" : ""}`}
         aria-current={isActive(id) ? "page" : undefined}

@@ -162,10 +162,22 @@ export default function ReviewView({ result, pgn, index, onIndexChange: setIndex
   // During a free exploration, the computation of the three variations (analysis depth) is suspended: it would double that of the moves played.
   const [exploring, setExploring] = useState(false);
   const lineCount = settings.bestLines;
+  const whitePlayer = getPlayerName(result.game.headers, "White");
+  const blackPlayer = getPlayerName(result.game.headers, "Black");
+  const trackedPlayer = getDefaultPlayer().toLocaleLowerCase();
+  // Centred on the tracked player; failing identification, on White.
+  const playerColor: "w" | "b" = trackedPlayer && blackPlayer.toLocaleLowerCase().includes(trackedPlayer) && !whitePlayer.toLocaleLowerCase().includes(trackedPlayer) ? "b" : "w";
+  // The move that ends the game (mate, resignation, draw, stalemate) is always commented, animation included, whatever the setting.
+  // « Coups de l'adversaire » setting unchecked: Galahad stays but only reacts (avatar alone, on the tracked player's side), no best-move arrows, no variations on its moves (red arrows kept).
+  const endsGame = currentMove !== null && (currentMove.san.endsWith("#") || (currentMove === result.moves.at(-1) && (result.game.headers.Result ?? "*") !== "*"));
+  // Opponent move with the setting off: no variations or arrows (only line 1, already known), whatever the move; Galahad comments on it only if it ends the game.
+  const quietOpponent = !settings.opponentMoves && currentMove !== null && currentMove.color !== playerColor;
+  const skipOpponent = quietOpponent && !endsGame;
   // Next move, then previous move: their variations are computed in advance to be displayed right away.
   const prefetchFens = useMemo(
-    () => [result.moves[index]?.fenBefore, result.moves[index - 2]?.fenBefore].filter((fen): fen is string => !!fen),
-    [result, index],
+    // Opponent's moves left uncommented have no variations: they are not prepared.
+    () => [result.moves[index], result.moves[index - 2]].filter((move): move is ReviewMove => !!move && (settings.opponentMoves || move.color === playerColor)).map((move) => move.fenBefore),
+    [result, index, settings.opponentMoves, playerColor],
   );
   const candidates = useCandidateLines({
     fen: reviewPositionFen,
@@ -178,6 +190,7 @@ export default function ReviewView({ result, pgn, index, onIndexChange: setIndex
     playBoardSound,
     count: lineCount,
     openFrom: currentMove?.fenAfter,
+    lazy: quietOpponent,
   });
   const lineFen = candidates.lineFen;
 
@@ -252,11 +265,6 @@ export default function ReviewView({ result, pgn, index, onIndexChange: setIndex
   const shownClass = (shown: ReviewMove) => displayClassification(shown, shown.ply <= lastTheoryPly);
   const currentClass = currentMove ? shownClass(currentMove) : null;
 
-  const whitePlayer = getPlayerName(result.game.headers, "White");
-  const blackPlayer = getPlayerName(result.game.headers, "Black");
-  const trackedPlayer = getDefaultPlayer().toLocaleLowerCase();
-  // Centred on the tracked player; failing identification, on White.
-  const playerColor: "w" | "b" = trackedPlayer && blackPlayer.toLocaleLowerCase().includes(trackedPlayer) && !whitePlayer.toLocaleLowerCase().includes(trackedPlayer) ? "b" : "w";
   const orientation = playerColor === "b" ? "black" : "white";
   const reaction = useGalahadLife(result, index, playerColor, displayedEvaluation, inVariation);
   // At the move that leaves theory, Galahad names the opening and the known moves. Under a mistake by the player, he names the motif that the best move exploited, then the one it offered the opponent.
@@ -277,10 +285,8 @@ export default function ReviewView({ result, pgn, index, onIndexChange: setIndex
   }, [currentMove, currentClass, playerColor, opening, result.moves, language]);
   const pieces = boardPiecesForTheme(settings.pieceTheme);
 
-  // « Coups de l'adversaire » setting unchecked: no Galahad, no best-move arrows, no variations on its moves (red arrows kept).
-  const skipOpponent = !settings.opponentMoves && currentMove !== null && currentMove.color !== playerColor;
-  const { coachInfo, coachScrubbing, avatarAction } = useReviewCoach({
-    showCoach: settings.showCoach, skipMove: skipOpponent, guessMasked, index, depth, moves: result.moves, currentMove, playerColor, reviewPositionFen,
+  const { coachInfo, coachScrubbing, coachFresh, avatarAction } = useReviewCoach({
+    showCoach: settings.showCoach, skipMove: quietOpponent, guessMasked, index, depth, moves: result.moves, currentMove, playerColor, reviewPositionFen,
     candidates, exploration, explorationLine, explorationAfterFen, explorationPly, setExplorationPly, previewPly,
   });
 
@@ -429,6 +435,13 @@ export default function ReviewView({ result, pgn, index, onIndexChange: setIndex
       arrows: greenArrowUci ? [{ startSquare: greenArrowUci.slice(0, 2), endSquare: greenArrowUci.slice(2, 4), color: "#86d66f" }] : [],
     }} />
   ), [stuckPieceKey, boardEpoch, pieces, liveBoardFen, animateBoard, lineIntro, orientation, forkShown, previewPly, boardSquareStyles, greenArrowUci, dropPiece]);
+  // The review opens on the move aimed on the curve: the button says so instead of a bare "Start".
+  // What surrounds Galahad's comment (motif, badge, reaction…) follows the move at once, the comment one render later: for that frame, it keeps what matches the comment still shown.
+  const bubbleAround = { reaction: guessMasked || skipOpponent ? null : reaction, silent: skipOpponent && !lastExplorationMove, delta: lastExplorationMove || guessMasked ? null : reaction.delta, badge: lastExplorationMove ? null : currentClass, motif: lastExplorationMove || guessMasked ? null : motif, tablebase: lastExplorationMove || guessMasked ? null : { fen: reviewPositionFen, playedUci: currentMove?.uci ?? null } };
+  const bubbleAroundRef = useRef(bubbleAround);
+  if (coachFresh) bubbleAroundRef.current = bubbleAround;
+  const around = bubbleAroundRef.current;
+  const startLabel = currentMove ? tr("rv.startReviewAt", { move: `${currentMove.moveNumber}${currentMove.color === "w" ? "." : "…"} ${L(frenchSan(currentMove.san), currentMove.san)}` }) : tr("rv.startReview");
   if (mobile && !started) {
     return (
       <section className="review-intro" aria-label={tr("rv.gameSummary")}>
@@ -444,7 +457,7 @@ export default function ReviewView({ result, pgn, index, onIndexChange: setIndex
           deferSelect
           onAim={(ply) => goTo(ply, true)}
         />
-        <button type="button" className="primary-button" title={tr("rv.startReviewTitle")} onClick={() => setStarted(true)}><Play size={16} aria-hidden="true" />{tr("rv.startReview")}</button>
+        <button type="button" className="primary-button" title={currentMove ? startLabel : tr("rv.startReviewTitle")} onClick={() => setStarted(true)}><Play size={16} aria-hidden="true" />{startLabel}</button>
       </section>
     );
   }
@@ -466,7 +479,7 @@ export default function ReviewView({ result, pgn, index, onIndexChange: setIndex
               </div>
               <ReviewBoardOverlays
                 showArrows={settings.showArrows}
-                showBestArrows={!skipOpponent}
+                showBestArrows={!quietOpponent}
                 orientation={orientation}
                 pieces={pieces}
                 boardFen={liveBoardFen}
@@ -480,7 +493,7 @@ export default function ReviewView({ result, pgn, index, onIndexChange: setIndex
                 explorationBestUci={explorationBestUci}
                 lineFen={lineFen}
                 previewPly={previewPly}
-                coachInfo={coachInfo}
+                coachInfo={skipOpponent && !lastExplorationMove ? null : coachInfo}
                 lineCount={lineCount}
                 resignedKing={kingDown ? fallenKing : null}
               />
@@ -534,10 +547,11 @@ export default function ReviewView({ result, pgn, index, onIndexChange: setIndex
               <ReviewMoveList moves={result.moves} index={index} masked={guessMasked} variationTrail={variationTrail} tab={inspectorTab} shownClass={shownClass} noted={noted} onSelect={(ply) => goTo(ply)} />
               {/* Stays available in a variation: the note attaches to the game move from which the variation starts (its label names it). */}
               {!mobile && !guessMasked && inspectorTab === "coup" && <MoveNote gameId={gameId} ply={index} label={noteLabel} onEdit={() => setNoteDialogPly(index)} />}
-              {currentMove && !skipOpponent && !guessMasked && <CandidateExplorer fen={reviewPositionFen} candidates={candidates} playedUci={currentMove.uci} playedClass={currentClass} />}
-              {coachInfo && !coachScrubbing && inspectorTab === "coup" && <LifeReactionContext.Provider value={guessMasked || skipOpponent ? null : reaction}><TermOpenContext.Provider value={onTermOpen}><PositionCoach info={coachInfo} calm={skipOpponent} thinking={candidates.loading} delta={lastExplorationMove || guessMasked ? null : reaction.delta} muteWhileHeld coachStyle={settings.coachStyle} white={playerColor === "w"} badge={lastExplorationMove ? null : currentClass} motif={lastExplorationMove || guessMasked ? null : motif} avatarAction={avatarAction} tablebase={lastExplorationMove || guessMasked ? null : { fen: reviewPositionFen, playedUci: currentMove?.uci ?? null }} /></TermOpenContext.Provider></LifeReactionContext.Provider>}
-              {/* During fast scrolling (or without a comment), Galahad's slot stays: otherwise the move list rises under the finger and a click lands on another move. */}
-              {!mobile && inspectorTab === "coup" && !(coachInfo && !coachScrubbing) && <div className="coach-chat position-coach coach-slot-empty" aria-hidden="true" />}
+              {currentMove && !guessMasked && <CandidateExplorer fen={reviewPositionFen} candidates={candidates} playedUci={currentMove.uci} playedClass={currentClass} idle={quietOpponent} />}
+              {/* One element for the comment, the typing dots while scrolling and the idle Galahad before the first move: the avatar is never remounted (no flash between move 0 and move 1). */}
+              {inspectorTab === "coup" && (coachInfo && !coachScrubbing || (coachScrubbing || currentMove === null || !coachInfo && !coachFresh) && settings.showCoach && !guessMasked) && <LifeReactionContext.Provider value={around.reaction}><TermOpenContext.Provider value={onTermOpen}><PositionCoach info={coachScrubbing ? null : coachInfo} silent={around.silent} thinking={coachInfo && !coachScrubbing ? candidates.loading : coachScrubbing || currentMove !== null} idle={currentMove === null} delta={around.delta} muteWhileHeld coachStyle={settings.coachStyle} white={playerColor === "w"} badge={around.badge} motif={around.motif} avatarAction={avatarAction} tablebase={around.tablebase} /></TermOpenContext.Provider></LifeReactionContext.Provider>}
+              {/* Without a comment, Galahad's slot stays: otherwise the move list rises under the finger and a click lands on another move. */}
+              {!mobile && inspectorTab === "coup" && !(coachInfo && !coachScrubbing) && !(settings.showCoach && !guessMasked && (coachScrubbing || currentMove === null || !coachFresh)) && <div className="coach-chat position-coach coach-slot-empty" aria-hidden="true" />}
             </div>}
             {inspectorTab === "bilan" && <div className="inspector-tab-content inspector-summary-tab">
               <ReviewSummaryBlock

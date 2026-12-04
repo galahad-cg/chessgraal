@@ -39,6 +39,11 @@ export function notedPlies(state: NotesState, gameId: string | null): Set<number
   return new Set(Object.keys(plies ?? {}).map(Number).filter((ply) => ply > 0));
 }
 
+/** Every note of a game (game note and move notes) in one lowercase string, for the search of the Library. */
+export function noteSearchText(state: NotesState, gameId: string): string {
+  return Object.values(gameNotes(state, gameId)?.plies ?? {}).join("\n").toLowerCase();
+}
+
 export function noteCount(state: NotesState, gameId: string): number {
   return Object.keys(gameNotes(state, gameId)?.plies ?? {}).length;
 }

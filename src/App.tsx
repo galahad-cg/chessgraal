@@ -7,7 +7,8 @@ import { PositionSkeleton } from "./components/PositionSkeleton";
 import { useIsMobile } from "./lib/mobile";
 import type { ReviewResult } from "./lib/types";
 import { SAMPLE_PGN } from "./lib/samplePgn";
-import { loadLibrary, importPgnFile, addPgnToLibrary, removeLibraryDuplicates, removeLibraryGames, restoreLibraryGames, clearAllData, type LibraryGame } from "./lib/library";
+import { adoptSamplePlayer } from "./lib/defaultPlayer";
+import { loadLibrary, findLibraryGame,importPgnFile, addPgnToLibrary, removeLibraryDuplicates, removeLibraryGames, restoreLibraryGames, clearAllData, type LibraryGame } from "./lib/library";
 import { getAnalysis, hasValidAnalysis, clearAnalyses, loadAnalyses, removeAnalyses, saveAnalysis, type StoredAnalysis } from "./lib/analysisStore";
 import { clearEvaluationCache } from "./lib/evaluationCache";
 import { useTouchBoardArrows } from "./hooks/useTouchBoardArrows";
@@ -22,6 +23,7 @@ import { isLightAppTheme, loadReviewSettings, saveReviewSettings, type ReviewSet
 import { useBoardSound } from "./hooks/useBoardSound";
 import { SettingsContext } from "./hooks/useSettings";
 import AppNavigation, { type AppTab } from "./components/AppNavigation";
+import Spotlight from "./components/Spotlight";
 import BackBar from "./components/BackBar";
 import LibraryPanel from "./components/library/LibraryPanel";
 import { markGameOpened } from "./lib/openedGames";
@@ -89,9 +91,14 @@ export default function App() {
   const { progress, setProgress, busy, analyzingGameId, bulkAnalysis, bulkStatus, finished, dismissFinished, error, setError, analyze, analyzeSelectedGames, cancelBulkAnalysis, stopAnalysis } = useAnalysisRunner({ pgn, depth, setLibrary, setPgn, setResult, setIndex, setReviewOrigin, setReviewStarted, setActiveTab, openGameIdRef });
   // Global analysis banner: the library has its own bar, the Review its banner during the computation. « Terminée » clears as soon as the list is shown.
   const [focusGame, setFocusGame] = useState<{ id: string; at: number } | null>(null);
+  /** Sample game just analysed: the page dims around the game row, then around the Training tab, and leaves the choice to the user. */
+  const [spot, setSpot] = useState<"game" | "training" | null>(null);
+  /** Then, once the sample game is open in the analysis: the page dims around the "next move" arrow, once. */
+  const [arrowSpot, setArrowSpot] = useState(false);
   useEffect(() => {
     if (activeTab === "library" && finished) dismissFinished();
-    if (activeTab !== "library") setFocusGame(null);
+    if (activeTab !== "library") { setFocusGame(null); setSpot(null); }
+    if (activeTab !== "library" && activeTab !== "results") setArrowSpot(false);
   }, [activeTab, finished, dismissFinished]);
   const mobile = useIsMobile();
   // Settings open as an overlay over the current page (close: cross, click outside or Escape).
@@ -101,6 +108,10 @@ export default function App() {
   /** The Settings drawer is closing: the tab is already no longer selected. */
   const [settingsClosing, setSettingsClosing] = useState(false);
   useEffect(() => { if (!settingsOpen) setSettingsClosing(false); }, [settingsOpen]);
+  // Opening Settings (or leaving the Games tab) ends the sample-game guidance; the analysis may finish after that (see trySample).
+  const guideableRef = useRef(true);
+  guideableRef.current = activeTab === "library" && !settingsOpen;
+  useEffect(() => { if (settingsOpen) { setSpot(null); setFocusGame(null); setArrowSpot(false); } }, [settingsOpen]);
   useEffect(forgetModelVoice, []);
   useTouchBoardArrows();
   const trainingVisited = useTrainingMount(activeTab);
@@ -188,6 +199,21 @@ export default function App() {
     setReviewOrigin(origin);
     setReviewStarted(origin === "training");
     setActiveTab("results");
+  }
+
+  /** First launch, empty library: the sample game is imported and analysed in place; the user opens it (or Training) when they want. */
+  async function trySample() {
+    if (busy || bulkAnalysis) return;
+    addPgnToLibrary(SAMPLE_PGN);
+    setLibrary(loadLibrary());
+    const game = findLibraryGame(SAMPLE_PGN);
+    if (!game) return;
+    adoptSamplePlayer();
+    const failure = await analyze(game, { openResult: false });
+    if (failure || !guideableRef.current) return; // the user went elsewhere while it was analysing: no guidance over another page
+    setFocusGame({ id: game.id, at: Date.now() });
+    setSpot("game");
+    setArrowSpot(true);
   }
 
   /** Click on « terminée »: one game opens; several go back to the list, scrolled to the last one analysed. */
@@ -413,6 +439,16 @@ export default function App() {
         onNavigate={navigate}
         engineDepth={depth}
       />
+      {spot && (
+        <Spotlight
+          target={spot === "game" ? `[data-game-id="${focusGame?.id ?? ""}"]` : '.app-tab[data-tab-id="training"]'}
+          caption={spot === "game" ? t("spotlight.game") : t("spotlight.training")}
+          onNext={() => setSpot(spot === "game" ? "training" : null)}
+        />
+      )}
+      {arrowSpot && activeTab === "results" && result && (!mobile || reviewStarted) && (
+        <Spotlight target='[data-nav="next"]' caption={t("spotlight.next")} onNext={() => setArrowSpot(false)} />
+      )}
 
       <div className="app-view" id="app-view" tabIndex={-1} data-tab={activeTab}>
         {back && <BackBar label={back.label} onBack={back.go} covered={settingsOpen} />}
@@ -426,7 +462,7 @@ export default function App() {
               onSync={sync.refresh}
               onNotice={setInfoToast}
               syncing={sync.syncing}
-              onAddSample={() => { addPgnToLibrary(SAMPLE_PGN); setLibrary(loadLibrary()); }}
+              onTrySample={() => void trySample()}
               onOpenSettings={() => { setHighlightPlayer(true); setSettingsOpen(true); }}
               onRemoveDuplicates={handleRemoveDuplicates}
               onDeleteGames={handleDeleteGames}

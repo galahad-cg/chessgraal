@@ -277,6 +277,10 @@ describe("withoutMove : la bulle ne redit pas le coup", () => {
     expect(withoutMove("Nxe5 pour capturer un pion et met son cavalier à l'abri.")).toBe("Capture un pion et met son cavalier à l'abri.");
     expect(withoutMove("Nxc6 pour échanger les cavaliers.")).toBe("Échange les cavaliers.");
     expect(withoutMove("Nxc6 to trade knights.")).toBe("Trades knights.");
+    expect(withoutMove("dxe5 pour reprendre le pion.")).toBe("Reprend le pion.");
+    expect(withoutMove("Qxb5 pour poursuivre l’échange en b5 : élimination du défenseur.")).toBe("Poursuit l’échange en b5 : élimination du défenseur.");
+    expect(withoutMove("dxe5 to win back the pawn.")).toBe("Wins back the pawn.");
+    expect(withoutMove("Qxb5 to continue the exchange on b5.")).toBe("Continues the exchange on b5.");
     expect(withoutMove("Nf3: threatens their pawn.")).toBe("Threatens their pawn.");
     expect(withoutMove("Qd7 force le mat en 3.")).toBe("Force le mat en 3.");
     expect(withoutMove("O-O : met son roi à l'abri.")).toBe("Met son roi à l'abri.");
