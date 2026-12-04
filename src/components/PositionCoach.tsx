@@ -182,7 +182,7 @@ export function withoutMove(text: string | null): string | null {
   if (!rest) return match[1] === "+" ? L("Échec.", "Check.") : "";
   // Without the move in front, « pour capturer un pion » no longer makes sense: « Capture un pion. », « Échange les cavaliers. », « Reprend le pion. », « Poursuit l’échange en b5. ».
   const verb = rest.replace(/^pour (capturer|échanger|reprendre|poursuivre) /i, (_, v: string) => `${FRENCH_THIRD_PERSON[v.toLowerCase()]} `)
-    .replace(/^to (capture|trade|win back|continue) /i, (_, v: string) => `${v.toLowerCase()}${v.toLowerCase() === "win back" ? "s back" : "s"} `);
+    .replace(/^to (capture|trade|win back|continue) /i, (_, v: string) => `${v.toLowerCase().replace(/^\w+/, "$&s")} `);
   return verb[0].toUpperCase() + verb.slice(1);
 }
 
