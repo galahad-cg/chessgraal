@@ -1089,10 +1089,13 @@ body.arrow-dragging [data-piece][style*="grabbing"] { opacity: 0 !important; }
 .training-home-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
 .training-home-actions > button { flex: 0 1 auto; min-width: 150px; }
 :is(.training-home-actions, .training-focus-sessions) > button { display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
-.training-focus-sessions { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin: 10px auto 0; max-width: 560px; }
+:is(.training-home-actions, .training-focus-sessions) > button > svg { flex: none; }
+.training-focus-sessions { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin: 10px auto 0; width: 100%; max-width: 560px; }
 /* Three buttons per row, centred: 6 buttons make 3 + 3, not 5 + 1; two per row on a small screen. */
 .training-focus-sessions > button { flex: 0 0 calc((100% - 20px) / 3); min-width: 0; }
 .training-focus-sessions:has(> :nth-child(4):last-child) > button { flex-basis: calc((100% - 10px) / 2); }
+/* Two buttons keep their natural width (never wrapped, never stretched). */
+.training-focus-sessions:has(> :nth-child(2):last-child) > button { flex: 0 0 auto; min-width: 150px; }
 @media (max-width: 600px) { .training-focus-sessions > button { flex-basis: calc((100% - 10px) / 2); } }
 /* Problems panel (narrow): the daily puzzle and the timer share the row. */
 .theme-exercises > .training-focus-sessions { margin: 6px 0 0; max-width: none; }
