@@ -1,0 +1,33 @@
+---
+name: screen-coherence
+description: Audit and fix visual coherence between screens that show the same thing (Review, Position, Exercise, and any new screen reusing a board, Galahad's avatar and bubble, an eval bar, tabs, a badge): same position, same size, same margins, no useless padding, no jump when switching tab, on desktop and on a phone. Use whenever the user mentions alignment, "no visual jump", padding, "components", a board not reaching the edge, or after touching the layout CSS of one of these screens.
+---
+
+Goal: switching from one screen to another must never move an element that is the same or similar (board, Galahad's avatar and bubble, eval bar, tabs, counters, move strip, buttons). The fix goes into the **shared component or shared CSS variable**, not into a per-screen offset.
+
+## 1. Measure (never judge by eye)
+```bash
+(npx vite --port 5199 > /tmp/vite.log 2>&1 &); sleep 6
+node .claude/skills/screen-coherence/audit.mjs            # desktop 1280x900 + phone 393x852
+node .claude/skills/screen-coherence/audit.mjs --only mobile --extra moveStrip=.move-strip-bar
+```
+It imports `legall.pgn`, analyses it, opens Review, Position and Exercise, and prints one line per anchor (board, avatar, bubble, eval bar, session count, inspector, tabs) with its rectangle on each screen. `<-- DRIFT` = the anchor moves between screens; `!!` = horizontal overflow or a phone board that does not touch both edges. Screenshots go to `.claude/skills/screen-coherence/out/` (ignored by git): **read them**, numbers do not show a double border or a cramped layout.
+Add the anchors of the screen being worked on with `--extra name=css` (or in `ANCHORS` if it is permanent). Kill vite at the end: `Get-NetTCPConnection -LocalPort 5199 -State Listen | % { Stop-Process -Id $_.OwningProcess -Force }`.
+
+Expected differences, not drift: the bubble's top/height (it is bottom aligned and follows its text), the session count (exercise only), the Review's player banner on a phone (its 32 px band stays empty on the other screens), the tabs hidden in an exercise.
+
+## 2. Fix, in this order
+1. **A shared component exists?** See "Shared components" in `AGENT.md` (`BoardWorkspace`, `InspectorTabs`, `CoachMessage`/`CoachBubble`, `ReviewPlayerProfile`, `MoveStripBar`, `SelectField`, `SearchField`…). Reuse it; if a screen re-implements one, replace it.
+2. **Shared variable before local offset**: `--coach-slot`, `--coach-pad`, `--coach-gap`, `--pos-tabs-h` (49 px), `--edge`. Change the variable, not a `margin`/`top` on one screen.
+3. **No useless padding**: a wrapper whose only effect is a margin that another screen does not have is the usual culprit (e.g. `.training-center.is-exercising` padding, a `margin: 0 14px` on a coach box). Remove it rather than compensating elsewhere.
+4. Per-screen CSS lives in `src/styles/views/lazy.css` (read only the useful ranges), polish in `08-polish-overrides.css`. Desktop media: `(min-width: 901px) and (pointer: fine)`; phone: `(max-width: 900px), (pointer: coarse)`. Position and Review share `.review-layout.game-review-layout`; check the exact class list of each (`position-layout`, `highlights-mode`) before writing a selector, a wrong `:not()` silently does nothing.
+5. Stay in the layout: no change of colours, wording or behaviour; Galahad's moods are untouched.
+
+## 3. Pitfalls already met
+- Headless Chromium has classic scrollbars: `scrollbar-gutter: stable` then steals 15 px and fakes a misaligned board. The script injects zero-width scrollbars; a real phone has none. Do not "fix" a gutter that only exists headless.
+- The import flow only exists at desktop size: the script sets up at 1280 px then resizes.
+- Measure with the same position (start position) on all screens, otherwise the bubble text changes the height.
+- An element can be absolute-positioned from a different parent on each screen (eval bar `top: 6px` vs `calc(var(--pos-tabs-h) + 4px)`): compare the final rectangles, not the CSS values.
+
+## 4. Finish
+`npx tsc -b`, re-run the audit (desktop AND phone: a fix for one often moves the other), read the six screenshots, commit only the files touched (English message). In the reply: which drifts were found, which were fixed, which were kept on purpose and why.

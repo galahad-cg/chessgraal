@@ -21,6 +21,7 @@ Project: React 19 + TypeScript + Vite, chess.js, Stockfish WASM, Vitest.
 - Automatic `tsc -b` hook after every Edit/Write of a `.ts`/`.tsx` file in `src/` (errors are returned in context): no need to run `tsc` by hand after a small change.
 - Pre-approved permissions: `npx tsc|vitest|vite`, `git status|diff|log|add|commit`, `node .claude/skills`.
 - Skill `run-chessgraal`: launch the app, import a PGN, analyse, drive training and take screenshots (Playwright).
+- Skill `screen-coherence`: run whenever the layout of Review, Position or Exercise (or a new screen reusing the board, Galahad, tabs) is touched, or when asked to align screens: it measures every shared element across screens (desktop + phone) and fixes drifts in the shared component or variable.
 - Skill `galahad-coherence`: run whenever the appearance of Galahad's avatar changes (or a favicon, an Excalibur piece, an Android icon): it propagates to board pieces, favicons, PWA/launcher/notification icons and settings.
 
 ## Replies
