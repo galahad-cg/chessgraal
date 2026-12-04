@@ -16,7 +16,6 @@ type AppNavigationProps = {
   /** Configured Stockfish depth, shown as a tooltip on the engine indicator. */
   engineDepth?: number;
   /** Tab that glows to draw the eye (new data to explore there). */
-  attention?: AppTab | null;
 };
 
 const tabs = [
@@ -27,7 +26,7 @@ const tabs = [
 const settingsTab = { id: "settings", label: "nav.settings", Icon: Settings } as const;
 
 /** Main navigation, isolated from the application's business flow. */
-export default function AppNavigation({ activeTab, onNavigate, engineDepth, attention = null }: AppNavigationProps) {
+export default function AppNavigation({ activeTab, onNavigate, engineDepth }: AppNavigationProps) {
   const { t } = useI18n();
   // « Parties » covers the list, the import screen and the Review, which are a single one for the user.
   const isActive = (id: AppTab) => (id === "library" ? activeTab === "library" || activeTab === "import" || activeTab === "results" : activeTab === id);
@@ -38,7 +37,7 @@ export default function AppNavigation({ activeTab, onNavigate, engineDepth, atte
         key={id}
         data-tab-id={id}
         type="button"
-        className={`app-tab ${isActive(id) ? "active" : ""}${attention === id && !isActive(id) ? " has-attention" : ""}`}
+        className={`app-tab ${isActive(id) ? "active" : ""}`}
         aria-current={isActive(id) ? "page" : undefined}
         aria-label={shownLabel}
         data-label={shownLabel}

@@ -93,12 +93,9 @@ export default function App() {
   const [focusGame, setFocusGame] = useState<{ id: string; at: number } | null>(null);
   /** Sample game just analysed: the page dims around the game row, then around the Training tab, and leaves the choice to the user. */
   const [spot, setSpot] = useState<"game" | "training" | null>(null);
-  /** After the sample analysis: the Training tab keeps a soft glow until it is visited (there is data to train on now). */
-  const [trainingNudge, setTrainingNudge] = useState(false);
   useEffect(() => {
     if (activeTab === "library" && finished) dismissFinished();
     if (activeTab !== "library") { setFocusGame(null); setSpot(null); }
-    if (activeTab === "training") setTrainingNudge(false);
   }, [activeTab, finished, dismissFinished]);
   const mobile = useIsMobile();
   // Settings open as an overlay over the current page (close: cross, click outside or Escape).
@@ -209,7 +206,6 @@ export default function App() {
     if (failure) return;
     setFocusGame({ id: game.id, at: Date.now() });
     setSpot("game");
-    setTrainingNudge(true);
   }
 
   /** Click on « terminée »: one game opens; several go back to the list, scrolled to the last one analysed. */
@@ -434,7 +430,6 @@ export default function App() {
         activeTab={settingsOpen && !settingsClosing ? "settings" : activeTab}
         onNavigate={navigate}
         engineDepth={depth}
-        attention={trainingNudge ? "training" : null}
       />
       {spot && (
         <Spotlight
