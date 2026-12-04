@@ -15,6 +15,14 @@ describe("spreadOffsets", () => {
     expect(offsets.has("b5b6")).toBe(false);
   });
 
+  it("range chaque sens d'un côté de l'axe quand plusieurs flèches opposées partent de la même case", () => {
+    const offsets = spreadOffsets([{ uci: "d4d5", rank: 0 }, { uci: "d4d7", rank: 1 }, { uci: "d4d3", rank: 0 }, { uci: "d4d1", rank: 1 }]);
+    expect(offsets.get("d4d5")).toBeCloseTo(0.22 / 3);
+    expect(offsets.get("d4d7")).toBeCloseTo(0.22 / 3 + 0.22);
+    expect(offsets.get("d4d3")).toBeCloseTo(0.22 / 3);
+    expect(offsets.get("d4d1")).toBeCloseTo(0.22 / 3 + 0.22);
+  });
+
   it("laisse en place les flèches seules, de directions différentes ou en L (cavalier)", () => {
     expect(spreadOffsets([{ uci: "e7e5", rank: 0 }, { uci: "d7d5", rank: 1 }, { uci: "b8c6", rank: 2 }, { uci: "b8a6", rank: 3 }]).size).toBe(0);
   });

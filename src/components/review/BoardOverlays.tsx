@@ -30,18 +30,14 @@ export function spreadOffsets(arrows: { uci: string; rank: number }[]): Map<stri
     groups.set(key, [...(groups.get(key) ?? []), arrow]);
   }
   const offsets = new Map<string, number>();
-  for (const group of groups.values()) {
-    if (group.length < 2) continue;
-    group.sort((a, b) => a.rank - b.rank).forEach((arrow, index) => offsets.set(arrow.uci, (index - (group.length - 1) / 2) * ARROW_SPREAD));
-  }
-  // Opposite arrows from the same square (c5→c3 and c5→c8) would read as one double-headed line: each is shifted to its own right, i.e. to opposite sides.
-  const sign = (uci: string) => `${Math.sign(uci.charCodeAt(2) - uci.charCodeAt(0))},${Math.sign(uci.charCodeAt(3) - uci.charCodeAt(1))}`;
-  const straight = (uci: string) => { const dx = Math.abs(uci.charCodeAt(2) - uci.charCodeAt(0)); const dy = Math.abs(uci.charCodeAt(3) - uci.charCodeAt(1)); return dx === 0 || dy === 0 || dx === dy; };
-  for (const arrow of arrows) {
-    const [dx, dy] = sign(arrow.uci).split(",").map(Number);
-    if (!straight(arrow.uci)) continue;
-    const opposite = arrows.some((other) => other.uci !== arrow.uci && straight(other.uci) && other.uci.slice(0, 2) === arrow.uci.slice(0, 2) && sign(other.uci) === `${-dx},${-dy}`);
-    if (opposite) offsets.set(arrow.uci, (offsets.get(arrow.uci) ?? 0) + ARROW_SPREAD / 3);
+  for (const [key, group] of groups) {
+    const [origin, signs] = key.split(":");
+    const [dx, dy] = signs.split(",").map(Number);
+    // Opposite arrows from the same square (c5→c3 and c5→c8) would read as one double-headed line: each direction keeps to its own right,
+    // i.e. to opposite sides of the axis, the best nearest to it.
+    const opposed = groups.has(`${origin}:${-dx},${-dy}`);
+    if (!opposed && group.length < 2) continue;
+    group.sort((a, b) => a.rank - b.rank).forEach((arrow, index) => offsets.set(arrow.uci, opposed ? ARROW_SPREAD / 3 + index * ARROW_SPREAD : (index - (group.length - 1) / 2) * ARROW_SPREAD));
   }
   return offsets;
 }
