@@ -22,7 +22,7 @@ import { SITE_LABEL } from '../../lib/gameSync';
 import type { SyncChoice } from '../../lib/gameSync';
 import { COLLAPSED_MONTHS_KEY, FILTERS_KEY, loadCollapsedMonths, loadFilters, type AnalysisFilter, type LibraryFilters } from './libraryStorage';
 import { usePersonalNotes } from '../../hooks/usePersonalNotes';
-import { noteCount } from '../../lib/personalNotes';
+import { noteCount, noteSearchText } from '../../lib/personalNotes';
 import './LibraryPanel.css';
 
 type LibraryPanelProps = {
@@ -148,7 +148,8 @@ export default function LibraryPanel({
           game.white.toLowerCase().includes(query) ||
           game.black.toLowerCase().includes(query) ||
           game.date.toLowerCase().includes(query) ||
-          game.result.toLowerCase().includes(query);
+          game.result.toLowerCase().includes(query) ||
+          noteSearchText(notes, game.id).includes(query);
 
         const matchesResult =
           resultFilter === 'all' ||
