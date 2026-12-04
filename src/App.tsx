@@ -108,6 +108,10 @@ export default function App() {
   /** The Settings drawer is closing: the tab is already no longer selected. */
   const [settingsClosing, setSettingsClosing] = useState(false);
   useEffect(() => { if (!settingsOpen) setSettingsClosing(false); }, [settingsOpen]);
+  // Opening Settings (or leaving the Games tab) ends the sample-game guidance; the analysis may finish after that (see trySample).
+  const guideableRef = useRef(true);
+  guideableRef.current = activeTab === "library" && !settingsOpen;
+  useEffect(() => { if (settingsOpen) { setSpot(null); setFocusGame(null); setArrowSpot(false); } }, [settingsOpen]);
   useEffect(forgetModelVoice, []);
   useTouchBoardArrows();
   const trainingVisited = useTrainingMount(activeTab);
@@ -206,7 +210,7 @@ export default function App() {
     if (!game) return;
     adoptSamplePlayer();
     const failure = await analyze(game, { openResult: false });
-    if (failure) return;
+    if (failure || !guideableRef.current) return; // the user went elsewhere while it was analysing: no guidance over another page
     setFocusGame({ id: game.id, at: Date.now() });
     setSpot("game");
     setArrowSpot(true);
