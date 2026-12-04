@@ -4,7 +4,8 @@ import { useEffect, useRef, useState, type ChangeEvent, type Dispatch, type SetS
 import LicensesNote from "./LicensesNote";
 import CloseButton from "./CloseButton";
 import { version } from "../../package.json";
-import { getDefaultPlayer, setDefaultPlayer } from "../lib/defaultPlayer";
+import { getDefaultPlayer, getOwnPlayer, setDefaultPlayer } from "../lib/defaultPlayer";
+import { SAMPLE_PLAYER } from "../lib/samplePgn";
 import { choosePhoneVoice, chosenPhoneVoice, listPhoneVoices, speak, type PhoneVoice } from "../lib/speech";
 import ConfirmDialog from "./ConfirmDialog";
 import { Capacitor } from "@capacitor/core";
@@ -105,7 +106,7 @@ export default function SettingsView({
     const timer = window.setTimeout(() => setPlayerGlow(false), 2600);
     return () => window.clearTimeout(timer);
   }, [highlightPlayer]);
-  const [player, setPlayer] = useState(getDefaultPlayer);
+  const [player, setPlayer] = useState(getOwnPlayer);
   const [backupMessage, setBackupMessage] = useState("");
   const [lastBackupDays, setLastBackupDays] = useState(() => daysSinceBackup(loadReminderState()));
   const lastBackupText = lastBackupDays === null ? t("settings.backupNever") : lastBackupDays === 0 ? t("settings.backupToday") : t(lastBackupDays > 1 ? "settings.backupDaysMany" : "settings.backupDaysOne", { days: lastBackupDays });
@@ -270,7 +271,7 @@ export default function SettingsView({
         </div>
         <label className={`review-setting-row${playerGlow ? " is-highlighted" : ""}`} ref={playerRow}>
           <span><strong>{t("settings.player")}</strong><small>{t("settings.playerHint")}</small></span>
-          <input type="text" value={player} maxLength={40} aria-label={t("settings.player")} placeholder={t("settings.playerPlaceholder")} onChange={(event) => { setPlayer(event.target.value); setDefaultPlayer(event.target.value); }} onBlur={() => { setDefaultPlayer(player); setPlayer(getDefaultPlayer()); }} />
+          <input type="text" value={player} maxLength={40} aria-label={t("settings.player")} placeholder={t("settings.playerPlaceholder")} onChange={(event) => { setPlayer(event.target.value); setDefaultPlayer(event.target.value); }} onBlur={() => { if (player || getDefaultPlayer() !== SAMPLE_PLAYER) setDefaultPlayer(player); setPlayer(getOwnPlayer()); }} />
         </label>
         <div className="review-setting-row choice-chips-row">
           <span><strong>{t("settings.stockfishLines")}</strong><small>{t("settings.stockfishLinesHint")}</small></span>
