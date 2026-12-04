@@ -2497,9 +2497,9 @@ div.line-nav > button:active:not(:disabled) { transform: scale(.97); filter: bri
 /* A–D choices as arrows: bigger, lighter buttons with a ring to stand out from the background. */
 .training-inspector-content .exercise-actions button[data-arrow-answer] { min-height: var(--tap-xl); font-size: var(--fs-xl); font-weight: 800; }
 /* Same look for all the answers (A–D arrows and written answers: tactical theme, weakness…). */
-.training-inspector-content .exercise-actions button[data-arrow-answer], .training-inspector-content .exercise-actions .exercise-answers > button { border: 1.5px solid color-mix(in srgb, var(--app-text) 45%, transparent); background: color-mix(in srgb, var(--app-text) 14%, var(--app-surface-2)); color: var(--app-text); box-shadow: 0 2px 0 color-mix(in srgb, var(--app-text) 22%, transparent), inset 0 1px 0 color-mix(in srgb, var(--app-text) 12%, transparent); }
+.training-inspector-content .exercise-actions button[data-arrow-answer], .training-inspector-content .exercise-actions .exercise-answers > button { border: 1.5px solid color-mix(in srgb, var(--app-text) 28%, transparent); background: var(--c-surf3); color: var(--app-text); box-shadow: 0 2px 0 color-mix(in srgb, var(--app-text) 16%, transparent), inset 0 1px 0 color-mix(in srgb, var(--app-text) 8%, transparent); }
 .training-inspector-content .exercise-actions .exercise-answers > button { font-weight: 700; }
-.training-inspector-content .exercise-actions button[data-arrow-answer]:hover:not(:disabled), .training-inspector-content .exercise-actions .exercise-answers > button:hover:not(:disabled) { border-color: var(--app-accent, var(--c-accent, currentColor)); background: color-mix(in srgb, var(--app-text) 20%, var(--app-surface-2)); }
+.training-inspector-content .exercise-actions button[data-arrow-answer]:hover:not(:disabled), .training-inspector-content .exercise-actions .exercise-answers > button:hover:not(:disabled) { border-color: var(--app-accent, var(--c-accent, currentColor)); background: color-mix(in srgb, var(--app-text) 7%, var(--c-surf3)); }
 .training-inspector-content .exercise-actions button[data-arrow-answer]:active:not(:disabled), .training-inspector-content .exercise-actions .exercise-answers > button:active:not(:disabled) { transform: translateY(1px); box-shadow: none; }
 .exercise-panel-workspace .exercise-actions > button[data-arrow-answer] { min-height: var(--tap-xl); padding-inline: 6px; }
 .exercise-actions button[data-arrow-answer] svg { width: 22px; height: 22px; }
@@ -2509,7 +2509,8 @@ div.line-nav > button:active:not(:disabled) { transform: scale(.97); filter: bri
 /* Letter alone (A–C: the dot is the link to the arrow; « ? » for the answer that is no move): it takes the whole button. */
 .exercise-actions .answer-choice .answer-key:only-child { flex: 1 1 auto; }
 /* A round dot behind the letter, in the colour of the answer's arrow (neutral when it has none: « the other », « why it works »). */
-.exercise-actions .answer-choice .answer-key::before { content: ""; position: absolute; top: 50%; left: 50%; width: 26px; height: 26px; border-radius: 50%; transform: translate(-50%, -50%); z-index: -1; background: color-mix(in srgb, var(--app-text) 38%, var(--app-surface-2)); }
+.exercise-actions .answer-choice .answer-key::before { content: ""; position: absolute; top: 50%; left: 50%; width: 26px; height: 26px; border-radius: 50%; transform: translate(-50%, -50%); z-index: -1; background: color-mix(in srgb, var(--app-text) 62%, var(--app-surface)); }
+.exercise-actions .answer-choice:not([style*="--col"]) .answer-key { color: var(--app-surface); }
 .exercise-actions .answer-choice[style*="--col"] .answer-key { color: #1b130d; }
 .exercise-actions .answer-choice[style*="--col"] .answer-key::before { background: color-mix(in srgb, var(--col) 82%, var(--board-light, #f0e0c4)); }
 .exercise-actions .answer-choice .answer-text { flex: 1 1 auto; flex-direction: row; align-items: center; justify-content: space-between; gap: 8px; padding: 6px 10px; }
