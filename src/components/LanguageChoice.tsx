@@ -1,6 +1,5 @@
-import { ChevronRight, Volume2, VolumeX } from "lucide-react";
-import { LANGUAGE_OPTIONS, translate, type Language } from "../i18n";
-import { speak, stopSpeaking } from "../lib/speech";
+import { ChevronRight } from "lucide-react";
+import { detectBrowserLanguage, LANGUAGE_OPTIONS, translate, type Language } from "../i18n";
 import { CoachAvatarBadge } from "./training/ExerciseFeedback";
 
 /** SVG flags: emoji flags do not display on Windows (two letters instead). */
@@ -24,6 +23,9 @@ export function Flag({ language }: { language: Language }) {
 
 /** First-launch screen: written in English (default language), the languages being named in their own with their flag. */
 export default function LanguageChoice({ onChoose }: { onChoose: (language: Language) => void }) {
+  // The browser's language comes first and is highlighted; the other stays one tap away.
+  const suggested = detectBrowserLanguage();
+  const options = suggested ? [...LANGUAGE_OPTIONS].sort((a, b) => Number(b.value === suggested) - Number(a.value === suggested)) : LANGUAGE_OPTIONS;
   return (
     <main className="language-choice">
       <div className="language-choice-card" role="dialog" aria-modal="true" aria-labelledby="language-choice-title">
@@ -34,8 +36,8 @@ export default function LanguageChoice({ onChoose }: { onChoose: (language: Lang
           <span className="language-choice-sub" lang="fr">Choisis ta langue</span>
         </header>
         <div className="language-choice-options">
-          {LANGUAGE_OPTIONS.map((option) => (
-            <button key={option.value} type="button" className="language-choice-option" lang={option.value} onClick={() => onChoose(option.value)}>
+          {options.map((option) => (
+            <button key={option.value} type="button" className={`language-choice-option${option.value === suggested ? " is-suggested" : ""}`} lang={option.value} onClick={() => onChoose(option.value)}>
               <Flag language={option.value} />
               <span>{option.label}</span>
               <ChevronRight size={18} aria-hidden="true" />
@@ -48,33 +50,3 @@ export default function LanguageChoice({ onChoose }: { onChoose: (language: Lang
   );
 }
 
-/** Second first-launch screen: does Galahad speak? Chosen right away, so that no voice surprises the user afterwards. */
-export function VoiceChoice({ language, onChoose }: { language: Language; onChoose: (voice: boolean) => void }) {
-  const t = (key: Parameters<typeof translate>[1]) => translate(language, key);
-  const choose = (voice: boolean) => { stopSpeaking(); onChoose(voice); };
-  return (
-    <main className="language-choice" lang={language}>
-      <div className="language-choice-card" role="dialog" aria-modal="true" aria-labelledby="voice-choice-title">
-        <header className="language-choice-head">
-          <CoachAvatarBadge style="cyber" size={96} />
-          <span className="language-choice-brand">Chessgraal</span>
-          <h1 id="voice-choice-title">{t("welcome.voiceTitle")}</h1>
-        </header>
-        <div className="language-choice-options">
-          <button type="button" className="language-choice-option" onClick={() => choose(true)}>
-            <Volume2 size={24} aria-hidden="true" />
-            <span>{t("welcome.voiceOn")}</span>
-            <ChevronRight size={18} aria-hidden="true" />
-          </button>
-          <button type="button" className="language-choice-option" onClick={() => choose(false)}>
-            <VolumeX size={24} aria-hidden="true" />
-            <span>{t("welcome.voiceOff")}</span>
-            <ChevronRight size={18} aria-hidden="true" />
-          </button>
-          <button type="button" className="language-choice-try" onClick={() => speak(t("welcome.voiceSample"))}>{t("welcome.voiceTry")}</button>
-        </div>
-        <p>{t("welcome.voiceHint")}</p>
-      </div>
-    </main>
-  );
-}

@@ -6,12 +6,6 @@ export const fr = {
   // Langue
   "language.chooseTitle": "Choose your language",
   "language.chooseHint": "You can change it later in Settings.",
-  "welcome.voiceTitle": "La voix de Galahad",
-  "welcome.voiceHint": "Il peut lire ses bulles à haute voix, ou te laisser les lire. Tu pourras changer ça dans Réglages.",
-  "welcome.voiceOn": "Avec la voix",
-  "welcome.voiceOff": "Sans la voix",
-  "welcome.voiceTry": "Écouter un extrait",
-  "welcome.voiceSample": "Bonjour, je suis Galahad. Voilà à quoi ressemble ma voix.",
   "language.label": "Langue",
   "language.hint": "Langue de l’interface.",
 

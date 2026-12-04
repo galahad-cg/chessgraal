@@ -5,12 +5,6 @@ export const en: Record<MessageKey, string> = {
   // Language
   "language.chooseTitle": "Choose your language",
   "language.chooseHint": "You can change it later in Settings.",
-  "welcome.voiceTitle": "Galahad's voice",
-  "welcome.voiceHint": "He can read his bubbles aloud, or let you read them. You can change this later in Settings.",
-  "welcome.voiceOn": "With voice",
-  "welcome.voiceOff": "Without voice",
-  "welcome.voiceTry": "Hear a sample",
-  "welcome.voiceSample": "Hello, I am Galahad. This is what my voice sounds like.",
   "language.label": "Language",
   "language.hint": "Language of the interface.",
 
