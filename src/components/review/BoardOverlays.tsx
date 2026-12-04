@@ -16,7 +16,6 @@ const BEST_ARROW_WIDTHS = [0.2, 0.15, 0.11, 0.08, 0.055];
 const BEST_ARROW_STRENGTH = [100, 75, 55, 40, 28];
 /** Gap between two side-by-side arrows, in squares (a little more than the sum of their half-thicknesses). */
 const ARROW_SPREAD = 0.22;
-
 /**
  * Arrows starting from the same square in the same direction (e7→e6 and e7→e5): they would overlap, so they are moved apart on either
  * side of the axis, the best on the reference side. Knight moves (bent path) are not grouped.
@@ -31,9 +30,14 @@ export function spreadOffsets(arrows: { uci: string; rank: number }[]): Map<stri
     groups.set(key, [...(groups.get(key) ?? []), arrow]);
   }
   const offsets = new Map<string, number>();
-  for (const group of groups.values()) {
-    if (group.length < 2) continue;
-    group.sort((a, b) => a.rank - b.rank).forEach((arrow, index) => offsets.set(arrow.uci, (index - (group.length - 1) / 2) * ARROW_SPREAD));
+  for (const [key, group] of groups) {
+    const [origin, signs] = key.split(":");
+    const [dx, dy] = signs.split(",").map(Number);
+    // Opposite arrows from the same square (c5→c3 and c5→c8) would read as one double-headed line: each direction keeps to its own right,
+    // i.e. to opposite sides of the axis, the best nearest to it.
+    const opposed = groups.has(`${origin}:${-dx},${-dy}`);
+    if (!opposed && group.length < 2) continue;
+    group.sort((a, b) => a.rank - b.rank).forEach((arrow, index) => offsets.set(arrow.uci, opposed ? ARROW_SPREAD / 3 + index * ARROW_SPREAD : (index - (group.length - 1) / 2) * ARROW_SPREAD));
   }
   return offsets;
 }
@@ -71,8 +75,8 @@ export function BestMovesArrows({ arrows, orientation, highlightedRank, color = 
         const uy = (to.y - last.y) / length;
         // The arrow goes from the centre of the starting square to the centre of the arrival square, like the arrows drawn with a right click
         // (at least one square long: the head always fits).
-        const headLength = 1.7 * width;
-        const headHalf = 1.25 * width;
+        const headLength = 2.2 * width;
+        const headHalf = 1.7 * width;
         const baseX = to.x - ux * headLength;
         const baseY = to.y - uy * headLength;
         const shaft = `${from.x},${from.y} ${corner ? `${corner.x},${corner.y} ` : ""}${baseX},${baseY}`;

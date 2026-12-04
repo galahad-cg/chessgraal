@@ -135,7 +135,7 @@ export default function ExercisePanel({
   const dragArrow = useDragArrow();
   const arrowFrom = useRef<string | null>(null);
   const pieceDragRef = useRef<(square: string | null) => void>(() => {});
-  const { retry: retryQuestion, refused: refusedAsk, weakness, asksWeakness, weaknessLine, answerWeakness, question, questionLine, questionAnswered, setQuestionAnswered, revealFor, asksQuestion, askInput, isAskPiece, askTargets, answerQuestion, reveal, dismissReveal } = useOpponentQuestion({ move, fen, inMateSequence, hintLevel, message, checking, finished, showSolution, hasWrong: wrong !== null, exploring, stepIndex, showArrows: settings.showArrows, setMessage });
+  const { retry: retryQuestion, refused: refusedAsk, weakness, weaknessAnswered, asksWeakness, weaknessLine, answerWeakness, question, questionLine, questionAnswered, setQuestionAnswered, revealFor, asksQuestion, askInput, isAskPiece, askTargets, answerQuestion, reveal, dismissReveal } = useOpponentQuestion({ move, fen, inMateSequence, hintLevel, message, checking, finished, showSolution, hasWrong: wrong !== null, exploring, stepIndex, showArrows: settings.showArrows, setMessage });
   const { quiz, asking: asksRefutation, answerQuiz, quizPrefix, quizRule, quizQuestion } = useRefutationQuiz({ wrong, fen, message, enabled: !free });
   // « Tes échecs et tes prises ? »: after « Que veut l'adversaire ? » (and its weakness), before the first move.
   const hintWait = useHintCooldown(hintLevel, wrong !== null, `${stepIndex}-${boardKey}`);
@@ -150,7 +150,7 @@ export default function ExercisePanel({
       onHover: choice.uci ? (on: boolean) => setHoveredPick(on ? question.choices.indexOf(choice) : null) : undefined,
     }))
     : [];
-  const candidates = useCandidateMoves({ move, fen, message, setMessage, mobile, cued: !!question, ready: !free && !asksQuestion && !asksWeakness && hintLevel === 0 && !checking && !finished && !showSolution && !wrong && !exploring && stepIndex === 0 && !tentative });
+  const candidates = useCandidateMoves({ move, fen, message, setMessage, mobile, cued: !!(question || weakness), ready: !free && !asksQuestion && !asksWeakness && hintLevel === 0 && !checking && !finished && !showSolution && !wrong && !exploring && stepIndex === 0 && !tentative });
   const why = useWhyQuiz({ move, announced: context?.theme?.id, finished, exploring, showSolution, hintLevel, verdict, message });
   // As long as the refutation is to be found, the board does not show it: no red arrow, no marked squares, no exchange tally.
   const shownWrong = wrong && asksRefutation ? { ...wrong, refutationUci: null, marks: [], balance: null } : wrong;
@@ -342,7 +342,7 @@ export default function ExercisePanel({
         checking={checking}
         asksQuestion={asksQuestion}
         candidatesOpen={candidates.asking}
-        step={question ? (asksQuestion ? 1 : candidates.available ? (candidates.asking ? 2 : candidates.answered && !finished && !solved && !wrong && !showSolution ? 3 : null) : questionAnswered && !asksWeakness && !finished && !solved && !wrong && !showSolution ? 2 : null) : null}
+        step={question || weakness ? (asksQuestion || asksWeakness ? 1 : candidates.available ? (candidates.asking ? 2 : candidates.answered && !finished && !solved && !wrong && !showSolution ? 3 : null) : (question ? questionAnswered : weaknessAnswered) && !finished && !solved && !wrong && !showSolution ? 2 : null) : null}
         withArrows={candidates.available}
 hintLevel={hintLevel}
         hintWait={hintWait}
