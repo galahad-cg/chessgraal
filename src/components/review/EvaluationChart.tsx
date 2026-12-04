@@ -230,8 +230,8 @@ export default function EvaluationChart({ scores, index, moves, onSelect, deferS
         viewBox={`0 0 ${WIDTH} 180`}
         role="img"
         aria-label={tr("rv.chartAria")}
-        // The finger belongs to the curve (drag to aim at a move, pinch to zoom): without that, the slightest vertical drift hands control back to the page and cancels the gesture.
-        style={{ touchAction: "none", cursor: zoomed ? (dragging ? "grabbing" : "grab") : "pointer", userSelect: "none" }}
+        // Horizontal drags and pinches belong to the curve (aim at a move, zoom); a vertical drag starting on it scrolls the page (the browser then cancels the pointer).
+        style={{ touchAction: "pan-y", cursor: zoomed ? (dragging ? "grabbing" : "grab") : "pointer", userSelect: "none" }}
         onPointerDown={onPointerDown}
         onPointerMove={onPointerMove}
         onPointerUp={onPointerEnd}
