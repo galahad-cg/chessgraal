@@ -10,8 +10,8 @@ describe("spreadOffsets", () => {
 
   it("décale chacune à sa droite deux flèches opposées parties de la même case (Tc5→c3 et Tc5→c8)", () => {
     const offsets = spreadOffsets([{ uci: "c5c3", rank: 1 }, { uci: "c5c8", rank: 1 }, { uci: "b5b6", rank: 1 }]);
-    expect(offsets.get("c5c3")).toBeCloseTo(0.11);
-    expect(offsets.get("c5c8")).toBeCloseTo(0.11);
+    expect(offsets.get("c5c3")).toBeCloseTo(0.22 / 3);
+    expect(offsets.get("c5c8")).toBeCloseTo(0.22 / 3);
     expect(offsets.has("b5b6")).toBe(false);
   });
 

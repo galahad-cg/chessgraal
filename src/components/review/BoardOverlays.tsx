@@ -41,7 +41,7 @@ export function spreadOffsets(arrows: { uci: string; rank: number }[]): Map<stri
     const [dx, dy] = sign(arrow.uci).split(",").map(Number);
     if (!straight(arrow.uci)) continue;
     const opposite = arrows.some((other) => other.uci !== arrow.uci && straight(other.uci) && other.uci.slice(0, 2) === arrow.uci.slice(0, 2) && sign(other.uci) === `${-dx},${-dy}`);
-    if (opposite) offsets.set(arrow.uci, (offsets.get(arrow.uci) ?? 0) + ARROW_SPREAD / 2);
+    if (opposite) offsets.set(arrow.uci, (offsets.get(arrow.uci) ?? 0) + ARROW_SPREAD / 3);
   }
   return offsets;
 }
