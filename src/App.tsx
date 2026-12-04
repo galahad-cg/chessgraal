@@ -23,6 +23,7 @@ import { isLightAppTheme, loadReviewSettings, saveReviewSettings, type ReviewSet
 import { useBoardSound } from "./hooks/useBoardSound";
 import { SettingsContext } from "./hooks/useSettings";
 import AppNavigation, { type AppTab } from "./components/AppNavigation";
+import Spotlight from "./components/Spotlight";
 import BackBar from "./components/BackBar";
 import LibraryPanel from "./components/library/LibraryPanel";
 import { markGameOpened } from "./lib/openedGames";
@@ -90,13 +91,13 @@ export default function App() {
   const { progress, setProgress, busy, analyzingGameId, bulkAnalysis, bulkStatus, finished, dismissFinished, error, setError, analyze, analyzeSelectedGames, cancelBulkAnalysis, stopAnalysis } = useAnalysisRunner({ pgn, depth, setLibrary, setPgn, setResult, setIndex, setReviewOrigin, setReviewStarted, setActiveTab, openGameIdRef });
   // Global analysis banner: the library has its own bar, the Review its banner during the computation. « Terminée » clears as soon as the list is shown.
   const [focusGame, setFocusGame] = useState<{ id: string; at: number } | null>(null);
-  /** Sample game just analysed: the game list offers to open it or to go and train. */
-  const [sampleReady, setSampleReady] = useState<LibraryGame | null>(null);
-  /** After the sample analysis: the Training tab glows until it is visited (there is data to train on now). */
+  /** Sample game just analysed: the page dims around the game row, then around the Training tab, and leaves the choice to the user. */
+  const [spot, setSpot] = useState<"game" | "training" | null>(null);
+  /** After the sample analysis: the Training tab keeps a soft glow until it is visited (there is data to train on now). */
   const [trainingNudge, setTrainingNudge] = useState(false);
   useEffect(() => {
     if (activeTab === "library" && finished) dismissFinished();
-    if (activeTab !== "library") { setFocusGame(null); setSampleReady(null); }
+    if (activeTab !== "library") { setFocusGame(null); setSpot(null); }
     if (activeTab === "training") setTrainingNudge(false);
   }, [activeTab, finished, dismissFinished]);
   const mobile = useIsMobile();
@@ -207,7 +208,7 @@ export default function App() {
     const failure = await analyze(game, { openResult: false });
     if (failure) return;
     setFocusGame({ id: game.id, at: Date.now() });
-    setSampleReady(game);
+    setSpot("game");
     setTrainingNudge(true);
   }
 
@@ -435,6 +436,13 @@ export default function App() {
         engineDepth={depth}
         attention={trainingNudge ? "training" : null}
       />
+      {spot && (
+        <Spotlight
+          target={spot === "game" ? `[data-game-id="${focusGame?.id ?? ""}"]` : '.app-tab[data-tab-id="training"]'}
+          caption={spot === "game" ? t("spotlight.game") : t("spotlight.training")}
+          onNext={() => setSpot(spot === "game" ? "training" : null)}
+        />
+      )}
 
       <div className="app-view" id="app-view" tabIndex={-1} data-tab={activeTab}>
         {back && <BackBar label={back.label} onBack={back.go} covered={settingsOpen} />}
@@ -449,7 +457,6 @@ export default function App() {
               onNotice={setInfoToast}
               syncing={sync.syncing}
               onTrySample={() => void trySample()}
-              hintGameId={sampleReady?.id ?? null}
               onOpenSettings={() => { setHighlightPlayer(true); setSettingsOpen(true); }}
               onRemoveDuplicates={handleRemoveDuplicates}
               onDeleteGames={handleDeleteGames}

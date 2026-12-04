@@ -36,6 +36,7 @@ export default function AppNavigation({ activeTab, onNavigate, engineDepth, atte
     return (
       <button
         key={id}
+        data-tab-id={id}
         type="button"
         className={`app-tab ${isActive(id) ? "active" : ""}${attention === id && !isActive(id) ? " has-attention" : ""}`}
         aria-current={isActive(id) ? "page" : undefined}

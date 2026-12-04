@@ -32,11 +32,18 @@
   }
 }
 
-/* Tab with something new to explore (Training once the sample game is analysed): soft pulse until it is visited. */
-.app-tab.has-attention { position: relative; border-color: var(--c-acc-line); color: var(--c-acc-text); animation: app-tab-attention 1.8s ease-in-out infinite; }
-.app-tab.has-attention::after { content: ""; position: absolute; top: 5px; right: 5px; width: 8px; height: 8px; border-radius: 50%; background: var(--c-acc); }
-@keyframes app-tab-attention { 0%, 100% { background: transparent; box-shadow: 0 0 0 0 var(--c-acc-line); } 50% { background: var(--c-acc-soft2); box-shadow: 0 0 0 4px var(--c-acc-line); } }
+/* Tab with something new to explore (Training once the sample game is analysed): thin soft pulse until it is visited. */
+.app-tab.has-attention { position: relative; border-color: var(--c-acc-line); color: var(--c-acc-text); animation: app-tab-attention 2s ease-in-out infinite; }
+@keyframes app-tab-attention { 0%, 100% { background: transparent; box-shadow: 0 0 0 0 var(--c-acc-line); } 50% { background: var(--c-acc-soft2); box-shadow: 0 0 0 2px var(--c-acc-line); } }
 @media (prefers-reduced-motion: reduce) { .app-tab.has-attention { animation: none; background: var(--c-acc-soft2); } }
+
+/* Spotlight: the page dims around one element (thin pulsing ring), never blocking it or the page. */
+.spotlight { position: fixed; inset: 0; z-index: 900; pointer-events: none; animation: spotlight-in .35s ease both; }
+.spotlight-ring { position: fixed; border: 1.5px solid var(--c-acc); box-shadow: 0 0 0 100vmax rgba(0, 0, 0, .62); transition: left .35s ease, top .35s ease, width .35s ease, height .35s ease, border-radius .35s ease; animation: spotlight-pulse 1.4s ease-in-out infinite; }
+.spotlight-caption { position: fixed; max-width: min(240px, 70vw); padding: 7px 11px; border-radius: var(--app-radius-md); background: var(--c-surf2); border: 1px solid var(--c-acc-line); color: var(--c-text); font-size: var(--fs-sm); font-weight: 650; text-align: center; box-shadow: 0 6px 18px rgba(0, 0, 0, .45); }
+@keyframes spotlight-in { from { opacity: 0; } }
+@keyframes spotlight-pulse { 0%, 100% { outline: 0 solid transparent; } 50% { outline: 2px solid var(--c-acc-line); } }
+@media (prefers-reduced-motion: reduce) { .spotlight, .spotlight-ring { animation: none; transition: none; } }
 
 .app-tab.active {
   border-color: var(--c-acc-soft);

@@ -213,19 +213,6 @@
 .library-welcome-steps b { display: inline-grid; place-items: center; flex: none; width: 30px; height: 30px; border: 1px solid var(--c-acc-line); border-radius: 50%; background: var(--c-acc-soft); color: var(--c-acc-text); font-size: var(--fs-m); }
 .library-welcome .primary-button { min-height: var(--tap-xl); padding: 0 32px; font-size: var(--fs-l); }
 .library-welcome small { color: var(--c-mut); font-size: var(--fs-sm); }
-/* First analysed game: the row pulses and a finger (touch) or a cursor (mouse) taps it, to show that a row opens its analysis. */
-.library-card.is-hint { border-color: var(--c-acc); animation: library-hint-glow 1.6s ease-in-out 5; }
-@keyframes library-hint-glow { 0%, 100% { box-shadow: 0 0 0 0 var(--c-acc-line); background-color: var(--c-surf); } 50% { box-shadow: 0 0 0 5px var(--c-acc-line); background-color: var(--c-acc-soft2); } }
-.library-hint { position: absolute; top: 50%; left: 62%; width: 0; height: 0; pointer-events: none; }
-.library-hint svg { position: absolute; top: 0; left: 0; fill: var(--c-surf); filter: drop-shadow(0 2px 3px rgba(0, 0, 0, .45)); animation: library-hint-move 2.6s ease-in-out .6s 3 both; }
-.library-hint.is-mouse svg { fill: var(--c-text); stroke: var(--c-surf); }
-.library-hint i { position: absolute; top: -18px; left: -18px; width: 36px; height: 36px; border-radius: 50%; background: var(--c-acc); opacity: 0; animation: library-hint-ripple 2.6s ease-out .6s 3 both; }
-@keyframes library-hint-move { 0% { transform: translate(34px, 26px) scale(1); opacity: 0; } 20% { opacity: 1; } 50% { transform: translate(0, 0) scale(1); } 62% { transform: translate(0, 0) scale(.82); } 74% { transform: translate(0, 0) scale(1); } 100% { transform: translate(0, 0) scale(1); opacity: 0; } }
-@keyframes library-hint-ripple { 0%, 58% { opacity: 0; transform: scale(.3); } 62% { opacity: .55; transform: scale(.4); } 90%, 100% { opacity: 0; transform: scale(1.6); } }
-@media (prefers-reduced-motion: reduce) {
-  .library-card.is-hint { animation: none; box-shadow: 0 0 0 3px var(--c-acc-line); }
-  .library-hint { display: none; }
-}
 .library-sample-link {padding: 0; border: 0; background: none; color: var(--c-acc-text); font: inherit; font-weight: 700; text-decoration: underline; cursor: pointer; }
 .library-sample-link:hover { color: var(--c-acc); }
 @media (max-width: 560px) {
