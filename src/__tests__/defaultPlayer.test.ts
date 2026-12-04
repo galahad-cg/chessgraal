@@ -1,4 +1,5 @@
-import { adoptDefaultPlayer, getDefaultPlayer, setDefaultPlayer } from "../lib/defaultPlayer";
+import { adoptDefaultPlayer, adoptSamplePlayer, getDefaultPlayer, setDefaultPlayer } from "../lib/defaultPlayer";
+import { SAMPLE_PLAYER } from "../lib/samplePgn";
 import { resolvePlayerColor } from "../lib/diagnostic";
 
 beforeEach(() => localStorage.clear());
@@ -20,6 +21,18 @@ describe("defaultPlayer", () => {
     adoptDefaultPlayer(" Hikaru ");
     expect(getDefaultPlayer()).toBe("Hikaru");
     adoptDefaultPlayer("Magnus");
+    expect(getDefaultPlayer()).toBe("Hikaru");
+  });
+
+  it("la partie d'exemple suit son camp perdant sans écraser un pseudo réglé, et cède la place au premier vrai compte", () => {
+    setDefaultPlayer("Magnus");
+    adoptSamplePlayer();
+    expect(getDefaultPlayer()).toBe("Magnus");
+    localStorage.clear();
+    adoptSamplePlayer();
+    expect(getDefaultPlayer()).toBe(SAMPLE_PLAYER);
+    expect(resolvePlayerColor("Paul Morphy", SAMPLE_PLAYER, SAMPLE_PLAYER)).toBe("b");
+    adoptDefaultPlayer("Hikaru");
     expect(getDefaultPlayer()).toBe("Hikaru");
   });
 

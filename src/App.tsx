@@ -7,7 +7,8 @@ import { PositionSkeleton } from "./components/PositionSkeleton";
 import { useIsMobile } from "./lib/mobile";
 import type { ReviewResult } from "./lib/types";
 import { SAMPLE_PGN } from "./lib/samplePgn";
-import { loadLibrary, importPgnFile, addPgnToLibrary, removeLibraryDuplicates, removeLibraryGames, restoreLibraryGames, clearAllData, type LibraryGame } from "./lib/library";
+import { adoptSamplePlayer } from "./lib/defaultPlayer";
+import { loadLibrary, findLibraryGame,importPgnFile, addPgnToLibrary, removeLibraryDuplicates, removeLibraryGames, restoreLibraryGames, clearAllData, type LibraryGame } from "./lib/library";
 import { getAnalysis, hasValidAnalysis, clearAnalyses, loadAnalyses, removeAnalyses, saveAnalysis, type StoredAnalysis } from "./lib/analysisStore";
 import { clearEvaluationCache } from "./lib/evaluationCache";
 import { useTouchBoardArrows } from "./hooks/useTouchBoardArrows";
@@ -188,6 +189,20 @@ export default function App() {
     setReviewOrigin(origin);
     setReviewStarted(origin === "training");
     setActiveTab("results");
+  }
+
+  /** First launch, empty library: the sample game is imported and analysed, then Training opens on the exercises drawn from its mistakes. */
+  async function trySample() {
+    if (busy || bulkAnalysis) return;
+    addPgnToLibrary(SAMPLE_PGN);
+    setLibrary(loadLibrary());
+    const game = findLibraryGame(SAMPLE_PGN);
+    if (!game) return;
+    adoptSamplePlayer();
+    const failure = await analyze(game, { openResult: false });
+    if (failure) return;
+    dismissFinished();
+    setActiveTab("training");
   }
 
   /** Click on « terminée »: one game opens; several go back to the list, scrolled to the last one analysed. */
@@ -426,7 +441,7 @@ export default function App() {
               onSync={sync.refresh}
               onNotice={setInfoToast}
               syncing={sync.syncing}
-              onAddSample={() => { addPgnToLibrary(SAMPLE_PGN); setLibrary(loadLibrary()); }}
+              onTrySample={() => void trySample()}
               onOpenSettings={() => { setHighlightPlayer(true); setSettingsOpen(true); }}
               onRemoveDuplicates={handleRemoveDuplicates}
               onDeleteGames={handleDeleteGames}

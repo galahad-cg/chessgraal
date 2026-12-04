@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Search, ChevronRight, ChevronDown, FileUp, MoreHorizontal } from 'lucide-react';
+import { Search, ChevronRight, ChevronDown, FileUp, MoreHorizontal, Play } from 'lucide-react';
 import SearchField from '../SearchField';
 import SelectField from '../SelectField';
 
@@ -43,7 +43,8 @@ type LibraryPanelProps = {
   onNotice?: (message: string) => void;
   syncing?: boolean;
   /** Adds the sample game to the library (welcome card of the empty library). */
-  onAddSample?: () => void;
+  /** Empty library: imports the sample game, analyses it and opens the exercises drawn from its mistakes. */
+  onTrySample?: () => void;
   onOpenSettings?: () => void;
   onRemoveDuplicates?: () => void;
   onResetAll?: () => void;
@@ -72,7 +73,7 @@ export default function LibraryPanel({
   onSync,
   onNotice,
   syncing = false,
-  onAddSample,
+  onTrySample,
   onOpenSettings,
   onRemoveDuplicates,
   onResetAll,
@@ -426,7 +427,10 @@ export default function LibraryPanel({
               <li><b>3</b>{t("library.step3")}</li>
             </ol>
             {onImport && <button type="button" className="primary-button" title={t("library.importMineTitle")} onClick={onImport}><FileUp size={16} aria-hidden="true" />{t("library.importMine")}</button>}
-            {onAddSample && <small>{t("library.sampleHint")} <button type="button" className="library-sample-link" onClick={onAddSample}>{t("import.loadSample")}</button></small>}
+            {onTrySample && <>
+              <small>{t("library.sampleHint")}</small>
+              <button type="button" className="secondary-button" title={t("library.trySampleTitle")} onClick={onTrySample}><Play size={16} aria-hidden="true" />{t("library.trySample")}</button>
+            </>}
           </div>
         ) : filteredGames.length === 0 ? (
           <div className="library-empty">

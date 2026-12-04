@@ -182,6 +182,8 @@ export const fr = {
   "library.importMine": "Importer",
   "library.importMineTitle": "Importer mes parties",
   "library.sampleHint": "Pas de partie sous la main ?",
+  "library.trySample": "Essayer avec une partie d’exemple",
+  "library.trySampleTitle": "Analyse une partie célèbre et te propose des exercices tirés de ses erreurs, sans rien importer",
   "library.noneFound": "Aucune partie trouvée",
   "library.noneFoundHint": "Essaie de modifier ta recherche ou tes filtres.",
   "library.resetFilters": "Réinitialiser les filtres",
