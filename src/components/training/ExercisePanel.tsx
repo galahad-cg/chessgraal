@@ -8,7 +8,7 @@ import { useExerciseBoardView } from "./useExerciseBoardView";
 import { useExerciseControls } from "./useExerciseControls";
 import { useExerciseState } from "./useExerciseState";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Check, CircleHelp, Minus, X } from "lucide-react";
+import { Check, Minus, X } from "lucide-react";
 import { useReferenceEval } from "../PositionCoach";
 import { whitePovScore } from "../../lib/reviewFormat";
 import { L } from "../../lib/hints/core";
@@ -147,7 +147,8 @@ export default function ExercisePanel({
     ? question.choices.map((choice, index) => ({ choice, key: ANSWER_KEYS[index] })).filter(({ choice }, index) => (!choice.uci || settings.showArrows) && !refusedAsk.includes(index)).map(({ choice, key }) => ({
       key,
       label: key,
-      icon: choice.uci ? <ArrowGlyph uci={choice.uci} orientation={move.color === "w" ? "white" : "black"} color="var(--app-text)" size={22} /> : <CircleHelp size={22} aria-hidden="true" />,
+      keyLabel: choice.uci ? undefined : "?",
+      icon: null,
       onClick: () => { setHoveredPick(null); answerQuestion(choice); },
       onHover: choice.uci ? (on: boolean) => setHoveredPick(on ? question.choices.indexOf(choice) : null) : undefined,
     }))
