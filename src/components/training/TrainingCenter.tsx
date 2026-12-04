@@ -479,7 +479,7 @@ function TrainingCenter({ active = true, sessionRequest = null, onOpenGame, onBa
         <div className="theme-level-filter atelier-switch" role="group" aria-label={group.label}>
           {group.entries.map((entry) => <button key={entry.id} type="button" className={entry.id === shownTab ? "is-active" : ""} aria-pressed={entry.id === shownTab} onClick={() => selectTab(entry.id)}>{t(`training.tab.${entry.id}`)}</button>)}
         </div>
-        {compactHome && !activeMove && shownTab === "progress" && <div className="training-home-compact">{homeActions(false)}</div>}
+        {compactHome && !activeMove && shownTab === "progress" && <div className="training-home-compact">{homeActions()}</div>}
         {tabContent}
       </>;
     }
@@ -516,11 +516,10 @@ function TrainingCenter({ active = true, sessionRequest = null, onOpenGame, onBa
       <button type="button" className="secondary-button" title={L("Essayer les problèmes", "Try the puzzles")} onClick={() => setInspectorTab("puzzles")}><PuzzleIcon size={16} aria-hidden="true" />{L("Problèmes", "Puzzles")}</button>
     </div>;
   }
-  // `withWeakness`: the « Point faible n°1 » button (already carried by the Review's card on phone).
   function abandonPaused() { clearPausedSession(); setPaused(null); setConfirmAbandon(false); }
   const dailyTitle = L("Problème du jour", "Daily puzzle") + " · " + (dailyPuzzle.status === "solved" ? L("réussi aujourd’hui", "solved today") : dailyPuzzle.status === "failed" ? L("raté aujourd’hui, il reviendra en révision", "missed today, it will come back for review") : dailyPuzzle.rating ? L(`classement ${dailyPuzzle.rating}`, `rating ${dailyPuzzle.rating}`) : "…")
     + (dailyPuzzle.streak > 0 ? ` · ${L(`série de ${dailyPuzzle.streak} jour${dailyPuzzle.streak > 1 ? "s" : ""}`, `${dailyPuzzle.streak}-day streak`)}` : "");
-  function homeActions(withWeakness = true) {
+  function homeActions() {
     // An interrupted session comes first (resume / abandon); the other launches stay offered, but would replace it: confirmation.
     const resuming = !sessionActive && pausedItems.length > 0;
     return <>
@@ -533,7 +532,6 @@ function TrainingCenter({ active = true, sessionRequest = null, onOpenGame, onBa
         <button type="button" className="primary-button" onClick={() => startSession()} disabled={sessionActive}><Play size={16} aria-hidden="true" />{t("training.start", { count: Math.min(items.length, 10) })}</button>
       </div>}
       <div className="training-focus-sessions">
-        {withWeakness && topWeakness && topWeaknessCount > 0 && <button type="button" className="secondary-button" title={topWeakness.title} onClick={() => startSession(topWeakness.id)} disabled={!topWeaknessCount || sessionActive}><Target size={16} aria-hidden="true" />{L("Point faible", "Weakness")} · {topWeaknessCount}</button>}
         {FOCUS_SESSIONS.filter(({ id }) => (focusCounts.get(id) ?? 0) > 0).map(({ id }) => {
           const Icon = FOCUS_ICON[id] ?? Target;
           return <button key={id} type="button" className="secondary-button" onClick={() => startSession(id)} disabled={!focusCounts.get(id) || sessionActive}><Icon size={16} aria-hidden="true" />{t(`training.focus.${id}`)} · {focusCounts.get(id)}</button>;
