@@ -1,6 +1,6 @@
 import { fetchChessComRange } from "./chesscom";
 import { fetchLichessRange } from "./lichess";
-import { getDefaultPlayer } from "./defaultPlayer";
+import { getOwnPlayer } from "./defaultPlayer";
 import { DAY_MS } from "./numbers";
 
 /**
@@ -60,7 +60,7 @@ export function rememberSyncAccount(site: SyncSite, username: string, syncedUnti
  * (games already in the library are discarded) instead of sending back to the import. False if no username is set.
  */
 export function rememberDefaultPlayerAccount(site: SyncSite = "chesscom", now = Date.now()): boolean {
-  const name = getDefaultPlayer();
+  const name = getOwnPlayer();
   if (!name) return false;
   rememberSyncAccount(site, name, isoDay(now - MAX_SYNC_DAYS * DAY_MS));
   return true;

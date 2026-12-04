@@ -4,7 +4,7 @@ import { useState } from "react";
 import { fetchChessComRange } from "../lib/chesscom";
 import { fetchLichessRange } from "../lib/lichess";
 import { rememberSyncAccount, type SyncSite } from "../lib/gameSync";
-import { adoptDefaultPlayer, getDefaultPlayer } from "../lib/defaultPlayer";
+import { adoptDefaultPlayer, getOwnPlayer } from "../lib/defaultPlayer";
 import { SAMPLE_PGN } from "../lib/samplePgn";
 import { useI18n } from "../hooks/useI18n";
 import SelectField from "./SelectField";
@@ -65,7 +65,7 @@ export default function ImportView({
 }: ImportViewProps) {
   const { t } = useI18n();
   const [site, setSite] = useState<"chesscom" | "lichess">("chesscom");
-  const [chessComUser, setChessComUser] = useState(getDefaultPlayer);
+  const [chessComUser, setChessComUser] = useState(getOwnPlayer);
   const [dateFrom, setDateFrom] = useState(() => `${new Date().toISOString().slice(0, 7)}-01`);
   const [dateTo, setDateTo] = useState(() => new Date().toISOString().slice(0, 10));
   const [chessComStatus, setChessComStatus] = useState("");

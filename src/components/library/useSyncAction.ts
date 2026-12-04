@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useI18n } from "../../hooks/useI18n";
-import { getDefaultPlayer } from "../../lib/defaultPlayer";
+import { getOwnPlayer } from "../../lib/defaultPlayer";
 import { loadSyncAccounts, rememberDefaultPlayerAccount, SITE_LABEL, type SyncChoice, type SyncSite } from "../../lib/gameSync";
 
 /**
@@ -10,7 +10,7 @@ import { loadSyncAccounts, rememberDefaultPlayerAccount, SITE_LABEL, type SyncCh
 export function useSyncAction(onSync: (choice: SyncChoice) => void, onImport?: () => void, onNotice?: (message: string) => void) {
   const { t } = useI18n();
   const [accounts, setAccounts] = useState(loadSyncAccounts);
-  const defaultPlayer = getDefaultPlayer();
+  const defaultPlayer = getOwnPlayer();
   /** Targeted platforms: « all » = remembered accounts (Chess.com if none). */
   function sitesOf(choice: SyncChoice): SyncSite[] {
     return choice === "all" ? (accounts.length ? accounts.map((account) => account.site) : ["chesscom"]) : [choice];

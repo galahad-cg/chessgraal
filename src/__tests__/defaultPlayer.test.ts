@@ -1,4 +1,4 @@
-import { adoptDefaultPlayer, adoptSamplePlayer, getDefaultPlayer, setDefaultPlayer } from "../lib/defaultPlayer";
+import { adoptDefaultPlayer, adoptSamplePlayer, getDefaultPlayer, getOwnPlayer, setDefaultPlayer } from "../lib/defaultPlayer";
 import { SAMPLE_PLAYER } from "../lib/samplePgn";
 import { resolvePlayerColor } from "../lib/diagnostic";
 
@@ -34,6 +34,14 @@ describe("defaultPlayer", () => {
     expect(resolvePlayerColor("Paul Morphy", SAMPLE_PLAYER, SAMPLE_PLAYER)).toBe("b");
     adoptDefaultPlayer("Hikaru");
     expect(getDefaultPlayer()).toBe("Hikaru");
+  });
+
+  it("the sample's side is followed but is not offered as the user's own username", () => {
+    adoptSamplePlayer();
+    expect(getDefaultPlayer()).toBe(SAMPLE_PLAYER);
+    expect(getOwnPlayer()).toBe("");
+    setDefaultPlayer("Magnus");
+    expect(getOwnPlayer()).toBe("Magnus");
   });
 
   it("un champ vide efface le pseudo", () => {

@@ -11,6 +11,12 @@ export function getDefaultPlayer(): string {
   }
 }
 
+/** The user's own username: the sample game's side followed by « Try with a sample game » is not one, so no field or fetch takes it for the user's. */
+export function getOwnPlayer(): string {
+  const name = getDefaultPlayer();
+  return name === SAMPLE_PLAYER ? "" : name;
+}
+
 /** Import of a chess.com / lichess account: this username becomes the followed player's, but only if none is already set (or only the sample game's). */
 export function adoptDefaultPlayer(name: string): void {
   const current = getDefaultPlayer();
