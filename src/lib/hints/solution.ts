@@ -169,7 +169,7 @@ function mergeSavedThreat(reasons: string[]): string[] {
 }
 
 /**
- * How a capture is said: « to recapture the queen » when it restores the material lost on the previous move,
+ * How a capture is said: « to recapture the queen » when it exactly restores the material lost (a piece worth more than the deficit is not a "recapture": it falls to the trade / capture wordings),
  * « to trade queens » when the piece taken can be recaptured at equal value, otherwise « to capture a queen ».
  */
 function captureWording(before: Chess, after: Chess, move: Move, continuesExchange = false): string {
@@ -179,7 +179,7 @@ function captureWording(before: Chess, after: Chess, move: Move, continuesExchan
   const me = move.color;
   const foe = me === "w" ? "b" : "w";
   const balanceBefore = materialOf(before, me) - materialOf(before, foe);
-  if (!move.isEnPassant() && balanceBefore < 0 && balanceBefore + PIECE_VALUES[taken] >= 0) return L(` pour reprendre ${definite(taken)} ${PIECE_NAMES[taken]}`, ` to win back the ${PIECE_NAMES[taken]}`);
+  if (!move.isEnPassant() && balanceBefore < 0 && balanceBefore + PIECE_VALUES[taken] === 0) return L(` pour reprendre ${definite(taken)} ${PIECE_NAMES[taken]}`, ` to win back the ${PIECE_NAMES[taken]}`);
   if (after.attackers(move.to, foe).length > 0 && PIECE_VALUES[taken] === PIECE_VALUES[move.piece]) {
     return taken === move.piece ? L(` pour échanger les ${PIECE_NAMES[taken]}s`, ` to trade ${PIECE_NAMES[taken]}s`) : L(" pour échanger des pièces de même valeur", " to trade pieces of equal value");
   }

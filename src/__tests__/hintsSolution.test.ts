@@ -23,7 +23,13 @@ describe("solutionExplanation : échanges, reprises et fianchetto", () => {
   });
 
   it("parle de reprise quand on reprend la pièce qu'on vient de perdre", () => {
-    expect(solutionExplanation("3k4/8/8/8/8/8/6K1/3q3R w - - 0 1", "h1d1")).toContain("pour reprendre la dame");
+    expect(solutionExplanation("r2k4/8/8/8/8/8/6K1/3q3R w - - 0 1", "h1d1")).toContain("pour reprendre la dame");
+  });
+
+  it("ne parle pas de reprise quand la prise rapporte plus que le matériel perdu (un pion de retard, un cavalier pris)", () => {
+    // 4.dxe5 Fxf3: Black is a pawn down and takes a knight (the move is also an exchange of equal pieces): not « pour reprendre le cavalier ».
+    const text = solutionExplanation("rn1qkbnr/ppp2ppp/2p5/4P3/2B3b1/5N2/PPPP1PPP/RNBQK2R b KQkq - 0 4", "g4f3") ?? "";
+    expect(text).not.toContain("reprendre");
   });
 
   it("annonce le fianchetto", () => {
