@@ -98,7 +98,7 @@ export const fr = {
   "settings.coachVoice": "Voix",
   "settings.coachVoiceHint": "Lit ses bulles à voix haute.",
   "settings.opponentMoves": "Commenter les coups de l'adversaire",
-  "settings.opponentMovesHint": "Bilan : Galahad, les flèches de meilleurs coups et les variantes suivent aussi les coups de l'adversaire. Décoché, Galahad se tait sur ces coups, et les flèches et variantes ne portent que sur tes coups (les flèches rouges restent).",
+  "settings.opponentMovesHint": "Bilan : décoché, Galahad ne commente que tes coups, sans flèche ni variante sur ceux de l'adversaire (les flèches rouges restent).",
   "settings.phoneVoice": "Voix du téléphone",
   "settings.phoneVoiceName": "Voix {n} · {name}",
   "settings.voiceTest": "Bonjour, je suis Galahad.",
