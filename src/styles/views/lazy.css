@@ -1439,7 +1439,7 @@ button.candidate-step:disabled { opacity: .4; cursor: not-allowed; }
   .game-review-layout .review-live-workspace > .review-eval-bar { grid-row: 3; grid-column: 1; }
   /* « At the very top » setting: the evaluation bar becomes a horizontal strip stuck to the top of the screen. */
   .game-review-layout .review-live-workspace[data-eval-bar="top"] { position: relative; padding-top: 24px; }
-  .game-review-layout .review-live-workspace[data-eval-bar="top"] > .review-eval-bar { position: absolute; top: 6px; left: var(--edge, 8px); right: var(--edge, 8px); z-index: 2; width: auto; height: 12px; border-radius: var(--app-radius-sm); overflow: hidden; grid-row: auto; grid-column: auto; }
+  .game-review-layout .review-live-workspace[data-eval-bar="top"] > .review-eval-bar { position: absolute; top: 11px; left: var(--edge, 8px); right: var(--edge, 8px); z-index: 2; width: auto; height: 12px; border-radius: var(--app-radius-sm); overflow: hidden; grid-row: auto; grid-column: auto; }
   .game-review-layout .review-live-workspace[data-eval-bar="top"] > .review-live-board-panel { grid-column: 1 / -1; }
   .game-review-layout .review-live-workspace[data-eval-bar="top"] .review-eval-fill { top: 0; bottom: 0; right: auto; left: 0; width: var(--eval-share); height: auto !important; transition: width .25s ease; }
   .game-review-layout .review-live-workspace[data-eval-bar="top"] .review-eval-bar.flipped .review-eval-fill { left: auto; right: 0; }
@@ -1619,7 +1619,7 @@ button.candidate-step:disabled { opacity: .4; cursor: not-allowed; }
   .exercise-panel-workspace .calc-session > .trap-practice { flex: 1 1 auto; grid-template-rows: auto auto; align-content: space-between; }
   /* Large screen: evaluation bar at the top, as in the Review (on a small screen, there is no room for Galahad). */
   @media (min-height: 740px) {
-    .exercise-panel-workspace .review-live-workspace:has(.trap-session) > .review-eval-bar { display: block; position: absolute; top: 6px; left: var(--edge, 8px); right: var(--edge, 8px); z-index: 2; width: auto; height: 12px; margin: 0; border-radius: var(--app-radius-sm); overflow: hidden; }
+    .exercise-panel-workspace .review-live-workspace:has(.trap-session) > .review-eval-bar { display: block; position: absolute; top: 11px; left: var(--edge, 8px); right: var(--edge, 8px); z-index: 2; width: auto; height: 12px; margin: 0; border-radius: var(--app-radius-sm); overflow: hidden; }
     .exercise-panel-workspace .review-live-workspace:has(.trap-session) .review-eval-fill { top: 0; bottom: 0; right: auto; left: 0; width: var(--eval-share); height: auto !important; transition: width .25s ease; }
     .exercise-panel-workspace .review-live-workspace:has(.trap-session) .review-eval-bar.flipped .review-eval-fill { left: auto; right: 0; }
     .exercise-panel-workspace .review-live-workspace:has(.trap-session) .review-eval-bar { background: linear-gradient(to right, var(--eval-white) var(--eval-share), var(--eval-black, var(--c-line)) 0); }
@@ -1639,7 +1639,7 @@ button.candidate-step:disabled { opacity: .4; cursor: not-allowed; }
   .exercise-panel-workspace .review-live-board-panel { order: -2; flex: 0 0 auto; padding: 0; border-radius: 0; }
   .exercise-panel-workspace .review-live-board { width: 100%; margin: 0; border-radius: 0; }
   /* Same board (--pos-board-top) and same avatar → board gap (16 px) as in Position: Galahad does not jump from one tab to the other. */
-  .exercise-panel-workspace { --coach-pad: 18px; }
+  .exercise-panel-workspace { --coach-pad: 8px; }
   .exercise-panel-workspace .coach-chat { order: -3; box-sizing: border-box; height: var(--coach-slot); margin: 0; padding: 6px var(--coach-pad) 16px; justify-content: flex-end; overflow: clip; overflow-clip-margin: 24px; }
   .exercise-panel-workspace .coach-message:not(.plain) { --coach-gap: 12px; display: flex; flex: 1 1 0; align-items: flex-end; min-height: 0; overflow: visible; }
   .exercise-panel-workspace .coach-message:not(.plain) .coach-avatar { position: relative; flex: 0 0 auto; width: 68px; height: 68px; }
@@ -1721,9 +1721,9 @@ button.candidate-step:disabled { opacity: .4; cursor: not-allowed; }
   /* Progress badge: exercise number in bold, total discreet, and a thin gauge below. */
   /* Galahad disabled: no head to overhang, the badge takes the avatar's place, to the left of the bubble. */
   .exercise-panel-workspace:has(.coach-message.plain) .coach-chat { padding-left: calc(var(--coach-pad) + 68px); }
-  .exercise-panel-workspace:has(.coach-message.plain) .inspector-session { top: calc(var(--coach-slot) - 16px - 36px); left: var(--coach-pad); margin-left: 0; }
+  .exercise-panel-workspace:has(.coach-message.plain) .inspector-session { top: calc(var(--coach-slot) - 48px - 36px); left: var(--coach-pad); margin-left: 0; }
   /* The badge (52 px) is centred on the avatar (68 px): both start from the same side padding. */
-  .exercise-panel-workspace .inspector-session { position: absolute; z-index: 1; left: calc(var(--coach-pad) + 8px); top: calc(var(--coach-slot) - 16px - 68px - 36px); display: flex; flex-direction: column; align-items: stretch; gap: 3px; width: 52px; margin-left: 0; padding: 0; border: 0; background: none; text-align: center; }
+  .exercise-panel-workspace .inspector-session { position: absolute; z-index: 1; left: calc(var(--coach-pad) + 8px); top: calc(var(--coach-slot) - 48px - 68px - 36px); display: flex; flex-direction: column; align-items: stretch; gap: 3px; width: 52px; margin-left: 0; padding: 0; border: 0; background: none; text-align: center; }
 }
 /* « 1/10 » badge above Galahad's head, phone as computer. */
 @media (min-width: 901px) and (pointer: fine) {
@@ -2643,3 +2643,9 @@ div.line-nav > button:active:not(:disabled) { transform: scale(.97); filter: bri
 .training-home-launch { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 10px; }
 .training-home-launch > :is(.training-home-actions, .training-focus-sessions) { display: contents; }
 .training-home-launch.training-home-launch.training-home-launch :is(.training-home-actions, .training-focus-sessions) > button { flex: 0 0 auto; min-width: 150px; }
+/* Phone: the Review has the player's banner (32 px) between Galahad and the board. Position and Exercise keep that band empty,
+   so his head and bubble stay at the same height (and the board at the same place) from one screen to the other. */
+@media (max-width: 900px), (pointer: coarse) {
+  .review-layout.position-layout.game-review-layout .coach-chat.position-coach { padding-bottom: 44px; }
+  .exercise-panel-workspace .coach-chat, .exercise-panel-workspace .calc-session .coach-chat { padding-bottom: 48px; }
+}
