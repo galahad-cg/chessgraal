@@ -967,6 +967,7 @@ body.arrow-dragging [data-piece][style*="grabbing"] { opacity: 0 !important; }
 .candidate-skeleton { cursor:default; pointer-events:none; }
 .candidate-skeleton .candidate-rank { color:var(--c-mut2); }
 .sk { display:inline-block; vertical-align:middle; height:10px; border-radius: var(--app-radius-xs); background:linear-gradient(90deg, var(--c-line) 25%, var(--c-line2) 50%, var(--c-line) 75%); background-size:200% 100%; animation:sk-shimmer 1.6s ease-in-out infinite; }
+.candidate-explorer.is-idle .sk { animation:none; opacity:.5; }
 .sk-move { width:44px; }
 .sk-score { width:38px; }
 .sk-pv { width:72%; height:9px; }

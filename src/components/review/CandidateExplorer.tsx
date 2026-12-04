@@ -45,6 +45,8 @@ type CandidateExplorerProps = {
   /** Move actually played in the game (UCI) and its class: the line that starts with it carries the verdict badge. */
   playedUci?: string | null;
   playedClass?: string | null;
+  /** Position not analysed on purpose (opponent's move left uncommented): empty skeleton in the place of the lines, so the block does not vanish and reappear from one move to the next. */
+  idle?: boolean;
 };
 
 const FOLD_KEY = "chessgraal-variants-open-v1";
@@ -53,7 +55,7 @@ function readOpen(): boolean {
 }
 
 /** Stockfish's top 3 for the position, replayable half-move by half-move on the board. On desktop, the list is folded by default (Galahad first); the choice is remembered. */
-export default function CandidateExplorer({ fen, candidates, playedUci = null, playedClass = null }: CandidateExplorerProps) {
+export default function CandidateExplorer({ fen, candidates, playedUci = null, playedClass = null, idle = false }: CandidateExplorerProps) {
   // The engine gives scores from the point of view of the side that is playing; they are shown from White's point of view, like the evaluation bar (lichess, chess.com): +4.86 here is +4.86 on the bar.
   const whiteSign = fen.split(" ")[1] === "b" ? -1 : 1;
   const { lines, count, loading, error, retry, selected, selectedLine, ply, showLine, exitLine, setHovered, extraFrom, pendingIndex, evaluating } = candidates;
@@ -122,20 +124,20 @@ export default function CandidateExplorer({ fen, candidates, playedUci = null, p
   };
 
   return (
-    <section className={`candidate-explorer${unfolded ? "" : " is-folded"}`} aria-label={tr("rv.compareLines")}>
-      <button type="button" className="candidate-fold" aria-expanded={unfolded} onClick={toggle} disabled={selected !== null && !open}>
+    <section className={`candidate-explorer${unfolded ? "" : " is-folded"}${idle ? " is-idle" : ""}`} aria-label={tr("rv.compareLines")}>
+      <button type="button" className="candidate-fold" aria-expanded={unfolded} onClick={toggle} disabled={idle || (selected !== null && !open)}>
         {unfolded ? <ChevronDown size={14} aria-hidden="true" /> : <ChevronRight size={14} aria-hidden="true" />}
         {tr("rv.stockfishLines")}
       </button>
-      {error && <p className="candidate-error" role="alert">{error} <button type="button" className="secondary-button" onClick={retry}><RotateCcw size={16} aria-hidden="true" />{tr("rv.retry")}</button></p>}
-      {lines.length === 0 && !error && (
+      {error && !idle && <p className="candidate-error" role="alert">{error} <button type="button" className="secondary-button" onClick={retry}><RotateCcw size={16} aria-hidden="true" />{tr("rv.retry")}</button></p>}
+      {(idle || (lines.length === 0 && !error)) && (
         <>
         <div className="candidate-list" aria-hidden="true">
           {Array.from({ length: count }, (_, rank) => skeletonRow(rank))}
         </div>
         </>
       )}
-      {lines.length > 0 && (
+      {!idle && lines.length > 0 && (
         <>
           {/* Mobile: all the variations fit on a single row (one column per line, compact version beyond 3). */}
           <div ref={listRef} className={`candidate-list${lines.length + pendingRanks.length > 3 ? " is-compact" : ""}`} style={{ "--candidate-count": Math.max(3, lines.length + pendingRanks.length) } as CSSProperties}>
