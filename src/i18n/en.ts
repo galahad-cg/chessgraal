@@ -178,6 +178,7 @@ export const en: Record<MessageKey, string> = {
   "library.trySample": "Try with a sample game",
   "spotlight.game": "Open a game to see its analysis",
   "spotlight.training": "Then train on your mistakes",
+  "spotlight.next": "Step through the game with this arrow",
   "library.trySampleTitle": "Analyses a famous game and offers exercises drawn from its mistakes, nothing to import",
   "library.noneFound": "No games found",
   "library.noneFoundHint": "Try changing your search or filters.",

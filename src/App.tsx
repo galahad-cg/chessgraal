@@ -93,9 +93,12 @@ export default function App() {
   const [focusGame, setFocusGame] = useState<{ id: string; at: number } | null>(null);
   /** Sample game just analysed: the page dims around the game row, then around the Training tab, and leaves the choice to the user. */
   const [spot, setSpot] = useState<"game" | "training" | null>(null);
+  /** Then, once the sample game is open in the analysis: the page dims around the "next move" arrow, once. */
+  const [arrowSpot, setArrowSpot] = useState(false);
   useEffect(() => {
     if (activeTab === "library" && finished) dismissFinished();
     if (activeTab !== "library") { setFocusGame(null); setSpot(null); }
+    if (activeTab !== "library" && activeTab !== "results") setArrowSpot(false);
   }, [activeTab, finished, dismissFinished]);
   const mobile = useIsMobile();
   // Settings open as an overlay over the current page (close: cross, click outside or Escape).
@@ -206,6 +209,7 @@ export default function App() {
     if (failure) return;
     setFocusGame({ id: game.id, at: Date.now() });
     setSpot("game");
+    setArrowSpot(true);
   }
 
   /** Click on « terminée »: one game opens; several go back to the list, scrolled to the last one analysed. */
@@ -437,6 +441,9 @@ export default function App() {
           caption={spot === "game" ? t("spotlight.game") : t("spotlight.training")}
           onNext={() => setSpot(spot === "game" ? "training" : null)}
         />
+      )}
+      {arrowSpot && activeTab === "results" && result && (!mobile || reviewStarted) && (
+        <Spotlight target='[data-nav="next"]' caption={t("spotlight.next")} onNext={() => setArrowSpot(false)} />
       )}
 
       <div className="app-view" id="app-view" tabIndex={-1} data-tab={activeTab}>

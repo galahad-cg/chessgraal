@@ -179,6 +179,7 @@ export const fr = {
   "library.trySample": "Essayer avec une partie d’exemple",
   "spotlight.game": "Ouvre une partie pour voir son analyse",
   "spotlight.training": "Puis entraîne-toi sur tes erreurs",
+  "spotlight.next": "Avance coup par coup avec cette flèche",
   "library.trySampleTitle": "Analyse une partie célèbre et te propose des exercices tirés de ses erreurs, sans rien importer",
   "library.noneFound": "Aucune partie trouvée",
   "library.noneFoundHint": "Essaie de modifier ta recherche ou tes filtres.",

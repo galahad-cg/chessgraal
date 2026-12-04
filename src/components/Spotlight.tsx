@@ -16,6 +16,7 @@ type Box = { left: number; top: number; width: number; height: number; radius: n
 /** Dims the page around one element, with a thin pulsing ring on it. It never blocks the element or the page: the user decides what to do. */
 export default function Spotlight({ target, caption, onNext }: Props) {
   const [box, setBox] = useState<Box | null>(null);
+  const shown = box !== null;
   const nextRef = useRef(onNext);
   nextRef.current = onNext; // the caller’s closure changes at every render: timers must not restart
 
@@ -34,7 +35,7 @@ export default function Spotlight({ target, caption, onNext }: Props) {
             ? old
             : { left: r.left, top: r.top, width: r.width, height: r.height, radius },
         );
-      } else if (++missing > 90) {
+      } else if (++missing > 300) { // up to ~5 s: the analysis view may still be loading
         nextRef.current(); // the target does not exist (any more): move on
         return;
       }
@@ -46,10 +47,11 @@ export default function Spotlight({ target, caption, onNext }: Props) {
 
   useEffect(() => {
     const next = () => nextRef.current();
+    if (!shown) return; // the clock starts once the element is on screen
     const timer = window.setTimeout(next, STEP_MS);
     window.addEventListener("pointerdown", next, { capture: true, once: true });
     return () => { window.clearTimeout(timer); window.removeEventListener("pointerdown", next, { capture: true }); };
-  }, [target]);
+  }, [target, shown]);
 
   if (!box) return null;
   const vw = window.innerWidth;
