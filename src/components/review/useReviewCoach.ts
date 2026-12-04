@@ -17,7 +17,7 @@ const COACH_QUIET_MS = 160;
  */
 export function useReviewCoach({ showCoach, skipMove, guessMasked, index, depth, moves, currentMove, playerColor, reviewPositionFen, candidates, exploration, explorationLine, explorationAfterFen, explorationPly, setExplorationPly, previewPly }: {
   showCoach: boolean;
-  /** Game move by an opponent (depending on the setting): Galahad comments on it without reacting, and without variations or arrows (the clickable variation on his avatar is cut). */
+  /** Game move by an opponent (depending on the setting): Galahad stays silent on it: no comment, no variations or arrows (the clickable variation on his avatar is cut). Free exploration from that position is still commented. */
   skipMove: boolean;
   guessMasked: boolean;
   index: number;
@@ -46,8 +46,8 @@ export function useReviewCoach({ showCoach, skipMove, guessMasked, index, depth,
       const { fenBefore, fenAfter, uci, evalBefore, evalAfter, classification } = lastExplorationMove;
       return { fen: fenAfter, lines: evalAfter ? [evalAfter] : [], reference: evalBefore, selected: null, played: { fenBefore, uci, classification } };
     }
-    return currentMove ? reviewCoachInput(currentMove, depth, playerColor, moves[moves.indexOf(currentMove) - 1]) : silent;
-  }, [showCoach, guessMasked, candidates.selected, candidates.lines, candidates.ply, reviewPositionFen, playerColor, lastExplorationMove, explorationLine, previewPly, currentMove, depth, moves]);
+    return currentMove && !skipMove ? reviewCoachInput(currentMove, depth, playerColor, moves[moves.indexOf(currentMove) - 1]) : silent;
+  }, [showCoach, guessMasked, skipMove, candidates.selected, candidates.lines, candidates.ply, reviewPositionFen, playerColor, lastExplorationMove, explorationLine, previewPly, currentMove, depth, moves]);
   // The board changes move right away; the comment (heavier computation) follows in a non-blocking render,
   // and only once navigation has stopped when moves are scrolled quickly.
   const coachKey = `${index}|${candidates.selected}|${candidates.ply}|${lastExplorationMove?.fenAfter ?? ""}|${previewPly ?? ""}`;

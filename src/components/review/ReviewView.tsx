@@ -277,7 +277,7 @@ export default function ReviewView({ result, pgn, index, onIndexChange: setIndex
   }, [currentMove, currentClass, playerColor, opening, result.moves, language]);
   const pieces = boardPiecesForTheme(settings.pieceTheme);
 
-  // « Coups de l'adversaire » setting unchecked: no Galahad, no best-move arrows, no variations on its moves (red arrows kept).
+  // « Coups de l'adversaire » setting unchecked: Galahad says nothing, no best-move arrows, no variations on its moves (red arrows kept).
   const skipOpponent = !settings.opponentMoves && currentMove !== null && currentMove.color !== playerColor;
   const { coachInfo, coachScrubbing, avatarAction } = useReviewCoach({
     showCoach: settings.showCoach, skipMove: skipOpponent, guessMasked, index, depth, moves: result.moves, currentMove, playerColor, reviewPositionFen,
