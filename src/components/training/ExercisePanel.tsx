@@ -152,7 +152,11 @@ export default function ExercisePanel({
       onHover: choice.uci ? (on: boolean) => setHoveredPick(on ? question.choices.indexOf(choice) : null) : undefined,
     }))
     : [];
-  const candidates = useCandidateMoves({ move, fen, message, setMessage, mobile, cued: !!(question || weakness), ready: !free && !asksQuestion && !asksWeakness && hintLevel === 0 && !checking && !finished && !showSolution && !wrong && !exploring && stepIndex === 0 && !tentative });
+  // Phone, « Draw your checks and captures » step: a short demo until an arrow has been drawn (or the tip closed); Galahad then does not repeat the gesture.
+  const [arrowTipSeen, setArrowTipSeen] = useState(() => loadSeenTips().has("arrows"));
+  const dismissArrowTip = () => { if (!arrowTipSeen) setArrowTipSeen(markTipSeen("arrows").has("arrows")); };
+  const tipTaught = useMemo(() => mobile && !arrowTipSeen, [move]); // eslint-disable-line react-hooks/exhaustive-deps
+  const candidates = useCandidateMoves({ move, fen, message, setMessage, mobile, tipTaught, cued: !!(question || weakness), ready: !free && !asksQuestion && !asksWeakness && hintLevel === 0 && !checking && !finished && !showSolution && !wrong && !exploring && stepIndex === 0 && !tentative });
   const why = useWhyQuiz({ move, announced: context?.theme?.id, finished, exploring, showSolution, hintLevel, verdict, message });
   // As long as the refutation is to be found, the board does not show it: no red arrow, no marked squares, no exchange tally.
   const shownWrong = wrong && asksRefutation ? { ...wrong, refutationUci: null, marks: [], balance: null } : wrong;
@@ -201,9 +205,6 @@ export default function ExercisePanel({
   // Reading of the recommended line: one half-move at a time, with the arrows or the keyboard.
   // Arrow exercises (checks and captures): on desktop, only right click draws; on mobile, dragging.
   const arrowsOnly = candidates.asking || asksQuestion;
-  // Phone, « Draw your checks and captures » step: a short demo until an arrow has been drawn (or the tip closed).
-  const [arrowTipSeen, setArrowTipSeen] = useState(() => loadSeenTips().has("arrows"));
-  const dismissArrowTip = () => { if (!arrowTipSeen) setArrowTipSeen(markTipSeen("arrows").has("arrows")); };
   // « Que répond l'adversaire ? »: the answers are also arrows; drawing one (right click or long press) chooses it.
   const quizByArrow = asksRefutation && settings.showArrows && !arrowsOnly;
   const { lineFloor, showLineStep, exitLine, predicting, predictInput } = useSolutionLine({ lineSteps, askGuess: !free && !(finished && !showSolution), lineStartFen, lineIndex, setLineIndex, fen, tentative, message, wrong, finished, showSolution, verdict, punishments, mobile, setFen, setTentative, setMessage, clearAnnotations, playSound });
