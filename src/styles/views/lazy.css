@@ -2523,6 +2523,8 @@ div.line-nav > button:active:not(:disabled) { transform: scale(.97); filter: bri
 .exercise-actions .answer-choice[style*="--col"] .answer-key::before { background: color-mix(in srgb, var(--col) 82%, var(--board-light, #f0e0c4)); }
 .exercise-actions .answer-choice .answer-text { flex: 1 1 auto; flex-direction: row; align-items: center; justify-content: space-between; gap: 8px; padding: 6px 10px; }
 .exercise-actions .exercise-answers .answer-choice .answer-text { justify-content: flex-start; padding-block: 8px; }
+/* Answers written in full: no letter (the key stays the shortcut), the text is centred in the button. */
+.exercise-actions .exercise-answers .answer-choice:not([data-arrow-answer]) .answer-text { justify-content: center; text-align: center; }
 .training-inspector-content .exercise-actions .exercise-answers { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
 .training-inspector-content .exercise-actions .exercise-answers > button.answer-choice { min-height: 46px; font-size: var(--fs-sm); font-weight: 700; }
 .training-inspector-content .exercise-actions > button.answer-choice[data-arrow-answer] { font-size: var(--fs-xl); }

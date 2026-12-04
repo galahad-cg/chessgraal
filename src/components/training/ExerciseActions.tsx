@@ -119,7 +119,7 @@ export default function ExerciseActions({
   const answerButton = (answer: (typeof answers)[number]) => (
     <button key={answer.key} type="button" className="secondary-button answer-choice" style={(answer.onHover ? { "--col": ARROW_COLORS[ANSWER_KEYS.indexOf(answer.key)] } : undefined) as CSSProperties | undefined} data-arrow-answer={answer.text ? undefined : "true"} aria-keyshortcuts={answer.key} aria-label={answer.keyLabel ? answer.key : undefined} onClick={answer.onClick} onMouseEnter={() => answer.onHover?.(true)} onMouseLeave={() => answer.onHover?.(false)} onFocus={() => answer.onHover?.(true)} onBlur={() => answer.onHover?.(false)}>
       {/* The letter in a block of the answer's colour (that of its arrow): visible on every screen, it is also the keyboard shortcut. */}
-      <span className="answer-key" aria-hidden={answer.text ? "true" : undefined}>{answer.keyLabel ?? answer.key}</span>
+      {!answer.text && <span className="answer-key">{answer.keyLabel ?? answer.key}</span>}
       {(answer.text || answer.icon) && <span className="answer-text">{answer.text ? answer.label : null}{answer.icon}</span>}
     </button>
   );
