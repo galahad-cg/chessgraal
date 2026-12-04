@@ -515,6 +515,7 @@ export const fr = {
   "rv.gameSummary": "Résumé de la partie",
   "rv.startReview": "Démarrer",
   "rv.startReviewTitle": "Démarrer le Bilan",
+  "rv.startReviewAt": "Démarrer au coup {move}",
   "rv.captionMobile": "Touche la courbe pour ouvrir le Bilan à ce coup, ou fais-y glisser le doigt pour viser un coup, puis touche la miniature ; pince à deux doigts pour zoomer.",
   "rv.openThisMove": "Ouvrir ce coup",
   "rv.captionChart": "Évaluation du point de vue des Blancs. Sélectionne un point pour examiner cette position.",

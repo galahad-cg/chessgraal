@@ -429,6 +429,8 @@ export default function ReviewView({ result, pgn, index, onIndexChange: setIndex
       arrows: greenArrowUci ? [{ startSquare: greenArrowUci.slice(0, 2), endSquare: greenArrowUci.slice(2, 4), color: "#86d66f" }] : [],
     }} />
   ), [stuckPieceKey, boardEpoch, pieces, liveBoardFen, animateBoard, lineIntro, orientation, forkShown, previewPly, boardSquareStyles, greenArrowUci, dropPiece]);
+  // The review opens on the move aimed on the curve: the button says so instead of a bare "Start".
+  const startLabel = currentMove ? tr("rv.startReviewAt", { move: `${currentMove.moveNumber}${currentMove.color === "w" ? "." : "…"} ${L(frenchSan(currentMove.san), currentMove.san)}` }) : tr("rv.startReview");
   if (mobile && !started) {
     return (
       <section className="review-intro" aria-label={tr("rv.gameSummary")}>
@@ -444,7 +446,7 @@ export default function ReviewView({ result, pgn, index, onIndexChange: setIndex
           deferSelect
           onAim={(ply) => goTo(ply, true)}
         />
-        <button type="button" className="primary-button" title={tr("rv.startReviewTitle")} onClick={() => setStarted(true)}><Play size={16} aria-hidden="true" />{tr("rv.startReview")}</button>
+        <button type="button" className="primary-button" title={currentMove ? startLabel : tr("rv.startReviewTitle")} onClick={() => setStarted(true)}><Play size={16} aria-hidden="true" />{startLabel}</button>
       </section>
     );
   }
