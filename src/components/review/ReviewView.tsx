@@ -170,7 +170,9 @@ export default function ReviewView({ result, pgn, index, onIndexChange: setIndex
   // The move that ends the game (mate, resignation, draw, stalemate) is always commented, animation included, whatever the setting.
   // « Coups de l'adversaire » setting unchecked: Galahad stays but only reacts (avatar alone, on the tracked player's side), no best-move arrows, no variations on its moves (red arrows kept).
   const endsGame = currentMove !== null && (currentMove.san.endsWith("#") || (currentMove === result.moves.at(-1) && (result.game.headers.Result ?? "*") !== "*"));
-  const skipOpponent = !settings.opponentMoves && currentMove !== null && currentMove.color !== playerColor && !endsGame;
+  // Opponent move with the setting off: no variations or arrows (only line 1, already known), whatever the move; Galahad comments on it only if it ends the game.
+  const quietOpponent = !settings.opponentMoves && currentMove !== null && currentMove.color !== playerColor;
+  const skipOpponent = quietOpponent && !endsGame;
   // Next move, then previous move: their variations are computed in advance to be displayed right away.
   const prefetchFens = useMemo(
     // Opponent's moves left uncommented have no variations: they are not prepared.
@@ -188,7 +190,7 @@ export default function ReviewView({ result, pgn, index, onIndexChange: setIndex
     playBoardSound,
     count: lineCount,
     openFrom: currentMove?.fenAfter,
-    lazy: skipOpponent,
+    lazy: quietOpponent,
   });
   const lineFen = candidates.lineFen;
 
@@ -284,7 +286,7 @@ export default function ReviewView({ result, pgn, index, onIndexChange: setIndex
   const pieces = boardPiecesForTheme(settings.pieceTheme);
 
   const { coachInfo, coachScrubbing, coachFresh, avatarAction } = useReviewCoach({
-    showCoach: settings.showCoach, skipMove: skipOpponent, guessMasked, index, depth, moves: result.moves, currentMove, playerColor, reviewPositionFen,
+    showCoach: settings.showCoach, skipMove: quietOpponent, guessMasked, index, depth, moves: result.moves, currentMove, playerColor, reviewPositionFen,
     candidates, exploration, explorationLine, explorationAfterFen, explorationPly, setExplorationPly, previewPly,
   });
 
@@ -477,7 +479,7 @@ export default function ReviewView({ result, pgn, index, onIndexChange: setIndex
               </div>
               <ReviewBoardOverlays
                 showArrows={settings.showArrows}
-                showBestArrows={!skipOpponent}
+                showBestArrows={!quietOpponent}
                 orientation={orientation}
                 pieces={pieces}
                 boardFen={liveBoardFen}
@@ -545,7 +547,7 @@ export default function ReviewView({ result, pgn, index, onIndexChange: setIndex
               <ReviewMoveList moves={result.moves} index={index} masked={guessMasked} variationTrail={variationTrail} tab={inspectorTab} shownClass={shownClass} noted={noted} onSelect={(ply) => goTo(ply)} />
               {/* Stays available in a variation: the note attaches to the game move from which the variation starts (its label names it). */}
               {!mobile && !guessMasked && inspectorTab === "coup" && <MoveNote gameId={gameId} ply={index} label={noteLabel} onEdit={() => setNoteDialogPly(index)} />}
-              {currentMove && !guessMasked && <CandidateExplorer fen={reviewPositionFen} candidates={candidates} playedUci={currentMove.uci} playedClass={currentClass} idle={skipOpponent} />}
+              {currentMove && !guessMasked && <CandidateExplorer fen={reviewPositionFen} candidates={candidates} playedUci={currentMove.uci} playedClass={currentClass} idle={quietOpponent} />}
               {coachInfo && !coachScrubbing && inspectorTab === "coup" && <LifeReactionContext.Provider value={around.reaction}><TermOpenContext.Provider value={onTermOpen}><PositionCoach info={coachInfo} silent={around.silent} thinking={candidates.loading} delta={around.delta} muteWhileHeld coachStyle={settings.coachStyle} white={playerColor === "w"} badge={around.badge} motif={around.motif} avatarAction={avatarAction} tablebase={around.tablebase} /></TermOpenContext.Provider></LifeReactionContext.Provider>}
               {/* During fast scrolling, the bubble stays in place with the typing dots instead of vanishing (and the move list does not rise under the finger). */}
               {coachScrubbing && settings.showCoach && !guessMasked && inspectorTab === "coup" && <PositionCoach info={null} thinking coachStyle={settings.coachStyle} white={playerColor === "w"} />}
