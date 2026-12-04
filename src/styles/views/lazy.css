@@ -1307,7 +1307,7 @@ button.candidate-step:disabled { opacity: .4; cursor: not-allowed; }
   .review-layout:not(.position-layout) .review-live-inspector > .inspector-coach-tab > .coach-chat.position-coach { box-sizing: border-box; height: 134px; }
   .review-layout:not(.position-layout) .review-live-inspector > .inspector-coach-tab > .coach-chat.position-coach :is(.coach-message, .coach-bubble) { max-height: 100%; }
   /* Position: same fixed-height bubble as in the Review, and the arrows right below (at the same height as there); the move list, which grows, comes after. */
-  .position-layout .review-live-inspector > .inspector-coach-tab > .coach-chat.position-coach { order: -3; box-sizing: border-box; height: 134px; margin: 0 14px; padding: 0 0 18px; }
+  .position-layout .review-live-inspector > .inspector-coach-tab > .coach-chat.position-coach { order: -3; box-sizing: border-box; height: 134px; margin: 0; padding: 0 0 18px; }
   .position-layout .review-live-inspector > .inspector-coach-tab > .coach-chat.position-coach :is(.coach-message, .coach-bubble) { max-height: 100%; }
   .position-layout .review-live-inspector > .inspector-coach-tab > .line-nav { order: -2; margin-top: 6px; }
   /* !important: `alignCoachWithBoard` sets an inline padding-bottom (old alignment on the board's bottom), pointless now that Galahad is at the top. */
@@ -1728,8 +1728,18 @@ button.candidate-step:disabled { opacity: .4; cursor: not-allowed; }
 /* « 1/10 » badge above Galahad's head, phone as computer. */
 @media (min-width: 901px) and (pointer: fine) {
   .exercise-panel-workspace .training-inspector { position: relative; }
-  /* Galahad is at the top: the « 1/10 » counter is in the « Exercise N/M » tab, the badge disappears (its gauge under the tabs passed for an active tab). */
-  .exercise-panel-workspace .training-inspector .inspector-session { display: none; }
+  /* Same box as the Review and Position panels (same left and right edges): the exercise screen no longer sits 13 px further in. */
+  .training-center.is-exercising { padding-inline: 0; }
+  /* Galahad is at the top, as in Review and Position: the (hidden) tab bar's 49 px stay empty, so his head and bubble keep the same X and Y whatever the screen.
+     The « Exercise N/M » count and its gauge sit in that band, not clickable. */
+  .exercise-panel-workspace:not(.training-home) .training-inspector::before { content: ""; flex: 0 0 49px; }
+  /* No scrollbar gutter in the exercise panel (it still scrolls): it would take 10 px on the right and make the bubble narrower than in Review and Position. */
+  .exercise-panel-workspace:not(.training-home) .training-inspector-content { scrollbar-gutter: auto; scrollbar-width: none; }
+  .exercise-panel-workspace:not(.training-home) .training-inspector .inspector-session { position: absolute; z-index: 1; top: 0; left: 14px; right: 14px; height: 49px; display: flex; flex-direction: row; align-items: center; gap: 12px; width: auto; margin: 0; pointer-events: none; }
+  .exercise-panel-workspace .training-inspector .inspector-session > div:first-child { flex: 0 1 auto; min-width: 0; }
+  .exercise-panel-workspace .training-inspector .inspector-session strong { padding: 3px 10px 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; box-shadow: none; }
+  .exercise-panel-workspace .training-inspector .inspector-session .session-wording { display: inline; margin-inline: 2px 4px; color: var(--c-text2); font-size: var(--fs-s); font-weight: 700; }
+  .exercise-panel-workspace .training-inspector .inspector-session .training-session-progress { flex: 1 1 auto; margin: 0; }
 }
 .exercise-panel-workspace .inspector-session > div:first-child { display: block; }
 .exercise-panel-workspace .inspector-session strong { display: flex; align-items: baseline; justify-content: center; gap: 1px; padding: 2px 0 3px; border: 1px solid var(--c-acc-line, rgba(110, 160, 255, .45)); border-radius: var(--radius-pill); background: var(--c-acc-soft, rgba(110, 160, 255, .16)); box-shadow: 0 2px 8px rgba(0, 0, 0, .35); font-variant-numeric: tabular-nums; line-height: 1; }
