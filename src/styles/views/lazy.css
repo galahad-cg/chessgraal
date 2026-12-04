@@ -2507,7 +2507,7 @@ div.line-nav > button:active:not(:disabled) { transform: scale(.97); filter: bri
 :is(.training-inspector-content, .exercise-panel-workspace) .exercise-actions button.answer-choice.answer-choice { display: flex; flex-direction: row; align-items: stretch; justify-content: flex-start; gap: 0; padding: 0; overflow: hidden; border-radius: 12px; text-align: left; }
 .exercise-actions .answer-choice .answer-key { flex: 0 0 36px; display: grid; place-items: center; font-size: var(--fs-md, 15px); font-weight: 800; line-height: 1; color: var(--app-text); position: relative; isolation: isolate; }
 /* A round dot behind the letter, in the colour of the answer's arrow (neutral when it has none: « the other », « why it works »). */
-.exercise-actions .answer-choice .answer-key::before { content: ""; position: absolute; top: 50%; left: 50%; width: 26px; height: 26px; border-radius: 50%; transform: translate(-50%, -50%); z-index: -1; background: color-mix(in srgb, var(--app-text) 22%, var(--app-surface-2)); }
+.exercise-actions .answer-choice .answer-key::before { content: ""; position: absolute; top: 50%; left: 50%; width: 26px; height: 26px; border-radius: 50%; transform: translate(-50%, -50%); z-index: -1; background: color-mix(in srgb, var(--app-text) 38%, var(--app-surface-2)); }
 .exercise-actions .answer-choice[style*="--col"] .answer-key { color: #1b130d; }
 .exercise-actions .answer-choice[style*="--col"] .answer-key::before { background: color-mix(in srgb, var(--col) 82%, var(--board-light, #f0e0c4)); }
 .exercise-actions .answer-choice .answer-text { flex: 1 1 auto; flex-direction: row; align-items: center; justify-content: space-between; gap: 8px; padding: 6px 10px; }

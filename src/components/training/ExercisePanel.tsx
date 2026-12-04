@@ -147,7 +147,7 @@ export default function ExercisePanel({
     ? question.choices.map((choice, index) => ({ choice, key: ANSWER_KEYS[index] })).filter(({ choice }, index) => (!choice.uci || settings.showArrows) && !refusedAsk.includes(index)).map(({ choice, key }) => ({
       key,
       label: key,
-      icon: choice.uci ? <ArrowGlyph uci={choice.uci} orientation={move.color === "w" ? "white" : "black"} color={ARROW_COLORS[question.choices.indexOf(choice)]} size={22} /> : <CircleHelp size={22} aria-hidden="true" />,
+      icon: choice.uci ? <ArrowGlyph uci={choice.uci} orientation={move.color === "w" ? "white" : "black"} color="var(--app-text)" size={22} /> : <CircleHelp size={22} aria-hidden="true" />,
       onClick: () => { setHoveredPick(null); answerQuestion(choice); },
       onHover: choice.uci ? (on: boolean) => setHoveredPick(on ? question.choices.indexOf(choice) : null) : undefined,
     }))
