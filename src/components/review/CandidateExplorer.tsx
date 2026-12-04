@@ -45,7 +45,7 @@ type CandidateExplorerProps = {
   /** Move actually played in the game (UCI) and its class: the line that starts with it carries the verdict badge. */
   playedUci?: string | null;
   playedClass?: string | null;
-  /** Position not analysed on purpose (opponent's move left uncommented): empty skeleton in the place of the lines, so the block does not vanish and reappear from one move to the next. */
+  /** Lines not computed on purpose (opponent's move left uncommented): line 1 (game analysis) is shown, the others stay as an empty skeleton, so the block does not vanish and reappear from one move to the next. */
   idle?: boolean;
 };
 
@@ -74,7 +74,7 @@ export default function CandidateExplorer({ fen, candidates, playedUci = null, p
     </div>
   );
   // Only line 1 (analysis of the game) is known: the following ones arrive with the multi-line computation.
-  const pendingRanks = loading && !error ? Array.from({ length: Math.max(0, count - lines.length) }, (_, i) => lines.length + i) : [];
+  const pendingRanks = (loading || idle) && !error ? Array.from({ length: Math.max(0, count - lines.length) }, (_, i) => lines.length + i) : [];
   // Recomputed only when the variations change, not on every hover.
   const sanLines = useMemo(() => lines.map((line) => pvToSan(fen, line.pv)), [fen, lines]);
   const weakLines = useMemo(() => weakCandidateLines(lines, playedUci), [lines, playedUci]);
@@ -125,19 +125,19 @@ export default function CandidateExplorer({ fen, candidates, playedUci = null, p
 
   return (
     <section className={`candidate-explorer${unfolded ? "" : " is-folded"}${idle ? " is-idle" : ""}`} aria-label={tr("rv.compareLines")}>
-      <button type="button" className="candidate-fold" aria-expanded={unfolded} onClick={toggle} disabled={idle || (selected !== null && !open)}>
+      <button type="button" className="candidate-fold" aria-expanded={unfolded} onClick={toggle} disabled={selected !== null && !open}>
         {unfolded ? <ChevronDown size={14} aria-hidden="true" /> : <ChevronRight size={14} aria-hidden="true" />}
         {tr("rv.stockfishLines")}
       </button>
-      {error && !idle && <p className="candidate-error" role="alert">{error} <button type="button" className="secondary-button" onClick={retry}><RotateCcw size={16} aria-hidden="true" />{tr("rv.retry")}</button></p>}
-      {(idle || (lines.length === 0 && !error)) && (
+      {error && <p className="candidate-error" role="alert">{error} <button type="button" className="secondary-button" onClick={retry}><RotateCcw size={16} aria-hidden="true" />{tr("rv.retry")}</button></p>}
+      {lines.length === 0 && (idle || !error) && (
         <>
         <div className="candidate-list" aria-hidden="true">
           {Array.from({ length: count }, (_, rank) => skeletonRow(rank))}
         </div>
         </>
       )}
-      {!idle && lines.length > 0 && (
+      {lines.length > 0 && (
         <>
           {/* Mobile: all the variations fit on a single row (one column per line, compact version beyond 3). */}
           <div ref={listRef} className={`candidate-list${lines.length + pendingRanks.length > 3 ? " is-compact" : ""}`} style={{ "--candidate-count": Math.max(3, lines.length + pendingRanks.length) } as CSSProperties}>

@@ -87,6 +87,8 @@ type Options = {
   count?: number;
   /** Position shown as long as no variation is open, if it differs from `fen` (Review: after the move played): opening a variation first undoes this move, then plays the variation's. */
   openFrom?: string;
+  /** Only the lines already known (game analysis's best line, cache) are exposed: nothing is computed, nor in advance (opponent's move left uncommented). */
+  lazy?: boolean;
 };
 
 /** Pause between the return of the move played and the first move of the variation (slightly longer than a piece's animation). */
@@ -96,7 +98,7 @@ const OPEN_STAGE_MS = 320;
  * The three best Stockfish variations of the position, computed automatically (with a session cache
  * per position and depth), and the variation possibly replayed on the board.
  */
-export function useCandidateLines({ fen, depth, enabled, resetKey, autoSelect = false, seed, playedScore, playBoardSound, prefetch = NO_FENS, count = CANDIDATE_COUNT, openFrom }: Options) {
+export function useCandidateLines({ fen, depth, enabled, resetKey, autoSelect = false, seed, playedScore, playBoardSound, prefetch = NO_FENS, count = CANDIDATE_COUNT, openFrom, lazy = false }: Options) {
   const currentKey = `${fen}|${depth}`;
   // Cache per number of lines requested (the 3-line key stays `fen|depth`, as before): a 5-line calculation also serves for 4, 3, 2 or 1.
   const countKey = (key: string, n: number) => (n === CANDIDATE_COUNT ? key : `${key}|${n}`);
@@ -169,6 +171,7 @@ export function useCandidateLines({ fen, depth, enabled, resetKey, autoSelect = 
       setLoading(false);
       return;
     }
+    if (lazy) { setLoading(false); return; }
 
     let cancelled = false;
     let activeEngine: EngineLease | null = null;
@@ -197,7 +200,7 @@ export function useCandidateLines({ fen, depth, enabled, resetKey, autoSelect = 
       activeEngine?.release();
       setLoading(false);
     };
-  }, [enabled, depth, fen, retryCount, resetKey, count]);
+  }, [enabled, depth, fen, retryCount, resetKey, count, lazy]);
 
   // Stockfish cuts its lines at its search depth: a « mate in 15 » may stop well before the mate. We extend them, once per position.
   const completed = useRef(new Set<string>());
@@ -231,7 +234,8 @@ export function useCandidateLines({ fen, depth, enabled, resetKey, autoSelect = 
   // when we go there, they are already cached and displayed straight away, like line 1.
   const prefetchKey = prefetch.join("|");
   // No computing ahead as long as a variation is open: the engine serves the line shown (Galahad's reading included).
-  const ready = enabled && computed.key === currentKey && computed.lines.length > 0 && !loading && selected === null;
+  // Lazy: nothing is computed for this position, but its neighbours (the player's moves) are still prepared.
+  const ready = enabled && (lazy || (computed.key === currentKey && computed.lines.length > 0)) && !loading && selected === null;
   useEffect(() => {
     if (!ready || !prefetchKey) return;
     let cancelled = false;

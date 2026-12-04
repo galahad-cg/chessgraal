@@ -162,10 +162,18 @@ export default function ReviewView({ result, pgn, index, onIndexChange: setIndex
   // During a free exploration, the computation of the three variations (analysis depth) is suspended: it would double that of the moves played.
   const [exploring, setExploring] = useState(false);
   const lineCount = settings.bestLines;
+  const whitePlayer = getPlayerName(result.game.headers, "White");
+  const blackPlayer = getPlayerName(result.game.headers, "Black");
+  const trackedPlayer = getDefaultPlayer().toLocaleLowerCase();
+  // Centred on the tracked player; failing identification, on White.
+  const playerColor: "w" | "b" = trackedPlayer && blackPlayer.toLocaleLowerCase().includes(trackedPlayer) && !whitePlayer.toLocaleLowerCase().includes(trackedPlayer) ? "b" : "w";
+  // « Coups de l'adversaire » setting unchecked: Galahad stays but only reacts (avatar alone, on the tracked player's side), no best-move arrows, no variations on its moves (red arrows kept).
+  const skipOpponent = !settings.opponentMoves && currentMove !== null && currentMove.color !== playerColor;
   // Next move, then previous move: their variations are computed in advance to be displayed right away.
   const prefetchFens = useMemo(
-    () => [result.moves[index]?.fenBefore, result.moves[index - 2]?.fenBefore].filter((fen): fen is string => !!fen),
-    [result, index],
+    // Opponent's moves left uncommented have no variations: they are not prepared.
+    () => [result.moves[index], result.moves[index - 2]].filter((move): move is ReviewMove => !!move && (settings.opponentMoves || move.color === playerColor)).map((move) => move.fenBefore),
+    [result, index, settings.opponentMoves, playerColor],
   );
   const candidates = useCandidateLines({
     fen: reviewPositionFen,
@@ -178,6 +186,7 @@ export default function ReviewView({ result, pgn, index, onIndexChange: setIndex
     playBoardSound,
     count: lineCount,
     openFrom: currentMove?.fenAfter,
+    lazy: skipOpponent,
   });
   const lineFen = candidates.lineFen;
 
@@ -252,11 +261,6 @@ export default function ReviewView({ result, pgn, index, onIndexChange: setIndex
   const shownClass = (shown: ReviewMove) => displayClassification(shown, shown.ply <= lastTheoryPly);
   const currentClass = currentMove ? shownClass(currentMove) : null;
 
-  const whitePlayer = getPlayerName(result.game.headers, "White");
-  const blackPlayer = getPlayerName(result.game.headers, "Black");
-  const trackedPlayer = getDefaultPlayer().toLocaleLowerCase();
-  // Centred on the tracked player; failing identification, on White.
-  const playerColor: "w" | "b" = trackedPlayer && blackPlayer.toLocaleLowerCase().includes(trackedPlayer) && !whitePlayer.toLocaleLowerCase().includes(trackedPlayer) ? "b" : "w";
   const orientation = playerColor === "b" ? "black" : "white";
   const reaction = useGalahadLife(result, index, playerColor, displayedEvaluation, inVariation);
   // At the move that leaves theory, Galahad names the opening and the known moves. Under a mistake by the player, he names the motif that the best move exploited, then the one it offered the opponent.
@@ -277,8 +281,6 @@ export default function ReviewView({ result, pgn, index, onIndexChange: setIndex
   }, [currentMove, currentClass, playerColor, opening, result.moves, language]);
   const pieces = boardPiecesForTheme(settings.pieceTheme);
 
-  // « Coups de l'adversaire » setting unchecked: Galahad stays but only reacts (avatar alone, on the tracked player's side), no best-move arrows, no variations on its moves (red arrows kept).
-  const skipOpponent = !settings.opponentMoves && currentMove !== null && currentMove.color !== playerColor;
   const { coachInfo, coachScrubbing, avatarAction } = useReviewCoach({
     showCoach: settings.showCoach, skipMove: skipOpponent, guessMasked, index, depth, moves: result.moves, currentMove, playerColor, reviewPositionFen,
     candidates, exploration, explorationLine, explorationAfterFen, explorationPly, setExplorationPly, previewPly,
