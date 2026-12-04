@@ -193,9 +193,9 @@
   --bub-halo: color-mix(in srgb, var(--coach-tint) 38%, transparent); --bub-out: rgb(0 0 0 / .75); --bub-in: rgb(0 0 0 / .7); --bub-drop: rgb(0 0 0 / .55);
 }
 :root[data-app-scheme="light"] .coach-message:not(.asleep):not(.plain) {
-  --rim-hi: color-mix(in srgb, var(--coach-tint) 8%, #a98757); --rim-mid: #4a3216; --rim-lo: #150c04;
+  --rim-hi: color-mix(in srgb, var(--coach-tint) 8%, #e2cfa4); --rim-mid: #b08e58; --rim-lo: #7a5a2c;
   --plate-1: color-mix(in srgb, var(--coach-tint) 2%, color-mix(in srgb, var(--c-surf) 45%, #fffaf0)); --plate-2: color-mix(in srgb, var(--coach-tint) 6%, color-mix(in srgb, var(--c-surf) 30%, #ecdab2));
-  --bub-fill: color-mix(in srgb, var(--plate-1) 24%, var(--plate-2)); --bub-halo: color-mix(in srgb, var(--coach-tint) 34%, transparent); --bub-out: rgb(40 24 6 / .8); --bub-in: rgb(40 24 6 / .7); --bub-drop: rgb(60 40 10 / .34);
+  --bub-fill: color-mix(in srgb, var(--plate-1) 24%, var(--plate-2)); --bub-halo: color-mix(in srgb, var(--coach-tint) 34%, transparent); --bub-out: rgb(74 50 22 / .5); --bub-in: rgb(255 250 235 / .7); --bub-drop: rgb(60 40 10 / .24);
 }
 :root .coach-message:not(.asleep):not(.plain) .coach-bubble {
   border: 2px solid transparent;
@@ -216,11 +216,11 @@
 }
 /* Light theme: Galahad's avatar rests on a cream plate (like the bubble) instead of dark steel; dark brown graduations ringed in cream, softer bevel. */
 /* Light theme: same frame as the dark theme (bevel lit from the top left, halo in the verdict's colour), only the colours change: cream and brown bevel, brown hairline in place of the steel's contrast. */
-:root[data-app-scheme="light"] .coach-avatar[data-robot] { background: linear-gradient(135deg, #9a7b4f, #4a3216 50%, #150c04); box-shadow: inset 0 0 0 1px #150c04, 0 0 12px color-mix(in srgb, var(--coach-tint) 40%, transparent); }
-:root[data-app-scheme="light"] .coach-avatar[data-robot][data-mood="furious"] { background: linear-gradient(135deg, #9a7b4f, #4a3216 50%, #150c04); box-shadow: inset 0 0 0 1px #150c04, 0 0 20px color-mix(in srgb, var(--coach-tint) 65%, transparent); }
+:root[data-app-scheme="light"] .coach-avatar[data-robot] { background: linear-gradient(135deg, #e2cfa4, #b08e58 50%, #7a5a2c); box-shadow: inset 0 0 0 1px rgb(74 50 22 / .55), 0 0 12px color-mix(in srgb, var(--coach-tint) 40%, transparent); }
+:root[data-app-scheme="light"] .coach-avatar[data-robot][data-mood="furious"] { background: linear-gradient(135deg, #e2cfa4, #b08e58 50%, #7a5a2c); box-shadow: inset 0 0 0 1px rgb(74 50 22 / .55), 0 0 20px color-mix(in srgb, var(--coach-tint) 65%, transparent); }
 /* Dark themes: avatar plate derived from the theme's surface (warm brown on Sienne, olive-grey on Brocéliande), no more fixed steel blue. */
 :root:not([data-app-scheme="light"]) .coach-avatar { --av-plate-1: color-mix(in srgb, var(--c-surf) 84%, #fff); --av-plate-2: color-mix(in srgb, var(--c-surf) 40%, #000); }
-:root[data-app-scheme="light"] .coach-avatar { --av-plate-1: color-mix(in srgb, var(--c-surf) 30%, #fff6dc); --av-plate-2: color-mix(in srgb, var(--c-surf) 15%, #8a6a38); --av-ring: #4f381b; --av-ring-out: #fff6e0; --av-bevel-hi-c: #6e5230; --av-bevel-hi: 1; --av-bevel-lo-c: #0c0601; --av-bevel-lo: 1;
+:root[data-app-scheme="light"] .coach-avatar { --av-plate-1: color-mix(in srgb, var(--c-surf) 30%, #fff6dc); --av-plate-2: color-mix(in srgb, var(--c-surf) 15%, #8a6a38); --av-ring: #4f381b; --av-ring-out: #fff6e0; --av-bevel-hi-c: #d9c08a; --av-bevel-hi: 1; --av-bevel-lo-c: #5a4020; --av-bevel-lo: 1;
   /* Warm brown knight (instead of black): medium brown body, sand highlight at the top, cream hairline, dark brown outline. */
   --crown-out: #241608; --crown-fill: #e2ad3a; --crown-edge: #8a5c10; --crown-back: #a97b1e; --crown-back-edge: #5e400a; --av-hard: .26; --av-hard-fill: #4a3416; }
 /* Light theme: « Furious » smoke dark brown-grey (light grey blended into the cream plate). */
