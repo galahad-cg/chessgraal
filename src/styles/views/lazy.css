@@ -2587,3 +2587,7 @@ div.line-nav > button:active:not(:disabled) { transform: scale(.97); filter: bri
   .exercise-panel-workspace .trap-session:has(> .calc-choices) > .trap-heading { display: none; }
   .exercise-panel-workspace .trap-session:has(> .calc-choices) > .move-strip-bar { padding-bottom: 4px; }
 }
+/* Training home, desktop: « My mistakes » and the other launches share one centred row. */
+.training-home-launch { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 10px; }
+.training-home-launch > :is(.training-home-actions, .training-focus-sessions) { display: contents; }
+.training-home-launch.training-home-launch.training-home-launch :is(.training-home-actions, .training-focus-sessions) > button { flex: 0 0 auto; min-width: 150px; }

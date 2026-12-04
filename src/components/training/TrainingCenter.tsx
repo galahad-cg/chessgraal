@@ -522,7 +522,7 @@ function TrainingCenter({ active = true, sessionRequest = null, onOpenGame, onBa
   function homeActions() {
     // An interrupted session comes first (resume / abandon); the other launches stay offered, but would replace it: confirmation.
     const resuming = !sessionActive && pausedItems.length > 0;
-    return <>
+    const actions = <>
       {resuming && <div className="training-home-actions">
         <button type="button" className="primary-button" title={`${L("Reprendre la session", "Resume the session")} · ${pausedItems.length} ${L("position(s) restante(s)", "position(s) left")}`} onClick={resumeSession}><Play size={16} aria-hidden="true" />{L("Reprendre", "Resume")} · {paused ? `${(paused.offset ?? 0) + paused.index + 1}/${(paused.offset ?? 0) + paused.keys.length}` : pausedItems.length}</button>
         <button type="button" className="text-button" onClick={() => setConfirmAbandon(true)}>{t("training.abandon")}</button>
@@ -542,6 +542,8 @@ function TrainingCenter({ active = true, sessionRequest = null, onOpenGame, onBa
         </button>}
       </div>
     </>;
+    // Desktop: every launch on one row, centred; the phone keeps its stacked layout.
+    return compactHome ? actions : <div className="training-home-launch">{actions}</div>;
   }
   /** Problem of the day and Time trial: in the « Ateliers » hub and in the Problems panel. */
   function dailyButton() {
