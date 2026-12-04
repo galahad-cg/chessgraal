@@ -291,8 +291,7 @@
   /* No « fixed » background here: it forces scrolling onto the main thread and makes the sticky rows shake. At the top of the screen the app's gradient is almost uniform, a flat fill of the same tint is enough. */
   .library-columns,
   .library-month { background: var(--app-bg-top); background-attachment: scroll; }
-  /* On this screen the app background is the same flat fill as the sticky rows (otherwise they stand out as a darker rectangle), and they run to the edges. */
-  .app-shell:has(.library-panel) { background: var(--app-bg-top); }
+  /* The sticky rows run to the edges. The shell keeps the app gradient (a flat override flashed: the Training tab, mounted in the background, restored the gradient a moment after the first paint). */
   .library-columns,
   .library-month { margin-inline: -12px; padding-inline: 12px; }
   /* Own compositing layer: the browser then sticks these rows from the compositor (without it, the position is recomputed on the main thread and vibrates during fast scrolling). */
