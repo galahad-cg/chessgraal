@@ -499,12 +499,12 @@ export type CoachAvatarAction = {
 /** Size of the last bubble that held text: a bubble without text (resting dots) keeps it, so the layout does not jump from one move to the next. */
 let lastTextBubbleSize: { width: number; height: number } | null = null;
 
-export function CoachBubble({ keepSize = false, silent = false, tone = "neutral", verdict, typing = false, asleep: sleeping = false, avatarStyle = "merlin", white = false, mood, plain: plainProp = false, speech, lateSpeech, avatarAction, remember = false, pondering = false, children }: { /** The bubble without text (dots) keeps the size of the last bubble that had some. */ keepSize?: boolean; /** Galahad is thinking (thought bubble) while his text stays displayed. */ pondering?: boolean; tone?: CoachTone; verdict?: string | null; typing?: boolean; asleep?: boolean; avatarStyle?: CoachStyle; white?: boolean; mood?: CoachMood; plain?: boolean; /** Galahad reacts without a word: the bubble stays, with resting dots in place of the text. */ silent?: boolean; speech?: string; lateSpeech?: string; avatarAction?: CoachAvatarAction; remember?: boolean; children?: ReactNode }) {
+export function CoachBubble({ bare = false, keepSize = false, silent = false, tone = "neutral", verdict, typing = false, asleep: sleeping = false, avatarStyle = "merlin", white = false, mood, plain: plainProp = false, speech, lateSpeech, avatarAction, remember = false, pondering = false, children }: { /** Avatar alone, no bubble at all (nothing to say yet). */ bare?: boolean; /** The bubble without text (dots) keeps the size of the last bubble that had some. */ keepSize?: boolean; /** Galahad is thinking (thought bubble) while his text stays displayed. */ pondering?: boolean; tone?: CoachTone; verdict?: string | null; typing?: boolean; asleep?: boolean; avatarStyle?: CoachStyle; white?: boolean; mood?: CoachMood; plain?: boolean; /** Galahad reacts without a word: the bubble stays, with resting dots in place of the text. */ silent?: boolean; speech?: string; lateSpeech?: string; avatarAction?: CoachAvatarAction; remember?: boolean; children?: ReactNode }) {
   // Galahad disabled in the settings: neither avatar nor voice, wherever a bubble appears.
   const { coachVoice, showCoach } = useSettings();
   const plain = plainProp || !showCoach;
   const bubbleRef = useRef<HTMLDivElement>(null);
-  const holdsSize = silent || (keepSize && typing);
+  const holdsSize = silent || bare || (keepSize && typing);
   useEffect(() => {
     const el = bubbleRef.current;
     if (!el || holdsSize || typing || sleeping || plain) return;
@@ -648,7 +648,7 @@ export function CoachBubble({ keepSize = false, silent = false, tone = "neutral"
   else if (asleep) shownRef.current.asleep = true;
   const settled = lifeShown === "won" && shownRef.current.asleep;
   return (
-    <div className={`coach-message ${asleep ? "asleep" : tone}${plain ? " plain" : ""}${silent ? " silent" : ""}`} data-verdict={asleep ? undefined : verdict ?? undefined} data-mood={expression} data-style={avatarStyle} data-robot={avatarStyle !== "merlin" ? "" : undefined}>
+    <div className={`coach-message ${asleep ? "asleep" : tone}${plain ? " plain" : ""}${silent ? " silent" : ""}${bare ? " bare" : ""}`} data-verdict={asleep ? undefined : verdict ?? undefined} data-mood={expression} data-style={avatarStyle} data-robot={avatarStyle !== "merlin" ? "" : undefined}>
       {!plain && <span ref={avatar} className="coach-avatar" onMouseDown={(event) => { if (event.detail > 1) event.preventDefault(); }} onAnimationEnd={({ animationName }) => { if (animationName === "coach-startle") setStartled(false); }} data-startled={startled ? "" : undefined} data-white={white && avatarStyle === "cyber" ? "" : undefined} data-mood={expression} data-style={avatarStyle} data-robot={avatarStyle !== "merlin" ? "" : undefined} data-winning={lifeState === "won" && !asleep ? "" : undefined} data-life={lifeShown} data-settled={settled ? "" : undefined}
         {...(avatarAction && !asleep ? {
           role: "button", tabIndex: 0, "aria-label": avatarAction.label, title: `${avatarAction.label} (${L("Entrée", "Enter")})`
