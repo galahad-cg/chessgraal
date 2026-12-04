@@ -172,6 +172,7 @@ export function withoutRepeatedMotif(text: string | null, said: string | null): 
  * so the bubble only says what it does. A move with nothing else to say than a check keeps « Échec. ».
  */
 const LEADING_SAN = /^(?:O-O(?:-O)?|[KQRBN]?[a-h]?[1-8]?x?[a-h][1-8](?:=[QRBN])?)([+#]?)(?=[\s:.,;]|$)\s*(?:: ?)?/;
+const FRENCH_THIRD_PERSON: Record<string, string> = { capturer: "capture", échanger: "échange", reprendre: "reprend", poursuivre: "poursuit" };
 export function withoutMove(text: string | null): string | null {
   if (!text) return text;
   const match = LEADING_SAN.exec(text);
@@ -179,9 +180,9 @@ export function withoutMove(text: string | null): string | null {
   // « Cxb2. Le cavalier fait une fourchette… »: the full stop that followed the move must not stay at the head of the sentence.
   const rest = text.slice(match[0].length).replace(/^\.\s*$/, "").replace(/^\.\s+/, "");
   if (!rest) return match[1] === "+" ? L("Échec.", "Check.") : "";
-  // Without the move in front, « pour capturer un pion » no longer makes sense: « Capture un pion. », « Échange les cavaliers. ».
-  const verb = rest.replace(/^pour (capturer|échanger) /i, (_, v: string) => v.toLowerCase() === "capturer" ? "capture " : "échange ")
-    .replace(/^to (capture|trade) /i, (_, v: string) => `${v.toLowerCase()}s `);
+  // Without the move in front, « pour capturer un pion » no longer makes sense: « Capture un pion. », « Échange les cavaliers. », « Reprend le pion. », « Poursuit l’échange en b5. ».
+  const verb = rest.replace(/^pour (capturer|échanger|reprendre|poursuivre) /i, (_, v: string) => `${FRENCH_THIRD_PERSON[v.toLowerCase()]} `)
+    .replace(/^to (capture|trade|win back|continue) /i, (_, v: string) => `${v.toLowerCase()}${v.toLowerCase() === "win back" ? "s back" : "s"} `);
   return verb[0].toUpperCase() + verb.slice(1);
 }
 
