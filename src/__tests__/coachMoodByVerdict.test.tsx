@@ -39,13 +39,12 @@ describe("humeur de Galahad selon la classe du coup", () => {
 
   it.each([
     ["blunder", "happy", "success"],
-    ["inaccuracy", "happy", "success"],
-    ["best", "doubtful", "warning"],
-    ["brilliant", "doubtful", "warning"],
-    ["excellent", "doubtful", "warning"],
-    ["good", "neutral", "neutral"],
+    ["mistake", "neutral", "neutral"],
+    ["inaccuracy", "neutral", "neutral"],
+    ["best", "neutral", "neutral"],
+    ["brilliant", "neutral", "neutral"],
     [null, "neutral", "neutral"],
-  ])("réglage « commenter l'adversaire » décoché, coup %s : Galahad prend le parti du joueur (humeur %s, ton %s)", (verdict, mood, tone) => {
+  ])("réglage « commenter l'adversaire » décoché, coup %s : seule une gaffe le fait réagir (humeur %s, ton %s)", (verdict, mood, tone) => {
     expect(silentReaction(verdict)).toEqual({ mood, tone });
   });
 

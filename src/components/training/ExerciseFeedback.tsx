@@ -63,15 +63,12 @@ export function opponentReaction(verdict: string | null | undefined): { tone: Co
   return verdict && FAULTS.has(verdict) ? { tone: "success", mood: "happy" } : { tone: "neutral", mood: "neutral" };
 }
 
-/** Classes that make the tracked player worry when it is the opponent who plays them. */
-const STRONG_REPLIES = new Set(["brilliant", "great", "best", "excellent"]);
 /**
- * Galahad's reaction when he does not comment on the opponent's moves (Review setting): he takes the tracked player's side, without a word.
- * Their fault delights him, their strong move worries him (sceptical eye, warning tone), anything else leaves him neutral.
+ * Galahad's reaction when he does not comment on the opponent's moves (Review setting): he stays, without a word, on the tracked player's side,
+ * but only a blunder of theirs makes him react (delighted): every other move leaves him neutral, so he does not react at every move.
  */
 export function silentReaction(verdict: string | null | undefined): { tone: CoachTone; mood: CoachMood } {
-  if (verdict && STRONG_REPLIES.has(verdict)) return { tone: "warning", mood: "doubtful" };
-  return opponentReaction(verdict);
+  return verdict === "blunder" ? { tone: "success", mood: "happy" } : { tone: "neutral", mood: "neutral" };
 }
 
 /**
