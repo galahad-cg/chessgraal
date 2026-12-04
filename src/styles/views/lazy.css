@@ -2460,6 +2460,8 @@ div.line-nav > button:active:not(:disabled) { transform: scale(.97); filter: bri
 .exercise-actions .answer-choice .answer-key { flex: 0 0 36px; display: grid; place-items: center; font-size: var(--fs-md, 15px); font-weight: 800; line-height: 1; color: #1b130d; background: var(--col, color-mix(in srgb, var(--app-text) 18%, var(--app-surface-2))); }
 /* An answer that designates nothing on the board (« the other », « why it works ») has no colour to link: its letter block stays neutral. */
 .exercise-actions .answer-choice:not([style*="--col"]) .answer-key { color: var(--app-text); }
+/* Same tint as the board arrows (65 % over a light square), so a letter and its arrow read as one colour. */
+.exercise-actions .answer-choice[style*="--col"] .answer-key { background: color-mix(in srgb, var(--col) 65%, var(--board-light, #f0e0c4)); }
 .exercise-actions .answer-choice .answer-text { flex: 1 1 auto; flex-direction: row; align-items: center; justify-content: space-between; gap: 8px; padding: 6px 10px; }
 .exercise-actions .exercise-answers .answer-choice .answer-text { justify-content: flex-start; padding-block: 8px; }
 .training-inspector-content .exercise-actions .exercise-answers { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }

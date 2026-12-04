@@ -104,5 +104,5 @@ export function useOpponentQuestion({ move, fen, inMateSequence, hintLevel, mess
     ? () => { setQuestionAnswered(false); setRevealFor(null); setShownTruth(null); setMessage(""); }
     : null;
 
-  return { retry, refused, weakness, asksWeakness, weaknessLine, answerWeakness, question, questionLine, questionAnswered, setQuestionAnswered: resetQuestions, revealFor, asksQuestion, askInput, isAskPiece, askTargets, answerQuestion, reveal, dismissReveal: () => setRevealDismissed(true) };
+  return { retry, refused, weakness, weaknessAnswered, asksWeakness, weaknessLine, answerWeakness, question, questionLine, questionAnswered, setQuestionAnswered: resetQuestions, revealFor, asksQuestion, askInput, isAskPiece, askTargets, answerQuestion, reveal, dismissReveal: () => setRevealDismissed(true) };
 }
