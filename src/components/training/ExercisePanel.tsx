@@ -1,6 +1,8 @@
 import { useCoachBubble } from "./useCoachBubble";
 import { LifeReactionContext, type LifeReactionValue } from "../review/GalahadReactions";
 import { lifeFromScore } from "../../lib/galahadLife";
+import { GestureHint } from "../review/ReviewInspectorParts";
+import { loadSeenTips, markTipSeen } from "../../lib/gestureTips";
 import { useExerciseSubmit } from "./useExerciseSubmit";
 import { useExerciseBoardView } from "./useExerciseBoardView";
 import { useExerciseControls } from "./useExerciseControls";
@@ -199,6 +201,9 @@ export default function ExercisePanel({
   // Reading of the recommended line: one half-move at a time, with the arrows or the keyboard.
   // Arrow exercises (checks and captures): on desktop, only right click draws; on mobile, dragging.
   const arrowsOnly = candidates.asking || asksQuestion;
+  // Phone, « Draw your checks and captures » step: a short demo until an arrow has been drawn (or the tip closed).
+  const [arrowTipSeen, setArrowTipSeen] = useState(() => loadSeenTips().has("arrows"));
+  const dismissArrowTip = () => { if (!arrowTipSeen) setArrowTipSeen(markTipSeen("arrows").has("arrows")); };
   // « Que répond l'adversaire ? »: the answers are also arrows; drawing one (right click or long press) chooses it.
   const quizByArrow = asksRefutation && settings.showArrows && !arrowsOnly;
   const { lineFloor, showLineStep, exitLine, predicting, predictInput } = useSolutionLine({ lineSteps, askGuess: !free && !(finished && !showSolution), lineStartFen, lineIndex, setLineIndex, fen, tentative, message, wrong, finished, showSolution, verdict, punishments, mobile, setFen, setTentative, setMessage, clearAnnotations, playSound });
@@ -502,7 +507,7 @@ hintLevel={hintLevel}
               onSquareRightClick: ({ square }) => {
                 if (!arrowsOnly) toggleSquareAnnotation(square);
               },
-              onPieceDrop: withPieceReturn(({ sourceSquare, targetSquare }) => { dragArrow.end(); return targetSquare !== null && (predicting !== null ? predictInput.handleDrop(sourceSquare, targetSquare) : candidates.asking ? candidates.input.handleDrop(sourceSquare, targetSquare) : isAskPiece(sourceSquare) ? askInput.handleDrop(sourceSquare, targetSquare) : asksQuestion ? false : input.handleDrop(sourceSquare, targetSquare)); }),
+              onPieceDrop: withPieceReturn(({ sourceSquare, targetSquare }) => { dragArrow.end(); if (candidates.asking && targetSquare && targetSquare !== sourceSquare) dismissArrowTip(); return targetSquare !== null && (predicting !== null ? predictInput.handleDrop(sourceSquare, targetSquare) : candidates.asking ? candidates.input.handleDrop(sourceSquare, targetSquare) : isAskPiece(sourceSquare) ? askInput.handleDrop(sourceSquare, targetSquare) : asksQuestion ? false : input.handleDrop(sourceSquare, targetSquare)); }),
             }}
           />
           <ExerciseBoardOverlays
@@ -540,6 +545,7 @@ hintLevel={hintLevel}
           />
           </>}
           inspector={<>
+            {mobile && candidates.asking && !arrowTipSeen && <GestureHint tip="arrows" onDismiss={dismissArrowTip} />}
             {renderInspectorContent
               ? renderInspectorContent(inspectorContent)
               : <aside className="exercise-inspector-content">{inspectorContent}</aside>}
