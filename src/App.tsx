@@ -191,7 +191,7 @@ export default function App() {
     setActiveTab("results");
   }
 
-  /** First launch, empty library: the sample game is imported and analysed, then Training opens on the exercises drawn from its mistakes. */
+  /** First launch, empty library: the sample game is imported and analysed in place; the user opens it (or Training) when they want. */
   async function trySample() {
     if (busy || bulkAnalysis) return;
     addPgnToLibrary(SAMPLE_PGN);
@@ -200,9 +200,7 @@ export default function App() {
     if (!game) return;
     adoptSamplePlayer();
     const failure = await analyze(game, { openResult: false });
-    if (failure) return;
-    dismissFinished();
-    setActiveTab("training");
+    if (!failure) setFocusGame({ id: game.id, at: Date.now() });
   }
 
   /** Click on « terminée »: one game opens; several go back to the list, scrolled to the last one analysed. */
