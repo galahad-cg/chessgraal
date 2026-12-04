@@ -396,7 +396,7 @@ export default function PositionCoach({ info, coachStyle, white, thinking = fals
   // Only at the root: browsing a variation changes the position.
   const tablebaseResult = useTablebase(info && info.step === 0 ? tablebase?.fen ?? null : null);
   const tablebaseText = tablebase ? tablebaseLines(tablebaseResult, tablebase.fen, tablebase.playedUci) : [];
-  if (!info) return thinking ? <div className="coach-chat position-coach" role="log" aria-live="polite" aria-label={tr("position.coachLog")}><CoachBubble typing avatarStyle={coachStyle} white={white} /></div> : null;
+  if (!info) return thinking ? <div className="coach-chat position-coach" role="log" aria-live="polite" aria-label={tr("position.coachLog")}><CoachBubble typing silent={silent} avatarStyle={coachStyle} white={white} /></div> : null;
   const { opponentMoves, playedText, gapText, gapPending, first, reply, verdict, tally = [] } = info;
   // The opponent's move is read from my point of view: their mistake delights Galahad, their good move leaves him neutral.
   // Its class therefore does not tint Galahad (an opposing blunder does not make him red): only the tone (green / neutral) colours him.
