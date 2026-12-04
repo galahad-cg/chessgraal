@@ -300,6 +300,7 @@ export default function ExercisePanel({
     key: ANSWER_KEYS[index],
     label: choice.text,
     text: true,
+    bare: letters,
     // The letter is in the button's coloured block (same colour as the badge on the board's piece): the icon is only the arrow.
     icon: letters ? null : arrows ? (choice.square ? null : choice.uci ?<ArrowGlyph uci={choice.uci} orientation={move.color === "w" ? "white" : "black"} color={ARROW_COLORS[index]} size={15} /> : <Minus size={15} strokeWidth={3} aria-hidden="true" />) : null,
     onClick: () => { setHoveredPick(null); onAnswer(choice); },
