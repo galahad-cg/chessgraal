@@ -1089,10 +1089,13 @@ body.arrow-dragging [data-piece][style*="grabbing"] { opacity: 0 !important; }
 .training-home-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
 .training-home-actions > button { flex: 0 1 auto; min-width: 150px; }
 :is(.training-home-actions, .training-focus-sessions) > button { display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
-.training-focus-sessions { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin: 10px auto 0; max-width: 560px; }
+:is(.training-home-actions, .training-focus-sessions) > button > svg { flex: none; }
+.training-focus-sessions { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin: 10px auto 0; width: 100%; max-width: 560px; }
 /* Three buttons per row, centred: 6 buttons make 3 + 3, not 5 + 1; two per row on a small screen. */
 .training-focus-sessions > button { flex: 0 0 calc((100% - 20px) / 3); min-width: 0; }
 .training-focus-sessions:has(> :nth-child(4):last-child) > button { flex-basis: calc((100% - 10px) / 2); }
+/* Two buttons keep their natural width (never wrapped, never stretched). */
+.training-focus-sessions:has(> :nth-child(2):last-child) > button { flex: 0 0 auto; min-width: 150px; }
 @media (max-width: 600px) { .training-focus-sessions > button { flex-basis: calc((100% - 10px) / 2); } }
 /* Problems panel (narrow): the daily puzzle and the timer share the row. */
 .theme-exercises > .training-focus-sessions { margin: 6px 0 0; max-width: none; }
@@ -1530,12 +1533,51 @@ button.candidate-step:disabled { opacity: .4; cursor: not-allowed; }
   .app-shell .position-layout.game-review-layout.slot-variants .inspector-coach-tab > .candidate-explorer { display: block; grid-row: 2; align-self: end; margin: 0 0 14px; padding: 0 var(--edge, 10px); }
   /* Gesture help: compact banner between the move strip and the dots, off the board; closes at the first swipe or long press. */
   /* Overlay just above the move strip (never in the grid flow: on a short screen it pushed the strip up over the board). */
-  .game-review-layout .review-live-workspace { position: relative; }
-  .game-review-layout .review-gesture-hint { position: absolute; left: 0; right: 0; bottom: 66px; z-index: 6; display: flex; align-items: center; gap: 4px; margin: 0 10px; box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35); padding: 6px 4px 6px 12px; border: 1px solid var(--c-line); border-radius: var(--app-radius-lg); background: var(--c-surf); font-size: var(--fs-sm); line-height: 1.35; color: var(--c-text2); }
-  .game-review-layout .review-gesture-hint ul { display: grid; flex: 1 1 auto; gap: 2px; margin: 0; padding: 0; list-style: none; }
-  .game-review-layout .review-gesture-hint li span { display: inline-block; width: 1.4em; text-align: center; opacity: 0.75; }
-  .game-review-layout .review-gesture-hint .gesture-hint-close { flex: 0 0 auto; display: inline-grid; place-items: center; width: 44px; height: 44px; margin: -8px 0; border: 0; border-radius: var(--app-radius-md); background: transparent; color: var(--c-mut); cursor: pointer; }
-  .game-review-layout .review-gesture-hint .gesture-hint-close:hover { color: var(--c-text); background: color-mix(in srgb, var(--c-acc) 10%, transparent); }
+  :is(.game-review-layout, .exercise-panel) .review-live-workspace { position: relative; }
+  :is(.game-review-layout, .exercise-panel) .review-gesture-hint { position: absolute; left: 0; right: 0; bottom: 66px; z-index: 6; display: flex; align-items: center; gap: 10px; margin: 0 10px; box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35); padding: 8px 4px 8px 10px; border: 1px solid var(--c-line); border-radius: var(--app-radius-lg); background: var(--c-surf); font-size: var(--fs-sm); line-height: 1.35; color: var(--c-text2); }
+    /* Exercises: under the answer buttons, so that the board and the question stay readable. */
+  .exercise-panel .review-gesture-hint { position: static; margin: 10px 10px 0; box-shadow: none; }
+:is(.game-review-layout, .exercise-panel) .review-gesture-hint p { flex: 1 1 auto; margin: 0; }
+  :is(.game-review-layout, .exercise-panel) .review-gesture-hint .gesture-hint-close { flex: 0 0 auto; display: inline-grid; place-items: center; width: 44px; height: 44px; margin: -8px 0; border: 0; border-radius: var(--app-radius-md); background: transparent; color: var(--c-mut); cursor: pointer; }
+  :is(.game-review-layout, .exercise-panel) .review-gesture-hint .gesture-hint-close:hover { color: var(--c-text); background: color-mix(in srgb, var(--c-acc) 10%, transparent); }
+  /* Animated demo: a finger acts on a miniature of the gesture (3.4 s loop). */
+  .gesture-demo { flex: 0 0 auto; width: 96px; height: auto; border-radius: 8px; overflow: hidden; background: var(--c-bg2, rgba(127, 127, 127, 0.12)); }
+  .gesture-demo .gd-light { fill: color-mix(in srgb, var(--c-text2) 16%, transparent); }
+  .gesture-demo .gd-dark { fill: color-mix(in srgb, var(--c-text2) 30%, transparent); }
+  .gesture-demo .gd-arrow, .gesture-demo .gd-arrow-head { fill: none; stroke: var(--arrow-w, #f59e0b); stroke-width: 5; stroke-linecap: round; stroke-linejoin: round; opacity: 0.9; }
+  .gesture-demo .gd-arrow { stroke-dasharray: 1; animation: gd-draw 3.4s ease-in-out infinite; }
+  .gesture-demo .gd-arrow-head { animation: gd-head 3.4s ease-in-out infinite; }
+  .gesture-demo .gd-bubble, .gesture-demo .gd-chip { fill: color-mix(in srgb, var(--c-text2) 22%, transparent); }
+  .gesture-demo .gd-line { fill: color-mix(in srgb, var(--c-text2) 45%, transparent); }
+  .gesture-demo .gd-dot { fill: var(--c-text2); opacity: 0.35; }
+  .gesture-demo .gd-note { fill: var(--c-acc); opacity: 0; transform-box: fill-box; transform-origin: center; animation: gd-pop 3.4s ease-in-out infinite; }
+  .gesture-demo .gd-chip-hit { animation: gd-hit 3.4s ease-in-out infinite; }
+  .gesture-demo .gd-ring { fill: none; stroke: var(--c-acc); stroke-width: 2; opacity: 0; transform-box: fill-box; transform-origin: center; animation: gd-ring 3.4s ease-out infinite; }
+  .gesture-demo .gd-touch { fill: var(--c-text); opacity: 0.85; }
+  .gesture-demo-arrows .gd-finger { animation: gd-finger-arrows 3.4s ease-in-out infinite; }
+  .gesture-demo-slot .gd-finger { animation: gd-finger-slot 3.4s ease-in-out infinite; }
+  .gesture-demo-slot .gd-line, .gesture-demo-slot .gd-bubble { animation: gd-shift 3.4s ease-in-out infinite; }
+  .gesture-demo-slot .gd-dot-a { animation: gd-dot-off 3.4s ease-in-out infinite; }
+  .gesture-demo-slot .gd-dot-b { animation: gd-dot-on 3.4s ease-in-out infinite; }
+  .gesture-demo-note .gd-finger { transform: translate(60px, 31px); }
+  .gesture-demo-slot .gd-ring, .gesture-demo-note .gd-ring { animation-name: gd-ring-hold; }
+  @keyframes gd-finger-arrows { 0%, 12% { transform: translate(30px, 48px); } 20% { transform: translate(30px, 48px) scale(0.85); } 62% { transform: translate(90px, 16px) scale(0.85); } 78%, 100% { transform: translate(90px, 16px) scale(1); } }
+  @keyframes gd-ring { 0%, 10% { opacity: 0; transform: scale(1.6); } 22% { opacity: 0.9; transform: scale(1); } 62%, 100% { opacity: 0; transform: scale(1); } }
+  @keyframes gd-ring-hold { 0% { opacity: 0; transform: scale(0.4); } 35%, 60% { opacity: 0.9; transform: scale(1.3); } 80%, 100% { opacity: 0; transform: scale(1.3); } }
+  @keyframes gd-draw { 0%, 20% { stroke-dashoffset: 1; opacity: 0; } 22% { opacity: 0.9; } 62%, 90% { stroke-dashoffset: 0; opacity: 0.9; } 100% { stroke-dashoffset: 0; opacity: 0; } }
+  @keyframes gd-head { 0%, 60% { opacity: 0; } 64%, 90% { opacity: 0.9; } 100% { opacity: 0; } }
+  @keyframes gd-finger-slot { 0%, 12% { transform: translate(86px, 27px); opacity: 0; } 20% { transform: translate(86px, 27px); opacity: 1; } 62% { transform: translate(34px, 27px); opacity: 1; } 80%, 100% { transform: translate(34px, 27px); opacity: 0; } }
+  @keyframes gd-shift { 0%, 20% { transform: translateX(0); } 62%, 85% { transform: translateX(-14px); } 100% { transform: translateX(0); } }
+  @keyframes gd-dot-off { 0%, 20% { opacity: 1; } 62%, 85% { opacity: 0.35; } 100% { opacity: 1; } }
+  @keyframes gd-dot-on { 0%, 20% { opacity: 0.35; } 62%, 85% { opacity: 1; } 100% { opacity: 0.35; } }
+  @keyframes gd-hit { 0%, 30% { fill: color-mix(in srgb, var(--c-text2) 22%, transparent); } 60%, 85% { fill: color-mix(in srgb, var(--c-acc) 45%, transparent); } 100% { fill: color-mix(in srgb, var(--c-text2) 22%, transparent); } }
+  @keyframes gd-pop { 0%, 60% { opacity: 0; transform: scale(0.4); } 72%, 90% { opacity: 1; transform: scale(1); } 100% { opacity: 0; transform: scale(1); } }
+  @media (prefers-reduced-motion: reduce) {
+    .gesture-demo * { animation: none !important; }
+    .gesture-demo .gd-arrow, .gesture-demo .gd-arrow-head, .gesture-demo .gd-note { opacity: 0.9; stroke-dashoffset: 0; transform: none; }
+    .gesture-demo-arrows .gd-finger { transform: translate(90px, 16px); }
+    .gesture-demo-slot .gd-finger { transform: translate(60px, 27px); }
+  }
 }
 /* Eval bar at the top: the variations page is in three tiers on all phones (iPhone SE included),
    eval bar at the top, the variations in the middle, then the « Hide the moves » line at the bottom (above the dots). */
@@ -2455,19 +2497,22 @@ div.line-nav > button:active:not(:disabled) { transform: scale(.97); filter: bri
 /* A–D choices as arrows: bigger, lighter buttons with a ring to stand out from the background. */
 .training-inspector-content .exercise-actions button[data-arrow-answer] { min-height: var(--tap-xl); font-size: var(--fs-xl); font-weight: 800; }
 /* Same look for all the answers (A–D arrows and written answers: tactical theme, weakness…). */
-.training-inspector-content .exercise-actions button[data-arrow-answer], .training-inspector-content .exercise-actions .exercise-answers > button { border: 1.5px solid color-mix(in srgb, var(--app-text) 45%, transparent); background: color-mix(in srgb, var(--app-text) 14%, var(--app-surface-2)); color: var(--app-text); box-shadow: 0 2px 0 color-mix(in srgb, var(--app-text) 22%, transparent), inset 0 1px 0 color-mix(in srgb, var(--app-text) 12%, transparent); }
+.training-inspector-content .exercise-actions button[data-arrow-answer], .training-inspector-content .exercise-actions .exercise-answers > button { border: 1.5px solid color-mix(in srgb, var(--app-text) 28%, transparent); background: var(--c-surf3); color: var(--app-text); box-shadow: 0 2px 0 color-mix(in srgb, var(--app-text) 16%, transparent), inset 0 1px 0 color-mix(in srgb, var(--app-text) 8%, transparent); }
 .training-inspector-content .exercise-actions .exercise-answers > button { font-weight: 700; }
-.training-inspector-content .exercise-actions button[data-arrow-answer]:hover:not(:disabled), .training-inspector-content .exercise-actions .exercise-answers > button:hover:not(:disabled) { border-color: var(--app-accent, var(--c-accent, currentColor)); background: color-mix(in srgb, var(--app-text) 20%, var(--app-surface-2)); }
+.training-inspector-content .exercise-actions button[data-arrow-answer]:hover:not(:disabled), .training-inspector-content .exercise-actions .exercise-answers > button:hover:not(:disabled) { border-color: var(--app-accent, var(--c-accent, currentColor)); background: color-mix(in srgb, var(--app-text) 7%, var(--c-surf3)); }
 .training-inspector-content .exercise-actions button[data-arrow-answer]:active:not(:disabled), .training-inspector-content .exercise-actions .exercise-answers > button:active:not(:disabled) { transform: translateY(1px); box-shadow: none; }
 .exercise-panel-workspace .exercise-actions > button[data-arrow-answer] { min-height: var(--tap-xl); padding-inline: 6px; }
 .exercise-actions button[data-arrow-answer] svg { width: 22px; height: 22px; }
-/* A–D answers, "letter block" look: the letter sits in a solid block (colour of the answer's arrow) fused to the button's left edge. */
+/* A–D answers: a plain button like the others; the letter sits at its left edge, the arrow's colour is carried only by the glyph beside it. */
 :is(.training-inspector-content, .exercise-panel-workspace) .exercise-actions button.answer-choice.answer-choice { display: flex; flex-direction: row; align-items: stretch; justify-content: flex-start; gap: 0; padding: 0; overflow: hidden; border-radius: 12px; text-align: left; }
-.exercise-actions .answer-choice .answer-key { flex: 0 0 36px; display: grid; place-items: center; font-size: var(--fs-md, 15px); font-weight: 800; line-height: 1; color: #1b130d; background: var(--col, color-mix(in srgb, var(--app-text) 18%, var(--app-surface-2))); }
-/* An answer that designates nothing on the board (« the other », « why it works ») has no colour to link: its letter block stays neutral. */
-.exercise-actions .answer-choice:not([style*="--col"]) .answer-key { color: var(--app-text); }
-/* Same tint as the board arrows (82 % over a light square), so a letter and its arrow read as one colour. */
-.exercise-actions .answer-choice[style*="--col"] .answer-key { background: color-mix(in srgb, var(--col) 82%, var(--board-light, #f0e0c4)); }
+.exercise-actions .answer-choice .answer-key { flex: 0 0 36px; display: grid; place-items: center; font-size: var(--fs-md, 15px); font-weight: 800; line-height: 1; color: var(--app-text); position: relative; isolation: isolate; }
+/* Letter alone (A–C: the dot is the link to the arrow; « ? » for the answer that is no move): it takes the whole button. */
+.exercise-actions .answer-choice .answer-key:only-child { flex: 1 1 auto; }
+/* A round dot behind the letter, in the colour of the answer's arrow (neutral when it has none: « the other », « why it works »). */
+.exercise-actions .answer-choice .answer-key::before { content: ""; position: absolute; top: 50%; left: 50%; width: 26px; height: 26px; border-radius: 50%; transform: translate(-50%, -50%); z-index: -1; background: color-mix(in srgb, var(--app-text) 62%, var(--app-surface)); }
+.exercise-actions .answer-choice:not([style*="--col"]) .answer-key { color: var(--app-surface); }
+.exercise-actions .answer-choice[style*="--col"] .answer-key { color: #1b130d; }
+.exercise-actions .answer-choice[style*="--col"] .answer-key::before { background: color-mix(in srgb, var(--col) 82%, var(--board-light, #f0e0c4)); }
 .exercise-actions .answer-choice .answer-text { flex: 1 1 auto; flex-direction: row; align-items: center; justify-content: space-between; gap: 8px; padding: 6px 10px; }
 .exercise-actions .exercise-answers .answer-choice .answer-text { justify-content: flex-start; padding-block: 8px; }
 .training-inspector-content .exercise-actions .exercise-answers { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
@@ -2584,3 +2629,7 @@ div.line-nav > button:active:not(:disabled) { transform: scale(.97); filter: bri
   .exercise-panel-workspace .trap-session:has(> .calc-choices) > .trap-heading { display: none; }
   .exercise-panel-workspace .trap-session:has(> .calc-choices) > .move-strip-bar { padding-bottom: 4px; }
 }
+/* Training home, desktop: « My mistakes » and the other launches share one centred row. */
+.training-home-launch { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 10px; }
+.training-home-launch > :is(.training-home-actions, .training-focus-sessions) { display: contents; }
+.training-home-launch.training-home-launch.training-home-launch :is(.training-home-actions, .training-focus-sessions) > button { flex: 0 0 auto; min-width: 150px; }

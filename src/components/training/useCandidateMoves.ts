@@ -11,7 +11,7 @@ import type { ReviewMove } from "../../lib/types";
  * « Before playing, show your checks and captures »: once per exercise, the player plays each of their forced moves on the board
  * (the piece goes back, an arrow stays), then « Valider » (never triggered on its own: otherwise the end would reveal the number of moves). Galahad says which ones were missing; the answer counts as a habit.
  */
-export function useCandidateMoves({ move, fen, message, ready, setMessage, mobile = false, cued = false }: {
+export function useCandidateMoves({ move, fen, message, ready, setMessage, mobile = false, cued = false, tipTaught = false }: {
   move: ReviewMove;
   fen: string;
   message: string;
@@ -22,6 +22,8 @@ export function useCandidateMoves({ move, fen, message, ready, setMessage, mobil
   mobile?: boolean;
   /** The step cue (« 2 Draw arrows ») is displayed above the buttons: the bubble no longer explains the gesture. */
   cued?: boolean;
+  /** An animated tip already shows the gesture: the bubble does not describe it. */
+  tipTaught?: boolean;
 }) {
   const all = useMemo(() => candidateExercise(move), [move]);
   const [found, setFound] = useState<string[]>([]);
@@ -31,7 +33,7 @@ export function useCandidateMoves({ move, fen, message, ready, setMessage, mobil
   const [result, setResult] = useState<{ text: string; missed: string[]; dismissed: boolean } | null>(null);
   const asking = all !== null && result === null && ready;
   // The gesture is explained only at the very first arrow exercise (remembered); read at each new exercise, never along the way.
-  const taught = useMemo(arrowGestureTaught, [move]);
+  const taught = useMemo(arrowGestureTaught, [move]) || tipTaught;
   useEffect(() => { if (asking) markArrowGestureTaught(); }, [asking]);
   // The instruction (« each move is drawn as an arrow ») has already been read: the following bubbles do not repeat it.
   const [introduced, setIntroduced] = useState(false);

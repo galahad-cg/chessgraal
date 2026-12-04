@@ -25,6 +25,11 @@ describe("candidateExercise", () => {
     expect(candidateExercise(position("4k3/8/8/8/3q4/8/8/3RK3 w - - 0 1", "d1d4"))).toBeNull();
   });
 
+  it("se tait quand le camp au trait est en échec : la question est la parade", () => {
+    // Nxe4 or Bxe4 takes the queen that checks along the e file: two captures, but the king must parry.
+    expect(candidateExercise(position("4k3/8/8/8/4q3/6N1/8/1B2K3 w - - 0 1", "b1e4"))).toBeNull();
+  });
+
   it("écarte les problèmes, finales et positions de répertoire", () => {
     expect(candidateExercise(position(twoForcing, "d1d4", { puzzle: {} as ReviewMove["puzzle"] }))).toBeNull();
   });

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { spreadOffsets } from "./BoardOverlays";
+import { avoidOverlaps, spreadOffsets } from "./BoardOverlays";
 
 describe("spreadOffsets", () => {
   it("écarte de part et d'autre deux flèches parties de la même case dans la même direction", () => {
@@ -25,5 +25,31 @@ describe("spreadOffsets", () => {
 
   it("laisse en place les flèches seules, de directions différentes ou en L (cavalier)", () => {
     expect(spreadOffsets([{ uci: "e7e5", rank: 0 }, { uci: "d7d5", rank: 1 }, { uci: "b8c6", rank: 2 }, { uci: "b8a6", rank: 3 }]).size).toBe(0);
+  });
+});
+
+describe("avoidOverlaps", () => {
+  it("fait prendre au cavalier son autre trajet quand la fin de son L longe la flèche d'une autre pièce", () => {
+    // Qf3-b3 runs along the 3rd rank, Nb1-c3 (vertical first) would end on that same rank.
+    const { bend, offsets } = avoidOverlaps(["f3b3", "b1c3"]);
+    expect([...bend]).toEqual(["b1c3"]);
+    expect(offsets.size).toBe(0);
+  });
+
+  it("écarte deux flèches droites de pièces différentes sur la même ligne", () => {
+    const { bend, offsets } = avoidOverlaps(["a1a5", "a3a8"]);
+    expect(bend.size).toBe(0);
+    expect(offsets.get("a1a5")).toBeCloseTo(-0.11);
+    expect(offsets.get("a3a8")).toBeCloseTo(0.11);
+    // Opposite directions: each one to its own right, hence on opposite sides.
+    const opposed = avoidOverlaps(["a1a5", "a8a3"]);
+    expect(opposed.offsets.get("a1a5")).toBeCloseTo(0.11);
+    expect(opposed.offsets.get("a8a3")).toBeCloseTo(0.11);
+  });
+
+  it("ne touche pas aux flèches qui se croisent, ni à celles du même départ (spreadOffsets)", () => {
+    expect(avoidOverlaps(["f3b3", "b1b2"]).offsets.size).toBe(0);
+    expect(avoidOverlaps(["e7e6", "e7e5"]).offsets.size).toBe(0);
+    expect(avoidOverlaps(["d4d7", "g8f6"]).bend.size).toBe(0);
   });
 });

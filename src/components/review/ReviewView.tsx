@@ -49,6 +49,7 @@ import ReviewMoveList from "./ReviewMoveList";
 import ReviewNavControls from "./ReviewNavControls";
 import ReviewSummaryBlock from "./ReviewSummaryBlock";
 import { AnalysisProgress, GestureHint, LiveEngineBar } from "./ReviewInspectorParts";
+import { loadSeenTips, markTipSeen, nextTip, type GestureTip } from "../../lib/gestureTips";
 import { useForkIllustration } from "./useForkIllustration";
 import { useMoveStripScroll } from "./useMoveStripScroll";
 import { useReviewCoach } from "./useReviewCoach";
@@ -91,20 +92,18 @@ type ReviewViewProps = {
   gameId: string | null;
 };
 
-const GESTURE_HINT_KEY = "chessgraal-review-gesture-hint-v1";
-
 export default function ReviewView({ result, pgn, index, onIndexChange: setIndex, depth, busy, analysisProgress, analysisError, started, onStartedChange: setStarted, onStopAnalysis, playBoardSound, gameId }: ReviewViewProps) {
   const settings = useSettings();
   const [chosenTab, setInspectorTab] = useState<InspectorTab>("coup");
   const mobile = useIsMobile();
   // Phone: a game home page (summary, curve) comes before the Review; it is skipped when arriving from an exercise (specific move).
-  // Board gesture help, shown only once on mobile.
-  const [gestureHintSeen, setGestureHintSeen] = useState(() => {
-    try { return localStorage.getItem(GESTURE_HINT_KEY) === "1"; } catch { return true; }
-  });
-  function dismissGestureHint() {
-    setGestureHintSeen(true);
-    try { localStorage.setItem(GESTURE_HINT_KEY, "1"); } catch { /* storage unavailable: the help will come back */ }
+  // Board gesture tips, on mobile: one at a time, when the user is into the game, each one until its gesture is done (or closed).
+  const [seenTips, setSeenTips] = useState<ReadonlySet<GestureTip>>(loadSeenTips);
+  const [lastTipPly, setLastTipPly] = useState<number | null>(null);
+  function dismissTip(tip: GestureTip) {
+    if (seenTips.has(tip)) return;
+    setSeenTips(markTipSeen(tip));
+    setLastTipPly(index);
   }
   // The Variations tab exists only on mobile (on a large screen, they are under the moves, in the Move tab).
   // Desktop has « Summary » and « Curve », phone has « Variations »: a tab remembered from the other mode falls back to « Move ».
@@ -312,7 +311,7 @@ export default function ReviewView({ result, pgn, index, onIndexChange: setIndex
   const { swipeTo, backBlocked, slotHandlers, showSlotPage } = useReviewNavigation({
     slotPages, inspectorTab, setInspectorTab, candidates, exploration, explorationPly, setExplorationPly,
     explorationReplayLength: explorationReplay?.moves.length ?? 0, branchOrigin, shownLine, inVariation, lineFen,
-    index, moveCount: result.moves.length, firstPly, goTo, toggleGuess, onGesture: dismissGestureHint,
+    index, moveCount: result.moves.length, firstPly, goTo, toggleGuess, onGesture: () => dismissTip("slot"),
   });
 
   const { setMoveStrip, handleStripScroll } = useMoveStripScroll({ index, guessMasked, moveCount: result.moves.length, goTo, playMoveSound: (ply) => playBoardSound(moveSoundKind(ply)) });
@@ -500,7 +499,10 @@ export default function ReviewView({ result, pgn, index, onIndexChange: setIndex
           </>}
           inspector={
           <aside className="review-live-inspector">
-            {mobile && !gestureHintSeen && <GestureHint coach={slotPages} onDismiss={dismissGestureHint} />}
+            {mobile && (() => {
+              const tip = nextTip(seenTips, { coach: slotPages, ply: index, lastDismissPly: lastTipPly });
+              return tip && <GestureHint key={tip} tip={tip} onDismiss={() => dismissTip(tip)} />;
+            })()}
             {/* Mobile: no tabs, the two dots under Galahad (or the swipe) change page. */}
             {!mobile && <div className="review-inspector-bar">
               <InspectorTabs label={tr("rv.infoTabs")} value={inspectorTab} onChange={setInspectorTab} tabs={[{ id: "coup", label: tr("rv.tabMove") }, { id: "bilan", label: tr("nav.summary") }]} />
@@ -535,7 +537,7 @@ export default function ReviewView({ result, pgn, index, onIndexChange: setIndex
               setMoveStrip={setMoveStrip}
               onStripScroll={handleStripScroll}
               onSelectPly={(ply) => goTo(ply)}
-              onNote={mobile && !guessMasked ? { open: () => { setNoteSheet(true); dismissGestureHint(); }, has: (ply) => noted.has(ply) } : undefined}
+              onNote={mobile && !guessMasked ? { open: () => { setNoteSheet(true); dismissTip("note"); }, has: (ply) => noted.has(ply) } : undefined}
               onShowReport={() => setGuessValidated(true)}
               coachCloses={Boolean(avatarAction?.active)}
             />

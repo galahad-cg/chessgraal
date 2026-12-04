@@ -103,7 +103,7 @@ export default function ExerciseActions({
   /** Action specific to the current mode (« Valider », « Voir la suite »…): it is placed here, with the other buttons, not in Galahad's bubble. */
   modeAction?: { label: string; icon: ReactNode; onClick: () => void; disabled?: boolean } | null;
   /** A–D answers to the question about the opponent, in addition to the move played on the board; `key` is also their keyboard shortcut. */
-  answers?: { key: string; label: string; icon: ReactNode; onClick: () => void; /** Answer written in full (« Son fou d6 »): one per line, with its key, instead of a simple letter. */ text?: boolean; /** Hover or focus of the button: the board highlights the piece it designates. */ onHover?: (on: boolean) => void }[];
+  answers?: { key: string; /** Shown in place of the key (« ? » for the answer that is no move); the key stays the keyboard shortcut. */ keyLabel?: string; label: string; icon: ReactNode; onClick: () => void; /** Answer written in full (« Son fou d6 »): one per line, with its key, instead of a simple letter. */ text?: boolean; /** Hover or focus of the button: the board highlights the piece it designates. */ onHover?: (on: boolean) => void }[];
   /** « Tes échecs et tes prises ? » in progress: neither hint (it would close the question) nor retry, the buttons are removed. */
   candidatesOpen?: boolean;
   /** Question asked by Galahad when the answers are written in full: accessible name of the button group. */
@@ -117,10 +117,10 @@ export default function ExerciseActions({
   // Multiple-choice question in full: neither hint (it would give the answer) nor retry, the answers take their place.
   const textAnswers = answers.some((answer) => answer.text);
   const answerButton = (answer: (typeof answers)[number]) => (
-    <button key={answer.key} type="button" className="secondary-button answer-choice" style={(answer.onHover ? { "--col": ARROW_COLORS[ANSWER_KEYS.indexOf(answer.key)] } : undefined) as CSSProperties | undefined} data-arrow-answer={answer.text ? undefined : "true"} aria-keyshortcuts={answer.key} onClick={answer.onClick} onMouseEnter={() => answer.onHover?.(true)} onMouseLeave={() => answer.onHover?.(false)} onFocus={() => answer.onHover?.(true)} onBlur={() => answer.onHover?.(false)}>
+    <button key={answer.key} type="button" className="secondary-button answer-choice" style={(answer.onHover ? { "--col": ARROW_COLORS[ANSWER_KEYS.indexOf(answer.key)] } : undefined) as CSSProperties | undefined} data-arrow-answer={answer.text ? undefined : "true"} aria-keyshortcuts={answer.key} aria-label={answer.keyLabel ? answer.key : undefined} onClick={answer.onClick} onMouseEnter={() => answer.onHover?.(true)} onMouseLeave={() => answer.onHover?.(false)} onFocus={() => answer.onHover?.(true)} onBlur={() => answer.onHover?.(false)}>
       {/* The letter in a block of the answer's colour (that of its arrow): visible on every screen, it is also the keyboard shortcut. */}
-      <span className="answer-key" aria-hidden={answer.text ? "true" : undefined}>{answer.key}</span>
-      <span className="answer-text">{answer.text ? answer.label : null}{answer.icon}</span>
+      <span className="answer-key" aria-hidden={answer.text ? "true" : undefined}>{answer.keyLabel ?? answer.key}</span>
+      {(answer.text || answer.icon) && <span className="answer-text">{answer.text ? answer.label : null}{answer.icon}</span>}
     </button>
   );
   const cueNext = useFirstStepCue(lineIndex !== null, line !== null && lineIndex !== null && lineIndex <= line.floor);

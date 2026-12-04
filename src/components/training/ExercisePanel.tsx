@@ -1,12 +1,14 @@
 import { useCoachBubble } from "./useCoachBubble";
 import { LifeReactionContext, type LifeReactionValue } from "../review/GalahadReactions";
 import { lifeFromScore } from "../../lib/galahadLife";
+import { GestureHint } from "../review/ReviewInspectorParts";
+import { loadSeenTips, markTipSeen } from "../../lib/gestureTips";
 import { useExerciseSubmit } from "./useExerciseSubmit";
 import { useExerciseBoardView } from "./useExerciseBoardView";
 import { useExerciseControls } from "./useExerciseControls";
 import { useExerciseState } from "./useExerciseState";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Check, CircleHelp, Minus, X } from "lucide-react";
+import { Check, Minus, X } from "lucide-react";
 import { useReferenceEval } from "../PositionCoach";
 import { whitePovScore } from "../../lib/reviewFormat";
 import { L } from "../../lib/hints/core";
@@ -145,12 +147,17 @@ export default function ExercisePanel({
     ? question.choices.map((choice, index) => ({ choice, key: ANSWER_KEYS[index] })).filter(({ choice }, index) => (!choice.uci || settings.showArrows) && !refusedAsk.includes(index)).map(({ choice, key }) => ({
       key,
       label: key,
-      icon: choice.uci ? <ArrowGlyph uci={choice.uci} orientation={move.color === "w" ? "white" : "black"} color={ARROW_COLORS[question.choices.indexOf(choice)]} size={18} /> : <CircleHelp size={16} aria-hidden="true" />,
+      keyLabel: choice.uci ? undefined : "?",
+      icon: null,
       onClick: () => { setHoveredPick(null); answerQuestion(choice); },
       onHover: choice.uci ? (on: boolean) => setHoveredPick(on ? question.choices.indexOf(choice) : null) : undefined,
     }))
     : [];
-  const candidates = useCandidateMoves({ move, fen, message, setMessage, mobile, cued: !!(question || weakness), ready: !free && !asksQuestion && !asksWeakness && hintLevel === 0 && !checking && !finished && !showSolution && !wrong && !exploring && stepIndex === 0 && !tentative });
+  // Phone, « Draw your checks and captures » step: a short demo until an arrow has been drawn (or the tip closed); Galahad then does not repeat the gesture.
+  const [arrowTipSeen, setArrowTipSeen] = useState(() => loadSeenTips().has("arrows"));
+  const dismissArrowTip = () => { if (!arrowTipSeen) setArrowTipSeen(markTipSeen("arrows").has("arrows")); };
+  const tipTaught = useMemo(() => mobile && !arrowTipSeen, [move]); // eslint-disable-line react-hooks/exhaustive-deps
+  const candidates = useCandidateMoves({ move, fen, message, setMessage, mobile, tipTaught, cued: !!(question || weakness), ready: !free && !asksQuestion && !asksWeakness && hintLevel === 0 && !checking && !finished && !showSolution && !wrong && !exploring && stepIndex === 0 && !tentative });
   const why = useWhyQuiz({ move, announced: context?.theme?.id, finished, exploring, showSolution, hintLevel, verdict, message });
   // As long as the refutation is to be found, the board does not show it: no red arrow, no marked squares, no exchange tally.
   const shownWrong = wrong && asksRefutation ? { ...wrong, refutationUci: null, marks: [], balance: null } : wrong;
@@ -502,7 +509,7 @@ hintLevel={hintLevel}
               onSquareRightClick: ({ square }) => {
                 if (!arrowsOnly) toggleSquareAnnotation(square);
               },
-              onPieceDrop: withPieceReturn(({ sourceSquare, targetSquare }) => { dragArrow.end(); return targetSquare !== null && (predicting !== null ? predictInput.handleDrop(sourceSquare, targetSquare) : candidates.asking ? candidates.input.handleDrop(sourceSquare, targetSquare) : isAskPiece(sourceSquare) ? askInput.handleDrop(sourceSquare, targetSquare) : asksQuestion ? false : input.handleDrop(sourceSquare, targetSquare)); }),
+              onPieceDrop: withPieceReturn(({ sourceSquare, targetSquare }) => { dragArrow.end(); if (candidates.asking && targetSquare && targetSquare !== sourceSquare) dismissArrowTip(); return targetSquare !== null && (predicting !== null ? predictInput.handleDrop(sourceSquare, targetSquare) : candidates.asking ? candidates.input.handleDrop(sourceSquare, targetSquare) : isAskPiece(sourceSquare) ? askInput.handleDrop(sourceSquare, targetSquare) : asksQuestion ? false : input.handleDrop(sourceSquare, targetSquare)); }),
             }}
           />
           <ExerciseBoardOverlays
@@ -539,9 +546,12 @@ hintLevel={hintLevel}
             } : null}
           />
           </>}
-          inspector={renderInspectorContent
-            ? renderInspectorContent(inspectorContent)
-            : <aside className="exercise-inspector-content">{inspectorContent}</aside>}
+          inspector={<>
+            {mobile && candidates.asking && !arrowTipSeen && <GestureHint tip="arrows" onDismiss={dismissArrowTip} />}
+            {renderInspectorContent
+              ? renderInspectorContent(inspectorContent)
+              : <aside className="exercise-inspector-content">{inspectorContent}</aside>}
+          </>}
         />
       </section>
     </section>
