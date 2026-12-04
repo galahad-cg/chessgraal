@@ -1,5 +1,5 @@
 import { memo, useEffect, useRef } from 'react';
-import { Check, ChevronRight, Sparkles } from 'lucide-react';
+import { Check, ChevronRight, MousePointer2, Pointer, Sparkles } from 'lucide-react';
 
 import type { LibraryGame } from '../../lib/library';
 import { dayLabel, outcomeLabel, recordLetters, type GameSummary, type Outcome } from '../../lib/gameSummary';
@@ -33,10 +33,12 @@ export type LibraryCardProps = {
   onToggle: (gameId: string) => void;
   /** Card that the analysis banner has just brought the user back to: highlighted for a few seconds. */
   focused?: boolean;
+  /** Teaching animation on the card (first analysed game): a finger taps it on a touch screen, a cursor clicks it otherwise. */
+  hint?: 'touch' | 'mouse' | null;
 };
 
 /** A game card. Memoised: a list of several hundred games is not redone at every render of the panel. */
-export const LibraryCard = memo(function LibraryCard({ game, summary, analyzed, isAnalyzing, isNewGame, accuracy, selected, fullDate, analysisBusy, progress, notes, selecting, onAnalyze, onToggle, focused = false }: LibraryCardProps) {
+export const LibraryCard = memo(function LibraryCard({ game, summary, analyzed, isAnalyzing, isNewGame, accuracy, selected, fullDate, analysisBusy, progress, notes, selecting, onAnalyze, onToggle, focused = false, hint = null }: LibraryCardProps) {
   useI18n(); // memoised card: it must redraw when the language changes
   const white = game.white || L('Blancs', 'White');
   const black = game.black || L('Noirs', 'Black');
@@ -51,7 +53,7 @@ export const LibraryCard = memo(function LibraryCard({ game, summary, analyzed, 
   return (
     <article
       data-game-id={game.id}
-      className={`library-card is-${summary.outcome} ${selected ? 'is-selected' : ''} ${isAnalyzing ? 'is-running' : ''}${focused ? ' is-focused' : ''}`}
+      className={`library-card is-${summary.outcome} ${selected ? 'is-selected' : ''} ${isAnalyzing ? 'is-running' : ''}${focused ? ' is-focused' : ''}${hint ? ' is-hint' : ''}`}
       onPointerDown={(event) => {
         endPress();
         press.current = null;
@@ -140,6 +142,7 @@ export const LibraryCard = memo(function LibraryCard({ game, summary, analyzed, 
           )}
         </button>
       </div>
+      {hint && <span className={`library-hint is-${hint}`} aria-hidden="true"><i />{hint === 'touch' ? <Pointer size={28} /> : <MousePointer2 size={26} />}</span>}
       {isAnalyzing && progress.total > 0 && <i className="library-row-progress" style={{ width: `${(progress.done / progress.total) * 100}%` }} />}
     </article>
   );

@@ -32,6 +32,12 @@
   }
 }
 
+/* Tab with something new to explore (Training once the sample game is analysed): soft pulse until it is visited. */
+.app-tab.has-attention { position: relative; border-color: var(--c-acc-line); color: var(--c-acc-text); animation: app-tab-attention 1.8s ease-in-out infinite; }
+.app-tab.has-attention::after { content: ""; position: absolute; top: 5px; right: 5px; width: 8px; height: 8px; border-radius: 50%; background: var(--c-acc); }
+@keyframes app-tab-attention { 0%, 100% { background: transparent; box-shadow: 0 0 0 0 var(--c-acc-line); } 50% { background: var(--c-acc-soft2); box-shadow: 0 0 0 4px var(--c-acc-line); } }
+@media (prefers-reduced-motion: reduce) { .app-tab.has-attention { animation: none; background: var(--c-acc-soft2); } }
+
 .app-tab.active {
   border-color: var(--c-acc-soft);
   background: var(--c-acc-soft2);

@@ -92,9 +92,12 @@ export default function App() {
   const [focusGame, setFocusGame] = useState<{ id: string; at: number } | null>(null);
   /** Sample game just analysed: the game list offers to open it or to go and train. */
   const [sampleReady, setSampleReady] = useState<LibraryGame | null>(null);
+  /** After the sample analysis: the Training tab glows until it is visited (there is data to train on now). */
+  const [trainingNudge, setTrainingNudge] = useState(false);
   useEffect(() => {
     if (activeTab === "library" && finished) dismissFinished();
     if (activeTab !== "library") { setFocusGame(null); setSampleReady(null); }
+    if (activeTab === "training") setTrainingNudge(false);
   }, [activeTab, finished, dismissFinished]);
   const mobile = useIsMobile();
   // Settings open as an overlay over the current page (close: cross, click outside or Escape).
@@ -205,6 +208,7 @@ export default function App() {
     if (failure) return;
     setFocusGame({ id: game.id, at: Date.now() });
     setSampleReady(game);
+    setTrainingNudge(true);
   }
 
   /** Click on « terminée »: one game opens; several go back to the list, scrolled to the last one analysed. */
@@ -429,6 +433,7 @@ export default function App() {
         activeTab={settingsOpen && !settingsClosing ? "settings" : activeTab}
         onNavigate={navigate}
         engineDepth={depth}
+        attention={trainingNudge ? "training" : null}
       />
 
       <div className="app-view" id="app-view" tabIndex={-1} data-tab={activeTab}>
@@ -444,7 +449,7 @@ export default function App() {
               onNotice={setInfoToast}
               syncing={sync.syncing}
               onTrySample={() => void trySample()}
-              nextSteps={sampleReady && { onReview: () => openSavedAnalysis(sampleReady), onTrain: () => setActiveTab("training"), onDismiss: () => setSampleReady(null) }}
+              hintGameId={sampleReady?.id ?? null}
               onOpenSettings={() => { setHighlightPlayer(true); setSettingsOpen(true); }}
               onRemoveDuplicates={handleRemoveDuplicates}
               onDeleteGames={handleDeleteGames}

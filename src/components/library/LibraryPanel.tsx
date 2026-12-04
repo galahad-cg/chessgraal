@@ -9,6 +9,7 @@ import { getDefaultPlayer } from '../../lib/defaultPlayer';
 import { loadOpenedGames } from '../../lib/openedGames';
 import { monthKey, monthLabel, recordOf, summarizeGame, type GameSummary } from '../../lib/gameSummary';
 import { inputPending } from '../../lib/inputPending';
+import { useIsMobile } from '../../lib/mobile';
 import { useFocusTrap } from '../../hooks/useFocusTrap';
 import { useI18n } from '../../hooks/useI18n';
 import { useSettings } from '../../hooks/useSettings';
@@ -45,8 +46,8 @@ type LibraryPanelProps = {
   /** Adds the sample game to the library (welcome card of the empty library). */
   /** Empty library: imports the sample game, analyses it and opens the exercises drawn from its mistakes. */
   onTrySample?: () => void;
-  /** Sample game just analysed: invitation to open its analysis or to go and train. */
-  nextSteps?: { onReview: () => void; onTrain: () => void; onDismiss: () => void } | null;
+  /** Sample game just analysed: its card glows and a finger (or a cursor) taps it, to show that a click opens the analysis. */
+  hintGameId?: string | null;
   onOpenSettings?: () => void;
   onRemoveDuplicates?: () => void;
   onResetAll?: () => void;
@@ -76,13 +77,14 @@ export default function LibraryPanel({
   onNotice,
   syncing = false,
   onTrySample,
-  nextSteps,
+  hintGameId = null,
   onOpenSettings,
   onRemoveDuplicates,
   onResetAll,
   focusGame = null,
 }: LibraryPanelProps) {
   const { t, language } = useI18n();
+  const mobile = useIsMobile();
   const { coachStyle } = useSettings();
   const [filters, setFilters] = useState(loadFilters);
   const player = getDefaultPlayer();
@@ -308,6 +310,7 @@ export default function LibraryPanel({
         selecting={selectedGames.length > 0}
         onToggle={toggleGameSelection}
         focused={focusedId === game.id}
+        hint={hintGameId === game.id ? (mobile ? 'touch' : 'mouse') : null}
       />
     );
   };
@@ -418,15 +421,6 @@ export default function LibraryPanel({
             {filteredGames.length === games.length ? t(games.length !== 1 ? 'library.countMany' : 'library.countOne', { count: games.length }) : t('library.countOf', { shown: filteredGames.length, total: games.length })}
           </span>
         </div>}
-
-        {nextSteps && (
-          <div className="library-next" role="status">
-            <strong>{t("library.nextTitle")}</strong>
-            <button type="button" className="primary-button" onClick={nextSteps.onReview}>{t("library.nextReview")}</button>
-            <button type="button" className="secondary-button" onClick={nextSteps.onTrain}>{t("library.nextTrain")}</button>
-            <button type="button" className="library-next-close" aria-label={t("common.close")} onClick={nextSteps.onDismiss}>×</button>
-          </div>
-        )}
 
         {games.length === 0 ? (
           <div className="library-empty library-welcome">
