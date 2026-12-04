@@ -443,7 +443,7 @@ export const en: Record<MessageKey, string> = {
   "cls.blunder": "Blunder",
   "fmt.mate": "Mate",
   "rv.gestures.title": "Board gestures",
-  "rv.gestures.arrows": "Long-press a square, then drag: you draw an arrow",
+  "rv.gestures.arrows": "Drag the piece to the target square: you draw your arrow",
   "rv.gestures.slot": "Swipe Galahad to the left: the variations",
   "rv.gestures.note": "Long-press a move in the strip: add a note",
   "rv.gestures.ok": "Close",

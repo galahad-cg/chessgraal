@@ -1533,11 +1533,13 @@ button.candidate-step:disabled { opacity: .4; cursor: not-allowed; }
   .app-shell .position-layout.game-review-layout.slot-variants .inspector-coach-tab > .candidate-explorer { display: block; grid-row: 2; align-self: end; margin: 0 0 14px; padding: 0 var(--edge, 10px); }
   /* Gesture help: compact banner between the move strip and the dots, off the board; closes at the first swipe or long press. */
   /* Overlay just above the move strip (never in the grid flow: on a short screen it pushed the strip up over the board). */
-  .game-review-layout .review-live-workspace { position: relative; }
-  .game-review-layout .review-gesture-hint { position: absolute; left: 0; right: 0; bottom: 66px; z-index: 6; display: flex; align-items: center; gap: 10px; margin: 0 10px; box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35); padding: 8px 4px 8px 10px; border: 1px solid var(--c-line); border-radius: var(--app-radius-lg); background: var(--c-surf); font-size: var(--fs-sm); line-height: 1.35; color: var(--c-text2); }
-  .game-review-layout .review-gesture-hint p { flex: 1 1 auto; margin: 0; }
-  .game-review-layout .review-gesture-hint .gesture-hint-close { flex: 0 0 auto; display: inline-grid; place-items: center; width: 44px; height: 44px; margin: -8px 0; border: 0; border-radius: var(--app-radius-md); background: transparent; color: var(--c-mut); cursor: pointer; }
-  .game-review-layout .review-gesture-hint .gesture-hint-close:hover { color: var(--c-text); background: color-mix(in srgb, var(--c-acc) 10%, transparent); }
+  :is(.game-review-layout, .exercise-panel) .review-live-workspace { position: relative; }
+  :is(.game-review-layout, .exercise-panel) .review-gesture-hint { position: absolute; left: 0; right: 0; bottom: 66px; z-index: 6; display: flex; align-items: center; gap: 10px; margin: 0 10px; box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35); padding: 8px 4px 8px 10px; border: 1px solid var(--c-line); border-radius: var(--app-radius-lg); background: var(--c-surf); font-size: var(--fs-sm); line-height: 1.35; color: var(--c-text2); }
+    /* Exercises: under the answer buttons, so that the board and the question stay readable. */
+  .exercise-panel .review-gesture-hint { position: static; margin: 10px 10px 0; box-shadow: none; }
+:is(.game-review-layout, .exercise-panel) .review-gesture-hint p { flex: 1 1 auto; margin: 0; }
+  :is(.game-review-layout, .exercise-panel) .review-gesture-hint .gesture-hint-close { flex: 0 0 auto; display: inline-grid; place-items: center; width: 44px; height: 44px; margin: -8px 0; border: 0; border-radius: var(--app-radius-md); background: transparent; color: var(--c-mut); cursor: pointer; }
+  :is(.game-review-layout, .exercise-panel) .review-gesture-hint .gesture-hint-close:hover { color: var(--c-text); background: color-mix(in srgb, var(--c-acc) 10%, transparent); }
   /* Animated demo: a finger acts on a miniature of the gesture (3.4 s loop). */
   .gesture-demo { flex: 0 0 auto; width: 96px; height: auto; border-radius: 8px; overflow: hidden; background: var(--c-bg2, rgba(127, 127, 127, 0.12)); }
   .gesture-demo .gd-light { fill: color-mix(in srgb, var(--c-text2) 16%, transparent); }

@@ -49,7 +49,7 @@ import ReviewMoveList from "./ReviewMoveList";
 import ReviewNavControls from "./ReviewNavControls";
 import ReviewSummaryBlock from "./ReviewSummaryBlock";
 import { AnalysisProgress, GestureHint, LiveEngineBar } from "./ReviewInspectorParts";
-import { nextTip, parseSeenTips, serializeSeenTips, type GestureTip } from "../../lib/gestureTips";
+import { loadSeenTips, markTipSeen, nextTip, type GestureTip } from "../../lib/gestureTips";
 import { useForkIllustration } from "./useForkIllustration";
 import { useMoveStripScroll } from "./useMoveStripScroll";
 import { useReviewCoach } from "./useReviewCoach";
@@ -92,24 +92,18 @@ type ReviewViewProps = {
   gameId: string | null;
 };
 
-const GESTURE_HINT_KEY = "chessgraal-review-gesture-hint-v1";
-
 export default function ReviewView({ result, pgn, index, onIndexChange: setIndex, depth, busy, analysisProgress, analysisError, started, onStartedChange: setStarted, onStopAnalysis, playBoardSound, gameId }: ReviewViewProps) {
   const settings = useSettings();
   const [chosenTab, setInspectorTab] = useState<InspectorTab>("coup");
   const mobile = useIsMobile();
   // Phone: a game home page (summary, curve) comes before the Review; it is skipped when arriving from an exercise (specific move).
   // Board gesture tips, on mobile: one at a time, when the user is into the game, each one until its gesture is done (or closed).
-  const [seenTips, setSeenTips] = useState<ReadonlySet<GestureTip>>(() => {
-    try { return parseSeenTips(localStorage.getItem(GESTURE_HINT_KEY)); } catch { return parseSeenTips("1"); }
-  });
+  const [seenTips, setSeenTips] = useState<ReadonlySet<GestureTip>>(loadSeenTips);
   const [lastTipPly, setLastTipPly] = useState<number | null>(null);
   function dismissTip(tip: GestureTip) {
     if (seenTips.has(tip)) return;
-    const next = new Set(seenTips).add(tip);
-    setSeenTips(next);
+    setSeenTips(markTipSeen(tip));
     setLastTipPly(index);
-    try { localStorage.setItem(GESTURE_HINT_KEY, serializeSeenTips(next)); } catch { /* storage unavailable: the tip will come back */ }
   }
   // The Variations tab exists only on mobile (on a large screen, they are under the moves, in the Move tab).
   // Desktop has « Summary » and « Curve », phone has « Variations »: a tab remembered from the other mode falls back to « Move ».
@@ -385,9 +379,9 @@ export default function ReviewView({ result, pgn, index, onIndexChange: setIndex
 
   // Memoised board: renders that change neither the position nor the highlights (comment being written,
   // Galahad's deferred computation, tabs) do not redraw it. Gestures go through an always up-to-date reference.
-  const boardActions = useRef({ exploration, clearAnnotations, toggleSquareAnnotation, candidates, dismissTip });
+  const boardActions = useRef({ exploration, clearAnnotations, toggleSquareAnnotation, candidates });
   useLayoutEffect(() => {
-    boardActions.current = { exploration, clearAnnotations, toggleSquareAnnotation, candidates, dismissTip };
+    boardActions.current = { exploration, clearAnnotations, toggleSquareAnnotation, candidates };
   });
   const greenArrowUci = settings.showArrows && !guessMasked ? explorationBestUci : null;
   const stuckPieceKey = useStuckPieceGuard();
@@ -436,8 +430,6 @@ export default function ReviewView({ result, pgn, index, onIndexChange: setIndex
         boardActions.current.exploration.handleSquareClick(square);
       },
       onSquareRightClick: ({ square }) => boardActions.current.toggleSquareAnnotation(square),
-      // The tip « draw an arrow » is validated by the gesture itself, not by being shown.
-      onArrowsChange: ({ arrows }) => { if (arrows.length) boardActions.current.dismissTip("arrows"); },
       squareStyles: boardSquareStyles,
       arrows: greenArrowUci ? [{ startSquare: greenArrowUci.slice(0, 2), endSquare: greenArrowUci.slice(2, 4), color: "#86d66f" }] : [],
     }} />
