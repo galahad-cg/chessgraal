@@ -4,7 +4,7 @@ import { pressShortcut } from "../../lib/keyboard";
 import { ANSWER_KEYS, type OpponentChoice } from "../../lib/hints";
 import KeyCap from "../KeyCap";
 import { L } from "../../lib/hints/core";
-import { BestMovesArrows, spreadOffsets } from "../review/BoardOverlays";
+import { avoidOverlaps, BestMovesArrows, spreadOffsets } from "../review/BoardOverlays";
 
 // Neither red nor green: the colour links an answer to its arrow, it does not say whether the answer is right.
 // Four colours: « Trouve la réfutation » offers four moves (A–D), each with its arrow.
@@ -60,7 +60,9 @@ export function OpponentArrows({ choices, only, orientation, highlighted = null 
     .sort((a, b) => length(b.choice.uci!) - length(a.choice.uci!));
   // Each arrow has its colour hence its layer: the gap between aligned arrows (same start, same direction) is computed here, for all of them together.
   const offsets = spreadOffsets(shown.map(({ choice, index }) => ({ uci: choice.uci!, rank: index })));
-  return <>{shown.map(({ choice, index }) => <BestMovesArrows key={choice.uci} orientation={orientation} highlightedRank={highlighted === null || highlighted === index ? null : -1} color={ARROW_COLORS[index]} arrows={[{ uci: choice.uci!, rank: 1, offset: offsets.get(choice.uci!) ?? 0 }]} />)}</>;
+  // Different pieces along the same line (a queen's arrow and the last leg of a knight's L): the knight takes its other route, straight arrows move apart.
+  const avoid = avoidOverlaps(shown.map(({ choice }) => choice.uci!), offsets);
+  return <>{shown.map(({ choice, index }) => <BestMovesArrows key={choice.uci} orientation={orientation} highlightedRank={highlighted === null || highlighted === index ? null : -1} color={ARROW_COLORS[index]} arrows={[{ uci: choice.uci!, rank: 1, offset: offsets.get(choice.uci!) ?? avoid.offsets.get(choice.uci!) ?? 0, bend: avoid.bend.has(choice.uci!) }]} />)}</>;
 }
 
 /** Answers to « Que veut l'adversaire ? »: letters, because digits require Shift on an AZERTY keyboard. */

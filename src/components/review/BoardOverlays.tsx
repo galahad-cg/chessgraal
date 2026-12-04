@@ -42,17 +42,66 @@ export function spreadOffsets(arrows: { uci: string; rank: number }[]): Map<stri
   return offsets;
 }
 
-export function BestMovesArrows({ arrows, orientation, highlightedRank, color = "var(--arrow-w, #f59e0b)", opacity = 1 }: { arrows: { uci: string; rank: number; offset?: number }[]; orientation: "white" | "black"; highlightedRank: number | null; color?: string; opacity?: number }) {
+type Point = { x: number; y: number };
+const isKnightMove = (uci: string) => {
+  const dx = Math.abs(uci.charCodeAt(2) - uci.charCodeAt(0));
+  const dy = Math.abs(uci.charCodeAt(3) - uci.charCodeAt(1));
+  return (dx === 1 && dy === 2) || (dx === 2 && dy === 1);
+};
+/** Straight legs of a move's arrow, in file/rank units: one for a straight move, two for a knight (long side first, or short side first when `short`). */
+function arrowLegs(uci: string, short = false): [Point, Point][] {
+  const from = { x: uci.charCodeAt(0), y: uci.charCodeAt(1) };
+  const to = { x: uci.charCodeAt(2), y: uci.charCodeAt(3) };
+  if (!isKnightMove(uci)) return [[from, to]];
+  const horizontalFirst = (Math.abs(to.x - from.x) > Math.abs(to.y - from.y)) !== short;
+  const corner = horizontalFirst ? { x: to.x, y: from.y } : { x: from.x, y: to.y };
+  return [[from, corner], [corner, to]];
+}
+/** Two legs on the same line that share more than half a square: drawn one over the other, they would read as one arrow. */
+function legsOverlap([a0, a1]: [Point, Point], [b0, b1]: [Point, Point]) {
+  const ux = a1.x - a0.x, uy = a1.y - a0.y, vx = b1.x - b0.x, vy = b1.y - b0.y;
+  if (Math.abs(ux * vy - uy * vx) > 1e-9 || Math.abs((b0.x - a0.x) * uy - (b0.y - a0.y) * ux) > 1e-9) return false;
+  const norm = Math.hypot(ux, uy);
+  const along = (p: Point) => ((p.x - a0.x) * ux + (p.y - a0.y) * uy) / norm;
+  return Math.min(norm, Math.max(along(b0), along(b1))) - Math.max(0, Math.min(along(b0), along(b1))) > 0.5;
+}
+const arrowsOverlap = (a: string, b: string, shortA = false) => arrowLegs(a, shortA).some((legA) => arrowLegs(b).some((legB) => legsOverlap(legA, legB)));
+/**
+ * Arrows of different pieces running along the same line (a queen along the 3rd rank and the last leg of a knight's L):
+ * a knight whose L overlaps another arrow takes its other route (short side first) when that one is free; two straight arrows
+ * are moved apart on either side of the line. Same-origin arrows are left to `spreadOffsets` (`taken`).
+ */
+export function avoidOverlaps(ucis: string[], taken: Map<string, number> = new Map()): { bend: Set<string>; offsets: Map<string, number> } {
+  const bend = new Set<string>();
+  const offsets = new Map<string, number>();
+  ucis.forEach((uci, i) => {
+    const others = ucis.filter((_, j) => j !== i);
+    if (isKnightMove(uci) && others.some((other) => arrowsOverlap(uci, other)) && !others.some((other) => arrowsOverlap(uci, other, true))) bend.add(uci);
+  });
+  ucis.forEach((a, i) => ucis.slice(i + 1).forEach((b) => {
+    if (a === b || isKnightMove(a) || isKnightMove(b) || taken.has(a) || taken.has(b) || offsets.has(a) || offsets.has(b) || a.slice(0, 2) === b.slice(0, 2) || !arrowsOverlap(a, b)) return;
+    const [[a0, a1]] = arrowLegs(a);
+    const [[b0, b1]] = arrowLegs(b);
+    const same = (a1.x - a0.x) * (b1.x - b0.x) + (a1.y - a0.y) * (b1.y - b0.y) > 0;
+    // Same direction: opposite sides of the axis; opposite directions: each to its own right, which is already opposite sides.
+    offsets.set(a, same ? -ARROW_SPREAD / 2 : ARROW_SPREAD / 2);
+    offsets.set(b, ARROW_SPREAD / 2);
+  }));
+  return { bend, offsets };
+}
+
+export function BestMovesArrows({ arrows, orientation, highlightedRank, color = "var(--arrow-w, #f59e0b)", opacity = 1 }: { arrows: { uci: string; rank: number; offset?: number; bend?: boolean }[]; orientation: "white" | "black"; highlightedRank: number | null; color?: string; opacity?: number }) {
   const center = (square: string) => squareCenter(square, orientation);
   const spread = spreadOffsets(arrows);
+  const avoid = avoidOverlaps(arrows.map((arrow) => arrow.uci), spread);
   return (
     <svg className="best-moves-arrows" viewBox="0 0 8 8" aria-hidden="true" style={opacity < 1 ? { opacity } : undefined}>
       {/* The longest arrows first, the short ones on top: two aligned moves (Bd6 and Bc5) both stay visible. */}
       {arrows.map((arrow) => {
         const a = center(arrow.uci.slice(0, 2));
         const b = center(arrow.uci.slice(2, 4));
-        return { ...arrow, offset: (arrow.offset ?? 0) + (spread.get(arrow.uci) ?? 0), length: Math.hypot(b.x - a.x, b.y - a.y) };
-      }).sort((a, b) => b.length - a.length || b.rank - a.rank).map(({ uci, rank, offset = 0 }) => {
+        return { ...arrow, offset: (arrow.offset ?? 0) + (spread.get(arrow.uci) ?? 0) + (avoid.offsets.get(arrow.uci) ?? 0), bend: arrow.bend || avoid.bend.has(arrow.uci), length: Math.hypot(b.x - a.x, b.y - a.y) };
+      }).sort((a, b) => b.length - a.length || b.rank - a.rank).map(({ uci, rank, offset = 0, bend }) => {
         const rawFrom = center(uci.slice(0, 2));
         const rawTo = center(uci.slice(2, 4));
         // Two opposite arrows (c5→d4 and d4→c5) overlap: each is shifted to its right so that both can be seen.
@@ -68,7 +117,7 @@ export function BestMovesArrows({ arrows, orientation, highlightedRank, color = 
         const dy = Math.abs(to.y - from.y);
         // Knight: bent path (long side of the L first), the head follows the last segment.
         const knight = (dx === 1 && dy === 2) || (dx === 2 && dy === 1);
-        const corner = knight ? (dx > dy ? { x: to.x, y: from.y } : { x: from.x, y: to.y }) : null;
+        const corner = knight ? ((dx > dy) !== Boolean(bend) ? { x: to.x, y: from.y } : { x: from.x, y: to.y }) : null;
         const last = corner ?? from;
         const length = Math.hypot(to.x - last.x, to.y - last.y);
         const ux = (to.x - last.x) / length;
