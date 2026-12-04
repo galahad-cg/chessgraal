@@ -485,11 +485,13 @@ function TrainingCenter({ active = true, sessionRequest = null, onOpenGame, onBa
     }
 
     return <aside className={`training-inspector${activeMove || trainerBack ? " is-focused" : ""}`}>
-      <InspectorTabs label={t("training.tabsLabel")} value={isAtelier(shownTab) ? lastAtelier : isBilan(shownTab) ? lastBilan : shownTab} onChange={selectTab} tabs={[
+      {/* An exercise on screen takes the whole panel: no tab for it (it would appear and vanish with the session), the session strip below carries the count.
+          The Exercise tab only remains for the empty state (no username, no analysed game), where it holds the first-steps buttons. */}
+      {!(activeMove && shownTab === "exercise") && <InspectorTabs label={t("training.tabsLabel")} value={isAtelier(shownTab) ? lastAtelier : isBilan(shownTab) ? lastBilan : shownTab} onChange={selectTab} tabs={[
         { id: lastBilan, label: t("training.tabReview") },
-        ...(exerciseIdle ? [] : [{ id: "exercise" as const, label: sessionActive ? t("training.tabExerciseOf", { current: sessionOffset + sessionIndex + 1, total: sessionOffset + sessionItems.length }) : t("training.tabExercise") }]),
+        ...(exerciseIdle || activeMove ? [] : [{ id: "exercise" as const, label: t("training.tabExercise") }]),
         { id: lastAtelier, label: t("training.tabWorkshops") },
-      ]} />
+      ]} />}
       {!activeMove && sessionActive && shownTab !== "puzzles" && shownTab !== "finales" && shownTab !== "traps" && shownTab !== "openings" && <div className="training-toolbar">
         <button className="secondary-button" type="button" onClick={quitSession}><X size={16} aria-hidden="true" />{t("training.quit")}</button>
       </div>}
