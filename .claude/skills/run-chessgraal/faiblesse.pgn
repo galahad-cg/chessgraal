@@ -1,0 +1,8 @@
+[Event "t"]
+[Site "?"]
+[Date "2024.01.01"]
+[White "Adv"]
+[Black "Moi"]
+[Result "0-1"]
+
+1. e4 d6 2. d4 Nf6 3. Nc3 Ng4 4. h3 Ne5 5. Nf3 Nxf3+ 6. Qxf3 Nc6 0-1
