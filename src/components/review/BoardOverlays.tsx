@@ -16,6 +16,7 @@ const BEST_ARROW_WIDTHS = [0.2, 0.15, 0.11, 0.08, 0.055];
 const BEST_ARROW_STRENGTH = [100, 75, 55, 40, 28];
 /** Gap between two side-by-side arrows, in squares (a little more than the sum of their half-thicknesses). */
 const ARROW_SPREAD = 0.22;
+const ARROW_OUTLINE = "rgba(20, 12, 6, .55)";
 
 /**
  * Arrows starting from the same square in the same direction (e7→e6 and e7→e5): they would overlap, so they are moved apart on either
@@ -34,6 +35,15 @@ export function spreadOffsets(arrows: { uci: string; rank: number }[]): Map<stri
   for (const group of groups.values()) {
     if (group.length < 2) continue;
     group.sort((a, b) => a.rank - b.rank).forEach((arrow, index) => offsets.set(arrow.uci, (index - (group.length - 1) / 2) * ARROW_SPREAD));
+  }
+  // Opposite arrows from the same square (c5→c3 and c5→c8) would read as one double-headed line: each is shifted to its own right, i.e. to opposite sides.
+  const sign = (uci: string) => `${Math.sign(uci.charCodeAt(2) - uci.charCodeAt(0))},${Math.sign(uci.charCodeAt(3) - uci.charCodeAt(1))}`;
+  const straight = (uci: string) => { const dx = Math.abs(uci.charCodeAt(2) - uci.charCodeAt(0)); const dy = Math.abs(uci.charCodeAt(3) - uci.charCodeAt(1)); return dx === 0 || dy === 0 || dx === dy; };
+  for (const arrow of arrows) {
+    const [dx, dy] = sign(arrow.uci).split(",").map(Number);
+    if (!straight(arrow.uci)) continue;
+    const opposite = arrows.some((other) => other.uci !== arrow.uci && straight(other.uci) && other.uci.slice(0, 2) === arrow.uci.slice(0, 2) && sign(other.uci) === `${-dx},${-dy}`);
+    if (opposite) offsets.set(arrow.uci, (offsets.get(arrow.uci) ?? 0) + ARROW_SPREAD / 2);
   }
   return offsets;
 }
@@ -71,8 +81,8 @@ export function BestMovesArrows({ arrows, orientation, highlightedRank, color = 
         const uy = (to.y - last.y) / length;
         // The arrow goes from the centre of the starting square to the centre of the arrival square, like the arrows drawn with a right click
         // (at least one square long: the head always fits).
-        const headLength = 1.7 * width;
-        const headHalf = 1.25 * width;
+        const headLength = 2.2 * width;
+        const headHalf = 1.7 * width;
         const baseX = to.x - ux * headLength;
         const baseY = to.y - uy * headLength;
         const shaft = `${from.x},${from.y} ${corner ? `${corner.x},${corner.y} ` : ""}${baseX},${baseY}`;
@@ -80,8 +90,13 @@ export function BestMovesArrows({ arrows, orientation, highlightedRank, color = 
         return (
           <g key={uci} opacity={highlightedRank === null || highlightedRank === rank ? 1 : 0.18}>
             <g className="best-arrow-shape">
+              {/* Thin dark outline: the arrow stays readable on light squares and over pieces; the dot marks where it starts. */}
+              <polyline fill="none" stroke={ARROW_OUTLINE} strokeWidth={width + 0.05} strokeLinejoin="round" points={shaft} />
+              <polygon fill={ARROW_OUTLINE} stroke={ARROW_OUTLINE} strokeWidth={0.05} strokeLinejoin="round" points={head} />
+              <circle cx={from.x} cy={from.y} r={width * 0.7 + 0.025} fill={ARROW_OUTLINE} />
               <polyline fill="none" style={{ stroke: tint }} strokeWidth={width} points={shaft} />
               <polygon style={{ fill: tint }} points={head} />
+              <circle cx={from.x} cy={from.y} r={width * 0.7} style={{ fill: tint }} />
             </g>
           </g>
         );
