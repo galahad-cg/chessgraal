@@ -1,6 +1,6 @@
 import { cleanup, fireEvent, render } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { CoachBubble, moodForVerdict, opponentReaction, toneForVerdict } from "../components/training/ExerciseFeedback";
+import { CoachBubble, moodForVerdict, opponentReaction, silentReaction, toneForVerdict } from "../components/training/ExerciseFeedback";
 
 afterEach(cleanup);
 
@@ -35,6 +35,23 @@ describe("humeur de Galahad selon la classe du coup", () => {
     [null, "neutral", "neutral"],
   ])("coup de l'adversaire : %s → humeur %s, ton %s (jamais de colère contre sa faute)", (verdict, mood, tone) => {
     expect(opponentReaction(verdict)).toEqual({ mood, tone });
+  });
+
+  it.each([
+    ["blunder", "happy", "success"],
+    ["inaccuracy", "happy", "success"],
+    ["best", "doubtful", "warning"],
+    ["brilliant", "doubtful", "warning"],
+    ["excellent", "doubtful", "warning"],
+    ["good", "neutral", "neutral"],
+    [null, "neutral", "neutral"],
+  ])("réglage « commenter l'adversaire » décoché, coup %s : Galahad prend le parti du joueur (humeur %s, ton %s)", (verdict, mood, tone) => {
+    expect(silentReaction(verdict)).toEqual({ mood, tone });
+  });
+
+  it("sans commentaire, l'avatar reste affiché mais la bulle disparaît", () => {
+    const { container } = render(<CoachBubble silent mood="happy" tone="success">Texte.</CoachBubble>);
+    expect(container.querySelector(".coach-message.silent .coach-avatar")?.getAttribute("data-mood")).toBe("happy");
   });
 
   it("garde l'humeur imposée (l'exercice la choisit lui-même)", () => {

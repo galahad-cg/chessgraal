@@ -277,7 +277,7 @@ export default function ReviewView({ result, pgn, index, onIndexChange: setIndex
   }, [currentMove, currentClass, playerColor, opening, result.moves, language]);
   const pieces = boardPiecesForTheme(settings.pieceTheme);
 
-  // « Coups de l'adversaire » setting unchecked: Galahad says nothing, no best-move arrows, no variations on its moves (red arrows kept).
+  // « Coups de l'adversaire » setting unchecked: Galahad stays but only reacts (avatar alone, on the tracked player's side), no best-move arrows, no variations on its moves (red arrows kept).
   const skipOpponent = !settings.opponentMoves && currentMove !== null && currentMove.color !== playerColor;
   const { coachInfo, coachScrubbing, avatarAction } = useReviewCoach({
     showCoach: settings.showCoach, skipMove: skipOpponent, guessMasked, index, depth, moves: result.moves, currentMove, playerColor, reviewPositionFen,
@@ -482,7 +482,7 @@ export default function ReviewView({ result, pgn, index, onIndexChange: setIndex
                 explorationBestUci={explorationBestUci}
                 lineFen={lineFen}
                 previewPly={previewPly}
-                coachInfo={coachInfo}
+                coachInfo={skipOpponent && !lastExplorationMove ? null : coachInfo}
                 lineCount={lineCount}
                 resignedKing={kingDown ? fallenKing : null}
               />
@@ -537,7 +537,7 @@ export default function ReviewView({ result, pgn, index, onIndexChange: setIndex
               {/* Stays available in a variation: the note attaches to the game move from which the variation starts (its label names it). */}
               {!mobile && !guessMasked && inspectorTab === "coup" && <MoveNote gameId={gameId} ply={index} label={noteLabel} onEdit={() => setNoteDialogPly(index)} />}
               {currentMove && !skipOpponent && !guessMasked && <CandidateExplorer fen={reviewPositionFen} candidates={candidates} playedUci={currentMove.uci} playedClass={currentClass} />}
-              {coachInfo && !coachScrubbing && inspectorTab === "coup" && <LifeReactionContext.Provider value={guessMasked || skipOpponent ? null : reaction}><TermOpenContext.Provider value={onTermOpen}><PositionCoach info={coachInfo} calm={skipOpponent} thinking={candidates.loading} delta={lastExplorationMove || guessMasked ? null : reaction.delta} muteWhileHeld coachStyle={settings.coachStyle} white={playerColor === "w"} badge={lastExplorationMove ? null : currentClass} motif={lastExplorationMove || guessMasked ? null : motif} avatarAction={avatarAction} tablebase={lastExplorationMove || guessMasked ? null : { fen: reviewPositionFen, playedUci: currentMove?.uci ?? null }} /></TermOpenContext.Provider></LifeReactionContext.Provider>}
+              {coachInfo && !coachScrubbing && inspectorTab === "coup" && <LifeReactionContext.Provider value={guessMasked || skipOpponent ? null : reaction}><TermOpenContext.Provider value={onTermOpen}><PositionCoach info={coachInfo} silent={skipOpponent && !lastExplorationMove} thinking={candidates.loading} delta={lastExplorationMove || guessMasked ? null : reaction.delta} muteWhileHeld coachStyle={settings.coachStyle} white={playerColor === "w"} badge={lastExplorationMove ? null : currentClass} motif={lastExplorationMove || guessMasked ? null : motif} avatarAction={avatarAction} tablebase={lastExplorationMove || guessMasked ? null : { fen: reviewPositionFen, playedUci: currentMove?.uci ?? null }} /></TermOpenContext.Provider></LifeReactionContext.Provider>}
               {/* During fast scrolling (or without a comment), Galahad's slot stays: otherwise the move list rises under the finger and a click lands on another move. */}
               {!mobile && inspectorTab === "coup" && !(coachInfo && !coachScrubbing) && <div className="coach-chat position-coach coach-slot-empty" aria-hidden="true" />}
             </div>}

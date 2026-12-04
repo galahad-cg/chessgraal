@@ -14,7 +14,7 @@ import { concession, lineReplyExplanation, lineWalkthrough, replyThreatMarks, sc
 import type { CoachStyle } from "../lib/reviewSettings";
 import { evaluateMoveClassification } from "../lib/exploration";
 import type { DisplayClass, EngineEval, MoveClass, ReviewMove } from "../lib/types";
-import { CoachBubble, foldPoint, MoreLines, opponentReaction, TypedText, toneForVerdict, typingDuration, type CoachAvatarAction } from "./training/ExerciseFeedback";
+import { CoachBubble, foldPoint, MoreLines, opponentReaction, silentReaction, TypedText, toneForVerdict, typingDuration, type CoachAvatarAction } from "./training/ExerciseFeedback";
 import { spokenLines } from "../lib/speech";
 import { useTablebase } from "../hooks/useTablebase";
 import { tablebaseLines } from "../lib/tablebaseCoach";
@@ -389,11 +389,9 @@ const afterLabel = (text: string) => forkSentence(text.replace(/ : |: /, ", "), 
 
 /** Galahad (avatar and training bubbles) commenting on the analysed position. */
 /** `badge`: displayed class of the commented game move (« Théorique », « Manqué »…), whose colour Galahad takes. */
-const NO_REACTION: ReturnType<typeof opponentReaction> = { tone: "neutral", mood: "neutral" };
-
 /** `muted`: Galahad writes without speaking (he speaks when it goes back to false). */
 /** `muteWhileHeld`: he also keeps quiet while a navigation button is held down (local subscription: the Review does not re-render on press). */
-export default function PositionCoach({ info, coachStyle, white, thinking = false, badge = null, motif = null, muted = false, muteWhileHeld = false, avatarAction, opening = null, tablebase = null, delta = null, calm = false }: { info: PositionCoachInfo | null; coachStyle: CoachStyle; white: boolean; thinking?: boolean; badge?: DisplayClass | null; motif?: string | null; muted?: boolean; muteWhileHeld?: boolean; avatarAction?: CoachAvatarAction; /** Name of the recognised opening, announced at the head of the bubble. */ opening?: string | null; /** Position (before the commented move, if there is one) to which Galahad adds the verdict of the endgame tablebases; `playedUci`: the move played from it. */ tablebase?: { fen: string; playedUci?: string | null } | null; /** Change in the evaluation of the commented move, as a badge next to the title. */ delta?: MoveDelta | null; /** Opponent's move commented without reaction: Galahad stays neutral, even on their mistake. */ calm?: boolean }) {
+export default function PositionCoach({ info, coachStyle, white, thinking = false, badge = null, motif = null, muted = false, muteWhileHeld = false, avatarAction, opening = null, tablebase = null, delta = null, silent = false }: { info: PositionCoachInfo | null; coachStyle: CoachStyle; white: boolean; thinking?: boolean; badge?: DisplayClass | null; motif?: string | null; muted?: boolean; muteWhileHeld?: boolean; avatarAction?: CoachAvatarAction; /** Name of the recognised opening, announced at the head of the bubble. */ opening?: string | null; /** Position (before the commented move, if there is one) to which Galahad adds the verdict of the endgame tablebases; `playedUci`: the move played from it. */ tablebase?: { fen: string; playedUci?: string | null } | null; /** Change in the evaluation of the commented move, as a badge next to the title. */ delta?: MoveDelta | null; /** Opponent's move without comment (Review setting): Galahad stays as an avatar alone and reacts on the tracked player's side (delighted by their fault, worried by their strong move). */ silent?: boolean }) {
   const held = useSyncExternalStore(subscribeHold, muteWhileHeld ? isHeld : notHeld);
   // Only at the root: browsing a variation changes the position.
   const tablebaseResult = useTablebase(info && info.step === 0 ? tablebase?.fen ?? null : null);
@@ -402,7 +400,8 @@ export default function PositionCoach({ info, coachStyle, white, thinking = fals
   const { opponentMoves, playedText, gapText, gapPending, first, reply, verdict, tally = [] } = info;
   // The opponent's move is read from my point of view: their mistake delights Galahad, their good move leaves him neutral.
   // Its class therefore does not tint Galahad (an opposing blunder does not make him red): only the tone (green / neutral) colours him.
-  const reaction = info.playedByOpponent && playedText !== null ? calm ? NO_REACTION : opponentReaction(verdict) : null;
+  const mute = silent && info.playedByOpponent;
+  const reaction = info.playedByOpponent && playedText !== null ? mute ? silentReaction(verdict) : opponentReaction(verdict) : null;
   const tone = reaction?.tone ?? toneForVerdict(verdict);
   const gapLines = gapText?.split("\n") ?? [];
   const followUp = followUpLine(info);
@@ -422,7 +421,7 @@ export default function PositionCoach({ info, coachStyle, white, thinking = fals
   return (
     <div className="coach-chat position-coach" role="log" aria-live="polite" aria-label={tr("position.coachLog")}>
       {playedText !== null && (
-        <CoachBubble pondering={thinking && !reaction} tone={tone} verdict={reaction ? undefined : badge ?? verdict} avatarStyle={coachStyle} white={white} mood={reaction?.mood} speech={speaks && playedText && !isMateText(playedText) ? playedText : undefined} lateSpeech={speaks && !isMateText(playedText) ? playedTail : undefined} avatarAction={avatarAction} remember>
+        <CoachBubble silent={mute} pondering={thinking && !reaction} tone={tone} verdict={reaction ? undefined : badge ?? verdict} avatarStyle={coachStyle} white={white} mood={reaction?.mood} speech={speaks && !mute && playedText && !isMateText(playedText) ? playedText : undefined} lateSpeech={speaks && !mute && !isMateText(playedText) ? playedTail : undefined} avatarAction={mute ? undefined : avatarAction} remember>
           <TypedLines lead={opening} lines={[playedText, ...tablebaseText, ...(followUp ? [followUp] : []), ...bestLines]} note={motif} delta={delta} />
         </CoachBubble>
       )}

@@ -63,6 +63,17 @@ export function opponentReaction(verdict: string | null | undefined): { tone: Co
   return verdict && FAULTS.has(verdict) ? { tone: "success", mood: "happy" } : { tone: "neutral", mood: "neutral" };
 }
 
+/** Classes that make the tracked player worry when it is the opponent who plays them. */
+const STRONG_REPLIES = new Set(["brilliant", "great", "best", "excellent"]);
+/**
+ * Galahad's reaction when he does not comment on the opponent's moves (Review setting): he takes the tracked player's side, without a word.
+ * Their fault delights him, their strong move worries him (sceptical eye, warning tone), anything else leaves him neutral.
+ */
+export function silentReaction(verdict: string | null | undefined): { tone: CoachTone; mood: CoachMood } {
+  if (verdict && STRONG_REPLIES.has(verdict)) return { tone: "warning", mood: "doubtful" };
+  return opponentReaction(verdict);
+}
+
 /**
  * Crown of victory (mate delivered), invisible as long as the CSS does not show it. `placement` places it (base centre at point 0 0, points up);
  * the fall animation is on the outer group, which does not touch this placement.
@@ -488,7 +499,7 @@ export type CoachAvatarAction = {
 };
 
 /** Coach message bubble (messaging style); `verdict` gives it the colour of that move's badge, `typing` shows the typing indicator in place of the content, `plain` removes the avatar and the name (Galahad disabled), `speech` is the text read aloud if the setting is active. */
-export function CoachBubble({ tone = "neutral", verdict, typing = false, asleep: sleeping = false, avatarStyle = "merlin", white = false, mood, plain: plainProp = false, speech, lateSpeech, avatarAction, remember = false, pondering = false, children }: { /** Galahad is thinking (thought bubble) while his text stays displayed. */ pondering?: boolean; tone?: CoachTone; verdict?: string | null; typing?: boolean; asleep?: boolean; avatarStyle?: CoachStyle; white?: boolean; mood?: CoachMood; plain?: boolean; speech?: string; lateSpeech?: string; avatarAction?: CoachAvatarAction; remember?: boolean; children?: ReactNode }) {
+export function CoachBubble({ silent = false, tone = "neutral", verdict, typing = false, asleep: sleeping = false, avatarStyle = "merlin", white = false, mood, plain: plainProp = false, speech, lateSpeech, avatarAction, remember = false, pondering = false, children }: { /** Galahad is thinking (thought bubble) while his text stays displayed. */ pondering?: boolean; tone?: CoachTone; verdict?: string | null; typing?: boolean; asleep?: boolean; avatarStyle?: CoachStyle; white?: boolean; mood?: CoachMood; plain?: boolean; /** Avatar only, no bubble: Galahad reacts without a word. */ silent?: boolean; speech?: string; lateSpeech?: string; avatarAction?: CoachAvatarAction; remember?: boolean; children?: ReactNode }) {
   // Galahad disabled in the settings: neither avatar nor voice, wherever a bubble appears.
   const { coachVoice, showCoach } = useSettings();
   const plain = plainProp || !showCoach;
@@ -625,7 +636,7 @@ export function CoachBubble({ tone = "neutral", verdict, typing = false, asleep:
   else if (asleep) shownRef.current.asleep = true;
   const settled = lifeShown === "won" && shownRef.current.asleep;
   return (
-    <div className={`coach-message ${asleep ? "asleep" : tone}${plain ? " plain" : ""}`} data-verdict={asleep ? undefined : verdict ?? undefined} data-mood={expression} data-style={avatarStyle} data-robot={avatarStyle !== "merlin" ? "" : undefined}>
+    <div className={`coach-message ${asleep ? "asleep" : tone}${plain ? " plain" : ""}${silent ? " silent" : ""}`} data-verdict={asleep ? undefined : verdict ?? undefined} data-mood={expression} data-style={avatarStyle} data-robot={avatarStyle !== "merlin" ? "" : undefined}>
       {!plain && <span ref={avatar} className="coach-avatar" onMouseDown={(event) => { if (event.detail > 1) event.preventDefault(); }} onAnimationEnd={({ animationName }) => { if (animationName === "coach-startle") setStartled(false); }} data-startled={startled ? "" : undefined} data-white={white && avatarStyle === "cyber" ? "" : undefined} data-mood={expression} data-style={avatarStyle} data-robot={avatarStyle !== "merlin" ? "" : undefined} data-winning={lifeState === "won" && !asleep ? "" : undefined} data-life={lifeShown} data-settled={settled ? "" : undefined}
         {...(avatarAction && !asleep ? {
           role: "button", tabIndex: 0, "aria-label": avatarAction.label, title: `${avatarAction.label} (${L("Entrée", "Enter")})`
