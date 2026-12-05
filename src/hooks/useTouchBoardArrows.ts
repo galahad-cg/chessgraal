@@ -44,6 +44,15 @@ export function useTouchBoardArrows() {
       held = (event.target instanceof Element ? event.target.closest<HTMLElement>("[data-square]") : null) ?? start.el;
     };
 
+    /**
+     * Between the arming and the first real slide, dnd-kit (activation after 1 px) would still grab the piece: its « grabbed » state
+     * is recorded after our cancellation, so the piece stayed invisible during the arrow, and the remount that frees it
+     * on release erased the arrow. The pointer events of this stretch therefore never reach it.
+     */
+    const onPointerMove = (event: PointerEvent) => {
+      if (start && armed && !drawing) event.stopPropagation();
+    };
+
     const onStart = (event: TouchEvent) => {
       reset();
       const touch = event.touches[0];
@@ -65,7 +74,11 @@ export function useTouchBoardArrows() {
         if (square && square !== over) { over = square; fireMouse("mouseover", square, touch.clientX, touch.clientY); }
         return;
       }
-      if (Math.hypot(touch.clientX - start.x, touch.clientY - start.y) <= SLOP) return;
+      if (Math.hypot(touch.clientX - start.x, touch.clientY - start.y) <= SLOP) {
+        // Armed: the first pixels of the slide are not a piece grab either (see `onPointerMove`).
+        if (armed) event.stopPropagation();
+        return;
+      }
       if (!armed) { reset(); return; }
       drawing = true;
       over = start.el;
@@ -111,9 +124,11 @@ export function useTouchBoardArrows() {
     window.addEventListener("touchmove", onMove, { capture: true, passive: false });
     window.addEventListener("touchend", onEnd, { capture: true, passive: false });
     window.addEventListener("touchcancel", onCancel, true);
+    window.addEventListener("pointermove", onPointerMove, true);
     window.addEventListener("contextmenu", onContextMenu, true);
     return () => {
       reset();
+      window.removeEventListener("pointermove", onPointerMove, true);
       window.removeEventListener("touchstart", onStart, true);
       window.removeEventListener("touchmove", onMove, true);
       window.removeEventListener("touchend", onEnd, true);
