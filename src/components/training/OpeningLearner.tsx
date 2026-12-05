@@ -29,7 +29,6 @@ import {
   type BookFamily, type BookNode,
 } from "../../lib/openingBook";
 import type { EngineEval } from "../../lib/types";
-import type { TrapEval } from "./TrapTrainer";
 import HintButton from "./HintButton";
 import { useActionShortcuts } from "../../hooks/useActionShortcuts";
 import SearchField from "../SearchField";
@@ -85,9 +84,9 @@ function replay(sans: readonly string[]): Replay {
  * on both sides (the opponent varies), then Stockfish takes over for a few moves and Galahad concludes on the evaluation.
  * `focus`: opening coming from the Diagnosis (French or English name of the family), which preselects family and side.
  */
-export default function OpeningLearner({ stage = null, busy = false, focus = null, onBack, onEval }: {
+export default function OpeningLearner({ stage = null, busy = false, focus = null, onBack }: {
   stage?: HTMLElement | null; busy?: boolean; focus?: { opening: string; color: Color; at: number } | null;
-  onBack?: (back: { label: string; go: () => void } | null) => void; onEval?: (evaluation: TrapEval | null) => void;
+  onBack?: (back: { label: string; go: () => void } | null) => void;
 }) {
   const settings = useSettings();
   const pieces = useMemo(() => boardPiecesForTheme(settings.pieceTheme), [settings.pieceTheme]);
@@ -280,19 +279,10 @@ export default function OpeningLearner({ stage = null, busy = false, focus = nul
   const matedKing = useMemo(() => matedKingSquare(fen), [fen]);
   const orientation = color === "b" ? "black" : "white";
 
-  // Evaluation bar: Stockfish judges the displayed position (score from White's point of view).
+  // Stockfish judges the displayed position (score from White's point of view): it feeds Galahad's verdict at the end of the exercise.
   const reference = useReferenceEval(session && !matedKing ? fen : null, EVAL_DEPTH);
   const mateScore = matedKing ? whitePovScore(-100000, fen) : undefined;
   const freshScore = mateScore ?? (reference ? whitePovScore(reference.scoreCp, fen) : undefined);
-  const lastScore = useRef<number | undefined>(undefined);
-  if (!session) lastScore.current = undefined;
-  else if (freshScore !== undefined) lastScore.current = freshScore;
-  const evalScore = session ? (freshScore ?? lastScore.current) : undefined;
-  const evalComputing = Boolean(session) && freshScore === undefined;
-  useEffect(() => {
-    onEval?.(session ? { score: evalScore, computing: evalComputing } : null);
-  }, [Boolean(session), evalScore, evalComputing, onEval]); // eslint-disable-line react-hooks/exhaustive-deps
-  useEffect(() => () => onEval?.(null), [onEval]);
 
   const board = (
     <>

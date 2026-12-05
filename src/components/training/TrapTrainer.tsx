@@ -16,8 +16,6 @@ import { BASE_BOARD_OPTIONS, boardIsMeasurable } from "../../lib/boardTheme";
 import { soundKindForMove } from "../../lib/boardSound";
 import { matedKingSquare } from "../../lib/exerciseSequence";
 import { VerdictBadge } from "../review/BoardOverlays";
-import { useReferenceEval } from "../PositionCoach";
-import { whitePovScore } from "../../lib/reviewFormat";
 import { boardPiecesForTheme } from "../../lib/boardPieces";
 import { checkSquareStyles, interactionSquareStyles, lastMoveFromFen, lastMoveSquareStyles, mergeSquareStyles } from "../../lib/lastMove";
 import { isTypingTarget } from "../../lib/keyboard";
@@ -40,11 +38,8 @@ const goalWon = (trap: Trap) => (trap.goal === "mat" ? L("Échec et mat !", "Che
 const camp = (side: "w" | "b") => (side === "w" ? L("Blancs", "White") : L("Noirs", "Black"));
 
 /** Opening traps: we discover the line, then replay White's moves from memory (Black replies on its own). `stage`: location of the shared board. */
-export type TrapEval = { score: number | undefined; computing: boolean };
-/** Evaluation bar depth: opening positions are judged quickly, and the evaluation cache is shared with the Review. */
-const EVAL_DEPTH = 12;
 
-export default function TrapTrainer({ stage = null, busy = false, onBack, onEval }: { stage?: HTMLElement | null; busy?: boolean; onBack?: (back: { label: string; go: () => void } | null) => void; onEval?: (evaluation: TrapEval | null) => void }) {
+export default function TrapTrainer({ stage = null, busy = false, onBack }: { stage?: HTMLElement | null; busy?: boolean; onBack?: (back: { label: string; go: () => void } | null) => void }) {
   const settings = useSettings();
   const pieces = useMemo(() => boardPiecesForTheme(settings.pieceTheme), [settings.pieceTheme]);
   const [progress, setProgress] = useState(loadTrapProgress);
@@ -161,20 +156,6 @@ export default function TrapTrainer({ stage = null, busy = false, onBack, onEval
 
   const matedKing = useMemo(() => matedKingSquare(shownFen), [shownFen]);
   const orientation = session?.trap.side === "b" ? "black" : "white";
-
-  // Evaluation bar: Stockfish judges the displayed position (score from White's point of view); a mate on the board fills the bar without calculation.
-  const reference = useReferenceEval(session && !matedKing ? shownFen : null, EVAL_DEPTH);
-  const mateScore = matedKing ? whitePovScore(-100000, shownFen) : undefined;
-  const freshScore = mateScore ?? (reference ? whitePovScore(reference.scoreCp, shownFen) : undefined);
-  const lastScore = useRef<number | undefined>(undefined);
-  if (!session) lastScore.current = undefined;
-  else if (freshScore !== undefined) lastScore.current = freshScore;
-  const evalScore = session ? (freshScore ?? lastScore.current) : undefined;
-  const evalComputing = Boolean(session) && freshScore === undefined;
-  useEffect(() => {
-    onEval?.(session ? { score: evalScore, computing: evalComputing } : null);
-  }, [Boolean(session), evalScore, evalComputing, onEval]); // eslint-disable-line react-hooks/exhaustive-deps
-  useEffect(() => () => onEval?.(null), [onEval]);
 
   const board = (
     <>
