@@ -38,7 +38,6 @@ const goalWon = (trap: Trap) => (trap.goal === "mat" ? L("Échec et mat !", "Che
 const camp = (side: "w" | "b") => (side === "w" ? L("Blancs", "White") : L("Noirs", "Black"));
 
 /** Opening traps: we discover the line, then replay White's moves from memory (Black replies on its own). `stage`: location of the shared board. */
-export type TrapEval = { score: number | undefined; computing: boolean };
 
 export default function TrapTrainer({ stage = null, busy = false, onBack }: { stage?: HTMLElement | null; busy?: boolean; onBack?: (back: { label: string; go: () => void } | null) => void }) {
   const settings = useSettings();

@@ -23,7 +23,7 @@ import ThemeExercises from "./ThemeExercises";
 import PuzzleTrainer from "./PuzzleTrainer";
 import { useDailyPuzzle } from "./useDailyPuzzle";
 import EndgameTrainer from "./EndgameTrainer";
-import TrapTrainer, { type TrapEval } from "./TrapTrainer";
+import TrapTrainer from "./TrapTrainer";
 import OpeningLearner from "./OpeningLearner";
 import RepertoireTrainer from "./RepertoireTrainer";
 import { loadRepertoireState, pickRepertoire, repertoireToMove } from "../../lib/repertoire";
@@ -188,7 +188,6 @@ function TrainingCenter({ active = true, sessionRequest = null, onOpenGame, onBa
   const mobile = useIsMobile();
   const [trainerBack, setTrainerBack] = useState<{ label: string; go: () => void } | null>(null);
   /** Evaluation of the position displayed during a traps session (null: outside a session, bar hidden). */
-  const [trapEval, setTrapEval] = useState<TrapEval | null>(null);
   /** « Openings » workshop (theory against Stockfish): `learnFocus` is the opening sent by the Diagnosis. */
   const [learnFocus, setLearnFocus] = useState<{ opening: string; color: "w" | "b"; at: number } | null>(null);
   const learning = inspectorTab === "traps" || inspectorTab === "openings";
@@ -451,7 +450,7 @@ function TrainingCenter({ active = true, sessionRequest = null, onOpenGame, onBa
     } else if (shownTab === "repertoire") {
       tabContent = <RepertoireTrainer lines={repertoireLines} busy={sessionActive} onStart={(moves) => launchBankSession(moves, "repertoire")} />;
     } else if (shownTab === "openings") {
-      tabContent = <OpeningLearner stage={calcStage} busy={Boolean(activeMove)} focus={learnFocus} onBack={setTrainerBack} onEval={setTrapEval} />;
+      tabContent = <OpeningLearner stage={calcStage} busy={Boolean(activeMove)} focus={learnFocus} onBack={setTrainerBack} />;
     } else if (shownTab === "traps") {
       tabContent = <TrapTrainer stage={calcStage} busy={Boolean(activeMove)} onBack={setTrainerBack} />;
     } else if (shownTab === "diagnostic") {
@@ -625,11 +624,8 @@ function TrainingCenter({ active = true, sessionRequest = null, onOpenGame, onBa
             {/* Same frame as an exercise board: switching from one tab to another moves neither the board nor the right-hand panel. */}
             <BoardWorkspace
               orientation="white"
-              noEvalBar={inspectorTab === "traps"}
-              masked={!(learning && trapEval)}
-              evaluation={trapEval?.score}
-              computing={trapEval?.computing}
-              maskedLabel={L("Pas d’évaluation hors exercice", "No evaluation outside an exercise")}
+              noEvalBar={learning}
+              masked
               panelLabel={inspectorTab === "traps" ? L("Plateau des pièges d’ouverture", "Opening traps board") : learning ? L("Plateau d’apprentissage des ouvertures", "Opening learning board") : L("Plateau d’entraînement", "Training board")}
               board={learning || (inspectorTab === "puzzles" && timedRun)
                 ? <div className="calc-stage-slot" ref={setCalcStage} />
