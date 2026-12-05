@@ -100,6 +100,12 @@ function TrainingCenter({ active = true, sessionRequest = null, onOpenGame, onBa
     if (isBilan(tab)) setLastBilan(tab);
     setInspectorTab(tab);
   }
+  /** Tab an exercise was launched from: the end of the exercise (finished, quit, back) returns there, not to the first tab. */
+  const exerciseOrigin = useRef<InspectorTab>("progress");
+  function showExercise() {
+    if (inspectorTab !== "exercise") exerciseOrigin.current = inspectorTab;
+    setInspectorTab("exercise");
+  }
   // Theme to open on arriving at the Themes tab from Progress.
   const [focusTheme, setFocusTheme] = useState<TacticThemeId | null>(null);
   const [selected, setSelected] = useState<ReviewMove | null>(null);
@@ -309,7 +315,7 @@ function TrainingCenter({ active = true, sessionRequest = null, onOpenGame, onBa
     priorSeconds.current = resume?.seconds ?? 0; segmentStart.current = Date.now();
     lastAnswerAt.current = null;
     setSessionStartedAt(resume?.startedAt ?? startedAt); setSessionActive(true); setSessionDaily(false); setSessionBank(false); setSessionFinished(null); setSelected(null);
-    setInspectorTab("exercise");
+    showExercise();
   }
   // Resumes at the exercise where we stopped, with the counter, the score and the total of the original session.
   function resumeSession() {
@@ -344,7 +350,7 @@ function TrainingCenter({ active = true, sessionRequest = null, onOpenGame, onBa
   function openOne(move: ReviewMove) {
     if (sessionActive) setDetour(move);
     else setSelected(move);
-    setInspectorTab("exercise");
+    showExercise();
   }
   /** A paused session would be overwritten by this launch: we ask for confirmation first (returns true if the launch is waiting). */
   function askReplacePaused(start: () => void) {
@@ -411,7 +417,7 @@ function TrainingCenter({ active = true, sessionRequest = null, onOpenGame, onBa
     // With no username or analysed game, the tab's empty state carries the first-steps buttons: we keep it.
     // This condition does not depend on the tab (≠ `needsPseudo`/`needsGames`): the tab bar must not change when switching to the Workshops.
     const exerciseIdle = !activeMove && availablePlayers.length > 0 && Boolean(followedPlayer);
-    const shownTab = exerciseIdle && inspectorTab === "exercise" ? "progress" : inspectorTab;    let tabContent: ReactNode;
+    const shownTab = exerciseIdle && inspectorTab === "exercise" ? exerciseOrigin.current : inspectorTab;    let tabContent: ReactNode;
     if (shownTab === "exercise") {
       tabContent = activeMove
         ? exerciseContent
@@ -462,7 +468,7 @@ function TrainingCenter({ active = true, sessionRequest = null, onOpenGame, onBa
         endgameCost={costlyEndgame ? endgameCostLine(costlyEndgame) : null}
         trainCount={topWeaknessCount}
         onTrain={startSession}
-        onOpenMove={(move) => { setSelected(move); setInspectorTab("exercise"); }}
+        onOpenMove={(move) => { setSelected(move); showExercise(); }}
         views={[
           { id: "openings", label: L("Ouvertures", "Openings"), content: <OpeningStats stats={openingStats} onLearn={sessionActive ? undefined : (stat) => { setLearnFocus({ opening: stat.opening, color: stat.color, at: Date.now() }); setInspectorTab("openings"); }} theoryExit={theoryExit ? { line: theoryExit, positions: theoryExitItems.length, onTrain: sessionActive ? undefined : startTheoryExitSession } : null} training={costlyOpening ? { stat: costlyOpening, positions: openingItems.length, onTrain: sessionActive ? undefined : startOpeningSession } : null} /> },
           ...(endgameStats.length > 0 ? [{ id: "endgames", label: L("Finales", "Endgames"), content: <EndgameStats stats={endgameStats} training={costlyEndgame ? { stat: costlyEndgame, positions: endgameItems.length, onTrain: sessionActive ? undefined : startEndgameSession } : null} /> }] : []),
