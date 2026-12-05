@@ -453,7 +453,7 @@ function TrainingCenter({ active = true, sessionRequest = null, onOpenGame, onBa
     } else if (shownTab === "openings") {
       tabContent = <OpeningLearner stage={calcStage} busy={Boolean(activeMove)} focus={learnFocus} onBack={setTrainerBack} onEval={setTrapEval} />;
     } else if (shownTab === "traps") {
-      tabContent = <TrapTrainer stage={calcStage} busy={Boolean(activeMove)} onBack={setTrainerBack} onEval={setTrapEval} />;
+      tabContent = <TrapTrainer stage={calcStage} busy={Boolean(activeMove)} onBack={setTrainerBack} />;
     } else if (shownTab === "diagnostic") {
       tabContent = <DiagnosticPanel
         diagnosis={diagnosis}
@@ -625,6 +625,7 @@ function TrainingCenter({ active = true, sessionRequest = null, onOpenGame, onBa
             {/* Same frame as an exercise board: switching from one tab to another moves neither the board nor the right-hand panel. */}
             <BoardWorkspace
               orientation="white"
+              noEvalBar={inspectorTab === "traps"}
               masked={!(learning && trapEval)}
               evaluation={trapEval?.score}
               computing={trapEval?.computing}
