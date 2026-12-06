@@ -875,6 +875,7 @@ body.arrow-dragging [data-piece][style*="grabbing"] { opacity: 0 !important; }
 .trap-session .trap-practice { display:contents; }
 .trap-session .calc-choices { display:flex; flex-wrap:wrap; gap:7px; }
 .trap-session > .primary-button { justify-self:start; }
+.trap-session .trap-line-chips { flex-wrap:wrap; gap:6px; }
 /* Training home card (no board): an evaluation bar would have nothing to measure. */
 .review-live-workspace:has(.training-board-empty[data-idle="true"]) .review-eval-bar { visibility:hidden; }
 /* Mobile: the list of traps comes before the board, which appears only once a trap is chosen. */
@@ -1704,6 +1705,10 @@ button.candidate-step:disabled { opacity: .4; cursor: not-allowed; }
   .exercise-panel-workspace .calc-session .calc-choices button, .exercise-panel-workspace .calc-session .primary-button { min-height: var(--tap-xs); padding-block: 4px; }
   /* Traps: same information as on computer (name, objective, moves played), but the name and objective fit on a single line under the board. */
   .exercise-panel-workspace .trap-session .trap-heading > div { display: flex; align-items: baseline; gap: 8px; min-width: 0; }
+  /* Variations and defences: one scrolling row of single-line chips (they used to shrink to 44 px, wrap on three lines and spill off-screen). */
+  .exercise-panel-workspace .trap-session .trap-line-chips { flex-wrap: nowrap; gap: 6px; margin: 6px 0 0; padding: 0 var(--edge, 8px); overflow-x: auto; scrollbar-width: none; }
+  .exercise-panel-workspace .trap-session .trap-line-chips::-webkit-scrollbar { display: none; }
+  .exercise-panel-workspace .trap-session .trap-line-chips .app-theme-chip { flex: none; min-width: 0; min-height: 34px; padding: 4px 11px; white-space: nowrap; font-size: var(--fs-s); }
   .exercise-panel-workspace .trap-session .trap-heading h3 { margin: 0; font-size: var(--fs-m); white-space: nowrap; }
   .exercise-panel-workspace .trap-session .trap-practice { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 6px 8px; }
   .exercise-panel-workspace .calc-session > .trap-practice { margin-inline: 0; }
@@ -2633,11 +2638,17 @@ div.line-nav > button:active:not(:disabled) { transform: scale(.97); filter: bri
 @media (max-height: 600px) and ((max-width: 900px) or (pointer: coarse)) {
   .exercise-panel-workspace .trap-session .trap-heading { display: none; }
 }
+/* Below ~620 px nothing more can be squeezed (board, bar, chips and buttons already take 480 px): the column scrolls instead of hiding what is under the bottom tabs. */
+@media (max-height: 620px) and ((max-width: 900px) or (pointer: coarse)) {
+  .exercise-panel-workspace .review-live-workspace:has(.trap-session) { overflow-y: auto; scrollbar-width: none; }
+}
 /* Trap discovery on a 640 px-tall phone: bar + « Practise » button were ~35 px too low, under the bottom tabs. Heading out, Galahad and the bar's bottom padding give a little. */
 @media (max-height: 700px) and ((max-width: 900px) or (pointer: coarse)) {
-  .exercise-panel-workspace .review-live-workspace:has(.trap-session > .calc-choices) .coach-chat { min-height: 84px; }
+  /* The variation chips add a row: the band reserved under Galahad for the Review's banner (48 → 16 px) goes back to his bubble, the board does not move. */
+  .exercise-panel-workspace .review-live-workspace:has(.trap-session > .calc-choices) .coach-chat { min-height: 80px; padding-bottom: 16px; }
   .exercise-panel-workspace .trap-session:has(> .calc-choices) > .trap-heading { display: none; }
-  .exercise-panel-workspace .trap-session:has(> .calc-choices) > .move-strip-bar { padding-bottom: 4px; }
+  .exercise-panel-workspace .trap-session:has(> .calc-choices) > .move-strip-bar { padding-block: 0; }
+  .exercise-panel-workspace .trap-session .trap-line-chips { margin-top: 4px; }
 }
 /* Training home, desktop: « My mistakes » and the other launches share one centred row. */
 .training-home-launch { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 10px; }
