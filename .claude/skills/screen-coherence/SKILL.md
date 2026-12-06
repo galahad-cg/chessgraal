@@ -8,10 +8,10 @@ Goal: switching from one screen to another must never move an element that is th
 ## 1. Measure (never judge by eye)
 ```bash
 (npx vite --port 5199 > /tmp/vite.log 2>&1 &); sleep 6
-node .claude/skills/screen-coherence/audit.mjs            # desktop 1280x900 + phone 393x852
+node .claude/skills/screen-coherence/audit.mjs            # desktop 1280x900 + phone 393x852 + short phone 411x782
 node .claude/skills/screen-coherence/audit.mjs --only mobile --extra moveStrip=.move-strip-bar
 ```
-It imports `legall.pgn`, analyses it, opens Review, Position and Exercise, and prints one line per anchor (board, avatar, bubble, eval bar, session count, inspector, tabs) with its rectangle on each screen. `<-- DRIFT` = the anchor moves between screens; `!!` = horizontal overflow or a phone board that does not touch both edges. Screenshots go to `.claude/skills/screen-coherence/out/` (ignored by git): **read them**, numbers do not show a double border or a cramped layout.
+It imports `legall.pgn`, analyses it, opens Review, Position and Exercise (strict comparison) plus a trap session and a timed puzzle run (informational: own header, own vertical reserve), and prints one line per anchor (board, avatar, bubble, eval bar, session count, inspector, tabs) with its rectangle on each screen. `<-- DRIFT` = the anchor moves between screens; `!!` = horizontal overflow, a phone board that is not centred, or (phones) Galahad's inset from the board edge in a workshop that differs from Review. Screenshots go to `.claude/skills/screen-coherence/out/` (ignored by git): **read them**, numbers do not show a double border or a cramped layout.
 Add the anchors of the screen being worked on with `--extra name=css` (or in `ANCHORS` if it is permanent). Kill vite at the end: `Get-NetTCPConnection -LocalPort 5199 -State Listen | % { Stop-Process -Id $_.OwningProcess -Force }`.
 
 Expected differences, not drift: the bubble's top/height (it is bottom aligned and follows its text), the session count (exercise only), the Review's player banner on a phone (its 32 px band stays empty on the other screens), the tabs hidden in an exercise.
@@ -28,6 +28,9 @@ Expected differences, not drift: the bubble's top/height (it is bottom aligned a
 - The import flow only exists at desktop size: the script sets up at 1280 px then resizes.
 - Measure with the same position (start position) on all screens, otherwise the bubble text changes the height.
 - An element can be absolute-positioned from a different parent on each screen (eval bar `top: 6px` vs `calc(var(--pos-tabs-h) + 4px)`): compare the final rectangles, not the CSS values.
+
+- The `short` viewport (411x782 = a real phone once the system bars are off) is where the board is slightly narrower than the screen (406 px, 3 px margins, `--edge` 0). That is where Review/Position and the workshops drifted by 6 px: Galahad's inset must follow `--edge` everywhere (`--coach-pad`).
+- Workshops (trap, timed puzzles) have no tabs and no player banner, so their board may be taller/wider than on Review (411 vs 406 px on `short`, y -10 px on 393x852) and the timed puzzle has no Galahad nor eval bar: justified, hence not compared strictly. A trap session shows no tab band behind Galahad (`:has(.trap-session, .calc-session)::before { display: none }`).
 
 ## 4. Finish
 `npx tsc -b`, re-run the audit (desktop AND phone: a fix for one often moves the other), read the six screenshots, commit only the files touched (English message). In the reply: which drifts were found, which were fixed, which were kept on purpose and why.

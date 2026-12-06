@@ -1,6 +1,6 @@
 // Cross-screen alignment audit: measures the same anchors on Review, Position and Exercise, at desktop and phone size,
 // and prints every anchor that moves from one screen to another. Usage (vite already running):
-//   node .claude/skills/screen-coherence/audit.mjs [--port 5199] [--out <folder>] [--only desktop|mobile] [--extra name=css,name2=css2]
+//   node .claude/skills/screen-coherence/audit.mjs [--port 5199] [--out <folder>] [--only desktop|mobile|short] [--extra name=css,name2=css2]
 import { createRequire } from "node:module";
 import { readFileSync, mkdirSync } from "node:fs";
 import { fileURLToPath } from "node:url";
@@ -28,7 +28,8 @@ const ANCHORS = {
 };
 for (const pair of arg("extra", "").split(",").filter(Boolean)) { const [k, ...v] = pair.split("="); ANCHORS[k] = v.join("="); }
 
-const VIEWPORTS = { desktop: { width: 1280, height: 900 }, mobile: { width: 393, height: 852 } };
+// "short" = a real phone once the system bars are taken off (411x782): the board is slightly narrower than the screen there, which is where Review/Position and the workshops used to drift apart.
+const VIEWPORTS = { desktop: { width: 1280, height: 900 }, mobile: { width: 393, height: 852 }, short: { width: 411, height: 782 } };
 
 async function run(label, viewport) {
   const browser = await chromium.launch({ args: ["--hide-scrollbars"] });
@@ -82,10 +83,27 @@ async function run(label, viewport) {
   await page.waitForTimeout(1500);
   await page.getByRole("button", { name: /^Mes erreurs ·/ }).click();
   await measure("exercise");
+
+  // Workshops: a trap session and a timed puzzle run (they live in the Training panel, not in the exercise panel).
+  const tryClick = async (loc) => { await loc.first().click({ timeout: 3000 }).catch(() => {}); await page.waitForTimeout(700); };
+  await tryClick(page.getByRole("button", { name: /Séance/ }));
+  await tryClick(page.getByRole("button", { name: "Entraînement" }));
+  await tryClick(page.getByRole("tab", { name: "Ateliers" }));
+  await tryClick(page.getByRole("button", { name: /Pièges/ }));
+  await tryClick(page.locator("text=Mat du berger").first().locator("xpath=ancestor::*[.//button][1]").getByRole("button", { name: /Jouer/ }));
+  await tryClick(page.getByRole("button", { name: /S.entraîner/ }));
+  await measure("trap");
+  await tryClick(page.getByRole("button", { name: /Pièges/ }));
+  await tryClick(page.getByRole("tab", { name: "Ateliers" }));
+  await tryClick(page.getByRole("button", { name: /Problèmes/ }));
+  await tryClick(page.getByRole("button", { name: /Contre la montre/ }));
+  await tryClick(page.getByRole("button", { name: "Remplacer" }));
+  await measure("puzzle-timed");
   await browser.close();
   return results;
 }
 
+const CORE = ["review", "position", "exercise"];
 let drift = 0;
 for (const [label, viewport] of Object.entries(VIEWPORTS)) {
   if (only && only !== label) continue;
@@ -94,7 +112,8 @@ for (const [label, viewport] of Object.entries(VIEWPORTS)) {
   console.log(`\n=== ${label} ${viewport.width}x${viewport.height} ===`);
   for (const name of Object.keys(ANCHORS)) {
     const row = screens.map((s) => { const r = res[s].rects[name]; return r ? `${s}: x${r.x} y${r.y} w${r.w} h${r.h} r${r.r}` : `${s}: -`; });
-    const present = screens.map((s) => res[s].rects[name]).filter(Boolean);
+    // Strict comparison on the three core screens; the workshops (trap, timed puzzles) have their own header and vertical reserve, so their boards may legitimately differ (see below).
+    const present = screens.filter((s) => CORE.includes(s)).map((s) => res[s].rects[name]).filter(Boolean);
     const ignore = name === "bubble" ? ["y", "h"] : [];
     const moved = ["x", "y", "w", "h", "r"].filter((k) => !ignore.includes(k)).filter((k) => present.length > 1 && Math.max(...present.map((p) => p[k])) - Math.min(...present.map((p) => p[k])) > 1);
     // Expected differences: the inspector box and tabs belong to the layout, the session count exists only in the exercise.
@@ -106,8 +125,11 @@ for (const [label, viewport] of Object.entries(VIEWPORTS)) {
     const { overflowX, inner } = res[s];
     if (overflowX > 0) { drift++; console.log(`!! ${s}: horizontal overflow of ${overflowX}px`); }
     const board = res[s].rects.board;
-    if (label === "mobile" && board && (board.x !== 0 || board.r !== inner[0])) { drift++; console.log(`!! ${s}: phone board does not reach both screen edges (x${board.x}, right ${board.r}/${inner[0]})`); }
+    // Workshops: Galahad keeps the same inset from the board edge as on Review (this is the 6 px drift that was fixed with --coach-pad).
+    const av = res[s].rects.avatar, rav = res.review.rects.avatar, rb = res.review.rects.board;
+    if (label !== "desktop" && !CORE.includes(s) && av && board && rav && rb && Math.abs((av.x - board.x) - (rav.x - rb.x)) > 1) { drift++; console.log(`!! ${s}: Galahad inset from the board is ${av.x - board.x}px, ${rav.x - rb.x}px on review`); }
+    if (label !== "desktop" && board && Math.abs(board.x - (inner[0] - board.r)) > 1) { drift++; console.log(`!! ${s}: phone board is not centred on the screen (x${board.x}, right ${board.r}/${inner[0]}); it may be narrower than the screen on a short phone, never off-centre`); }
   }
-  console.log(`screenshots: ${out}/${label}-{review,position,exercise}.png`);
+  console.log(`screenshots: ${out}/${label}-{review,position,exercise,trap,puzzle-timed}.png`);
 }
 console.log(drift ? `\n${drift} drift(s): fix or justify each one (see SKILL.md).` : "\nNo drift.");
