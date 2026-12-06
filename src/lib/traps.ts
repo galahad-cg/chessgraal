@@ -11,6 +11,9 @@ import { readStoredJson } from "./storageSafety";
  */
 export type TrapVariant = { ply: number; reply: string; then?: string[] };
 
+/** A reply that avoids the trap, shown in Discovery: it replaces the opponent's faulty move (`mistakePly`), then `then` continues the line. */
+export type TrapParade = { reply: string; then?: string[]; note: string };
+
 export type Trap = {
   id: string;
   name: string;
@@ -28,6 +31,8 @@ export type Trap = {
   idea: string;
   /** What the opponent must play instead. */
   defence: string;
+  /** Playable versions of that defence (Discovery); optional, `defence` stays the written summary. */
+  parades?: readonly TrapParade[];
 };
 
 export const TRAPS: readonly Trap[] = [
@@ -41,6 +46,10 @@ export const TRAPS: readonly Trap[] = [
     variants: [{ ply: 3, reply: "Be7" }, { ply: 3, reply: "Bc5" }, { ply: 3, reply: "d6" }, { ply: 5, reply: "Nge7" }, { ply: 5, reply: "d6" }],
     idea: "Le pion f7 n’est défendu que par le roi, alors que la dame et le fou le visent.",
     defence: "3…g6 chasse la dame (ou 3…Qe7 défend f7).",
+    parades: [
+      { reply: "g6", then: ["Qf3", "Nf6", "Ne2"], note: "3…g6 attaque la dame. Après 4.Df3, 4…Cf6 bloque la colonne f : f7 est protégé et les Noirs sont bien." },
+      { reply: "Qe7", then: ["Qd1"], note: "3…De7 défend f7 : la dame blanche n’a plus rien à viser et doit se replier." },
+    ],
   },
   {
     id: "legal",
@@ -265,6 +274,12 @@ export const userMoveCount = (trap: Trap, line: readonly string[] = trap.moves) 
 
 /** Complete line when the opponent plays the variation: the main line up to `ply`, then the reply and the continuation. */
 export const variantLine = (trap: Trap, variant: TrapVariant): string[] => [...trap.moves.slice(0, variant.ply), variant.reply, ...(variant.then ?? trap.moves.slice(variant.ply + 1))];
+
+/** Complete line when the opponent plays the parade instead of his faulty move. */
+export const paradeLine = (trap: Trap, parade: TrapParade): string[] => [...trap.moves.slice(0, trap.mistakePly), parade.reply, ...(parade.then ?? [])];
+
+/** Move label with its number: « 3…Nf6 » for Black, « 4.Qxf7# » for White (`ply`: index in the line). */
+export const numberedMove = (ply: number, san: string): string => `${Math.floor(ply / 2) + 1}${ply % 2 ? "…" : "."}${san}`;
 
 export type TrapStep = { san: string; from: string; to: string; uci: string };
 

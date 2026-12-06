@@ -2,11 +2,15 @@ import { inFrench } from "./hints/core";
 import type { Trap } from "./traps";
 
 /** English (British) version of the traps' texts; French stays in `traps.ts`. */
-const TRAPS_EN: Record<string, { name: string; idea: string; defence: string }> = {
+const TRAPS_EN: Record<string, { name: string; idea: string; defence: string; parades?: Record<string, string> }> = {
   berger: {
     name: "Scholar’s mate",
     idea: "The f7 pawn is defended only by the king, while the queen and the bishop both aim at it.",
     defence: "3…g6 drives the queen away (or 3…Qe7 defends f7).",
+    parades: {
+      g6: "3…g6 attacks the queen. After 4.Qf3, 4…Nf6 blocks the f-file: f7 is safe and Black is fine.",
+      Qe7: "3…Qe7 defends f7: White’s queen has nothing left to aim at and must retreat.",
+    },
   },
   legal: {
     name: "Légal’s trap",
@@ -104,6 +108,12 @@ const TRAPS_EN: Record<string, { name: string; idea: string; defence: string }> 
     defence: "4.Bc4 (or 4.c3): do not develop the bishop to b5 while the black queen can come to a5 with check.",
   },
 };
+
+/** Explanation of a parade of a trap in the active language. */
+export function paradeNote(trap: Trap, reply: string): string {
+  const fallback = trap.parades?.find((parade) => parade.reply === reply)?.note ?? "";
+  return inFrench() ? fallback : TRAPS_EN[trap.id]?.parades?.[reply] ?? fallback;
+}
 
 /** Name, idea and counter of a trap in the active language. */
 export function trapText(trap: Trap): { name: string; idea: string; defence: string } {
