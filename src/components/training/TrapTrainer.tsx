@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import { createPortal } from "react-dom";
-import { CornerUpLeft, Eye, Play, RotateCcw } from "lucide-react";
+import { Compass, CornerUpLeft, Eye, Play, RotateCcw } from "lucide-react";
 import { Chessboard } from "react-chessboard";
 import InspectorTabs from "../InspectorTabs";
 import { MoveStripBar, lineStripItems } from "../MoveStrip";
@@ -39,7 +39,7 @@ const camp = (side: "w" | "b") => (side === "w" ? L("Blancs", "White") : L("Noir
 
 /** Opening traps: we discover the line, then replay White's moves from memory (Black replies on its own). `stage`: location of the shared board. */
 
-export default function TrapTrainer({ stage = null, busy = false, onBack }: { stage?: HTMLElement | null; busy?: boolean; onBack?: (back: { label: string; go: () => void } | null) => void }) {
+export default function TrapTrainer({ stage = null, busy = false, onBack, onOpenPosition }: { stage?: HTMLElement | null; busy?: boolean; onBack?: (back: { label: string; go: () => void } | null) => void; onOpenPosition?: (fen: string, flipped: boolean) => void }) {
   const settings = useSettings();
   const pieces = useMemo(() => boardPiecesForTheme(settings.pieceTheme), [settings.pieceTheme]);
   const [progress, setProgress] = useState(loadTrapProgress);
@@ -188,6 +188,10 @@ export default function TrapTrainer({ stage = null, busy = false, onBack }: { st
       ? L(`Normalement l’adversaire joue ${mistakeSan}? ; ici il a varié (${playedSan}), mais le piège marchait quand même.`, `Normally your opponent plays ${mistakeSan}?; here they varied (${playedSan}), but the trap still worked.`)
       : `${session.varied ? L(`L’adversaire a varié (${session.varied}), mais le piège marchait quand même. `, `Your opponent varied (${session.varied}), but the trap still worked. `) : ""}${L(`Le coup fautif de l’adversaire était ${mistakeSan}?.`, `Your opponent’s faulty move was ${mistakeSan}?.`)}`;
     const total = trap.moves.length;
+    // Free exploration: the displayed position opens in the Position view (any move, Stockfish lines, editing).
+    const exploreButton = onOpenPosition && (
+      <button type="button" className="secondary-button" title={L("Ouvrir cette position dans l’onglet Position : jouer d’autres coups, voir les lignes de Stockfish", "Open this position in the Position tab: play other moves, see Stockfish lines")} onClick={() => onOpenPosition(shownFen, trap.side === "b")}><Compass size={16} aria-hidden="true" />{L("Explorer", "Explore")}</button>
+    );
     // One step along the line; reread at every render, so up to date when a held press repeats it continuously (as in the Review).
     stepRef.current = (delta) => {
       const next = Math.min(total, Math.max(0, view + delta));
@@ -217,6 +221,7 @@ export default function TrapTrainer({ stage = null, busy = false, onBack }: { st
             />
             <div className="calc-choices">
               <button type="button" className="primary-button" onClick={() => begin(trap, "practice")}><Play size={16} aria-hidden="true" />{L("S’entraîner", "Practise")}</button>
+              {exploreButton}
             </div>
           </>
         )}
@@ -267,6 +272,7 @@ export default function TrapTrainer({ stage = null, busy = false, onBack }: { st
             <div className="calc-choices">
               <button type="button" className="primary-button" onClick={() => begin(trap, "practice")}><RotateCcw size={16} aria-hidden="true" />{L("Rejouer", "Play again")}</button>
               <button type="button" className="secondary-button" title={L("Revoir la ligne", "Review the line")} onClick={() => begin(trap, "learn")}><Eye size={16} aria-hidden="true" />{L("Revoir", "Review")}</button>
+              {exploreButton}
             </div>
           </>
         )}

@@ -5,6 +5,7 @@ import { TrainingSkeleton } from "./components/TrainingSkeleton";
 import { ReviewSkeleton } from "./components/ReviewSkeleton";
 import { PositionSkeleton } from "./components/PositionSkeleton";
 import { useIsMobile } from "./lib/mobile";
+import { openPositionSession } from "./lib/positionSession";
 import type { ReviewResult } from "./lib/types";
 import { SAMPLE_PGN } from "./lib/samplePgn";
 import { adoptSamplePlayer } from "./lib/defaultPlayer";
@@ -394,6 +395,8 @@ export default function App() {
   });
   const openGameFromTraining = useCallback((gameId: string, ply?: number) => trainingOpenRef.current(gameId, ply), []);
   const openImportFromTraining = useCallback(() => setActiveTab("import"), []);
+  // « Explore » in a workshop: the Position view opens on the displayed position, free to play and analyse.
+  const openPositionFromTraining = useCallback((fen: string, flipped: boolean) => { openPositionSession(fen, flipped); setActiveTab("position"); }, []);
 
   return (
     <SettingsContext.Provider value={reviewSettings}>
@@ -492,6 +495,7 @@ export default function App() {
                 sessionRequest={sessionRequest}
                 onBackChange={setTrainingBack}
                 onImport={openImportFromTraining}
+                onOpenPosition={openPositionFromTraining}
                 onOpenGame={openGameFromTraining}
               />
             </Suspense>

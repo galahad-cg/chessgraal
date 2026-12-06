@@ -43,6 +43,7 @@ import { useSettings } from "../hooks/useSettings";
 import { useI18n } from "../hooks/useI18n";
 import { EMPTY_FEN, START_FEN, availableCastling, buildFen, clearBoard, parseFenParts, setPiece, type FenParts } from "../lib/fenEditor";
 import { withPieceReturn } from "../lib/pieceReturn";
+import { positionSession } from "../lib/positionSession";
 import PieceRing from "./PieceRing";
 import { CASTLING_RIGHTS, ERASE_TOOL, PALETTE, parseFen, ringLayout, ringOffset } from "./positionEditorData";
 
@@ -54,8 +55,8 @@ type PositionViewProps = {
   playBoardSound: (kind?: BoardSoundKind) => void;
 };
 
-/** Last state of the editor: kept in memory when changing tab (the view is unmounted), lost on page reload. */
-const session = { text: START_FEN, flipped: false, tool: null as string | null, lastPiece: null as string | null, analysing: true, loadedId: null as string | null, playing: true, view: "editor" as "editor" | "catalogue" };
+/** Last state of the editor (shared with `openPositionSession`, which prepares it from other screens). */
+const session = positionSession;
 
 /** Editor and Stockfish analysis of an isolated position: pieces placed by hand or pasted FEN, three best variations. */
 export default function PositionView({ depth, playBoardSound }: PositionViewProps) {

@@ -65,7 +65,7 @@ function hasTheme(themesByKey: Map<string, WeaknessId[]>, item: PracticeItem, id
 
 /** Stays mounted when the tab is hidden: the session and the exercise in progress are kept. */
 /** `onOpenGame`: opens the analysis of a game (point of the accuracy curve). */
-function TrainingCenter({ active = true, sessionRequest = null, onOpenGame, onBackChange, onImport }: { active?: boolean; sessionRequest?: { at: number; focus: "weakness" | "any" } | null; onOpenGame?: (gameId: string, ply?: number) => void; onBackChange?: (back: { label: string; go: () => void } | null) => void; onImport?: () => void }) {
+function TrainingCenter({ active = true, sessionRequest = null, onOpenGame, onBackChange, onImport, onOpenPosition }: { active?: boolean; sessionRequest?: { at: number; focus: "weakness" | "any" } | null; onOpenGame?: (gameId: string, ply?: number) => void; onBackChange?: (back: { label: string; go: () => void } | null) => void; onImport?: () => void; onOpenPosition?: (fen: string, flipped: boolean) => void }) {
   const [stats, setStats] = useState<PracticeStats>(readStats);
   const [sessions, setSessions] = useState<SessionRecord[]>(readSessions);
   // Read at step 1 (outside the first render): reading and parsing the JSON is what weighs the most.
@@ -458,7 +458,7 @@ function TrainingCenter({ active = true, sessionRequest = null, onOpenGame, onBa
     } else if (shownTab === "openings") {
       tabContent = <OpeningLearner stage={calcStage} busy={Boolean(activeMove)} focus={learnFocus} onBack={setTrainerBack} />;
     } else if (shownTab === "traps") {
-      tabContent = <TrapTrainer stage={calcStage} busy={Boolean(activeMove)} onBack={setTrainerBack} />;
+      tabContent = <TrapTrainer stage={calcStage} busy={Boolean(activeMove)} onBack={setTrainerBack} onOpenPosition={onOpenPosition} />;
     } else if (shownTab === "diagnostic") {
       tabContent = <DiagnosticPanel
         diagnosis={diagnosis}
