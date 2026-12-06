@@ -337,6 +337,10 @@ export default function SettingsView({
           <ChoiceChips className="piece-chips" label={t("settings.pieces")} value={settings.pieceTheme} onChange={(pieceTheme) => { if (isBoardPieceTheme(pieceTheme)) update({ pieceTheme }); }} options={BOARD_PIECE_THEME_OPTIONS.map((theme) => ({ value: theme.value, label: theme.label, content: <PiecePreview theme={theme.value} /> }))} />
         </div>
         <label className="review-setting-row">
+          <span><strong>{t("settings.verdictSquares")}</strong><small>{t("settings.verdictSquaresHint")}</small></span>
+          <input type="checkbox" className="switch" checked={settings.verdictSquares} onChange={(event) => update({ verdictSquares: event.target.checked })} />
+        </label>
+        <label className="review-setting-row">
           <span><strong>{t("settings.sounds")}</strong></span>
           <input type="checkbox" className="switch" checked={settings.showBoardSounds} onChange={(event) => { const enabled = event.target.checked; update({ showBoardSounds: enabled }); onBoardSoundsToggle(enabled); }} />
         </label>

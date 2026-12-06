@@ -104,6 +104,8 @@ export const en: Record<MessageKey, string> = {
   "settings.board": "Board",
   "settings.sounds": "Sounds",
   "settings.arrows": "Arrows",
+  "settings.verdictSquares": "Move-coloured squares",
+  "settings.verdictSquaresHint": "In the review, the last move’s squares take the colour of its verdict (green, blue, orange, red…). Off: a single calm tint.",
   "settings.arrowsHint": "On the board, long-press then drag from one square to another: draw your own arrow (a tap clears them).",
   "settings.evalBar": "Evaluation bar",
   "settings.hideMoves": "Hide moves",
