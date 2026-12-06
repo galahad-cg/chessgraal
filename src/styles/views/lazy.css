@@ -1643,7 +1643,7 @@ button.candidate-step:disabled { opacity: .4; cursor: not-allowed; }
   .exercise-panel-workspace .review-live-board-panel { order: -2; flex: 0 0 auto; padding: 0; border-radius: 0; }
   .exercise-panel-workspace .review-live-board { width: 100%; margin: 0; border-radius: 0; }
   /* Same board (--pos-board-top) and same avatar → board gap (16 px) as in Position: Galahad does not jump from one tab to the other. */
-  .exercise-panel-workspace { --coach-pad: 8px; }
+  .exercise-panel-workspace { --coach-pad: calc(var(--edge, 8px) * .75 + 2px); } /* same Galahad inset as Review/Position (8 px when the board is full width, 2 px when it is narrower than the screen) */
   .exercise-panel-workspace .coach-chat { order: -3; box-sizing: border-box; height: var(--coach-slot); margin: 0; padding: 6px var(--coach-pad) 16px; justify-content: flex-end; overflow: clip; overflow-clip-margin: 24px; }
   .exercise-panel-workspace .coach-message:not(.plain) { --coach-gap: 12px; display: flex; flex: 1 1 0; align-items: flex-end; min-height: 0; overflow: visible; }
   .exercise-panel-workspace .coach-message:not(.plain) .coach-avatar { position: relative; flex: 0 0 auto; width: 68px; height: 68px; }
