@@ -2143,6 +2143,8 @@ button.candidate-step:disabled { opacity: .4; cursor: not-allowed; }
   /* Full-width tab background and hairline (like the bottom navigation); only the active underline stays in the column. Height = that of the tab bar (45 px). */
   .exercise-panel-workspace.training-home { position: relative; }
   .exercise-panel-workspace.training-home::before { content: ""; position: absolute; top: 0; left: 0; right: 0; height: 45px; box-sizing: border-box; border-bottom: 1px solid var(--app-border); background: var(--app-surface); pointer-events: none; }
+  /* In a session (trap, puzzle) the tabs are replaced by the « ‹ Back » header: no tab band, no hairline across Galahad. */
+  .exercise-panel-workspace.training-home:has(.trap-session, .calc-session)::before { display: none; }
   /* Common top of the board (Training, Review, Position): the board does not move from one tab to another. It is bounded by the Review, the most demanding:
      under the board, the move strip + navigation (screen < 810 px) or, on a tall screen, also the variations and the engine line (131 px, « review-spare »). */
   .review-layout.highlights-mode { --board-top: clamp(140px, calc(100dvh - 100vw - 235px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px)), 200px); }
