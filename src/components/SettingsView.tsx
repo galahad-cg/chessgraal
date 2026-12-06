@@ -295,11 +295,6 @@ export default function SettingsView({
             </div>
           ))}
         </div>
-        {/* With the theme, in the group open by default: the look of the app and of the pieces is found in one place. */}
-        <div className="review-setting-row choice-chips-row">
-          <span><strong>{t("settings.pieces")}</strong><small>{BOARD_PIECE_THEME_OPTIONS.find((theme) => theme.value === settings.pieceTheme)?.label}</small></span>
-          <ChoiceChips className="piece-chips" label={t("settings.pieces")} value={settings.pieceTheme} onChange={(pieceTheme) => { if (isBoardPieceTheme(pieceTheme)) update({ pieceTheme }); }} options={BOARD_PIECE_THEME_OPTIONS.map((theme) => ({ value: theme.value, label: theme.label, content: <PiecePreview theme={theme.value} /> }))} />
-        </div>
         <div className="review-setting-row">
           <span><strong>{t("settings.backup")}</strong><small>{lastBackupText}</small></span>
           <span>
@@ -337,6 +332,10 @@ export default function SettingsView({
         </details>
         <details className="settings-column" name="settings-section" {...section("board")}>
         <summary><h3 className="review-eyebrow settings-group-title"><Grid3x3 size={18} aria-hidden="true" />{t("settings.board")}</h3></summary>
+        <div className="review-setting-row choice-chips-row">
+          <span><strong>{t("settings.pieces")}</strong><small>{BOARD_PIECE_THEME_OPTIONS.find((theme) => theme.value === settings.pieceTheme)?.label}</small></span>
+          <ChoiceChips className="piece-chips" label={t("settings.pieces")} value={settings.pieceTheme} onChange={(pieceTheme) => { if (isBoardPieceTheme(pieceTheme)) update({ pieceTheme }); }} options={BOARD_PIECE_THEME_OPTIONS.map((theme) => ({ value: theme.value, label: theme.label, content: <PiecePreview theme={theme.value} /> }))} />
+        </div>
         <label className="review-setting-row">
           <span><strong>{t("settings.sounds")}</strong></span>
           <input type="checkbox" className="switch" checked={settings.showBoardSounds} onChange={(event) => { const enabled = event.target.checked; update({ showBoardSounds: enabled }); onBoardSoundsToggle(enabled); }} />
