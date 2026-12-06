@@ -137,6 +137,7 @@ export default function App() {
     const light = isLightAppTheme(reviewSettings.appTheme);
     document.documentElement.dataset.appTheme = reviewSettings.appTheme;
     document.documentElement.dataset.appScheme = light ? "light" : "dark";
+    document.documentElement.dataset.lastMove = reviewSettings.lastMoveHighlight ? "on" : "off";
     document.querySelector('meta[name="theme-color"]')?.setAttribute("content", !light ? "#11110f" : reviewSettings.appTheme === "clair" ? "#f3eee7" : "#f3f2ee");
     document.querySelector('link[rel="icon"]')?.setAttribute("href", appFaviconHref(reviewSettings.appTheme));
     saveReviewSettings(reviewSettings);

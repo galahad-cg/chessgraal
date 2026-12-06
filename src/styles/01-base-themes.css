@@ -247,3 +247,5 @@ select:focus-visible {
   overflow: hidden;
   background: transparent;
 }
+/* Setting « Highlight last move » off (default): every last-move square layer fades to transparent (see lastMove.ts). */
+:root[data-last-move="off"] { --lm-alpha: 0%; }
