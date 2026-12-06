@@ -484,7 +484,10 @@ function TrainingCenter({ active = true, sessionRequest = null, onOpenGame, onBa
         <div className="theme-level-filter atelier-switch" role="group" aria-label={group.label}>
           {group.entries.map((entry) => <button key={entry.id} type="button" className={entry.id === shownTab ? "is-active" : ""} aria-pressed={entry.id === shownTab} onClick={() => selectTab(entry.id)}>{t(`training.tab.${entry.id}`)}</button>)}
         </div>
-        {compactHome && !activeMove && shownTab === "progress" && <div className="training-home-compact">{homeActions()}</div>}
+        {compactHome && !activeMove && shownTab === "progress" && <div className="training-home-compact">
+          {needsGames && <p className="training-empty-note">{gamesExplanation()}</p>}
+          {needsGames || needsPseudo ? firstStepActions() : homeActions()}
+        </div>}
         {tabContent}
       </>;
     }
@@ -515,13 +518,22 @@ function TrainingCenter({ active = true, sessionRequest = null, onOpenGame, onBa
   // First steps: without analysed games we offer the import; without a username, we ask for it here rather than in the Settings.
   const needsGames = fromGames && availablePlayers.length === 0;
   const needsPseudo = fromGames && !followedPlayer && availablePlayers.length > 0;
+  const gamesExplanation = () => L("Ici, les exercices viennent de tes propres parties : importe une partie (PGN), l’analyse repère tes erreurs et en fait des exercices.", "Exercises here come from your own games: import a game (PGN), the analysis spots your mistakes and turns them into exercises.");
   function savePseudo(name: string) { setDefaultPlayer(name); refresh(); }
   function firstStepActions() {
     if (needsPseudo) return <PlayerPrompt players={availablePlayers} onSave={savePseudo} />;
-    return <div className="training-empty-actions">
-      {onImport && <button type="button" className="primary-button" title={L("Importer une partie", "Import a game")} onClick={onImport}><Download size={16} aria-hidden="true" />{L("Importer", "Import")}</button>}
-      <button type="button" className="secondary-button" title={L("Essayer les problèmes", "Try the puzzles")} onClick={() => setInspectorTab("puzzles")}><PuzzleIcon size={16} aria-hidden="true" />{L("Problèmes", "Puzzles")}</button>
-    </div>;
+    return <>
+      <div className="training-empty-actions">
+        {onImport && <button type="button" className="primary-button" title={L("Importer une partie", "Import a game")} onClick={onImport}><Download size={16} aria-hidden="true" />{L("Importer une partie", "Import a game")}</button>}
+      </div>
+      {/* The workshops need no game: offered right away so the tab is never a dead end. */}
+      <p className="training-empty-note">{L("Pas de partie ? Ces ateliers n’en ont pas besoin :", "No game? These workshops do not need one:")}</p>
+      <div className="training-empty-actions training-empty-workshops">
+        <button type="button" className="secondary-button" title={L("Essayer les problèmes", "Try the puzzles")} onClick={() => setInspectorTab("puzzles")}><PuzzleIcon size={16} aria-hidden="true" />{L("Problèmes", "Puzzles")}</button>
+        <button type="button" className="secondary-button" title={L("Pièges d’ouverture à déjouer ou à tendre", "Opening traps to avoid or to set")} onClick={() => setInspectorTab("traps")}><Swords size={16} aria-hidden="true" />{L("Pièges", "Traps")}</button>
+        <button type="button" className="secondary-button" title={L("Apprendre la théorie d’une ouverture contre Stockfish", "Learn an opening's theory against Stockfish")} onClick={() => setInspectorTab("openings")}><BookOpen size={16} aria-hidden="true" />{L("Ouvertures", "Openings")}</button>
+      </div>
+    </>;
   }
   function abandonPaused() { clearPausedSession(); setPaused(null); setConfirmAbandon(false); }
   const dailyTitle = L("Problème du jour", "Daily puzzle") + " · " + (dailyPuzzle.status === "solved" ? L("réussi aujourd’hui", "solved today") : dailyPuzzle.status === "failed" ? L("raté aujourd’hui, il reviendra en révision", "missed today, it will come back for review") : dailyPuzzle.rating ? L(`classement ${dailyPuzzle.rating}`, `rating ${dailyPuzzle.rating}`) : "…")
@@ -638,7 +650,7 @@ function TrainingCenter({ active = true, sessionRequest = null, onOpenGame, onBa
                 : <section className="training-board-empty" data-idle="true">
                   <span className="review-eyebrow">{fromGames ? L("MON JEU", "MY GAME") : L("ATELIERS", "WORKSHOPS")}</span>
                   <h2>{needsPseudo ? L("Qui es-tu dans tes parties ?", "Who are you in your games?") : needsGames ? L("Aucune partie analysée", "No analysed game") : fromGames ? L("Par quoi commencer ?", "Where to start?") : L("Choisis un exercice", "Choose an exercise")}</h2>
-                  <p>{needsPseudo ? L("Ton pseudo permet d’attribuer les erreurs à ton camp : elles deviennent alors des exercices.", "Your username lets us attribute the mistakes to your side: they then become exercises.") : needsGames ? L("Importe et analyse une partie : tes erreurs deviendront des exercices.", "Import and analyse a game: your mistakes will become exercises.") : fromGames ? (pausedItems.length > 0 ? L("Reprends ta session en pause ou choisis un autre entraînement.", "Resume your paused session or pick another workout.") : L("Lance une session sur tes erreurs ou choisis un autre entraînement.", "Start a session on your mistakes or pick another workout.")) : L("Ces exercices ne dépendent pas de tes parties.", "These exercises do not depend on your games.")}</p>
+                  <p>{needsPseudo ? L("Ton pseudo permet d’attribuer les erreurs à ton camp : elles deviennent alors des exercices.", "Your username lets us attribute the mistakes to your side: they then become exercises.") : needsGames ? gamesExplanation() : fromGames ? (pausedItems.length > 0 ? L("Reprends ta session en pause ou choisis un autre entraînement.", "Resume your paused session or pick another workout.") : L("Lance une session sur tes erreurs ou choisis un autre entraînement.", "Start a session on your mistakes or pick another workout.")) : L("Ces exercices ne dépendent pas de tes parties.", "These exercises do not depend on your games.")}</p>
                   {!fromGames && !compactHome && <p className="training-daily-line" role="status">{dailyGoalLine(dayPositions, streak)}</p>}
                   {fromGames ? (needsPseudo || needsGames ? firstStepActions() : homeActions()) : atelierActions()}
                 </section>}

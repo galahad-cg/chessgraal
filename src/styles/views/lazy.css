@@ -317,6 +317,8 @@ body.arrow-dragging [data-piece][style*="grabbing"] { opacity: 0 !important; }
 .player-prompt small { color:var(--c-mut); font-size: var(--fs-s); }
 .player-prompt-chips { display:flex; flex-wrap:wrap; justify-content:center; gap:6px; }
 .training-empty-actions { display:flex; flex-wrap:wrap; justify-content:center; gap:8px; margin-top:14px; }
+.training-empty-note { margin:16px 0 0; color:var(--c-mut); font-size: var(--fs-s); text-align:center; }
+.training-empty-note + .training-empty-actions { margin-top:8px; }
 .training-queue { display:grid; gap:8px; margin-top:16px; }
 .training-queue-item { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:12px; background:var(--app-surface-2); border:1px solid var(--app-border); border-radius:var(--app-radius-md); }
 .training-queue-item strong,.training-queue-item span { display:block; }
