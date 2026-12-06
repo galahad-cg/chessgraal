@@ -16,8 +16,7 @@ const EDGE_DARK = "#0d1117";
 const EDGE_WIDTH_PX = 1;
 const OUTLINE_WIDTH_PX = 4;
 
-// Only moves worth a warning recolour the squares: good moves keep the theme's single calm tint, so stepping through a game does not cycle through every badge colour.
-const VERDICT_CLASSES = new Set(["inaccuracy", "miss", "mistake", "blunder"]);
+const VERDICT_CLASSES = new Set(["brilliant", "great", "best", "excellent", "good", "book", "inaccuracy", "miss", "mistake", "blunder"]);
 
 export type LastMove = { from: string; to: string; color: "w" | "b" };
 
