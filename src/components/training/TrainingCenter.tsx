@@ -43,6 +43,7 @@ import FlawStats from "./FlawStats";
 import { CoachBubble, TypedText } from "./ExerciseFeedback";
 import { useSettings } from "../../hooks/useSettings";
 import { useI18n } from "../../hooks/useI18n";
+import { useTabFade } from "../../hooks/useModeSlide";
 import { flawSessionVerdict } from "../../lib/recurringFlaw";
 import SessionSummaryDialog from "./SessionSummaryDialog";
 import { DAILY_GOAL, activeStreak, dailyGoalLine, todayPositions } from "../../lib/dailyGoal";
@@ -546,6 +547,7 @@ function TrainingCenter({ active = true, sessionRequest = null, onOpenGame, onBa
   // The workshops (Problems, Endgames, Traps) do not come from your games: the home board then does not offer a mistakes session.
   // Once an exercise is quit or finished, the card follows the tab it was launched from, like the panel on the right.
   const fromGames = !isAtelier(inspectorTab === "exercise" ? exerciseOrigin.current : inspectorTab);
+  useTabFade(centerRef, !mobile ? "desktop" : fromGames ? "games" : "workshops");
   // Phone: no large card above the tabs; the start buttons sit under them, in the panel.
   const compactHome = mobile && fromGames;
   // First steps: without analysed games we offer the import; without a username, or with one that is in none of them, we ask for it here rather than in the Settings.

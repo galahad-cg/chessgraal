@@ -8,7 +8,20 @@ const TAB_CONTENT = ".inspector-tab-content > *";
 const AROUND_BOARD = ".review-live-board-panel, .review-live-workspace > .review-eval-bar";
 
 function fadeIn(root: HTMLElement, selector: string, delay = 0) {
-  root.querySelectorAll<HTMLElement>(selector).forEach((child) => child.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 240, delay, easing: "ease-out", fill: "backwards" }));
+  // jsdom has no Element.animate.
+  root.querySelectorAll<HTMLElement>(selector).forEach((child) => child.animate?.([{ opacity: 0 }, { opacity: 1 }], { duration: 240, delay, easing: "ease-out", fill: "backwards" }));
+}
+
+/** Phone: switching tab is a change of page, what is under (and around) the tabs fades in. */
+export function useTabFade(root: RefObject<HTMLElement | null>, tab: string) {
+  const last = useRef(tab);
+  useLayoutEffect(() => {
+    const previous = last.current;
+    last.current = tab;
+    // « desktop » on either side: the window was resized, no tab was changed.
+    if (!root.current || previous === tab || previous === "desktop" || tab === "desktop" || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    fadeIn(root.current, `${TAB_CONTENT}, ${AROUND_BOARD}`);
+  });
 }
 
 /** Between Exploration and Edition the board must not move: we then measure the board itself (the block's top also holds Edition's row of pieces). */
