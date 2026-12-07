@@ -1,8 +1,8 @@
-/** Phone gestures, taught one at a time, each where it is useful: the slot swipe and the note in the Review, the arrow in the exercises that ask for one. */
-export type GestureTip = "arrows" | "slot" | "note";
+/** Phone gestures, taught one at a time, each where it is useful: the note in the Review, the arrow in the exercises that ask for one. */
+export type GestureTip = "arrows" | "note";
 
-const ALL_TIPS: readonly GestureTip[] = ["arrows", "slot", "note"];
-const REVIEW_TIPS: readonly GestureTip[] = ["slot", "note"];
+const ALL_TIPS: readonly GestureTip[] = ["arrows", "note"];
+const REVIEW_TIPS: readonly GestureTip[] = ["note"];
 const KEY = "chessgraal-review-gesture-hint-v1";
 /** The Review has to be underway before any tip: not over the very first position, nor over the opening spotlight. */
 export const FIRST_TIP_PLY = 2;
@@ -30,10 +30,10 @@ export function serializeSeenTips(seen: ReadonlySet<GestureTip>): string {
 }
 
 /**
- * The Review tip to show now, if any: the first one not yet seen (the slot swipe only when Galahad's slot is displayed),
+ * The Review tip to show now, if any: the first one not yet seen,
  * once the user has stepped into the game, and never twice on the same position (one tip, then the user moves on, then the next).
  */
-export function nextTip(seen: ReadonlySet<GestureTip>, opts: { coach: boolean; ply: number; lastDismissPly: number | null }): GestureTip | null {
+export function nextTip(seen: ReadonlySet<GestureTip>, opts: { ply: number; lastDismissPly: number | null }): GestureTip | null {
   if (opts.ply < FIRST_TIP_PLY || opts.ply === opts.lastDismissPly) return null;
-  return REVIEW_TIPS.find((tip) => !seen.has(tip) && (tip !== "slot" || opts.coach)) ?? null;
+  return REVIEW_TIPS.find((tip) => !seen.has(tip)) ?? null;
 }

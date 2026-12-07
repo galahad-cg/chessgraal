@@ -1,4 +1,4 @@
-import { useRef, type CSSProperties, type HTMLAttributes, type ReactNode } from "react";
+import { useRef, type CSSProperties, type ReactNode } from "react";
 import { useScreenOnWhileVisible } from "../../hooks/useScreenOnWhileVisible";
 import { useSettings } from "../../hooks/useSettings";
 import { evaluationBarShare, formatEvaluation, formatEvaluationShort } from "../../lib/reviewFormat";
@@ -20,8 +20,6 @@ type BoardWorkspaceProps = {
   /** Right-hand panel (`<aside>`). */
   inspector: ReactNode;
   panelLabel?: string;
-  /** Gestures of Galahad's slot (mobile Review): the eval bar, when at the top, is part of the swipe area. */
-  evalBarSwipe?: HTMLAttributes<HTMLDivElement>;
   /** No bar at all, whatever the setting (workshops where the engine's score teaches nothing, e.g. opening traps). */
   noEvalBar?: boolean;
 };
@@ -30,7 +28,7 @@ type BoardWorkspaceProps = {
 const EVAL_TICKS = [1, 2, 3, 4, 5, 6, 7].map((n) => ({ at: n * 12.5, mid: n === 4 }));
 
 /** Eval bar + player banners + board + inspector: same component for the Review and the exercises. */
-export default function BoardWorkspace({ orientation, evaluation, computing = false, masked = false, maskedLabel = tr("rv.evalMasked"), top, bottom, board, inspector, panelLabel = tr("rv.boardPanel"), evalBarSwipe, noEvalBar = false }: BoardWorkspaceProps) {
+export default function BoardWorkspace({ orientation, evaluation, computing = false, masked = false, maskedLabel = tr("rv.evalMasked"), top, bottom, board, inspector, panelLabel = tr("rv.boardPanel"), noEvalBar = false }: BoardWorkspaceProps) {
   const { evalBarPosition, showEvalBar: evalBarSetting } = useSettings();
   const showEvalBar = evalBarSetting && !noEvalBar;
   const rootRef = useRef<HTMLDivElement>(null);
@@ -40,7 +38,7 @@ export default function BoardWorkspace({ orientation, evaluation, computing = fa
     <div className="review-live-workspace" data-eval-bar={evalBarPosition} data-no-eval-bar={evalBarSetting ? undefined : ""} ref={rootRef}>
       {/* Screen without a bar but setting on: its column stays reserved, so that changing tab moves neither the board nor the panel. */}
       {noEvalBar && evalBarSetting && <div className="review-eval-bar is-reserved" aria-hidden="true" />}
-      {showEvalBar && <div className={`review-eval-bar ${orientation === "white" ? "" : "flipped"} ${computing ? "computing" : ""}`} aria-busy={computing || undefined} role="img" aria-label={masked ? maskedLabel : tr("rv.evalLabel", { value: formatEvaluation(evaluation) })} style={{ "--eval-share": `${share}%` } as CSSProperties} {...(evalBarPosition === "top" ? evalBarSwipe : {})}>
+      {showEvalBar && <div className={`review-eval-bar ${orientation === "white" ? "" : "flipped"} ${computing ? "computing" : ""}`} aria-busy={computing || undefined} role="img" aria-label={masked ? maskedLabel : tr("rv.evalLabel", { value: formatEvaluation(evaluation) })} style={{ "--eval-share": `${share}%` } as CSSProperties}>
         <div className="review-eval-fill" />
         {!masked && (
           <div className="review-eval-ticks" aria-hidden="true">

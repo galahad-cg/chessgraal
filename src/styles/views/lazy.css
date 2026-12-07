@@ -1436,7 +1436,7 @@ details.settings-column[open]::details-content { block-size: auto; }
   /* Galahad's bubble rests on the board, edge-to-edge like it, 4 px above, at the bottom of its place (which absorbs
      the gap with the board). The board does not move. */
   .game-review-layout .coach-chat.position-coach { height: calc(var(--coach-slot) + 8px); margin-bottom: -8px; padding: 4px 0 0; justify-content: flex-end; }
-  /* Fixed screen, like chess.com: nothing scrolls vertically. From top to bottom: (engine settings, Variations tab),
+  /* Fixed screen, like chess.com: nothing scrolls vertically. From top to bottom:
      the place of Galahad or of the open tab, which takes the remaining height and scrolls in its frame, then the board,
      the move strip (or the open variation's controls), the analysis in progress and the tabs. */
   .app-shell:has(.review-layout) .review-layout.game-review-layout { overflow: hidden; }
@@ -1465,12 +1465,12 @@ details.settings-column[open]::details-content { block-size: auto; }
   .game-review-layout .review-live-workspace[data-eval-bar="top"] .review-eval-bar.flipped .review-eval-label.black-side { right: auto; left: 0; text-align: left; top: 0; bottom: 0; }
   .game-review-layout .review-live-workspace > .review-live-board-panel { grid-row: 3; grid-column: 2; }
   /* Move tab: Galahad's place of fixed height (it shrinks if the screen is short); the rest of the height separates the board from the ‹ › arrows, stuck at the bottom near the thumb. */
-  .app-shell:has(.review-layout) .review-layout.game-review-layout:is(.review-tab-coup, .review-tab-variantes) .review-live-workspace { grid-template-rows: auto minmax(0, clamp(84px, calc(100dvh - 100vw - 188px - env(safe-area-inset-top, 0px)), 144px)) auto minmax(auto, 1fr) auto auto auto auto; }
+  .app-shell:has(.review-layout) .review-layout.game-review-layout.review-tab-coup .review-live-workspace { grid-template-rows: auto minmax(0, clamp(84px, calc(100dvh - 100vw - 188px - env(safe-area-inset-top, 0px)), 144px)) auto minmax(auto, 1fr) auto auto auto auto; }
   /* The board always keeps its height: it is Galahad's place that shrinks on a short screen, never a vertical scroll. */
   .app-shell:has(.review-layout) .review-layout.game-review-layout .review-live-board-panel { overflow: visible; min-height: min-content; }
   /* Eval bar at the top: the 16 px top padding is taken from Galahad's place, otherwise the board's panel overflows by a few px (slight vertical scroll). */
-  .app-shell:has(.review-layout) .review-layout.game-review-layout:is(.review-tab-coup, .review-tab-variantes) .review-live-workspace[data-eval-bar="top"] { grid-template-rows: auto minmax(0, clamp(84px, calc(100dvh - 100vw - 204px - env(safe-area-inset-top, 0px)), 144px)) auto minmax(auto, 1fr) auto auto auto auto; }
-  .game-review-layout:is(.review-tab-coup, .review-tab-variantes) .review-live-controls { align-self: end; }
+  .app-shell:has(.review-layout) .review-layout.game-review-layout.review-tab-coup .review-live-workspace[data-eval-bar="top"] { grid-template-rows: auto minmax(0, clamp(84px, calc(100dvh - 100vw - 204px - env(safe-area-inset-top, 0px)), 144px)) auto minmax(auto, 1fr) auto auto auto auto; }
+  .game-review-layout.review-tab-coup .review-live-controls { align-self: end; }
   .game-review-layout .review-live-controls, .game-review-layout .candidate-controls { grid-row: 4; grid-column: 1 / -1; }
   .game-review-layout .review-analysis-progress { grid-row: 5; }
   .game-review-layout .review-inspector-error { grid-row: 6; }
@@ -1478,51 +1478,14 @@ details.settings-column[open]::details-content { block-size: auto; }
   .game-review-layout .coach-chat.position-coach { grid-row: 2; align-self: stretch; height: auto; min-height: 0; margin: 0; padding: 4px calc(var(--edge, 8px) * .75) 12px; overflow: clip; overflow-clip-margin: 24px; }
   .game-review-layout .position-coach > .coach-message { flex: 0 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
   .game-review-layout .inspector-summary-tab { grid-row: 2; min-height: 0; margin: 0; padding: 10px 14px; overflow-y: auto; overscroll-behavior: contain; scrollbar-gutter: stable; }
-  /* Move tab: Galahad alone above the board; the move table (the strip replaces it), the variations and the engine
-     go into the Variations tab. An open variation replaces the strip with « Resume » (X). */
-  .game-review-layout.review-tab-coup .inspector-coach-tab > :not(.position-coach, .candidate-explorer, .slot-dots, .slot-swipe-area),
+  /* Move tab: Galahad alone above the board; the move table (the strip replaces it) and the engine
+     are hidden. An open variation replaces the strip with « Resume » (X). */
+  .game-review-layout.review-tab-coup .inspector-coach-tab > :not(.position-coach, .candidate-explorer),
   .game-review-layout.review-tab-coup :is(.live-engine-bar, .candidate-list, .candidate-error) { display: none; }
   .game-review-layout.review-tab-coup .candidate-explorer { display: contents; }
-  /* Variations tab: same screen as Move, the three variations take Galahad's place (a horizontal swipe on this
-     place, or the Move tab, brings him back). Engine settings at the top; nothing scrolls. */
-  .app-shell .review-layout.game-review-layout.review-tab-variantes .inspector-coach-tab { display: contents; }
-  .game-review-layout.review-tab-variantes .inspector-coach-tab > :not(.candidate-explorer, .slot-dots, .slot-swipe-area) { display: none; }
-  /* Two dots under Galahad's place: displayed page (Galahad or variations); a horizontal swipe goes from one to the other. */
-  /* The dots overflow a little under Galahad's place: his bubble (reserved by the bottom padding) does not touch them. Never in the player's banner: the captured pieces are displayed there. */
-  .game-review-layout .slot-dots { grid-row: 2; align-self: end; justify-self: center; z-index: 2; display: flex; translate: 0 1px; }
-  /* Swipe surface: all of Galahad's place (height and width), under the bubble, the variations and the dots; its touches bubble up to the container that handles the gesture. */
-  .game-review-layout .slot-swipe-area { grid-row: 2; grid-column: 1 / -1; align-self: stretch; justify-self: stretch; pointer-events: auto; }
-  /* Eval bar at the top: the surface overflows to the screen's edges and under the eval bar. */
-  .game-review-layout .review-live-workspace[data-eval-bar="top"] .slot-swipe-area { margin: -24px 0 0; }
-  .game-review-layout .slot-dots button { width: 22px; height: 14px; padding: 0; border: 0; background: transparent; display: grid; place-items: center; cursor: pointer; }
-  .game-review-layout .slot-dots button::before { content: ""; width: 5px; height: 5px; border-radius: 50%; background: currentColor; opacity: .3; }
-  .game-review-layout .slot-dots button[aria-pressed="true"]::before { opacity: .85; }
-  /* Same place as Galahad (the board does not move from one page to the other): engine settings at the top, variations at the bottom. */
-  .game-review-layout.review-tab-variantes .live-engine-bar { grid-row: 2; align-self: start; margin: 0; padding: 0 14px; }
-  .app-shell .review-layout.game-review-layout.review-tab-variantes .candidate-explorer { grid-row: 2; align-self: end; margin: 0 0 14px; padding: 0 var(--edge, 10px); }
-  /* Eval bar at the top: the « Hide the moves » line goes to the very top, and the eval bar drops right below (in the page's free space). */
-  .game-review-layout.review-tab-variantes .review-live-workspace[data-eval-bar="top"] .live-engine-bar { position: absolute; grid-row: auto; grid-column: auto; top: 0; left: 0; right: 0; z-index: 3; width: auto; box-sizing: border-box; height: 30px; padding: 0 14px; }
-  .game-review-layout.review-tab-variantes .review-live-workspace[data-eval-bar="top"] > .review-eval-bar { top: 33px; }
-  .app-shell .review-layout.game-review-layout.review-tab-variantes .review-live-workspace[data-eval-bar="top"] .candidate-explorer { margin-bottom: 12px; }
-  /* Page entry: Galahad arrives from the left, the variations from the right (like two pages side by side). */
-  @media (prefers-reduced-motion: no-preference) {
-    .game-review-layout:is(.review-tab-coup, .slot-coach) .position-coach { animation: slot-in-left .2s ease-out; }
-    /* No rise (coach-pop) on top of the slide: Galahad enters horizontally, only fading in. */
-    .game-review-layout:is(.review-tab-coup, .slot-coach) .position-coach .coach-message { animation: coach-fade .25s ease-out; }
-    .game-review-layout:is(.review-tab-variantes, .slot-variants) :is(.live-engine-bar, .candidate-explorer) { animation: slot-in-right .2s ease-out; }
-  }
-  /* The three variations side by side (« variations » page of the Review as of Position: same list, same size). */
-  .app-shell .review-layout.game-review-layout:is(.review-tab-variantes, .slot-variants) .candidate-list { display: grid; grid-template-columns: repeat(var(--candidate-count, 3), minmax(0, 1fr)); gap: 6px; padding: 0; overflow: visible; }
-  /* 4 or 5 lines (« Lines » setting): always a single row, each variation in a narrow column (move above the score, no number). */
-  .app-shell .review-layout.game-review-layout:is(.review-tab-variantes, .slot-variants) .candidate-list.is-compact { gap: 4px; }
-  .app-shell .review-layout.game-review-layout:is(.review-tab-variantes, .slot-variants) .candidate-list.is-compact .candidate-item { grid-template-columns: minmax(0, 1fr); justify-items: center; padding: 2px 2px; text-align: center; }
-  .app-shell .review-layout.game-review-layout:is(.review-tab-variantes, .slot-variants) .candidate-list.is-compact .candidate-rank { display: none; }
-  .app-shell .review-layout.game-review-layout:is(.review-tab-variantes, .slot-variants) .candidate-list.is-compact .candidate-head { display: flex; flex-direction: column; align-items: center; gap: 0; }
-  .app-shell .review-layout.game-review-layout:is(.review-tab-variantes, .slot-variants) .candidate-list.is-compact .candidate-score { font-size: var(--fs-s); }
-  .app-shell .review-layout.game-review-layout:is(.review-tab-variantes, .slot-variants) .candidate-item { grid-template-columns: 16px minmax(0, 1fr); gap: 4px; align-items: center; min-height: 42px; padding: 2px 6px; }
-  .app-shell .review-layout.game-review-layout:is(.review-tab-variantes, .slot-variants) .candidate-rank { width: 16px; height: 22px; border-radius: var(--app-radius-xs); font-size: var(--fs-s); }
-  .app-shell .review-layout.game-review-layout:is(.review-tab-variantes, .slot-variants) .candidate-main small { display: none; }
-  /* Tall screen (Review): no page to swipe, the engine line and the three variations are displayed, centred and compact, in the free space above the arrows. */
+  /* Coming from the Summary, the page appears at once: nothing slides in, not even Galahad's rise (coach-pop). */
+  .game-review-layout.review-tab-coup .position-coach .coach-message { animation: none; }
+  /* Review with Galahad: the engine line and the three variations are displayed, centred and compact, in the free space above the arrows. */
   .app-shell .review-layout.game-review-layout.review-spare.review-tab-coup .candidate-explorer { display: block; grid-row: 4; grid-column: 1 / -1; align-self: start; justify-self: center; width: calc(100% - 2 * var(--edge, 8px)); box-sizing: border-box; margin: 10px 0 0; padding: 0; }
   .app-shell .review-layout.game-review-layout.review-spare.review-tab-coup .candidate-list { display: grid; grid-template-columns: repeat(var(--candidate-count, 3), minmax(0, 1fr)); gap: 6px; padding: 0; overflow: visible; }
   .app-shell .review-layout.game-review-layout.review-spare.review-tab-coup .candidate-item { grid-template-columns: 14px minmax(0, 1fr); gap: 3px; align-items: center; min-height: 38px; padding: 2px 4px; font-size: var(--fs-s); }
@@ -1532,20 +1495,20 @@ details.settings-column[open]::details-content { block-size: auto; }
   .app-shell .review-layout.game-review-layout.review-spare.review-tab-coup :is(.candidate-head strong, .candidate-score) { font-size: var(--fs-s); }
   .app-shell .review-layout.game-review-layout.review-spare.review-tab-coup .candidate-item { min-width: 0; overflow: hidden; }
   .app-shell .review-layout.game-review-layout.review-spare.review-tab-coup :is(.candidate-main, .candidate-head) { min-width: 0; }
-  /* 4 or 5 lines: each badge becomes narrow (move above the score, no number), as on the variations page. */
+  /* 4 or 5 lines: each badge becomes narrow (move above the score, no number). */
   .app-shell .review-layout.game-review-layout.review-spare.review-tab-coup .candidate-list.is-compact { gap: 4px; }
   .app-shell .review-layout.game-review-layout.review-spare.review-tab-coup .candidate-list.is-compact .candidate-item { grid-template-columns: minmax(0, 1fr); justify-items: center; padding: 2px; text-align: center; }
   .app-shell .review-layout.game-review-layout.review-spare.review-tab-coup .candidate-list.is-compact .candidate-rank { display: none; }
   .app-shell .review-layout.game-review-layout.review-spare.review-tab-coup .candidate-list.is-compact .candidate-head { display: flex; flex-direction: column; align-items: center; gap: 0; }
-  /* Position: on Galahad's page the variations are hidden, on the variations page they take the place of his bubble (instead of the banner under the actions). */
-  .position-layout.game-review-layout.slot-coach .inspector-coach-tab > .candidate-explorer { display: none; }
-  .app-shell .position-layout.game-review-layout.slot-variants .inspector-coach-tab > .candidate-explorer { display: block; grid-row: 2; align-self: end; margin: 0 0 14px; padding: 0 var(--edge, 10px); }
-  /* Gesture help: compact banner between the move strip and the dots, off the board; closes at the first swipe or long press. */
+  /* Gesture help: compact banner above the move strip, off the board; closes at the first long press. */
   /* Overlay just above the move strip (never in the grid flow: on a short screen it pushed the strip up over the board). */
   :is(.game-review-layout, .exercise-panel) .review-live-workspace { position: relative; }
   :is(.game-review-layout, .exercise-panel) .review-gesture-hint { position: absolute; left: 0; right: 0; bottom: 66px; z-index: 6; display: flex; align-items: center; gap: 10px; margin: 0 10px; box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35); padding: 8px 4px 8px 10px; border: 1px solid var(--c-line); border-radius: var(--app-radius-lg); background: var(--c-surf); font-size: var(--fs-sm); line-height: 1.35; color: var(--c-text2); }
     /* Exercises: under the answer buttons, so that the board and the question stay readable. */
   .exercise-panel .review-gesture-hint { position: static; margin: 10px 10px 0; box-shadow: none; }
+  /* Short phone: the column narrows with the board. The demo goes, so that the tip stays two or three lines high, between the board and the move strip. */
+  .game-review-layout .review-gesture-hint { container-type: inline-size; }
+  @container (max-width: 300px) { .game-review-layout .review-gesture-hint .gesture-demo { display: none; } }
 :is(.game-review-layout, .exercise-panel) .review-gesture-hint p { flex: 1 1 auto; margin: 0; }
   :is(.game-review-layout, .exercise-panel) .review-gesture-hint .gesture-hint-close { flex: 0 0 auto; display: inline-grid; place-items: center; width: 44px; height: 44px; margin: -8px 0; border: 0; border-radius: var(--app-radius-md); background: transparent; color: var(--c-mut); cursor: pointer; }
   :is(.game-review-layout, .exercise-panel) .review-gesture-hint .gesture-hint-close:hover { color: var(--c-text); background: color-mix(in srgb, var(--c-acc) 10%, transparent); }
@@ -1556,44 +1519,26 @@ details.settings-column[open]::details-content { block-size: auto; }
   .gesture-demo .gd-arrow, .gesture-demo .gd-arrow-head { fill: none; stroke: var(--arrow-w, #f59e0b); stroke-width: 5; stroke-linecap: round; stroke-linejoin: round; opacity: 0.9; }
   .gesture-demo .gd-arrow { stroke-dasharray: 1; animation: gd-draw 3.4s ease-in-out infinite; }
   .gesture-demo .gd-arrow-head { animation: gd-head 3.4s ease-in-out infinite; }
-  .gesture-demo .gd-bubble, .gesture-demo .gd-chip { fill: color-mix(in srgb, var(--c-text2) 22%, transparent); }
-  .gesture-demo .gd-line { fill: color-mix(in srgb, var(--c-text2) 45%, transparent); }
-  .gesture-demo .gd-dot { fill: var(--c-text2); opacity: 0.35; }
+  .gesture-demo .gd-chip { fill: color-mix(in srgb, var(--c-text2) 22%, transparent); }
   .gesture-demo .gd-note { fill: var(--c-acc); opacity: 0; transform-box: fill-box; transform-origin: center; animation: gd-pop 3.4s ease-in-out infinite; }
   .gesture-demo .gd-chip-hit { animation: gd-hit 3.4s ease-in-out infinite; }
   .gesture-demo .gd-ring { fill: none; stroke: var(--c-acc); stroke-width: 2; opacity: 0; transform-box: fill-box; transform-origin: center; animation: gd-ring 3.4s ease-out infinite; }
   .gesture-demo .gd-touch { fill: var(--c-text); opacity: 0.85; }
   .gesture-demo-arrows .gd-finger { animation: gd-finger-arrows 3.4s ease-in-out infinite; }
-  .gesture-demo-slot .gd-finger { animation: gd-finger-slot 3.4s ease-in-out infinite; }
-  .gesture-demo-slot .gd-line, .gesture-demo-slot .gd-bubble { animation: gd-shift 3.4s ease-in-out infinite; }
-  .gesture-demo-slot .gd-dot-a { animation: gd-dot-off 3.4s ease-in-out infinite; }
-  .gesture-demo-slot .gd-dot-b { animation: gd-dot-on 3.4s ease-in-out infinite; }
   .gesture-demo-note .gd-finger { transform: translate(60px, 31px); }
-  .gesture-demo-slot .gd-ring, .gesture-demo-note .gd-ring { animation-name: gd-ring-hold; }
+  .gesture-demo-note .gd-ring { animation-name: gd-ring-hold; }
   @keyframes gd-finger-arrows { 0%, 12% { transform: translate(30px, 48px); } 20% { transform: translate(30px, 48px) scale(0.85); } 62% { transform: translate(90px, 16px) scale(0.85); } 78%, 100% { transform: translate(90px, 16px) scale(1); } }
   @keyframes gd-ring { 0%, 10% { opacity: 0; transform: scale(1.6); } 22% { opacity: 0.9; transform: scale(1); } 62%, 100% { opacity: 0; transform: scale(1); } }
   @keyframes gd-ring-hold { 0% { opacity: 0; transform: scale(0.4); } 35%, 60% { opacity: 0.9; transform: scale(1.3); } 80%, 100% { opacity: 0; transform: scale(1.3); } }
   @keyframes gd-draw { 0%, 20% { stroke-dashoffset: 1; opacity: 0; } 22% { opacity: 0.9; } 62%, 90% { stroke-dashoffset: 0; opacity: 0.9; } 100% { stroke-dashoffset: 0; opacity: 0; } }
   @keyframes gd-head { 0%, 60% { opacity: 0; } 64%, 90% { opacity: 0.9; } 100% { opacity: 0; } }
-  @keyframes gd-finger-slot { 0%, 12% { transform: translate(86px, 27px); opacity: 0; } 20% { transform: translate(86px, 27px); opacity: 1; } 62% { transform: translate(34px, 27px); opacity: 1; } 80%, 100% { transform: translate(34px, 27px); opacity: 0; } }
-  @keyframes gd-shift { 0%, 20% { transform: translateX(0); } 62%, 85% { transform: translateX(-14px); } 100% { transform: translateX(0); } }
-  @keyframes gd-dot-off { 0%, 20% { opacity: 1; } 62%, 85% { opacity: 0.35; } 100% { opacity: 1; } }
-  @keyframes gd-dot-on { 0%, 20% { opacity: 0.35; } 62%, 85% { opacity: 1; } 100% { opacity: 0.35; } }
   @keyframes gd-hit { 0%, 30% { fill: color-mix(in srgb, var(--c-text2) 22%, transparent); } 60%, 85% { fill: color-mix(in srgb, var(--c-acc) 45%, transparent); } 100% { fill: color-mix(in srgb, var(--c-text2) 22%, transparent); } }
   @keyframes gd-pop { 0%, 60% { opacity: 0; transform: scale(0.4); } 72%, 90% { opacity: 1; transform: scale(1); } 100% { opacity: 0; transform: scale(1); } }
   @media (prefers-reduced-motion: reduce) {
     .gesture-demo * { animation: none !important; }
     .gesture-demo .gd-arrow, .gesture-demo .gd-arrow-head, .gesture-demo .gd-note { opacity: 0.9; stroke-dashoffset: 0; transform: none; }
     .gesture-demo-arrows .gd-finger { transform: translate(90px, 16px); }
-    .gesture-demo-slot .gd-finger { transform: translate(60px, 27px); }
   }
-}
-/* Eval bar at the top: the variations page is in three tiers on all phones (iPhone SE included),
-   eval bar at the top, the variations in the middle, then the « Hide the moves » line at the bottom (above the dots). */
-@media (max-width: 900px) {
-  .game-review-layout.review-tab-variantes .review-live-workspace[data-eval-bar="top"] .live-engine-bar { position: static; grid-row: 2; grid-column: 1 / -1; align-self: end; height: 30px; margin: 0 0 14px; padding: 0 14px; }
-  .game-review-layout.review-tab-variantes .review-live-workspace[data-eval-bar="top"] > .review-eval-bar { top: 6px; }
-  .app-shell .review-layout.game-review-layout.review-tab-variantes .review-live-workspace[data-eval-bar="top"] .candidate-explorer { align-self: center; margin-bottom: 44px; }
 }
 .review-gesture-hint { display: none; }
 .key-hint { display: flex; align-items: center; gap: 6px; margin: 6px 0 0; color: var(--app-muted, #9a9eb0); font-size: var(--fs-s); }
@@ -2146,8 +2091,8 @@ details.settings-column[open]::details-content { block-size: auto; }
   .review-layout.position-layout { --pos-board-top: calc(var(--board-top) + 42px); }
   .exercise-panel-workspace.review-layout.highlights-mode .review-live-workspace { --coach-slot: var(--board-top); }
   /* Review: Galahad's place (84 to 144 px) gives up what is needed so that the board starts at this same top (eval bar 24 px and player name 32 px above). */
-  .app-shell:has(.review-layout) .review-layout.game-review-layout:is(.review-tab-coup, .review-tab-variantes) .review-live-workspace:not([data-eval-bar="top"]) { grid-template-rows: auto minmax(0, calc(var(--board-top) - 32px)) auto minmax(auto, 1fr) auto auto auto auto; }
-  .app-shell:has(.review-layout) .review-layout.game-review-layout:is(.review-tab-coup, .review-tab-variantes) .review-live-workspace[data-eval-bar="top"] { grid-template-rows: auto minmax(0, calc(var(--board-top) - 56px)) auto minmax(auto, 1fr) auto auto auto auto; }
+  .app-shell:has(.review-layout) .review-layout.game-review-layout.review-tab-coup .review-live-workspace:not([data-eval-bar="top"]) { grid-template-rows: auto minmax(0, calc(var(--board-top) - 32px)) auto minmax(auto, 1fr) auto auto auto auto; }
+  .app-shell:has(.review-layout) .review-layout.game-review-layout.review-tab-coup .review-live-workspace[data-eval-bar="top"] { grid-template-rows: auto minmax(0, calc(var(--board-top) - 56px)) auto minmax(auto, 1fr) auto auto auto auto; }
   .app-shell:has(.review-layout) .review-layout.game-review-layout.review-spare.review-tab-coup .review-live-workspace:not([data-eval-bar="top"]) { grid-template-rows: auto minmax(0, calc(var(--board-top) - 32px)) auto minmax(104px, 1fr) auto auto auto auto; }
   .app-shell:has(.review-layout) .review-layout.game-review-layout.review-spare.review-tab-coup .review-live-workspace[data-eval-bar="top"] { grid-template-rows: auto minmax(0, calc(var(--board-top) - 56px)) auto minmax(104px, 1fr) auto auto auto auto; }
 }
@@ -2392,8 +2337,8 @@ button.step-button:not(#_):disabled { opacity: .35; cursor: not-allowed; }
 }
 /* Mobile Games, tall screen (≥ 800 px): the board row takes its real height so that the variations go under the bottom player, Small screens (iPhone SE) keep the compact layout. */
 @media ((max-width: 900px) or (pointer: coarse)) and (min-height: 800px) {
-  .app-shell:has(.review-layout) .review-layout.game-review-layout:is(.review-tab-coup, .review-tab-variantes) .review-live-workspace:not([data-eval-bar="top"]) { grid-template-rows: auto minmax(0, calc(var(--board-top) - 32px)) max-content minmax(auto, 1fr) auto auto auto auto; }
-  .app-shell:has(.review-layout) .review-layout.game-review-layout:is(.review-tab-coup, .review-tab-variantes) .review-live-workspace[data-eval-bar="top"] { grid-template-rows: auto minmax(0, calc(var(--board-top) - 56px)) max-content minmax(auto, 1fr) auto auto auto auto; }
+  .app-shell:has(.review-layout) .review-layout.game-review-layout.review-tab-coup .review-live-workspace:not([data-eval-bar="top"]) { grid-template-rows: auto minmax(0, calc(var(--board-top) - 32px)) max-content minmax(auto, 1fr) auto auto auto auto; }
+  .app-shell:has(.review-layout) .review-layout.game-review-layout.review-tab-coup .review-live-workspace[data-eval-bar="top"] { grid-template-rows: auto minmax(0, calc(var(--board-top) - 56px)) max-content minmax(auto, 1fr) auto auto auto auto; }
   .app-shell:has(.review-layout) .review-layout.game-review-layout.review-spare.review-tab-coup .review-live-workspace:not([data-eval-bar="top"]) { grid-template-rows: auto minmax(0, calc(var(--board-top) - 32px)) max-content minmax(104px, 1fr) auto auto auto auto; }
   .app-shell:has(.review-layout) .review-layout.game-review-layout.review-spare.review-tab-coup .review-live-workspace[data-eval-bar="top"] { grid-template-rows: auto minmax(0, calc(var(--board-top) - 56px)) max-content minmax(104px, 1fr) auto auto auto auto; }
 }

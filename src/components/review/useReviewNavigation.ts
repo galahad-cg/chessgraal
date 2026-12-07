@@ -4,17 +4,13 @@ import type { useBoardExploration } from "../../hooks/useBoardExploration";
 import type { useCandidateLines } from "../../hooks/useCandidateLines";
 import { isTypingTarget } from "../../lib/keyboard";
 import { clampReviewPly } from "../../lib/route";
-import { useSlotSwipe } from "../../lib/slotSwipe";
 import type { BranchOrigin } from "./useReviewExploration";
 
 /**
  * Navigation of the Review: ‹ › (buttons, keyboard arrows) advance in the game, in the open Stockfish variation,
- * in the free exploration or in the explored move's continuation; swipe on Galahad's slot, long press and space bar.
+ * in the free exploration or in the explored move's continuation; long press and space bar.
  */
-export function useReviewNavigation({ slotPages, inspectorTab, setInspectorTab, candidates, exploration, explorationPly, setExplorationPly, explorationReplayLength, branchOrigin, shownLine, inVariation, lineFen, index, moveCount, firstPly, goTo, toggleGuess, onGesture }: {
-  slotPages: boolean;
-  inspectorTab: string;
-  setInspectorTab: (tab: "coup" | "variantes") => void;
+export function useReviewNavigation({ candidates, exploration, explorationPly, setExplorationPly, explorationReplayLength, branchOrigin, shownLine, inVariation, lineFen, index, moveCount, firstPly, goTo, toggleGuess }: {
   candidates: ReturnType<typeof useCandidateLines>;
   exploration: ReturnType<typeof useBoardExploration>;
   explorationPly: number | null;
@@ -30,17 +26,12 @@ export function useReviewNavigation({ slotPages, inspectorTab, setInspectorTab, 
   goTo: (ply: number) => void;
   /** Space bar: toggles « Masquer les coups ». */
   toggleGuess: () => void;
-  /** A swipe on the board or on Galahad's slot has just taken place. */
-  onGesture?: () => void;
 }) {
   const origin = branchOrigin.current;
   const backToLine = !shownLine && explorationPly === null && origin !== null && origin.fen === candidates.fen && exploration.moves.length === origin.ply + 1;
   const backBlocked = shownLine ? candidates.ply <= 0 : explorationPly === null && exploration.moves.length === 1 && !backToLine;
   const swipeTo = useRef<(step: number, held?: boolean) => void>(() => {});
   const stepGame = useRef<(step: number) => void>(() => {});
-  // Mobile: a horizontal swipe on Galahad's slot alternates it with the variations (two pages side by side).
-  const showSlotPage = (second: boolean) => setInspectorTab(second ? "variantes" : "coup");
-  const slotHandlers = useSlotSwipe({ enabled: slotPages, second: inspectorTab === "variantes", onChange: (second) => { showSlotPage(second); onGesture?.(); } });
   useLayoutEffect(() => {
     const line = shownLine;
     const lineTarget = (step: number) => Math.max(0, Math.min(line?.pv.length ?? 0, candidates.ply + step));
@@ -108,5 +99,5 @@ export function useReviewNavigation({ slotPages, inspectorTab, setInspectorTab, 
     window.addEventListener("keydown", handleReviewNavigation);
     return () => window.removeEventListener("keydown", handleReviewNavigation);
   });
-  return { swipeTo, backBlocked, slotHandlers, showSlotPage };
+  return { swipeTo, backBlocked };
 }
