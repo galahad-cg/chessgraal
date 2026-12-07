@@ -39,7 +39,7 @@ Expected differences, not drift: the bubble's top/height (it is bottom aligned a
 - No horizontal padding on `.training-center` on desktop (it pushed the Training home 13 px further in than Review).
 
 - **‹ › never move.** On every screen and state (Review, variation, Position, trap/opening discovery, exercise solution line and free play) the arrows and Galahad's head sit at the same place. A button that only exists in some states (↩, « Revenir », « Suivant ») never shifts them: on desktop it goes after the arrows, on a phone before them. Desktop sessions: Galahad's fixed 134 px slot, then the moves, then name and choices. Phone discovery: the move bar is the last row.
-- The sweep does not open the exercise's solution line nor its free play: check them by hand when `ExerciseActions` or its CSS changes.
+- The sweep reaches the exercise's free play (`exercise-free`), not its solution line: check that one by hand when `ExerciseActions` or its CSS changes.
 
 ## 4. Finish
 `npx tsc -b`, re-run the audit (desktop AND phone: a fix for one often moves the other), read the six screenshots, commit only the files touched (English message). In the reply: which drifts were found, which were fixed, which were kept on purpose and why.

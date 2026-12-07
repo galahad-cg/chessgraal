@@ -149,6 +149,30 @@ async function run(label, viewport) {
   }
   await tryClick(page.getByRole("button", { name: "Position", exact: true }));
   await sweep("Position", ".review-layout [role=tab]");
+  // Exercise free play (its own ‹ ›): solve the first mistake of legall.pgn, then « Continuer ». Arrow questions are drawn with a right drag, hence the desktop size meanwhile.
+  await page.reload();
+  await page.waitForTimeout(1500);
+  await page.addStyleTag({ content: NO_SCROLLBAR });
+  await page.setViewportSize(VIEWPORTS.desktop);
+  await tryClick(page.getByRole("button", { name: "Entraînement" }));
+  await tryClick(page.getByRole("button", { name: /^Mes erreurs ·/ }));
+  await tryClick(page.locator(".exercise-actions button").filter({ hasText: "?" }));
+  await page.waitForTimeout(2500);
+  const middle = async (square) => { const b = await page.locator(`[data-square="${square}"]`).boundingBox(); return [b.x + b.width / 2, b.y + b.height / 2]; };
+  await page.mouse.move(...await middle("d6"));
+  await page.mouse.down({ button: "right" });
+  await page.mouse.move(...await middle("e5"), { steps: 8 });
+  await page.mouse.up({ button: "right" });
+  await tryClick(page.getByRole("button", { name: /Valider/ }));
+  await tryClick(page.locator('[data-square="d6"]'));
+  await tryClick(page.locator('[data-square="e5"]'));
+  await page.waitForTimeout(5000);
+  await page.keyboard.press("c"); // answers the theme question
+  await page.waitForTimeout(1500);
+  await tryClick(page.getByRole("button", { name: /Continuer/ }));
+  await page.setViewportSize(viewport);
+  await measure("exercise-free", 2500);
+  if (!results["exercise-free"].rects.prevArrow) console.log("!! exercise-free was not reached: update the steps above");
   await browser.close();
   return results;
 }
