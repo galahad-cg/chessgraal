@@ -3,13 +3,6 @@ import { useLayoutEffect, useRef, type RefObject } from "react";
 /** Element that changes place when the screen goes from one mode to another (the tabs, for their part, stay at the very top). */
 const SLIDING = [".review-live-board-panel"];
 const SLIDE = { duration: 420, easing: "cubic-bezier(.4, 0, .2, 1)" };
-const TAB_CONTENT = ".inspector-tab-content > *";
-/** What comes back around the tab's content when leaving the catalogue. */
-const AROUND_BOARD = ".review-live-board-panel, .review-live-workspace > .review-eval-bar";
-
-function fadeIn(root: HTMLElement, selector: string, delay = 0) {
-  root.querySelectorAll<HTMLElement>(selector).forEach((child) => child.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 240, delay, easing: "ease-out", fill: "backwards" }));
-}
 
 /** Between Exploration and Edition the board must not move: we then measure the board itself (the block's top also holds Edition's row of pieces). */
 function slidingTop(target: HTMLElement | null, byBoard: boolean): number | null {
@@ -23,7 +16,7 @@ const bothBoards = (a: string, b: string) => (a === "explore" || a === "edit") &
  * Gradual passage between Exploration and Edition: the layouts do not have the same structure, no CSS transition
  * links them. We measure the board just before the mode change and, once the new layout is in place, we slide it
  * from its old place to the new one; the content of the tab fades in. The catalogue is a page of its own:
- * nothing slides to it or from it, the new page only fades in.
+ * it appears and leaves at once.
  */
 export function useModeSlide(root: RefObject<HTMLElement | null>, mode: string) {
   const last = useRef(mode);
@@ -38,12 +31,11 @@ export function useModeSlide(root: RefObject<HTMLElement | null>, mode: string) 
     const previous = { mode: last.current, tops: before.current ?? [] };
     last.current = mode;
     before.current = null;
-    if (!element || previous.mode === mode || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    if (mode === "catalogue") return fadeIn(element, TAB_CONTENT);
-    if (previous.mode === "catalogue") return fadeIn(element, `${TAB_CONTENT}, ${AROUND_BOARD}`);
+    if (!element || previous.mode === mode || previous.mode === "catalogue" || mode === "catalogue") return;
     const targets = SLIDING.map((selector) => element.querySelector<HTMLElement>(selector));
     const byBoard = bothBoards(previous.mode, mode);
     const tops = targets.map((target) => slidingTop(target, byBoard));
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     targets.forEach((target, index) => {
       const from = previous.tops[index];
       const to = tops[index];
@@ -54,6 +46,6 @@ export function useModeSlide(root: RefObject<HTMLElement | null>, mode: string) 
       slide.onfinish = slide.oncancel = () => { target.style.position = target.style.zIndex = ""; };
     });
     // The tab's content appears once the board is in place (otherwise it shows through it during the slide).
-    fadeIn(element, TAB_CONTENT, 200);
+    element.querySelectorAll<HTMLElement>(".inspector-tab-content > *").forEach((child) => child.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 240, delay: 200, easing: "ease-out", fill: "backwards" }));
   });
 }
