@@ -1,0 +1,319 @@
+// Drag-and-drop audit of every board: the piece lifts, follows the finger or the mouse, lands, or goes back.
+// Exit code 1 when a board fails.
+// Usage (vite already running): node .claude/skills/board-drag/audit.mjs [--port 5199] [--only phone|desktop] [--out <folder>]
+import { createRequire } from "node:module";
+import { readFileSync, mkdirSync } from "node:fs";
+import { fileURLToPath } from "node:url";
+import { dirname, resolve } from "node:path";
+import { launchQuietBrowser } from "../run-chessgraal/quiet.mjs";
+
+const here = dirname(fileURLToPath(import.meta.url));
+const root = resolve(here, "../../..");
+const require = createRequire(root + "/");
+const { chromium } = require("playwright");
+const { Chess } = require("chess.js");
+const arg = (name, def) => { const i = process.argv.indexOf(`--${name}`); return i > 0 ? process.argv[i + 1] : def; };
+const port = arg("port", "5199");
+const only = arg("only", "");
+const out = resolve(arg("out", resolve(here, "out")));
+mkdirSync(out, { recursive: true });
+const pgn = readFileSync(resolve(root, ".claude/skills/run-chessgraal/legall.pgn"), "utf8");
+
+const DESKTOP = { width: 1280, height: 900 };
+const DEVICES = { phone: { width: 390, height: 844, touch: true }, desktop: { ...DESKTOP, touch: false } };
+const STEPS = 6;
+let failures = 0;
+const fail = (where, message) => { failures++; console.log(`  FAIL ${where}: ${message}`); };
+
+// --- Reading the board on screen. Squares are found by what is visible, not by board id, so a wrong id cannot blind the audit.
+const squarePoint = (page, square) => page.evaluate((name) => {
+  const node = [...document.querySelectorAll(`[data-square="${name}"]`)].find((x) => !x.closest("[hidden]") && x.getBoundingClientRect().width > 0);
+  if (!node) return null;
+  const r = node.getBoundingClientRect();
+  return { x: r.x + r.width / 2, y: r.y + r.height / 2, size: r.width };
+}, square);
+
+const readBoard = (page) => page.evaluate(() => {
+  const squares = [...document.querySelectorAll("[data-square]")].filter((x) => !x.closest("[hidden]") && x.getBoundingClientRect().width > 0);
+  const pieces = {};
+  let hidden = 0;
+  for (const node of squares) {
+    const piece = node.querySelector("[data-piece]");
+    if (!piece) continue;
+    pieces[node.dataset.square] = piece.getAttribute("data-piece");
+    if (piece.style.opacity === "0" || piece.style.visibility === "hidden") hidden++;
+  }
+  const y = (name) => squares.find((x) => x.dataset.square === name)?.getBoundingClientRect().y ?? 0;
+  return { pieces, hidden, bottom: y("a1") > y("a8") ? "w" : "b" };
+});
+
+/** The piece « in hand »: react-chessboard's drag overlay (a fixed, non-scrolling layer holding a piece). */
+const readHand = (page, from) => page.evaluate((name) => {
+  const layer = [...document.querySelectorAll('div[style*="position: fixed"]')].find((n) => n.style.touchAction === "none" && n.querySelector("[data-piece], svg, img"));
+  const source = name && [...document.querySelectorAll(`[data-square="${name}"]`)].find((x) => !x.closest("[hidden]") && x.getBoundingClientRect().width > 0)?.querySelector("[data-piece]");
+  const r = layer?.getBoundingClientRect();
+  return { layer: r ? { x: r.x + r.width / 2, y: r.y + r.height / 2 } : null, sourceVisible: !!source && source.style.opacity !== "0" && source.style.visibility !== "hidden" };
+}, from);
+
+// --- Pointer: real touch events on the phone (CDP), the mouse on desktop.
+async function pointerOf(page, touch) {
+  if (!touch) return {
+    down: async (p) => { await page.mouse.move(p.x, p.y); await page.mouse.down(); },
+    move: (p) => page.mouse.move(p.x, p.y),
+    up: () => page.mouse.up(),
+  };
+  const cdp = await page.context().newCDPSession(page);
+  await cdp.send("Emulation.setTouchEmulationEnabled", { enabled: true });
+  const send = (type, p) => cdp.send("Input.dispatchTouchEvent", { type, touchPoints: p ? [{ x: p.x, y: p.y }] : [] });
+  return { down: (p) => send("touchStart", p), move: (p) => send("touchMove", p), up: () => send("touchEnd") };
+}
+
+/**
+ * One drag. `source`: a square name, or a point (palette piece). `target`: a square name, or a point (outside the board).
+ * Returns what was seen on the way; checks lift and follow, which are the same for every board.
+ */
+async function drag(ctx, label, source, target) {
+  const { page, pointer } = ctx;
+  await page.waitForTimeout(700);
+  const from = typeof source === "string" ? await squarePoint(page, source) : source;
+  const to = typeof target === "string" ? await squarePoint(page, target) : target;
+  if (!from || !to) { fail(label, `square not on screen (${!from ? source : target})`); return null; }
+  const duplicates = await page.evaluate(() => {
+    const ids = [...document.querySelectorAll("[id]")].map((n) => n.id).filter((id) => /-(board|square-a1)$/.test(id));
+    return [...new Set(ids.filter((id, i) => ids.indexOf(id) !== i))];
+  });
+  if (duplicates.length) fail(label, `two boards share an id: ${duplicates.join(", ")}`);
+  // A refused move slides back: a clone of the piece is appended to <body>.
+  await page.evaluate(() => {
+    window.__returned = false;
+    window.__returnWatch?.disconnect();
+    window.__returnWatch = new MutationObserver((list) => { for (const m of list) for (const n of m.addedNodes) if (n.nodeType === 1 && n.hasAttribute("data-piece")) window.__returned = true; });
+    window.__returnWatch.observe(document.body, { childList: true });
+  });
+  await pointer.down(from);
+  await page.waitForTimeout(60);
+  // A first move past the activation distance (8 px) starts the drag; the samples that follow are all judged.
+  const length = Math.hypot(to.x - from.x, to.y - from.y);
+  const start = { x: from.x + ((to.x - from.x) * 12) / length, y: from.y + ((to.y - from.y) * 12) / length };
+  await pointer.move(start);
+  await page.waitForTimeout(150);
+  const seen = [];
+  for (let i = 1; i <= STEPS; i++) {
+    const at = { x: start.x + ((to.x - start.x) * i) / STEPS, y: start.y + ((to.y - start.y) * i) / STEPS };
+    await pointer.move(at);
+    await page.waitForTimeout(110);
+    seen.push({ at, ...(await readHand(page, typeof source === "string" ? source : null)) });
+  }
+  await page.screenshot({ path: `${out}/${ctx.device}-${label.replace(/[^a-z0-9]+/gi, "_")}.png` });
+  await pointer.up();
+  await page.waitForTimeout(80);
+  // Read at once: a timed puzzle moves on to the next position within a moment.
+  const soon = await readBoard(page);
+  const returned = await page.evaluate(() => window.__returned);
+
+  const held = seen;
+  if (held.some((s) => !s.layer)) fail(label, "the piece does not lift (no piece in hand while dragging)");
+  else {
+    const [first] = held;
+    const drift = Math.max(...held.map((s) => Math.hypot(s.layer.x - first.layer.x - (s.at.x - first.at.x), s.layer.y - first.layer.y - (s.at.y - first.at.y))));
+    const last = held[held.length - 1];
+    const gap = Math.hypot(last.layer.x - last.at.x, last.layer.y - last.at.y);
+    const size = from.size ?? to.size ?? 48;
+    if (drift > 6 || gap > size) fail(label, `the piece does not follow the pointer (off by ${Math.round(Math.max(drift, gap))} px)`);
+    if (held.some((s) => s.sourceVisible)) fail(label, "the piece stays on its square while it is in hand");
+  }
+  await page.waitForTimeout(200);
+  const after = await readBoard(page);
+  const hand = await readHand(page, null);
+  if (hand.layer) fail(label, "a piece stays in hand after release");
+  return { soon, after, returned };
+}
+
+/**
+ * Plays one legal drop, then reads where the piece is. `anyChange`: the position may be replaced at once (a timed puzzle
+ * goes on to the next one after a wrong answer), so only « the drop was taken » is checked.
+ */
+async function lands(ctx, name, from, to, { anyChange = false } = {}) {
+  const before = (await readBoard(ctx.page)).pieces;
+  const piece = before[from];
+  const result = await drag(ctx, `${name} move ${from}-${to}`, from, to);
+  if (!result) return;
+  const { pieces } = result.soon;
+  if (anyChange) {
+    if (JSON.stringify(pieces) === JSON.stringify(before)) fail(`${name} move ${from}-${to}`, "the drop did nothing");
+  } else if (pieces[to] !== piece || pieces[from] === piece) fail(`${name} move ${from}-${to}`, `the move did not land (${from}=${pieces[from] ?? "empty"}, ${to}=${pieces[to] ?? "empty"})`);
+}
+
+/** Drops on an illegal square: the piece must be back, visible; `slides`: this board animates the way back. */
+async function goesBack(ctx, name, from, to, slides) {
+  const piece = (await readBoard(ctx.page)).pieces[from];
+  const result = await drag(ctx, `${name} refused ${from}-${to}`, from, to);
+  if (!result) return;
+  await ctx.page.waitForTimeout(500);
+  const after = await readBoard(ctx.page);
+  if (after.pieces[from] !== piece) fail(`${name} refused ${from}-${to}`, "the piece did not come back to its square");
+  if (after.hidden) fail(`${name} refused ${from}-${to}`, "a piece is left invisible on the board");
+  if (slides && !result.returned) fail(`${name} refused ${from}-${to}`, "no slide back to the square (the return animation did not run)");
+}
+
+/** A legal and an illegal move read from the position on screen, for boards whose position is not known in advance. */
+async function pickMoves(page) {
+  const { pieces, bottom } = await readBoard(page);
+  const chess = new Chess();
+  chess.clear();
+  for (const [square, piece] of Object.entries(pieces)) chess.put({ color: piece[0], type: piece[1].toLowerCase() }, square);
+  const fen = chess.fen().split(" ");
+  const live = new Chess([fen[0], bottom, "-", "-", "0", "1"].join(" "), { skipValidation: true });
+  const moves = live.moves({ verbose: true }).filter((m) => !m.promotion && !/[kqec]/.test(m.flags));
+  const move = moves[0];
+  const reachable = new Set(live.moves({ verbose: true, square: move.from }).map((m) => m.to));
+  const empty = [..."abcdefgh"].flatMap((f) => [3, 4, 5, 6].map((r) => f + r)).find((s) => !pieces[s] && !reachable.has(s));
+  return { from: move.from, to: move.to, illegal: empty };
+}
+
+// --- Navigation.
+const tryClick = async (page, locator) => { await locator.first().click({ timeout: 3000 }).catch(() => {}); await page.waitForTimeout(700); };
+const button = (page, name, exact) => page.getByRole("button", { name, exact });
+const open = async (page, ...steps) => { for (const step of steps) await tryClick(page, step); };
+const ateliers = (page) => [button(page, "Entraînement"), page.getByRole("tab", { name: "Ateliers" })];
+
+async function importGame(page) {
+  await button(page, /^Importer( une partie| mes parties)?$/).first().click();
+  await tryClick(page, button(page, "Coller un PGN"));
+  await page.locator("textarea").fill(pgn);
+  await button(page, "Analyser", true).click();
+  await button(page, /Commencer la revue|Masquer les coups|Démarrer/).first().waitFor({ timeout: 120000 });
+  await button(page, "Réglages").first().click();
+  await page.getByLabel("Pseudo du joueur suivi").fill("Adv");
+  await page.getByLabel("Pseudo du joueur suivi").blur();
+  await page.keyboard.press("Escape");
+  await page.waitForTimeout(800);
+}
+
+/** An exercise opens with questions that block dragging: answer them (at desktop size, arrows are drawn by right drag). */
+async function answerQuestions(page) {
+  for (let i = 0; i < 5; i++) {
+    const answer = page.locator(".exercise-actions button").filter({ hasText: /^[?]$/ });
+    const confirm = button(page, "Valider", true);
+    if (await answer.count()) await tryClick(page, answer);
+    else if (await confirm.count()) {
+      await page.mouse.move(...Object.values(await squarePoint(page, "d6")).slice(0, 2));
+      await page.mouse.down({ button: "right" });
+      await page.mouse.move(...Object.values(await squarePoint(page, "e5")).slice(0, 2), { steps: 8 });
+      await page.mouse.up({ button: "right" });
+      await tryClick(page, confirm);
+    } else return;
+    await page.waitForTimeout(1800);
+  }
+}
+
+async function session(browser, device, run) {
+  const { width, height, touch } = DEVICES[device];
+  const page = await browser.newPage({ viewport: DESKTOP, hasTouch: touch });
+  page.setDefaultTimeout(15000);
+  page.on("pageerror", (e) => fail(device, `page error: ${e.message}`));
+  await page.addInitScript(() => localStorage.setItem("chessgraal-language-v1", "fr"));
+  await page.goto(`http://localhost:${port}/`);
+  await page.waitForTimeout(1500);
+  // The import flow only exists at desktop size: set up there, then switch to the device.
+  const toDevice = async () => {
+    await page.setViewportSize({ width, height });
+    const pointer = await pointerOf(page, touch);
+    await page.waitForTimeout(800);
+    return { page, pointer, device };
+  };
+  try {
+    await run(page, toDevice);
+  } catch (error) {
+    await page.screenshot({ path: `${out}/${device}-not-reached.png` });
+    fail(device, `screen not reached, update the steps (${error.message.split("\n")[0]}); see ${device}-not-reached.png`);
+  }
+  await page.context().close();
+}
+
+const step = async (name, run) => {
+  console.log(`- ${name}`);
+  try { await run(); } catch (error) { fail(name, `not reached: ${error.message.split("\n")[0]}`); }
+};
+
+for (const device of Object.keys(DEVICES)) {
+  if (only && only !== device) continue;
+  console.log(`\n=== ${device} ${DEVICES[device].width}x${DEVICES[device].height}, ${DEVICES[device].touch ? "touch" : "mouse"} ===`);
+  const browser = await launchQuietBrowser(chromium);
+
+  // Order matters: the training screen stays mounted (hidden) once visited, so a trap session is opened first and
+  // Position and Review are then tested with another board hidden in the page.
+  await session(browser, device, async (page, toDevice) => {
+    await importGame(page);
+    const ctx = await toDevice();
+    await step("trap practice", async () => {
+      await open(page, ...ateliers(page), button(page, /Pièges/));
+      await page.locator("text=Mat du berger").first().locator("xpath=ancestor::*[.//button][1]").getByRole("button", { name: /Jouer/ }).click();
+      await open(page, button(page, /S.entraîner/));
+      await goesBack(ctx, "trap", "e2", "e5", false);
+      await lands(ctx, "trap", "e2", "e4");
+    });
+    await step("position, exploration", async () => {
+      await open(page, button(page, "Position", true), page.getByRole("tab", { name: "Exploration" }));
+      await page.waitForTimeout(2000);
+      await goesBack(ctx, "position", "e2", "e5", true);
+      await lands(ctx, "position", "e2", "e4");
+    });
+    await step("position, edit", async () => {
+      await open(page, page.getByRole("tab", { name: "Édition" }));
+      await lands(ctx, "position-edit", "d2", "d5");
+      const palette = page.locator('.position-palette button[aria-pressed] >> visible=true');
+      const queen = await palette.nth(1).boundingBox();
+      const piece = await palette.nth(1).evaluate((node) => node.querySelector("[data-piece]")?.getAttribute("data-piece") ?? "");
+      const placed = await drag(ctx, "position-edit palette", { x: queen.x + queen.width / 2, y: queen.y + queen.height / 2 }, "d4");
+      if (placed && (!placed.after.pieces.d4 || (piece && placed.after.pieces.d4 !== piece))) fail("position-edit palette", `the palette piece was not placed on d4`);
+      const removed = await drag(ctx, "position-edit off board", "d4", { x: 8, y: 8 });
+      if (removed?.after.pieces.d4) fail("position-edit off board", "dropping outside the board did not remove the piece");
+    });
+    await step("review", async () => {
+      await open(page, button(page, "Parties"), button(page, "Commencer la revue"), button(page, /^Démarrer$/));
+      await page.waitForTimeout(1500);
+      await goesBack(ctx, "review", "e2", "e5", true);
+      await lands(ctx, "review", "e2", "e4");
+    });
+  });
+
+  await session(browser, device, async (page, toDevice) => {
+    await importGame(page);
+    await step("exercise", async () => {
+      await open(page, button(page, "Entraînement"), button(page, /^Mes erreurs ·/));
+      await page.waitForTimeout(2500);
+      await answerQuestions(page);
+      const ctx = await toDevice();
+      const move = await pickMoves(page);
+      await goesBack(ctx, "exercise", move.from, move.illegal, true);
+      await lands(ctx, "exercise", move.from, move.to);
+    });
+  });
+
+  await session(browser, device, async (page, toDevice) => {
+    const ctx = await toDevice();
+    await step("opening", async () => {
+      await open(page, ...ateliers(page), button(page, /Ouvertures/), button(page, /Choisir/), button(page, "Jouer", true));
+      await page.waitForTimeout(2500);
+      const move = await pickMoves(page);
+      await goesBack(ctx, "opening", move.from, move.illegal, false);
+      const { bottom } = await readBoard(page);
+      await lands(ctx, "opening", bottom === "w" ? "e2" : "e7", bottom === "w" ? "e4" : "e5");
+    });
+  });
+
+  await session(browser, device, async (page, toDevice) => {
+    const ctx = await toDevice();
+    await step("timed puzzle", async () => {
+      await open(page, ...ateliers(page), button(page, /Problèmes/), button(page, /Contre la montre/), button(page, "Remplacer"));
+      await page.waitForTimeout(3000);
+      const move = await pickMoves(page);
+      await goesBack(ctx, "puzzle", move.from, move.illegal, false);
+      await lands(ctx, "puzzle", move.from, move.to, { anyChange: true });
+    });
+  });
+  await browser.close();
+}
+console.log(failures ? `\n${failures} failure(s). Screenshots taken during each drag: ${out}` : "\nEvery board lifts, follows, lands and gives the piece back.");
+process.exit(failures ? 1 : 0);
