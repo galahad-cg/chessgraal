@@ -20,12 +20,14 @@ type Props = {
   onTimedChange: (running: boolean) => void;
   /** Problem of the day and Time trial: on mobile, only this panel is visible, the Workshops home is not. */
   shortcuts?: ReactNode;
+  /** Takes the place of « Mixed session »: the paused session, or nothing on a large screen (the central card launches there). */
+  resume?: ReactNode;
 };
 
 const labelOf = (id: TacticThemeId) => TACTIC_THEMES.find((theme) => theme.id === id)?.label ?? id;
 
 /** Offline bank of tactical problems: a personal rating, sessions mixing reviews and new problems, by theme of your choice. */
-export default function PuzzleTrainer({ busy, onStart, stage = null, onBack, timed, onTimedChange, shortcuts }: Props) {
+export default function PuzzleTrainer({ busy, onStart, stage = null, onBack, timed, onTimedChange, shortcuts, resume }: Props) {
   const [puzzles, setPuzzles] = useState<Puzzle[] | null>(null);
   const [failed, setFailed] = useState(false);
   const [state, setState] = useState(loadPuzzleState);
@@ -78,9 +80,9 @@ export default function PuzzleTrainer({ busy, onStart, stage = null, onBack, tim
       {!failed && !puzzles && <Loader />}
       {puzzles && (
         <>
-          <button type="button" className="primary-button" disabled={busy} title={L("Séance mixte de problèmes", "Mixed puzzle session")} onClick={() => start(null)}>
+          {resume || <button type="button" className="primary-button" disabled={busy} title={L("Séance mixte de problèmes", "Mixed puzzle session")} onClick={() => start(null)}>
             <Shuffle size={16} aria-hidden="true" />{L("Séance mixte", "Mixed session")} · {PUZZLE_SESSION_SIZE}
-          </button>
+          </button>}
           {shortcuts && <div className="training-focus-sessions">{shortcuts}</div>}
           {weakest && weakest.rate < 0.6 && (
             <p className="training-footnote">{L("Point faible : ", "Weakness: ")}{labelOf(weakest.theme).toLowerCase()} ({Math.round(weakest.rate * 100)} % {L(`réussis du premier coup sur ${weakest.played}`, `solved first time out of ${weakest.played}`)}).</p>

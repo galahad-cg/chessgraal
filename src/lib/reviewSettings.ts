@@ -32,6 +32,8 @@ export const isCoachStyle = (value: unknown): value is CoachStyle => COACH_STYLE
 export type ReviewSettings = {
   /** Arrows on the board (best moves, refutation) in the Review and the exercises. */
   showArrows: boolean;
+  /** Last move’s from/to squares coloured on every board. Off by default. */
+  lastMoveHighlight: boolean;
   showBoardSounds: boolean;
   /** Keyboard tips displayed under the variations and in the position editor. */
   showTips: boolean;
@@ -61,6 +63,7 @@ export type ReviewSettings = {
 
 const DEFAULT_SETTINGS: ReviewSettings = {
   showArrows: true,
+  lastMoveHighlight: false,
   showBoardSounds: true,
   showTips: true,
   pieceTheme: "excalibur",
@@ -98,6 +101,7 @@ export function loadReviewSettings(): ReviewSettings {
   const coachStyle = migrated(LEGACY_COACH_STYLES, saved.coachStyle);
   const appTheme = migrated(LEGACY_APP_THEMES, saved.appTheme);
   return {
+    lastMoveHighlight: typeof saved.lastMoveHighlight === "boolean" ? saved.lastMoveHighlight : DEFAULT_SETTINGS.lastMoveHighlight,
     showBoardSounds: typeof saved.showBoardSounds === "boolean" ? saved.showBoardSounds : DEFAULT_SETTINGS.showBoardSounds,
     showTips: typeof saved.showTips === "boolean" ? saved.showTips : DEFAULT_SETTINGS.showTips,
     pieceTheme: isBoardPieceTheme(pieceTheme) ? pieceTheme : DEFAULT_SETTINGS.pieceTheme,

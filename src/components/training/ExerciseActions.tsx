@@ -1,10 +1,10 @@
 import type { CSSProperties, ReactNode, Ref } from "react";
-import { ChevronLeft, ChevronRight, CornerUpLeft } from "lucide-react";
+import { CornerUpLeft } from "lucide-react";
 import { MoveStripBar, lineStripItems } from "../MoveStrip";
 import LineNavBar from "../review/LineNavBar";
 import KeyCap from "../KeyCap";
 import { useFirstStepCue } from "../../hooks/useFirstStepCue";
-import { onPress } from "../../lib/press";
+import StepButton from "../StepButton";
 import { L } from "../../lib/hints/core";
 import { ANSWER_KEYS, type LineStep } from "../../lib/hints";
 import { ARROW_COLORS } from "./OpponentChoices";
@@ -158,8 +158,8 @@ export default function ExerciseActions({
               <KeyCap>R</KeyCap>
             </>}
           </button>
-          <button type="button" className="candidate-step" title={`${L("Coup précédent", "Previous move")} (←)`} aria-label={L("Coup précédent", "Previous move")} {...onPress(() => explore.go(explore.view - 1), { repeat: explore.previous })} disabled={checking || explore.view <= 0}><ChevronLeft size={16} aria-hidden="true" /></button>
-          <button type="button" className="candidate-step" title={`${L("Coup suivant", "Next move")} (→)`} aria-label={L("Coup suivant", "Next move")} {...onPress(() => explore.go(explore.view + 1), { repeat: explore.next })} disabled={checking || explore.view >= explore.length - 1}><ChevronRight size={16} aria-hidden="true" /></button>
+          <StepButton direction="previous" onStep={() => explore.go(explore.view - 1)} repeat={explore.previous} disabled={checking || explore.view <= 0} />
+          <StepButton direction="next" onStep={() => explore.go(explore.view + 1)} repeat={explore.next} disabled={checking || explore.view >= explore.length - 1} />
           {/* Outside the statistics, but the session continues: Next / Finish stays there once the free game has begun. */}
           {autoAdvance && (
             <button type="button" className="primary-button" title={finishesSession ? L("Terminer et voir le bilan (Entrée)", "Finish and see the summary (Enter)") : L("Exercice suivant (Entrée)", "Next exercise (Enter)")} aria-keyshortcuts="Enter" onClick={onClose} disabled={checking}>

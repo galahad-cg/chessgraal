@@ -40,7 +40,7 @@ describe("formats", () => {
   it("écrit la cadence en minutes", () => {
     expect(formatCadence("900+10")).toBe("15+10");
     expect(formatCadence("600")).toBe("10+0");
-    expect(formatCadence("90+1")).toBe("1,5+1");
+    expect(formatCadence("90+1")).toBe("1.5+1");
     expect(formatCadence("1/86400")).toBe("1 j");
     expect(formatCadence("-")).toBe("");
   });

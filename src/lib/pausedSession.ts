@@ -1,4 +1,5 @@
 import { readStoredJson } from "./storageSafety";
+import type { ReviewMove } from "./types";
 
 /** Interrupted training session (left or closed before the end), to resume where it stopped. */
 export const PAUSED_SESSION_KEY = "chessgraal-paused-session-v1";
@@ -21,6 +22,12 @@ export type PausedSession = {
 
 export type SessionProgress = { attempts: number; successes: number; held: number; completed: number };
 
+/** Interrupted workshop sessions, one for puzzles and one for endgames, apart from the session on your mistakes: none replaces another. Their exercises do not come from your games, so the moves are stored whole. */
+export type WorkshopKind = "puzzle" | "endgame";
+export const pausedWorkshopKey = (kind: WorkshopKind) => `chessgraal-paused-${kind}-v1`;
+
+export type PausedWorkshop = Omit<PausedSession, "keys" | "flaw"> & { kind: WorkshopKind; moves: ReviewMove[] };
+
 const count = (value: unknown): number => (typeof value === "number" && Number.isFinite(value) && value >= 0 ? Math.floor(value) : 0);
 
 /** Rereads the interrupted session; absent storage or an unexpected format gives none. */
@@ -40,18 +47,33 @@ export function loadPausedSession(): PausedSession | null {
   return session;
 }
 
-export function savePausedSession(session: PausedSession): void {
+/** Rereads an interrupted workshop session; absent storage or an unexpected format gives none. */
+export function loadPausedWorkshop(kind: WorkshopKind): PausedWorkshop | null {
+  const raw = readStoredJson(pausedWorkshopKey(kind), null) as Partial<PausedWorkshop> | null;
+  if (!raw || raw.kind !== kind || !Array.isArray(raw.moves) || !raw.moves.every((move) => typeof move?.fenBefore === "string")) return null;
+  const index = count(raw.index);
+  if (index >= raw.moves.length || typeof raw.startedAt !== "string" || typeof raw.id !== "string") return null;
+  const progress: Partial<SessionProgress> = raw.progress ?? {};
+  return { kind: raw.kind, moves: raw.moves, index, offset: count(raw.offset), startedAt: raw.startedAt, id: raw.id, seconds: count(raw.seconds), progress: { attempts: count(progress.attempts), successes: count(progress.successes), held: count(progress.held), completed: count(progress.completed) } };
+}
+
+function write(key: string, value: unknown): void {
   try {
-    localStorage.setItem(PAUSED_SESSION_KEY, JSON.stringify(session));
+    localStorage.setItem(key, JSON.stringify(value));
   } catch {
     // Quota or unavailable storage: the session simply cannot be resumed.
   }
 }
 
-export function clearPausedSession(): void {
+function erase(key: string): void {
   try {
-    localStorage.removeItem(PAUSED_SESSION_KEY);
+    localStorage.removeItem(key);
   } catch {
     // Nothing to erase if the storage is unavailable.
   }
 }
+
+export const savePausedSession = (session: PausedSession): void => write(PAUSED_SESSION_KEY, session);
+export const clearPausedSession = (): void => erase(PAUSED_SESSION_KEY);
+export const savePausedWorkshop = (session: PausedWorkshop): void => write(pausedWorkshopKey(session.kind), session);
+export const clearPausedWorkshop = (kind: WorkshopKind): void => erase(pausedWorkshopKey(kind));

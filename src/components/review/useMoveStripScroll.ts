@@ -1,22 +1,23 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 
-/** Mobile move strip: scroll pause after which the chosen move slides to the centre. */
+/** Move strip: scroll pause after which the chosen move slides to the centre. */
 const STRIP_SETTLE_MS = 160;
 /** Minimum gap between two move sounds when scrolling the move strip. */
 const STRIP_SOUND_GAP_MS = 45;
 
 /**
- * Mobile move strip: the current move stays centred (internal horizontal scroll only).
- * Scrolling the strip with a finger chooses the move passing through the centre (like a wheel); the strip is then not
+ * Move strip: the current move stays centred (internal horizontal scroll only).
+ * Scrolling the strip (finger or wheel) chooses the move passing through the centre (like a wheel); the strip is then not
  * forcibly recentred during the gesture; once the strip has stopped, the chosen move slides to the exact centre.
  */
-export function useMoveStripScroll({ index, guessMasked, moveCount, goTo, playMoveSound }: {
+export function useMoveStripScroll({ index, locked, moveCount, goTo, playMoveSound }: {
   index: number;
-  guessMasked: boolean;
+  /** Scrolling does not choose a move (guessing mode, training in progress). */
+  locked: boolean;
   moveCount: number;
   /** `silent`: the sound waits for the strip to stop. */
   goTo: (ply: number, silent?: boolean) => void;
-  playMoveSound: (ply: number) => void;
+  playMoveSound?: (ply: number) => void;
 }) {
   const moveStripRef = useRef<HTMLOListElement | null>(null);
   // The strip exists only once the Review has started: its appearance triggers the centring on the current move.
@@ -30,11 +31,11 @@ export function useMoveStripScroll({ index, guessMasked, moveCount, goTo, playMo
 
   function handleStripScroll() {
     const strip = moveStripRef.current;
-    if (!strip || guessMasked || Math.abs(strip.scrollLeft - stripScrolledTo.current) < 1) return;
+    if (!strip || locked || Math.abs(strip.scrollLeft - stripScrolledTo.current) < 1) return;
     window.clearTimeout(stripSettle.current);
     stripSettle.current = window.setTimeout(() => {
       if (stripMutedPly.current !== null) {
-        playMoveSound(stripMutedPly.current);
+        playMoveSound?.(stripMutedPly.current);
         stripMutedPly.current = null;
         stripSoundAt.current = performance.now();
       }
@@ -80,7 +81,7 @@ export function useMoveStripScroll({ index, guessMasked, moveCount, goTo, playMo
       strip.scrollLeft += cell.left + cell.width / 2 - (box.left + box.width / 2);
     }
     stripScrolledTo.current = strip.scrollLeft;
-  }, [index, guessMasked, stripMounted, moveCount]);
+  }, [index, locked, stripMounted, moveCount]);
 
   // Direct arrival on a move (URL) or strip that becomes visible / changes size afterwards: with no measurement possible earlier,
   // the strip stayed at the start (move 1 at the centre); it is recentred as soon as it has a width.

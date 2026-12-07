@@ -1,12 +1,13 @@
 import { useState } from "react";
 import type { AccuracyTrend as Trend, WorstMove } from "../../lib/diagnostic";
 import { classificationLabel, displayClassification, frenchSan } from "../../lib/reviewFormat";
-import { localeTag, shortDate, tr } from "../../i18n";
+import { round1 } from "../../lib/numbers";
+import { shortDate, tr } from "../../i18n";
 import { useI18n } from "../../hooks/useI18n";
 
 const DIRECTION_TEXT = { better: "acc.dirBetter", stable: "acc.dirStable", worse: "acc.dirWorse" } as const;
 
-const percent = (value: number) => tr("fmt.percent", { value: value.toLocaleString(localeTag(), { maximumFractionDigits: 1 }) });
+const percent = (value: number) => tr("fmt.percent", { value: round1(value) });
 
 /** Axis bounds, rounded to the ten, and ticks between them. */
 function axis(values: number[]) {

@@ -48,8 +48,8 @@ describe("perte moyenne par ouverture", () => {
 
   it("formule la ligne au féminin ou au masculin selon l'ouverture, avec la virgule française", () => {
     const base = computeOpeningStats([game("Défense Philidor", [60]), game("Défense Philidor", [60])])[0];
-    expect(openingCostLine(base)).toBe("Ta Défense Philidor te coûte 0,6 pion en moyenne");
-    expect(openingCostLine({ ...base, opening: "Gambit Dame", openingLossPawns: 2.4 })).toBe("Ton Gambit Dame te coûte 2,4 pions en moyenne");
+    expect(openingCostLine(base)).toBe("Ta Défense Philidor te coûte 0.6 pion en moyenne");
+    expect(openingCostLine({ ...base, opening: "Gambit Dame", openingLossPawns: 2.4 })).toBe("Ton Gambit Dame te coûte 2.4 pions en moyenne");
   });
 });
 

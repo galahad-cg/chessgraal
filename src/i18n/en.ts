@@ -104,6 +104,8 @@ export const en: Record<MessageKey, string> = {
   "settings.board": "Board",
   "settings.sounds": "Sounds",
   "settings.arrows": "Arrows",
+  "settings.lastMove": "Highlight last move",
+  "settings.lastMoveHint": "Colours the departure and arrival squares of the last move played.",
   "settings.arrowsHint": "On the board, long-press then drag from one square to another: draw your own arrow (a tap clears them).",
   "settings.evalBar": "Evaluation bar",
   "settings.hideMoves": "Hide moves",
@@ -224,7 +226,6 @@ export const en: Record<MessageKey, string> = {
 
   // Training
   "training.tabReview": "My game",
-  "training.tabExercise": "Exercise",
   "training.tabWorkshops": "Workshops",
   "training.tabsLabel": "Training information",
   "training.tab.puzzles": "Puzzles",

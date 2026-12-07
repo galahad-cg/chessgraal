@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import { createPortal } from "react-dom";
-import { CornerUpLeft, Eye, Play, RotateCcw } from "lucide-react";
+import { Compass, CornerUpLeft, Eye, Play, RotateCcw } from "lucide-react";
 import { Chessboard } from "react-chessboard";
 import InspectorTabs from "../InspectorTabs";
 import { MoveStripBar, lineStripItems } from "../MoveStrip";
@@ -20,8 +20,10 @@ import { boardPiecesForTheme } from "../../lib/boardPieces";
 import { checkSquareStyles, interactionSquareStyles, lastMoveFromFen, lastMoveSquareStyles, mergeSquareStyles } from "../../lib/lastMove";
 import { isTypingTarget } from "../../lib/keyboard";
 import { L } from "../../lib/hints/core";
-import { trapText } from "../../lib/trapsEn";
-import { TRAPS, linePositions, lineSteps, loadTrapProgress, recordTrapResult, userMoveCount, userParity, variantLine, type Trap } from "../../lib/traps";
+import { paradeNote, trapText } from "../../lib/trapsEn";
+import { TRAPS, linePositions, lineSteps, loadTrapProgress, numberedMove, paradeLine, recordTrapResult, userMoveCount, userParity, variantLine, type Trap } from "../../lib/traps";
+import { frenchSan } from "../../lib/reviewFormat";
+import ChoiceChips from "../ChoiceChips";
 
 type Mode = "learn" | "practice";
 /** `line`: the line in progress (the trap's, or its variation once the opponent has varied); `varied`: the variation reply played, if any. */
@@ -39,7 +41,7 @@ const camp = (side: "w" | "b") => (side === "w" ? L("Blancs", "White") : L("Noir
 
 /** Opening traps: we discover the line, then replay White's moves from memory (Black replies on its own). `stage`: location of the shared board. */
 
-export default function TrapTrainer({ stage = null, busy = false, onBack }: { stage?: HTMLElement | null; busy?: boolean; onBack?: (back: { label: string; go: () => void } | null) => void }) {
+export default function TrapTrainer({ stage = null, busy = false, onBack, onOpenPosition }: { stage?: HTMLElement | null; busy?: boolean; onBack?: (back: { label: string; go: () => void } | null) => void; onOpenPosition?: (fen: string, flipped: boolean) => void }) {
   const settings = useSettings();
   const pieces = useMemo(() => boardPiecesForTheme(settings.pieceTheme), [settings.pieceTheme]);
   const [progress, setProgress] = useState(loadTrapProgress);
@@ -97,7 +99,7 @@ export default function TrapTrainer({ stage = null, busy = false, onBack }: { st
   // Discovery: ← / → browse the line like the « ‹ › » buttons.
   useEffect(() => {
     if (!session || session.mode !== "learn") return;
-    const total = session.trap.moves.length;
+    const total = session.line.length;
     const onKey = (event: KeyboardEvent) => {
       if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey || isTypingTarget(event)) return;
       if (event.key === "ArrowLeft" && session.view > 0) {
@@ -187,7 +189,24 @@ export default function TrapTrainer({ stage = null, busy = false, onBack }: { st
     const faultText = session.varied && playedSan !== mistakeSan
       ? L(`Normalement l’adversaire joue ${mistakeSan}? ; ici il a varié (${playedSan}), mais le piège marchait quand même.`, `Normally your opponent plays ${mistakeSan}?; here they varied (${playedSan}), but the trap still worked.`)
       : `${session.varied ? L(`L’adversaire a varié (${session.varied}), mais le piège marchait quand même. `, `Your opponent varied (${session.varied}), but the trap still worked. `) : ""}${L(`Le coup fautif de l’adversaire était ${mistakeSan}?.`, `Your opponent’s faulty move was ${mistakeSan}?.`)}`;
-    const total = trap.moves.length;
+    const total = session.line.length;
+    // Discovery: the usual line, the other replies that do not save the opponent, and the parades (replies that avoid the trap).
+    const lineChoices = [
+      { key: "main", label: L("Ligne principale", "Main line"), line: trap.moves, at: trap.mistakePly, note: null as string | null },
+      ...(trap.variants ?? []).map((variant) => ({ key: `v${variant.ply}${variant.reply}`, label: numberedMove(variant.ply, variant.reply), line: variantLine(trap, variant), at: variant.ply, note: null as string | null })),
+      ...(trap.parades ?? []).map((parade) => ({ key: `p${parade.reply}`, label: `✓ ${numberedMove(trap.mistakePly, parade.reply)}`, line: paradeLine(trap, parade), at: trap.mistakePly, note: paradeNote(trap, parade.reply) })),
+    ];
+    const chosen = lineChoices.find((choice) => choice.line.join(" ") === session.line.join(" ")) ?? lineChoices[0];
+    const chooseLine = (key: string) => {
+      const next = lineChoices.find((choice) => choice.key === key);
+      if (!next || next.key === chosen.key) return;
+      playBoardSound("move");
+      setSession({ ...session, line: next.line, varied: null, view: next.at + 1 });
+    };
+    // Free exploration: the displayed position opens in the Position view (any move, Stockfish lines, editing).
+    const exploreButton = onOpenPosition && (
+      <button type="button" className="secondary-button" title={L("Ouvrir cette position dans l’onglet Position : jouer d’autres coups, voir les lignes de Stockfish", "Open this position in the Position tab: play other moves, see Stockfish lines")} onClick={() => onOpenPosition(shownFen, trap.side === "b")}><Compass size={16} aria-hidden="true" />{L("Explorer", "Explore")}</button>
+    );
     // One step along the line; reread at every render, so up to date when a held press repeats it continuously (as in the Review).
     stepRef.current = (delta) => {
       const next = Math.min(total, Math.max(0, view + delta));
@@ -207,7 +226,23 @@ export default function TrapTrainer({ stage = null, busy = false, onBack }: { st
 
         {!practicing && (
           <>
-            <CoachSays text={L(`${trapText(trap).idea} Parade : ${trapText(trap).defence}`, `${trapText(trap).idea} Defence: ${trapText(trap).defence}`)} white={trap.side === "w"} />
+            <CoachSays
+              text={chosen.note
+                ? chosen.note
+                : chosen.key === "main"
+                  ? L(`${trapText(trap).idea} Parade : ${trapText(trap).defence}`, `${trapText(trap).idea} Defence: ${trapText(trap).defence}`)
+                  : L(`Autre réponse de l’adversaire (${chosen.label}) : le piège marche quand même. Parade : ${trapText(trap).defence}`, `Another reply from your opponent (${chosen.label}): the trap still works. Defence: ${trapText(trap).defence}`)}
+              white={trap.side === "w"}
+            />
+            {lineChoices.length > 1 && (
+              <ChoiceChips
+                className="trap-line-chips"
+                label={L("Variantes et parades", "Variations and defences")}
+                value={chosen.key}
+                onChange={chooseLine}
+                options={lineChoices.map((choice) => ({ value: choice.key, label: frenchSan(choice.label) }))}
+              />
+            )}
             {/* Same bar as in the Review: arrows on either side of the move strip. */}
             <MoveStripBar
               label={L("Coups du piège", "Trap moves")}
@@ -217,6 +252,7 @@ export default function TrapTrainer({ stage = null, busy = false, onBack }: { st
             />
             <div className="calc-choices">
               <button type="button" className="primary-button" onClick={() => begin(trap, "practice")}><Play size={16} aria-hidden="true" />{L("S’entraîner", "Practise")}</button>
+              {exploreButton}
             </div>
           </>
         )}
@@ -267,6 +303,7 @@ export default function TrapTrainer({ stage = null, busy = false, onBack }: { st
             <div className="calc-choices">
               <button type="button" className="primary-button" onClick={() => begin(trap, "practice")}><RotateCcw size={16} aria-hidden="true" />{L("Rejouer", "Play again")}</button>
               <button type="button" className="secondary-button" title={L("Revoir la ligne", "Review the line")} onClick={() => begin(trap, "learn")}><Eye size={16} aria-hidden="true" />{L("Revoir", "Review")}</button>
+              {exploreButton}
             </div>
           </>
         )}

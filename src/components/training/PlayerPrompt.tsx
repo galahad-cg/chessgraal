@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Check } from "lucide-react";
 import { useI18n } from "../../hooks/useI18n";
 
-/** « Who are you in your games? » prompt: username input or choice among the players of the analysed games. */
+/** « Who are you in your games? » prompt: username input or choice among the three players with the most analysed games. */
 export default function PlayerPrompt({ players, onSave }: { players: string[]; onSave: (name: string) => void }) {
   const { t } = useI18n();
   const [name, setName] = useState("");
@@ -16,7 +16,7 @@ export default function PlayerPrompt({ players, onSave }: { players: string[]; o
       <small>{t("prompt.or")}</small>
 
       <div className="player-prompt-chips">
-        {players.slice(0, 6).map((player) => <button key={player} type="button" className="secondary-button" onClick={() => onSave(player)}>{player}</button>)}
+        {players.slice(0, 3).map((player) => <button key={player} type="button" className="secondary-button" onClick={() => onSave(player)}>{player}</button>)}
       </div>
     </>}
   </div>;

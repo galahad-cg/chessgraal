@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { Chess } from "chess.js";
-import { TRAPS, expectedMove, lineSteps, loadTrapProgress, recordTrapResult, trapPositions, trapSteps, userMoveCount, userParity, variantLine } from "../lib/traps";
+import { TRAPS, expectedMove, lineSteps, loadTrapProgress, recordTrapResult, trapPositions, trapSteps, userMoveCount, numberedMove, paradeLine, userParity, variantLine } from "../lib/traps";
 
 describe("pièges d'ouverture", () => {
   for (const trap of TRAPS) {
@@ -97,5 +97,27 @@ describe("pièges d'ouverture", () => {
     expect(loadTrapProgress().berger).toMatchObject({ clean: 1, played: 2 });
     localStorage.setItem("chessgraal-traps-v1", JSON.stringify({ inconnu: { clean: 1, played: 1, last: "" } }));
     expect(loadTrapProgress()).toEqual({});
+  });
+
+  it("chaque parade est légale, remplace le coup fautif et n'aboutit pas au but du piège", () => {
+    const withParades = TRAPS.filter((trap) => trap.parades?.length);
+    expect(withParades.length).toBeGreaterThan(0);
+    for (const trap of withParades) {
+      for (const parade of trap.parades!) {
+        const label = `${trap.id} ${parade.reply}`;
+        const line = paradeLine(trap, parade);
+        lineSteps(line); // throws if a move is illegal
+        expect(parade.reply, label).not.toBe(trap.moves[trap.mistakePly]);
+        expect(parade.note, label).not.toBe("");
+        const chess = new Chess();
+        for (const san of line) chess.move(san);
+        expect(chess.isCheckmate(), label).toBe(false);
+      }
+    }
+  });
+
+  it("numérote les coups : les Blancs avec un point, les Noirs avec des points de suspension", () => {
+    expect(numberedMove(4, "Qh5")).toBe("3.Qh5");
+    expect(numberedMove(5, "g6")).toBe("3…g6");
   });
 });

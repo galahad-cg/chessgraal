@@ -101,7 +101,7 @@ export function useCoachBubble({
   const introText = [
     // An endgame's title (« Défense Philidor : la 6e rangée ») gives the solution: it is displayed only once the move is found.
     move.endgame ? L(`Finale théorique · objectif : ${move.endgame.goal === "win" ? "gagner" : "annuler"}.`, `Theoretical endgame · goal: ${move.endgame.goal === "win" ? "win" : "draw"}.`) : "",
-    move.repertoire ? L(`Ton répertoire${move.repertoire.opening ? ` · ${move.repertoire.opening}` : ""} : quel coup joues-tu ici ?${move.repertoire.fix ? ` Ton coup habituel (${move.repertoire.fix.played}) perd ${(move.repertoire.fix.lossCp / 100).toFixed(1).replace(".", ",")} pion en moyenne.` : ""}`, `Your repertoire${move.repertoire.opening ? ` · ${move.repertoire.opening}` : ""}: which move do you play here?${move.repertoire.fix ? ` Your usual move (${move.repertoire.fix.played}) loses ${(move.repertoire.fix.lossCp / 100).toFixed(1)} pawns on average.` : ""}`) : "",
+    move.repertoire ? L(`Ton répertoire${move.repertoire.opening ? ` · ${move.repertoire.opening}` : ""} : quel coup joues-tu ici ?${move.repertoire.fix ? ` Ton coup habituel (${move.repertoire.fix.played}) perd ${(move.repertoire.fix.lossCp / 100).toFixed(1)} pion en moyenne.` : ""}`, `Your repertoire${move.repertoire.opening ? ` · ${move.repertoire.opening}` : ""}: which move do you play here?${move.repertoire.fix ? ` Your usual move (${move.repertoire.fix.played}) loses ${(move.repertoire.fix.lossCp / 100).toFixed(1)} pawns on average.` : ""}`) : "",
     inMateSequence && !move.repertoire ? L(`Étape ${stepIndex + 1}${mateMovesRemaining ? ` · Mat en ${mateMovesRemaining} restant` : ""} · trait aux ${whiteToMove ? "Blancs" : "Noirs"}.`, `Step ${stepIndex + 1}${mateMovesRemaining ? ` · Mate in ${mateMovesRemaining} to go` : ""} · ${whiteToMove ? "White" : "Black"} to move.`) : "",
     context?.theme && context.theme.id !== "calculation" && themeIsNews(move.fenBefore, context.theme.id) ? L(`Thème : ${context.theme.title}.`, `Theme: ${context.theme.title}.`) : "",
   ].filter(Boolean).join(" ") || yourTurn();
@@ -132,7 +132,7 @@ export function useCoachBubble({
       : asksQuestion
         ? { key: `question-${move.fenBefore}`, tone: "neutral", text: questionLine, note: null }
         : { key: retried ? "retry" : `intro-${move.fenBefore}-${introText}`, tone: "neutral", text: retried ? yourTurn() : introText, note: null };
-  // Last line « −1,31 pour toi, contre +0,62 avec le meilleur coup. »: displayed small, separate from the main text.
+  // Last line « −1.31 pour toi, contre +0.62 avec le meilleur coup. »: displayed small, separate from the main text.
   const engineLine = ENGINE_SCORE_LINE.exec(bubble.text);
   // Step of the recommended line: the move as a title, then one reason per line.
   const mainText = engineLine ? bubble.text.slice(0, engineLine.index) : bubble.text;

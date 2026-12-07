@@ -37,7 +37,9 @@ export default function BoardWorkspace({ orientation, evaluation, computing = fa
   useScreenOnWhileVisible(rootRef);
   const share = masked ? 50 : evaluationBarShare(evaluation);
   return (
-    <div className="review-live-workspace" data-eval-bar={evalBarPosition} data-no-eval-bar={showEvalBar ? undefined : ""} ref={rootRef}>
+    <div className="review-live-workspace" data-eval-bar={evalBarPosition} data-no-eval-bar={evalBarSetting ? undefined : ""} ref={rootRef}>
+      {/* Screen without a bar but setting on: its column stays reserved, so that changing tab moves neither the board nor the panel. */}
+      {noEvalBar && evalBarSetting && <div className="review-eval-bar is-reserved" aria-hidden="true" />}
       {showEvalBar && <div className={`review-eval-bar ${orientation === "white" ? "" : "flipped"} ${computing ? "computing" : ""}`} aria-busy={computing || undefined} role="img" aria-label={masked ? maskedLabel : tr("rv.evalLabel", { value: formatEvaluation(evaluation) })} style={{ "--eval-share": `${share}%` } as CSSProperties} {...(evalBarPosition === "top" ? evalBarSwipe : {})}>
         <div className="review-eval-fill" />
         {!masked && (

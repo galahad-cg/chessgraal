@@ -7,7 +7,7 @@ import { computeEndgameStats, costliestEndgame } from "../../lib/endgameStats";
 import { exerciseThemes, isFault, motifStats, punishThemes } from "../../lib/tacticThemes";
 import { flawLabel, flawStats, warmFlawKind } from "../../lib/recurringFlaw";
 import { matchOpening, withRecognizedOpenings, type OpeningTable } from "../../lib/openings";
-import { buildDiagnosis, collectPlayerSamples, computeAccuracyTrend, computeOpeningStats, costliestOpening, costliestTheoryExit, matchesWeakness, openingCostLine, theoryExitLine, weaknessIdsOf, type WeaknessId } from "../../lib/diagnostic";
+import { buildDiagnosis, collectPlayerSamples, playersByGames, computeAccuracyTrend, computeOpeningStats, costliestOpening, costliestTheoryExit, matchesWeakness, openingCostLine, theoryExitLine, weaknessIdsOf, type WeaknessId } from "../../lib/diagnostic";
 import { inputPending } from "../../lib/inputPending";
 import { useI18n } from "../../hooks/useI18n";
 import { phasesForMoves, type GamePhase } from "../../lib/phases";
@@ -41,20 +41,7 @@ export function useTrainingAnalysis({ trainingData, stage, followedPlayer, stats
   // The followed player is the Settings username (empty = automatic); the old local selector is removed.
   const trainingPlayer = "";
   const phasesCacheRef = useRef(new WeakMap<ReviewResult, GamePhase[]>());
-  const availablePlayers = useMemo(() => {
-    const names = new Set<string>();
-    const gamesById = new Map(trainingData.games.map((game) => [game.id, game]));
-    for (const analysis of trainingData.analyses) {
-      const game = gamesById.get(analysis.gameId);
-      for (const name of [
-        analysis.review.game.headers.White || game?.white,
-        analysis.review.game.headers.Black || game?.black,
-      ]) {
-        if (name?.trim()) names.add(name.trim());
-      }
-    }
-    return [...names].sort((first, second) => first.localeCompare(second));
-  }, [trainingData]);
+  const availablePlayers = useMemo(() => playersByGames(trainingData.analyses, trainingData.games), [trainingData]);
   const diagnosticSamples = useMemo(
     () => collectPlayerSamples(trainingData.analyses, trainingData.games, trainingPlayer),
     [trainingData, trainingPlayer, followedPlayer],

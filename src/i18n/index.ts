@@ -66,10 +66,9 @@ export const tr = (key: MessageKey, params?: MessageParams): string => translate
 
 /** Language tag for `toLocaleString` / `toLocaleDateString`. */
 export const localeTag = (): string => (activeLanguage === "fr" ? "fr-FR" : "en-GB");
-/** Number with `digits` decimals and the active language's separator (comma in French). */
+/** Number with `digits` decimals. The separator is a point in every language, French included. */
 export function formatNumber(value: number, digits = 1): string {
-  const text = value.toFixed(digits);
-  return activeLanguage === "fr" ? text.replace(".", ",") : text;
+  return value.toFixed(digits);
 }
 /** Short date (« 12 nov. » / « 12 Nov »), empty string without a timestamp. */
 // One formatter per language: `toLocaleDateString` with options creates a new one at each call (costly on a 100-game curve).

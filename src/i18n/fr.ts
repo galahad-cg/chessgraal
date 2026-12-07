@@ -105,6 +105,8 @@ export const fr = {
   "settings.board": "Plateau",
   "settings.sounds": "Sons",
   "settings.arrows": "Flèches",
+  "settings.lastMove": "Surligner le dernier coup",
+  "settings.lastMoveHint": "Colore la case de départ et la case d’arrivée du dernier coup joué.",
   "settings.arrowsHint": "Sur le plateau, appui long puis glisser d’une case à une autre : tracer sa propre flèche (un appui les efface).",
   "settings.evalBar": "Barre d’évaluation",
   "settings.hideMoves": "Masquer les coups",
@@ -225,7 +227,6 @@ export const fr = {
 
   // Training
   "training.tabReview": "Mon jeu",
-  "training.tabExercise": "Exercice",
   "training.tabWorkshops": "Ateliers",
   "training.tabsLabel": "Informations de l’entraînement",
   "training.tab.puzzles": "Problèmes",

@@ -1,12 +1,12 @@
 import type { ComponentProps, Ref } from "react";
-import { ChevronLeft, ChevronRight, FileText, X } from "lucide-react";
+import { FileText, X } from "lucide-react";
 import MoveStrip, { MoveStripBar } from "../MoveStrip";
 import LineNavBar from "./LineNavBar";
 import ClassificationIcon from "./ClassificationIcon";
 import type { useBoardExploration } from "../../hooks/useBoardExploration";
 import type { useCandidateLines } from "../../hooks/useCandidateLines";
 import { useFirstStepCue } from "../../hooks/useFirstStepCue";
-import { onPress } from "../../lib/press";
+import StepButton from "../StepButton";
 import { tr } from "../../i18n";
 import { classificationLabel, displayClassification, frenchSan } from "../../lib/reviewFormat";
 import type { ReviewMove } from "../../lib/types";
@@ -128,14 +128,13 @@ export default function ReviewNavControls({
   }
   return (
     <div className="review-live-controls" ref={controlsRef}>
-      <button type="button" {...onPress(() => step(-1), { repeat: () => step(-1, true) })} disabled={index <= firstPly} aria-label={tr("position.prevMove")} aria-keyshortcuts="ArrowLeft" title={`${tr("position.prevMove")} (←)`}><ChevronLeft size={20} aria-hidden="true" /></button>
+      <StepButton direction="previous" {...previous} disabled={index <= firstPly} />
       <span className="review-move-label">{currentMove ? `${currentMove.moveNumber}${currentMove.color === "w" ? "." : "..."}${guessMasked ? "" : ` ${frenchSan(currentMove.san)}`}` : tr("rv.startPosition")}</span>
       {/* Mobile: scrolling move strip (the label above is only for desktop). In guessing mode, neither the move to find nor what follows. */}
       <MoveStrip
         label={tr("rv.gameMoves")}
         listRef={setMoveStrip}
         onScroll={onStripScroll}
-        mouseOnly
         items={moves.slice(0, guessMasked ? index : moves.length).map((move) => {
           const selected = index === move.ply;
           const hidden = guessMasked && selected;
@@ -151,7 +150,7 @@ export default function ReviewNavControls({
           };
         })}
       />
-      <button type="button" {...onPress(() => step(1), { repeat: () => step(1, true) })} disabled={explorationPly !== null ? explorationPly >= explorationReplayLength : index >= moves.length} data-nav="next" aria-label={tr("position.nextMove")} aria-keyshortcuts="ArrowRight" title={`${tr("position.nextMove")} (→)`}><ChevronRight size={20} aria-hidden="true" /></button>
+      <StepButton direction="next" spotlight disabled={explorationPly !== null ? explorationPly >= explorationReplayLength : index >= moves.length} onStep={() => step(1)} repeat={() => step(1, true)} />
     </div>
   );
 }

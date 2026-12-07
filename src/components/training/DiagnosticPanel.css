@@ -18,8 +18,8 @@
 .dx-examples button { flex: none; padding: 6px 9px; font-size: var(--fs-s); }
 .dx-rule { color: var(--c-acc-text); font-size: var(--fs-s); line-height: 1.55; }
 .dx-rule strong { color: var(--app-green-text, var(--c-acc-text)); }
-/* Five tabs in the training inspector: tightened labels. */
-.training-center .training-inspector .inspector-tabs button { padding: 0 2px; overflow: hidden; font-size: var(--fs-s); text-overflow: ellipsis; white-space: nowrap; }
+/* Training tabs: long labels are cut, in the same type size as the Review tabs. */
+.training-center .training-inspector .inspector-tabs button { padding: 0 2px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .dx-weakness > header { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 6px; }
 .dx-verdict { display: flex; align-items: center; gap: 14px; padding: 12px; border: 1px solid var(--app-border, var(--c-line)); border-radius: var(--app-radius-md, 10px); }
 .dx-verdict > strong { flex: none; font-size: var(--fs-4xl); line-height: 1; font-variant-numeric: tabular-nums; white-space: nowrap; }

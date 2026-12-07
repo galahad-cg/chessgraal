@@ -60,14 +60,16 @@ export function lastMoveSquareStyles(lastMove: LastMove | null, verdict?: string
   const innerEdge = EDGE_WIDTH_PX * 2;
   // `verdict`: classification of the move (best, mistake…), to reuse the colour of its badge when the theme asks for it.
   const color = verdict && VERDICT_CLASSES.has(verdict) ? `var(--cls-${verdict})` : LAST_MOVE_COLORS[lastMove.color];
+  // Setting « Highlight last move » off: the root sets --lm-alpha to 0 % and every layer below becomes transparent.
+  const fade = (c: string) => `color-mix(in srgb, ${c} var(--lm-alpha, 100%), transparent)`;
   const style: CSSProperties = {
     boxShadow: [
-      `inset 0 0 0 ${outerEdge}px var(--lm-edge-light, ${EDGE_LIGHT})`,
-      `inset 0 0 0 ${innerEdge}px var(--lm-edge-dark, ${EDGE_DARK})`,
-      `inset 0 0 0 calc(${innerEdge}px + var(--lm-thick, ${OUTLINE_WIDTH_PX}px)) ${color}`,
+      `inset 0 0 0 ${outerEdge}px ${fade(`var(--lm-edge-light, ${EDGE_LIGHT})`)}`,
+      `inset 0 0 0 ${innerEdge}px ${fade(`var(--lm-edge-dark, ${EDGE_DARK})`)}`,
+      `inset 0 0 0 calc(${innerEdge}px + var(--lm-thick, ${OUTLINE_WIDTH_PX}px)) ${fade(color)}`,
     ].join(", "),
     // « Tournament » theme: square tinted rather than framed (--lm-fill = share of colour; 0 % = no veil). Layer added over the square's colour.
-    backgroundImage: `linear-gradient(color-mix(in srgb, ${color} var(--lm-fill, 0%), transparent), color-mix(in srgb, ${color} var(--lm-fill, 0%), transparent))`,
+    backgroundImage: `linear-gradient(${fade(`color-mix(in srgb, ${color} var(--lm-fill, 0%), transparent)`)}, ${fade(`color-mix(in srgb, ${color} var(--lm-fill, 0%), transparent)`)})`,
   };
   return { [lastMove.from]: style, [lastMove.to]: { ...style } };
 }

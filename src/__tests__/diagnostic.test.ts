@@ -16,6 +16,7 @@ import {
   type WeaknessId,
   ACCURACY_CHART_GAMES,
   computeAccuracyTrend,
+  playersByGames,
 } from "../lib/diagnostic";
 import { phasesForMoves } from "../lib/phases";
 import type { MoveClass, ReviewMove, TacticalMotifType } from "../lib/types";
@@ -108,6 +109,17 @@ function samplesFrom(analyses: AnalysisInput[], playerName = ""): PlayerGameSamp
 }
 
 const BLUNDER: MoveOptions = { cls: "blunder", before: 100, after: -500, motifs: ["hanging-piece"], bestSan: "Dd2" };
+
+describe("players offered when the username is missing", () => {
+  it("puts the name with the most games first, a game analysed twice counting once", () => {
+    const versus = (id: string, white: string, black: string) => analysis(id, [], { white, black });
+    const names = playersByGames(
+      [versus("a", "Zed", "Bob"), versus("b", "Ann", "Zed"), versus("c", "Zed", "Cid"), versus("d", "Bob", "Dan"), versus("d", "Bob", "Dan")],
+      [],
+    );
+    expect(names).toEqual(["Zed", "Bob", "Ann", "Cid", "Dan"]);
+  });
+});
 
 describe("identification du joueur", () => {
   it("détecte Joueur1 par défaut, sans tenir compte de la casse", () => {
@@ -276,7 +288,7 @@ describe("buildDiagnosis", () => {
     expect(first.examples.length).toBeGreaterThan(0);
     expect(first.examples.length).toBeLessThanOrEqual(3);
     expect(first.examples[0].note).toContain("Dd2");
-    expect(first.summary).toContain("4 coup(s) dans 4 partie(s) sur 6");
+    expect(first.summary).toContain("4 coups dans 4 parties sur 6 analysées");
     expect(diagnosis.gamesWithoutBlunder).toBe(2);
   });
 

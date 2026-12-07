@@ -197,7 +197,12 @@ body {
   background:
     radial-gradient(circle at 20% 0, color-mix(in srgb, var(--c-acc) 7%, transparent) 0, transparent 30%),
     var(--app-bg);
-}button,
+}
+/* Application feel: no text highlighting and no long-press callout, as in a native app. What is typed (PGN, FEN, notes, searches) and the error details stay selectable. */
+body { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+input, textarea, [contenteditable="true"] { -webkit-user-select: text; user-select: text; -webkit-touch-callout: default; }
+img, a { -webkit-user-drag: none; }
+button,
 input,
 textarea,
 select {
@@ -247,3 +252,5 @@ select:focus-visible {
   overflow: hidden;
   background: transparent;
 }
+/* Setting « Highlight last move » off (default): every last-move square layer fades to transparent (see lastMove.ts). */
+:root[data-last-move="off"] { --lm-alpha: 0%; }

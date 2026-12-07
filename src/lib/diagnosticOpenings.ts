@@ -54,7 +54,7 @@ export function openingCostLine(stat: OpeningStat): string {
     const value = stat.openingLossPawns.toFixed(1);
     return `Your ${openingName(stat.opening)} costs you ${value} ${value === "1.0" ? "pawn" : "pawns"} on average`;
   }
-  const pawns = stat.openingLossPawns.toFixed(1).replace(".", ",");
+  const pawns = stat.openingLossPawns.toFixed(1);
   const first = stat.opening.split(/[\s-]/)[0]?.toLowerCase() ?? "";
   const owner = FEMININE_OPENING_WORDS.has(first) ? "Ta" : "Ton";
   return `${owner} ${stat.opening} te coûte ${pawns} ${stat.openingLossPawns >= 2 ? "pions" : "pion"} en moyenne`;
