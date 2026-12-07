@@ -585,10 +585,10 @@ function TrainingCenter({ active = true, sessionRequest = null, onOpenGame, onBa
       <button type="button" className="text-button" onClick={() => setConfirmAbandon(slot)}>{t("training.abandon")}</button>
     </div>;
   }
-  /** In a workshop's panel, the paused session takes the place of « Mixed session ». */
+  /** In a workshop's panel, a paused session takes the place of « Mixed session ». A large screen already has resume / abandon in the central card: nothing here, to avoid doubles. */
   const panelResume = (kind: WorkshopKind) => {
     const row = resumeRow(kind);
-    return row && <div className="training-resume-panel">{row}</div>;
+    return row && (mobile ? <div className="training-resume-panel">{row}</div> : <></>);
   };
   function homeActions() {
     // An interrupted session comes first (resume / abandon); the other launches stay offered, but would replace it: confirmation.
