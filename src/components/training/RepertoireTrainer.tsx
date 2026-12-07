@@ -20,6 +20,8 @@ type Props = {
   /** A session is in progress: another cannot be started. */
   busy: boolean;
   onStart: (moves: ReviewMove[]) => void;
+  /** Session over the whole repertoire: left out where the central card of a large screen already launches it. */
+  withSession?: boolean;
 };
 
 const COLORS = [
@@ -28,7 +30,7 @@ const COLORS = [
 ] as const satisfies { id: RepertoireColor; label: string }[];
 
 /** Opening repertoire: your own moves (drawn from your analysed games) to replay from memory, with spaced reviews. */
-export default function RepertoireTrainer({ lines, busy, onStart }: Props) {
+export default function RepertoireTrainer({ lines, busy, onStart, withSession = true }: Props) {
   const { t } = useI18n();
   const [state, setState] = useState(loadRepertoireState);
   // The tab stays mounted during the session: the tracking is read again at the end, otherwise the next session draws the same positions again.
@@ -60,9 +62,9 @@ export default function RepertoireTrainer({ lines, busy, onStart }: Props) {
             <article><span>{t("rep.solid")}</span><strong>{summary.solid}</strong></article>
             <article><span>{t("rep.due")}</span><strong>{summary.due}</strong></article>
           </div>
-          <button type="button" className="primary-button" disabled={busy} onClick={() => start({})}>
+          {withSession && <button type="button" className="primary-button" disabled={busy} onClick={() => start({})}>
             <Play size={16} aria-hidden="true" />{t("rep.session",{ count: Math.min(REPERTOIRE_SESSION_SIZE, lines.length) })}
-          </button>
+          </button>}
           {byColor.map((color) => (
             <section key={color.id}>
               <div className="training-card-heading"><div><h3>{t(color.label)}</h3></div></div>
