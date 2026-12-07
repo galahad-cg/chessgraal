@@ -3,6 +3,7 @@ import { ChevronLeft, ChevronRight } from "lucide-react";
 import { onPress } from "../lib/press";
 import { frenchSan } from "../lib/reviewFormat";
 import { tr } from "../i18n";
+import { useMoveStripScroll } from "./review/useMoveStripScroll";
 
 export type MoveStripItem = {
   /** Move identifier (half-move); also used as `data-ply`. */
@@ -24,13 +25,12 @@ const LONG_PRESS_MS = 450;
 
 /**
  * Scrolling move strip, the same in the Review and in the Traps: number, move, current move highlighted.
- * `autoCenter`: the strip recentres the current move by itself (the Review does it itself, also following finger scrolling).
+ * Centring on the current move and picking a move by scrolling come from `useMoveStripScroll` (`listRef`, `onScroll`).
+ * With a mouse, the wheel scrolls the strip.
  */
-export default function MoveStrip({ items, label, mouseOnly = false, autoCenter = false, listRef, onScroll }: {
+export default function MoveStrip({ items, label, listRef, onScroll }: {
   items: MoveStripItem[];
   label: string;
-  mouseOnly?: boolean;
-  autoCenter?: boolean;
   listRef?: Ref<HTMLOListElement>;
   onScroll?: () => void;
 }) {
@@ -43,16 +43,18 @@ export default function MoveStrip({ items, label, mouseOnly = false, autoCenter 
   }, [listRef]);
   const longTimer = useRef(0);
   const longFired = useRef(false);
-  const selectedPly = items.find((item) => item.selected)?.ply ?? -1;
+  // A vertical wheel scrolls the strip sideways (native listener: React's is passive and the page would scroll too).
   useEffect(() => {
     const strip = own.current;
-    if (!autoCenter || !strip || strip.clientWidth === 0) return;
-    const selected = strip.querySelector<HTMLElement>("button.selected");
-    if (!selected) { strip.scrollLeft = 0; return; }
-    const box = strip.getBoundingClientRect();
-    const cell = selected.getBoundingClientRect();
-    strip.scrollLeft += cell.left + cell.width / 2 - (box.left + box.width / 2);
-  }, [autoCenter, selectedPly, items.length]);
+    if (!strip) return;
+    const onWheel = (event: WheelEvent) => {
+      if (Math.abs(event.deltaY) <= Math.abs(event.deltaX) || strip.scrollWidth <= strip.clientWidth) return;
+      event.preventDefault();
+      strip.scrollLeft += event.deltaMode === 1 ? event.deltaY * 32 : event.deltaY;
+    };
+    strip.addEventListener("wheel", onWheel, { passive: false });
+    return () => strip.removeEventListener("wheel", onWheel);
+  }, []);
 
   return (
     <ol
@@ -62,7 +64,7 @@ export default function MoveStrip({ items, label, mouseOnly = false, autoCenter 
       ref={setRef}
     >
       {items.map((item) => {
-        const press = onPress(item.onSelect, { mouseOnly });
+        const press = onPress(item.onSelect, { mouseOnly: true });
         const longPress = item.onLongPress;
         return (
           <li key={item.ply}>
@@ -110,15 +112,23 @@ export type StepControl = {
 
 /**
  * « previous arrow · move strip · next arrow » bar, the same as in the Review: used by the Traps.
+ * With arrows, scrolling the strip also steps through the moves (the one passing through the centre).
  * `leading`: button placed before the previous arrow (« back » from a line); `trailing`: after the next arrow (Position menu).
  * Numbers: `startNumber` = number of the first move; `blackFirst` = this first move is Black's (« 3.. »).
  */
 export function MoveStripBar({ items, label, previous, next, leading, trailing }: { items: MoveStripItem[]; label: string; /** Without arrows (e.g. memory training: nothing to browse) the strip takes up the whole bar. */ previous?: StepControl; next?: StepControl; leading?: ReactNode; trailing?: ReactNode }) {
+  // Without arrows (training in progress) scrolling only reads the moves: nothing to step to.
+  const { setMoveStrip, handleStripScroll } = useMoveStripScroll({
+    index: items.find((item) => item.selected)?.ply ?? 0,
+    locked: !previous && !next,
+    moveCount: items.length,
+    goTo: (ply) => items.find((item) => item.ply === ply)?.onSelect(),
+  });
   return (
     <div className={`review-live-controls move-strip-bar${leading ? " has-leading" : ""}${trailing ? " has-trailing" : ""}${previous || next ? "" : " no-steps"}`}>
       {leading}
       {previous && <button type="button" {...onPress(previous.onStep, { repeat: previous.repeat })} disabled={previous.disabled} aria-label={tr("position.prevMove")}><ChevronLeft size={20} aria-hidden="true" /></button>}
-      <MoveStrip label={label} autoCenter items={items} />
+      <MoveStrip label={label} items={items} listRef={setMoveStrip} onScroll={handleStripScroll} />
       {next && <button type="button" className={next.cue && !next.disabled ? "step-cue" : undefined} {...onPress(next.onStep, { repeat: next.repeat })} disabled={next.disabled} aria-label={tr("position.nextMove")}><ChevronRight size={20} aria-hidden="true" /></button>}
       {trailing}
     </div>

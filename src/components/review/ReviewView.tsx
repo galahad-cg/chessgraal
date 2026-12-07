@@ -314,7 +314,7 @@ export default function ReviewView({ result, pgn, index, onIndexChange: setIndex
     index, moveCount: result.moves.length, firstPly, goTo, toggleGuess, onGesture: () => dismissTip("slot"),
   });
 
-  const { setMoveStrip, handleStripScroll } = useMoveStripScroll({ index, guessMasked, moveCount: result.moves.length, goTo, playMoveSound: (ply) => playBoardSound(moveSoundKind(ply)) });
+  const { setMoveStrip, handleStripScroll } = useMoveStripScroll({ index, locked: guessMasked, moveCount: result.moves.length, goTo, playMoveSound: (ply) => playBoardSound(moveSoundKind(ply)) });
 
   // Outline of the last move played (origin and arrival squares), colour according to the side that has just played.
   // Depends only on the highlighted move: the automatic selection of line 1 (variations arrived) does not redraw the board.

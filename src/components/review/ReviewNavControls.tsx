@@ -135,7 +135,6 @@ export default function ReviewNavControls({
         label={tr("rv.gameMoves")}
         listRef={setMoveStrip}
         onScroll={onStripScroll}
-        mouseOnly
         items={moves.slice(0, guessMasked ? index : moves.length).map((move) => {
           const selected = index === move.ply;
           const hidden = guessMasked && selected;
