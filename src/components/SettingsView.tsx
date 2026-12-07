@@ -287,11 +287,10 @@ export default function SettingsView({
             <div key={name} className="app-theme-group">
               <span className="app-theme-group-label"><Icon size={16} aria-hidden="true" />{name}</span>
               <div className="app-theme-chips">
-                {APP_THEME_OPTIONS.filter((option) => isLightAppTheme(option.value) === light).map((option) => {
-                  const short = option.short === "Sienne" ? L("Sienne", "Sienna") : option.short === "Brocéliande" ? L("Brocéliande", "Broceliande") : option.short;
-                  return <button key={option.value} type="button" role="radio" aria-checked={settings.appTheme === option.value} className="app-theme-chip" data-text={short} title={t(`appTheme.${option.value}`)}
-                    onClick={() => { if (isAppTheme(option.value)) update({ appTheme: option.value }); }}>{short}</button>;
-                })}
+                {APP_THEME_OPTIONS.filter((option) => isLightAppTheme(option.value) === light).map((option) => (
+                  <button key={option.value} type="button" role="radio" aria-checked={settings.appTheme === option.value} className="app-theme-chip" title={t(`appTheme.${option.value}`)}
+                    onClick={() => { if (isAppTheme(option.value)) update({ appTheme: option.value }); }}>{option.short === "Sienne" ? L("Sienne", "Sienna") : option.short === "Brocéliande" ? L("Brocéliande", "Broceliande") : option.short}</button>
+                ))}
               </div>
             </div>
           ))}

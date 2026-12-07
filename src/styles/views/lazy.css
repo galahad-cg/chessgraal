@@ -1144,9 +1144,7 @@ body.arrow-dragging [data-piece][style*="grabbing"] { opacity: 0 !important; }
 .app-theme-group-label { display: inline-flex; align-items: center; flex: none; gap: 6px; width: 74px; min-height: 34px; color: var(--app-muted); font-size: var(--fs-sm); font-weight: 700; }
 .app-theme-chip { min-height: 34px; padding: 5px 12px; border: 1px solid var(--app-border); border-radius: var(--app-radius-md); background: var(--app-surface-2); color: inherit; font: inherit; font-size: var(--fs-sm); cursor: pointer; }
 .app-theme-chip:hover { border-color: var(--c-acc); }
-.app-theme-chip[aria-checked="true"] { border-color: var(--c-acc); background: color-mix(in srgb, var(--c-acc) 22%, var(--app-surface-2)); font-weight: 700; }
-/* The width of the bold (selected) label is reserved, so that choosing a chip never moves its neighbours. */
-.app-theme-chip[data-text]::after { content: attr(data-text); display: block; height: 0; overflow: hidden; visibility: hidden; font-weight: 700; }
+.app-theme-chip[aria-checked="true"] { border-color: var(--c-acc); background: color-mix(in srgb, var(--c-acc) 22%, var(--app-surface-2)); }
 .app-theme-chip:focus-visible { outline: 2px solid var(--c-acc); outline-offset: 2px; }
 @media (pointer: coarse) { .app-theme-chip { min-height: var(--tap-m); } }
 /* Highlighted field (e.g. nickname opened from the library): only the field lights up (border + accent halo, slightly lighter background), then fades out. */
@@ -2378,7 +2376,7 @@ button.step-button:not(#_):disabled { opacity: .35; cursor: not-allowed; }
 /* Training: two levels of tabs, a single accent. The top level (amber underline) carries the colour; the sub-tabs stay neutral, and the text rises to 13 px and more. */
 @media (min-width: 341px) and (min-height: 601px) { .inspector-tabs button { font-size: var(--fs-m); } }
 .atelier-switch button { font-size: var(--fs-sm); }
-.atelier-switch button.is-active { background: var(--c-surf3); box-shadow: inset 0 0 0 1px var(--c-line2); color: var(--c-text); font-weight: 700; }
+.atelier-switch button.is-active { background: var(--c-surf3); box-shadow: inset 0 0 0 1px var(--c-line2); color: var(--c-text); }
 .training-inspector-content .inspector-muted, .training-inspector-content .review-eyebrow + p { font-size: var(--fs-sm); }
 .training-inspector-content .review-eyebrow { font-size: var(--fs-s); letter-spacing: .08em; }
 /* Inspector section titles: same serif as the card titles, more legible than the 14 px bold. */
