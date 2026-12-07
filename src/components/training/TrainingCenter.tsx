@@ -51,7 +51,7 @@ import { inputPending } from "../../lib/inputPending";
 import { LAST_STAGE, useTrainingAnalysis } from "./useTrainingAnalysis";
 import { NO_DATA, keepIfSame, sameTrainingData } from "./trainingRefresh";
 import { FOCUS_SESSIONS, ATELIERS, BILAN, isAtelier, isBilan, type AtelierId, type BilanId, type InspectorTab } from "./trainingTabs";
-import { clearPausedSession, loadPausedSession, savePausedSession, type PausedSession } from "../../lib/pausedSession";
+import { clearPausedSession, clearPausedWorkshop, loadPausedSession, loadPausedWorkshop, savePausedSession, savePausedWorkshop, type PausedSession, type PausedWorkshop } from "../../lib/pausedSession";
 import { SESSION_STORAGE_KEY, readSessions, sessionEnd, type SessionRecord } from "./trainingSessions";
 import { rememberReminderWeakness, resyncTrainingReminder } from "../../lib/trainingReminder";
 
@@ -131,16 +131,22 @@ function TrainingCenter({ active = true, sessionRequest = null, onOpenGame, onBa
   const { t, language } = useI18n();
   // Interrupted session: saved at every exercise (leaving, changing tab or closing the app does not lose it), resumed from the home page.
   const [paused, setPaused] = useState(loadPausedSession);
-  const [confirmAbandon, setConfirmAbandon] = useState(false);
-  /** Launch awaiting confirmation: a session is paused and this launch would replace it. */
-  const [pendingStart, setPendingStart] = useState<(() => void) | null>(null);
+  // The workshops (problems, endgames) have their own interrupted session: one never replaces the other.
+  const [pausedWorkshop, setPausedWorkshop] = useState(loadPausedWorkshop);
+  /** Kind of the current session if it is a resumable workshop one (not the problem of the day nor the repertoire). */
+  const [workshopKind, setWorkshopKind] = useState<PausedWorkshop["kind"] | null>(null);
+  const [confirmAbandon, setConfirmAbandon] = useState<"games" | "workshop" | null>(null);
+  /** Launch awaiting confirmation: a session of the same family is paused and this launch would replace it. */
+  const [pendingStart, setPendingStart] = useState<{ slot: "games" | "workshop"; start: () => void } | null>(null);
   useEffect(() => {
-    if (!sessionActive) { setPaused(loadPausedSession()); return; }
-    // A session of problems or endgames is not in the mistakes queue: it is not resumed.
-    if (sessionItems.some((item) => !item.move || item.classification === "puzzle" || item.classification === "endgame" || item.classification === "repertoire")) return;
+    if (!sessionActive) { setPaused(loadPausedSession()); setPausedWorkshop(loadPausedWorkshop()); return; }
     const seconds = priorSeconds.current + Math.max(0, Math.round((Date.now() - segmentStart.current) / 1000));
-    savePausedSession({ keys: sessionItems.map((item) => positionKey(item.move as ReviewMove)), index: sessionIndex, flaw: sessionFlaw, offset: sessionOffset, startedAt: sessionStartedAt, id: sessionId, progress: sessionProgress, seconds });
-  }, [sessionActive, sessionItems, sessionIndex, sessionFlaw, sessionOffset, sessionStartedAt, sessionId, sessionProgress]);
+    const common = { index: sessionIndex, offset: sessionOffset, startedAt: sessionStartedAt, id: sessionId, progress: sessionProgress, seconds };
+    if (workshopKind) { savePausedWorkshop({ ...common, kind: workshopKind, moves: sessionItems.map((item) => item.move as ReviewMove) }); return; }
+    // The problem of the day and the repertoire are not in the mistakes queue: they are not resumed.
+    if (sessionItems.some((item) => !item.move || item.classification === "puzzle" || item.classification === "endgame" || item.classification === "repertoire")) return;
+    savePausedSession({ ...common, keys: sessionItems.map((item) => positionKey(item.move as ReviewMove)), flaw: sessionFlaw });
+  }, [sessionActive, sessionItems, sessionIndex, sessionFlaw, sessionOffset, sessionStartedAt, sessionId, sessionProgress, workshopKind]);
 
   const [openingTable, setOpeningTable] = useState<OpeningTable | null>(null);
   useEffect(() => {
@@ -307,14 +313,14 @@ function TrainingCenter({ active = true, sessionRequest = null, onOpenGame, onBa
     return paused.keys.slice(paused.index).flatMap((key) => byKey.get(key) ?? []);
   }, [paused, latestItems]);
   /** Opens a session on these exercises: progress at zero, first exercise displayed; `resume` continues an interrupted session. */
-  function beginSession(sessionItems: PracticeItem[], flaw: string | null = null, startedAt = new Date().toISOString(), resume?: PausedSession) {
+  function beginSession(sessionItems: PracticeItem[], flaw: string | null = null, startedAt = new Date().toISOString(), resume?: Omit<PausedSession, "keys" | "flaw">) {
     const offset = resume ? (resume.offset ?? 0) + resume.index : 0;
     setSessionItems(sessionItems); setSessionIndex(0); setSessionOffset(offset); setSessionFlaw(flaw);
     setSessionProgress(resume?.progress ?? { attempts: 0, successes: 0, held: 0, completed: offset });
     setSessionId(resume?.id ?? `${Date.parse(startedAt)}-${Math.random().toString(36).slice(2, 8)}`);
     priorSeconds.current = resume?.seconds ?? 0; segmentStart.current = Date.now();
     lastAnswerAt.current = null;
-    setSessionStartedAt(resume?.startedAt ?? startedAt); setSessionActive(true); setSessionDaily(false); setSessionBank(false); setSessionFinished(null); setSelected(null);
+    setSessionStartedAt(resume?.startedAt ?? startedAt); setSessionActive(true); setSessionDaily(false); setSessionBank(false); setWorkshopKind(null); setSessionFinished(null); setSelected(null);
     showExercise();
   }
   // Resumes at the exercise where we stopped, with the counter, the score and the total of the original session.
@@ -352,20 +358,28 @@ function TrainingCenter({ active = true, sessionRequest = null, onOpenGame, onBa
     else setSelected(move);
     showExercise();
   }
+  const workshopLeft = pausedWorkshop ? pausedWorkshop.moves.length - pausedWorkshop.index : 0;
+  /** Number of positions left in the interrupted session of this family. */
+  const leftIn = (slot: "games" | "workshop") => (slot === "games" ? pausedItems.length : workshopLeft);
+  function dropPaused(slot: "games" | "workshop") {
+    if (slot === "games") { clearPausedSession(); setPaused(null); }
+    else { clearPausedWorkshop(); setPausedWorkshop(null); }
+  }
   /** A paused session would be overwritten by this launch: we ask for confirmation first (returns true if the launch is waiting). */
-  function askReplacePaused(start: () => void) {
-    if (sessionActive || !pausedItems.length) return false;
-    setPendingStart(() => start);
+  function askReplacePaused(slot: "games" | "workshop", start: () => void) {
+    if (sessionActive || !leftIn(slot)) return false;
+    setPendingStart({ slot, start });
     return true;
   }
   function confirmReplacePaused() {
-    const start = pendingStart;
-    clearPausedSession(); setPaused(null); setPendingStart(null);
-    start?.();
+    if (!pendingStart) return;
+    dropPaused(pendingStart.slot);
+    setPendingStart(null);
+    pendingStart.start();
   }
   function launchSession(source: PracticeItem[], flaw?: string, leadKeys?: Set<string>, confirmed = false) {
     if (sessionActive) return;
-    if (!confirmed && askReplacePaused(() => launchSession(source, flaw, leadKeys, true))) return;
+    if (!confirmed && askReplacePaused("games", () => launchSession(source, flaw, leadKeys, true))) return;
     const pool = source.filter((item) => item.move);
     if (!pool.length) return;
     // Adaptive selection: due reviews first, then the current level, a little easier and a little harder.
@@ -397,18 +411,34 @@ function TrainingCenter({ active = true, sessionRequest = null, onOpenGame, onBa
   /** Session of problems or endgames: the selection (reviews, level, theme) is already done by the bank. */
   function launchBankSession(moves: ReviewMove[], classification: "puzzle" | "endgame" | "repertoire", daily = false, confirmed = false) {
     if (!moves.length) return;
-    if (!confirmed && askReplacePaused(() => launchBankSession(moves, classification, daily, true))) return;
+    const kind = daily || classification === "repertoire" ? null : classification;
+    if (!confirmed && kind && askReplacePaused("workshop", () => launchBankSession(moves, classification, daily, true))) return;
     const date = new Date().toISOString();
     beginSession(moves.map((move) => ({ ply: move.ply, classification, accepted: false, date, move })), null, date);
     setSessionDaily(daily);
     setSessionBank(true);
+    setWorkshopKind(kind);
+  }
+  function resumeWorkshop() {
+    if (!pausedWorkshop) return;
+    const { kind, moves, index } = pausedWorkshop;
+    const date = new Date().toISOString();
+    beginSession(moves.slice(index).map((move) => ({ ply: move.ply, classification: kind, accepted: false, date, move })), null, date, pausedWorkshop);
+    setSessionBank(true);
+    setWorkshopKind(kind);
   }
   function closeSessionExercise() {
     refresh();
     const completed = sessionProgress.completed + 1;
     setSessionProgress((current) => ({ ...current, completed }));
     if (sessionIndex + 1 < sessionItems.length) setSessionIndex((index) => index + 1);
-    else { persistSession("completed", completed); clearPausedSession(); setSessionActive(false); }
+    else {
+      persistSession("completed", completed);
+      // Only the finished session is erased: the interrupted one of the other family stays.
+      if (workshopKind) clearPausedWorkshop();
+      else if (!sessionBank) clearPausedSession();
+      setSessionActive(false);
+    }
   }
   function quitSession() { setDetour(null); persistSession("abandoned", sessionProgress.completed); setSessionActive(false); setSessionItems([]); refresh(); }
 
@@ -484,6 +514,7 @@ function TrainingCenter({ active = true, sessionRequest = null, onOpenGame, onBa
         <div className="theme-level-filter atelier-switch" role="group" aria-label={group.label}>
           {group.entries.map((entry) => <button key={entry.id} type="button" className={entry.id === shownTab ? "is-active" : ""} aria-pressed={entry.id === shownTab} onClick={() => selectTab(entry.id)}>{t(`training.tab.${entry.id}`)}</button>)}
         </div>
+        {mobile && !activeMove && isAtelier(shownTab) && !sessionActive && pausedWorkshop && <div className="training-home-compact">{workshopResume()}</div>}
         {compactHome && !activeMove && shownTab === "progress" && <div className="training-home-compact">
           {needsGames && <p className="training-empty-note">{gamesExplanation()}</p>}
           {needsGames || needsPseudo ? firstStepActions() : homeActions()}
@@ -512,7 +543,8 @@ function TrainingCenter({ active = true, sessionRequest = null, onOpenGame, onBa
   }
 
   // The workshops (Problems, Endgames, Traps) do not come from your games: the home board then does not offer a mistakes session.
-  const fromGames = !isAtelier(inspectorTab);
+  // Once an exercise is quit or finished, the card follows the tab it was launched from, like the panel on the right.
+  const fromGames = !isAtelier(inspectorTab === "exercise" ? exerciseOrigin.current : inspectorTab);
   // Phone: no large card above the tabs; the start buttons sit under them, in the panel.
   const compactHome = mobile && fromGames;
   // First steps: without analysed games we offer the import; without a username, we ask for it here rather than in the Settings.
@@ -535,16 +567,25 @@ function TrainingCenter({ active = true, sessionRequest = null, onOpenGame, onBa
       </div>
     </>;
   }
-  function abandonPaused() { clearPausedSession(); setPaused(null); setConfirmAbandon(false); }
+  function abandonPaused() { if (confirmAbandon) dropPaused(confirmAbandon); setConfirmAbandon(null); }
   const dailyTitle = L("Problème du jour", "Daily puzzle") + " · " + (dailyPuzzle.status === "solved" ? L("réussi aujourd’hui", "solved today") : dailyPuzzle.status === "failed" ? L("raté aujourd’hui, il reviendra en révision", "missed today, it will come back for review") : dailyPuzzle.rating ? L(`classement ${dailyPuzzle.rating}`, `rating ${dailyPuzzle.rating}`) : "…")
     + (dailyPuzzle.streak > 0 ? ` · ${L(`série de ${dailyPuzzle.streak} jour${dailyPuzzle.streak > 1 ? "s" : ""}`, `${dailyPuzzle.streak}-day streak`)}` : "");
+  /** Resume / abandon of the interrupted workshop session: in the large card, or under the tabs on a phone. */
+  function workshopResume() {
+    if (sessionActive || !pausedWorkshop) return null;
+    const done = pausedWorkshop.offset ?? 0;
+    return <div className="training-home-actions">
+      <button type="button" className="primary-button" title={`${L("Reprendre la session", "Resume the session")} · ${workshopLeft} ${L("position(s) restante(s)", "position(s) left")}`} onClick={resumeWorkshop}><Play size={16} aria-hidden="true" />{pausedWorkshop.kind === "puzzle" ? L("Reprendre les problèmes", "Resume puzzles") : L("Reprendre les finales", "Resume endgames")} · {done + pausedWorkshop.index + 1}/{done + pausedWorkshop.moves.length}</button>
+      <button type="button" className="text-button" onClick={() => setConfirmAbandon("workshop")}>{t("training.abandon")}</button>
+    </div>;
+  }
   function homeActions() {
     // An interrupted session comes first (resume / abandon); the other launches stay offered, but would replace it: confirmation.
     const resuming = !sessionActive && pausedItems.length > 0;
     const actions = <>
       {resuming && <div className="training-home-actions">
         <button type="button" className="primary-button" title={`${L("Reprendre la session", "Resume the session")} · ${pausedItems.length} ${L("position(s) restante(s)", "position(s) left")}`} onClick={resumeSession}><Play size={16} aria-hidden="true" />{L("Reprendre", "Resume")} · {paused ? `${(paused.offset ?? 0) + paused.index + 1}/${(paused.offset ?? 0) + paused.keys.length}` : pausedItems.length}</button>
-        <button type="button" className="text-button" onClick={() => setConfirmAbandon(true)}>{t("training.abandon")}</button>
+        <button type="button" className="text-button" onClick={() => setConfirmAbandon("games")}>{t("training.abandon")}</button>
       </div>}
       {/* Resuming replaces « Mes erreurs »: both would launch the same queue. */}
       {!resuming && items.length > 0 && <div className="training-home-actions">
@@ -573,7 +614,7 @@ function TrainingCenter({ active = true, sessionRequest = null, onOpenGame, onBa
   }
   function rushButton() {
     return <button type="button" className="secondary-button" title={L("Contre la montre : 3 minutes, difficulté croissante, 3 erreurs permises", "Puzzle rush: 3 minutes, rising difficulty, 3 mistakes allowed")} aria-label={L("Contre la montre", "Puzzle rush")} disabled={sessionActive}
-      onClick={() => { const run = () => { selectTab("puzzles"); setTimedRun(true); }; if (!askReplacePaused(run)) run(); }}>
+      onClick={() => { selectTab("puzzles"); setTimedRun(true); }}>
       <Timer size={16} aria-hidden="true" />{L("Contre la montre", "Puzzle rush")}
     </button>;
   }
@@ -585,9 +626,11 @@ function TrainingCenter({ active = true, sessionRequest = null, onOpenGame, onBa
     const puzzleMoves = () => puzzleBank ? pickPuzzles(puzzleBank, loadPuzzleState(), { theme: null }).flatMap((puzzle) => puzzleToMove(puzzle) ?? []) : [];
     const endgameMoves = () => endgameBank ? pickEndgames(endgameBank, loadEndgameState(), { family: null }).flatMap((drill) => endgameToMove(drill) ?? []) : [];
     const launch = (moves: ReviewMove[], kind: "puzzle" | "endgame") => { if (moves.length) launchBankSession(moves, kind); };
+    const resuming = !sessionActive && pausedWorkshop !== null;
     return <>
+      {workshopResume()}
       <div className="training-home-actions">
-        <button type="button" className="primary-button" title={L("Séance mixte de problèmes tactiques", "Mixed session of tactical puzzles")} disabled={!puzzleBank || sessionActive}
+        <button type="button" className={resuming ? "secondary-button" : "primary-button"} title={L("Séance mixte de problèmes tactiques", "Mixed session of tactical puzzles")} disabled={!puzzleBank || sessionActive}
           onClick={() => launch(puzzleMoves(), "puzzle")}><PuzzleIcon size={16} aria-hidden="true" />{L("Problèmes", "Puzzles")} · {PUZZLE_SESSION_SIZE}</button>
         {dailyButton()}
       </div>
@@ -614,13 +657,13 @@ function TrainingCenter({ active = true, sessionRequest = null, onOpenGame, onBa
   if (stage < LAST_STAGE) return <TrainingSkeleton />;
   return <section ref={centerRef} className={`training-center${activeMove ? " is-exercising" : ""}`}>
     {confirmAbandon && (
-      <ConfirmDialog title={t("training.abandonTitle")} confirmLabel={t("training.abandonConfirm")} onConfirm={abandonPaused} onCancel={() => setConfirmAbandon(false)}>
-        <p>{t("training.abandonBody", { count: pausedItems.length })}</p>
+      <ConfirmDialog title={t("training.abandonTitle")} confirmLabel={t("training.abandonConfirm")} onConfirm={abandonPaused} onCancel={() => setConfirmAbandon(null)}>
+        <p>{t("training.abandonBody", { count: leftIn(confirmAbandon) })}</p>
       </ConfirmDialog>
     )}
     {pendingStart && (
       <ConfirmDialog title={t("training.replaceTitle")} confirmLabel={t("training.replaceConfirm")} onConfirm={confirmReplacePaused} onCancel={() => setPendingStart(null)}>
-        <p>{t("training.replaceBody", { count: pausedItems.length })}</p>
+        <p>{t("training.replaceBody", { count: leftIn(pendingStart.slot) })}</p>
       </ConfirmDialog>
     )}
     <main className="training-workspace">

@@ -1090,6 +1090,8 @@ body.arrow-dragging [data-piece][style*="grabbing"] { opacity: 0 !important; }
 .opening-exit { margin: 8px 0 0; }
 .opening-exit p { margin: 0 0 6px; font-size: var(--fs-s); font-weight: 700; color: var(--c-bad-text); }
 .training-home-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
+/* Workshops with a paused session: the resume row stands apart from the launches under it. */
+.training-home-actions + .training-home-actions { margin-top: 10px; }
 .training-home-actions > button { flex: 0 1 auto; min-width: 150px; }
 :is(.training-home-actions, .training-focus-sessions) > button { display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
 :is(.training-home-actions, .training-focus-sessions) > button > svg { flex: none; }
@@ -2231,8 +2233,8 @@ button.step-button:not(#_):disabled { opacity: .35; cursor: not-allowed; }
   background: color-mix(in srgb, var(--c-acc) 24%, var(--c-surf));
 }
 /* Placed on the home card (--c-surf background): an 8 % tint blended into it; we start from --c-surf3 and outline with an accent hairline, in the five themes. */
-.training-focus-sessions .secondary-button { border: 1px solid color-mix(in srgb, var(--c-acc) 42%, var(--c-surf)); background: color-mix(in srgb, var(--c-acc) 14%, var(--c-surf3)); font-weight: 700; }
-.training-focus-sessions .secondary-button:hover:not(:disabled) { border-color: var(--c-acc); background: color-mix(in srgb, var(--c-acc) 26%, var(--c-surf3)); }
+:is(.training-focus-sessions, .training-home-actions + .training-home-actions) .secondary-button { border: 1px solid color-mix(in srgb, var(--c-acc) 42%, var(--c-surf)); background: color-mix(in srgb, var(--c-acc) 14%, var(--c-surf3)); font-weight: 700; }
+:is(.training-focus-sessions, .training-home-actions + .training-home-actions) .secondary-button:hover:not(:disabled) { border-color: var(--c-acc); background: color-mix(in srgb, var(--c-acc) 26%, var(--c-surf3)); }
 :is(.primary-button, .secondary-button, .danger-button, .file-button, .text-button):focus-visible { outline: 2px solid var(--c-acc); outline-offset: 2px; }
 :is(.primary-button, .secondary-button, .danger-button, .file-button):disabled { opacity: .45; cursor: not-allowed; box-shadow: none; }
 .session-summary-x:focus-visible { outline: 2px solid var(--c-acc); outline-offset: 2px; }

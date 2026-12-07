@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it } from "vitest";
-import { PAUSED_SESSION_KEY, clearPausedSession, loadPausedSession, savePausedSession } from "../lib/pausedSession";
+import { PAUSED_SESSION_KEY, clearPausedSession, clearPausedWorkshop, loadPausedSession, loadPausedWorkshop, savePausedSession, savePausedWorkshop } from "../lib/pausedSession";
 
 describe("pausedSession", () => {
   beforeEach(() => localStorage.removeItem(PAUSED_SESSION_KEY));
@@ -31,5 +31,16 @@ describe("pausedSession", () => {
     expect(loadPausedSession()).toBeNull();
     localStorage.setItem(PAUSED_SESSION_KEY, "pas du json");
     expect(loadPausedSession()).toBeNull();
+  });
+
+  it("keeps the workshop session apart from the mistakes one", () => {
+    const moves = [{ ply: 1, fenBefore: "8/8/8/8/8/8/8/K6k w - - 0 1" }] as Parameters<typeof savePausedWorkshop>[0]["moves"];
+    const progress = { attempts: 0, successes: 0, held: 0, completed: 0 };
+    savePausedSession({ keys: ["a"], index: 0, flaw: null });
+    savePausedWorkshop({ kind: "puzzle", moves, index: 0, offset: 0, startedAt: "2026-12-07T10:00:00.000Z", id: "w1", progress, seconds: 5 });
+    expect(loadPausedWorkshop()).toMatchObject({ kind: "puzzle", moves, id: "w1" });
+    clearPausedWorkshop();
+    expect(loadPausedWorkshop()).toBeNull();
+    expect(loadPausedSession()?.keys).toEqual(["a"]);
   });
 });
