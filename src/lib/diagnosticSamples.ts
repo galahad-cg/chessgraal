@@ -44,6 +44,21 @@ export function resultForColor(result: string | undefined, color: "w" | "b"): Ga
   return "unknown";
 }
 
+/** Names found in the analysed games, the one with the most games first: the user's is normally at the top. */
+export function playersByGames(analyses: AnalysisInput[], games: GameInput[]): string[] {
+  const gamesById = new Map(games.map((game) => [game.id, game]));
+  const gameIds = new Map<string, Set<string>>();
+  for (const analysis of analyses) {
+    const game = gamesById.get(analysis.gameId);
+    const headers = analysis.review.game.headers ?? {};
+    for (const raw of [headers.White || game?.white, headers.Black || game?.black]) {
+      const name = raw?.trim();
+      if (name) gameIds.set(name, (gameIds.get(name) ?? new Set()).add(analysis.gameId));
+    }
+  }
+  return [...gameIds.keys()].sort((first, second) => gameIds.get(second)!.size - gameIds.get(first)!.size || first.localeCompare(second));
+}
+
 /**
  * Builds one sample per analysed game of the followed player (latest analysis of each game).
  * Games where the player cannot be identified are ignored. Result sorted from oldest to most recent.

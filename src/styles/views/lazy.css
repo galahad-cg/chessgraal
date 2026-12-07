@@ -316,6 +316,7 @@ body.arrow-dragging [data-piece][style*="grabbing"] { opacity: 0 !important; }
 .player-prompt input { flex:1; min-width:0; min-height: 38px; padding:0 12px; border:1px solid var(--app-border); border-radius:var(--app-radius-md); background:var(--app-surface); color:var(--c-text); font:inherit; font-size: var(--fs-m); }
 .player-prompt small { color:var(--c-mut); font-size: var(--fs-s); }
 .player-prompt-chips { display:flex; flex-wrap:wrap; justify-content:center; gap:6px; }
+.player-prompt-chips button { max-width:100%; overflow-wrap:anywhere; }
 .training-empty-actions { display:flex; flex-wrap:wrap; justify-content:center; gap:8px; margin-top:14px; }
 .training-empty-note { margin:16px 0 0; color:color-mix(in srgb, var(--c-text) 75%, var(--c-mut)); font-size: var(--fs-m); line-height:1.5; text-align:center; }
 .training-empty-note + .training-empty-actions { margin-top:10px; }
