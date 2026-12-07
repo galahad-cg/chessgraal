@@ -2664,6 +2664,14 @@ div.line-nav > button:active:not(:disabled) { transform: scale(.97); filter: bri
   .exercise-panel-workspace .trap-session:has(> .calc-choices) > .trap-heading { display: none; }
   .exercise-panel-workspace .trap-session .trap-line-chips { margin-top: 4px; }
 }
+/* Trap and opening sessions: the name and goal sit in the band above the board (the Review banner place), which frees a row under it. Below 700 px that band belongs to Galahad. */
+@media (min-height: 701px) and ((max-width: 900px) or (pointer: coarse)) {
+  .exercise-panel-workspace .review-live-workspace:has(.trap-session) .coach-chat { order: -4; flex-basis: calc(var(--board-top) - 32px); max-height: calc(var(--board-top) - 32px); padding-bottom: 16px; }
+  .exercise-panel-workspace .calc-session.trap-session > .trap-heading { order: -3; box-sizing: border-box; flex: 0 0 32px; min-width: 0; margin: 0; padding: 0 var(--coach-pad); }
+  /* Two short lines: side by side, the goal was cut off on a 393 px screen. */
+  .exercise-panel-workspace .calc-session.trap-session > .trap-heading > div { flex-direction: column; align-items: flex-start; justify-content: center; gap: 0; line-height: 1.2; }
+  .exercise-panel-workspace .calc-session.trap-session > .trap-heading p { max-width: 100%; line-height: 1.2; }
+}
 /* Training home, desktop: « My mistakes » and the other launches share one centred row. */
 .training-home-launch { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 10px; }
 .training-home-launch > :is(.training-home-actions, .training-focus-sessions) { display: contents; }
@@ -2677,7 +2685,9 @@ div.line-nav > button:active:not(:disabled) { transform: scale(.97); filter: bri
   .exercise-panel-workspace .trap-session:has(> .calc-choices) > .move-strip-bar { padding-block: 0; }
   /* ‹ › at the Review place: discovery ends with the move bar (chips and buttons above it), free play ends with the arrows (↩ and « Suivant » before them). */
   .exercise-panel-workspace .trap-session:has(> .calc-choices) > .move-strip-bar:not(.no-steps) { order: 1; margin-top: auto; padding: 0 var(--edge, 8px) 10px; }
-  .exercise-panel-workspace .trap-session:has(> .move-strip-bar:not(.no-steps)) > :not(.coach-chat, .move-strip-bar) { margin-top: 2px; }
+  /* Discovery buttons on the left and clear of the bar: a thumb scrolling the moves or stepping through them must not hit them. */
+  .exercise-panel-workspace .trap-session:has(> .move-strip-bar:not(.no-steps)) > .trap-line-chips { margin-top: 4px; }
+  .exercise-panel-workspace .trap-session:has(> .move-strip-bar:not(.no-steps)) > .calc-choices { justify-content: flex-start; margin: 6px var(--edge, 8px) 8px; }
   .exercise-panel-workspace .exercise-actions > button.candidate-step { order: 1; flex: 0 0 60px; min-width: 60px; height: var(--tap-l); }
   .exercise-panel-workspace .exercise-actions > button.candidate-step:first-of-type { margin-left: auto; }
   /* Free play and solution line: the row drops to the bottom of the screen, where the Review has its arrows. */
