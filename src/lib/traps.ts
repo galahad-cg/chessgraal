@@ -58,7 +58,7 @@ export const TRAPS: readonly Trap[] = [
     side: "w",
     moves: ["e4", "e5", "Nf3", "d6", "Bc4", "Bg4", "Nc3", "g6", "Nxe5", "Bxd1", "Bxf7+", "Ke7", "Nd5#"],
     mistakePly: 7,
-    variants: [{ ply: 9, reply: "f6", then: ["Bf7+", "Ke7", "Nd5#"] }, { ply: 9, reply: "Ne7", then: ["Bxf7#"] }, { ply: 9, reply: "Nh6" }],
+    variants: [{ ply: 9, reply: "f6", then: ["Bf7+", "Ke7", "Nd5#"] }, { ply: 9, reply: "Ne7", then: ["Bxf7#"] }],
     idea: "Sacrifier la dame : si les Noirs la prennent, Bxf7+ puis Nd5 donnent un mat avec trois pièces mineures.",
     defence: "4…Nc6 ou 4…Nf6 : développer une pièce au lieu de jouer 4…g6.",
     parades: [
@@ -180,7 +180,7 @@ export const TRAPS: readonly Trap[] = [
     side: "w",
     moves: ["d4", "f5", "Bg5", "h6", "Bh4", "g5", "e4", "gxh4", "Qh5#"],
     mistakePly: 7,
-    variants: [{ ply: 3, reply: "Nc6" }, { ply: 7, reply: "Nc6" }, { ply: 7, reply: "c6" }],
+    variants: [{ ply: 7, reply: "Nc6" }, { ply: 7, reply: "c6" }],
     idea: "Après 4.e4!, la diagonale d1-h5 est ouverte : si les Noirs prennent le fou, Qh5 est mat, le pion f5 ayant déjà quitté f7.",
     defence: "4…Nf6 : le cavalier contrôle h5.",
     parades: [
