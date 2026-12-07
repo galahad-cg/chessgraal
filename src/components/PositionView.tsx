@@ -165,7 +165,7 @@ export default function PositionView({ depth, playBoardSound }: PositionViewProp
 
   // The piece dragged from the palette must be the size of a board square: the board is measured for the CSS.
   useEffect(() => {
-    const board = document.getElementById("chessboard-board");
+    const board = document.getElementById("position-board");
     if (!board || typeof ResizeObserver === "undefined") return;
     const observer = new ResizeObserver(() => { const width = board.getBoundingClientRect().width; if (width > 0) setSquareSize(width / 8); });
     observer.observe(board);
@@ -265,7 +265,7 @@ export default function PositionView({ depth, playBoardSound }: PositionViewProp
   } : {};
 
   const boardOptions: ChessboardOptions = {
-    ...BASE_BOARD_OPTIONS,
+    ...BASE_BOARD_OPTIONS, id: "position",
     // Alt+drag copies: the original stays visible on its square.
     ...(copyDrag ? { draggingPieceGhostStyle: COPY_DRAG_GHOST } : {}),
     pieces,
@@ -273,7 +273,7 @@ export default function PositionView({ depth, playBoardSound }: PositionViewProp
     boardOrientation: orientation,
     allowDragging: (editable || playing) && !erasing,
     allowDragOffBoard: !playing,
-    showAnimations: (!editable || playing) && boardIsMeasurable(),
+    showAnimations: (!editable || playing) && boardIsMeasurable("position"),
     // Click on Galahad: return of the previous move then 1st move of the variation, more gently.
     ...(avatarAction?.active && candidates.ply <= 1 ? { animationDurationInMs: 380 } : {}),
     squareStyles: mergeSquareStyles(mergeSquareStyles(checkSquareStyles(shownFen), threatSquareStyles(coachInfo?.marks ?? [])), interactionSquareStyles(annotatedSquares, input.selectedSquare, input.legalTargets, input.captureTargets)),

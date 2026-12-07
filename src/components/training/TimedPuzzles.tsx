@@ -191,12 +191,12 @@ export default function TimedPuzzles({ puzzles, rating, best, stage, onBack, onE
     <>
       <Chessboard
         options={{
-          ...BASE_BOARD_OPTIONS,
+          ...BASE_BOARD_OPTIONS, id: "puzzle",
           pieces,
           position: fen,
           boardOrientation: orientation,
           allowDragging: userTurn,
-          showAnimations: boardIsMeasurable(),
+          showAnimations: boardIsMeasurable("puzzle"),
           squareStyles,
           onPieceDrag: ({ square }) => { clearAnnotations(); if (square) input.showLegalMoves(square); },
           onPieceDragCancel: input.clearSelection,

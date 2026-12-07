@@ -288,12 +288,12 @@ export default function OpeningLearner({ stage = null, busy = false, focus = nul
     <>
       <Chessboard
         options={{
-          ...BASE_BOARD_OPTIONS,
+          ...BASE_BOARD_OPTIONS, id: "opening",
           pieces,
           position: fen,
           boardOrientation: orientation,
           allowDragging: userTurn,
-          showAnimations: boardIsMeasurable(),
+          showAnimations: boardIsMeasurable("opening"),
           squareStyles,
           onPieceDrag: ({ square }) => { clearAnnotations(); if (square) input.showLegalMoves(square); },
           onPieceDragCancel: input.clearSelection,

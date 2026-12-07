@@ -163,12 +163,12 @@ export default function TrapTrainer({ stage = null, busy = false, onBack, onOpen
     <>
     <Chessboard
       options={{
-        ...BASE_BOARD_OPTIONS,
+        ...BASE_BOARD_OPTIONS, id: "trap",
         pieces,
         position: shownFen,
         boardOrientation: orientation,
         allowDragging: userTurn,
-        showAnimations: boardIsMeasurable(),
+        showAnimations: boardIsMeasurable("trap"),
         squareStyles,
         onPieceDrag: ({ square }) => { clearAnnotations(); if (square) input.showLegalMoves(square); },
         onPieceDragCancel: input.clearSelection,

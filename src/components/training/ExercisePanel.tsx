@@ -466,7 +466,7 @@ hintLevel={hintLevel}
           <Chessboard
             key={`${stuckPieceKey}-${boardKey}`}
             options={{
-              ...BASE_BOARD_OPTIONS,
+              ...BASE_BOARD_OPTIONS, id: "exercise",
               pieces,
               position: termShown?.fen ?? cue?.fen ?? fen,
               boardOrientation: orientation,
@@ -476,7 +476,7 @@ hintLevel={hintLevel}
               // Opponent question: only his pieces can be dragged (to draw the arrow), yours do not move.
               canDragPiece: ({ square }) => !asksQuestion || (square !== null && isAskPiece(square)),
               allowDragOffBoard: false,
-              showAnimations: boardIsMeasurable(),
+              showAnimations: boardIsMeasurable("exercise"),
               squareStyles: termShown ? lastMoveSquareStyles(lastMoveFromFen(termShown.fen, termShown.uci)) : cue ? {} : predictInput.selectedSquare ? mergeSquareStyles(hintedSquareStyles, interactionSquareStyles([], predictInput.selectedSquare, predictInput.legalTargets, predictInput.captureTargets)) : askInput.selectedSquare ? mergeSquareStyles(hintedSquareStyles, interactionSquareStyles([], askInput.selectedSquare, askTargets, askInput.captureTargets)) : candidates.input.selectedSquare ? mergeSquareStyles(hintedSquareStyles, interactionSquareStyles([], candidates.input.selectedSquare, candidates.input.legalTargets, candidates.input.captureTargets)) : hintedSquareStyles,
               onPieceDrag: ({ square }) => pieceDragRef.current(square),
               onPieceDragCancel: () => dragArrow.end(),

@@ -42,11 +42,17 @@ export function nextBoardStep(previous: BoardStep, fen: string, now: number, o: 
  * Is the board displayed and measurable? react-chessboard throws « Square width not found » if it animates a piece
  * while its square has no width (hidden board, screen rotation, background page): we do not animate then.
  */
-export function boardIsMeasurable(): boolean {
+export function boardIsMeasurable(id: BoardId): boolean {
   if (typeof document === "undefined") return false;
-  const square = document.querySelector('[id^="chessboard-square-"]');
+  const square = document.getElementById(`${id}-square-a1`);
   return square !== null && square.getBoundingClientRect().width > 0;
 }
+
+/**
+ * One id per board: react-chessboard finds its squares by id in the whole page, and the training screen stays mounted
+ * (hidden) behind the others. A shared id made a dragged piece stay still and animations measure the hidden board.
+ */
+export type BoardId = "review" | "position" | "exercise" | "trap" | "opening" | "puzzle";
 
 /** Options common to all the application's boards (Review, Position, exercises). */
 export const BASE_BOARD_OPTIONS = {
