@@ -21,7 +21,7 @@ On each board it drops a piece on an illegal square, then plays a legal move; Po
 | two boards share an id / does not follow the pointer | Each `<Chessboard>` needs its own `id` (`BoardId` in `src/lib/boardTheme.ts`): the library finds its board by id in the whole page, and the training screen stays mounted, hidden |
 | does not lift | `allowDragging` / `canDragPiece` of that board, or something drawn over the squares (open the screenshot) |
 | stays on its square / left invisible / stays in hand | `draggingPieceGhostStyle`, `src/lib/useStuckPieceGuard.ts` |
-| no slide back to the square | `src/lib/pieceReturn.ts` (only Review, Position and Exercise slide) |
+| no slide back to the square | `onPieceDrop` goes through `withPieceReturn` (`src/lib/pieceReturn.ts`), on every board |
 | the move did not land | the board's `onPieceDrop` |
 | screen not reached | a label or a flow changed: update the steps in `audit.mjs` |
 

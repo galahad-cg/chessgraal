@@ -144,8 +144,8 @@ async function lands(ctx, name, from, to, { anyChange = false } = {}) {
   } else if (pieces[to] !== piece || pieces[from] === piece) fail(`${name} move ${from}-${to}`, `the move did not land (${from}=${pieces[from] ?? "empty"}, ${to}=${pieces[to] ?? "empty"})`);
 }
 
-/** Drops on an illegal square: the piece must be back, visible; `slides`: this board animates the way back. */
-async function goesBack(ctx, name, from, to, slides) {
+/** Drops on an illegal square: the piece must slide back and stay visible. */
+async function goesBack(ctx, name, from, to) {
   const piece = (await readBoard(ctx.page)).pieces[from];
   const result = await drag(ctx, `${name} refused ${from}-${to}`, from, to);
   if (!result) return;
@@ -153,7 +153,7 @@ async function goesBack(ctx, name, from, to, slides) {
   const after = await readBoard(ctx.page);
   if (after.pieces[from] !== piece) fail(`${name} refused ${from}-${to}`, "the piece did not come back to its square");
   if (after.hidden) fail(`${name} refused ${from}-${to}`, "a piece is left invisible on the board");
-  if (slides && !result.returned) fail(`${name} refused ${from}-${to}`, "no slide back to the square (the return animation did not run)");
+  if (!result.returned) fail(`${name} refused ${from}-${to}`, "no slide back to the square (the return animation did not run)");
 }
 
 /** A legal and an illegal move read from the position on screen, for boards whose position is not known in advance. */
@@ -250,13 +250,13 @@ for (const device of Object.keys(DEVICES)) {
       await open(page, ...ateliers(page), button(page, /Pièges/));
       await page.locator("text=Mat du berger").first().locator("xpath=ancestor::*[.//button][1]").getByRole("button", { name: /Jouer/ }).click();
       await open(page, button(page, /S.entraîner/));
-      await goesBack(ctx, "trap", "e2", "e5", false);
+      await goesBack(ctx, "trap", "e2", "e5");
       await lands(ctx, "trap", "e2", "e4");
     });
     await step("position, exploration", async () => {
       await open(page, button(page, "Position", true), page.getByRole("tab", { name: "Exploration" }));
       await page.waitForTimeout(2000);
-      await goesBack(ctx, "position", "e2", "e5", true);
+      await goesBack(ctx, "position", "e2", "e5");
       await lands(ctx, "position", "e2", "e4");
     });
     await step("position, edit", async () => {
@@ -273,7 +273,7 @@ for (const device of Object.keys(DEVICES)) {
     await step("review", async () => {
       await open(page, button(page, "Parties"), button(page, "Commencer la revue"), button(page, /^Démarrer$/));
       await page.waitForTimeout(1500);
-      await goesBack(ctx, "review", "e2", "e5", true);
+      await goesBack(ctx, "review", "e2", "e5");
       await lands(ctx, "review", "e2", "e4");
     });
   });
@@ -286,7 +286,7 @@ for (const device of Object.keys(DEVICES)) {
       await answerQuestions(page);
       const ctx = await toDevice();
       const move = await pickMoves(page);
-      await goesBack(ctx, "exercise", move.from, move.illegal, true);
+      await goesBack(ctx, "exercise", move.from, move.illegal);
       await lands(ctx, "exercise", move.from, move.to);
     });
   });
@@ -297,7 +297,7 @@ for (const device of Object.keys(DEVICES)) {
       await open(page, ...ateliers(page), button(page, /Ouvertures/), button(page, /Choisir/), button(page, "Jouer", true));
       await page.waitForTimeout(2500);
       const move = await pickMoves(page);
-      await goesBack(ctx, "opening", move.from, move.illegal, false);
+      await goesBack(ctx, "opening", move.from, move.illegal);
       const { bottom } = await readBoard(page);
       await lands(ctx, "opening", bottom === "w" ? "e2" : "e7", bottom === "w" ? "e4" : "e5");
     });
@@ -309,7 +309,7 @@ for (const device of Object.keys(DEVICES)) {
       await open(page, ...ateliers(page), button(page, /Problèmes/), button(page, /Contre la montre/), button(page, "Remplacer"));
       await page.waitForTimeout(3000);
       const move = await pickMoves(page);
-      await goesBack(ctx, "puzzle", move.from, move.illegal, false);
+      await goesBack(ctx, "puzzle", move.from, move.illegal);
       await lands(ctx, "puzzle", move.from, move.to, { anyChange: true });
     });
   });
