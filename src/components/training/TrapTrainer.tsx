@@ -22,6 +22,7 @@ import { isTypingTarget } from "../../lib/keyboard";
 import { L } from "../../lib/hints/core";
 import { paradeNote, trapText } from "../../lib/trapsEn";
 import { TRAPS, linePositions, lineSteps, loadTrapProgress, numberedMove, paradeLine, recordTrapResult, userMoveCount, userParity, variantLine, type Trap } from "../../lib/traps";
+import { frenchSan } from "../../lib/reviewFormat";
 import ChoiceChips from "../ChoiceChips";
 
 type Mode = "learn" | "practice";
@@ -239,7 +240,7 @@ export default function TrapTrainer({ stage = null, busy = false, onBack, onOpen
                 label={L("Variantes et parades", "Variations and defences")}
                 value={chosen.key}
                 onChange={chooseLine}
-                options={lineChoices.map((choice) => ({ value: choice.key, label: choice.label }))}
+                options={lineChoices.map((choice) => ({ value: choice.key, label: frenchSan(choice.label) }))}
               />
             )}
             {/* Same bar as in the Review: arrows on either side of the move strip. */}
