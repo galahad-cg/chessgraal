@@ -23,6 +23,7 @@ import { L } from "../../lib/hints/core";
 import { paradeNote, trapText } from "../../lib/trapsEn";
 import { TRAPS, linePositions, lineSteps, loadTrapProgress, numberedMove, paradeLine, recordTrapResult, userMoveCount, userParity, variantLine, type Trap, type TrapVariant } from "../../lib/traps";
 import { frenchSan } from "../../lib/reviewFormat";
+import { withPieceReturn } from "../../lib/pieceReturn";
 import ChoiceChips from "../ChoiceChips";
 
 type Mode = "learn" | "practice";
@@ -163,16 +164,16 @@ export default function TrapTrainer({ stage = null, busy = false, onBack, onOpen
     <>
     <Chessboard
       options={{
-        ...BASE_BOARD_OPTIONS,
+        ...BASE_BOARD_OPTIONS, id: "trap",
         pieces,
         position: shownFen,
         boardOrientation: orientation,
         allowDragging: userTurn,
-        showAnimations: boardIsMeasurable(),
+        showAnimations: boardIsMeasurable("trap"),
         squareStyles,
         onPieceDrag: ({ square }) => { clearAnnotations(); if (square) input.showLegalMoves(square); },
         onPieceDragCancel: input.clearSelection,
-        onPieceDrop: ({ sourceSquare, targetSquare }) => userTurn && targetSquare !== null && input.handleDrop(sourceSquare, targetSquare),
+        onPieceDrop: withPieceReturn(({ sourceSquare, targetSquare }) => userTurn && targetSquare !== null && input.handleDrop(sourceSquare, targetSquare)),
         onSquareClick: ({ square }) => { clearAnnotations(); if (userTurn) input.handleSquareClick(square); },
         onSquareRightClick: ({ square }) => { input.clearSelection(); toggleSquareAnnotation(square); },
       }}

@@ -34,7 +34,7 @@ export function usePositionKeys({ pointer, pressed, jumpStepsRef, isPlaying, set
     // Click elsewhere than on a ring piece: it closes.
     const dismiss = (event: PointerEvent) => {
       const target = event.target as HTMLElement | null;
-      const onBoard = target?.closest("#chessboard-board");
+      const onBoard = target?.closest("#position-board");
       // Ctrl+click on the board places a copy: the ring stays open to chain them.
       if (!target?.closest(".position-ring-piece") && !(onBoard && (event.ctrlKey || event.metaKey))) setRing(null);
       if (!onBoard) clearSelection();

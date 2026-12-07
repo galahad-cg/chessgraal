@@ -399,7 +399,7 @@ export default function ReviewView({ result, pgn, index, onIndexChange: setIndex
   const lastBoard = useRef({ fen: liveBoardFen, at: -Infinity, animate: false, epoch: 0 });
   const { animate: animateBoard, epoch: boardEpoch } = useMemo(() => {
     lastBoard.current = nextBoardStep(lastBoard.current, liveBoardFen, performance.now(), {
-      measurable: boardIsMeasurable(), droppedAt: pieceDroppedAt.current, quickMs: BOARD_QUICK_STEP_MS, animationMs: BOARD_LINE_INTRO_MS + 100,
+      measurable: boardIsMeasurable("review"), droppedAt: pieceDroppedAt.current, quickMs: BOARD_QUICK_STEP_MS, animationMs: BOARD_LINE_INTRO_MS + 100,
     });
     return lastBoard.current;
   }, [liveBoardFen]);
@@ -408,7 +408,7 @@ export default function ReviewView({ result, pgn, index, onIndexChange: setIndex
   const lineIntro = Boolean(avatarAction?.active) && (hasExplorationMoves ? explorationPly ?? 0 : candidates.ply) <= 1;
   const chessboard = useMemo(() => (
     <Chessboard key={`${stuckPieceKey}-${boardEpoch}`} options={{
-      ...BASE_BOARD_OPTIONS,
+      ...BASE_BOARD_OPTIONS, id: "review",
       pieces,
       position: liveBoardFen,
       boardOrientation: orientation,

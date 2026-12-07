@@ -9,7 +9,8 @@ export function animatePieceReturn(sourceSquare: string): void {
   if (typeof document === "undefined" || typeof Element.prototype.animate !== "function") return;
   if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return;
   const dragged = document.querySelector<HTMLElement>('[data-piece][style*="grabbing"]');
-  const square = document.querySelector<HTMLElement>(`[data-square="${sourceSquare}"]`);
+  // The square on screen: other boards stay mounted, hidden, with the same square names (their width is 0).
+  const square = Array.from(document.querySelectorAll<HTMLElement>(`[data-square="${sourceSquare}"]`)).find((node) => node.getBoundingClientRect().width > 0);
   if (!dragged || !square) return;
 
   const from = dragged.getBoundingClientRect();

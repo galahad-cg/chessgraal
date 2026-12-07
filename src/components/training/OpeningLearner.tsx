@@ -29,6 +29,7 @@ import {
   type BookFamily, type BookNode,
 } from "../../lib/openingBook";
 import type { EngineEval } from "../../lib/types";
+import { withPieceReturn } from "../../lib/pieceReturn";
 import HintButton from "./HintButton";
 import { useActionShortcuts } from "../../hooks/useActionShortcuts";
 import SearchField from "../SearchField";
@@ -288,16 +289,16 @@ export default function OpeningLearner({ stage = null, busy = false, focus = nul
     <>
       <Chessboard
         options={{
-          ...BASE_BOARD_OPTIONS,
+          ...BASE_BOARD_OPTIONS, id: "opening",
           pieces,
           position: fen,
           boardOrientation: orientation,
           allowDragging: userTurn,
-          showAnimations: boardIsMeasurable(),
+          showAnimations: boardIsMeasurable("opening"),
           squareStyles,
           onPieceDrag: ({ square }) => { clearAnnotations(); if (square) input.showLegalMoves(square); },
           onPieceDragCancel: input.clearSelection,
-          onPieceDrop: ({ sourceSquare, targetSquare }) => userTurn && targetSquare !== null && input.handleDrop(sourceSquare, targetSquare),
+          onPieceDrop: withPieceReturn(({ sourceSquare, targetSquare }) => userTurn && targetSquare !== null && input.handleDrop(sourceSquare, targetSquare)),
           onSquareClick: ({ square }) => { clearAnnotations(); if (userTurn) input.handleSquareClick(square); },
           onSquareRightClick: ({ square }) => { input.clearSelection(); toggleSquareAnnotation(square); },
         }}
