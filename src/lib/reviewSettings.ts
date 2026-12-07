@@ -39,8 +39,6 @@ export type ReviewSettings = {
   showTips: boolean;
   pieceTheme: BoardPieceTheme;
   coachStyle: CoachStyle;
-  /** Galahad comments on the Review and Position; in the exercises, only his avatar and name disappear, not the messages. */
-  showCoach: boolean;
   /** Galahad reads his bubbles aloud (the browser's speech synthesis). */
   coachVoice: boolean;
   /** Review: Galahad, the best-move arrows and the variations also follow the opponent's moves. Unticked, they cover only the player's moves (the red arrows stay). */
@@ -68,7 +66,6 @@ const DEFAULT_SETTINGS: ReviewSettings = {
   showTips: true,
   pieceTheme: "excalibur",
   coachStyle: "cyber",
-  showCoach: true,
   coachVoice: true,
   opponentMoves: true,
   appTheme: "sienne",
@@ -107,8 +104,6 @@ export function loadReviewSettings(): ReviewSettings {
     pieceTheme: isBoardPieceTheme(pieceTheme) ? pieceTheme : DEFAULT_SETTINGS.pieceTheme,
     showArrows: typeof saved.showArrows === "boolean" ? saved.showArrows : DEFAULT_SETTINGS.showArrows,
     coachStyle: isCoachStyle(coachStyle) ? coachStyle : DEFAULT_SETTINGS.coachStyle,
-    // Galahad can no longer be turned off: an old « Comments » setting at false is ignored.
-    showCoach: true,
     coachVoice: typeof saved.coachVoice === "boolean" ? saved.coachVoice : DEFAULT_SETTINGS.coachVoice,
     opponentMoves: typeof saved.opponentMoves === "boolean" ? saved.opponentMoves : DEFAULT_SETTINGS.opponentMoves,
     appTheme: isAppTheme(appTheme) ? appTheme : DEFAULT_SETTINGS.appTheme,

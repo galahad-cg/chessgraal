@@ -1500,14 +1500,16 @@ details.settings-column[open]::details-content { block-size: auto; }
   .app-shell .review-layout.game-review-layout.review-spare.review-tab-coup .candidate-list.is-compact .candidate-item { grid-template-columns: minmax(0, 1fr); justify-items: center; padding: 2px; text-align: center; }
   .app-shell .review-layout.game-review-layout.review-spare.review-tab-coup .candidate-list.is-compact .candidate-rank { display: none; }
   .app-shell .review-layout.game-review-layout.review-spare.review-tab-coup .candidate-list.is-compact .candidate-head { display: flex; flex-direction: column; align-items: center; gap: 0; }
-  /* Gesture help: compact banner above the move strip, off the board; closes at the first long press. */
-  /* Overlay just above the move strip (never in the grid flow: on a short screen it pushed the strip up over the board). */
+  /* Gesture help: compact banner, off the board; closes at the first long press. */
+  /* Overlay, never in the grid flow: on a short screen it pushed the move strip up over the board. */
   :is(.game-review-layout, .exercise-panel) .review-live-workspace { position: relative; }
   :is(.game-review-layout, .exercise-panel) .review-gesture-hint { position: absolute; left: 0; right: 0; bottom: 66px; z-index: 6; display: flex; align-items: center; gap: 10px; margin: 0 10px; box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35); padding: 8px 4px 8px 10px; border: 1px solid var(--c-line); border-radius: var(--app-radius-lg); background: var(--c-surf); font-size: var(--fs-sm); line-height: 1.35; color: var(--c-text2); }
     /* Exercises: under the answer buttons, so that the board and the question stay readable. */
   .exercise-panel .review-gesture-hint { position: static; margin: 10px 10px 0; box-shadow: none; }
-  /* Short phone: the column narrows with the board. The demo goes, so that the tip stays two or three lines high, between the board and the move strip. */
-  .game-review-layout .review-gesture-hint { container-type: inline-size; }
+  /* Review: the tip takes the row of the name under the board (grid row 4 is the variations: it sits just above them), so that it hides neither.
+     On a short phone the column narrows with the board: the tip overflows it (within its 28px clip margin), without the demo, and keeps two lines. */
+  .game-review-layout .review-gesture-hint { container-type: inline-size; grid-row: 4; top: -31px; bottom: auto; left: 50%; right: auto; translate: -50% 0; box-sizing: border-box; width: min(400px, 100% + 52px, 100vw - 16px); height: 40px; margin: 0; padding-block: 0; line-height: 1.25; }
+  .game-review-layout .review-gesture-hint .gesture-demo { width: 60px; }
   @container (max-width: 300px) { .game-review-layout .review-gesture-hint .gesture-demo { display: none; } }
 :is(.game-review-layout, .exercise-panel) .review-gesture-hint p { flex: 1 1 auto; margin: 0; }
   :is(.game-review-layout, .exercise-panel) .review-gesture-hint .gesture-hint-close { flex: 0 0 auto; display: inline-grid; place-items: center; width: 44px; height: 44px; margin: -8px 0; border: 0; border-radius: var(--app-radius-md); background: transparent; color: var(--c-mut); cursor: pointer; }

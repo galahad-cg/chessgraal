@@ -434,15 +434,15 @@ const MOUTH_RELEASE = 16;
 /** Closed mouth: a line, not a void. */
 const MOUTH_SHUT = 0.14;
 
-/** Avatar out of sight (swipe to the variations, scrolling): its looping animations stop, they recomputed the style at every frame. */
-function usePauseWhenHidden(ref: { current: HTMLElement | null }, plain: boolean) {
+/** Avatar scrolled out of sight: its looping animations stop, they recomputed the style at every frame. */
+function usePauseWhenHidden(ref: { current: HTMLElement | null }) {
   useEffect(() => {
     const element = ref.current;
     if (!element || typeof IntersectionObserver === "undefined") return;
     const observer = new IntersectionObserver(([entry]) => { element.toggleAttribute("data-offscreen", !entry.isIntersecting); });
     observer.observe(element);
     return () => observer.disconnect();
-  }, [ref, plain]);
+  }, [ref]);
 }
 
 /** Makes the avatar move with the voice: the loudness of what is heard sets the amplitude, two oscillations of different periods avoid a metronome-like sway. */
@@ -495,26 +495,24 @@ export type CoachAvatarAction = {
   step?: { prev: () => void; next: () => void; canNext: boolean; ply: number; total: number };
 };
 
-/** Coach message bubble (messaging style); `verdict` gives it the colour of that move's badge, `typing` shows the typing indicator in place of the content, `plain` removes the avatar and the name (Galahad disabled), `speech` is the text read aloud if the setting is active. */
+/** Coach message bubble (messaging style); `verdict` gives it the colour of that move's badge, `typing` shows the typing indicator in place of the content, `speech` is the text read aloud if the setting is active. */
 /** Size of the last bubble that held text: a bubble without text (resting dots) keeps it, so the layout does not jump from one move to the next. */
 let lastTextBubbleSize: { width: number; height: number } | null = null;
 
-export function CoachBubble({ bare = false, keepSize = false, silent = false, tone = "neutral", verdict, typing = false, asleep: sleeping = false, avatarStyle = "merlin", white = false, mood, plain: plainProp = false, speech, lateSpeech, avatarAction, remember = false, pondering = false, children }: { /** Avatar alone, no bubble at all (nothing to say yet). */ bare?: boolean; /** The bubble without text (dots) keeps the size of the last bubble that had some. */ keepSize?: boolean; /** Galahad is thinking (thought bubble) while his text stays displayed. */ pondering?: boolean; tone?: CoachTone; verdict?: string | null; typing?: boolean; asleep?: boolean; avatarStyle?: CoachStyle; white?: boolean; mood?: CoachMood; plain?: boolean; /** Galahad reacts without a word: the bubble stays, with resting dots in place of the text. */ silent?: boolean; speech?: string; lateSpeech?: string; avatarAction?: CoachAvatarAction; remember?: boolean; children?: ReactNode }) {
-  // Galahad disabled in the settings: neither avatar nor voice, wherever a bubble appears.
-  const { coachVoice, showCoach } = useSettings();
-  const plain = plainProp || !showCoach;
+export function CoachBubble({ bare = false, keepSize = false, silent = false, tone = "neutral", verdict, typing = false, asleep: sleeping = false, avatarStyle = "merlin", white = false, mood, speech, lateSpeech, avatarAction, remember = false, pondering = false, children }: { /** Avatar alone, no bubble at all (nothing to say yet). */ bare?: boolean; /** The bubble without text (dots) keeps the size of the last bubble that had some. */ keepSize?: boolean; /** Galahad is thinking (thought bubble) while his text stays displayed. */ pondering?: boolean; tone?: CoachTone; verdict?: string | null; typing?: boolean; asleep?: boolean; avatarStyle?: CoachStyle; white?: boolean; mood?: CoachMood; /** Galahad reacts without a word: the bubble stays, with resting dots in place of the text. */ silent?: boolean; speech?: string; lateSpeech?: string; avatarAction?: CoachAvatarAction; remember?: boolean; children?: ReactNode }) {
+  const { coachVoice } = useSettings();
   const bubbleRef = useRef<HTMLDivElement>(null);
   const holdsSize = silent || bare || (keepSize && typing);
   useEffect(() => {
     const el = bubbleRef.current;
-    if (!el || holdsSize || typing || sleeping || plain) return;
+    if (!el || holdsSize || typing || sleeping) return;
     const measure = () => { lastTextBubbleSize = { width: el.offsetWidth, height: el.offsetHeight }; };
     measure();
     if (typeof ResizeObserver === "undefined") return;
     const observer = new ResizeObserver(measure);
     observer.observe(el);
     return () => observer.disconnect();
-  }, [holdsSize, typing, sleeping, plain]);
+  }, [holdsSize, typing, sleeping]);
   // Review: Galahad's state (mate, in bad shape) and his reactions to mistakes; elsewhere, none.
   const reaction = useContext(LifeReactionContext);
   // Little trick: five quick clicks in a row on the avatar put him to sleep; the slightest following click or key wakes him.
@@ -535,14 +533,14 @@ export function CoachBubble({ bare = false, keepSize = false, silent = false, to
     events.forEach((name) => window.addEventListener(name, wake));
     return () => events.forEach((name) => window.removeEventListener(name, wake));
   }, [napping]);
-  const asleep = (sleeping || napping) && !plain;
+  const asleep = sleeping || napping;
   // Woken with a start: the effect's cleanup only runs at the end of the sleep.
   const [startled, setStartled] = useState(false);
   useEffect(() => (asleep ? () => setStartled(true) : undefined), [asleep]);
   const [skips, setSkips] = useState(0);
-  const spoken = coachVoice && !plain && !typing && !asleep ? speech : undefined;
+  const spoken = coachVoice && !typing && !asleep ? speech : undefined;
   const avatar = useTalkingMotion(Boolean(spoken));
-  usePauseWhenHidden(avatar, plain);
+  usePauseWhenHidden(avatar);
   const [voiced, setVoiced] = useState<string>();
   // The bubble displayed when the voice is given back: Galahad resumes at the next message, the Listen again button serves to reread this one.
   const unmuted = useRef<string | undefined>(undefined);
@@ -588,7 +586,7 @@ export function CoachBubble({ bare = false, keepSize = false, silent = false, to
   }, [avatarToggle]);
   // First-use tooltip: only once, as long as the avatar invites playing the move.
   const [hint, setHint] = useState(() => !avatarHintSeen());
-  const hintShown = hint && avatarAction?.state === "play" && !asleep && !plain && !typing;
+  const hintShown = hint && avatarAction?.state === "play" && !asleep && !typing;
   const dismissHint = () => { if (hint) { setHint(false); markAvatarHintSeen(); } };
   // It stays until Galahad has been activated (click, touch or Enter: the variation then opens).
   const activated = avatarAction?.state === "playing";
@@ -648,15 +646,15 @@ export function CoachBubble({ bare = false, keepSize = false, silent = false, to
   else if (asleep) shownRef.current.asleep = true;
   const settled = lifeShown === "won" && shownRef.current.asleep;
   return (
-    <div className={`coach-message ${asleep ? "asleep" : tone}${plain ? " plain" : ""}${silent ? " silent" : ""}${bare ? " bare" : ""}`} data-verdict={asleep ? undefined : verdict ?? undefined} data-mood={expression} data-style={avatarStyle} data-robot={avatarStyle !== "merlin" ? "" : undefined}>
-      {!plain && <span ref={avatar} className="coach-avatar" onMouseDown={(event) => { if (event.detail > 1) event.preventDefault(); }} onAnimationEnd={({ animationName }) => { if (animationName === "coach-startle") setStartled(false); }} data-startled={startled ? "" : undefined} data-white={white && avatarStyle === "cyber" ? "" : undefined} data-mood={expression} data-style={avatarStyle} data-robot={avatarStyle !== "merlin" ? "" : undefined} data-winning={lifeState === "won" && !asleep ? "" : undefined} data-life={lifeShown} data-settled={settled ? "" : undefined}
+    <div className={`coach-message ${asleep ? "asleep" : tone}${silent ? " silent" : ""}${bare ? " bare" : ""}`} data-verdict={asleep ? undefined : verdict ?? undefined} data-mood={expression} data-style={avatarStyle} data-robot={avatarStyle !== "merlin" ? "" : undefined}>
+      <span ref={avatar} className="coach-avatar" onMouseDown={(event) => { if (event.detail > 1) event.preventDefault(); }} onAnimationEnd={({ animationName }) => { if (animationName === "coach-startle") setStartled(false); }} data-startled={startled ? "" : undefined} data-white={white && avatarStyle === "cyber" ? "" : undefined} data-mood={expression} data-style={avatarStyle} data-robot={avatarStyle !== "merlin" ? "" : undefined} data-winning={lifeState === "won" && !asleep ? "" : undefined} data-life={lifeShown} data-settled={settled ? "" : undefined}
         {...(avatarAction && !asleep ? {
           role: "button", tabIndex: 0, "aria-label": avatarAction.label, title: `${avatarAction.label} (${L("Entrée", "Enter")})`
 , "aria-keyshortcuts": "Enter", "data-action": avatarAction.state,
           // The 5th click puts Galahad to sleep instead of toggling the variation (the 4 previous ones opened and closed it).
           onClick: () => { dismissHint(); if (!tapAvatar()) avatarAction.onToggle(); },
           onKeyDown: (event: KeyboardEvent<HTMLSpanElement>) => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); dismissHint(); avatarAction.onToggle(); } },
-        } : { "aria-hidden": true, onClick: plain ? undefined : tapAvatar })}>
+        } : { "aria-hidden": true, onClick: tapAvatar })}>
         <CoachAvatarFor style={avatarStyle} white={white} />
         {asleep && <span className="coach-zzz"><i>z</i><i>Z</i><i>Z</i></span>}
         {avatarAction && !asleep && (
@@ -665,12 +663,12 @@ export function CoachBubble({ bare = false, keepSize = false, silent = false, to
             <span className="coach-avatar-badge-action" aria-hidden="true">{avatarAction.state === "playing" ? <X size={11} /> : avatarAction.state === "replay" ? <RotateCcw size={11} /> : <Play size={11} className="coach-badge-play" />}</span>
           </>
         )}
-      </span>}
+      </span>
       {hintShown && hintPos && createPortal(
         <span className="coach-avatar-hint" role="status" data-below={hintPos.below ? "" : undefined} style={{ left: hintPos.left, top: hintPos.top, "--arrow": `${hintPos.arrow}px`, "--coach-tint": hintPos.tint } as CSSProperties}>{L("Touche Galahad pour voir ce coup", "Tap Galahad to see this move")}</span>,
         document.body,
       )}
-      {!plain && <span className="coach-tail" aria-hidden="true" />}
+      <span className="coach-tail" aria-hidden="true" />
       <div className="coach-bubble" ref={bubbleRef} style={holdsSize && lastTextBubbleSize ? { minWidth: lastTextBubbleSize.width, minHeight: lastTextBubbleSize.height } : undefined} data-skipped={skips > 0 ? "" : undefined} data-held={held ? "" : undefined} onClick={() => { setVoiced(spoken); setSkips((count) => count + 1); }}>
         {/* No more « Galahad · Entraîneur » label (the avatar is enough): only the useful information about the voice remains (loading, failure…). */}
         {silent ? (

@@ -392,7 +392,6 @@ describe("CoachBubble : voix", () => {
     await flush();
     expect(spoken).toHaveLength(1);
     view.unmount();
-    render(bubble(true, { plain: true }));
     render(bubble(true, { asleep: true }));
     await flush();
     expect(spoken).toHaveLength(1);

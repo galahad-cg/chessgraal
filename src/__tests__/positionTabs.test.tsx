@@ -6,7 +6,7 @@ import { loadReviewSettings } from "../lib/reviewSettings";
 
 vi.mock("../lib/stockfish", () => ({ StockfishEngine: class { evaluate() { return new Promise(() => {}); } terminate() {} cancel() {} } }));
 
-const view = () => render(<SettingsContext.Provider value={{ ...loadReviewSettings(), showTips: false, showCoach: true, coachStyle: "merlin" }}><PositionView depth={10} playBoardSound={() => {}} /></SettingsContext.Provider>);
+const view = () => render(<SettingsContext.Provider value={{ ...loadReviewSettings(), showTips: false, coachStyle: "merlin" }}><PositionView depth={10} playBoardSound={() => {}} /></SettingsContext.Provider>);
 
 describe("PositionView : onglets Exploration / Édition", () => {
   it("l'édition porte les outils de pose, l'exploration l'analyse, et on passe de l'un à l'autre", () => {

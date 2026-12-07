@@ -293,7 +293,7 @@ export default function ExercisePanel({
   })();
   // Galahad shows what he explains: the variation is played for the length of the sentence, without touching the exercise.
   const cueStep = lineIndex !== null && predicting === null && settings.showArrows ? lineSteps?.[lineIndex] : undefined;
-  const cue = useLineCue(cueStep && (punishments[cueStep.fen]?.cues ?? cueStep.cues), bubbleBody, settings.coachVoice && settings.showCoach);
+  const cue = useLineCue(cueStep && (punishments[cueStep.fen]?.cues ?? cueStep.cues), bubbleBody, settings.coachVoice);
   const asleep = useCoachAsleep(bubble.key, checking);
   // The answers to multiple-choice questions (refutation, weakness, « Quel est le thème tactique ? ») are not placed in the bubble: like the A–D ones, they go in the action bar (under Galahad on desktop, under the board on phone).
   const textAnswers = (choices: OpponentChoice[], onAnswer: (choice: OpponentChoice) => void, arrows = false, letters = false) => choices.map((choice, index) => ({
@@ -386,7 +386,7 @@ hintLevel={hintLevel}
       <div className="coach-chat" ref={alignCoachWithBoard} role="log" aria-live="polite" aria-label={L("Messages du coach", "Coach messages")}>
         <TermOpenContext.Provider value={onTermOpen}>
         <LifeReactionContext.Provider value={mateReaction}>
-        <CoachBubble key={bubble.key} mood={coachMood} tone={bubble.tone} verdict={bubble.verdict} typing={checking} asleep={asleep} avatarStyle={settings.coachStyle} white={move.color === "w"} plain={!settings.showCoach} avatarAction={avatarAction} speech={bubble.text === opponentTurn() || bubble.text === yourTurn() || MATE_ANNOUNCEMENT.test(bubble.text) ? undefined : spokenLines(stepHead, bubbleBody)}>
+        <CoachBubble key={bubble.key} mood={coachMood} tone={bubble.tone} verdict={bubble.verdict} typing={checking} asleep={asleep} avatarStyle={settings.coachStyle} white={move.color === "w"} avatarAction={avatarAction} speech={bubble.text === opponentTurn() || bubble.text === yourTurn() || MATE_ANNOUNCEMENT.test(bubble.text) ? undefined : spokenLines(stepHead, bubbleBody)}>
           {foldedBody.visible && <TypedText className={stepHead ? "coach-step-body" : undefined} text={foldedBody.visible} />}
           {foldedBody.folded && (
             <MoreLines id={bubble.key}>

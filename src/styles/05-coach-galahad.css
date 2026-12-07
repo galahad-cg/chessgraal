@@ -93,7 +93,6 @@
 .coach-zzz i:nth-child(2) { animation-delay: 4.6s; font-size: var(--fs-sm); }
 .coach-zzz i:nth-child(3) { animation-delay: 5.8s; font-size: var(--fs-l); }
 .coach-message.asleep .coach-bubble { border-color: color-mix(in srgb, var(--sleep) 30%, transparent); background: linear-gradient(150deg, color-mix(in srgb, var(--sleep) 14%, #1b1d22), color-mix(in srgb, var(--sleep) 8%, #14161a)); box-shadow: 0 8px 20px rgba(0, 0, 0, .45); color: color-mix(in srgb, var(--sleep) 50%, #e6e6e6); }
-.coach-message.plain .coach-bubble { flex: 1; max-width: 100%; }
 /* Reaction without a comment: Galahad stays, takes the tracked player's side; the bubble stays too (no flash between moves), with resting dots. */
 .coach-message.bare .coach-bubble, .coach-message.bare .coach-tail { visibility: hidden; }
 .coach-message.silent .coach-typing i { animation: none; opacity: .4; }
