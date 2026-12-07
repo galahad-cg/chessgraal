@@ -18,7 +18,6 @@ import { LifeReactionContext } from "./GalahadReactions";
 import { useGalahadLife } from "../../hooks/useGalahadLife";
 import BoardWorkspace from "./BoardWorkspace";
 import InspectorTabs from "../InspectorTabs";
-import SlotDots from "../SlotDots";
 import { useCandidateLines } from "../../hooks/useCandidateLines";
 import { useSquareAnnotations } from "../../hooks/useSquareAnnotations";
 import { RESIGN_FALL_MS, soundKindForMove, type BoardSoundKind } from "../../lib/boardSound";
@@ -63,7 +62,7 @@ import { usePersonalNotes } from "../../hooks/usePersonalNotes";
 import { notedPlies } from "../../lib/personalNotes";
 import { frenchSan } from "../../lib/reviewFormat";
 
-type InspectorTab = "coup" | "variantes" | "bilan";
+type InspectorTab = "coup" | "bilan";
 
 /** Sliding of a piece when advancing or going back one move: long enough to be smooth, without delaying reading. */
 const BOARD_STEP_ANIMATION_MS = 220;
@@ -107,11 +106,10 @@ export default function ReviewView({ result, pgn, index, onIndexChange: setIndex
   }
   // The Variations tab exists only on mobile (on a large screen, they are under the moves, in the Move tab).
   // Desktop has « Summary » and « Curve », phone has « Variations »: a tab remembered from the other mode falls back to « Move ».
-  // Mobile without Galahad: a single page (the variations), without dots or swipe.
-  // Tall enough screen: the variations are shown under Galahad, near the arrows, with no page to swipe.
+  // Mobile: no tabs, the variations are shown under Galahad, near the arrows.
   const spareBelow = mobile && settings.showCoach;
-  const inspectorTab: InspectorTab = mobile ? ((chosenTab === "variantes" && !spareBelow) || !settings.showCoach ? "variantes" : "coup") : chosenTab === "variantes" ? "coup" : chosenTab;
-  const moveTab = inspectorTab === "coup" || inspectorTab === "variantes";
+  const inspectorTab: InspectorTab = mobile ? "coup" : chosenTab;
+  const moveTab = inspectorTab === "coup";
   // « Masquer les coups » mode: move list and verdict hidden until the player has played and confirmed their move.
   // Phone: the mode comes from the Settings (the page's button was removed to save height); elsewhere, it is the page's button.
   const [pageGuessMode, setGuessMode] = useState(false);
@@ -119,8 +117,6 @@ export default function ReviewView({ result, pgn, index, onIndexChange: setIndex
   const [guessValidated, setGuessValidated] = useState(false);
   useEffect(() => { setGuessValidated(false); }, [settings.hideMoves]);
   const guessMasked = guessMode && !guessValidated;
-  // Hidden moves: no comment or variations to show, so no dots or swipe (the space would stay empty).
-  const slotPages = mobile && settings.showCoach && !guessMasked && !spareBelow;
   const resetGuess = () => setGuessValidated(false);
   const toggleGuess = () => { resetGuess(); setGuessMode((prev) => !prev); };
   const { annotatedSquares, toggleSquareAnnotation, clearAnnotations } = useSquareAnnotations();
@@ -308,10 +304,10 @@ export default function ReviewView({ result, pgn, index, onIndexChange: setIndex
     window.setTimeout(() => playBoardSound(kind), 0);
   }, [index, result, playBoardSound]);
 
-  const { swipeTo, backBlocked, slotHandlers, showSlotPage } = useReviewNavigation({
-    slotPages, inspectorTab, setInspectorTab, candidates, exploration, explorationPly, setExplorationPly,
+  const { swipeTo, backBlocked } = useReviewNavigation({
+    candidates, exploration, explorationPly, setExplorationPly,
     explorationReplayLength: explorationReplay?.moves.length ?? 0, branchOrigin, shownLine, inVariation, lineFen,
-    index, moveCount: result.moves.length, firstPly, goTo, toggleGuess, onGesture: () => dismissTip("slot"),
+    index, moveCount: result.moves.length, firstPly, goTo, toggleGuess,
   });
 
   const { setMoveStrip, handleStripScroll } = useMoveStripScroll({ index, locked: guessMasked, moveCount: result.moves.length, goTo, playMoveSound: (ply) => playBoardSound(moveSoundKind(ply)) });
@@ -465,7 +461,6 @@ export default function ReviewView({ result, pgn, index, onIndexChange: setIndex
       <section className="game-review-highlights" aria-label={tr("rv.gameReview")}>
         <BoardWorkspace
           orientation={orientation}
-          evalBarSwipe={slotHandlers}
           evaluation={displayedEvaluation}
           computing={candidates.computing}
           masked={guessMasked}
@@ -500,10 +495,9 @@ export default function ReviewView({ result, pgn, index, onIndexChange: setIndex
           inspector={
           <aside className="review-live-inspector">
             {mobile && (() => {
-              const tip = nextTip(seenTips, { coach: slotPages, ply: index, lastDismissPly: lastTipPly });
+              const tip = nextTip(seenTips, { ply: index, lastDismissPly: lastTipPly });
               return tip && <GestureHint key={tip} tip={tip} onDismiss={() => dismissTip(tip)} />;
             })()}
-            {/* Mobile: no tabs, the two dots under Galahad (or the swipe) change page. */}
             {!mobile && <div className="review-inspector-bar">
               <InspectorTabs label={tr("rv.infoTabs")} value={inspectorTab} onChange={setInspectorTab} tabs={[{ id: "coup", label: tr("rv.tabMove") }, { id: "bilan", label: tr("nav.summary") }]} />
             </div>}
@@ -541,11 +535,9 @@ export default function ReviewView({ result, pgn, index, onIndexChange: setIndex
               onShowReport={() => setGuessValidated(true)}
               coachCloses={Boolean(avatarAction?.active)}
             />
-            {!mobile && <LiveEngineBar guessMode={guessMode} hint={lineFen !== null ? tr("rv.leaveLineHint") : null} disabled={lineFen !== null} depth={depth} onToggleGuess={toggleGuess} swipe={slotHandlers} />}
+            {!mobile && <LiveEngineBar guessMode={guessMode} hint={lineFen !== null ? tr("rv.leaveLineHint") : null} disabled={lineFen !== null} depth={depth} onToggleGuess={toggleGuess} />}
             </>}
-            {moveTab && <div className="inspector-tab-content inspector-coach-tab" {...slotHandlers}>
-              {slotPages && <i className="slot-swipe-area" aria-hidden="true" />}
-              {slotPages && <SlotDots second={inspectorTab === "variantes"} onChange={showSlotPage} />}
+            {moveTab && <div className="inspector-tab-content inspector-coach-tab">
               <ReviewMoveList moves={result.moves} index={index} masked={guessMasked} variationTrail={variationTrail} tab={inspectorTab} shownClass={shownClass} noted={noted} onSelect={(ply) => goTo(ply)} />
               {/* Stays available in a variation: the note attaches to the game move from which the variation starts (its label names it). */}
               {!mobile && !guessMasked && inspectorTab === "coup" && <MoveNote gameId={gameId} ply={index} label={noteLabel} onEdit={() => setNoteDialogPly(index)} />}

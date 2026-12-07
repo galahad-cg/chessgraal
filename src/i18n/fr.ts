@@ -445,7 +445,6 @@ export const fr = {
   "fmt.mate": "Mat",
   "rv.gestures.title": "Gestes sur le plateau",
   "rv.gestures.arrows": "Fais glisser la pièce jusqu’à la case visée : tu traces ta flèche",
-  "rv.gestures.slot": "Balaie Galahad vers la gauche : les variantes",
   "rv.gestures.note": "Appuie longuement sur un coup de la bande : ajoute une note",
   "rv.gestures.ok": "Fermer",
   "rv.progressAria": "Progression de l'analyse",

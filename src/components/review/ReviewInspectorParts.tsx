@@ -1,5 +1,4 @@
 import { Eye, EyeOff, X } from "lucide-react";
-import type { useSlotSwipe } from "../../lib/slotSwipe";
 import { tr } from "../../i18n";
 import type { GestureTip } from "../../lib/gestureTips";
 
@@ -13,13 +12,6 @@ function GestureDemo({ tip }: { tip: GestureTip }) {
         )))}
         <path className="gd-arrow" d="M30 48 L90 16" pathLength="1" />
         <path className="gd-arrow-head" d="M90 16 L79 17 M90 16 L84 25" />
-      </>}
-      {tip === "slot" && <>
-        <rect x="10" y="10" width="100" height="34" rx="10" className="gd-bubble" />
-        <rect x="24" y="22" width="54" height="5" rx="2.5" className="gd-line" />
-        <rect x="24" y="31" width="36" height="5" rx="2.5" className="gd-line" />
-        <circle cx="54" cy="56" r="3" className="gd-dot gd-dot-a" />
-        <circle cx="66" cy="56" r="3" className="gd-dot gd-dot-b" />
       </>}
       {tip === "note" && <>
         {[0, 1, 2].map((i) => <rect key={i} x={8 + i * 36} y="20" width="32" height="22" rx="6" className={i === 1 ? "gd-chip gd-chip-hit" : "gd-chip"} />)}
@@ -55,13 +47,12 @@ export function AnalysisProgress({ progress, onStop }: { progress: { done: numbe
   );
 }
 
-/** Banner under the navigation: « Masquer les coups » mode, engine and depth; it carries the swipe gestures of Galahad's slot. */
+/** Banner under the navigation: « Masquer les coups » mode, engine and depth. */
 export function LiveEngineBar({
   guessMode,
   disabled,
   depth,
   onToggleGuess,
-  swipe,
   hint,
 }: {
   guessMode: boolean;
@@ -70,11 +61,10 @@ export function LiveEngineBar({
   disabled: boolean;
   depth: number;
   onToggleGuess: () => void;
-  swipe: ReturnType<typeof useSlotSwipe>;
 }) {
   const label = guessMode ? tr("rv.showMovesVerdict") : tr("rv.hideMovesVerdict");
   return (
-    <div className="live-engine-bar" {...swipe}>
+    <div className="live-engine-bar">
       {hint ? <span className="live-engine-hint" role="status">{hint}</span> : (
         <button type="button" className={`guess-toggle ${guessMode ? "active" : ""}`} onClick={onToggleGuess} disabled={disabled} aria-pressed={guessMode} aria-keyshortcuts="Space" aria-label={label} title={label}>
           <span className="guess-toggle-icon" aria-hidden="true">{guessMode ? <EyeOff size={16} /> : <Eye size={16} />}</span>

@@ -137,7 +137,7 @@ export default function PositionView({ depth, playBoardSound }: PositionViewProp
     try { localStorage.setItem("chessgraal-position-galahad-v1", on ? "1" : "0"); } catch { /* stockage indisponible */ }
     if (on) setAnalysing(true);
   };
-  // Mobile: Galahad above the board, the variations below (as in the Review), with no page to swipe.
+  // Mobile: Galahad above the board, the variations below (as in the Review).
   const mobile = useIsMobile();
   const layoutRef = useRef<HTMLElement>(null);
   useModeSlide(layoutRef, !mobile ? "desktop" : view === "catalogue" ? "catalogue" : playing ? "explore" : "edit");
@@ -217,7 +217,7 @@ export default function PositionView({ depth, playBoardSound }: PositionViewProp
   const variantFens = useMemo(() => (candidates.lineFens ? [candidates.fen, ...candidates.lineFens] : []), [candidates.fen, candidates.lineFens]);
   // Variation open: the opening is read on the variation's line, up to the displayed half-move.
   const gameOpening = usePositionOpening(inVariant ? variantFens : moveLine, inVariant ? candidates.ply : history.length);
-  // « Variations » page of the slot: the variations banner already takes this place, the opening name is read on Galahad's page.
+  // Phone without Galahad: the opening name takes his place above the board.
   const openingInSlot = mobile && view !== "catalogue" && !coachShown && gameOpening !== null;
   // Read by the held press (lib/press.ts): must reflect the up-to-date history/moveLine, not those of the render where the press began.
   const jumpStepsRef = useRef<JumpSteps>({ prev: () => {}, next: () => {}, keysActive: false, leaveVariant: null });
