@@ -14,6 +14,8 @@ import { DIFFICULTY_LABELS, assessLevel, buildAdaptiveSession, difficultyOf, isD
 import { positionKey, readStats, readTrainingData, type PracticeItem, type PracticeStats, type TrainingData } from "../../lib/trainingQueue";
 import { loadAdaptive } from "../../lib/adaptiveStore";
 import { getDefaultPlayer, setDefaultPlayer } from "../../lib/defaultPlayer";
+import { resolvePlayerColor } from "../../lib/diagnosticSamples";
+import { SAMPLE_PLAYER } from "../../lib/samplePgn";
 import PlayerPrompt from "./PlayerPrompt";
 import { L } from "../../lib/hints/core";
 import { TrainingSkeleton } from "../TrainingSkeleton";
@@ -517,6 +519,7 @@ function TrainingCenter({ active = true, sessionRequest = null, onOpenGame, onBa
         </div>
         {compactHome && !activeMove && shownTab === "progress" && <div className="training-home-compact">
           {needsGames && <p className="training-empty-note">{gamesExplanation()}</p>}
+          {wrongPseudo && <p className="training-empty-note" role="status">{wrongPseudoExplanation()}</p>}
           {needsGames || needsPseudo ? firstStepActions() : homeActions()}
         </div>}
         {tabContent}
@@ -545,9 +548,13 @@ function TrainingCenter({ active = true, sessionRequest = null, onOpenGame, onBa
   const fromGames = !isAtelier(inspectorTab === "exercise" ? exerciseOrigin.current : inspectorTab);
   // Phone: no large card above the tabs; the start buttons sit under them, in the panel.
   const compactHome = mobile && fromGames;
-  // First steps: without analysed games we offer the import; without a username, we ask for it here rather than in the Settings.
+  // First steps: without analysed games we offer the import; without a username, or with one that is in none of them, we ask for it here rather than in the Settings.
   const needsGames = fromGames && availablePlayers.length === 0;
-  const needsPseudo = fromGames && !followedPlayer && availablePlayers.length > 0;
+  const unmatched = availablePlayers.every((name) => resolvePlayerColor(name, "", "") === null);
+  const needsPseudo = fromGames && availablePlayers.length > 0 && (!followedPlayer || unmatched);
+  // The sample game's side is not a username the user typed: they are simply asked who they are.
+  const wrongPseudo = needsPseudo && Boolean(followedPlayer) && followedPlayer !== SAMPLE_PLAYER;
+  const wrongPseudoExplanation = () => L(`« ${followedPlayer} » n’apparaît dans aucune de tes parties analysées. Corrige ton pseudo : tes erreurs deviendront des exercices.`, `“${followedPlayer}” is in none of your analysed games. Correct your username: your mistakes will then become exercises.`);
   const gamesExplanation = () => L("Ici, les exercices viennent de tes propres parties : importe une partie (PGN), l’analyse repère tes erreurs et en fait des exercices.", "Exercises here come from your own games: import a game (PGN), the analysis spots your mistakes and turns them into exercises.");
   function savePseudo(name: string) { setDefaultPlayer(name); refresh(); }
   function firstStepActions() {
@@ -698,8 +705,8 @@ function TrainingCenter({ active = true, sessionRequest = null, onOpenGame, onBa
                 ? <div className="calc-stage-slot" ref={setCalcStage} />
                 : <section className="training-board-empty" data-idle="true">
                   <span className="review-eyebrow">{fromGames ? L("MON JEU", "MY GAME") : L("ATELIERS", "WORKSHOPS")}</span>
-                  <h2>{needsPseudo ? L("Qui es-tu dans tes parties ?", "Who are you in your games?") : needsGames ? L("Aucune partie analysée", "No analysed game") : fromGames ? L("Par quoi commencer ?", "Where to start?") : L("Choisis un exercice", "Choose an exercise")}</h2>
-                  <p>{needsPseudo ? L("Ton pseudo permet d’attribuer les erreurs à ton camp : elles deviennent alors des exercices.", "Your username lets us attribute the mistakes to your side: they then become exercises.") : needsGames ? gamesExplanation() : fromGames ? (pausedItems.length > 0 ? L("Reprends ta session en pause ou choisis un autre entraînement.", "Resume your paused session or pick another workout.") : L("Lance une session sur tes erreurs ou choisis un autre entraînement.", "Start a session on your mistakes or pick another workout.")) : L("Ces exercices ne dépendent pas de tes parties.", "These exercises do not depend on your games.")}</p>
+                  <h2>{wrongPseudo ? L("Pseudo introuvable", "Username not found") : needsPseudo ? L("Qui es-tu dans tes parties ?", "Who are you in your games?") : needsGames ? L("Aucune partie analysée", "No analysed game") : fromGames ? L("Par quoi commencer ?", "Where to start?") : L("Choisis un exercice", "Choose an exercise")}</h2>
+                  <p>{wrongPseudo ? wrongPseudoExplanation() : needsPseudo ? L("Ton pseudo permet d’attribuer les erreurs à ton camp : elles deviennent alors des exercices.", "Your username lets us attribute the mistakes to your side: they then become exercises.") : needsGames ? gamesExplanation() : fromGames ? (pausedItems.length > 0 ? L("Reprends ta session en pause ou choisis un autre entraînement.", "Resume your paused session or pick another workout.") : L("Lance une session sur tes erreurs ou choisis un autre entraînement.", "Start a session on your mistakes or pick another workout.")) : L("Ces exercices ne dépendent pas de tes parties.", "These exercises do not depend on your games.")}</p>
                   {!fromGames && !compactHome && <p className="training-daily-line" role="status">{dailyGoalLine(dayPositions, streak)}</p>}
                   {fromGames ? (needsPseudo || needsGames ? firstStepActions() : homeActions()) : atelierActions()}
                 </section>}
