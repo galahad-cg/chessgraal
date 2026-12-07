@@ -226,7 +226,6 @@ export const en: Record<MessageKey, string> = {
 
   // Training
   "training.tabReview": "My game",
-  "training.tabExercise": "Exercise",
   "training.tabWorkshops": "Workshops",
   "training.tabsLabel": "Training information",
   "training.tab.puzzles": "Puzzles",

@@ -448,15 +448,11 @@ function TrainingCenter({ active = true, sessionRequest = null, onOpenGame, onBa
   function quitSession() { setDetour(null); persistSession("abandoned", sessionProgress.completed); setSessionActive(false); setSessionItems([]); refresh(); }
 
   function renderInspector(exerciseContent: ReactNode) {
-    // With no exercise to show, the Exercise tab would repeat the hub's screen: we arrive on Progress.
-    // With no username or analysed game, the tab's empty state carries the first-steps buttons: we keep it.
-    // This condition does not depend on the tab (≠ `needsPseudo`/`needsGames`): the tab bar must not change when switching to the Workshops.
-    const exerciseIdle = !activeMove && availablePlayers.length > 0 && Boolean(followedPlayer);
-    const shownTab = exerciseIdle && inspectorTab === "exercise" ? exerciseOrigin.current : inspectorTab;    let tabContent: ReactNode;
+    // With no exercise running, we land back on the tab it was launched from.
+    const shownTab = !activeMove && inspectorTab === "exercise" ? exerciseOrigin.current : inspectorTab;
+    let tabContent: ReactNode;
     if (shownTab === "exercise") {
-      tabContent = activeMove
-        ? exerciseContent
-        : <div className="training-empty"><strong>{L("Aucun exercice pour l’instant", "No exercises yet")}</strong><p>{availablePlayers.length === 0 ? L("Importe et analyse une partie : les erreurs détectées seront ajoutées automatiquement.", "Import and analyse a game: the mistakes found will be added automatically.") : getDefaultPlayer() ? L(`Aucune erreur attribuée à ${getDefaultPlayer()}. Vérifie ton pseudo dans les Réglages si tu joues sous un autre nom.`, `No mistake attributed to ${getDefaultPlayer()}. Check your username in Settings if you play under another name.`) : compactHome ? L("Indique ton pseudo pour que tes erreurs te soient attribuées.", "Enter your username so that your mistakes are attributed to you.") : L("Indique ton pseudo au centre pour que tes erreurs te soient attribuées.", "Enter your username in the centre so that your mistakes are attributed to you.")}</p>{compactHome && (needsPseudo || needsGames) && firstStepActions()}</div>;
+      tabContent = exerciseContent;
     } else if (shownTab === "progress") {
       // No session yet: no column of zeros, a sentence saying when the numbers will appear (the daily goal stays, it is a target).
       const fresh = stats.attempts === 0 && dayPositions === 0 && weeklyPositions === 0 && streak === 0;
@@ -528,11 +524,9 @@ function TrainingCenter({ active = true, sessionRequest = null, onOpenGame, onBa
     }
 
     return <aside className={`training-inspector${activeMove || trainerBack ? " is-focused" : ""}`}>
-      {/* An exercise on screen takes the whole panel: no tab for it (it would appear and vanish with the session), the session strip below carries the count.
-          The Exercise tab only remains for the empty state (no username, no analysed game), where it holds the first-steps buttons. */}
+      {/* An exercise on screen takes the whole panel: no tab for it (it would appear and vanish with the session), the session strip below carries the count. */}
       {!(activeMove && shownTab === "exercise") && <InspectorTabs label={t("training.tabsLabel")} value={isAtelier(shownTab) ? lastAtelier : isBilan(shownTab) ? lastBilan : shownTab} onChange={selectTab} tabs={[
         { id: lastBilan, label: t("training.tabReview") },
-        ...(exerciseIdle || activeMove ? [] : [{ id: "exercise" as const, label: t("training.tabExercise") }]),
         { id: lastAtelier, label: t("training.tabWorkshops") },
       ]} />}
       {!activeMove && sessionActive && shownTab !== "puzzles" && shownTab !== "finales" && shownTab !== "traps" && shownTab !== "openings" && <div className="training-toolbar">

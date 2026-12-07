@@ -227,7 +227,6 @@ export const fr = {
 
   // Training
   "training.tabReview": "Mon jeu",
-  "training.tabExercise": "Exercice",
   "training.tabWorkshops": "Ateliers",
   "training.tabsLabel": "Informations de l’entraînement",
   "training.tab.puzzles": "Problèmes",
