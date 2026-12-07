@@ -2672,10 +2672,6 @@ button.step-button:not(#_):disabled { opacity: .35; cursor: not-allowed; }
   .exercise-panel-workspace .calc-session.trap-session > .trap-heading > div { flex-direction: column; align-items: flex-start; justify-content: center; gap: 0; line-height: 1.2; }
   .exercise-panel-workspace .calc-session.trap-session > .trap-heading p { max-width: 100%; line-height: 1.2; }
 }
-/* Training home, desktop: « My mistakes » and the other launches share one centred row. */
-.training-home-launch { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 10px; }
-.training-home-launch > :is(.training-home-actions, .training-focus-sessions) { display: contents; }
-.training-home-launch.training-home-launch.training-home-launch :is(.training-home-actions, .training-focus-sessions) > button { flex: 0 0 auto; min-width: 150px; }
 /* Phone: the Review has the player's banner (32 px) between Galahad and the board. Position and Exercise keep that band empty,
    so his head and bubble stay at the same height (and the board at the same place) from one screen to the other. */
 @media (max-width: 900px), (pointer: coarse) {

@@ -611,8 +611,7 @@ function TrainingCenter({ active = true, sessionRequest = null, onOpenGame, onBa
         </button>}
       </div>
     </>;
-    // Desktop: every launch on one row, centred; the phone keeps its stacked layout.
-    return compactHome ? actions : <div className="training-home-launch">{actions}</div>;
+    return actions;
   }
   /** Problem of the day and Time trial: in the « Ateliers » hub and in the Problems panel. */
   function dailyButton() {
