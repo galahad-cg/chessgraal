@@ -61,7 +61,7 @@ const session = positionSession;
 
 /** Editor and Stockfish analysis of an isolated position: pieces placed by hand or pasted FEN, three best variations. */
 export default function PositionView({ depth, playBoardSound }: PositionViewProps) {
-  const { showTips, showCoach, coachStyle, pieceTheme, bestLines } = useSettings();
+  const { showTips, coachStyle, pieceTheme, bestLines } = useSettings();
   const { t, language } = useI18n();
   const [text, setText] = useState(session.text);
   const [flipped, setFlipped] = useState(session.flipped);
@@ -105,12 +105,12 @@ export default function PositionView({ depth, playBoardSound }: PositionViewProp
   /** Side shown at the top of the board; captured pieces are deduced from the position (exploration only: in editing, the position is free). */
   const topColor = flipped ? "w" : "b";
   const shownCaptured = useMemo(() => (playing ? capturedPiecesFromFen(shownFen) : { w: [], b: [] }), [shownFen, playing]);
-  const playedNow = showCoach && analysing && playing && lastPlayed && lastPlayed.fenAfter === fen && (candidates.selected === null || candidates.ply === 0) ? lastPlayed : null;
+  const playedNow = analysing && playing && lastPlayed && lastPlayed.fenAfter === fen && (candidates.selected === null || candidates.ply === 0) ? lastPlayed : null;
   const reference = useReferenceEval(playedNow?.fenBefore ?? null, depth);
   const coachInfo = usePositionCoach({
     reference,
-    fen: showCoach && analysing && fen ? fen : "",
-    lines: showCoach && analysing && fen ? candidates.lines : [],
+    fen: analysing && fen ? fen : "",
+    lines: analysing && fen ? candidates.lines : [],
     selected: candidates.selected,
     ply: candidates.ply,
     played: playedNow,
@@ -143,12 +143,12 @@ export default function PositionView({ depth, playBoardSound }: PositionViewProp
   useModeSlide(layoutRef, !mobile ? "desktop" : view === "catalogue" ? "catalogue" : playing ? "explore" : "edit");
   // Click on Galahad: the best line (or the one that is open) plays by itself, at the pace of his explanations.
   const avatarAction = useLineAutoplay({
-    candidates, coachInfo, available: galahad && showCoach && analysing && playing && fen !== null,
+    candidates, coachInfo, available: galahad && analysing && playing && fen !== null,
   });
   // Variation open (click on a line or on Galahad): as in the Review, no more arrows of the best moves, only the variation's next move.
   const inVariant = candidates.lineFen !== null && candidates.selected !== null;
   /** Phone: it is Galahad who announces the opening (at the head of his bubble), not one more line under the board. */
-  const coachShown = galahad && showCoach && analysing;
+  const coachShown = galahad && analysing;
   const openingByCoach = mobile && coachShown;
   // Stockfish's best lines (« Lignes Stockfish » setting): their first move as arrows (decreasing thickness), outside an open variation.
   const rootArrows = useMemo(
@@ -330,8 +330,8 @@ export default function PositionView({ depth, playBoardSound }: PositionViewProp
       <input type="checkbox" className="switch" checked={analysisOn} onChange={(event) => setAnalysing(event.target.checked)} />
       {t("position.analysis")}
     </label>
-    <label className="position-menu-item position-menu-toggle" title={showCoach ? undefined : t("position.galahadOff")}>
-      <input type="checkbox" className="switch" checked={galahad && showCoach && analysisOn} disabled={!showCoach} onChange={(event) => setGalahad(event.target.checked)} />
+    <label className="position-menu-item position-menu-toggle">
+      <input type="checkbox" className="switch" checked={galahad && analysisOn} onChange={(event) => setGalahad(event.target.checked)} />
       {t("position.galahad")}
     </label>
     {/* Return to the starting position: the open catalogue one, otherwise the first of the line played (undone moves included, erased). */}
@@ -456,7 +456,7 @@ export default function PositionView({ depth, playBoardSound }: PositionViewProp
                   { id: "catalogue", label: t("position.tabCatalogue") },
                 ]}
               />
-              <div className={`inspector-tab-content position-editor${playing && view !== "catalogue" ? ` inspector-coach-tab${analysing ? "" : " analysis-off"}${galahad && showCoach ? "" : " coach-hidden"}` : ""}`}>
+              <div className={`inspector-tab-content position-editor${playing && view !== "catalogue" ? ` inspector-coach-tab${analysing ? "" : " analysis-off"}${galahad ? "" : " coach-hidden"}` : ""}`}>
                 {view === "catalogue" ? (
                   <PositionCatalog
                     key={loaded?.id ?? "nouvelle"}

@@ -251,7 +251,6 @@ export const fr = {
   "position.menuTitle": "Analyse, Galahad et actions",
   "position.analysis": "Analyse Stockfish",
   "position.galahad": "Galahad",
-  "position.galahadOff": "Galahad est désactivé dans les Réglages",
   "position.restart": "Recommencer",
   "position.flip": "Retourner le plateau",
   "position.sectionLabel": "Analyse d’une position",

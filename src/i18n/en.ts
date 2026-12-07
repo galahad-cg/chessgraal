@@ -250,7 +250,6 @@ export const en: Record<MessageKey, string> = {
   "position.menuTitle": "Analysis, Galahad and actions",
   "position.analysis": "Stockfish analysis",
   "position.galahad": "Galahad",
-  "position.galahadOff": "Galahad is turned off in Settings",
   "position.restart": "Restart",
   "position.flip": "Flip the board",
   "position.sectionLabel": "Position analysis",

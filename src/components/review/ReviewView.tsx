@@ -105,9 +105,7 @@ export default function ReviewView({ result, pgn, index, onIndexChange: setIndex
     setLastTipPly(index);
   }
   // The Variations tab exists only on mobile (on a large screen, they are under the moves, in the Move tab).
-  // Desktop has « Summary » and « Curve », phone has « Variations »: a tab remembered from the other mode falls back to « Move ».
   // Mobile: no tabs, the variations are shown under Galahad, near the arrows.
-  const spareBelow = mobile && settings.showCoach;
   const inspectorTab: InspectorTab = mobile ? "coup" : chosenTab;
   const moveTab = inspectorTab === "coup";
   // « Masquer les coups » mode: move list and verdict hidden until the player has played and confirmed their move.
@@ -281,7 +279,7 @@ export default function ReviewView({ result, pgn, index, onIndexChange: setIndex
   const pieces = boardPiecesForTheme(settings.pieceTheme);
 
   const { coachInfo, coachScrubbing, coachFresh, avatarAction } = useReviewCoach({
-    showCoach: settings.showCoach, skipMove: quietOpponent, guessMasked, index, depth, moves: result.moves, currentMove, playerColor, reviewPositionFen,
+    skipMove: quietOpponent, guessMasked, index, depth, moves: result.moves, currentMove, playerColor, reviewPositionFen,
     candidates, exploration, explorationLine, explorationAfterFen, explorationPly, setExplorationPly, previewPly,
   });
 
@@ -457,7 +455,7 @@ export default function ReviewView({ result, pgn, index, onIndexChange: setIndex
     );
   }
   return (
-    <section className={`review-layout highlights-mode game-review-layout review-tab-${inspectorTab}${spareBelow ? " review-spare" : ""}`}>
+    <section className={`review-layout highlights-mode game-review-layout review-tab-${inspectorTab}${mobile ? " review-spare" : ""}`}>
       <section className="game-review-highlights" aria-label={tr("rv.gameReview")}>
         <BoardWorkspace
           orientation={orientation}
@@ -543,9 +541,9 @@ export default function ReviewView({ result, pgn, index, onIndexChange: setIndex
               {!mobile && !guessMasked && inspectorTab === "coup" && <MoveNote gameId={gameId} ply={index} label={noteLabel} onEdit={() => setNoteDialogPly(index)} />}
               {currentMove && !guessMasked && <CandidateExplorer fen={reviewPositionFen} candidates={candidates} playedUci={currentMove.uci} playedClass={currentClass} idle={quietOpponent} />}
               {/* One element for the comment, the typing dots while scrolling and the idle Galahad before the first move: the avatar is never remounted (no flash between move 0 and move 1). */}
-              {inspectorTab === "coup" && (coachInfo && !coachScrubbing || (coachScrubbing || currentMove === null || !coachInfo && !coachFresh) && settings.showCoach && !guessMasked) && <LifeReactionContext.Provider value={around.reaction}><TermOpenContext.Provider value={onTermOpen}><PositionCoach info={coachScrubbing ? null : coachInfo} silent={around.silent} thinking={coachInfo && !coachScrubbing ? candidates.loading : coachScrubbing || currentMove !== null} idle={currentMove === null} delta={around.delta} muteWhileHeld coachStyle={settings.coachStyle} white={playerColor === "w"} badge={around.badge} motif={around.motif} avatarAction={avatarAction} tablebase={around.tablebase} /></TermOpenContext.Provider></LifeReactionContext.Provider>}
+              {inspectorTab === "coup" && (coachInfo && !coachScrubbing || (coachScrubbing || currentMove === null || !coachInfo && !coachFresh) && !guessMasked) && <LifeReactionContext.Provider value={around.reaction}><TermOpenContext.Provider value={onTermOpen}><PositionCoach info={coachScrubbing ? null : coachInfo} silent={around.silent} thinking={coachInfo && !coachScrubbing ? candidates.loading : coachScrubbing || currentMove !== null} idle={currentMove === null} delta={around.delta} muteWhileHeld coachStyle={settings.coachStyle} white={playerColor === "w"} badge={around.badge} motif={around.motif} avatarAction={avatarAction} tablebase={around.tablebase} /></TermOpenContext.Provider></LifeReactionContext.Provider>}
               {/* Without a comment, Galahad's slot stays: otherwise the move list rises under the finger and a click lands on another move. */}
-              {!mobile && inspectorTab === "coup" && !(coachInfo && !coachScrubbing) && !(settings.showCoach && !guessMasked && (coachScrubbing || currentMove === null || !coachFresh)) && <div className="coach-chat position-coach coach-slot-empty" aria-hidden="true" />}
+              {!mobile && inspectorTab === "coup" && !(coachInfo && !coachScrubbing) && !(!guessMasked && (coachScrubbing || currentMove === null || !coachFresh)) && <div className="coach-chat position-coach coach-slot-empty" aria-hidden="true" />}
             </div>}
             {inspectorTab === "bilan" && <div className="inspector-tab-content inspector-summary-tab">
               <ReviewSummaryBlock

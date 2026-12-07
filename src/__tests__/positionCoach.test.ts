@@ -2,7 +2,6 @@ import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { createElement } from "react";
 import { act, fireEvent, render, renderHook } from "@testing-library/react";
 import PositionCoach, { coachInfoFor, isMateText, reviewCoachInput, usePositionCoach, withoutMove, type PositionCoachInfo } from "../components/PositionCoach";
-import { loadReviewSettings } from "../lib/reviewSettings";
 import type { EngineEval, ReviewMove } from "../lib/types";
 import { forgetReadTexts, setTextTyping } from "../components/training/ExerciseFeedback";
 
@@ -50,16 +49,6 @@ describe("Galahad dans le Bilan", () => {
   it("annonce le mat au-delà d’un coup", () => {
     expect(coach({ ...move, evalAfterMate: 3 }, "w").mateIn).toBe(3);
     expect(coach({ ...move, evalAfterMate: 1 }, "w").mateIn).toBeNull();
-  });
-});
-
-describe("réglage global de Galahad", () => {
-  it("ignore un ancien réglage qui désactivait Galahad", () => {
-    localStorage.setItem("chessgraal-review-settings-v1", JSON.stringify({ showPositionCoach: false }));
-    expect(loadReviewSettings().showCoach).toBe(true);
-    localStorage.setItem("chessgraal-review-settings-v1", JSON.stringify({ showCoach: false }));
-    expect(loadReviewSettings().showCoach).toBe(true);
-    localStorage.removeItem("chessgraal-review-settings-v1");
   });
 });
 
