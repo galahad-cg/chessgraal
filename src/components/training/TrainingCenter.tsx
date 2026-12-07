@@ -483,7 +483,7 @@ function TrainingCenter({ active = true, sessionRequest = null, onOpenGame, onBa
         </>
         : waiting;
     } else if (shownTab === "puzzles") {
-      tabContent = <PuzzleTrainer busy={sessionActive} onStart={(moves) => launchBankSession(moves, "puzzle")} stage={calcStage} onBack={setTrainerBack} timed={timedRun} onTimedChange={setTimedRun} shortcuts={dailyRushButtons()} resume={panelResume("puzzle")} />;
+      tabContent = <PuzzleTrainer busy={sessionActive} onStart={(moves) => launchBankSession(moves, "puzzle")} stage={calcStage} onBack={setTrainerBack} timed={timedRun} onTimedChange={setTimedRun} shortcuts={mobile ? dailyRushButtons() : undefined} resume={panelResume("puzzle")} />;
     } else if (shownTab === "finales") {
       tabContent = <EndgameTrainer busy={sessionActive} onStart={(moves) => launchBankSession(moves, "endgame")} resume={panelResume("endgame")} />;
     } else if (shownTab === "repertoire") {
@@ -586,10 +586,11 @@ function TrainingCenter({ active = true, sessionRequest = null, onOpenGame, onBa
       <button type="button" className="text-button" onClick={() => setConfirmAbandon(slot)}>{t("training.abandon")}</button>
     </div>;
   }
-  /** In a workshop's panel, a paused session takes the place of « Mixed session ». A large screen already has resume / abandon in the central card: nothing here, to avoid doubles. */
+  /** What takes the place of « Mixed session » in a workshop’s panel. A large screen launches and resumes from the central card: nothing here, to avoid doubles. */
   const panelResume = (kind: WorkshopKind) => {
+    if (!mobile) return <></>;
     const row = resumeRow(kind);
-    return row && (mobile ? <div className="training-resume-panel">{row}</div> : <></>);
+    return row && <div className="training-resume-panel">{row}</div>;
   };
   function homeActions() {
     // An interrupted session comes first (resume / abandon); the other launches stay offered, but would replace it: confirmation.
@@ -613,7 +614,7 @@ function TrainingCenter({ active = true, sessionRequest = null, onOpenGame, onBa
     </>;
     return actions;
   }
-  /** Problem of the day and Time trial: in the « Ateliers » hub and in the Problems panel. */
+  /** Problem of the day and Time trial: in the « Ateliers » hub, and on a phone in the Problems panel. */
   function dailyButton() {
     return <button type="button" className="secondary-button" title={dailyTitle} aria-label={L("Problème du jour", "Daily puzzle")} disabled={!dailyPuzzle.move || sessionActive}
       onClick={() => dailyPuzzle.move && launchBankSession([dailyPuzzle.move], "puzzle", true)}>

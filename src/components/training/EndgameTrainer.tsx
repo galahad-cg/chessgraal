@@ -22,7 +22,7 @@ type Props = {
   /** A session is in progress: another cannot be started. */
   busy: boolean;
   onStart: (moves: ReviewMove[]) => void;
-  /** Paused session of this workshop: shown in place of « Mixed session ». */
+  /** Takes the place of « Mixed session »: the paused session, or nothing on a large screen (the central card launches there). */
   resume?: ReactNode;
 };
 
