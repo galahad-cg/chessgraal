@@ -1,8 +1,7 @@
 import { useCallback, useEffect, useRef, type ReactNode, type Ref } from "react";
-import { ChevronLeft, ChevronRight } from "lucide-react";
 import { onPress } from "../lib/press";
 import { frenchSan } from "../lib/reviewFormat";
-import { tr } from "../i18n";
+import StepButton from "./StepButton";
 import { useMoveStripScroll } from "./review/useMoveStripScroll";
 
 export type MoveStripItem = {
@@ -127,9 +126,9 @@ export function MoveStripBar({ items, label, previous, next, leading, trailing }
   return (
     <div className={`review-live-controls move-strip-bar${leading ? " has-leading" : ""}${trailing ? " has-trailing" : ""}${previous || next ? "" : " no-steps"}`}>
       {leading}
-      {previous && <button type="button" {...onPress(previous.onStep, { repeat: previous.repeat })} disabled={previous.disabled} aria-label={tr("position.prevMove")}><ChevronLeft size={20} aria-hidden="true" /></button>}
+      {previous && <StepButton direction="previous" {...previous} />}
       <MoveStrip label={label} items={items} listRef={setMoveStrip} onScroll={handleStripScroll} />
-      {next && <button type="button" className={next.cue && !next.disabled ? "step-cue" : undefined} {...onPress(next.onStep, { repeat: next.repeat })} disabled={next.disabled} aria-label={tr("position.nextMove")}><ChevronRight size={20} aria-hidden="true" /></button>}
+      {next && <StepButton direction="next" {...next} />}
       {trailing}
     </div>
   );

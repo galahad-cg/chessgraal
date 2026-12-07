@@ -23,13 +23,25 @@ const ANCHORS = {
   bubble: ".coach-bubble",
   evalBar: ".review-eval-bar",
   // ‹ › that step through moves: always at the same place, whatever the screen.
-  prevArrow: '.review-live-inspector button[aria-keyshortcuts="ArrowLeft"], button[aria-label="Coup précédent"]',
-  nextArrow: '.review-live-inspector button[aria-keyshortcuts="ArrowRight"], button[aria-label="Coup suivant"]',
+  prevArrow: '.review-live-inspector button[aria-keyshortcuts="ArrowLeft"], button[aria-label="Coup précédent"], button.step-button[aria-keyshortcuts="ArrowLeft"]',
+  nextArrow: '.review-live-inspector button[aria-keyshortcuts="ArrowRight"], button[aria-label="Coup suivant"], button.step-button[aria-keyshortcuts="ArrowRight"]',
   sessionCount: ".inspector-session",
   inspector: ".review-live-inspector, .training-inspector",
   tabs: ".inspector-tabs, [role=tablist]",
 };
 for (const pair of arg("extra", "").split(",").filter(Boolean)) { const [k, ...v] = pair.split("="); ANCHORS[k] = v.join("="); }
+
+// Same control = same look on every screen (corners, border, fill, text, icon): a screen that restyles one is a disparity even
+// when it sits at the right place. Disabled and pulsing states are compared separately.
+const LOOKS = {
+  prevArrow: ANCHORS.prevArrow,
+  nextArrow: ANCHORS.nextArrow,
+  tab: '[role="tablist"] [role="tab"][aria-selected="false"]',
+  stripMove: ".review-move-strip button:not(.selected)",
+  bubble: ".coach-bubble",
+  primaryButton: ".primary-button",
+  secondaryButton: ".secondary-button:not(.answer-choice):not(.training-focus-sessions *)", // answers and the home card's buttons are their own variants
+};
 
 // "short" = a real phone once the system bars are taken off (411x782): the board is slightly narrower than the screen there, which is where Review/Position and the workshops used to drift apart.
 const VIEWPORTS = { desktop: { width: 1280, height: 900 }, wide: { width: 1920, height: 910 }, mobile: { width: 393, height: 852 }, short: { width: 411, height: 782 } };
@@ -64,6 +76,7 @@ async function run(label, viewport) {
 
   const results = {};
   const measure = async (screen, wait = 1500) => {
+    await page.mouse.move(0, 0); // no hover colour left by the last click
     await page.waitForTimeout(wait);
     results[screen] = await page.evaluate((anchors) => {
       const visible = (s) => [...document.querySelectorAll(s)].find((x) => { const b = x.getBoundingClientRect(); return b.width > 0 && b.height > 0; });
@@ -81,6 +94,25 @@ async function run(label, viewport) {
       const hidden = [...document.querySelectorAll(".trap-session button, .exercise-actions button")].filter((x) => { const b = x.getBoundingClientRect(); return b.height > 0 && b.bottom > navTop + 1; }).map((x) => x.innerText.trim() || x.getAttribute("aria-label"));
       return { rects, hidden, overflowX: document.documentElement.scrollWidth - window.innerWidth, inner: [window.innerWidth, window.innerHeight] };
     }, ANCHORS);
+    results[screen].looks = await page.evaluate((looks) => {
+      const found = {};
+      for (const [name, css] of Object.entries(looks)) {
+        const e = [...document.querySelectorAll(css)].find((x) => { const b = x.getBoundingClientRect(); return b.width > 0 && b.height > 0 && getComputedStyle(x).visibility !== "hidden"; });
+        if (!e) continue;
+        const s = getComputedStyle(e);
+        const icon = e.querySelector(":scope > svg");
+        const state = e.disabled ? " (off)" : e.classList.contains("step-cue") ? " (cue)" : "";
+        const arrow = name.endsWith("Arrow");
+        found[name + state] = [
+          `radius ${s.borderRadius}`,
+          `border ${s.borderTopWidth} ${s.borderTopColor}`,
+          `fill ${s.backgroundColor}`,
+          name.endsWith("Button") || arrow || name === "bubble" ? "" : `height ${Math.round(e.getBoundingClientRect().height)}`,
+          arrow ? `icon ${icon ? Math.round(icon.getBoundingClientRect().width) : 0} opacity ${s.opacity}` : `text ${s.fontSize} ${s.fontWeight}`,
+        ].filter(Boolean).join(" · ");
+      }
+      return found;
+    }, LOOKS);
     await page.screenshot({ path: `${out}/${label}-${screen.replace(/[ /’']+/g, "_")}.png` });
   };
 
@@ -164,11 +196,27 @@ async function run(label, viewport) {
   await page.mouse.move(...await middle("e5"), { steps: 8 });
   await page.mouse.up({ button: "right" });
   await tryClick(page.getByRole("button", { name: /Valider/ }));
+  // Refutation line (variation bar on desktop, move strip on a phone): a move that drops the bishop, → opens the line, Escape leaves it.
+  await tryClick(page.locator('[data-square="a7"]'));
+  await tryClick(page.locator('[data-square="a6"]'));
+  await page.waitForTimeout(5000);
+  await page.setViewportSize(viewport);
+  await page.keyboard.press("ArrowRight");
+  await measure("exercise-line", 2500);
+  if (!results["exercise-line"].rects.prevArrow) console.log("!! exercise-line was not reached: update the steps above");
+  await page.keyboard.press("Escape");
+  await page.setViewportSize(VIEWPORTS.desktop);
+  await page.keyboard.press("c"); // « Que répond l’adversaire ? » must be answered before « Réessayer » shows
+  await page.waitForTimeout(1500);
+  await tryClick(page.getByRole("button", { name: /Réessayer/ }));
+  await page.waitForTimeout(1500);
   await tryClick(page.locator('[data-square="d6"]'));
   await tryClick(page.locator('[data-square="e5"]'));
   await page.waitForTimeout(5000);
   await page.keyboard.press("c"); // answers the theme question
   await page.waitForTimeout(1500);
+  await page.setViewportSize(viewport);
+  await measure("exercise-solved");
   await tryClick(page.getByRole("button", { name: /Continuer/ }));
   await page.setViewportSize(viewport);
   await measure("exercise-free", 2500);
@@ -202,6 +250,16 @@ for (const [label, viewport] of Object.entries(VIEWPORTS)) {
     if (groups.length > 1) drift++;
     console.log(`${name.padEnd(13)}${groups.length > 1 ? "<-- DRIFT" : "ok"} (${compared.length} screens)`);
     for (const g of groups) console.log(`    x${g.r.x} y${g.r.y} w${g.r.w} h${g.r.h}: ${g.screens.join(", ")}`);
+  }
+  const names = [...new Set(screens.flatMap((s) => Object.keys(res[s].looks)))].sort();
+  for (const name of names) {
+    const groups = new Map();
+    for (const s of screens) { const look = res[s].looks[name]; if (look) groups.set(look, [...(groups.get(look) ?? []), s]); }
+    if (groups.size < 2) continue;
+    drift++;
+    console.log(`look ${name} <-- DIFFERS`);
+    for (const [look, where] of groups) console.log(`    ${look}
+        ${where.join(", ")}`);
   }
   for (const s of screens) {
     const { overflowX, inner, hidden } = res[s];

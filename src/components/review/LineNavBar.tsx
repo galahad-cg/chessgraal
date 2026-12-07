@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
-import { ChevronLeft, ChevronRight, CornerUpLeft } from "lucide-react";
-import { onPress } from "../../lib/press";
+import { CornerUpLeft } from "lucide-react";
+import StepButton from "../StepButton";
 import { tr } from "../../i18n";
 
 type LineNavBarProps = {
@@ -41,13 +41,9 @@ export default function LineNavBar({
           <CornerUpLeft size={20} aria-hidden="true" />
         </button>
       )}
-      <button type="button" className="line-nav-step" title={`${previousLabel} (←)`} aria-label={previousLabel} aria-keyshortcuts="ArrowLeft" {...onPress(onPrevious, { repeat: repeatPrevious ?? onPrevious })} disabled={!canPrevious}>
-        <ChevronLeft size={20} aria-hidden="true" />
-      </button>
+      <StepButton direction="previous" label={previousLabel} onStep={onPrevious} repeat={repeatPrevious ?? onPrevious} disabled={!canPrevious} />
       <span className="line-nav-counter" aria-live="polite">{counter}</span>
-      <button type="button" className={`line-nav-step${cueNext && canNext ? " step-cue" : ""}`} title={`${nextLabel} (→)`} aria-label={nextLabel} aria-keyshortcuts="ArrowRight" {...onPress(onNext, { repeat: repeatNext ?? onNext })} disabled={!canNext}>
-        <ChevronRight size={20} aria-hidden="true" />
-      </button>
+      <StepButton direction="next" label={nextLabel} onStep={onNext} repeat={repeatNext ?? onNext} disabled={!canNext} cue={cueNext} />
       {children}
     </div>
   );

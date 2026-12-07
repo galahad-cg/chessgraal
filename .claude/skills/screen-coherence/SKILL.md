@@ -40,7 +40,11 @@ Expected differences, not drift: the bubble's top/height (it is bottom aligned a
 - No horizontal padding on `.training-center` on desktop (it pushed the Training home 13 px further in than Review).
 
 - **‹ › never move.** On every screen and state (Review, variation, Position, trap/opening discovery, exercise solution line and free play) the arrows and Galahad's head sit at the same place. A button that only exists in some states (↩, « Revenir », « Suivant ») never shifts them: on desktop it goes after the arrows, on a phone before them. Desktop sessions: Galahad's fixed 134 px slot, then the moves, then name and choices. Phone discovery: the move bar is the last row.
-- The sweep reaches the exercise's free play (`exercise-free`), not its solution line: check that one by hand when `ExerciseActions` or its CSS changes.
+- The sweep reaches the exercise's refutation line (`exercise-line`), solved state (`exercise-solved`) and free play (`exercise-free`). A new state with its own buttons or arrows gets its own `measure`.
+
+- **Same control, same look.** The audit also compares the style (radius, border, fill, text) of ‹ ›, unselected tabs, strip moves, the coach bubble, primary and secondary buttons across all screens: `look <name> <-- DIFFERS` is a failure like a drift.
+- ‹ › is `StepButton` and nothing else; its look is the one `button.step-button` rule. A screen places and sizes a shared control, it never restyles it (no per-screen border, radius, fill, colour, weight or font size).
+- Only variants kept on purpose (excluded in `LOOKS`): the exercise answer buttons (`.answer-choice`) and the Mon jeu home card session buttons (`.training-focus-sessions`). Do not add one to silence a report: fix it, or ask.
 
 ## 4. Finish
 `npx tsc -b`, re-run the audit (desktop AND phone: a fix for one often moves the other), read the six screenshots, commit only the files touched (English message). In the reply: which drifts were found, which were fixed, which were kept on purpose and why.

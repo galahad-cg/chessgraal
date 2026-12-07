@@ -58,6 +58,7 @@ The three boards (Review, Position, Exercise) must stay identical visually and f
 | Drop-down list | `SelectField` (`components/`): a real `<select>` in the `SearchField` style (Games, Settings, Import, Line, depth); never a bare `<select>` |
 | "Hint n/N" button (+ key I) | `HintButton` (`training/`) + `useActionShortcuts`: exercises, openings, traps |
 | Move strip | `MoveStripBar`; without `previous`/`next` when there is nothing to browse (memory training) |
+| ‹ › move arrow | `StepButton`, the only one; screens place it, never restyle it |
 | Stockfish lines | `CandidateExplorer` + `useCandidateLines` |
 | Bar of an unrolled line (‹ ›, exit with X) | `LineControls` (`review/`), also under the line card in Training |
 | Depth | `DepthControl` (label + `DepthSelect`) |
