@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, type ReactNode } from "react";
 import { Chess } from "chess.js";
 import { MoveStripBar, type StepControl } from "./MoveStrip";
 import { fenPositionKey } from "../lib/openings";
+import { frenchSan } from "../lib/reviewFormat";
 import { usePositionOpening } from "../lib/useOpeningMatch";
 import { useI18n } from "../hooks/useI18n";
 
@@ -44,7 +45,7 @@ export function PositionMoveStrip({ fens, index, onJump, bar, hideOpening = fals
       {bar && (
         <MoveStripBar
           label={t("position.explorationMoves")}
-          items={entries.map((entry, i) => ({ ply: i + 1, number: entry.number ?? undefined, label: entry.san, selected: i + 1 === index, onSelect: () => onJump(i + 1) }))}
+          items={entries.map((entry, i) => ({ ply: i + 1, number: entry.number ?? undefined, label: frenchSan(entry.san), selected: i + 1 === index, onSelect: () => onJump(i + 1) }))}
           previous={bar.previous}
           next={bar.next}
           leading={bar.leading}
@@ -56,7 +57,7 @@ export function PositionMoveStrip({ fens, index, onJump, bar, hideOpening = fals
           {entries.map((entry, i) => (
             <li key={i}>
               {entry.number && <span className="position-move-number">{entry.number}</span>}
-              <button type="button" ref={i + 1 === index ? current : undefined} className="position-move" aria-current={i + 1 === index ? "true" : undefined} data-future={i + 1 > index ? "true" : undefined} onClick={() => onJump(i + 1)}>{entry.san}</button>
+              <button type="button" ref={i + 1 === index ? current : undefined} className="position-move" aria-current={i + 1 === index ? "true" : undefined} data-future={i + 1 > index ? "true" : undefined} onClick={() => onJump(i + 1)}>{frenchSan(entry.san)}</button>
             </li>
           ))}
         </ol>
