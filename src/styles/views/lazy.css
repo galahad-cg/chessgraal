@@ -1504,13 +1504,8 @@ details.settings-column[open]::details-content { block-size: auto; }
   .game-review-layout.review-tab-variantes .review-live-workspace[data-eval-bar="top"] .live-engine-bar { position: absolute; grid-row: auto; grid-column: auto; top: 0; left: 0; right: 0; z-index: 3; width: auto; box-sizing: border-box; height: 30px; padding: 0 14px; }
   .game-review-layout.review-tab-variantes .review-live-workspace[data-eval-bar="top"] > .review-eval-bar { top: 33px; }
   .app-shell .review-layout.game-review-layout.review-tab-variantes .review-live-workspace[data-eval-bar="top"] .candidate-explorer { margin-bottom: 12px; }
-  /* Page entry: Galahad arrives from the left, the variations from the right (like two pages side by side). */
-  @media (prefers-reduced-motion: no-preference) {
-    .game-review-layout:is(.review-tab-coup, .slot-coach) .position-coach { animation: slot-in-left .2s ease-out; }
-    /* No rise (coach-pop) on top of the slide: Galahad enters horizontally, only fading in. */
-    .game-review-layout:is(.review-tab-coup, .slot-coach) .position-coach .coach-message { animation: coach-fade .25s ease-out; }
-    .game-review-layout:is(.review-tab-variantes, .slot-variants) :is(.live-engine-bar, .candidate-explorer) { animation: slot-in-right .2s ease-out; }
-  }
+  /* Coming from the Summary, the page appears at once: nothing slides in, not even Galahad's rise (coach-pop). */
+  .game-review-layout.review-tab-coup .position-coach .coach-message { animation: none; }
   /* The three variations side by side (« variations » page of the Review as of Position: same list, same size). */
   .app-shell .review-layout.game-review-layout:is(.review-tab-variantes, .slot-variants) .candidate-list { display: grid; grid-template-columns: repeat(var(--candidate-count, 3), minmax(0, 1fr)); gap: 6px; padding: 0; overflow: visible; }
   /* 4 or 5 lines (« Lines » setting): always a single row, each variation in a narrow column (move above the score, no number). */

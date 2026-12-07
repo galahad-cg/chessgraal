@@ -1,9 +1,5 @@
 /* Mobile: Galahad speaks above the board, then come the controls, the tabs, the engine and the moves.
    His bubble is capped (it scrolls) so that the avatar and the board stay on screen. */
-@media (max-width: 900px), (pointer: coarse) {
-  @keyframes slot-in-left { from { translate: -48px 0; opacity: 0; } }
-  @keyframes slot-in-right { from { translate: 48px 0; opacity: 0; } }
-}
 /* Mobile: discreeter square coordinates (react-chessboard writes them at 13 px inline, hence !important). */
 @media (max-width: 900px), (pointer: coarse) {
   [data-square] span { font-size: var(--fs-s) !important; line-height: 1; }
