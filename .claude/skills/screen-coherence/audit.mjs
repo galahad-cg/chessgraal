@@ -1,6 +1,6 @@
 // Cross-screen alignment audit: measures the same anchors on Review, Position and Exercise, at desktop and phone size,
 // and prints every anchor that moves from one screen to another. Usage (vite already running):
-//   node .claude/skills/screen-coherence/audit.mjs [--port 5199] [--out <folder>] [--only desktop|mobile|short] [--extra name=css,name2=css2]
+//   node .claude/skills/screen-coherence/audit.mjs [--port 5199] [--out <folder>] [--only desktop|wide|mobile|short] [--extra name=css,name2=css2]
 import { createRequire } from "node:module";
 import { readFileSync, mkdirSync } from "node:fs";
 import { fileURLToPath } from "node:url";
@@ -29,7 +29,9 @@ const ANCHORS = {
 for (const pair of arg("extra", "").split(",").filter(Boolean)) { const [k, ...v] = pair.split("="); ANCHORS[k] = v.join("="); }
 
 // "short" = a real phone once the system bars are taken off (411x782): the board is slightly narrower than the screen there, which is where Review/Position and the workshops used to drift apart.
-const VIEWPORTS = { desktop: { width: 1280, height: 900 }, mobile: { width: 393, height: 852 }, short: { width: 411, height: 782 } };
+const VIEWPORTS = { desktop: { width: 1280, height: 900 }, wide: { width: 1920, height: 910 }, mobile: { width: 393, height: 852 }, short: { width: 411, height: 782 } };
+
+const NO_SCROLLBAR = "*::-webkit-scrollbar{width:0!important;height:0!important}";
 
 async function run(label, viewport) {
   const browser = await chromium.launch({ args: ["--hide-scrollbars"] });
@@ -50,13 +52,13 @@ async function run(label, viewport) {
   await page.waitForTimeout(800);
   // The import flow only exists at desktop size: set up there, then resize.
   // Overlay scrollbars like a real phone / the user's screenshots: a classic gutter would fake a 15 px offset.
-  await page.addStyleTag({ content: "*::-webkit-scrollbar{width:0!important;height:0!important}" });
+  await page.addStyleTag({ content: NO_SCROLLBAR });
   await page.setViewportSize(viewport);
   await page.waitForTimeout(800);
 
   const results = {};
-  const measure = async (screen) => {
-    await page.waitForTimeout(1500);
+  const measure = async (screen, wait = 1500) => {
+    await page.waitForTimeout(wait);
     results[screen] = await page.evaluate((anchors) => {
       const visible = (s) => [...document.querySelectorAll(s)].find((x) => { const b = x.getBoundingClientRect(); return b.width > 0 && b.height > 0; });
       const rects = {};
@@ -68,7 +70,7 @@ async function run(label, viewport) {
       }
       return { rects, overflowX: document.documentElement.scrollWidth - window.innerWidth, inner: [window.innerWidth, window.innerHeight] };
     }, ANCHORS);
-    await page.screenshot({ path: `${out}/${label}-${screen}.png` });
+    await page.screenshot({ path: `${out}/${label}-${screen.replace(/[ /’']+/g, "_")}.png` });
   };
 
   await page.getByRole("button", { name: "Parties" }).first().click();
@@ -77,6 +79,16 @@ async function run(label, viewport) {
   if (await start.count()) await start.click();
   await page.getByRole("button", { name: /Démarrer/ }).click({ timeout: 3000 }).catch(() => {});
   await measure("review");
+  const tryClick = async (loc) => { await loc.first().click({ timeout: 3000 }).catch(() => {}); await page.waitForTimeout(700); };
+  const sweep = async (prefix, selector) => {
+    const all = page.locator(`${selector} >> visible=true`);
+    for (let i = 0; i < await all.count(); i++) {
+      const name = ((await all.nth(i).innerText().catch(() => "")) || String(i)).split(String.fromCharCode(10))[0].trim();
+      await tryClick(all.nth(i));
+      await measure(`${prefix}/${name}`, 600);
+    }
+  };
+  await sweep("Revue", ".review-layout [role=tab]");
   await page.getByRole("button", { name: "Position", exact: true }).first().click();
   await measure("position");
   await page.getByRole("button", { name: "Entraînement" }).first().click();
@@ -85,7 +97,6 @@ async function run(label, viewport) {
   await measure("exercise");
 
   // Workshops: a trap session and a timed puzzle run (they live in the Training panel, not in the exercise panel).
-  const tryClick = async (loc) => { await loc.first().click({ timeout: 3000 }).catch(() => {}); await page.waitForTimeout(700); };
   await tryClick(page.getByRole("button", { name: /Séance/ }));
   await tryClick(page.getByRole("button", { name: "Entraînement" }));
   await tryClick(page.getByRole("tab", { name: "Ateliers" }));
@@ -99,27 +110,45 @@ async function run(label, viewport) {
   await tryClick(page.getByRole("button", { name: /Contre la montre/ }));
   await tryClick(page.getByRole("button", { name: "Remplacer" }));
   await measure("puzzle-timed");
+
+  // Every tab of every screen: switching tab must never move the board or the right-hand panel.
+  await page.reload();
+  await page.waitForTimeout(1500);
+  await page.addStyleTag({ content: NO_SCROLLBAR });
+  await tryClick(page.getByRole("button", { name: "Entraînement" }));
+  for (const main of ["Mon jeu", "Ateliers"]) {
+    await tryClick(page.getByRole("tab", { name: main }));
+    await sweep(main, ".training-inspector .atelier-switch button");
+  }
+  await tryClick(page.getByRole("button", { name: "Position", exact: true }));
+  await sweep("Position", ".review-layout [role=tab]");
   await browser.close();
   return results;
 }
 
 const CORE = ["review", "position", "exercise"];
+const FRAME = ["board", "evalBar", "inspector"];
 let drift = 0;
 for (const [label, viewport] of Object.entries(VIEWPORTS)) {
   if (only && only !== label) continue;
   const res = await run(label, viewport);
   const screens = Object.keys(res);
   console.log(`\n=== ${label} ${viewport.width}x${viewport.height} ===`);
+  const isDesktop = viewport.width > 900;
   for (const name of Object.keys(ANCHORS)) {
-    const row = screens.map((s) => { const r = res[s].rects[name]; return r ? `${s}: x${r.x} y${r.y} w${r.w} h${r.h} r${r.r}` : `${s}: -`; });
-    // Strict comparison on the three core screens; the workshops (trap, timed puzzles) have their own header and vertical reserve, so their boards may legitimately differ (see below).
-    const present = screens.filter((s) => CORE.includes(s)).map((s) => res[s].rects[name]).filter(Boolean);
-    const ignore = name === "bubble" ? ["y", "h"] : [];
-    const moved = ["x", "y", "w", "h", "r"].filter((k) => !ignore.includes(k)).filter((k) => present.length > 1 && Math.max(...present.map((p) => p[k])) - Math.min(...present.map((p) => p[k])) > 1);
-    // Expected differences: the inspector box and tabs belong to the layout, the session count exists only in the exercise.
-    const flag = moved.length ? `  <-- DRIFT on ${moved.join(",")}` : "";
-    if (moved.length) drift++;
-    console.log(`${name.padEnd(13)}${row.join(" | ")}${flag}`);
+    // Desktop: the frame (board, eval bar, right-hand panel) is compared on every screen and tab; the rest on the three core screens.
+    const compared = screens.filter((s) => res[s].rects[name] && ((isDesktop && FRAME.includes(name)) || CORE.includes(s)));
+    if (!compared.length) continue;
+    const keys = ["x", "y", "w", "h", "r"].filter((k) => !(name === "bubble" && (k === "y" || k === "h")));
+    const groups = [];
+    for (const s of compared) {
+      const r = res[s].rects[name];
+      const group = groups.find((g) => keys.every((k) => Math.abs(g.r[k] - r[k]) <= 1));
+      if (group) group.screens.push(s); else groups.push({ r, screens: [s] });
+    }
+    if (groups.length > 1) drift++;
+    console.log(`${name.padEnd(13)}${groups.length > 1 ? "<-- DRIFT" : "ok"} (${compared.length} screens)`);
+    for (const g of groups) console.log(`    x${g.r.x} y${g.r.y} w${g.r.w} h${g.r.h}: ${g.screens.join(", ")}`);
   }
   for (const s of screens) {
     const { overflowX, inner } = res[s];
@@ -127,9 +156,9 @@ for (const [label, viewport] of Object.entries(VIEWPORTS)) {
     const board = res[s].rects.board;
     // Workshops: Galahad keeps the same inset from the board edge as on Review (this is the 6 px drift that was fixed with --coach-pad).
     const av = res[s].rects.avatar, rav = res.review.rects.avatar, rb = res.review.rects.board;
-    if (label !== "desktop" && !CORE.includes(s) && av && board && rav && rb && Math.abs((av.x - board.x) - (rav.x - rb.x)) > 1) { drift++; console.log(`!! ${s}: Galahad inset from the board is ${av.x - board.x}px, ${rav.x - rb.x}px on review`); }
-    if (label !== "desktop" && board && Math.abs(board.x - (inner[0] - board.r)) > 1) { drift++; console.log(`!! ${s}: phone board is not centred on the screen (x${board.x}, right ${board.r}/${inner[0]}); it may be narrower than the screen on a short phone, never off-centre`); }
+    if (!isDesktop && !CORE.includes(s) && av && board && rav && rb && Math.abs((av.x - board.x) - (rav.x - rb.x)) > 1) { drift++; console.log(`!! ${s}: Galahad inset from the board is ${av.x - board.x}px, ${rav.x - rb.x}px on review`); }
+    if (!isDesktop && board && Math.abs(board.x - (inner[0] - board.r)) > 1) { drift++; console.log(`!! ${s}: phone board is not centred on the screen (x${board.x}, right ${board.r}/${inner[0]}); it may be narrower than the screen on a short phone, never off-centre`); }
   }
-  console.log(`screenshots: ${out}/${label}-{review,position,exercise,trap,puzzle-timed}.png`);
+  console.log(`screenshots: ${out}/${label}-*.png`);
 }
 console.log(drift ? `\n${drift} drift(s): fix or justify each one (see SKILL.md).` : "\nNo drift.");

@@ -8,7 +8,7 @@ Goal: switching from one screen to another must never move an element that is th
 ## 1. Measure (never judge by eye)
 ```bash
 (npx vite --port 5199 > /tmp/vite.log 2>&1 &); sleep 6
-node .claude/skills/screen-coherence/audit.mjs            # desktop 1280x900 + phone 393x852 + short phone 411x782
+node .claude/skills/screen-coherence/audit.mjs            # desktop 1280x900 and 1920x910 + phone 393x852 + short phone 411x782
 node .claude/skills/screen-coherence/audit.mjs --only mobile --extra moveStrip=.move-strip-bar
 ```
 It imports `legall.pgn`, analyses it, opens Review, Position and Exercise (strict comparison) plus a trap session and a timed puzzle run (informational: own header, own vertical reserve), and prints one line per anchor (board, avatar, bubble, eval bar, session count, inspector, tabs) with its rectangle on each screen. `<-- DRIFT` = the anchor moves between screens; `!!` = horizontal overflow, a phone board that is not centred, or (phones) Galahad's inset from the board edge in a workshop that differs from Review. Screenshots go to `.claude/skills/screen-coherence/out/` (ignored by git): **read them**, numbers do not show a double border or a cramped layout.
@@ -31,6 +31,10 @@ Expected differences, not drift: the bubble's top/height (it is bottom aligned a
 
 - The `short` viewport (411x782 = a real phone once the system bars are off) is where the board is slightly narrower than the screen (406 px, 3 px margins, `--edge` 0). That is where Review/Position and the workshops drifted by 6 px: Galahad's inset must follow `--edge` everywhere (`--coach-pad`).
 - Workshops (trap, timed puzzles) have no tabs and no player banner, so their board may be taller/wider than on Review (411 vs 406 px on `short`, y -10 px on 393x852) and the timed puzzle has no Galahad nor eval bar: justified, hence not compared strictly. A trap session shows no tab band behind Galahad (`:has(.trap-session, .calc-session)::before { display: none }`).
+
+- **Desktop rule: changing screen or tab never moves the board, the eval bar or the right-hand panel.** The audit sweeps every tab of Review, Position and Training (both sub-navigation levels) at 1280 and 1920 px and compares the frame on all of them, no exception. A new tab or sub-navigation must be reachable by the sweep.
+- A screen without an eval bar still reserves its column (`BoardWorkspace noEvalBar` renders `.review-eval-bar.is-reserved`); only the user's setting removes it, everywhere at once. Dropping the column on one tab shifted everything by 26 px.
+- No horizontal padding on `.training-center` on desktop (it pushed the Training home 13 px further in than Review).
 
 ## 4. Finish
 `npx tsc -b`, re-run the audit (desktop AND phone: a fix for one often moves the other), read the six screenshots, commit only the files touched (English message). In the reply: which drifts were found, which were fixed, which were kept on purpose and why.

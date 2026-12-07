@@ -1733,8 +1733,8 @@ button.candidate-step:disabled { opacity: .4; cursor: not-allowed; }
 /* « 1/10 » badge above Galahad's head, phone as computer. */
 @media (min-width: 901px) and (pointer: fine) {
   .exercise-panel-workspace .training-inspector { position: relative; }
-  /* Same box as the Review and Position panels (same left and right edges): the exercise screen no longer sits 13 px further in. */
-  .training-center.is-exercising { padding-inline: 0; }
+  /* Same box as the Review and Position panels (same left and right edges): no Training screen sits 13 px further in. */
+  .training-center { padding-inline: 0; }
   /* Galahad is at the top, as in Review and Position: the (hidden) tab bar's 49 px stay empty, so his head and bubble keep the same X and Y whatever the screen.
      The « Exercise N/M » count and its gauge sit in that band, not clickable. */
   .exercise-panel-workspace:not(.training-home) .training-inspector::before { content: ""; flex: 0 0 49px; }
@@ -2201,6 +2201,7 @@ div.line-nav > button:active:not(:disabled) { transform: scale(.97); filter: bri
 .review-live-controls.move-strip-bar > button.strip-return { border: 1.5px solid var(--c-acc); background: var(--app-accent-soft); color: var(--c-acc); }
 /* Voice selector alone (the « Voice » label above is enough): it takes the whole line. */
 .review-voice-row select { flex: 1 1 auto; }
+.review-eval-bar.is-reserved { visibility: hidden; }
 /* « Evaluation bar » setting unticked: the bar is not rendered, its place (30 px column on computer, 16 px or top strip on phone) disappears with it. */
 @media (min-width: 901px) and (pointer: fine) {
   .app-shell:has(.review-layout) .review-layout.highlights-mode .review-live-workspace[data-no-eval-bar] { grid-template-columns: minmax(280px, min(60vw, var(--board-size), calc(100% - 394px))) clamp(372px, calc(100% - var(--board-size) - 22px), 460px); }
