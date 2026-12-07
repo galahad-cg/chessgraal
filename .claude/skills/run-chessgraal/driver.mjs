@@ -4,6 +4,7 @@ import { createRequire } from "node:module";
 import { readFileSync, mkdirSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { launchQuietBrowser } from "./quiet.mjs";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const { chromium } = createRequire(join(process.env.PW_DIR ?? process.cwd(), "/"))("playwright");
@@ -15,7 +16,7 @@ const player = arg("player", "Adv");
 const out = arg("out", join(here, "shots"));
 mkdirSync(out, { recursive: true });
 
-const browser = await chromium.launch();
+const browser = await launchQuietBrowser(chromium);
 const page = await browser.newPage(process.argv.includes("--mobile") ? { viewport: { width: Number(arg("size", "390x844").split("x")[0]), height: Number(arg("size", "390x844").split("x")[1]) }, hasTouch: true, isMobile: true } : { viewport: { width: 1280, height: 900 } });
 page.on("pageerror", (e) => console.log("ERREUR PAGE", e.message));
 // The interface is in English by default (choice screen on first launch): the driver looks for French labels.

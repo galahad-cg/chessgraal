@@ -20,6 +20,7 @@ The driver imports `legall.pgn` (a 7-move game), analyses it (Stockfish WASM, du
 
 ## Gotchas
 
+- Tests must be silent. Any script that opens the app launches through `launchQuietBrowser(chromium)` (`quiet.mjs`), never `chromium.launch()`; to check what Galahad says, read `await page.evaluate(() => window.__spoken)`.
 - Importing does nothing until "Analyser" is clicked: "Ajouter" alone leaves the game unanalysed, and training shows "0 position(s)".
 - Training stays at 0 exercises until the "Mes parties" selector is set to a player name from the PGN (here "Adv").
 - The file field does not exist before clicking "Importer"; the PGN is pasted into the `textarea`.

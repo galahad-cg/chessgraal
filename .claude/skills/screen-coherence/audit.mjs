@@ -5,6 +5,7 @@ import { createRequire } from "node:module";
 import { readFileSync, mkdirSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { dirname, resolve } from "node:path";
+import { launchQuietBrowser } from "../run-chessgraal/quiet.mjs";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const root = resolve(here, "../../..");
@@ -49,7 +50,7 @@ const VIEWPORTS = { desktop: { width: 1280, height: 900 }, wide: { width: 1920, 
 const NO_SCROLLBAR = "*::-webkit-scrollbar{width:0!important;height:0!important}";
 
 async function run(label, viewport) {
-  const browser = await chromium.launch({ args: ["--hide-scrollbars"] });
+  const browser = await launchQuietBrowser(chromium, { args: ["--hide-scrollbars"] });
   const page = await browser.newPage({ viewport: VIEWPORTS.desktop });
   page.on("pageerror", (e) => console.log("PAGE ERROR", e.message));
   await page.addInitScript(() => localStorage.setItem("chessgraal-language-v1", "fr"));
