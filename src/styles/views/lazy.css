@@ -1611,13 +1611,9 @@ button.candidate-step:disabled { opacity: .4; cursor: not-allowed; }
   .exercise-panel-workspace .review-live-workspace { --coach-size: 68px; --coach-slot: clamp(150px, calc(100dvh - 100vw - 121px - var(--coach-heading-extra, 0px) - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px)), 200px); display: flex; flex-direction: column; gap: 0; padding: 0; }
   /* Exercise opened from a list: the « LEVEL » row is added to the controls; Galahad gives up space so that nothing overflows the screen. */
   .exercise-panel-workspace .review-live-workspace:has(.live-inspector-heading button) { --coach-heading-extra: 8px; }
-  /* Traps, discovery: the move bar AND « I'm practising » under the board; Galahad gives up ~40 px (and may go below 150 px) so that the button does not go under the bottom bar. */
-  .exercise-panel-workspace .review-live-workspace:has(.trap-session .move-strip-bar) { --coach-slot: clamp(100px, calc(100dvh - 100vw - 184px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px)), 290px); }
-  /* Training: card name + counter/Hint + move bar under the board, i.e. ~30 px more. */
-  .exercise-panel-workspace .review-live-workspace:has(.trap-session .trap-practice) { --coach-slot: clamp(100px, calc(100dvh - 100vw - 184px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px)), 290px); }
-  /* The computed height is only a base: Galahad absorbs the rest, so that the move bar always touches the bottom of the screen (no gap, no scrolling). */
+  /* Traps: Galahad takes the same height as on the other screens (--board-top) and only gives some up when the rows under the board need it, never going under the bottom bar. */
   .training-workspace:has(.trap-session) { flex: 1 1 auto; min-height: 0; }
-  .exercise-panel-workspace .review-live-workspace:has(.trap-session) .coach-chat { height: auto; flex: 1 1 var(--coach-slot); min-height: 100px; max-height: 190px; }
+  .exercise-panel-workspace .review-live-workspace:has(.trap-session) .coach-chat { height: auto; flex: 1 1 var(--board-top); min-height: 100px; max-height: var(--board-top); }
   /* Large screen: the extra space goes not to Galahad but to the middle — name and counter stay under the board, the move bar (and « I'm practising ») drops to the bottom. */
   .exercise-panel-workspace .calc-session > .move-strip-bar { margin-top: auto; }
   .exercise-panel-workspace .calc-session > .trap-practice { flex: 1 1 auto; grid-template-rows: auto auto; align-content: space-between; }
@@ -1936,8 +1932,10 @@ button.candidate-step:disabled { opacity: .4; cursor: not-allowed; }
   .review-layout.position-layout { --pos-tabs-h: 49px; --pos-tool-h: 44px; --pos-board-top: min(200px, calc(100dvh - 100vw - 121px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px))); }
   .review-layout.position-layout .review-live-workspace { position: relative; padding-top: calc(var(--pos-tabs-h) + 16px); }
   /* Exploration / Edit / Catalogue tabs: at the very top, in the same place in the three modes. */
+  .review-layout.position-layout.highlights-mode .review-live-workspace { overflow-clip-margin: max(28px, calc((100vw - var(--col-w)) / 2)); }
+  .review-layout.position-layout.highlights-mode .review-live-workspace [role="tablist"] { left: calc((var(--col-w) - min(100vw, 570px)) / 2); right: calc((var(--col-w) - min(100vw, 570px)) / 2); }
   .review-layout.position-layout .review-live-workspace [role="tablist"] { position: absolute; top: 0; left: 0; right: 0; z-index: 3; margin: 0; grid-row: auto; }
-  /* The tabs' background and hairline run from one edge of the screen to the other (like the navigation bar); only the active tab's underline stays in the board's column. */
+  /* The tabs, their background and hairline run from one edge of the screen to the other, like Training's: same width even when the board's column is narrower (short phone). */
   .review-layout.position-layout { position: relative; }
   .review-layout.position-layout::before { content: ""; position: absolute; top: 0; left: 0; right: 0; height: 45px; box-sizing: border-box; border-bottom: 1px solid var(--app-border); background: var(--app-surface); pointer-events: none; }
   .review-layout.position-layout .review-live-workspace > .review-eval-bar { top: calc(var(--pos-tabs-h) + 4px); }
@@ -2139,7 +2137,7 @@ button.candidate-step:disabled { opacity: .4; cursor: not-allowed; }
     .app-shell:has(.review-layout) .review-layout.highlights-mode .review-live-workspace { height: auto; flex: 0 0 auto; }
   }
   /* Training home (Review / Off-game tabs, no board): the column does not depend on the screen's height, it takes the full width (570 px max). */
-  .review-layout.highlights-mode.training-home .review-live-workspace { width: min(100%, 570px); }
+  .review-layout.highlights-mode.training-home:not(:has(.trap-session, .calc-session)) .review-live-workspace { width: min(100%, 570px); }
   /* Full-width tab background and hairline (like the bottom navigation); only the active underline stays in the column. Height = that of the tab bar (45 px). */
   .exercise-panel-workspace.training-home { position: relative; }
   .exercise-panel-workspace.training-home::before { content: ""; position: absolute; top: 0; left: 0; right: 0; height: 45px; box-sizing: border-box; border-bottom: 1px solid var(--app-border); background: var(--app-surface); pointer-events: none; }
@@ -2587,17 +2585,11 @@ div.line-nav > button:active:not(:disabled) { transform: scale(.97); filter: bri
 /* Eraser active: pressing and sliding over the board erases (no scrolling or text selection during the gesture). */
 .position-erasing [data-square] { touch-action: none; user-select: none; -webkit-user-select: none; }
 
-/* Trap and opening sessions (touch): the move strip gets 44 px buttons too; the coach slot gives back the 4 px (184 -> 188). */
-@media (pointer: coarse) {
-  .exercise-panel-workspace .review-live-workspace:has(.trap-session .move-strip-bar) { --coach-slot: clamp(100px, calc(100dvh - 100vw - 188px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px)), 290px); }
-  .exercise-panel-workspace .review-live-workspace:has(.trap-session .trap-practice) { --coach-slot: clamp(100px, calc(100dvh - 100vw - 188px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px)), 290px); }
-}
 @media (pointer: coarse) {
   .exercise-panel-workspace .review-live-workspace:has(.trap-session) .coach-chat { min-height: 96px; }
 }
-/* Opening learner (touch): its practice row is taller than a trap's, so on short phones the strip slid under the navigation; the coach gives the space back (184 -> 226). */
+/* Opening learner (touch): its practice row is taller than a trap's, so Galahad may shrink further. */
 @media (pointer: coarse) {
-  .exercise-panel-workspace .review-live-workspace:has(.trap-session.opening-session) { --coach-slot: clamp(54px, calc(100dvh - 100vw - 226px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px)), 290px); }
   .exercise-panel-workspace .review-live-workspace:has(.trap-session.opening-session) .coach-chat { min-height: 54px; }
 }
 /* Edit: eraser and menu leave the rows of pieces. Computer: a bar at the top of the panel (eraser left, menu right), like Exploration's arrows and menu. */
@@ -2658,7 +2650,6 @@ div.line-nav > button:active:not(:disabled) { transform: scale(.97); filter: bri
   /* The variation chips add a row: the band reserved under Galahad for the Review's banner (48 → 16 px) goes back to his bubble, the board does not move. */
   .exercise-panel-workspace .review-live-workspace:has(.trap-session > .calc-choices) .coach-chat { min-height: 80px; padding-bottom: 16px; }
   .exercise-panel-workspace .trap-session:has(> .calc-choices) > .trap-heading { display: none; }
-  .exercise-panel-workspace .trap-session:has(> .calc-choices) > .move-strip-bar { padding-block: 0; }
   .exercise-panel-workspace .trap-session .trap-line-chips { margin-top: 4px; }
 }
 /* Training home, desktop: « My mistakes » and the other launches share one centred row. */
@@ -2670,4 +2661,6 @@ div.line-nav > button:active:not(:disabled) { transform: scale(.97); filter: bri
 @media (max-width: 900px), (pointer: coarse) {
   .review-layout.position-layout.game-review-layout .coach-chat.position-coach { padding-bottom: 44px; }
   .exercise-panel-workspace .coach-chat, .exercise-panel-workspace .calc-session .coach-chat { padding-bottom: 48px; }
+  /* Trap discovery has two more rows than practice under the board: the strip gives up its padding so that Galahad keeps his full height (the board stays put on « Practise »). */
+  .exercise-panel-workspace .trap-session:has(> .calc-choices) > .move-strip-bar { padding-block: 0; }
 }

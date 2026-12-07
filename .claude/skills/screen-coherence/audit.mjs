@@ -54,7 +54,10 @@ async function run(label, viewport) {
   // Overlay scrollbars like a real phone / the user's screenshots: a classic gutter would fake a 15 px offset.
   await page.addStyleTag({ content: NO_SCROLLBAR });
   await page.setViewportSize(viewport);
+  // Phones: a touch pointer too, several layout rules are `(pointer: coarse)` only.
+  if (viewport.width <= 900) await (await page.context().newCDPSession(page)).send("Emulation.setTouchEmulationEnabled", { enabled: true });
   await page.waitForTimeout(800);
+  if (viewport.width <= 900 && !(await page.evaluate(() => matchMedia("(pointer: coarse)").matches))) console.log("!! touch emulation did not apply");
 
   const results = {};
   const measure = async (screen, wait = 1500) => {
@@ -63,12 +66,17 @@ async function run(label, viewport) {
       const visible = (s) => [...document.querySelectorAll(s)].find((x) => { const b = x.getBoundingClientRect(); return b.width > 0 && b.height > 0; });
       const rects = {};
       for (const [name, css] of Object.entries(anchors)) {
-        const e = visible(css);
+        let e = visible(css);
+        // A board that content is drawn over (Training home, Position's catalogue on a phone) is not on screen.
+        if (e && name === "board") { const c = e.getBoundingClientRect(); if (!e.contains(document.elementFromPoint(c.x + c.width / 2, c.y + c.height / 2))) e = null; }
         if (!e) { rects[name] = null; continue; }
         const b = e.getBoundingClientRect();
         rects[name] = { x: Math.round(b.x), y: Math.round(b.y), w: Math.round(b.width), h: Math.round(b.height), r: Math.round(b.right), b: Math.round(b.bottom) };
       }
-      return { rects, overflowX: document.documentElement.scrollWidth - window.innerWidth, inner: [window.innerWidth, window.innerHeight] };
+      // Sessions fit the screen without scrolling: no control may slide under the bottom navigation.
+      const navTop = Math.min(...[...document.querySelectorAll(".app-tabs")].map((n) => n.getBoundingClientRect()).filter((b) => b.height > 0 && b.top > window.innerHeight / 2).map((b) => b.top), window.innerHeight);
+      const hidden = [...document.querySelectorAll(".trap-session button, .exercise-actions button")].filter((x) => { const b = x.getBoundingClientRect(); return b.height > 0 && b.bottom > navTop + 1; }).map((x) => x.innerText.trim() || x.getAttribute("aria-label"));
+      return { rects, hidden, overflowX: document.documentElement.scrollWidth - window.innerWidth, inner: [window.innerWidth, window.innerHeight] };
     }, ANCHORS);
     await page.screenshot({ path: `${out}/${label}-${screen.replace(/[ /’']+/g, "_")}.png` });
   };
@@ -102,6 +110,7 @@ async function run(label, viewport) {
   await tryClick(page.getByRole("tab", { name: "Ateliers" }));
   await tryClick(page.getByRole("button", { name: /Pièges/ }));
   await tryClick(page.locator("text=Mat du berger").first().locator("xpath=ancestor::*[.//button][1]").getByRole("button", { name: /Jouer/ }));
+  await measure("trap-discovery");
   await tryClick(page.getByRole("button", { name: /S.entraîner/ }));
   await measure("trap");
   await tryClick(page.getByRole("button", { name: /Pièges/ }));
@@ -110,6 +119,16 @@ async function run(label, viewport) {
   await tryClick(page.getByRole("button", { name: /Contre la montre/ }));
   await tryClick(page.getByRole("button", { name: "Remplacer" }));
   await measure("puzzle-timed");
+  // Opening learner: same session frame as a trap, with a taller practice row.
+  await page.reload();
+  await page.waitForTimeout(1500);
+  await page.addStyleTag({ content: NO_SCROLLBAR });
+  await tryClick(page.getByRole("button", { name: "Entraînement" }));
+  await tryClick(page.getByRole("tab", { name: "Ateliers" }));
+  await tryClick(page.getByRole("button", { name: /Ouvertures/ }));
+  await tryClick(page.getByRole("button", { name: /Choisir/ }));
+  await tryClick(page.getByRole("button", { name: "Jouer", exact: true }));
+  await measure("opening");
 
   // Every tab of every screen: switching tab must never move the board or the right-hand panel.
   await page.reload();
@@ -137,9 +156,11 @@ for (const [label, viewport] of Object.entries(VIEWPORTS)) {
   const isDesktop = viewport.width > 900;
   for (const name of Object.keys(ANCHORS)) {
     // Desktop: the frame (board, eval bar, right-hand panel) is compared on every screen and tab; the rest on the three core screens.
-    const compared = screens.filter((s) => res[s].rects[name] && ((isDesktop && FRAME.includes(name)) || CORE.includes(s)));
+    // The timed puzzle has its own header on a phone (no Galahad, no tabs): its board is higher on purpose.
+    const compared = screens.filter((s) => res[s].rects[name] && !(!isDesktop && name === "board" && s === "puzzle-timed") && (FRAME.includes(name) || (!isDesktop && ["tabs", "avatar"].includes(name)) || CORE.includes(s)));
     if (!compared.length) continue;
-    const keys = ["x", "y", "w", "h", "r"].filter((k) => !(name === "bubble" && (k === "y" || k === "h")));
+    // The bubble follows its text; on a phone the panel's height follows its content (the page scrolls).
+    const keys = ["x", "y", "w", "h", "r"].filter((k) => !(name === "bubble" && (k === "y" || k === "h")) && !(!isDesktop && name === "inspector" && k === "h"));
     const groups = [];
     for (const s of compared) {
       const r = res[s].rects[name];
@@ -151,7 +172,8 @@ for (const [label, viewport] of Object.entries(VIEWPORTS)) {
     for (const g of groups) console.log(`    x${g.r.x} y${g.r.y} w${g.r.w} h${g.r.h}: ${g.screens.join(", ")}`);
   }
   for (const s of screens) {
-    const { overflowX, inner } = res[s];
+    const { overflowX, inner, hidden } = res[s];
+    if (!isDesktop && hidden.length) { drift++; console.log(`!! ${s}: under the bottom navigation: ${hidden.join(", ")}`); }
     if (overflowX > 0) { drift++; console.log(`!! ${s}: horizontal overflow of ${overflowX}px`); }
     const board = res[s].rects.board;
     // Workshops: Galahad keeps the same inset from the board edge as on Review (this is the 6 px drift that was fixed with --coach-pad).
