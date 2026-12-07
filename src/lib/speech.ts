@@ -90,7 +90,7 @@ export function speakableText(text: string): string {
     ].filter(Boolean).join(" "))
     .replace(french ? /\bcolonne ([a-h])\b/g : /\b([a-h])-file\b/g, french ? "colonne| $1|" : "$1| file")
     // Numbers are written with a point; the French voice has to say « virgule ».
-    .replace(french ? /(d).(d)/g : /(?!)/g, "$1,$2")
+    .replace(french ? /(\d)\.(\d)/g : /(?!)/g, "$1,$2")
     .replace(french ? FEMININE_ONE : /(?!)/g, "une ")
     .replace(/(\d)\/(\d)/g, french ? "$1 sur $2" : "$1 of $2")
     .replace(/\s*\n+\s*/g, ". ")

@@ -22,4 +22,10 @@ describe("Texte de Galahad sans « — » ni « ; »", () => {
   it("n'en laisse rien dans la voix", () => {
     expect(speakableText("Bien joué — la dame est libre ; le roi aussi.")).not.toMatch(/[—;]/);
   });
+
+  it("fait dire « virgule » à la voix française, sans toucher aux numéros de coups", () => {
+    const spoken = speakableText("Tu perds 0.7 pion après 9.h3.");
+    expect(spoken).toContain("0,7");
+    expect(spoken).not.toContain("9,");
+  });
 });
