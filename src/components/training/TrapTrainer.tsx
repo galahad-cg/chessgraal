@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import { createPortal } from "react-dom";
-import { Compass, CornerUpLeft, Eye, Play, RotateCcw } from "lucide-react";
+import { Compass, Eye, Play, RotateCcw } from "lucide-react";
 import { Chessboard } from "react-chessboard";
 import InspectorTabs from "../InspectorTabs";
 import { MoveStripBar, lineStripItems } from "../MoveStrip";
@@ -281,7 +281,8 @@ export default function TrapTrainer({ stage = null, busy = false, onBack, onOpen
               />
             </div>
             <div className="calc-choices" ref={actionsRef}>
-              <button type="button" className="secondary-button" title={L("Abandonner et revenir aux pièges", "Give up and go back to the traps")} onClick={() => setSession(null)}><CornerUpLeft size={16} aria-hidden="true" />{L("Annuler", "Cancel")}</button>
+              {/* The lines stay one tap away; the back bar already leads to the trap list. */}
+              <button type="button" className="secondary-button" title={L("Revoir la ligne", "Review the line")} onClick={() => begin(trap, "learn")}><Eye size={16} aria-hidden="true" />{L("Revoir", "Review")}</button>
               <HintButton
                 given={session.hint}
                 total={2}
@@ -342,7 +343,7 @@ export default function TrapTrainer({ stage = null, busy = false, onBack, onOpen
                 <strong>{trapText(trap).name}</strong>
                 <span>1.{trap.moves[0]} · {goalLabel(trap)}{entry ? ` · ${entry.clean} ${L("sans faute", "flawless")} / ${entry.played}` : ""}</span>
               </div>
-              <button type="button" className="secondary-button" disabled={busy} onClick={() => begin(trap, entry ? "practice" : "learn")}><Play size={16} aria-hidden="true" />{L("Jouer", "Play")}</button>
+              <button type="button" className="secondary-button" disabled={busy} onClick={() => begin(trap, "learn")}><Play size={16} aria-hidden="true" />{L("Jouer", "Play")}</button>
             </article>
           );
         })}

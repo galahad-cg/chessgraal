@@ -5,6 +5,7 @@
   "prConcurrentLimit": 3,
   "baseBranches": ["dev"],
   "packageRules": [
-    { "matchUpdateTypes": ["major"], "dependencyDashboardApproval": true }
+    { "matchUpdateTypes": ["major"], "dependencyDashboardApproval": true },
+    { "matchDepTypes": ["overrides"], "enabled": false }
   ]
 }
