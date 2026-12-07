@@ -21,19 +21,17 @@ import { checkSquareStyles, interactionSquareStyles, lastMoveFromFen, lastMoveSq
 import { isTypingTarget } from "../../lib/keyboard";
 import { L } from "../../lib/hints/core";
 import { paradeNote, trapText } from "../../lib/trapsEn";
-import { TRAPS, linePositions, lineSteps, loadTrapProgress, numberedMove, paradeLine, recordTrapResult, userMoveCount, userParity, variantLine, type Trap } from "../../lib/traps";
+import { TRAPS, linePositions, lineSteps, loadTrapProgress, numberedMove, paradeLine, recordTrapResult, userMoveCount, userParity, variantLine, type Trap, type TrapVariant } from "../../lib/traps";
 import { frenchSan } from "../../lib/reviewFormat";
 import ChoiceChips from "../ChoiceChips";
 
 type Mode = "learn" | "practice";
-/** `line`: the line in progress (the trap's, or its variation once the opponent has varied); `varied`: the variation reply played, if any; `switched`: another line was chosen in discovery. */
-type Session = { trap: Trap; mode: Mode; line: string[]; varied: string | null; ply: number; errors: number; hint: 0 | 1 | 2; view: number; recorded: boolean; switched?: boolean };
+/** `line`: the line in progress (the trap's, or its variation once the opponent has varied); `varied`: the variation reply played, if any; `switched`: another line was chosen in discovery; `planned`: the variation drawn for this practice run (null: the main line). */
+type Session = { trap: Trap; mode: Mode; line: string[]; varied: string | null; ply: number; errors: number; hint: 0 | 1 | 2; view: number; recorded: boolean; switched?: boolean; planned: TrapVariant | null };
 
 const START_FEN = "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1";
 /** Delay before Black's reply, to let the move just played be seen. */
 const REPLY_DELAY_MS = 650;
-/** Chance that the opponent varies when a variation exists at his move: rare enough that the line stays the one being learned. */
-const VARIANT_CHANCE = 0.35;
 const hintStyle = (square: string): Record<string, CSSProperties> => ({ [square]: { boxShadow: "inset 0 0 0 5px #f59e0b", backgroundColor: "rgba(245,158,11,.4)" } });
 const goalLabel = (trap: Trap) => (trap.goal === "mat" ? L(`Mat en ${userMoveCount(trap)} coups`, `Mate in ${userMoveCount(trap)} moves`) : trap.goal === "dame" ? L("Gain de la dame", "Win the queen") : L("Gain d’une pièce", "Win a piece"));
 const goalWon = (trap: Trap) => (trap.goal === "mat" ? L("Échec et mat !", "Checkmate!") : trap.goal === "dame" ? L("Dame gagnée !", "Queen won!") : L("Pièce gagnée !", "Piece won!"));
@@ -59,12 +57,11 @@ export default function TrapTrainer({ stage = null, busy = false, onBack, onOpen
   const shownIndex = session ? (practicing ? session.ply : session.view) : 0;
   const shownFen = session ? fens[shownIndex] : START_FEN;
 
-  // Automatic reply from the opponent: sometimes a variation that does not save him, only once per game.
+  // Automatic reply from the opponent, who leaves the main line where the drawn variation does.
   useEffect(() => {
     if (!session || session.mode !== "practice" || session.ply % 2 === userParity(session.trap) || session.ply >= session.line.length) return;
     const timer = window.setTimeout(() => {
-      const options = session.varied ? [] : (session.trap.variants ?? []).filter((variant) => variant.ply === session.ply);
-      const chosen = options.length && Math.random() < VARIANT_CHANCE ? options[Math.floor(Math.random() * options.length)] : null;
+      const chosen = session.planned?.ply === session.ply ? session.planned : null;
       const line = chosen ? variantLine(session.trap, chosen) : session.line;
       const played = chosen ? lineSteps(line)[session.ply] : steps[session.ply];
       playBoardSound(soundKindForMove(played.san));
@@ -125,7 +122,10 @@ export default function TrapTrainer({ stage = null, busy = false, onBack, onOpen
   }, [session?.ply, session?.trap]); // eslint-disable-line react-hooks/exhaustive-deps
 
   function begin(trap: Trap, mode: Mode) {
-    setSession({ trap, mode, line: trap.moves, varied: null, ply: 0, errors: 0, hint: 0, view: 0, recorded: false });
+    // Each practice run draws its line: the main one or one of the variations, all as likely.
+    const replies = [null, ...(trap.variants ?? [])];
+    const planned = replies[Math.floor(Math.random() * replies.length)];
+    setSession({ trap, mode, line: trap.moves, varied: null, ply: 0, errors: 0, hint: 0, view: 0, recorded: false, planned });
     setMessage(null);
   }
 
@@ -186,7 +186,9 @@ export default function TrapTrainer({ stage = null, busy = false, onBack, onOpen
     // The faulty move of the usual line; if the opponent varied right at that spot, we say so so that the refutation (written against that move) stays understandable.
     const mistakeSan = trap.moves[trap.mistakePly];
     const playedSan = steps[trap.mistakePly].san;
-    const faultText = session.varied && playedSan !== mistakeSan
+    // Not when the faulty move was played at another turn (same moves in another order).
+    const faultReplaced = !session.line.some((san, ply) => ply % 2 === trap.mistakePly % 2 && san === mistakeSan);
+    const faultText = session.varied && faultReplaced
       ? L(`Normalement l’adversaire joue ${mistakeSan}? ; ici il a varié (${playedSan}), mais le piège marchait quand même.`, `Normally your opponent plays ${mistakeSan}?; here they varied (${playedSan}), but the trap still worked.`)
       : `${session.varied ? L(`L’adversaire a varié (${session.varied}), mais le piège marchait quand même. `, `Your opponent varied (${session.varied}), but the trap still worked. `) : ""}${L(`Le coup fautif de l’adversaire était ${mistakeSan}?.`, `Your opponent’s faulty move was ${mistakeSan}?.`)}`;
     const total = session.line.length;
