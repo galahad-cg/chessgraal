@@ -19,21 +19,21 @@ const renderPanel = (props: { openingCost?: string | null; theoryExit?: string |
 describe("lignes d'ouverture et de finale du Diagnostic", () => {
   it("affiche le coût, la sortie de théorie et le coût de finale sous leur faiblesse", () => {
     renderPanel({
-      openingCost: "Ta Défense Philidor te coûte 0,6 pion en moyenne",
+      openingCost: "Ta Défense Philidor te coûte 0.6 pion en moyenne",
       theoryExit: "Ta Partie italienne : tu quittes la théorie par une erreur dans 2 parties sur 3, au coup 4.",
-      endgameCost: "Ta finale de tours te coûte 0,9 pion en moyenne",
+      endgameCost: "Ta finale de tours te coûte 0.9 pion en moyenne",
     });
     const opening = screen.getByRole("heading", { name: /Erreurs d'ouverture/ }).closest("article")!;
-    expect(opening.textContent).toContain("Ta Défense Philidor te coûte 0,6 pion en moyenne");
+    expect(opening.textContent).toContain("Ta Défense Philidor te coûte 0.6 pion en moyenne");
     expect(opening.textContent).toContain("Progression › Mes ouvertures");
     expect(opening.textContent).toContain("tu quittes la théorie par une erreur dans 2 parties sur 3");
     expect(opening.textContent).not.toContain("finale de tours");
   });
 
   it("affiche le coût de finale quand la finale est la priorité", () => {
-    render(<DiagnosticPanel diagnosis={{ ...diagnosis, weaknesses: [weakness("endgame", "Erreurs en finale")] }} busy={false} onOpenMove={() => undefined} endgameCost="Ta finale de tours te coûte 0,9 pion en moyenne" />);
+    render(<DiagnosticPanel diagnosis={{ ...diagnosis, weaknesses: [weakness("endgame", "Erreurs en finale")] }} busy={false} onOpenMove={() => undefined} endgameCost="Ta finale de tours te coûte 0.9 pion en moyenne" />);
     const endgame = screen.getByRole("heading", { name: /Erreurs en finale/ }).closest("article")!;
-    expect(endgame.textContent).toContain("Ta finale de tours te coûte 0,9 pion en moyenne");
+    expect(endgame.textContent).toContain("Ta finale de tours te coûte 0.9 pion en moyenne");
     expect(endgame.textContent).toContain("Progression › Mes finales");
   });
 

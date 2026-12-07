@@ -82,7 +82,7 @@ export function costliestEndgame(stats: EndgameStat[]): EndgameStat | null {
 export function endgameCostLine(stat: EndgameStat): string {
   const pawns = stat.lossPawns.toFixed(1);
   return L(
-    `Ta ${stat.label.toLowerCase()} te coûte ${pawns.replace(".", ",")} ${stat.lossPawns >= 2 ? "pions" : "pion"} en moyenne`,
+    `Ta ${stat.label.toLowerCase()} te coûte ${pawns} ${stat.lossPawns >= 2 ? "pions" : "pion"} en moyenne`,
     `Your ${stat.label.toLowerCase()} costs you ${pawns} ${pawns === "1.0" ? "pawn" : "pawns"} on average`,
   );
 }

@@ -45,7 +45,7 @@ export type LifeEffectKind = "hurt" | "heal" | "mated" | "won";
 
 export type LifeEffect = {
   kind: LifeEffectKind;
-  /** Floating text: pawns lost or gained (« −1,50 »), or « Mate in 3 »; absent for the mate. */
+  /** Floating text: pawns lost or gained (« −1.50 »), or « Mate in 3 »; absent for the mate. */
   text: string | null;
   /** Signed gap in pawns behind the text; null for a mate or when it is unknown. */
   pawns?: number | null;
@@ -64,7 +64,7 @@ export function formatPawns(pawns: number, signed = true): string {
 /** Below this gap (in pawns), the variation is too thin to be displayed next to the move's comment; a mate always is. */
 export const DELTA_MIN_PAWNS = 0.5;
 
-/** Variation badge of the commented move: « −1,50 » (followed player's loss, `hurt`), « +1,50 » (gain, `heal`) or « Mate in 2 ». */
+/** Variation badge of the commented move: « −1.50 » (followed player's loss, `hurt`), « +1.50 » (gain, `heal`) or « Mate in 2 ». */
 export type MoveDelta = { kind: "hurt" | "heal"; text: string };
 
 /** Badge to display for a move's effect, or null (no loss or gain, gap too thin, mate won or suffered). */

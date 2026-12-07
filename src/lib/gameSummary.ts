@@ -39,7 +39,7 @@ export function formatCadence(timeControl: string): string {
   if (daily) return `${Math.round(Number(daily[1]) / 86400)} ${L("j", "d")}`;
   const live = /^(\d+)(?:\+(\d+))?$/.exec(timeControl);
   if (!live) return "";
-  const minutes = String(Math.round((Number(live[1]) / 60) * 100) / 100).replace(".", L(",", "."));
+  const minutes = String(Math.round((Number(live[1]) / 60) * 100) / 100);
   return `${minutes}+${live[2] ?? 0}`;
 }
 

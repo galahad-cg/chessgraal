@@ -60,7 +60,7 @@ describe("Libellés restants en anglais", () => {
     expect(monthKey("2026.10.03")).toBe("Octobre 2026");
     setActiveLanguage("fr");
     expect(outcomeLabel("loss")).toBe("Défaite");
-    expect(formatCadence("450+5")).toBe("7,5+5");
+    expect(formatCadence("450+5")).toBe("7.5+5");
     expect(monthLabel("2026.10.03")).toBe("Octobre 2026");
   });
 

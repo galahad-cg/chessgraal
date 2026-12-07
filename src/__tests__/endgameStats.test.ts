@@ -41,6 +41,6 @@ describe("types de finale", () => {
     expect(costliestEndgame([stat])).toBeNull();
     const [costly] = computeEndgameStats([game(ROOKS, [60]), game(ROOKS, [120])]);
     expect(costliestEndgame([costly])).toBe(costly);
-    expect(endgameCostLine(costly)).toBe("Ta finale de tours te coûte 0,9 pion en moyenne");
+    expect(endgameCostLine(costly)).toBe("Ta finale de tours te coûte 0.9 pion en moyenne");
   });
 });

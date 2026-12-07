@@ -11,7 +11,7 @@ import { lineContinuation } from "./solution";
 /** Engine scores (centipawns, player's point of view) of the move played and of the best move, to quantify the difference. */
 export type ScoreComparison = { playedCp: number; bestCp: number };
 
-export const formatPawns = (cp: number) => `${cp < 0 ? "−" : cp > 0 ? "+" : ""}${(Math.abs(cp) / 100).toFixed(2).replace(".", L(",", "."))}`;
+export const formatPawns = (cp: number) => `${cp < 0 ? "−" : cp > 0 ? "+" : ""}${(Math.abs(cp) / 100).toFixed(2)}`;
 
 /** Verbal scale of an evaluation (centipawns from the player's point of view): what a human retains from a score. */
 const POSITION_BANDS = [
