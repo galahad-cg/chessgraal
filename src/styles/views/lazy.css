@@ -1145,6 +1145,8 @@ body.arrow-dragging [data-piece][style*="grabbing"] { opacity: 0 !important; }
 .app-theme-chip { min-height: 34px; padding: 5px 12px; border: 1px solid var(--app-border); border-radius: var(--app-radius-md); background: var(--app-surface-2); color: inherit; font: inherit; font-size: var(--fs-sm); cursor: pointer; }
 .app-theme-chip:hover { border-color: var(--c-acc); }
 .app-theme-chip[aria-checked="true"] { border-color: var(--c-acc); background: color-mix(in srgb, var(--c-acc) 22%, var(--app-surface-2)); font-weight: 700; }
+/* The width of the bold (selected) label is reserved, so that choosing a chip never moves its neighbours. */
+.app-theme-chip[data-text]::after { content: attr(data-text); display: block; height: 0; overflow: hidden; visibility: hidden; font-weight: 700; }
 .app-theme-chip:focus-visible { outline: 2px solid var(--c-acc); outline-offset: 2px; }
 @media (pointer: coarse) { .app-theme-chip { min-height: var(--tap-m); } }
 /* Highlighted field (e.g. nickname opened from the library): only the field lights up (border + accent halo, slightly lighter background), then fades out. */

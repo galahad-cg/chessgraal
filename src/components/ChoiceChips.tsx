@@ -15,7 +15,7 @@ export default function ChoiceChips<T extends string | number>({ label, value, o
   return (
     <div className={`app-theme-chips choice-chips${className ? ` ${className}` : ""}`} role="radiogroup" aria-label={label}>
       {options.map((option) => (
-        <button key={option.value} type="button" role="radio" aria-checked={option.value === value} aria-label={option.content ? option.label : undefined} title={option.content ? option.label : undefined} disabled={disabled} className="app-theme-chip" onClick={() => onChange(option.value)}>{option.content ?? option.label}</button>
+        <button key={option.value} type="button" role="radio" aria-checked={option.value === value} aria-label={option.content ? option.label : undefined} title={option.content ? option.label : undefined} disabled={disabled} className="app-theme-chip" data-text={option.content ? undefined : option.label} onClick={() => onChange(option.value)}>{option.content ?? option.label}</button>
       ))}
     </div>
   );
