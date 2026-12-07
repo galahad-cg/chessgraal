@@ -288,7 +288,7 @@ describe("buildDiagnosis", () => {
     expect(first.examples.length).toBeGreaterThan(0);
     expect(first.examples.length).toBeLessThanOrEqual(3);
     expect(first.examples[0].note).toContain("Dd2");
-    expect(first.summary).toContain("4 coup(s) dans 4 partie(s) sur 6");
+    expect(first.summary).toContain("4 coups dans 4 parties sur 6 analysées");
     expect(diagnosis.gamesWithoutBlunder).toBe(2);
   });
 

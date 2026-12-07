@@ -96,7 +96,7 @@ function toWeakness(candidate: Candidate, usedKeys: Set<string>, totalGames: num
     tierLabel: meta.tierLabel,
     title: meta.title,
     summary: L(
-      `${occurrences} coup(s) dans ${candidate.games} partie(s) sur ${totalGames} analysée(s), ` +
+      `${occurrences} coup${occurrences > 1 ? "s" : ""} dans ${candidate.games} partie${candidate.games > 1 ? "s" : ""} sur ${totalGames} analysée${totalGames > 1 ? "s" : ""}, ` +
         `soit ${round1(candidate.perGame)} par partie.`,
       `${occurrences} move${occurrences === 1 ? "" : "s"} in ${candidate.games} of ${totalGames} analysed game${totalGames === 1 ? "" : "s"}, ` +
         `or ${round1(candidate.perGame)} per game.`,
