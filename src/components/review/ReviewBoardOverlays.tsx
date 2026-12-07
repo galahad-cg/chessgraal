@@ -8,6 +8,7 @@ import { weakCandidateLines } from "../../lib/candidateWeakness";
 import { matedKingSquare } from "../../lib/exerciseSequence";
 import { playedThreatArrows } from "../../lib/hints";
 import { ARROW_COLORS } from "../../lib/lastMove";
+import { nextLineArrow } from "../../lib/lineArrow";
 import type { displayClassification } from "../../lib/reviewFormat";
 import type { TacticIllustration } from "../../lib/tacticIllustration";
 import type { ReviewMove } from "../../lib/types";
@@ -82,6 +83,8 @@ export default function ReviewBoardOverlays({
   const bestUcis = bestArrows.map((arrow) => arrow.uci);
   const bestArrowsShifted = bestArrows.map((arrow) => ({ ...arrow, offset: clashOffset(arrow.uci, redUcis) }));
   const redArrow = (uci: string) => ({ uci, rank: 0, offset: clashOffset(uci, bestUcis) });
+  // Open variation: it starts before the move played, so its first move is that side's.
+  const lineArrow = lineFen && currentMove ? nextLineArrow(candidates.selectedLine?.pv, candidates.ply, currentMove.color) : null;
 
   return (
     <>
@@ -99,8 +102,8 @@ export default function ReviewBoardOverlays({
       {showArrows && showBestArrows && showMoveVerdicts && bestArrows.length > 0 && !forkArrows && (
         <BestMovesArrows orientation={orientation} highlightedRank={candidates.hovered} arrows={bestArrowsShifted} color={currentMove ? ARROW_COLORS[currentMove.color] : undefined} />
       )}
-      {showArrows && lineFen && currentMove && candidates.ply === 1 && candidates.selectedLine?.pv[1] && (
-        <BestMovesArrows orientation={orientation} highlightedRank={null} color={ARROW_COLORS[currentMove.color === "w" ? "b" : "w"]} arrows={[{ uci: candidates.selectedLine.pv[1], rank: 0 }]} />
+      {showArrows && lineArrow && (
+        <BestMovesArrows orientation={orientation} highlightedRank={null} color={ARROW_COLORS[lineArrow.side]} arrows={[{ uci: lineArrow.uci, rank: 0 }]} />
       )}
       {matedKing && <VerdictBadge square={matedKing} orientation={orientation} classification="checkmate" />}
       {!matedKing && resignedKing && <VerdictBadge square={resignedKing} orientation={orientation} classification="resignation" />}

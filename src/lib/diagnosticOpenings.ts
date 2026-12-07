@@ -55,9 +55,10 @@ export function openingCostLine(stat: OpeningStat): string {
     return `Your ${openingName(stat.opening)} costs you ${value} ${value === "1.0" ? "pawn" : "pawns"} on average`;
   }
   const pawns = stat.openingLossPawns.toFixed(1);
-  const first = stat.opening.split(/[\s-]/)[0]?.toLowerCase() ?? "";
+  const name = openingName(stat.opening);
+  const first = name.split(/[\s-]/)[0]?.toLowerCase() ?? "";
   const owner = FEMININE_OPENING_WORDS.has(first) ? "Ta" : "Ton";
-  return `${owner} ${stat.opening} te coûte ${pawns} ${stat.openingLossPawns >= 2 ? "pions" : "pion"} en moyenne`;
+  return `${owner} ${name} te coûte ${pawns} ${stat.openingLossPawns >= 2 ? "pions" : "pion"} en moyenne`;
 }
 
 export type TheoryExitStat = {
@@ -120,12 +121,13 @@ export function theoryExitLine(stat: TheoryExitStat): string {
     const listedEn = shownEn.length > 1 ? `${shownEn.slice(0, -1).join(", ")} or ${shownEn[shownEn.length - 1]}` : shownEn[0];
     return `Your ${openingName(stat.opening)}: you leave theory with a mistake in ${stat.exits} of ${stat.games} games, at move ${stat.moveNumber}.${listedEn ? ` Known variations continue with ${listedEn}.` : ""}`;
   }
-  const first = stat.opening.split(/[\s-]/)[0]?.toLowerCase() ?? "";
+  const name = openingName(stat.opening);
+  const first = name.split(/[\s-]/)[0]?.toLowerCase() ?? "";
   const owner = FEMININE_OPENING_WORDS.has(first) ? "Ta" : "Ton";
   const shown = stat.continuations.slice(0, 3);
   const listed = shown.length > 1 ? `${shown.slice(0, -1).join(", ")} ou ${shown[shown.length - 1]}` : shown[0];
   const known = listed ? ` Les variantes connues continuent par ${frenchSan(listed)}.` : "";
-  return `${owner} ${stat.opening} : tu quittes la théorie par une erreur dans ${stat.exits} parties sur ${stat.games}, au coup ${stat.moveNumber}.${known}`;
+  return `${owner} ${name} : tu quittes la théorie par une erreur dans ${stat.exits} parties sur ${stat.games}, au coup ${stat.moveNumber}.${known}`;
 }
 
 export function computeOpeningStats(samples: PlayerGameSample[]): OpeningStat[] {

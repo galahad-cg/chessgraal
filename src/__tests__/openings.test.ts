@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { Chess } from "chess.js";
-import { bookContinuations, fenPositionKey, frenchOpeningName, withRecognizedOpenings, loadOpeningTable, matchOpening, theoryExitNote } from "../lib/openings";
+import openingLines from "../data/openingLines.json";
+import { bookContinuations, fenPositionKey,frenchOpeningName, withRecognizedOpenings, loadOpeningTable, matchOpening, theoryExitNote } from "../lib/openings";
 
 const fensAfter = (sans: string[]) => {
   const chess = new Chess();
@@ -47,9 +48,20 @@ describe("theoryExitNote", () => {
 });
 
 describe("frenchOpeningName", () => {
+  it("leaves none of the usual English words in the names of the database", () => {
+    const english = /\b(Variations?|Defense|Attack|Line|Opening|Game|Accepted|Declined|Deferred|Reversed|with|System|Trap|Countergambit|Counterattack)\b/;
+    expect(openingLines.map(([, name]) => frenchOpeningName(name)).filter((name) => english.test(name))).toEqual([]);
+  });
+
   it("traduit la famille et garde la variante", () => {
     expect(frenchOpeningName("Italian Game: Giuoco Piano")).toBe("Partie italienne : Giuoco Piano");
     expect(frenchOpeningName("Sicilian Defense")).toBe("Défense sicilienne");
+    expect(frenchOpeningName("Alekhine Defense: Normal Variation")).toBe("Défense Alekhine : variante normale");
+    expect(frenchOpeningName("Sicilian Defense: Dragon Variation, Yugoslav Attack")).toBe("Défense sicilienne : variante du Dragon, attaque yougoslave");
+    expect(frenchOpeningName("Italian Game: Evans Gambit Accepted")).toBe("Partie italienne : gambit Evans accepté");
+    expect(frenchOpeningName("Ruy Lopez: Closed, Steinitz Defense Deferred")).toBe("Partie espagnole (Ruy Lopez) : variante fermée, défense Steinitz différée");
+    expect(frenchOpeningName("Van Geet Opening: Delayed Alapin Variation, with Nf3")).toBe("Ouverture Van Geet : variante Alapin différée, avec Cf3");
+    expect(frenchOpeningName("English Opening: with .. d6")).toBe("Ouverture anglaise : avec ...d6");
     expect(frenchOpeningName("Nom inconnu: X")).toBe("Nom inconnu: X");
   });
 });

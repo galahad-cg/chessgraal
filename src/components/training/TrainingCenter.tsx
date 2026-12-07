@@ -46,7 +46,7 @@ import { useI18n } from "../../hooks/useI18n";
 import { flawSessionVerdict } from "../../lib/recurringFlaw";
 import SessionSummaryDialog from "./SessionSummaryDialog";
 import { DAILY_GOAL, activeStreak, dailyGoalLine, todayPositions } from "../../lib/dailyGoal";
-import { loadOpeningTable, matchOpening, theoryExitNote, type OpeningTable } from "../../lib/openings";
+import { loadOpeningTable, matchOpening, openingName, theoryExitNote, type OpeningTable } from "../../lib/openings";
 import { WEAKNESS_META, type WeaknessId } from "../../lib/diagnostic";
 import { inputPending } from "../../lib/inputPending";
 
@@ -337,13 +337,13 @@ function TrainingCenter({ active = true, sessionRequest = null, onOpenGame, onBa
   }
   // The whole queue, not only the due reviews: the flaw is worked on when you decide.
   function startOpeningSession() {
-    launchSession(openingItems, costlyOpening?.opening, exitKeys);
+    launchSession(openingItems, costlyOpening ? openingName(costlyOpening.opening) : undefined, exitKeys);
   }
   function startEndgameSession() {
     launchSession(endgameItems, costlyEndgame?.label);
   }
   function startTheoryExitSession() {
-    launchSession(theoryExitItems, theoryExitStat ? `${theoryExitStat.opening} · ${L("sortie de théorie", "leaving theory")}` : undefined);
+    launchSession(theoryExitItems, theoryExitStat ? `${openingName(theoryExitStat.opening)} ·${L("sortie de théorie", "leaving theory")}` : undefined);
   }
   function startFlawSession() {
     launchSession(latestItems.filter((item) => item.move && flawKeys.has(positionKey(item.move))), flaws[0]?.label);

@@ -4,6 +4,7 @@ import { Chess } from "chess.js";
 import { soundKindForMove, type BoardSoundKind } from "../lib/boardSound";
 import { matedKingSquare } from "../lib/exerciseSequence";
 import { ARROW_COLORS, checkSquareStyles, interactionSquareStyles, mergeSquareStyles, threatSquareStyles } from "../lib/lastMove";
+import { nextLineArrow } from "../lib/lineArrow";
 import type { PromotionPiece } from "../lib/promotion";
 import { X, Eraser, Undo2, FlipVertical2, RotateCcw, Save, Trash2, Crown } from "lucide-react";
 import { Chessboard, ChessboardProvider, SparePiece, type ChessboardOptions } from "react-chessboard";
@@ -144,7 +145,7 @@ export default function PositionView({ depth, playBoardSound }: PositionViewProp
   const avatarAction = useLineAutoplay({
     candidates, coachInfo, available: galahad && showCoach && analysing && playing && fen !== null,
   });
-  // Variation open (click on a line or on Galahad): as in the Review, no more arrows of the best moves, only the reply to the first move.
+  // Variation open (click on a line or on Galahad): as in the Review, no more arrows of the best moves, only the variation's next move.
   const inVariant = candidates.lineFen !== null && candidates.selected !== null;
   /** Phone: it is Galahad who announces the opening (at the head of his bubble), not one more line under the board. */
   const coachShown = galahad && showCoach && analysing;
@@ -157,9 +158,9 @@ export default function PositionView({ depth, playBoardSound }: PositionViewProp
   const variantTotal = candidates.selectedLine?.pv.length ?? 0;
   // Leaving the variation: after a click on Galahad, restores the state from before it was opened; otherwise, a simple return to the position.
   const leaveVariant = () => { if (avatarAction?.step) avatarAction.onToggle(); else candidates.exitLine(); };
-  // Side to move at the start of the variations: its arrows have its colour (ARROW_COLORS, as in the Review), the reply in the first variation has the opponent's.
+  // Side to move at the start of the variations: its arrows have its colour (ARROW_COLORS, as in the Review), the opponent's replies have the other.
   const rootSide = (fen ?? START_FEN).split(" ")[1] === "b" ? "b" : "w";
-  const replyUci = inVariant && candidates.ply === 1 ? candidates.selectedLine?.pv[1] : undefined;
+  const lineArrow = inVariant ? nextLineArrow(candidates.selectedLine?.pv, candidates.ply, rootSide) : null;
   const possibleCastling = availableCastling(current.board);
 
   // The piece dragged from the palette must be the size of a board square: the board is measured for the CSS.
@@ -430,8 +431,8 @@ export default function PositionView({ depth, playBoardSound }: PositionViewProp
             <>
               <Chessboard />
               {rootArrows.length > 0 && <BestMovesArrows orientation={orientation} highlightedRank={candidates.hovered} color={ARROW_COLORS[rootSide]} arrows={rootArrows} />}
-              {replyUci && <BestMovesArrows orientation={orientation} highlightedRank={null} color={ARROW_COLORS[rootSide === "w" ? "b" : "w"]} arrows={[{ uci: replyUci, rank: 0 }]} />}
-              {coachInfo?.moveUci && rootArrows.length === 0 && <BestMovesArrows orientation={orientation} highlightedRank={null} color={ARROW_COLORS[rootSide]} arrows={[{ uci: coachInfo.moveUci, rank: 0 }]} />}
+              {lineArrow && <BestMovesArrows orientation={orientation} highlightedRank={null} color={ARROW_COLORS[lineArrow.side]} arrows={[{ uci: lineArrow.uci, rank: 0 }]} />}
+              {coachInfo?.moveUci && rootArrows.length === 0 && !inVariant &&<BestMovesArrows orientation={orientation} highlightedRank={null} color={ARROW_COLORS[rootSide]} arrows={[{ uci: coachInfo.moveUci, rank: 0 }]} />}
               {!matedKing && coachInfo?.verdict && coachInfo.verdictUci && <VerdictBadge square={coachInfo.verdictUci.slice(2, 4)} orientation={orientation} classification={coachInfo.verdict} />}
               {matedKing && <VerdictBadge square={matedKing} orientation={orientation} classification="checkmate" />}
               {input.pendingPromotion && (

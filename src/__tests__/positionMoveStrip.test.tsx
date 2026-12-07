@@ -16,6 +16,16 @@ describe("PositionMoveStrip", () => {
     expect(onJump).toHaveBeenCalledWith(2);
   });
 
+  it("écrit les pièces en notation française, dans la liste comme dans la barre du téléphone", () => {
+    const fens = [START, AFTER_E4, AFTER_C5, "rnbqkbnr/pp1ppppp/8/2p5/4P3/5N2/PPPP1PPP/RNBQKB1R b KQkq - 1 2"];
+    const idle = { disabled: false, onStep: () => undefined };
+    const list = render(<PositionMoveStrip fens={fens} index={3} onJump={() => undefined} />);
+    expect(screen.getByText("Cf3")).toBeInTheDocument();
+    list.unmount();
+    render(<PositionMoveStrip fens={fens} index={3} onJump={() => undefined} bar={{ previous: idle, next: idle }} />);
+    expect(screen.getByText("Cf3")).toBeInTheDocument();
+  });
+
   it("n'affiche rien sans coup", () => {
     const { container } = render(<PositionMoveStrip fens={[START]} index={0} onJump={() => undefined} />);
     expect(container.querySelector(".position-moves")).toBeNull();

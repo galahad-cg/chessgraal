@@ -1291,6 +1291,8 @@ details.settings-column[open]::details-content { block-size: auto; }
 /* Galahad does not cover the variations: his bubble is limited, and the move list gives up its height on small screens. */
 .coach-chat.position-coach .coach-bubble { max-height: min(230px, 32vh); overflow-y: auto; scrollbar-width: thin; }
 .position-coach .coach-bubble .coach-opening { margin: 0 0 5px; padding-bottom: 5px; border-bottom: 1px solid color-mix(in srgb, var(--coach-tint) 32%, transparent); font-size: var(--fs-s); font-weight: 700; letter-spacing: .09em; text-transform: uppercase; color: color-mix(in srgb, var(--coach-tint) 70%, #fff); }
+/* A long opening name stops at two lines, so that it never pushes the advice out of the bubble (thin padding: a third line would show through it). */
+.position-coach .coach-bubble .coach-opening { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; padding-bottom: 2px; margin-bottom: 8px; }
 .position-coach .coach-bubble .coach-step-body { font-size: var(--fs-sm); font-weight: 600; letter-spacing: .005em; text-shadow: 0 1px 1px rgba(0, 0, 0, .35); }
 /* Variation of the commented move (Review), right after the title: neutral, the sign (− or +) carries the information; the colour is already that of the board's badges. */
 .coach-delta { display: inline-block; margin-left: 6px; padding: 0 5px; border-radius: var(--app-radius-sm); font-size: var(--fs-xs); font-weight: 700; line-height: 16px; letter-spacing: -.02em; white-space: nowrap; vertical-align: 1px; text-shadow: none; color: var(--c-text2); background: color-mix(in srgb, var(--c-text) 12%, transparent); }
