@@ -23,6 +23,8 @@ const MOVE_ANNOUNCES: Record<Language, RegExp> = {
   fr: /\bIl (répond|joue) (?=O-O|[RDTFC]?[a-h]?[1-8]?x?[a-h][1-8])/g,
   en: /\bThey (reply|play) (?=O-O|[KQRBN]?[a-h]?[1-8]?x?[a-h][1-8])/g,
 };
+/** A move number (« 9. », « 3… ») is read on screen, not aloud; a digit ending a square or a sentence about « coup 12. » stays. */
+const MOVE_NUMBERS = /(?<![\p{L}\d.,])(?<!(?:coup|move) )\d+ ?(?:\.{1,3}|…) ?(?=(?:O-O|[KQRBNDTFC]?[a-h]?[1-8]?x?[a-h][1-8])(?![\p{L}\d]))/gu;
 /** The voice always reads « 1 » as masculine. */
 const FEMININE_ONE = /(?<![\d,])1 (?=(?:fois|cases?|pièces?|menaces?)\b)/g;
 
@@ -81,6 +83,7 @@ export function speakableText(text: string): string {
   const words = MOVE_WORDS[language];
   const french = language === "fr";
   return plainCoachText(frenchSan(text))
+    .replace(MOVE_NUMBERS, "")
     .replace(MOVE_ANNOUNCES[language], french ? "Il $1,| " : "They $1,| ")
     .replace(/\.? [·—] /g, ", ")
     .replace(MOVES[language], (_move, castle, piece, from, take, to, promotion, mark) => [

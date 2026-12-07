@@ -23,9 +23,19 @@ describe("Texte de Galahad sans « — » ni « ; »", () => {
     expect(speakableText("Bien joué — la dame est libre ; le roi aussi.")).not.toMatch(/[—;]/);
   });
 
-  it("fait dire « virgule » à la voix française, sans toucher aux numéros de coups", () => {
-    const spoken = speakableText("Tu perds 0.7 pion après 9.h3.");
-    expect(spoken).toContain("0,7");
-    expect(spoken).not.toContain("9,");
+  it("fait dire « virgule » à la voix française", () => {
+    expect(speakableText("Tu perds 0.7 pion.")).toContain("0,7");
+  });
+
+  it("ne fait pas dire les numéros de coups", () => {
+    expect(speakableText("Tu perds 0.7 pion après 9.h3.")).not.toContain("9");
+    // The same sentence with and without numbers has to be said the same way.
+    expect(speakableText("Parade : 3…g6 (2...Be7, 6. Bxf7+ 6… Ke7).")).toBe(speakableText("Parade : g6 (Be7, Bxf7+ Ke7)."));
+  });
+
+  it("garde les chiffres qui ne numérotent pas un coup", () => {
+    expect(speakableText("Tu quittes la théorie au coup 12. d4 était connu.")).toContain("12.");
+    expect(speakableText("Le fou vise f7. e5 suit.")).toContain("7.");
+    expect(speakableText("Il en reste 3… courage.")).toContain("3");
   });
 });

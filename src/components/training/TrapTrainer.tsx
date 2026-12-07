@@ -26,8 +26,8 @@ import { frenchSan } from "../../lib/reviewFormat";
 import ChoiceChips from "../ChoiceChips";
 
 type Mode = "learn" | "practice";
-/** `line`: the line in progress (the trap's, or its variation once the opponent has varied); `varied`: the variation reply played, if any. */
-type Session = { trap: Trap; mode: Mode; line: string[]; varied: string | null; ply: number; errors: number; hint: 0 | 1 | 2; view: number; recorded: boolean };
+/** `line`: the line in progress (the trap's, or its variation once the opponent has varied); `varied`: the variation reply played, if any; `switched`: another line was chosen in discovery. */
+type Session = { trap: Trap; mode: Mode; line: string[]; varied: string | null; ply: number; errors: number; hint: 0 | 1 | 2; view: number; recorded: boolean; switched?: boolean };
 
 const START_FEN = "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1";
 /** Delay before Black's reply, to let the move just played be seen. */
@@ -201,8 +201,15 @@ export default function TrapTrainer({ stage = null, busy = false, onBack, onOpen
       const next = lineChoices.find((choice) => choice.key === key);
       if (!next || next.key === chosen.key) return;
       playBoardSound("move");
-      setSession({ ...session, line: next.line, varied: null, view: next.at + 1 });
+      setSession({ ...session, line: next.line, varied: null, view: next.at + 1, switched: true });
     };
+    // A parade choice has its own note; the others open with their lead and end on the trap's parade.
+    const lead = chosen.key === "main"
+      ? trapText(trap).idea
+      : L(`Autre réponse de l’adversaire (${chosen.label}) : le piège marche quand même.`, `Another reply from your opponent (${chosen.label}): the trap still works.`);
+    const discoveryText = chosen.note ?? `${lead} ${L("Parade : ", "Defence: ")}${trapText(trap).defence}`;
+    // The parade is said once, when the trap opens: it stays written, but is not repeated from line to line.
+    const discoverySpeech = chosen.note ?? (session.switched ? lead : discoveryText);
     // Free exploration: the displayed position opens in the Position view (any move, Stockfish lines, editing).
     const exploreButton = onOpenPosition && (
       <button type="button" className="secondary-button" title={L("Ouvrir cette position dans l’onglet Position : jouer d’autres coups, voir les lignes de Stockfish", "Open this position in the Position tab: play other moves, see Stockfish lines")} onClick={() => onOpenPosition(shownFen, trap.side === "b")}><Compass size={16} aria-hidden="true" />{L("Explorer", "Explore")}</button>
@@ -227,11 +234,8 @@ export default function TrapTrainer({ stage = null, busy = false, onBack, onOpen
         {!practicing && (
           <>
             <CoachSays
-              text={chosen.note
-                ? chosen.note
-                : chosen.key === "main"
-                  ? L(`${trapText(trap).idea} Parade : ${trapText(trap).defence}`, `${trapText(trap).idea} Defence: ${trapText(trap).defence}`)
-                  : L(`Autre réponse de l’adversaire (${chosen.label}) : le piège marche quand même. Parade : ${trapText(trap).defence}`, `Another reply from your opponent (${chosen.label}): the trap still works. Defence: ${trapText(trap).defence}`)}
+              text={discoveryText}
+              speech={discoverySpeech}
               white={trap.side === "w"}
             />
             {lineChoices.length > 1 && (
