@@ -3,6 +3,7 @@
 import { Chess } from "chess.js";
 import { getActiveLanguage } from "../i18n";
 import { legalMovesWithAfter } from "./legalMoves";
+import { frenchSegment, frenchWords } from "./openingNamesFr";
 
 export type OpeningTable = Record<string, string>;
 
@@ -84,7 +85,7 @@ export function theoryExitNote({ name, continuations }: OpeningMatch, byPlayer: 
   return `${byPlayer ? "Tu quittes" : "L’adversaire quitte"} la théorie connue (${frenchOpeningName(name)}).${known}`;
 }
 
-/** Usual French names of the opening families (part before « : » of the Lichess name); the variations stay in English. */
+/** Usual French names of the opening families (part before « : » of the Lichess name); the others are built word by word. */
 const FRENCH_FAMILIES: Record<string, string> = {
   "Sicilian Defense": "Défense sicilienne",
   "Ruy Lopez": "Partie espagnole (Ruy Lopez)",
@@ -146,11 +147,32 @@ const FRENCH_FAMILIES: Record<string, string> = {
   "Blackmar-Diemer Gambit": "Gambit Blackmar-Diemer",
 };
 
-/** « Italian Game: Giuoco Piano » → « Partie italienne : Giuoco Piano »; unknown name left as it is. */
+const capitalized = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
+
+/** A header that glues family and variation (« Sicilian Defense Najdorf Variation ») is not reordered. */
+const GLUED = /\b(Defense|Opening|Game|Gambit|Attack)\b.+ /;
+
+/** French family of a name, or null when no usual word says what it is. */
+function frenchFamily(family: string): string | null {
+  if (FRENCH_FAMILIES[family]) return FRENCH_FAMILIES[family];
+  if (GLUED.test(family)) return null;
+  const french = frenchWords(family);
+  return french === family ? null : capitalized(french);
+}
+
+/** « Alekhine Defense: Normal Variation » → « Défense Alekhine : variante normale »; unknown name left as it is. */
 export function frenchOpeningName(name: string): string {
-  const [family, ...variation] = name.split(": ");
-  const french = FRENCH_FAMILIES[family];
-  return french ? [french, ...variation].join(" : ") : name;
+  const [head, ...variation] = name.split(": ");
+  const [family, ...extras] = head.split(", ");
+  const french = frenchFamily(family);
+  if (french === null) return name;
+  const start = [french, ...extras.map(frenchSegment)].join(", ");
+  return variation.length ? `${start} : ${variation.join(": ").split(", ").map(frenchSegment).join(", ")}` : start;
+}
+
+/** A variation alone (picker of the openings workshop), in the active language. */
+export function variationName(segment: string): string {
+  return getActiveLanguage() === "fr" ? capitalized(frenchSegment(segment)) : britishSpelling(segment);
 }
 
 const ENGLISH_FAMILIES = new Map(Object.entries(FRENCH_FAMILIES).map(([english, french]) => [french, english]));
@@ -177,6 +199,8 @@ export function withRecognizedOpenings<T extends { opening?: string | null; move
     if (sample.opening) return sample;
     // The player's moves alone skip the positions created by the opponent (3.Bc4 of the Italian Game, seen by Black): we also take the position before each move.
     const match = matchOpening(sample.moves.flatMap(({ move }) => (move.fenBefore ? [move.fenBefore, move.fenAfter] : [move.fenAfter])), table);
-    return match ? { ...sample, opening: frenchOpeningName(match.name.split(": ")[0]) } : sample;
+    // Only the listed families are stored in French (`englishFamilyName` reads them back); the others are translated on display.
+    const family = match?.name.split(": ")[0];
+    return family ? { ...sample, opening: FRENCH_FAMILIES[family] ?? family } : sample;
   });
 }

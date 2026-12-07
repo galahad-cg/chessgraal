@@ -22,7 +22,7 @@ import { acquireEngine, type EngineLease } from "../../lib/enginePool";
 import { cacheEvaluation, getCachedEvaluation } from "../../lib/evaluationCache";
 import { formatNumber } from "../../i18n";
 import { L } from "../../lib/hints/core";
-import { englishFamilyName, openingName } from "../../lib/openings";
+import { englishFamilyName, openingName, variationName } from "../../lib/openings";
 import { FEATURED_FAMILIES, openingIdea, positionVerdict } from "../../lib/openingIdeas";
 import {
   buildFamilies, buildTree, dueStudies, findFamily, loadOpeningLines, loadOpeningStudy, mainMove, nameAt, nodeAt, pickReply, recordOpeningStudy, studyId, studyStatus,
@@ -54,7 +54,7 @@ const FEATURED = new Set(FEATURED_FAMILIES);
 const camp = (side: Color) => (side === "w" ? L("Blancs", "White") : L("Noirs", "Black"));
 const hintStyle = (square: string): Record<string, CSSProperties> => ({ [square]: { boxShadow: "inset 0 0 0 5px #f59e0b", backgroundColor: "rgba(245,158,11,.4)" } });
 const plain = (text: string) => text.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
-const variationLabel = (id: string | null) => (id === null ? L("Toutes les variantes", "All variations") : id === "" ? L("Ligne de base", "Base line") : id);
+const variationLabel = (id: string | null) => (id === null ? L("Toutes les variantes", "All variations") : id === "" ? L("Ligne de base", "Base line") : variationName(id));
 
 /** Stockfish evaluation of a position, via the cache shared with the Review. */
 async function evaluateFen(fen: string, depth: number, lease: { current: EngineLease | null }): Promise<EngineEval> {
