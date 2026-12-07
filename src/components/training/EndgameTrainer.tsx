@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { ChevronDown, ChevronRight, Play, Shuffle } from "lucide-react";
 import { Loader } from "../Loader";
 import { L } from "../../lib/hints/core";
@@ -22,6 +22,8 @@ type Props = {
   /** A session is in progress: another cannot be started. */
   busy: boolean;
   onStart: (moves: ReviewMove[]) => void;
+  /** Paused session of this workshop: shown in place of « Mixed session ». */
+  resume?: ReactNode;
 };
 
 const STATUS_LABELS: Record<EndgameStatus, string> = {
@@ -31,7 +33,7 @@ const STATUS_LABELS: Record<EndgameStatus, string> = {
 };
 
 /** Fundamental endgames: theory positions judged by the engine, with spaced reviews, by family of your choice. */
-export default function EndgameTrainer({ busy, onStart }: Props) {
+export default function EndgameTrainer({ busy, onStart, resume }: Props) {
   const [drills, setDrills] = useState<EndgameDrill[] | null>(null);
   const [failed, setFailed] = useState(false);
   const [state, setState] = useState(loadEndgameState);
@@ -84,9 +86,9 @@ export default function EndgameTrainer({ busy, onStart }: Props) {
       {!failed && !drills && <Loader />}
       {drills && (
         <>
-          <button type="button" className="primary-button" disabled={busy} title={L("Séance mixte de finales", "Mixed endgame session")} onClick={() => start(null)}>
+          {resume || <button type="button" className="primary-button" disabled={busy} title={L("Séance mixte de finales", "Mixed endgame session")} onClick={() => start(null)}>
             <Shuffle size={16} aria-hidden="true" />{L("Séance mixte", "Mixed session")} · {Math.min(ENDGAME_SESSION_SIZE, drills.length)}
-          </button>
+          </button>}
           {/* Families folded at the start: all the main lines are seen at a glance, and a family's random session starts without unfolding it. */}
           {byFamily.map((family) => {
             const expanded = open.has(family.id);

@@ -1092,6 +1092,9 @@ body.arrow-dragging [data-piece][style*="grabbing"] { opacity: 0 !important; }
 .training-home-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
 /* Workshops with a paused session: the resume row stands apart from the launches under it. */
 .training-home-actions + .training-home-actions { margin-top: 10px; }
+/* Resume in a workshop panel: full width like the « Mixed session » button it replaces, abandon under it. */
+.training-resume-panel > .training-home-actions { flex-direction: column; align-items: stretch; }
+.training-resume-panel > .training-home-actions > .text-button { align-self: center; }
 .training-home-actions > button { flex: 0 1 auto; min-width: 150px; }
 :is(.training-home-actions, .training-focus-sessions) > button { display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
 :is(.training-home-actions, .training-focus-sessions) > button > svg { flex: none; }

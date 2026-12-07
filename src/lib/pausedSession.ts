@@ -22,10 +22,11 @@ export type PausedSession = {
 
 export type SessionProgress = { attempts: number; successes: number; held: number; completed: number };
 
-/** Interrupted workshop session (puzzles or endgames), kept apart so that it never replaces the session on your mistakes. Its exercises do not come from your games: the moves are stored whole. */
-export const PAUSED_WORKSHOP_KEY = "chessgraal-paused-workshop-v1";
+/** Interrupted workshop sessions, one for puzzles and one for endgames, apart from the session on your mistakes: none replaces another. Their exercises do not come from your games, so the moves are stored whole. */
+export type WorkshopKind = "puzzle" | "endgame";
+export const pausedWorkshopKey = (kind: WorkshopKind) => `chessgraal-paused-${kind}-v1`;
 
-export type PausedWorkshop = Omit<PausedSession, "keys" | "flaw"> & { kind: "puzzle" | "endgame"; moves: ReviewMove[] };
+export type PausedWorkshop = Omit<PausedSession, "keys" | "flaw"> & { kind: WorkshopKind; moves: ReviewMove[] };
 
 const count = (value: unknown): number => (typeof value === "number" && Number.isFinite(value) && value >= 0 ? Math.floor(value) : 0);
 
@@ -46,10 +47,10 @@ export function loadPausedSession(): PausedSession | null {
   return session;
 }
 
-/** Rereads the interrupted workshop session; absent storage or an unexpected format gives none. */
-export function loadPausedWorkshop(): PausedWorkshop | null {
-  const raw = readStoredJson(PAUSED_WORKSHOP_KEY, null) as Partial<PausedWorkshop> | null;
-  if (!raw || (raw.kind !== "puzzle" && raw.kind !== "endgame") || !Array.isArray(raw.moves) || !raw.moves.every((move) => typeof move?.fenBefore === "string")) return null;
+/** Rereads an interrupted workshop session; absent storage or an unexpected format gives none. */
+export function loadPausedWorkshop(kind: WorkshopKind): PausedWorkshop | null {
+  const raw = readStoredJson(pausedWorkshopKey(kind), null) as Partial<PausedWorkshop> | null;
+  if (!raw || raw.kind !== kind || !Array.isArray(raw.moves) || !raw.moves.every((move) => typeof move?.fenBefore === "string")) return null;
   const index = count(raw.index);
   if (index >= raw.moves.length || typeof raw.startedAt !== "string" || typeof raw.id !== "string") return null;
   const progress: Partial<SessionProgress> = raw.progress ?? {};
@@ -74,5 +75,5 @@ function erase(key: string): void {
 
 export const savePausedSession = (session: PausedSession): void => write(PAUSED_SESSION_KEY, session);
 export const clearPausedSession = (): void => erase(PAUSED_SESSION_KEY);
-export const savePausedWorkshop = (session: PausedWorkshop): void => write(PAUSED_WORKSHOP_KEY, session);
-export const clearPausedWorkshop = (): void => erase(PAUSED_WORKSHOP_KEY);
+export const savePausedWorkshop = (session: PausedWorkshop): void => write(pausedWorkshopKey(session.kind), session);
+export const clearPausedWorkshop = (kind: WorkshopKind): void => erase(pausedWorkshopKey(kind));

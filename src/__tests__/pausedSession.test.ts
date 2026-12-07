@@ -38,9 +38,10 @@ describe("pausedSession", () => {
     const progress = { attempts: 0, successes: 0, held: 0, completed: 0 };
     savePausedSession({ keys: ["a"], index: 0, flaw: null });
     savePausedWorkshop({ kind: "puzzle", moves, index: 0, offset: 0, startedAt: "2026-12-07T10:00:00.000Z", id: "w1", progress, seconds: 5 });
-    expect(loadPausedWorkshop()).toMatchObject({ kind: "puzzle", moves, id: "w1" });
-    clearPausedWorkshop();
-    expect(loadPausedWorkshop()).toBeNull();
+    expect(loadPausedWorkshop("endgame")).toBeNull();
+    expect(loadPausedWorkshop("puzzle")).toMatchObject({ kind: "puzzle", moves, id: "w1" });
+    clearPausedWorkshop("puzzle");
+    expect(loadPausedWorkshop("puzzle")).toBeNull();
     expect(loadPausedSession()?.keys).toEqual(["a"]);
   });
 });
