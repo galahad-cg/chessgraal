@@ -19,6 +19,7 @@ import { checkSquareStyles, interactionSquareStyles, lastMoveFromFen, lastMoveSq
 import { puzzleToMove, type Puzzle } from "../../lib/puzzles";
 import { saveTimedRun, timedSequence, timedVerdict, TIMED_DURATION_MS, TIMED_MAX_ERRORS, type TimedState } from "../../lib/puzzleModes";
 import type { ReviewMove } from "../../lib/types";
+import { withPieceReturn } from "../../lib/pieceReturn";
 
 /** `step`: expected solution move; `locked`: opponent's reply or move to the next problem in progress. */
 type Run = {
@@ -200,7 +201,7 @@ export default function TimedPuzzles({ puzzles, rating, best, stage, onBack, onE
           squareStyles,
           onPieceDrag: ({ square }) => { clearAnnotations(); if (square) input.showLegalMoves(square); },
           onPieceDragCancel: input.clearSelection,
-          onPieceDrop: ({ sourceSquare, targetSquare }) => userTurn && targetSquare !== null && input.handleDrop(sourceSquare, targetSquare),
+          onPieceDrop: withPieceReturn(({ sourceSquare, targetSquare }) => userTurn && targetSquare !== null && input.handleDrop(sourceSquare, targetSquare)),
           onSquareClick: ({ square }) => { clearAnnotations(); if (userTurn) input.handleSquareClick(square); },
           onSquareRightClick: ({ square }) => { input.clearSelection(); toggleSquareAnnotation(square); },
         }}
