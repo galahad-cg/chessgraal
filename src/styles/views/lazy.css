@@ -1321,14 +1321,14 @@ button.candidate-step:disabled { opacity: .4; cursor: not-allowed; }
   .exercise-inspector-body:has(.exercise-steps) > .coach-chat { height: 166px; min-height: 0; }
   .exercise-inspector-body:has(.exercise-steps) > .coach-chat :is(.coach-message, .coach-bubble) { max-height: 100%; }
   .exercise-inspector-body:has(.exercise-steps) > .coach-chat .coach-bubble { overflow-y: auto; scrollbar-width: thin; }
-  /* An open line: the bubble changes length at each move, but its place is fixed (beyond it, it scrolls): the ‹ › arrows below no longer move. */
-  .exercise-inspector-body:has(.line-nav) > .coach-chat { height: 190px; min-height: 0; }
-  .exercise-inspector-body:has(.line-nav) > .coach-chat :is(.coach-message, .coach-bubble) { max-height: 100%; }
-  .exercise-inspector-body:has(.line-nav) > .coach-chat .coach-bubble { overflow-y: auto; scrollbar-width: thin; }
+  /* An open line or free play: the bubble changes length at each move, but its slot is the Review's (beyond it, it scrolls), so the ‹ › below sit where they do there. */
+  .exercise-inspector-body:has(.line-nav, .candidate-step) > .coach-chat { height: 134px; min-height: 0; }
+  .exercise-inspector-body:has(.line-nav, .candidate-step) > .coach-chat :is(.coach-message, .coach-bubble) { max-height: 100%; }
+  .exercise-inspector-body:has(.line-nav, .candidate-step) > .coach-chat .coach-bubble { overflow-y: auto; scrollbar-width: thin; }
   /* Same place for Galahad's head in the three views, whatever the bubble's height: aligned at the top. */
-  .review-layout .review-live-inspector .coach-chat .coach-message, .exercise-inspector-body > .coach-chat .coach-message { align-items: flex-start; }
+  .review-layout .review-live-inspector .coach-chat .coach-message, .exercise-inspector-body > .coach-chat .coach-message, .trap-session > .coach-chat .coach-message { align-items: flex-start; }
   /* The bubble's tail stays at the bottom of the bubble, as in a comic bubble, even when the bubble grows (the head stays at the top): bubble and tail both settle at the bottom of the row. */
-  .review-layout .review-live-inspector .coach-chat .coach-message:not(.plain) > .coach-bubble, .exercise-inspector-body > .coach-chat .coach-message:not(.plain) > .coach-bubble { align-self: flex-end; }
+  .review-layout .review-live-inspector .coach-chat .coach-message:not(.plain) > .coach-bubble, .exercise-inspector-body > .coach-chat .coach-message:not(.plain) > .coach-bubble, .trap-session > .coach-chat .coach-message:not(.plain) > .coach-bubble { align-self: flex-end; }
   /* Review: the move list gives up the height the Stockfish lines need (up to 5 lines) instead of pushing the last one out of the panel; it then scrolls in its box. */
   .review-layout:not(.position-layout) .review-live-inspector > .inspector-coach-tab > .live-movelist { flex-shrink: 1; min-height: 110px; }
   .candidate-explorer.is-folded > :not(.candidate-fold) { display: none; }
@@ -1680,7 +1680,7 @@ button.candidate-step:disabled { opacity: .4; cursor: not-allowed; }
   /* The line's move strip (↩ ‹ › bar at the bottom): across the whole width of the row. */
   .exercise-panel-workspace .exercise-actions > .move-strip-bar { flex: 1 1 100%; min-width: 0; }
   /* Right thumb, as in the Review: the move strip on the left, « previous » and « next » side by side on the right — same bar in exercises and trap/opening sessions. */
-  .exercise-panel-workspace :is(.exercise-actions > .move-strip-bar, .trap-session .move-strip-bar) { grid-template-columns: minmax(0, 1fr) 52px 52px; }
+  .exercise-panel-workspace :is(.exercise-actions > .move-strip-bar, .trap-session .move-strip-bar) { grid-template-columns: minmax(0, 1fr) 60px 60px; }
   .exercise-panel-workspace :is(.exercise-actions > .move-strip-bar, .trap-session .move-strip-bar) > .review-move-strip { order: -1; }
   /* The « Forced mate sequence » title is superfluous (Galahad announces it); the header disappears when only this title remains. */
   .exercise-panel-workspace .live-inspector-heading h3 { display: none; }
@@ -2443,13 +2443,25 @@ div.line-nav > button:active:not(:disabled) { transform: scale(.97); filter: bri
 }
 /* Desktop: the previous / next arrows are side by side (as on phone), on the left; the counter or the current move comes after, the menu closes the row. Less mouse travel. */
 @media (min-width: 901px) and (pointer: fine) {
-  .line-nav { grid-template-columns: 44px 52px 52px minmax(0, 1fr); }
-  .line-nav.has-extra { grid-template-columns: 44px 52px 52px minmax(0, 1fr) auto; }
+  .line-nav { grid-template-columns: 52px 52px minmax(0, 1fr) 44px; }
+  .line-nav.has-extra { grid-template-columns: 52px 52px minmax(0, 1fr) auto 44px; }
   .line-nav.no-return { grid-template-columns: 52px 52px minmax(0, 1fr); }
   .line-nav.no-return.has-extra { grid-template-columns: 52px 52px minmax(0, 1fr) auto; }
   .line-nav > .line-nav-counter { order: 3; padding-left: 4px; text-align: left; }
   .line-nav > :not(.line-nav-return, .line-nav-step, .line-nav-counter) { order: 4; }
-  .game-review-layout .review-live-controls:not(.in-variation, .move-strip-bar) { grid-template-columns: 52px 52px minmax(0, 1fr); }
+  /* The ‹ › never move: a button that only exists in some states (↩ out of a line, « Revenir ») comes after them. */
+  .line-nav > .line-nav-return { order: 5; }
+  .training-inspector-content .exercise-actions > button.candidate-step { order: -1; width: 52px; min-width: 52px; height: 40px; }
+  .training-inspector-content .exercise-actions:has(> .line-nav, > .candidate-step) { margin-top: 14px; }
+  /* Trap and opening sessions: Galahad in his Review slot, the moves right under him, then the name and the choices. */
+  .trap-session > .coach-chat { box-sizing: border-box; height: 134px; margin: 0; padding: 0 0 18px; }
+  .trap-session > .coach-chat :is(.coach-message, .coach-bubble) { max-height: 100%; }
+  .trap-session > .coach-chat .coach-bubble { overflow-y: auto; scrollbar-width: thin; }
+  .trap-session > .move-strip-bar, .trap-session .trap-practice-bar { order: -1; }
+  .trap-session .review-live-controls.move-strip-bar { margin: 6px 0 0; }
+  .trap-session .trap-heading { order: 0; }
+  .training-inspector-content:has(.trap-session) { scrollbar-gutter: auto; }
+  .game-review-layout .review-live-controls:not(.in-variation, .move-strip-bar) { grid-template-columns: 52px 52px minmax(0, 1fr); column-gap: 6px; }
   .game-review-layout .review-live-controls:not(.in-variation, .move-strip-bar) > .review-move-label { order: 3; padding-left: 4px; text-align: left; }
   /* Workshops (traps, exercises): same row, arrows together on the left and the move strip after them. */
   .exercise-panel-workspace :is(.exercise-actions > .move-strip-bar, .trap-session .move-strip-bar):not(.no-steps) { grid-template-columns: 52px 52px minmax(0, 1fr); }
@@ -2553,12 +2565,12 @@ div.line-nav > button:active:not(:disabled) { transform: scale(.97); filter: bri
   .exercise-actions .exercise-answers .answer-choice .answer-text { padding-block: 5px; }
 }
 @media (min-width: 901px) and (pointer: fine) {
-  :is(.review-layout .review-live-inspector .coach-chat, .exercise-inspector-body > .coach-chat) .coach-message:not(.plain) > .coach-tail { align-self: stretch; height: auto; --tail-d: calc(var(--coach-size) / 2 - 18px); --tail-top: calc(var(--coach-size) / 2 - var(--tail-s) / 2 + clamp(0px, calc(var(--coach-size) + var(--tail-d) - 100%), var(--tail-d))); }
-  :is(.review-layout .review-live-inspector .coach-chat, .exercise-inspector-body > .coach-chat) .coach-message:not(.plain) > .coach-tail::before { bottom: auto; top: var(--tail-top); }
-  :is(.review-layout .review-live-inspector .coach-chat, .exercise-inspector-body > .coach-chat) .coach-message:not(.plain) > .coach-tail::after { bottom: auto; margin: 0; top: calc(var(--tail-top) + 1.4px); }
+  :is(.review-layout .review-live-inspector .coach-chat, .exercise-inspector-body > .coach-chat, .trap-session > .coach-chat) .coach-message:not(.plain) > .coach-tail { align-self: stretch; height: auto; --tail-d: calc(var(--coach-size) / 2 - 18px); --tail-top: calc(var(--coach-size) / 2 - var(--tail-s) / 2 + clamp(0px, calc(var(--coach-size) + var(--tail-d) - 100%), var(--tail-d))); }
+  :is(.review-layout .review-live-inspector .coach-chat, .exercise-inspector-body > .coach-chat, .trap-session > .coach-chat) .coach-message:not(.plain) > .coach-tail::before { bottom: auto; top: var(--tail-top); }
+  :is(.review-layout .review-live-inspector .coach-chat, .exercise-inspector-body > .coach-chat, .trap-session > .coach-chat) .coach-message:not(.plain) > .coach-tail::after { bottom: auto; margin: 0; top: calc(var(--tail-top) + 1.4px); }
 }
 @media (min-width: 901px) and (pointer: fine) {
-  :is(.review-layout .review-live-inspector .coach-chat, .exercise-inspector-body > .coach-chat) .coach-message:not(.plain):not(.asleep) > .coach-tail::after {
+  :is(.review-layout .review-live-inspector .coach-chat, .exercise-inspector-body > .coach-chat, .trap-session > .coach-chat) .coach-message:not(.plain):not(.asleep) > .coach-tail::after {
     top: 0; height: 100%; margin: 0;
     --tail-y: calc(var(--tail-top) + 1.4px); --tail-h: calc(var(--tail-s) - 3.4px);
     clip-path: polygon(100% var(--tail-y), 0 calc(var(--tail-y) + var(--tail-h)), 100% calc(var(--tail-y) + var(--tail-h)));
@@ -2663,4 +2675,13 @@ div.line-nav > button:active:not(:disabled) { transform: scale(.97); filter: bri
   .exercise-panel-workspace .coach-chat, .exercise-panel-workspace .calc-session .coach-chat { padding-bottom: 48px; }
   /* Trap discovery has two more rows than practice under the board: the strip gives up its padding so that Galahad keeps his full height (the board stays put on « Practise »). */
   .exercise-panel-workspace .trap-session:has(> .calc-choices) > .move-strip-bar { padding-block: 0; }
+  /* ‹ › at the Review place: discovery ends with the move bar (chips and buttons above it), free play ends with the arrows (↩ and « Suivant » before them). */
+  .exercise-panel-workspace .trap-session:has(> .calc-choices) > .move-strip-bar:not(.no-steps) { order: 1; margin-top: auto; padding: 0 var(--edge, 8px) 10px; }
+  .exercise-panel-workspace .trap-session:has(> .move-strip-bar:not(.no-steps)) > :not(.coach-chat, .move-strip-bar) { margin-top: 2px; }
+  .exercise-panel-workspace .exercise-actions > button.candidate-step { order: 1; flex: 0 0 60px; min-width: 60px; height: var(--tap-l); }
+  .exercise-panel-workspace .exercise-actions > button.candidate-step:first-of-type { margin-left: auto; }
+  /* Free play and solution line: the row drops to the bottom of the screen, where the Review has its arrows. */
+  .training-workspace:has(.exercise-actions > :is(.candidate-step, .move-strip-bar)) { flex: 1 1 auto; min-height: 0; }
+  .exercise-panel-workspace .exercise-actions:has(> .candidate-step) { margin: auto var(--edge, 8px) 10px; }
+  .exercise-panel-workspace .exercise-actions:has(> .move-strip-bar) { margin-top: auto; margin-bottom: 0; }
 }

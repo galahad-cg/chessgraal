@@ -22,6 +22,9 @@ const ANCHORS = {
   avatar: ".coach-avatar",
   bubble: ".coach-bubble",
   evalBar: ".review-eval-bar",
+  // ‹ › that step through moves: always at the same place, whatever the screen.
+  prevArrow: '.review-live-inspector button[aria-keyshortcuts="ArrowLeft"], button[aria-label="Coup précédent"]',
+  nextArrow: '.review-live-inspector button[aria-keyshortcuts="ArrowRight"], button[aria-label="Coup suivant"]',
   sessionCount: ".inspector-session",
   inspector: ".review-live-inspector, .training-inspector",
   tabs: ".inspector-tabs, [role=tablist]",
@@ -97,6 +100,11 @@ async function run(label, viewport) {
     }
   };
   await sweep("Revue", ".review-layout [role=tab]");
+  // A move of one's own opens a variation: its ↩ button must not push the arrows.
+  await tryClick(page.getByRole("tab", { name: "Coup" }));
+  await tryClick(page.locator('[data-square="d2"]'));
+  await tryClick(page.locator('[data-square="d4"]'));
+  await measure("review-variation");
   await page.getByRole("button", { name: "Position", exact: true }).first().click();
   await measure("position");
   await page.getByRole("button", { name: "Entraînement" }).first().click();
@@ -146,7 +154,7 @@ async function run(label, viewport) {
 }
 
 const CORE = ["review", "position", "exercise"];
-const FRAME = ["board", "evalBar", "inspector"];
+const FRAME = ["board", "evalBar", "inspector", "prevArrow", "nextArrow", "avatar"];
 let drift = 0;
 for (const [label, viewport] of Object.entries(VIEWPORTS)) {
   if (only && only !== label) continue;
@@ -155,9 +163,9 @@ for (const [label, viewport] of Object.entries(VIEWPORTS)) {
   console.log(`\n=== ${label} ${viewport.width}x${viewport.height} ===`);
   const isDesktop = viewport.width > 900;
   for (const name of Object.keys(ANCHORS)) {
-    // Desktop: the frame (board, eval bar, right-hand panel) is compared on every screen and tab; the rest on the three core screens.
+    // The frame (board, eval bar, right-hand panel, ‹ ›, Galahad's head) is compared on every screen and tab; the rest on the three core screens.
     // The timed puzzle has its own header on a phone (no Galahad, no tabs): its board is higher on purpose.
-    const compared = screens.filter((s) => res[s].rects[name] && !(!isDesktop && name === "board" && s === "puzzle-timed") && (FRAME.includes(name) || (!isDesktop && ["tabs", "avatar"].includes(name)) || CORE.includes(s)));
+    const compared = screens.filter((s) => res[s].rects[name] && !(!isDesktop && name === "board" && s === "puzzle-timed") && (FRAME.includes(name) || (!isDesktop && name === "tabs") || CORE.includes(s)));
     if (!compared.length) continue;
     // The bubble follows its text; on a phone the panel's height follows its content (the page scrolls).
     const keys = ["x", "y", "w", "h", "r"].filter((k) => !(name === "bubble" && (k === "y" || k === "h")) && !(!isDesktop && name === "inspector" && k === "h"));

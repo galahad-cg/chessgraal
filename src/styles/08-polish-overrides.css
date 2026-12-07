@@ -230,13 +230,13 @@
 :root[data-app-scheme="light"] .coach-avatar::after { background: rgb(70 100 160 / .25); }
 /* Desktop: Galahad's head is at the top and the bubble at the bottom of the row; the tail therefore aims at the middle of the head when the bubble is tall, and drops towards the bottom of the bubble when it is short (to stay on the right edge, outside the corner's rounding). */
 @media (min-width: 901px) and (pointer: fine) {
-  :is(.review-layout .review-live-inspector .coach-chat, .exercise-inspector-body > .coach-chat) .coach-message:not(.plain) > .coach-tail { align-self: stretch; height: auto; --tail-d: calc(var(--coach-size) / 2 - 18px); --tail-top: calc(var(--coach-size) / 2 - var(--tail-s) / 2 + clamp(0px, calc(var(--coach-size) + var(--tail-d) - 100%), var(--tail-d))); }
-  :is(.review-layout .review-live-inspector .coach-chat, .exercise-inspector-body > .coach-chat) .coach-message:not(.plain) > .coach-tail::before { bottom: auto; top: var(--tail-top); }
-  :is(.review-layout .review-live-inspector .coach-chat, .exercise-inspector-body > .coach-chat) .coach-message:not(.plain) > .coach-tail::after { bottom: auto; margin: 0; top: calc(var(--tail-top) + 1.4px); }
+  :is(.review-layout .review-live-inspector .coach-chat, .exercise-inspector-body > .coach-chat, .trap-session > .coach-chat) .coach-message:not(.plain) > .coach-tail { align-self: stretch; height: auto; --tail-d: calc(var(--coach-size) / 2 - 18px); --tail-top: calc(var(--coach-size) / 2 - var(--tail-s) / 2 + clamp(0px, calc(var(--coach-size) + var(--tail-d) - 100%), var(--tail-d))); }
+  :is(.review-layout .review-live-inspector .coach-chat, .exercise-inspector-body > .coach-chat, .trap-session > .coach-chat) .coach-message:not(.plain) > .coach-tail::before { bottom: auto; top: var(--tail-top); }
+  :is(.review-layout .review-live-inspector .coach-chat, .exercise-inspector-body > .coach-chat, .trap-session > .coach-chat) .coach-message:not(.plain) > .coach-tail::after { bottom: auto; margin: 0; top: calc(var(--tail-top) + 1.4px); }
 }
 /* The tail's background follows the plate's gradient along the bubble's left edge (light at the top, darker at the bottom), at the height where it sits: the tail covers the whole height of the row and shows only its triangle (clip-path). */
 @media (min-width: 901px) and (pointer: fine) {
-  :is(.review-layout .review-live-inspector .coach-chat, .exercise-inspector-body > .coach-chat) .coach-message:not(.plain):not(.asleep) > .coach-tail::after {
+  :is(.review-layout .review-live-inspector .coach-chat, .exercise-inspector-body > .coach-chat, .trap-session > .coach-chat) .coach-message:not(.plain):not(.asleep) > .coach-tail::after {
     top: 0; height: 100%; margin: 0;
     --tail-y: calc(var(--tail-top) + 1.4px); --tail-h: calc(var(--tail-s) - 3.4px);
     clip-path: polygon(100% var(--tail-y), 0 calc(var(--tail-y) + var(--tail-h)), 100% calc(var(--tail-y) + var(--tail-h)));
