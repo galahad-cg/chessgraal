@@ -1810,13 +1810,11 @@ details.settings-column[open]::details-content { block-size: auto; }
 .summary-accuracy-row th { font-size: var(--fs-sm); }
 /* Full width of the column (capped at 570 px by the padding of .review-intro: on a tablet it stays reasonable). */
 .review-intro > .primary-button { justify-self: stretch; min-height: 52px; font-size: var(--fs-xl); gap: 8px; position: sticky; bottom: -16px; z-index: 2; box-shadow: 0 -10px 14px var(--app-bg, #16161e); }
-/* Position, phone: the catalogue is a drawer — the board folds up, the catalogue rises to take its place; it closes when a position is chosen. */
+/* Position, phone: the catalogue is a page of its own — the board leaves at once, no folding; it closes when a position is chosen. */
 @media (max-width: 900px), (pointer: coarse) {
-  .position-layout .review-live-board-panel { max-height: calc(100vw + 116px); overflow: hidden; transition: max-height .55s cubic-bezier(.4, 0, .2, 1), opacity .4s ease, padding .55s cubic-bezier(.4, 0, .2, 1); }
-  .position-layout.game-review-layout .review-live-board-panel { transition: none; } /* Exploration: the board is revealed by useModeSlide */
+  .position-layout .review-live-board-panel { max-height: calc(100vw + 116px); overflow: hidden; }
   .position-layout.catalogue-open .review-live-board-panel { max-height: 0; padding-block: 0; opacity: 0; border-width: 0; pointer-events: none; }
 }
-@media (max-width: 900px) and (prefers-reduced-motion: reduce), (pointer: coarse) and (prefers-reduced-motion: reduce) { .position-layout .review-live-board-panel { transition: none; } }
 /* Position · Exploration on mobile: same layout as the Review (game-review-layout class set by PositionView) —
    fixed screen, Galahad to the left of his bubble above the board, then moves, actions, variations in a strip and tabs. */
 @media (max-width: 900px), (pointer: coarse) {
