@@ -445,7 +445,7 @@ export const fr = {
   "fmt.mate": "Mat",
   "rv.gestures.title": "Gestes sur le plateau",
   "rv.gestures.arrows": "Fais glisser la pièce jusqu’à la case visée : tu traces ta flèche",
-  "rv.gestures.note": "Appuie longuement sur un coup de la bande : ajoute une note",
+  "rv.gestures.note": "Appui long sur un coup : ajoute une note",
   "rv.gestures.ok": "Fermer",
   "rv.progressAria": "Progression de l'analyse",
   "rv.stop": "Arrêter",

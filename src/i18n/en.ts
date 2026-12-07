@@ -444,7 +444,7 @@ export const en: Record<MessageKey, string> = {
   "fmt.mate": "Mate",
   "rv.gestures.title": "Board gestures",
   "rv.gestures.arrows": "Drag the piece to the target square: you draw your arrow",
-  "rv.gestures.note": "Long-press a move in the strip: add a note",
+  "rv.gestures.note": "Long-press a move: add a note",
   "rv.gestures.ok": "Close",
   "rv.progressAria": "Analysis progress",
   "rv.stop": "Stop",

@@ -1506,6 +1506,9 @@ details.settings-column[open]::details-content { block-size: auto; }
   :is(.game-review-layout, .exercise-panel) .review-gesture-hint { position: absolute; left: 0; right: 0; bottom: 66px; z-index: 6; display: flex; align-items: center; gap: 10px; margin: 0 10px; box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35); padding: 8px 4px 8px 10px; border: 1px solid var(--c-line); border-radius: var(--app-radius-lg); background: var(--c-surf); font-size: var(--fs-sm); line-height: 1.35; color: var(--c-text2); }
     /* Exercises: under the answer buttons, so that the board and the question stay readable. */
   .exercise-panel .review-gesture-hint { position: static; margin: 10px 10px 0; box-shadow: none; }
+  /* Short phone: the column narrows with the board. The demo goes, so that the tip stays two or three lines high, between the board and the move strip. */
+  .game-review-layout .review-gesture-hint { container-type: inline-size; }
+  @container (max-width: 300px) { .game-review-layout .review-gesture-hint .gesture-demo { display: none; } }
 :is(.game-review-layout, .exercise-panel) .review-gesture-hint p { flex: 1 1 auto; margin: 0; }
   :is(.game-review-layout, .exercise-panel) .review-gesture-hint .gesture-hint-close { flex: 0 0 auto; display: inline-grid; place-items: center; width: 44px; height: 44px; margin: -8px 0; border: 0; border-radius: var(--app-radius-md); background: transparent; color: var(--c-mut); cursor: pointer; }
   :is(.game-review-layout, .exercise-panel) .review-gesture-hint .gesture-hint-close:hover { color: var(--c-text); background: color-mix(in srgb, var(--c-acc) 10%, transparent); }
