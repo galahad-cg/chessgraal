@@ -130,6 +130,10 @@ export default function PositionView({ depth, playBoardSound }: PositionViewProp
   const toolLetter = PALETTE.find((item) => item.key === tool)?.letter ?? null;
   // A tool chosen in the palette stays active (as on lichess / chess.com); the « P » ring's tool is used only once.
   const toolFromRing = useRef(false);
+  const chooseTool = (key: string) => { toolFromRing.current = false; setTool(tool === key ? null : key); };
+  // Touch: react-chessboard's mouse sensor (no activation distance) takes the mousedown emulated after a tap, and the
+  // palette piece swallows the click. The tap is read from the touch itself, which cancels the emulated mouse events.
+  const paletteTouch = useRef({ x: 0, y: 0 });
   // Galahad is optional in exploration (a setting specific to Position, off by default): enabling it also starts the analysis.
   const [galahad, setGalahadState] = useState(() => { try { return localStorage.getItem("chessgraal-position-galahad-v1") !== "0"; } catch { return true; } });
   const setGalahad = (on: boolean) => {
@@ -367,7 +371,15 @@ export default function PositionView({ depth, playBoardSound }: PositionViewProp
   const paletteRow = (color: "w" | "b") => (
     <div className="position-palette" role="group" aria-label={`${t("position.palette")} · ${color === "w" ? t("position.sideWhite") : t("position.sideBlack")}`}>
       {PALETTE.filter((item) => item.key[0] === color).map((item) => (
-        <button key={item.key} type="button" className="position-tool" aria-pressed={tool === item.key} aria-label={item.label} title={item.label} onClick={() => { toolFromRing.current = false; setTool(tool === item.key ? null : item.key); }}>
+        <button key={item.key} type="button" className="position-tool" aria-pressed={tool === item.key} aria-label={item.label} title={item.label} onClick={() => chooseTool(item.key)}
+          onTouchStart={(event) => { const { clientX: x, clientY: y } = event.touches[0]; paletteTouch.current = { x, y }; }}
+          onTouchEnd={(event) => {
+            const { clientX, clientY } = event.changedTouches[0];
+            // Beyond the library's drag distance, the piece was dragged to the board.
+            if (Math.hypot(clientX - paletteTouch.current.x, clientY - paletteTouch.current.y) >= 8) return;
+            event.preventDefault();
+            chooseTool(item.key);
+          }}>
           {/* Same drag-and-drop identifier as the ring: the palette can be dragged only when the ring is closed. */}
           {ring ? pieces[item.key]?.() : <SparePiece pieceType={item.key} />}
         </button>
