@@ -71,9 +71,9 @@
 .app-shell:has(.review-layout) .app-view { background:transparent; }
 /* Desktop: the back button floats in the empty margin above the gauge (icon only) instead of cropping 42 px of height from the board. */
 @media (min-width: 901px) and (pointer: fine) {
-  /* Board screens (Review, Training): the bar floats so the board keeps its height. The Review is mounted behind the other tabs, hence the tab test. */
-  .app-shell:has(.review-layout) .app-view:is([data-tab="results"], [data-tab="training"]) .back-bar { position:absolute; top:2px; left:8px; z-index:5; padding:0; }
-  .app-shell:has(.review-layout) .app-view:is([data-tab="results"], [data-tab="training"]) .back-bar-button { min-height: 30px; padding:0 4px; }
+  /* Board screens (Review, Training): the bar floats so the board keeps its height; the board size leaves the player's name below it. The Review is mounted behind the other tabs, hence the tab test. */
+  .app-shell:has(.review-layout) .app-view:is([data-tab="results"], [data-tab="training"]) .back-bar { position:absolute; top:0; left:8px; z-index:5; padding:0; }
+  .app-shell:has(.review-layout) .app-view:is([data-tab="results"], [data-tab="training"]) .back-bar-button { min-height: 26px; padding:0 4px; }
 }
 /* =========================================================
    ITERATION 23 — Evaluation bar and comparative Review (White / Black, per phase)
@@ -131,7 +131,7 @@
 .skeleton-line-short { width:68%; }
 /* Desktop: same grid as the real page (gauge, board, panel), centred horizontally and vertically; the board follows the same size rules. */
 @media (min-width: 901px) and (pointer: fine) {
- .skeleton-grid { --board-size:min(900px, max(280px, calc(100dvh - 96px))); display:grid; grid-template-columns:30px minmax(280px, min(60vw, var(--board-size), calc(100% - 446px))) clamp(372px, calc(100% - var(--board-size) - 74px), 460px); justify-content:center; align-items:center; gap:22px; container-type:inline-size; }
+ .skeleton-grid { --board-size:min(900px, max(280px, calc(100dvh - 112px))); display:grid; grid-template-columns:30px minmax(280px, min(60vw, var(--board-size), calc(100% - 446px))) clamp(372px, calc(100% - var(--board-size) - 74px), 460px); justify-content:center; align-items:center; gap:22px; container-type:inline-size; }
  /* The training home shows no evaluation bar, but its column stays reserved: the gauge is invisible so the board keeps the real page's position. */
  .skeleton-gauge { visibility:hidden; width:30px; height:max(280px, min(60vw, var(--board-size), calc(100cqw - 446px))); border-radius: var(--app-radius-xs); }
  .skeleton-board { width:100%; border-radius: var(--app-radius-xs); }
