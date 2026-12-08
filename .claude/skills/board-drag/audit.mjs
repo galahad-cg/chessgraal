@@ -1,6 +1,6 @@
-// Drag-and-drop audit of every board: the piece lifts, follows the finger or the mouse, lands, or goes back.
-// Exit code 1 when a board fails.
-// Usage (vite already running): node .claude/skills/board-drag/audit.mjs [--port 5199] [--only phone|desktop] [--out <folder>]
+// Move input audit of every board, with a finger or the mouse. Drag: the piece lifts, follows, lands, or goes back.
+// Taps: the piece then the square plays the move, an illegal square does not. Exit code 1 when a board fails.
+// Usage (vite already running): node .claude/skills/board-drag/audit.mjs [--port 5199] [--only phone|desktop] [--how drag|tap] [--out <folder>]
 import { createRequire } from "node:module";
 import { readFileSync, mkdirSync } from "node:fs";
 import { fileURLToPath } from "node:url";
@@ -15,6 +15,7 @@ const { Chess } = require("chess.js");
 const arg = (name, def) => { const i = process.argv.indexOf(`--${name}`); return i > 0 ? process.argv[i + 1] : def; };
 const port = arg("port", "5199");
 const only = arg("only", "");
+const wanted = arg("how", "");
 const out = resolve(arg("out", resolve(here, "out")));
 mkdirSync(out, { recursive: true });
 const pgn = readFileSync(resolve(root, ".claude/skills/run-chessgraal/legall.pgn"), "utf8");
@@ -22,6 +23,9 @@ const pgn = readFileSync(resolve(root, ".claude/skills/run-chessgraal/legall.pgn
 const DESKTOP = { width: 1280, height: 900 };
 const DEVICES = { phone: { width: 390, height: 844, touch: true }, desktop: { ...DESKTOP, touch: false } };
 const STEPS = 6;
+const RUNS = Object.keys(DEVICES).flatMap((device) => ["drag", "tap"].map((how) => [device, how]))
+  .filter(([device, how]) => (!only || only === device) && (!wanted || wanted === how));
+let how = "drag";
 let failures = 0;
 const fail = (where, message) => { failures++; console.log(`  FAIL ${where}: ${message}`); };
 
@@ -129,24 +133,58 @@ async function drag(ctx, label, source, target) {
   return { soon, after, returned };
 }
 
+/** A tap (phone) or a click (desktop) on a square or a point. */
+async function tap({ page, pointer }, target) {
+  await page.waitForTimeout(500);
+  const point = typeof target === "string" ? await squarePoint(page, target) : target;
+  if (!point) throw new Error(`square not on screen (${target})`);
+  await pointer.down(point);
+  await page.waitForTimeout(60);
+  await pointer.up();
+}
+
+/** The board once `done` holds, or after a second: a tapped move slides to its square, and may be taken back later. */
+async function boardWhen(page, done) {
+  let board;
+  for (let i = 0; i < 20; i++) {
+    await page.waitForTimeout(50);
+    board = await readBoard(page);
+    if (done(board.pieces)) break;
+  }
+  return board;
+}
+
 /**
- * Plays one legal drop, then reads where the piece is. `anyChange`: the position may be replaced at once (a timed puzzle
+ * Plays one legal move (drop or two taps), then reads where the piece is. `anyChange`: the position may be replaced at once (a timed puzzle
  * goes on to the next one after a wrong answer), so only « the drop was taken » is checked.
  */
 async function lands(ctx, name, from, to, { anyChange = false } = {}) {
   const before = (await readBoard(ctx.page)).pieces;
   const piece = before[from];
-  const result = await drag(ctx, `${name} move ${from}-${to}`, from, to);
-  if (!result) return;
-  const { pieces } = result.soon;
-  if (anyChange) {
-    if (JSON.stringify(pieces) === JSON.stringify(before)) fail(`${name} move ${from}-${to}`, "the drop did nothing");
-  } else if (pieces[to] !== piece || pieces[from] === piece) fail(`${name} move ${from}-${to}`, `the move did not land (${from}=${pieces[from] ?? "empty"}, ${to}=${pieces[to] ?? "empty"})`);
+  const label = `${name} ${ctx.how} ${from}-${to}`;
+  const done = (pieces) => anyChange ? JSON.stringify(pieces) !== JSON.stringify(before) : pieces[to] === piece && pieces[from] !== piece;
+  let board;
+  if (ctx.how === "tap") {
+    await tap(ctx, from);
+    await tap(ctx, to);
+    board = await boardWhen(ctx.page, done);
+  } else board = (await drag(ctx, label, from, to))?.soon;
+  if (!board) return;
+  const { pieces } = board;
+  if (!done(pieces)) fail(label, anyChange ? "the move did nothing" : `the move did not land (${from}=${pieces[from] ?? "empty"}, ${to}=${pieces[to] ?? "empty"})`);
 }
 
-/** Drops on an illegal square: the piece must slide back and stay visible. */
+/** An illegal square: a dropped piece slides back and stays visible, two taps play nothing. */
 async function goesBack(ctx, name, from, to) {
   const piece = (await readBoard(ctx.page)).pieces[from];
+  if (ctx.how === "tap") {
+    await tap(ctx, from);
+    await tap(ctx, to);
+    await ctx.page.waitForTimeout(600);
+    const { pieces } = await readBoard(ctx.page);
+    if (pieces[from] !== piece || pieces[to]) fail(`${name} refused taps ${from}-${to}`, "an illegal square took the piece");
+    return;
+  }
   const result = await drag(ctx, `${name} refused ${from}-${to}`, from, to);
   if (!result) return;
   await ctx.page.waitForTimeout(500);
@@ -220,7 +258,7 @@ async function session(browser, device, run) {
     await page.setViewportSize({ width, height });
     const pointer = await pointerOf(page, touch);
     await page.waitForTimeout(800);
-    return { page, pointer, device };
+    return { page, pointer, device, how };
   };
   try {
     await run(page, toDevice);
@@ -236,9 +274,9 @@ const step = async (name, run) => {
   try { await run(); } catch (error) { fail(name, `not reached: ${error.message.split("\n")[0]}`); }
 };
 
-for (const device of Object.keys(DEVICES)) {
-  if (only && only !== device) continue;
-  console.log(`\n=== ${device} ${DEVICES[device].width}x${DEVICES[device].height}, ${DEVICES[device].touch ? "touch" : "mouse"} ===`);
+for (const [device, mode] of RUNS) {
+  how = mode;
+  console.log(`\n=== ${device} ${DEVICES[device].width}x${DEVICES[device].height}, ${DEVICES[device].touch ? "touch" : "mouse"}, ${how} ===`);
   const browser = await launchQuietBrowser(chromium);
 
   // Order matters: the training screen stays mounted (hidden) once visited, so a trap session is opened first and
@@ -261,11 +299,20 @@ for (const device of Object.keys(DEVICES)) {
     });
     await step("position, edit", async () => {
       await open(page, page.getByRole("tab", { name: "Édition" }));
-      await lands(ctx, "position-edit", "d2", "d5");
       const palette = page.locator('.position-palette button[aria-pressed] >> visible=true');
       const queen = await palette.nth(1).boundingBox();
       const piece = await palette.nth(1).evaluate((node) => node.querySelector("[data-piece]")?.getAttribute("data-piece") ?? "");
-      const placed = await drag(ctx, "position-edit palette", { x: queen.x + queen.width / 2, y: queen.y + queen.height / 2 }, "d4");
+      const onPalette = { x: queen.x + queen.width / 2, y: queen.y + queen.height / 2 };
+      if (ctx.how === "tap") {
+        // Editing has no moves by taps: the palette piece is tapped, then the square it goes on.
+        await tap(ctx, onPalette);
+        await tap(ctx, "d4");
+        const { pieces } = await boardWhen(page, (board) => !!board.d4);
+        if (!pieces.d4 || (piece && pieces.d4 !== piece)) fail("position-edit palette taps", "the palette piece was not placed on d4");
+        return;
+      }
+      await lands(ctx, "position-edit", "d2", "d5");
+      const placed = await drag(ctx, "position-edit palette", onPalette, "d4");
       if (placed && (!placed.after.pieces.d4 || (piece && placed.after.pieces.d4 !== piece))) fail("position-edit palette", `the palette piece was not placed on d4`);
       const removed = await drag(ctx, "position-edit off board", "d4", { x: 8, y: 8 });
       if (removed?.after.pieces.d4) fail("position-edit off board", "dropping outside the board did not remove the piece");
@@ -315,5 +362,5 @@ for (const device of Object.keys(DEVICES)) {
   });
   await browser.close();
 }
-console.log(failures ? `\n${failures} failure(s). Screenshots taken during each drag: ${out}` : "\nEvery board lifts, follows, lands and gives the piece back.");
+console.log(failures ? `\n${failures} failure(s). Screenshots taken during each drag: ${out}` : "\nEvery board passes.");
 process.exit(failures ? 1 : 0);

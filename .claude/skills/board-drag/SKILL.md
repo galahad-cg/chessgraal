@@ -1,19 +1,20 @@
 ---
 name: board-drag
-description: Check that lifting and drag-and-dropping a piece works on every board (Review, Position exploration and edit, Exercise, trap, opening, timed puzzle), with a finger on a phone and with the mouse on desktop. Use whenever a board, its options, its overlays or the CSS over it is touched, a new screen gets a board, react-chessboard is upgraded, or the user says a piece lifts but does not follow, stays stuck, disappears, does not drop or cannot be moved, even on a single screen.
+description: Check that moving a piece works, by drag-and-drop and by two taps (piece then square), on every board (Review, Position exploration and edit, Exercise, trap, opening, timed puzzle), with a finger on a phone and with the mouse on desktop. Use whenever a board, its options, its overlays or the CSS over it is touched, a new screen gets a board, react-chessboard is upgraded, or the user says a piece lifts but does not follow, stays stuck, disappears, does not drop, does not react to a tap or cannot be moved, even on a single screen.
 ---
 
-Drag-and-drop broke more than once on one board while the others worked, and only after a given navigation: reading the code or trying one screen does not show it. Run the audit, it drags on all of them.
+Drag-and-drop broke more than once on one board while the others worked, and only after a given navigation: reading the code or trying one screen does not show it. Run the audit, it drags and taps on all of them.
 
 ## 1. Run
 ```bash
 (npx vite --port 5199 > /tmp/vite.log 2>&1 &); sleep 6
 node .claude/skills/board-drag/audit.mjs --port 5199                # phone 390x844 (touch) then desktop 1280x900 (mouse)
 node .claude/skills/board-drag/audit.mjs --port 5199 --only phone
+node .claude/skills/board-drag/audit.mjs --port 5199 --how tap      # two taps only (or --how drag)
 ```
 Vite refuses a second server for the project ("Found another Vite dev process" in the log): pass the running one's port (`--port 5173`) and leave it running. Otherwise kill yours at the end: `Get-NetTCPConnection -LocalPort 5199 -State Listen | % { Stop-Process -Id $_.OwningProcess -Force }`.
 
-On each board it drops a piece on an illegal square, then plays a legal move; Position edit also drags a palette piece and throws a piece off the board. A `FAIL` line names the board, the drag and what was seen; exit code 1. A screenshot taken while the piece is in hand goes to `out/` (ignored by git).
+On each board it drops a piece on an illegal square, then plays a legal move; Position edit also drags a palette piece and throws a piece off the board. A second pass does the same with two taps (clicks on desktop): the illegal square plays nothing, the legal one plays the move; in Position edit, the palette piece then a square. A `FAIL` line names the board, the drag and what was seen; exit code 1. A screenshot taken while the piece is in hand goes to `out/` (ignored by git).
 
 ## 2. Read a failure
 | Message | Where to look |
@@ -22,7 +23,8 @@ On each board it drops a piece on an illegal square, then plays a legal move; Po
 | does not lift | `allowDragging` / `canDragPiece` of that board, or something drawn over the squares (open the screenshot) |
 | stays on its square / left invisible / stays in hand | `draggingPieceGhostStyle`, `src/lib/useStuckPieceGuard.ts` |
 | no slide back to the square | `onPieceDrop` goes through `withPieceReturn` (`src/lib/pieceReturn.ts`), on every board |
-| the move did not land | the board's `onPieceDrop` |
+| the move did not land | the board's `onPieceDrop`, or `onSquareClick` for taps (`src/hooks/useMoveInput.ts`) |
+| the palette piece was not placed (taps) | A tap on a draggable piece outside a square gets no click on touch (the library's mouse sensor takes the emulated mousedown): read it from the touch, see the palette in `PositionView.tsx` |
 | screen not reached | a label or a flow changed: update the steps in `audit.mjs` |
 
 Any `document.querySelector` on `[data-square]` or a board id meets the hidden training boards too: keep the node that has a width.
