@@ -1,6 +1,7 @@
 // Move input audit of every board, with a finger or the mouse. Drag: the piece lifts, follows, lands, or goes back.
 // Taps: the piece then the square plays the move, an illegal square does not. Exit code 1 when a board fails.
-// Usage (vite already running): node .claude/skills/board-drag/audit.mjs [--port 5199] [--only phone|desktop] [--how drag|tap] [--out <folder>]
+// Usage (vite already running): node .claude/skills/board-drag/audit.mjs [--port 5199] [--only phone|desktop] [--how drag|tap] [--engine webkit] [--out <folder>]
+// --engine webkit (the iPhone's engine) runs the taps only: a finger cannot be dragged there.
 import { createRequire } from "node:module";
 import { readFileSync, mkdirSync } from "node:fs";
 import { fileURLToPath } from "node:url";
@@ -10,12 +11,13 @@ import { launchQuietBrowser } from "../run-chessgraal/quiet.mjs";
 const here = dirname(fileURLToPath(import.meta.url));
 const root = resolve(here, "../../..");
 const require = createRequire(root + "/");
-const { chromium } = require("playwright");
+const playwright = require("playwright");
 const { Chess } = require("chess.js");
 const arg = (name, def) => { const i = process.argv.indexOf(`--${name}`); return i > 0 ? process.argv[i + 1] : def; };
 const port = arg("port", "5199");
 const only = arg("only", "");
-const wanted = arg("how", "");
+const engine = arg("engine", "chromium");
+const wanted = engine === "chromium" ? arg("how", "") : "tap";
 const out = resolve(arg("out", resolve(here, "out")));
 mkdirSync(out, { recursive: true });
 const pgn = readFileSync(resolve(root, ".claude/skills/run-chessgraal/legall.pgn"), "utf8");
@@ -66,6 +68,10 @@ async function pointerOf(page, touch) {
     move: (p) => page.mouse.move(p.x, p.y),
     up: () => page.mouse.up(),
   };
+  if (engine !== "chromium") {
+    let at;
+    return { down: async (p) => { at = p; }, up: () => page.touchscreen.tap(at.x, at.y) };
+  }
   const cdp = await page.context().newCDPSession(page);
   await cdp.send("Emulation.setTouchEmulationEnabled", { enabled: true });
   const send = (type, p) => cdp.send("Input.dispatchTouchEvent", { type, touchPoints: p ? [{ x: p.x, y: p.y }] : [] });
@@ -277,7 +283,7 @@ const step = async (name, run) => {
 for (const [device, mode] of RUNS) {
   how = mode;
   console.log(`\n=== ${device} ${DEVICES[device].width}x${DEVICES[device].height}, ${DEVICES[device].touch ? "touch" : "mouse"}, ${how} ===`);
-  const browser = await launchQuietBrowser(chromium);
+  const browser = await launchQuietBrowser(playwright[engine]);
 
   // Order matters: the training screen stays mounted (hidden) once visited, so a trap session is opened first and
   // Position and Review are then tested with another board hidden in the page.

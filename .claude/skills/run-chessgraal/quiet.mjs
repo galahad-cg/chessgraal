@@ -11,13 +11,22 @@ function silenceVoice() {
   };
 }
 
-export async function launchQuietBrowser(chromium, options = {}) {
-  const browser = await chromium.launch({ ...options, args: ["--mute-audio", ...(options.args ?? [])] });
+// WebKit and Firefox have no mute flag: the page gets no audio output instead (the app then stays silent).
+function silenceAudio() {
+  window.AudioContext = undefined;
+  window.webkitAudioContext = undefined;
+  HTMLMediaElement.prototype.play = () => Promise.resolve();
+}
+
+export async function launchQuietBrowser(browserType, options = {}) {
+  const chromium = browserType.name() === "chromium";
+  const browser = await browserType.launch(chromium ? { ...options, args: ["--mute-audio", ...(options.args ?? [])] } : options);
   const newContext = browser.newContext.bind(browser);
   // `browser.newPage` creates its context through this method too.
   browser.newContext = async (contextOptions) => {
     const context = await newContext(contextOptions);
     await context.addInitScript(silenceVoice);
+    if (!chromium) await context.addInitScript(silenceAudio);
     return context;
   };
   return browser;

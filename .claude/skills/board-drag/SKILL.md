@@ -11,6 +11,7 @@ Drag-and-drop broke more than once on one board while the others worked, and onl
 node .claude/skills/board-drag/audit.mjs --port 5199                # phone 390x844 (touch) then desktop 1280x900 (mouse)
 node .claude/skills/board-drag/audit.mjs --port 5199 --only phone
 node .claude/skills/board-drag/audit.mjs --port 5199 --how tap      # two taps only (or --how drag)
+node .claude/skills/board-drag/audit.mjs --port 5199 --engine webkit # taps on the iPhone's engine (once: npx playwright install webkit)
 ```
 Vite refuses a second server for the project ("Found another Vite dev process" in the log): pass the running one's port (`--port 5173`) and leave it running. Otherwise kill yours at the end: `Get-NetTCPConnection -LocalPort 5199 -State Listen | % { Stop-Process -Id $_.OwningProcess -Force }`.
 
