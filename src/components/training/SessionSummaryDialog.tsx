@@ -1,7 +1,8 @@
-import { CalendarDays, X } from "lucide-react";
+import { CalendarDays } from "lucide-react";
 import { useEffect, useRef, type ReactNode } from "react";
 import { useFocusTrap } from "../../hooks/useFocusTrap";
 import { L } from "../../lib/hints/core";
+import CloseButton from "../CloseButton";
 import SessionCelebration from "./SessionCelebration";
 import { formatDuration, type SessionRecord } from "./trainingSessions";
 
@@ -32,7 +33,7 @@ export default function SessionSummaryDialog({ record, daily, closeX = true, onC
   return (
     <div className="confirm-backdrop session-summary-backdrop" onClick={onClose}>
       <div ref={dialog} className="confirm-dialog session-summary" role="dialog" aria-modal="true" aria-labelledby="session-summary-title" onClick={(event) => event.stopPropagation()}>
-        {closeX && <button type="button" className="session-summary-x" aria-label={L("Fermer le bilan", "Close the summary")} onClick={onClose}><X size={18} aria-hidden="true" /></button>}
+        {closeX && <CloseButton className="session-summary-x" label={L("Fermer le bilan", "Close the summary")} onClick={onClose} />}
         {daily ? <>
           <div className="session-celebration"><CalendarDays className="session-daily-icon" size={44} aria-hidden="true" /></div>
           <span className="review-eyebrow">{L("PROBLÈME DU JOUR", "DAILY PUZZLE")}</span>

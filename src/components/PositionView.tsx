@@ -6,7 +6,7 @@ import { matedKingSquare } from "../lib/exerciseSequence";
 import { ARROW_COLORS, checkSquareStyles, interactionSquareStyles, mergeSquareStyles, threatSquareStyles } from "../lib/lastMove";
 import { nextLineArrow } from "../lib/lineArrow";
 import type { PromotionPiece } from "../lib/promotion";
-import { X, Eraser, Undo2, FlipVertical2, RotateCcw, Save, Trash2, Crown } from "lucide-react";
+import { X, Eraser, Undo2, FlipVertical2, RotateCcw, Save, Trash2, Crown, Menu } from "lucide-react";
 import { Chessboard, ChessboardProvider, SparePiece, type ChessboardOptions } from "react-chessboard";
 import CandidateExplorer from "./review/CandidateExplorer";
 import LineNavBar from "./review/LineNavBar";
@@ -25,7 +25,7 @@ import { capturedPiecesFromFen } from "../lib/captured";
 import { useLineAutoplay } from "../hooks/useLineAutoplay";
 import { useModeSlide } from "../hooks/useModeSlide";
 import KeyCap from "./KeyCap";
-import PositionMenu from "./PositionMenu";
+import PopupMenu from "./PopupMenu";
 import { usePositionKeys, type JumpSteps } from "./usePositionKeys";
 import { usePositionHistory } from "./usePositionHistory";
 
@@ -329,19 +329,19 @@ export default function PositionView({ depth, playBoardSound }: PositionViewProp
   };
 
   /** Menu of the play bar (analysis, Galahad, Restart, Flip), the same under “Previous / Next” and under the variation navigation. */
-  const menu = <PositionMenu title={t("position.menuTitle")}>{(closeMenu) => <>
-    <label className="position-menu-item position-menu-toggle">
+  const menu = <PopupMenu className="position-menu" triggerClassName="position-icon-button" icon={<Menu size={18} aria-hidden="true" />} label="Menu" title={t("position.menuTitle")}>{(closeMenu) => <>
+    <label className="popup-menu-item">
       <input type="checkbox" className="switch" checked={analysisOn} onChange={(event) => setAnalysing(event.target.checked)} />
       {t("position.analysis")}
     </label>
-    <label className="position-menu-item position-menu-toggle">
+    <label className="popup-menu-item">
       <input type="checkbox" className="switch" checked={galahad && analysisOn} onChange={(event) => setGalahad(event.target.checked)} />
       {t("position.galahad")}
     </label>
     {/* Return to the starting position: the open catalogue one, otherwise the first of the line played (undone moves included, erased). */}
-    <button type="button" className="position-menu-item" onClick={() => { candidates.exitLine(); const start = loaded?.fen ?? moveLine[0]; if (start) setText(start); setHistory([]); setRedo({ at: "", fens: [] }); closeMenu(); }}><RotateCcw size={16} aria-hidden="true" />{t("position.restart")}</button>
-    <button type="button" className="position-menu-item" onClick={() => { setFlipped((value) => !value); closeMenu(); }}><FlipVertical2 size={16} aria-hidden="true" />{t("position.flip")}</button>
-  </>}</PositionMenu>;
+    <button type="button" className="popup-menu-item" onClick={() => { candidates.exitLine(); const start = loaded?.fen ?? moveLine[0]; if (start) setText(start); setHistory([]); setRedo({ at: "", fens: [] }); closeMenu(); }}><RotateCcw size={16} aria-hidden="true" />{t("position.restart")}</button>
+    <button type="button" className="popup-menu-item" onClick={() => { setFlipped((value) => !value); closeMenu(); }}><FlipVertical2 size={16} aria-hidden="true" />{t("position.flip")}</button>
+  </>}</PopupMenu>;
 
   /* Edit: the pieces are placed around the board, like chess.com / lichess: Black's row above the black side, White's below the white side (they swap when the board is flipped). Touching the chosen piece again goes back to moving. */
   const editing = !playing && view !== "catalogue";
@@ -398,15 +398,15 @@ export default function PositionView({ depth, playBoardSound }: PositionViewProp
     </button>
   );
   const editMenu = (
-    <PositionMenu title={t("position.actionsTitle")}>{(closeMenu) => <>
-      <label className="position-menu-item position-menu-toggle">
+    <PopupMenu className="position-menu" triggerClassName="position-icon-button" icon={<Menu size={18} aria-hidden="true" />} label="Menu" title={t("position.actionsTitle")}>{(closeMenu) => <>
+      <label className="popup-menu-item">
         <input type="checkbox" className="switch" checked={current.turn === "b"} onChange={(event) => update({ ...current, turn: event.target.checked ? "b" : "w" })} />
         {t("position.blackToMove")}
       </label>
-      <button type="button" className="position-menu-item" onClick={() => { setText(START_FEN); closeMenu(); }}><Crown size={16} aria-hidden="true" />{t("position.startPosition")}</button>
-      <button type="button" className="position-menu-item" onClick={() => { update(clearBoard(current)); closeMenu(); }}><Trash2 size={16} aria-hidden="true" />{t("position.clearBoard")}</button>
-      <button type="button" className="position-menu-item" onClick={() => { setFlipped((value) => !value); closeMenu(); }}><FlipVertical2 size={16} aria-hidden="true" />{t("position.flip")}</button>
-      <button type="button" className="position-menu-item" disabled={!fen} onClick={() => { setView("catalogue"); closeMenu(); }}><Save size={16} aria-hidden="true" />{t("position.saveToCatalogue")}</button>
+      <button type="button" className="popup-menu-item" onClick={() => { setText(START_FEN); closeMenu(); }}><Crown size={16} aria-hidden="true" />{t("position.startPosition")}</button>
+      <button type="button" className="popup-menu-item" onClick={() => { update(clearBoard(current)); closeMenu(); }}><Trash2 size={16} aria-hidden="true" />{t("position.clearBoard")}</button>
+      <button type="button" className="popup-menu-item" onClick={() => { setFlipped((value) => !value); closeMenu(); }}><FlipVertical2 size={16} aria-hidden="true" />{t("position.flip")}</button>
+      <button type="button" className="popup-menu-item" disabled={!fen} onClick={() => { setView("catalogue"); closeMenu(); }}><Save size={16} aria-hidden="true" />{t("position.saveToCatalogue")}</button>
       <div className="position-castling" role="group" aria-label={t("position.castlingLabel")}>
         {CASTLING_RIGHTS.map(({ right }) => (
           <label key={right}>
@@ -422,7 +422,7 @@ export default function PositionView({ depth, playBoardSound }: PositionViewProp
         ))}
       </div>
       <textarea className="pgn-textarea position-fen" rows={2} value={text} spellCheck={false} aria-label={t("position.fenLabel")} onChange={(event) => setText(event.target.value)} />
-    </>}</PositionMenu>
+    </>}</PopupMenu>
   );
 
   return (

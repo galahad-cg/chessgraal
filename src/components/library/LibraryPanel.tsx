@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Search, ChevronRight, ChevronDown, FileUp, MoreHorizontal, Play } from 'lucide-react';
+import { Search, ChevronRight, ChevronDown, FileUp, MoreHorizontal, Play, CloudDownload, CopyMinus, Trash2 } from 'lucide-react';
 import SearchField from '../SearchField';
 import SelectField from '../SelectField';
 
@@ -9,7 +9,6 @@ import { getDefaultPlayer } from '../../lib/defaultPlayer';
 import { loadOpenedGames } from '../../lib/openedGames';
 import { monthKey, monthLabel, recordOf, summarizeGame, type GameSummary } from '../../lib/gameSummary';
 import { inputPending } from '../../lib/inputPending';
-import { useFocusTrap } from '../../hooks/useFocusTrap';
 import { useI18n } from '../../hooks/useI18n';
 import { useSettings } from '../../hooks/useSettings';
 import { CoachAvatarBadge } from '../training/ExerciseFeedback';
@@ -23,6 +22,7 @@ import type { SyncChoice } from '../../lib/gameSync';
 import { COLLAPSED_MONTHS_KEY, FILTERS_KEY, loadCollapsedMonths, loadFilters, type AnalysisFilter, type LibraryFilters } from './libraryStorage';
 import { usePersonalNotes } from '../../hooks/usePersonalNotes';
 import { noteCount, noteSearchText } from '../../lib/personalNotes';
+import PopupMenu from '../PopupMenu';
 import './LibraryPanel.css';
 import { SegmentedControl } from '../SegmentedControl';
 
@@ -101,18 +101,7 @@ export default function LibraryPanel({
   const setResultFilter = (value: string) => updateFilter('resultFilter', value);
   const setAnalysisFilter = (value: AnalysisFilter) => updateFilter('analysisFilter', value);
   const setSortOrder = (value: string) => updateFilter('sortOrder', value);
-  const [menuOpen, setMenuOpen] = useState(false);
   const sync = useSyncAction(onSync ?? (() => undefined), onImport, onNotice);
-  const menuRef = useRef<HTMLDivElement>(null);
-  useFocusTrap(menuRef, menuOpen);
-  useEffect(() => {
-    if (!menuOpen) return;
-    const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') setMenuOpen(false);
-    };
-    window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
-  }, [menuOpen]);
   const [collapsedMonths, setCollapsedMonths] = useState(loadCollapsedMonths);
   const toggleMonth = (title: string) => setCollapsedMonths((current) => {
     const next = new Set(current);
@@ -330,27 +319,17 @@ export default function LibraryPanel({
             </button>
           )}
           {(onRemoveDuplicates || onResetAll || (onSync && sync.available)) && (
-            <div className="library-menu">
-              <button type="button" className="library-menu-trigger" aria-label={t("library.manage")} aria-expanded={menuOpen} onClick={() => setMenuOpen((open) => !open)}>
-                <MoreHorizontal size={18} />
-              </button>
-              {menuOpen && (
-                <>
-                  <div className="library-menu-backdrop" onClick={() => setMenuOpen(false)} />
-                  <div ref={menuRef} className="library-menu-list" role="menu">
-                    {onSync && sync.available && (["chesscom", "lichess"] as const).map((site) => (
-                      <button key={site} type="button" role="menuitem" disabled={syncing} title={sync.hintOf(site)} onClick={() => { setMenuOpen(false); sync.run(site); }}>{t("library.syncFrom", { site: SITE_LABEL[site] })}</button>
-                    ))}
-                    {onRemoveDuplicates && (
-                      <button type="button" role="menuitem" disabled={analysisBusy} onClick={() => { setMenuOpen(false); onRemoveDuplicates(); }}>{t("library.removeDuplicates")}</button>
-                    )}
-                    {onResetAll && (
-                      <button type="button" role="menuitem" className="is-danger" disabled={analysisBusy} onClick={() => { setMenuOpen(false); onResetAll(); }}>{t("library.resetData")}</button>
-                    )}
-                  </div>
-                </>
+            <PopupMenu className="library-menu" triggerClassName="library-menu-trigger" icon={<MoreHorizontal size={18} aria-hidden="true" />} label={t("library.manage")} role="menu">{(closeMenu) => <>
+              {onSync && sync.available && (["chesscom", "lichess"] as const).map((site) => (
+                <button key={site} type="button" role="menuitem" className="popup-menu-item" disabled={syncing} title={sync.hintOf(site)} onClick={() => { closeMenu(); sync.run(site); }}><CloudDownload size={16} aria-hidden="true" />{t("library.syncFrom", { site: SITE_LABEL[site] })}</button>
+              ))}
+              {onRemoveDuplicates && (
+                <button type="button" role="menuitem" className="popup-menu-item" disabled={analysisBusy} onClick={() => { closeMenu(); onRemoveDuplicates(); }}><CopyMinus size={16} aria-hidden="true" />{t("library.removeDuplicates")}</button>
               )}
-            </div>
+              {onResetAll && (
+                <button type="button" role="menuitem" className="popup-menu-item is-danger" disabled={analysisBusy} onClick={() => { closeMenu(); onResetAll(); }}><Trash2 size={16} aria-hidden="true" />{t("library.resetData")}</button>
+              )}
+            </>}</PopupMenu>
           )}
         </div>}
       </header>
