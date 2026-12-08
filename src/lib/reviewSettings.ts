@@ -32,7 +32,7 @@ export const isCoachStyle = (value: unknown): value is CoachStyle => COACH_STYLE
 export type ReviewSettings = {
   /** Arrows on the board (best moves, refutation) in the Review and the exercises. */
   showArrows: boolean;
-  /** Last move’s from/to squares coloured on every board. Off by default. */
+  /** Last move’s from/to squares coloured on every board. */
   lastMoveHighlight: boolean;
   showBoardSounds: boolean;
   /** Keyboard tips displayed under the variations and in the position editor. */
@@ -61,7 +61,7 @@ export type ReviewSettings = {
 
 const DEFAULT_SETTINGS: ReviewSettings = {
   showArrows: true,
-  lastMoveHighlight: false,
+  lastMoveHighlight: true,
   showBoardSounds: true,
   showTips: true,
   pieceTheme: "excalibur",
