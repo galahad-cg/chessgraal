@@ -1,6 +1,6 @@
 // Cross-screen alignment audit: measures the same anchors on Review, Position and Exercise, at desktop and phone size,
 // and prints every anchor that moves from one screen to another. Usage (vite already running):
-//   node .claude/skills/screen-coherence/audit.mjs [--port 5199] [--out <folder>] [--only desktop|wide|tablet|mobile|short] [--extra name=css,name2=css2] [--engine webkit]
+//   node .claude/skills/screen-coherence/audit.mjs [--port 5199] [--out <folder>] [--only desktop|wide|tablet|mobile|short|upright|upright-big] [--extra name=css,name2=css2] [--engine webkit]
 // --engine webkit is the iPhone's engine: it runs the `mobile` format only, unless --only says otherwise.
 import { createRequire } from "node:module";
 import { readFileSync, mkdirSync } from "node:fs";
@@ -50,8 +50,8 @@ const LOOKS = {
 };
 
 // "short" = a real phone once the system bars are taken off (411x782): the board is slightly narrower than the screen there, which is where Review/Position and the workshops used to drift apart.
-// "tablet" = a touch tablet held in landscape: desktop view, with the touch target sizes.
-const VIEWPORTS = { desktop: { width: 1280, height: 900 }, wide: { width: 1920, height: 910 }, tablet: { width: 1180, height: 820, touch: true }, mobile: { width: 393, height: 852 }, short: { width: 411, height: 782 } };
+// "tablet" = a touch tablet held in landscape: desktop view, with the touch target sizes. "upright" and "upright-big" = the same held upright: phone view.
+const VIEWPORTS = { desktop: { width: 1280, height: 900 }, wide: { width: 1920, height: 910 }, tablet: { width: 1180, height: 820, touch: true }, mobile: { width: 393, height: 852 }, short: { width: 411, height: 782 }, upright: { width: 820, height: 1180, touch: true }, "upright-big": { width: 1024, height: 1366, touch: true } };
 
 const isTouch = (viewport) => viewport.touch ?? viewport.width <= 900;
 
@@ -245,7 +245,7 @@ for (const [label, viewport] of Object.entries(VIEWPORTS)) {
   const res = await run(shot, viewport);
   const screens = Object.keys(res);
   console.log(`\n=== ${shot} ${viewport.width}x${viewport.height} ===`);
-  const isDesktop = viewport.width > 900;
+  const isDesktop = isTouch(viewport) ? viewport.width >= 1000 && viewport.width / viewport.height >= 1.2 : viewport.width > 900;
   for (const name of Object.keys(ANCHORS)) {
     // The frame (board, eval bar, right-hand panel, ‹ ›, Galahad's head) is compared on every screen and tab; the rest on the three core screens.
     const compared = screens.filter((s) => res[s].rects[name] && (FRAME.includes(name) || (!isDesktop && name === "tabs") || CORE.includes(s)));
