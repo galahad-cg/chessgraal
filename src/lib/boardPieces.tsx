@@ -36,7 +36,7 @@ const CYBER_SHAPES: Record<string, { body: string; details?: string; shine?: str
 const CYBER_PALETTE = {
   w: { fill: "#93aec5", rim: "#e9f3fa", shine: "#dfe7ee", shade: "#849db1", detail: "#eff3f6" },
 
-  b: { fill: "#28313d", rim: "#8fb4d6", shine: "#7d93ab", shade: "#05070a", detail: "#8fb4d6" },
+  b: { fill: "#1a212b", rim: "#8fb4d6", shine: "#7d93ab", shade: "#05070a", detail: "#8fb4d6" },
 } as const;
 
 /** Knight's strokes and colours, reused by Galahad's cyber avatar. */
