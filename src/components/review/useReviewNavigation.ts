@@ -2,6 +2,7 @@ import { useEffect, useLayoutEffect, useRef } from "react";
 import type { MutableRefObject } from "react";
 import type { useBoardExploration } from "../../hooks/useBoardExploration";
 import type { useCandidateLines } from "../../hooks/useCandidateLines";
+import { useBackToClose } from "../../hooks/useBackToClose";
 import { isTypingTarget } from "../../lib/keyboard";
 import { clampReviewPly } from "../../lib/route";
 import type { BranchOrigin } from "./useReviewExploration";
@@ -32,6 +33,9 @@ export function useReviewNavigation({ candidates, exploration, explorationPly, s
   const backBlocked = shownLine ? candidates.ply <= 0 : explorationPly === null && exploration.moves.length === 1 && !backToLine;
   const swipeTo = useRef<(step: number, held?: boolean) => void>(() => {});
   const stepGame = useRef<(step: number) => void>(() => {});
+  const leaveVariation = () => { if (shownLine) candidates.exitLine(); else exploration.reset(); };
+  // Phone back: same as Backspace, it returns to the game before leaving the page.
+  useBackToClose(leaveVariation, inVariation);
   useLayoutEffect(() => {
     const line = shownLine;
     const lineTarget = (step: number) => Math.max(0, Math.min(line?.pv.length ?? 0, candidates.ply + step));
@@ -73,7 +77,7 @@ export function useReviewNavigation({ candidates, exploration, explorationPly, s
       // Backspace: “Reprise”, we leave the variation (open or played on the board) and return to the game.
       if ((event.key === "Backspace" || (event.key === "Escape" && !document.querySelector("[role='dialog'], [role='alertdialog']"))) && inVariation) {
         event.preventDefault();
-        if (shownLine) candidates.exitLine(); else exploration.reset();
+        leaveVariation();
         return;
       }
       if (candidates.selected !== null) return; // the arrows then drive the variation (CandidateExplorer)
