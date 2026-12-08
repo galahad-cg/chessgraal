@@ -1,7 +1,8 @@
-import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, renderHook, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import ConfirmDialog from "../components/ConfirmDialog";
 import PopupMenu from "../components/PopupMenu";
+import { useReviewNavigation } from "../components/review/useReviewNavigation";
 import SettingsView from "../components/SettingsView";
 import { loadReviewSettings } from "../lib/reviewSettings";
 import { closeTopLayer, useBackToClose } from "../hooks/useBackToClose";
@@ -48,6 +49,20 @@ describe("back button", () => {
     expect(onClosing).not.toHaveBeenCalled();
     act(() => { closeTopLayer(); });
     expect(onClosing).toHaveBeenCalled();
+  });
+
+  it("leaves a variation of the Review before leaving the page", () => {
+    const exitLine = vi.fn();
+    const reset = vi.fn();
+    const props = { candidates: { exitLine, selected: null }, exploration: { reset, moves: [] }, branchOrigin: { current: null }, shownLine: null, inVariation: false } as unknown as Parameters<typeof useReviewNavigation>[0];
+    const view = renderHook(useReviewNavigation, { initialProps: props });
+    expect(closeTopLayer()).toBe(false);
+    view.rerender({ ...props, inVariation: true });
+    expect(closeTopLayer()).toBe(true);
+    expect(reset).toHaveBeenCalledTimes(1);
+    view.rerender({ ...props, inVariation: true, shownLine: { pv: [] } as unknown as typeof props.shownLine });
+    closeTopLayer();
+    expect(exitLine).toHaveBeenCalledTimes(1);
   });
 
   it("closes the window on top first", () => {

@@ -67,6 +67,20 @@ export const TRAPS: readonly Trap[] = [
     ],
   },
   {
+    id: "fegatello",
+    name: "Attaque Fegatello (Défense des deux cavaliers)",
+    goal: "mat",
+    side: "w",
+    moves: ["e4", "e5", "Nf3", "Nc6", "Bc4", "Nf6", "Ng5", "d5", "exd5", "Nxd5", "Nxf7", "Kxf7", "Qf3+", "Ke6", "Nc3", "Kd6", "Qxd5+", "Ke7", "Qf7+", "Kd6", "Ne4#"],
+    mistakePly: 9,
+    variants: [{ ply: 13, reply: "Kg8", then: ["Bxd5+", "Qxd5", "Qxd5+", "Be6", "Qxe6#"] }, { ply: 15, reply: "Kd7" }, { ply: 15, reply: "Bd6", then: ["Bxd5+", "Kd7", "Qf5+", "Ke8", "Qf7#"] }],
+    idea: "Le cavalier se sacrifie en f7 pour attirer le roi noir au centre : il doit rester près du cavalier d5, cloué par le fou, et un seul faux pas suffit pour être mat.",
+    defence: "5…Na5! au lieu de reprendre en d5. Après 6.Nxf7, il faut trouver 7…Ke6 puis 8…Nb4.",
+    parades: [
+      { reply: "Na5", then: ["Bb5+", "c6", "dxc6", "bxc6"], note: "5…Ca5! attaque le fou c4 au lieu de reprendre en d5. Après 6.Fb5+ c6 7.dxc6 bxc6, les Noirs ont un pion de moins mais des pièces actives, et le sacrifice en f7 n’existe plus." },
+    ],
+  },
+  {
     id: "caro-kann",
     name: "Mat étouffé de la Caro-Kann",
     goal: "mat",

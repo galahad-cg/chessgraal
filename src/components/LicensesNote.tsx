@@ -1,4 +1,5 @@
-import { ChevronLeft } from "lucide-react";
+import { useEffect, useRef } from "react";
+import BackBar from "./BackBar";
 import CloseButton from "./CloseButton";
 import { L } from "../lib/hints/core";
 
@@ -15,10 +16,13 @@ export default function LicensesNote({ onBack, onClose, closeLabel }: { onBack: 
     { title: L("Import par pseudo", "Import by username"), text: L("API publiques de Chess.com et de Lichess.", "Public Chess.com and Lichess APIs.") },
     { title: L("Finales à 7 pièces ou moins", "Endgames with 7 pieces or fewer"), text: L("Tablebases Syzygy (Ronald de Man), interrogées sur le serveur de Lichess : la position (FEN) y est envoyée.", "Syzygy tablebases (Ronald de Man), queried on Lichess's server: the position (FEN) is sent there.") },
   ];
+  // The drawer is scrolled down to the link that opens this page: start at the top, on the back bar.
+  const heading = useRef<HTMLDivElement>(null);
+  useEffect(() => { if (heading.current?.parentElement) heading.current.parentElement.scrollTop = 0; }, []);
   return (
     <>
-      <div className="settings-dialog-heading settings-licenses-heading">
-        <button type="button" className="settings-licenses-back" onClick={onBack} aria-label={L("Retour aux réglages", "Back to settings")}><ChevronLeft size={18} aria-hidden="true" /></button>
+      <BackBar label={L("Réglages", "Settings")} onBack={onBack} />
+      <div ref={heading} className="settings-dialog-heading settings-licenses-heading">
         <h2>{L("Licences et crédits", "Licences and credits")}</h2>
         <CloseButton label={closeLabel} onClick={onClose} />
       </div>

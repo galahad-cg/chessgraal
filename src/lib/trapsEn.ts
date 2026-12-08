@@ -21,6 +21,14 @@ const TRAPS_EN: Record<string, { name: string; idea: string; defence: string; pa
       "Nf6": "4…Nf6 controls d5: Légal’s mate is gone. After 5.h3 Be6 the bishops are exchanged.",
     },
   },
+  fegatello: {
+    name: "Fried Liver Attack (Two Knights Defense)",
+    idea: "The knight is sacrificed on f7 to drag the black king into the centre: it has to stay near the d5 knight, pinned by the bishop, and a single slip means mate.",
+    defence: "5…Na5! instead of recapturing on d5. After 6.Nxf7, Black has to find 7…Ke6 then 8…Nb4.",
+    parades: {
+      "Na5": "5…Na5! attacks the c4 bishop instead of recapturing on d5. After 6.Bb5+ c6 7.dxc6 bxc6, Black is a pawn down but has active pieces, and the sacrifice on f7 is gone.",
+    },
+  },
   "caro-kann": {
     name: "Smothered mate in the Caro-Kann",
     idea: "The knight on d7 blocks the king’s escape: Nd6 is checkmate, smothered by its own pieces.",
