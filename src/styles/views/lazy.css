@@ -695,7 +695,7 @@ body.arrow-dragging [data-piece][style*="grabbing"] { opacity: 0 !important; }
 /* Centres the board and its gauge in the available space while keeping a vertical margin. */
 @media (min-width: 901px) and (pointer: fine) {
   .app-shell:has(.review-layout) .review-layout.highlights-mode .review-live-workspace {
-    --board-size:min(900px, max(280px, calc(100dvh - 96px)));
+    --board-size:min(900px, max(280px, calc(100dvh - 112px)));
     /* The board takes the room the inspector leaves it (372 to 460 px); the evaluation bar follows its real width (container units). */
     grid-template-columns:30px minmax(280px, min(60vw, var(--board-size), calc(100% - 446px))) clamp(372px, calc(100% - var(--board-size) - 74px), 460px);
     container-type:inline-size;
@@ -704,10 +704,6 @@ body.arrow-dragging [data-piece][style*="grabbing"] { opacity: 0 !important; }
     gap:22px;
   }
   .app-shell:has(.review-layout) .review-layout.highlights-mode .review-live-workspace > .review-eval-bar { height:max(280px, min(60vw, var(--board-size), calc(100cqw - 446px))); }
-}
-@media (min-width: 901px) and (pointer: fine) {
-  .app-shell:has(.review-layout) .app-view:is([data-tab="results"], [data-tab="training"]) .back-bar { position:absolute; top:2px; left:8px; z-index:5; padding:0; }
-  .app-shell:has(.review-layout) .app-view:is([data-tab="results"], [data-tab="training"]) .back-bar-button { min-height: 30px; padding:0 4px; }
 }
 .app-shell:has(.review-layout) .review-layout.highlights-mode .review-live-inspector { align-self:stretch; }
 .app-shell:has(.review-layout) .review-layout.highlights-mode .review-live-board-panel { padding:0; border:0; border-radius:0; background:transparent; box-shadow:none; overflow-x:hidden; overflow-y:auto; scrollbar-width:thin; scrollbar-color:var(--app-border) transparent; }
@@ -1318,7 +1314,8 @@ details.settings-column[open]::details-content { block-size: auto; }
   .review-layout:not(.position-layout) .review-live-inspector > .inspector-coach-tab > .live-movelist { flex-shrink: 1; min-height: 110px; }
   .candidate-explorer.is-folded > :not(.candidate-fold) { display: none; }
   .candidate-explorer.is-folded { padding-bottom: 6px; }
-  .inspector-coach-tab:has(.candidate-explorer.is-folded) .live-movelist { max-height: clamp(110px, calc(100vh - 470px), 420px); }
+  /* Stockfish lines folded or absent (initial position): the list takes the room they leave. */
+  .inspector-coach-tab:not(:has(.candidate-explorer:not(.is-folded))) .live-movelist { max-height: clamp(110px, calc(100vh - 470px), 420px); }
 }
 /* Under the board or in a narrow panel, the lines take several rows: Galahad stays after them, he does not float over them. */
 @media (max-width: 900px), (pointer: coarse) { .coach-chat.position-coach { position: static; background: none; } }
@@ -2320,7 +2317,7 @@ button.step-button:not(#_):disabled { opacity: .35; cursor: not-allowed; }
 .review-live-player > .position-palette .position-icon-button { height: 100%; min-width: 0; min-height: 0; width: 100%; }
 @media (min-width: 901px) and (pointer: fine) {
   /* Same board size in the three tabs (Exploration, Edit, Catalogue): the room of the two rows of pieces is reserved. */
-  .app-shell:has(.review-layout) .review-layout.position-layout .review-live-workspace { --board-size: min(900px, max(280px, calc(100dvh - 96px))); }
+  .app-shell:has(.review-layout) .review-layout.position-layout .review-live-workspace { --board-size: min(900px, max(280px, calc(100dvh - 112px))); }
 }
 @media (max-width: 900px), (pointer: coarse) {
   .position-layout .review-live-player:has(> .position-palette) { display: flex; width: 100%; padding: 0; margin: 0; }
