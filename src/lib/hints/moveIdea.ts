@@ -1,5 +1,5 @@
 /**
- * The sentence Galahad says when he gives a move of a workshop (opening, trap, my training): the move and what it does.
+ * The sentence Galahad says in a workshop about a move: what the move he gives does, or what the opponent's move threatens.
  * Everything is read on the position; a move with nothing verifiable to say is given alone.
  */
 import { Chess, type Move, type Square } from "chess.js";
@@ -94,6 +94,38 @@ function pawnIdea(after: Chess, move: Move, gambit: boolean): string | null {
     if (visitor) return L(`empêche ${definite(visitor.piece)} ${PIECE_NAMES[visitor.piece]} adverse de venir en ${square}`, `keeps the enemy ${PIECE_NAMES[visitor.piece]} out of ${square}`);
   }
   return null;
+}
+
+/** A second attacker joins on f7 (f2) while only the king defends it: no material to win at once, yet the classic threat. */
+function crowdsWeakPoint(after: Chess, move: Move): string | undefined {
+  const weak = move.color === "w" ? "f7" : "f2";
+  const foe = move.color === "w" ? "b" : "w";
+  const attackers = after.attackers(weak, move.color);
+  const defenders = after.attackers(weak, foe);
+  const joins = after.get(weak)?.type === "p" && attackers.length > 1 && attackers.includes(move.to) && !new Chess(move.before).attackers(weak, move.color).includes(move.from);
+  return joins && defenders.length === 1 && after.get(defenders[0])?.type === "k" ? L(`menace ton pion ${weak}, que seul ton roi défend`, `threatens your ${weak} pawn, which only your king defends`) : undefined;
+}
+
+/** What the opponent's move just played newly threatens, said to the player; null if nothing. */
+export function opponentThreat(fen: string, san: string): string | null {
+  try {
+    const after = new Chess(fen);
+    const move = after.move(san);
+    const mate = after.isCheck() ? undefined : withTurn(after.fen(), move.color).moves({ verbose: true }).find((next) => next.san.endsWith("#"));
+    let threat = mate && L(`menace de mater en ${mate.to}`, `threatens mate on ${mate.to}`);
+    if (!threat) {
+      // What the piece already threatened from its previous square is not news.
+      const old = new Set(describeThreatFindings(new Chess(fen), move.from, move.color).map(({ text }) => text));
+      // A pinned pawn (the d-pawn in front of the king) is no threat worth announcing.
+      const news = describeThreatFindings(after, move.to, move.color).filter(({ text }) => !old.has(text) && !text.startsWith(L("ton pion", "your pawn")));
+      threat = news.sort((a, b) => b.weight - a.weight)[0]?.text ?? crowdsWeakPoint(after, move);
+    }
+    if (!threat) return null;
+    const link = threat.startsWith(L("menace", "threatens")) ? L(" et ", " and ") : L(" : ", ": ");
+    return `${L("L’adversaire joue", "Your opponent plays")} ${move.san}${link}${threat}.`;
+  } catch {
+    return null;
+  }
 }
 
 export function givenMove(fen: string, san: string): string {

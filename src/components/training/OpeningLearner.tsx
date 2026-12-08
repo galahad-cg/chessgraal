@@ -22,7 +22,7 @@ import { acquireEngine, type EngineLease } from "../../lib/enginePool";
 import { cacheEvaluation, getCachedEvaluation } from "../../lib/evaluationCache";
 import { formatNumber } from "../../i18n";
 import { L } from "../../lib/hints/core";
-import { givenMove } from "../../lib/hints/moveIdea";
+import { givenMove, opponentThreat } from "../../lib/hints/moveIdea";
 import { englishFamilyName, openingName, variationName } from "../../lib/openings";
 import { FEATURED_FAMILIES, openingIdea, positionVerdict } from "../../lib/openingIdeas";
 import {
@@ -362,6 +362,8 @@ export default function OpeningLearner({ stage = null, busy = false, focus = nul
     const idea = openingIdea(family.id);
     const inBook = session.bookEnd === null;
     const userScore = freshScore === undefined ? undefined : color === "w" ? freshScore : -freshScore;
+    // The move to answer is the opponent's; at the end of the theory, the invitation to play freely comes first.
+    const threat = userTurn && view > 0 && (session.bookEnd === null || view > session.bookEnd) ? opponentThreat(fens[view - 1], steps[view - 1].san) : null;
     let coach: { text: string; tone?: "neutral" | "success" | "warning"; mood?: "neutral" | "happy" | "doubtful" | "hint" };
     if (finished) {
       const theory = session.errors === 0 ? L("Théorie sans faute.", "Theory without a mistake.") : L(`${session.errors} erreur(s) ou indice(s) dans la théorie : rejoue-la pour la fixer.`, `${session.errors} mistake(s) or hint(s) in the theory: play it again to fix it.`);
@@ -371,6 +373,8 @@ export default function OpeningLearner({ stage = null, busy = false, focus = nul
       coach = { text: session.message.text, tone: "warning", mood: "doubtful" };
     } else if (inBook && session.hint >= 2 && bookStep) {
       coach = { text: givenMove(shownFen, bookStep.san) };
+    } else if (threat) {
+      coach = { text: threat };
     } else if (!inBook) {
       coach = { text: L(`Tu connais la ligne : ${openingName(current)}. Maintenant, joue librement : Stockfish te répond.`, `You know the line: ${openingName(current)}. Now play freely: Stockfish answers.`) };
     } else if (!session.sans.length) {
