@@ -220,7 +220,7 @@
 /* Dark themes: avatar plate derived from the theme's surface (warm brown on Sienne, olive-grey on Brocéliande), no more fixed steel blue. */
 :root:not([data-app-scheme="light"]) .coach-avatar { --av-plate-1: color-mix(in srgb, var(--c-surf) 84%, #fff); --av-plate-2: color-mix(in srgb, var(--c-surf) 40%, #000); }
 :root[data-app-scheme="light"] .coach-avatar { --av-plate-1: color-mix(in srgb, var(--c-surf) 30%, #fff6dc); --av-plate-2: color-mix(in srgb, var(--c-surf) 15%, #8a6a38); --av-ring: #4f381b; --av-ring-out: #fff6e0; --av-bevel-hi-c: #d9c08a; --av-bevel-hi: 1; --av-bevel-lo-c: #5a4020; --av-bevel-lo: 1;
-  /* Warm brown knight (instead of black): medium brown body, sand highlight at the top, cream hairline, dark brown outline. */
+  /* Warm brown crown and hard shadow on the cream plate. */
   --crown-out: #241608; --crown-fill: #e2ad3a; --crown-edge: #8a5c10; --crown-back: #a97b1e; --crown-back-edge: #5e400a; --av-hard: .26; --av-hard-fill: #4a3416; }
 /* Light theme: “Furious” smoke dark brown-grey (light grey blended into the cream plate). */
 :root[data-app-scheme="light"] .coach-smoke circle { fill: #6b5a47; stroke: #3f3225; stroke-width: .35; }

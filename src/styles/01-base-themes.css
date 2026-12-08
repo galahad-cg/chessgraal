@@ -11,7 +11,7 @@
   /* “Metallic” pieces: black and white take up the theme's favicon tints (Galahad's knight included); steel white here (ivory for Sienne, grey-white for Brocéliande). */
   --pc-outline: #0a1018; --pc-outline-w: 2.4;
   --pc-w-fill: #93aec5; --pc-w-rim: #e9f3fa; --pc-w-shine: #dfe7ee; --pc-w-shade: #849db1; --pc-w-detail: #eff3f6;
-  --pc-b-fill: #28313d; --pc-b-rim: #d2c5b3; --pc-b-shine: #6e6256; --pc-b-shade: #1d242c; --pc-b-detail: #d2c5b3;
+  --pc-b-fill: #1a212b; --pc-b-rim: #d2c5b3; --pc-b-shine: #6e6256; --pc-b-shade: #12171f; --pc-b-detail: #d2c5b3;
 }:root:not([data-app-theme]), :root[data-app-theme="sienne"] {
   /* Sand and terracotta: dark warm brown, sand and terracotta board, amber accent with dark text. */
   --c-bg: #1f1a17; --c-surf: #261f1b; --c-surf2: #2f2723; --c-surf3: #3a312c;
@@ -21,7 +21,7 @@
   --c-acc2: #e8c35a; color-scheme: dark;
   --board-light: #f0e0c4; --board-dark: #a9744f; --lm-w: #2f9e6a; --lm-b: #2a9462; --arrow-w: #2f9e6a; --arrow-b: #2a9462; --arrow-cue: #2f9e6a; --arrow-choice: #2f9e6a; --lm-fill: 60%; --lm-thick: 0px; --lm-edge-light: transparent; --lm-edge-dark: transparent;
   --c-coach: #c4b8ab;
-  /* Pieces: ivory white, like the white favicon, coffee-brown black; marked dark outline to stand out on the sand board. */
+  /* Pieces: ivory white, like the white favicon, coffee-brown black; marked dark outline to stand out on the sand board. The black pieces of the other themes keep their own hue but are as dark as these. */
   --pc-outline: #0d0907; --pc-outline-w: 2.4;
   --pc-w-fill: #d9cbb6; --pc-w-rim: #f6eee2; --pc-w-shine: #f4efe9; --pc-w-shade: #c3b7a4; --pc-w-detail: #f9f7f4;
   --pc-b-fill: #261f1a; --pc-b-rim: #d2c5b3; --pc-b-shine: #6e6256; --pc-b-shade: #1b1511; --pc-b-detail: #d2c5b3;
@@ -49,10 +49,10 @@
   --c-acc2: #a87a0c;
   --c-coach: #6b5d50;
   --board-light: #f0e0c4; --board-dark: #a9744f; --lm-w: #2f9e6a; --lm-b: #2a9462; --arrow-w: #2f9e6a; --arrow-b: #2a9462; --arrow-cue: #2f9e6a; --arrow-choice: #2f9e6a; --lm-fill: 60%; --lm-thick: 0px; --lm-edge-light: transparent; --lm-edge-dark: transparent;
-  /* Galahad's warm brown knight (avatar, favicon, Android icon): same tints for the board's black pieces. */
-  --pc-outline: #241608; --pc-outline-w: 2.4;
+  /* Black pieces (and Galahad's black knight): those of dark Sienne. */
+  --pc-outline: #0d0907; --pc-outline-w: 2.4;
   --pc-w-fill: #d9cbb6; --pc-w-rim: #f6eee2; --pc-w-shine: #f4efe9; --pc-w-shade: #c3b7a4; --pc-w-detail: #f9f7f4;
-  --pc-b-fill: #523720; --pc-b-rim: #ecdab0; --pc-b-shine: #8b6a40; --pc-b-shade: #35230f; --pc-b-detail: #ecdab0;
+  --pc-b-fill: #261f1a; --pc-b-rim: #d2c5b3; --pc-b-shine: #6e6256; --pc-b-shade: #1b1511; --pc-b-detail: #d2c5b3;
 }:root[data-app-theme="broceliande-clair"] {
   /* Light Brocéliande: neutral off-white, white cards, green accent with white text. Board and pieces as in “Brocéliande”. */
   --c-bg: #ebeae3; --c-surf: #f7f6f1; --c-surf2: #f1f0ea; --c-surf3: #e3e1d8;
@@ -67,10 +67,10 @@
   --c-acc2: #a87d00;
   --c-coach: #66645d;
   --board-light: #e0dfc6; --board-dark: #758d5d; --lm-w: #e6e18a; --lm-b: #d8d078; --arrow-w: #4d66c0; --arrow-b: #4860b6; --arrow-cue: #4b8fbd; --arrow-choice: #4b8fbd; --lm-fill: 45%; --lm-thick: 0px; --lm-edge-light: transparent; --lm-edge-dark: transparent;
-  /* Galahad's warm brown knight, as in “light Sienne”. */
-  --pc-outline: #241608; --pc-outline-w: 2.4;
+  /* Black pieces: those of dark Brocéliande. */
+  --pc-outline: #0b0d0a; --pc-outline-w: 2.4;
   --pc-w-fill: #c9c7c0; --pc-w-rim: #f1f0ec; --pc-w-shine: #efeeec; --pc-w-shade: #b5b3ad; --pc-w-detail: #f7f7f6;
-  --pc-b-fill: #523720; --pc-b-rim: #ecdab0; --pc-b-shine: #8b6a40; --pc-b-shade: #35230f; --pc-b-detail: #ecdab0;
+  --pc-b-fill: #21221f; --pc-b-rim: #c4c2bc; --pc-b-shine: #66645f; --pc-b-shade: #171815; --pc-b-detail: #c4c2bc;
 }/* Light themes: white cards that stand out from the paper by a soft tinted shadow, instead of a simple hairline. */:root[data-app-scheme="light"] .library-card,
 :root[data-app-scheme="light"] .segmented { box-shadow: 0 1px 2px rgb(var(--shadow-rgb) / .06), 0 8px 18px -12px rgb(var(--shadow-rgb) / .28); }:root[data-app-scheme="light"] .library-card:hover { box-shadow: 0 1px 2px rgb(var(--shadow-rgb) / .08), 0 12px 22px -12px rgb(var(--shadow-rgb) / .36); }/* Light themes: Galahad and his bubble without a dark halo or heavy shadow (designed for the black background); light shadows instead. */:root[data-app-scheme="light"] .coach-avatar { box-shadow: 0 0 0 1px color-mix(in srgb, var(--coach-tint) 45%, transparent), 0 3px 8px -3px rgb(var(--shadow-rgb) / .35); }:root[data-app-scheme="light"] .coach-bubble,
 :root[data-app-scheme="light"] .coach-message:not(.asleep) .coach-bubble { border-width: 1.5px; box-shadow: 2px 2px 0 rgb(0 0 0 / .26); }/* Light themes: “classic comic”, cream paper barely tinted by the verdict, ink outline; the tail follows the same tints. */:root[data-app-scheme="light"] .coach-message:not(.asleep) { --bub-fill: color-mix(in srgb, var(--coach-tint) 5%, #f7efdd); --bub-edge: color-mix(in srgb, var(--coach-tint) 18%, #17120d); }/* Light themes: light avatar disc (cream tinted by the verdict) with a thin ring, instead of the black disc with a halo; the white knight (player as White) too, its dark outline keeps it legible. */:root[data-app-scheme="light"] .coach-avatar:not([data-white]),
@@ -86,7 +86,7 @@
   /* Pieces: neutral grey-white whites, charcoal blacks with discreet sage highlights; marked dark outline to stand out on the cream and green squares. */
   --pc-outline: #0b0d0a; --pc-outline-w: 2.4;
   --pc-w-fill: #c9c7c0; --pc-w-rim: #f1f0ec; --pc-w-shine: #efeeec; --pc-w-shade: #b5b3ad; --pc-w-detail: #f7f7f6;
-  --pc-b-fill: #3a3936; --pc-b-rim: #c4c2bc; --pc-b-shine: #6f6d68; --pc-b-shade: #2a2927; --pc-b-detail: #c4c2bc;
+  --pc-b-fill: #21221f; --pc-b-rim: #c4c2bc; --pc-b-shine: #66645f; --pc-b-shade: #171815; --pc-b-detail: #c4c2bc;
 }/* Embedded variable Inter (weights 100–900): same rendering on PC, Android and offline (otherwise Segoe UI / Roboto depending on the device). Latin + extended Latin only. */@font-face {
   font-family: "Inter";
   font-style: normal;
