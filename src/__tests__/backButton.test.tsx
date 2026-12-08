@@ -2,6 +2,8 @@ import { act, cleanup, fireEvent, render, screen } from "@testing-library/react"
 import { afterEach, describe, expect, it, vi } from "vitest";
 import ConfirmDialog from "../components/ConfirmDialog";
 import PopupMenu from "../components/PopupMenu";
+import SettingsView from "../components/SettingsView";
+import { loadReviewSettings } from "../lib/reviewSettings";
 import { closeTopLayer, useBackToClose } from "../hooks/useBackToClose";
 
 afterEach(cleanup);
@@ -34,6 +36,18 @@ describe("back button", () => {
     vi.useRealTimers();
     vi.unstubAllGlobals();
     vi.restoreAllMocks();
+  });
+
+  it("goes from the licences back to the settings before closing them", () => {
+    const onClosing = vi.fn();
+    const noop = () => {};
+    render(<SettingsView depth={16} onDepthChange={noop} busy={false} settings={loadReviewSettings()} onSettingsChange={noop} onBoardSoundsToggle={noop} boardSoundError="" onClose={noop} onClosing={onClosing} />);
+    fireEvent.click(screen.getByRole("button", { name: /Licences/ }));
+    act(() => { closeTopLayer(); });
+    expect(screen.getByRole("button", { name: /Licences/ })).toBeTruthy();
+    expect(onClosing).not.toHaveBeenCalled();
+    act(() => { closeTopLayer(); });
+    expect(onClosing).toHaveBeenCalled();
   });
 
   it("closes the window on top first", () => {
