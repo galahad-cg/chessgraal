@@ -1,8 +1,10 @@
 import { useRef, type CSSProperties, type ReactNode } from "react";
+import { useBackToClose } from "../../hooks/useBackToClose";
 
 // Phone note sheet, opened by a long press on a move: it appears under the finger
 // still on the strip, and releasing that finger must not press one of its buttons.
-export default function MoveNoteSheet({ label, style, children }: { label: string; style?: CSSProperties; children: ReactNode }) {
+export default function MoveNoteSheet({ label, style, onClose, children }: { label: string; style?: CSSProperties; onClose: () => void; children: ReactNode }) {
+  useBackToClose(onClose);
   const pressed = useRef(false);
   return (
     <div

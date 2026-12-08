@@ -1,13 +1,14 @@
 import { cleanup, fireEvent, render } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import MoveNoteSheet from "../components/review/MoveNoteSheet";
+import { closeTopLayer } from "../hooks/useBackToClose";
 
 afterEach(cleanup);
 
 describe("phone note sheet", () => {
   const open = () => {
     const onClick = vi.fn();
-    const view = render(<MoveNoteSheet label="Note"><button type="button" onClick={onClick}>Cancel</button></MoveNoteSheet>);
+    const view = render(<MoveNoteSheet label="Note" onClose={() => {}}><button type="button" onClick={onClick}>Cancel</button></MoveNoteSheet>);
     return { onClick, button: view.getByRole("button") };
   };
 
@@ -22,6 +23,15 @@ describe("phone note sheet", () => {
     fireEvent.pointerDown(button);
     fireEvent.click(button, { detail: 1 });
     expect(onClick).toHaveBeenCalledTimes(1);
+  });
+
+  it("is closed by the back button before the screen is left", () => {
+    const onClose = vi.fn();
+    const view = render(<MoveNoteSheet label="Note" onClose={onClose}>note</MoveNoteSheet>);
+    expect(closeTopLayer()).toBe(true);
+    expect(onClose).toHaveBeenCalledTimes(1);
+    view.unmount();
+    expect(closeTopLayer()).toBe(false);
   });
 
   it("accepts a keyboard activation", () => {

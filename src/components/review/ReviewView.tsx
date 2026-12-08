@@ -503,7 +503,7 @@ export default function ReviewView({ result, pgn, index, onIndexChange: setIndex
             {busy && <AnalysisProgress progress={analysisProgress} onStop={onStopAnalysis} />}
             {analysisError && <p className="review-inspector-error" role="alert">{analysisError}</p>}
             {!mobile && noteDialogPly !== null && <MoveNoteDialog gameId={gameId} ply={noteDialogPly} label={noteDialogPly ? noteLabel : L("Ma note sur la partie", "My note on this game")} onClose={() => setNoteDialogPly(null)} />}
-            {mobile && noteSheet && <MoveNoteSheet label={tr("rv.moveNote")} style={noteTop === null ? undefined : { top: noteTop }}>
+            {mobile && noteSheet && <MoveNoteSheet label={tr("rv.moveNote")} style={noteTop === null ? undefined : { top: noteTop }} onClose={() => setNoteSheet(false)}>
               <MoveNote gameId={gameId} ply={index} label={noteLabel} startEditing onDone={() => setNoteSheet(false)} />
             </MoveNoteSheet>}
             {moveTab && <>
