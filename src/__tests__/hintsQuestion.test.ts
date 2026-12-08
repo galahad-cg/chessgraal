@@ -199,7 +199,9 @@ describe("weaknessQuestion", () => {
     const question = weaknessQuestion(hanging, "d1d5", () => 0.5)!;
     expect(question.choices).toHaveLength(4);
     expect(question.choices.filter((choice) => choice.correct)).toEqual([{ text: "Son cavalier d5", correct: true, square: "d5" }]);
-    expect(question.choices.map((choice) => choice.text)).toEqual(expect.arrayContaining(["Sa tour h8", "Son fou c8", "Son pion a6"]));
+    // Two decoys drawn on the board; the third gives its place to « the other one ».
+    expect(question.choices.slice(0, 3).every((choice) => choice.square)).toBe(true);
+    expect(question.choices[3]).toEqual({ text: "Une autre pièce", correct: false });
     expect(question.confirmed).toBe("Oui. Son cavalier d5 n’a aucun défenseur. À toi de jouer.");
     expect(question.revealed).toBe("Non : regarde son cavalier d5. Son cavalier d5 n’a aucun défenseur.");
   });

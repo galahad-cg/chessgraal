@@ -2,7 +2,7 @@
 import { Chess, type Move, type Square } from "chess.js";
 import { frenchSan } from "../reviewFormat";
 import { exchangeGain, L, PIECE_VALUES, squareValues } from "./core";
-import type { OpponentChoice } from "./question";
+import { withOtherAnswer, type OpponentChoice } from "./question";
 
 /** `rule`: what to ask oneself next time, before confirming a move. */
 export type RefutationQuestion = { choices: OpponentChoice[]; rule: string };
@@ -52,8 +52,9 @@ export function refutationQuestion(fen: string, refutationUci: string, mate = fa
     .sort((a, b) => group(a) - group(b) || seeded(fen + uciOf(a)) - seeded(fen + uciOf(b)))
     .slice(0, 3);
   if (decoys.length < 3) return null;
-  const choices = [refutation, ...decoys]
+  const shuffled = [refutation, ...decoys]
     .sort((a, b) => seeded(uciOf(a) + fen) - seeded(uciOf(b) + fen))
     .map((candidate) => ({ text: frenchSan(candidate.san), correct: candidate === refutation, uci: uciOf(candidate) }));
+  const choices = withOtherAnswer(shuffled, L("Un autre coup", "Another move"));
   return { choices, rule: refutationRule(refutation, mate) };
 }

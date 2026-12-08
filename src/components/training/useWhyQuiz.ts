@@ -8,7 +8,7 @@ import { whyQuestion } from "../../lib/whyQuestion";
 
 /**
  * « Quel est le thème tactique ? »: the best move found alone (without the hint that names the theme, without the solution),
- * Galahad asks for the motif (A–D) before showing his message; the motif and the idea to remember follow the answer.
+ * Galahad asks for the motif before showing his message; the motif and the idea to remember follow the answer.
  */
 export function useWhyQuiz({ move, announced, finished, exploring, showSolution, hintLevel, verdict, message }: {
   move: ReviewMove;

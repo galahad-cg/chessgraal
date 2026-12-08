@@ -96,14 +96,14 @@ export default function ExerciseActions({
   onRetryQuiz?: (() => void) | null;
   onConclude: () => void;
   onContinue: () => void;
-  /** A Galahad A–D question is open: its C key answers, it must not also continue the game. */
+  /** A Galahad question is open: its C key answers, it must not also continue the game. */
   quizOpen?: boolean;
   onClose: () => void;
   onNextSameTheme?: () => void;
   /** Action specific to the current mode (« Valider », « Voir la suite »…): it is placed here, with the other buttons, not in Galahad's bubble. */
   modeAction?: { label: string; icon: ReactNode; onClick: () => void; disabled?: boolean } | null;
-  /** A–D answers to the question about the opponent, in addition to the move played on the board; `key` is also their keyboard shortcut. */
-  answers?: { key: string; /** Shown in place of the key (« ? » for the answer that is no move); the key stays the keyboard shortcut. */ keyLabel?: string; label: string; icon: ReactNode; onClick: () => void; /** Answer written in full (« Son fou d6 »): one per line, with its key, instead of a simple letter. */ text?: boolean; /** Written answer with neither letter nor arrow (theme question): no key badge, the text is centred. */ bare?: boolean; /** Hover or focus of the button: the board highlights the piece it designates. */ onHover?: (on: boolean) => void }[];
+  /** Answers to Galahad's question; `key` is also their keyboard shortcut. */
+  answers?: { key: string; /** Shown in place of the key (« ? » for the answer the board does not show); the key stays the shortcut. */ keyLabel?: string; label: string; onClick: () => void; /** Written in full, without a letter (tactical theme, arrows turned off); otherwise a letter alone. */ text?: boolean; /** Hover or focus of the button: the board highlights what it designates. */ onHover?: (on: boolean) => void }[];
   /** « Tes échecs et tes prises ? » in progress: neither hint (it would close the question) nor retry, the buttons are removed. */
   candidatesOpen?: boolean;
   /** Question asked by Galahad when the answers are written in full: accessible name of the button group. */
@@ -114,13 +114,13 @@ export default function ExerciseActions({
   withArrows?: boolean;
 }) {
   const lineIndex = line?.index ?? null;
-  // Multiple-choice question in full: neither hint (it would give the answer) nor retry, the answers take their place.
+  // Question open: neither hint (it would give the answer) nor retry, « Suivant » or « Continuer »; the answers take their place.
+  const answering = answers.length > 0;
   const textAnswers = answers.some((answer) => answer.text);
   const answerButton = (answer: (typeof answers)[number]) => (
-    <button key={answer.key} type="button" className="secondary-button answer-choice" style={(answer.onHover ? { "--col": ARROW_COLORS[ANSWER_KEYS.indexOf(answer.key)] } : undefined) as CSSProperties | undefined} data-arrow-answer={answer.text ? undefined : "true"} aria-keyshortcuts={answer.key} aria-label={answer.keyLabel ? answer.key : undefined} onClick={answer.onClick} onMouseEnter={() => answer.onHover?.(true)} onMouseLeave={() => answer.onHover?.(false)} onFocus={() => answer.onHover?.(true)} onBlur={() => answer.onHover?.(false)}>
-      {/* The letter in a block of the answer's colour (that of its arrow): visible on every screen, it is also the keyboard shortcut. */}
-      {!answer.bare && <span className="answer-key">{answer.keyLabel ?? answer.key}</span>}
-      {(answer.text || answer.icon) && <span className="answer-text">{answer.text ? answer.label : null}{answer.icon}</span>}
+    <button key={answer.key} type="button" className="secondary-button answer-choice" style={(answer.onHover ? { "--col": ARROW_COLORS[ANSWER_KEYS.indexOf(answer.key)] } : undefined) as CSSProperties | undefined} data-arrow-answer={answer.text ? undefined : "true"} aria-keyshortcuts={answer.key} aria-label={answer.keyLabel ? L("Autre réponse", "Other answer") : undefined} onClick={answer.onClick} onMouseEnter={() => answer.onHover?.(true)} onMouseLeave={() => answer.onHover?.(false)} onFocus={() => answer.onHover?.(true)} onBlur={() => answer.onHover?.(false)}>
+      {/* The letter sits on a dot of the answer's colour (that of its arrow). */}
+      {answer.text ? <span className="answer-text">{answer.label}</span> : <span className="answer-key">{answer.keyLabel ?? answer.key}</span>}
     </button>
   );
   const cueNext = useFirstStepCue(lineIndex !== null, line !== null && lineIndex !== null && lineIndex <= line.floor);
@@ -173,7 +173,7 @@ export default function ExerciseActions({
           {step && <ExerciseSteps step={step} mobile={mobile} withArrows={withArrows} />}
           {/* As long as a preliminary question is asked (opponent, checks and captures: a hint would close it): neither hint (it would give the answer) nor retry, they would be useless: they are removed.
               Hints 1 (turn), 2 (motif) and 3 (piece); the 4th gives the answer, like the old « Solution » button. */}
-          {!asksQuestion && !candidatesOpen && !textAnswers && <>
+          {!asksQuestion && !candidatesOpen && !answering && <>
           <HintButton
             given={showSolution ? 3 : Math.max(hintLevel - 1, 0)}
             total={3}
@@ -214,20 +214,20 @@ export default function ExerciseActions({
               <KeyCap>C</KeyCap>
             </button>
           )}
-          {finished && !exploring && !textAnswers && !quizOpen && (
+          {finished && !exploring && !answering && !quizOpen && (
             <button type="button" className="secondary-button" disabled={lineIndex !== null}title={L("Poursuivre la partie contre Stockfish, hors statistiques (C)", "Carry on playing against Stockfish, outside the statistics (C)")} aria-keyshortcuts="C" onClick={onContinue}>
               <ActionIcon name="play" />
               {L("Continuer", "Carry on")}
               <KeyCap>C</KeyCap>
             </button>
           )}
-          {(finished || solved) && autoAdvance && !textAnswers && !quizOpen && (
+          {(finished || solved) && autoAdvance && !answering && !quizOpen && (
             <button type="button" className="primary-button" title={finishesSession ? L("Terminer et voir le bilan (Entrée)", "Finish and see the summary (Enter)") : L("Exercice suivant (Entrée)", "Next exercise (Enter)")} aria-keyshortcuts="Enter" onClick={onClose} autoFocus>
               <ActionIcon name="next" />
               {finishesSession ? L("Terminer", "Finish") : L("Suivant", "Next")}
             </button>
           )}
-          {(finished || solved) && onNextSameTheme && !textAnswers && !quizOpen && (
+          {(finished || solved) && onNextSameTheme && !answering && !quizOpen && (
             <button type="button" className="secondary-button" title={L("Exercice suivant du même thème (T)", "Next exercise on the same theme (T)")} aria-keyshortcuts="T" onClick={onNextSameTheme}>
               <ActionIcon name="theme" />
               {L("Même thème", "Same theme")}

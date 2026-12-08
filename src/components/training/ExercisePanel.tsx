@@ -8,7 +8,7 @@ import { useExerciseBoardView } from "./useExerciseBoardView";
 import { useExerciseControls } from "./useExerciseControls";
 import { useExerciseState } from "./useExerciseState";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Check, Minus, X } from "lucide-react";
+import { Check, X } from "lucide-react";
 import { useReferenceEval } from "../PositionCoach";
 import { whitePovScore } from "../../lib/reviewFormat";
 import { L } from "../../lib/hints/core";
@@ -24,7 +24,7 @@ import { useActionShortcuts } from "../../hooks/useActionShortcuts";
 import { ReviewPlayerProfile } from "../board/ReviewPlayerProfile";
 import { CoachBubble, foldPoint, MoreLines, TermOpenContext, TypedText, type CoachAvatarAction } from "./ExerciseFeedback";
 import BoardWorkspace from "../review/BoardWorkspace";
-import { ARROW_COLORS, ArrowGlyph } from "./OpponentChoices";
+import { ARROW_COLORS } from "./OpponentChoices";
 import ExerciseActions from "./ExerciseActions";
 import { useExploreMode } from "./useExploreMode";
 import type { Tentative } from "./exerciseTypes";
@@ -141,18 +141,6 @@ export default function ExercisePanel({
   const { quiz, asking: asksRefutation, answerQuiz, quizPrefix, quizRule, quizQuestion } = useRefutationQuiz({ wrong, fen, message, enabled: !free });
   // « Tes échecs et tes prises ? »: after « Que veut l'adversaire ? » (and its weakness), before the first move.
   const hintWait = useHintCooldown(hintLevel, wrong !== null, `${stepIndex}-${boardKey}`);
-  // « Rien d'immédiat »: the only choice without a move, in the bar under the board; the other answers are played on the board.
-  // A–D answers under the board: A–C have an arrow (in the icon's colour), D is « the other », unnamed.
-  const answerButtons = asksQuestion && question
-    ? question.choices.map((choice, index) => ({ choice, key: ANSWER_KEYS[index] })).filter(({ choice }, index) => (!choice.uci || settings.showArrows) && !refusedAsk.includes(index)).map(({ choice, key }) => ({
-      key,
-      label: key,
-      keyLabel: choice.uci ? undefined : "?",
-      icon: null,
-      onClick: () => { setHoveredPick(null); answerQuestion(choice); },
-      onHover: choice.uci ? (on: boolean) => setHoveredPick(on ? question.choices.indexOf(choice) : null) : undefined,
-    }))
-    : [];
   // Phone, « Draw your checks and captures » step: a short demo until an arrow has been drawn (or the tip closed); Galahad then does not repeat the gesture.
   const [arrowTipSeen, setArrowTipSeen] = useState(() => loadSeenTips().has("arrows"));
   const dismissArrowTip = () => { if (!arrowTipSeen) setArrowTipSeen(markTipSeen("arrows").has("arrows")); };
@@ -194,7 +182,7 @@ export default function ExercisePanel({
   const hintedFrom = hintLevel >= 3 && !showSolution && !finished && !wrong ? (stepExpectedUci ?? move.bestUci ?? move.pv?.[0])?.slice(0, 2) : undefined;
   const hintedBase = hintedFrom ? mergeSquareStyles(squareStyles, hintSquareStyles(hintedFrom)) : squareStyles;
   // « Où est sa faiblesse ? »: the proposed pieces can be clicked, the hand cursor says so.
-  // Hovering an A–D button lights up its piece's square in the same way.
+  // Hovering an answer button lights up its piece's square in the same way.
   const [hoveredPick, setHoveredPick] = useState<number | null>(null);
   // The square itself is tinted in the answer's colour (its background, so the piece keeps its own colours); hovered, the tint is stronger.
   const pickTint = (index: number, strong: boolean): CSSProperties => ({ boxShadow: `inset 0 0 0 ${strong ? 4 : 3}px ${ARROW_COLORS[index]}`, backgroundColor: `color-mix(in srgb, ${ARROW_COLORS[index]} ${strong ? 70 : 55}%, transparent)` });
@@ -295,21 +283,32 @@ export default function ExercisePanel({
   const cueStep = lineIndex !== null && predicting === null && settings.showArrows ? lineSteps?.[lineIndex] : undefined;
   const cue = useLineCue(cueStep && (punishments[cueStep.fen]?.cues ?? cueStep.cues), bubbleBody, settings.coachVoice);
   const asleep = useCoachAsleep(bubble.key, checking);
-  // The answers to multiple-choice questions (refutation, weakness, « Quel est le thème tactique ? ») are not placed in the bubble: like the A–D ones, they go in the action bar (under Galahad on desktop, under the board on phone).
-  const textAnswers = (choices: OpponentChoice[], onAnswer: (choice: OpponentChoice) => void, arrows = false, letters = false) => choices.map((choice, index) => ({
+  // Answers are not placed in the bubble but in the action bar (under Galahad on desktop, under the board on phone), in one of two forms.
+  // A letter on its dot when the board shows what each one stands for (arrow or tinted square, same colour); « ? » is the other one.
+  const letterAnswers = (choices: OpponentChoice[], onAnswer: (choice: OpponentChoice) => void) => choices.map((choice, index) => {
+    const shown = Boolean(choice.uci || choice.square);
+    return {
+      key: ANSWER_KEYS[index],
+      keyLabel: shown ? undefined : "?",
+      label: choice.text,
+      onClick: () => { setHoveredPick(null); onAnswer(choice); },
+      onHover: shown ? (on: boolean) => setHoveredPick(on ? index : null) : undefined,
+    };
+  });
+  // Written in full when the board shows nothing (tactical theme, or arrows turned off).
+  const writtenAnswers = (choices: OpponentChoice[], onAnswer: (choice: OpponentChoice) => void) => choices.map((choice, index) => ({
     key: ANSWER_KEYS[index],
     label: choice.text,
     text: true,
-    bare: letters,
-    // The letter is in the button's coloured block (same colour as the badge on the board's piece): the icon is only the arrow.
-    icon: letters ? null : arrows ? (choice.square ? null : choice.uci ?<ArrowGlyph uci={choice.uci} orientation={move.color === "w" ? "white" : "black"} color={ARROW_COLORS[index]} size={15} /> : <Minus size={15} strokeWidth={3} aria-hidden="true" />) : null,
     onClick: () => { setHoveredPick(null); onAnswer(choice); },
-    onHover: choice.square || choice.uci ? (on: boolean) => setHoveredPick(on ? index : null) : undefined,
   }));
-  const quizAnswers = asksRefutation && quiz ? textAnswers(quiz.choices, answerQuiz, settings.showArrows)
-    : asksWeakness && weakness ? textAnswers(weakness.choices, answerWeakness, settings.showArrows)
-    : why.asking && why.quiz ? textAnswers(why.quiz.choices, why.answerQuiz, false, true).filter((_, index) => !why.refused.includes(why.quiz!.choices[index].text))
-    : answerButtons;
+  const boardAnswers = settings.showArrows ? letterAnswers : writtenAnswers;
+  const quizAnswers = asksRefutation && quiz ? boardAnswers(quiz.choices, answerQuiz)
+    : asksWeakness && weakness ? boardAnswers(weakness.choices, answerWeakness)
+    : why.asking && why.quiz ? writtenAnswers(why.quiz.choices, why.answerQuiz).filter((_, index) => !why.refused.includes(why.quiz!.choices[index].text))
+    // Opponent question with arrows turned off: its moves are only drawn by hand, « ? » alone keeps a button.
+    : asksQuestion && question ? letterAnswers(question.choices, answerQuestion).filter((_, index) => (!question.choices[index].uci || settings.showArrows) && !refusedAsk.includes(index))
+    : [];
 
   // Presentation of the line: driven by a click on Galahad, like a Review variation — no separate strip on screen,
   // and no automatic reading: each half-move waits for the ‹ › arrows (or ← / →), as in the Review.
@@ -486,11 +485,11 @@ hintLevel={hintLevel}
                 clearAnnotations();
                 dismissReveal();
                 candidates.dismissArrows();
-                // « Où est sa faiblesse ? »: clicking the piece answers, like the (A–D) button of the same piece.
-                if (asksWeakness) { const choice = weakness?.choices.find((item) => item.square === square); if (choice) answerWeakness(choice); return; }
+                // « Où est sa faiblesse ? »: clicking the piece answers, like the button of the same piece (« ? » for the one left out).
+                if (asksWeakness) { const choice = weakness?.choices.find((item) => item.square === square) ?? (square === weakness?.square ? weakness.choices.find((item) => item.correct) : undefined); if (choice) answerWeakness(choice); return; }
                 if (predicting !== null) { predictInput.handleSquareClick(square); return; }
                 if (candidates.asking) return;
-                // Opponent question: neither click nor drag plays a move (neither his nor yours); the answer is a drawn arrow or an A–D button.
+                // Opponent question: neither click nor drag plays a move (neither his nor yours); the answer is a drawn arrow or an answer button.
                 if (asksQuestion) return;
                 input.handleSquareClick(square);
               },
@@ -503,8 +502,8 @@ hintLevel={hintLevel}
                 const from = arrowFrom.current;
                 if (event.button !== 2 || !from) return;
                 arrowFrom.current = null;
-                // Refutation to find: drawing the arrow of one of the A–D answers chooses it, like the button.
-                if (quizByArrow) { const choice = quiz?.choices.find((item) => item.uci === `${from}${square}`); if (choice) { setHoveredPick(null); answerQuiz(choice); } return; }
+                // Refutation to find: drawing the arrow of an answer chooses it, like the button (the one left out is « ? »).
+                if (quizByArrow) { const uci = `${from}${square}`; const choice = quiz?.choices.find((item) => item.uci === uci) ?? (uci === wrong?.refutationUci ? quiz?.choices.find((item) => item.correct) : undefined); if (choice) { setHoveredPick(null); answerQuiz(choice); } return; }
                 if (arrowsOnly && from !== square) (asksQuestion ? askInput : candidates.input).handleDrop(from, square);
               },
               onSquareRightClick: ({ square }) => {

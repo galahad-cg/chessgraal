@@ -1279,12 +1279,6 @@ details.settings-column[open]::details-content { block-size: auto; }
 .candidate-item.evaluating { position: relative; }
 .candidate-item.evaluating::after { content: ""; position: absolute; left: 6px; bottom: 3px; height: 3px; width: calc((100% - 12px) * var(--progress, 0)); border-radius: 2px; background: linear-gradient(90deg, #60a5fa, #a5b4fc); transition: width .3s ease; pointer-events: none; }
 /* Galahad asks a question: clickable answers in his bubble, keys A to D. */
-.coach-choices { display: grid; gap: 6px; margin-top: 8px; }
-.coach-choices.is-action { justify-items: start; }
-.coach-choices.is-action .secondary-button { width: auto; justify-content: center; }
-.coach-choices .secondary-button { display: flex; align-items: center; justify-content: space-between; gap: 8px; width: 100%; min-height: 42px; padding: 8px 10px; font-size: var(--fs-m); line-height: 1.25; text-align: left; }
-.coach-choice-label { display: inline-flex; align-items: center; gap: 7px; }
-.coach-choice-label svg { flex-shrink: 0; }
 .inspector-tab-content.position-editor, .inspector-tab-content.inspector-coach-tab { display: flex; flex-direction: column; }
 .inspector-tab-content.position-editor > *, .inspector-tab-content.inspector-coach-tab > * { flex-shrink: 0; }
 .coach-chat.position-coach { margin-top: auto; padding-top: 12px; position: sticky; bottom: -14px; padding-bottom: 14px; background: linear-gradient(to bottom, transparent, var(--c-surf) 14px); }
@@ -1322,7 +1316,7 @@ details.settings-column[open]::details-content { block-size: auto; }
   /* !important: `alignCoachWithBoard` sets an inline padding-bottom (old alignment on the board's bottom), pointless now that Galahad is at the top. */
   /* min-height: « Hint » and « Retry » no longer jump from one hint to the next (the bubble does not shrink below 134 px, as in the Review); a longer message enlarges it without being cut off. */
   .exercise-inspector-body > .coach-chat { order: -2; margin-top: 0; padding: 0 0 18px !important; box-sizing: border-box; min-height: 134px; }
-  /* Question steps (1 pick A–D, 2 draw arrows): the bubble keeps one height, so the buttons below do not jump when its text changes (beyond it, it scrolls). */
+  /* Question steps (1 pick an answer, 2 draw arrows): the bubble keeps one height, so the buttons below do not jump when its text changes (beyond it, it scrolls). */
   .exercise-inspector-body:has(.exercise-steps) > .coach-chat { height: 166px; min-height: 0; }
   .exercise-inspector-body:has(.exercise-steps) > .coach-chat :is(.coach-message, .coach-bubble) { max-height: 100%; }
   .exercise-inspector-body:has(.exercise-steps) > .coach-chat .coach-bubble { overflow-y: auto; scrollbar-width: thin; }
@@ -1600,13 +1594,7 @@ details.settings-column[open]::details-content { block-size: auto; }
   .exercise-panel-workspace .coach-message:not(.plain) .coach-bubble { display: flex; flex-wrap: wrap; align-items: center; align-content: flex-start; column-gap: 6px; }
   .exercise-panel-workspace .coach-message:not(.plain) .coach-bubble > * { order: 2; flex: 0 1 100%; }
   .exercise-panel-workspace .coach-engine, .exercise-panel-workspace .coach-note-extra { font-size: var(--fs-s); line-height: 1.4; }
-  /* « What does the opponent want? »: the four answers must fit without scrolling — tightened buttons, no keyboard shortcut, and a taller Galahad row. */
-  .exercise-panel-workspace .coach-choices { grid-template-columns: 1fr 1fr; gap: 4px; margin-top: 4px; }
-  .exercise-panel-workspace .coach-choices .secondary-button { min-height: 34px; padding: 5px 10px; font-size: var(--fs-sm); }
-  .exercise-panel-workspace .coach-choices .key-cap { display: none; }
   @media (max-height: 780px) {
-    .exercise-panel-workspace .coach-choices { gap: 3px; margin-top: 2px; }
-    .exercise-panel-workspace .coach-choices .secondary-button { min-height: 28px; padding: 3px 10px; font-size: var(--fs-sm); }
     .exercise-panel-workspace .coach-message:not(.plain) .coach-bubble { padding: 4px 11px 5px; }
     .exercise-panel-workspace .coach-step-body { font-size: var(--fs-sm); line-height: 1.3; }
     .exercise-panel-workspace .coach-engine, .exercise-panel-workspace .coach-note-extra { font-size: var(--fs-s); line-height: 1.3; margin-top: 2px; padding-top: 2px; }
@@ -2161,9 +2149,9 @@ button.step-button:not(#_):disabled { opacity: .35; cursor: not-allowed; }
 .coach-message:not(.plain) .coach-bubble { border-bottom-left-radius: 14px !important; }
 .coach-message:not(.plain) .coach-bubble { min-height: var(--tap-xl); align-content: safe center !important; }
 /* Exercise: apart from the four-button question, the text keeps air at the top and bottom (the tightening is only for the buttons). */
-.exercise-panel-workspace .coach-message:not(.plain) .coach-bubble:not(:has(.coach-choices)) { padding-block: 11px 12px; }
+.exercise-panel-workspace .coach-message:not(.plain) .coach-bubble.coach-bubble { padding-block: 11px 12px; }
 /* Small phone: the text comes before the air (Galahad's row is low, the bubble must not scroll for a short message). */
-@media (max-height: 780px) { .exercise-panel-workspace .coach-message:not(.plain) .coach-bubble:not(:has(.coach-choices)) { padding-block: 5px 6px; } }
+@media (max-height: 780px) { .exercise-panel-workspace .coach-message:not(.plain) .coach-bubble.coach-bubble { padding-block: 5px 6px; } }
 /* Sub-navigation (Review: Progress/Diagnostic/…, Off-game: Problems/Endgames/Traps): full-width segmented control, to stop looking like filter tags. */
 .atelier-switch { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 2px; padding: 3px; border: 1px solid var(--app-border); border-radius: var(--app-radius-lg); background: var(--app-surface); }
 .atelier-switch button { min-width: 0; padding: 8px 4px; border: 0; border-radius: var(--app-radius-md); background: transparent; color: var(--c-mut, var(--app-text)); font-size: var(--fs-s); font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -2229,7 +2217,7 @@ button.step-button:not(#_):disabled { opacity: .35; cursor: not-allowed; }
 @media (max-width: 340px) { .inspector-tabs button { font-size: 10.5px; } }
 /* Mobile: Review, Position and Training look alike. */
 @media (max-width: 900px), (pointer: coarse) {
-  /* Previous / next buttons: no dark strip behind (same background as under the A–D buttons of Training). */
+  /* Previous / next buttons: no dark strip behind (same background as under the answer buttons of Training). */
   .game-review-layout .review-live-controls { border-top: 0; background: none; box-shadow: none; }
   /* Position: the move strip takes the place, the arrows keep 60 px as in the Review, the menu closes the row. */
   .game-review-layout .review-live-controls.move-strip-bar.has-trailing:not(.has-leading) { grid-template-columns: minmax(0, 1fr) 60px 60px 44px; }
@@ -2272,7 +2260,7 @@ button.step-button:not(#_):disabled { opacity: .35; cursor: not-allowed; }
 .training-inspector-content .exercise-actions .exercise-answers { display: grid; flex: 1 1 100%; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
 .training-inspector-content .exercise-actions .exercise-answers > button { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; width: 100%; min-height: 64px; padding: 8px 6px; font-size: var(--fs-sm); line-height: 1.2; text-align: center; white-space: normal; }
 .exercise-actions .exercise-answers > button { cursor: pointer; }
-/* Step cue « 1 pick A–D → 2 draw arrows »: full-width row above the buttons of the preliminary questions. */
+/* Step cue « 1 pick an answer → 2 draw arrows »: full-width row above the buttons of the preliminary questions. */
 .training-inspector-content .exercise-actions:not(.is-finished):has(> .exercise-steps) { flex-wrap: wrap; }
 .exercise-actions > .exercise-steps { display: flex; flex: 1 1 100%; gap: 6px; margin: 0; padding: 0; list-style: none; }
 .exercise-step { display: flex; flex: 1 1 0; align-items: center; gap: 8px; min-width: 0; padding: 7px 10px; border: 1px solid var(--app-border); border-radius: var(--app-radius-sm); background: transparent; color: var(--c-text2, var(--app-text)); font-size: var(--fs-s, 12px); font-weight: 700; line-height: 1.2; opacity: .62; transition: opacity .2s ease, border-color .2s ease, background .2s ease; }
@@ -2284,7 +2272,7 @@ button.step-button:not(#_):disabled { opacity: .35; cursor: not-allowed; }
 @media (prefers-reduced-motion: reduce) { .exercise-step[data-state="current"] .exercise-step-num { animation: none; } }
 .exercise-step-hint { white-space: nowrap; }
 .exercise-step-n { display: none; }
-/* Under the cue, A–D share one row whatever the board's width (a small screen shrinks the board: they must not wrap onto a second row). */
+/* Under the cue, the answers share one row whatever the board's width (a small screen shrinks the board: they must not wrap onto a second row). */
 .exercise-actions:has(> .exercise-steps) > button:not(.exercise-back) { flex: 1 1 0; min-width: 0; padding-inline: 6px; }
 /* Narrow screens: only the step in progress shows its label (the others shrink to their number), so the cue stays one row tall and the exercise fits without scrolling. */
 @media (max-width: 700px) {
@@ -2295,7 +2283,6 @@ button.step-button:not(#_):disabled { opacity: .35; cursor: not-allowed; }
   .exercise-step[data-state="done"] .exercise-step-check { display: none; }
   .exercise-step[data-state="done"] .exercise-step-n { display: inline; }
   .exercise-actions:has(> .exercise-steps) > button[data-arrow-answer] { gap: 2px; padding-inline: 2px; font-size: var(--fs-m); }
-  .exercise-actions:has(> .exercise-steps) > button[data-arrow-answer] svg { width: 16px; height: 16px; }
   .exercise-step:not([data-state="current"]) .exercise-step-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 }
 .training-inspector-content .exercise-actions .exercise-answers > button:hover:not(:disabled) { border-color: var(--app-accent, var(--c-accent, currentColor)); }
@@ -2475,37 +2462,29 @@ button.step-button:not(#_):disabled { opacity: .35; cursor: not-allowed; }
   .position-layout.game-review-layout:not(.slot-pages) .inspector-coach-tab .candidate-rank { display: none; }
   .position-layout.game-review-layout:not(.slot-pages) .inspector-coach-tab .candidate-head { display: flex; flex-direction: column; align-items: center; gap: 0; }
 }
-/* A–D choices as arrows: bigger, lighter buttons with a ring to stand out from the background. */
+/* Choices as arrows: bigger, lighter buttons with a ring to stand out from the background. */
 .training-inspector-content .exercise-actions button[data-arrow-answer] { min-height: var(--tap-xl); font-size: var(--fs-xl); font-weight: 800; }
-/* Same look for all the answers (A–D arrows and written answers: tactical theme, weakness…). */
+/* Same look for all the answers, letters and written ones. */
 .training-inspector-content .exercise-actions button[data-arrow-answer], .training-inspector-content .exercise-actions .exercise-answers > button { border: 1.5px solid color-mix(in srgb, var(--app-text) 28%, transparent); background: var(--c-surf3); color: var(--app-text); box-shadow: 0 2px 0 color-mix(in srgb, var(--app-text) 16%, transparent), inset 0 1px 0 color-mix(in srgb, var(--app-text) 8%, transparent); }
 .training-inspector-content .exercise-actions .exercise-answers > button { font-weight: 700; }
 .training-inspector-content .exercise-actions button[data-arrow-answer]:hover:not(:disabled), .training-inspector-content .exercise-actions .exercise-answers > button:hover:not(:disabled) { border-color: var(--app-accent, var(--c-accent, currentColor)); background: color-mix(in srgb, var(--app-text) 7%, var(--c-surf3)); }
 .training-inspector-content .exercise-actions button[data-arrow-answer]:active:not(:disabled), .training-inspector-content .exercise-actions .exercise-answers > button:active:not(:disabled) { transform: translateY(1px); box-shadow: none; }
 .exercise-panel-workspace .exercise-actions > button[data-arrow-answer] { min-height: var(--tap-xl); padding-inline: 6px; }
-.exercise-actions button[data-arrow-answer] svg { width: 22px; height: 22px; }
-/* A–D answers: a plain button like the others; the letter sits at its left edge, the arrow's colour is carried only by the glyph beside it. */
+/* Answers: a plain button like the others, holding either a letter alone or the answer written in full. */
 :is(.training-inspector-content, .exercise-panel-workspace) .exercise-actions button.answer-choice.answer-choice { display: flex; flex-direction: row; align-items: stretch; justify-content: flex-start; gap: 0; padding: 0; overflow: hidden; border-radius: 12px; text-align: left; }
-.exercise-actions .answer-choice .answer-key { flex: 0 0 36px; display: grid; place-items: center; font-size: var(--fs-md, 15px); font-weight: 800; line-height: 1; color: var(--app-text); position: relative; isolation: isolate; }
-/* Letter alone (A–C: the dot is the link to the arrow; « ? » for the answer that is no move): it takes the whole button. */
-.exercise-actions .answer-choice .answer-key:only-child { flex: 1 1 auto; }
-/* A round dot behind the letter, in the colour of the answer's arrow (neutral when it has none: « the other », « why it works »). */
+.exercise-actions .answer-choice .answer-key { flex: 1 1 auto; display: grid; place-items: center; font-size: var(--fs-md, 15px); font-weight: 800; line-height: 1; color: var(--app-text); position: relative; isolation: isolate; }
+/* A round dot behind the letter, in the colour of the answer's arrow (neutral for « ? »). */
 .exercise-actions .answer-choice .answer-key::before { content: ""; position: absolute; top: 50%; left: 50%; width: 26px; height: 26px; border-radius: 50%; transform: translate(-50%, -50%); z-index: -1; background: color-mix(in srgb, var(--app-text) 62%, var(--app-surface)); }
 .exercise-actions .answer-choice:not([style*="--col"]) .answer-key { color: var(--app-surface); }
 .exercise-actions .answer-choice[style*="--col"] .answer-key { color: #1b130d; }
 .exercise-actions .answer-choice[style*="--col"] .answer-key::before { background: color-mix(in srgb, var(--col) 82%, var(--board-light, #f0e0c4)); }
-.exercise-actions .answer-choice .answer-text { flex: 1 1 auto; flex-direction: row; align-items: center; justify-content: space-between; gap: 8px; padding: 6px 10px; }
-.exercise-actions .exercise-answers .answer-choice .answer-text { justify-content: flex-start; padding-block: 8px; }
-/* Answers written in full: no letter (the key stays the shortcut), the text is centred in the button. */
-.exercise-actions .exercise-answers .answer-choice:not([data-arrow-answer]) .answer-text { justify-content: center; text-align: center; }
+.exercise-actions .answer-choice .answer-text { flex: 1 1 auto; flex-direction: row; align-items: center; justify-content: center; padding: 8px 10px; text-align: center; }
 .training-inspector-content .exercise-actions .exercise-answers { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
 .training-inspector-content .exercise-actions .exercise-answers > button.answer-choice { min-height: 46px; font-size: var(--fs-sm); font-weight: 700; }
 .training-inspector-content .exercise-actions > button.answer-choice[data-arrow-answer] { font-size: var(--fs-xl); }
-.training-inspector-content .exercise-actions > button.answer-choice[data-arrow-answer] .answer-text { justify-content: center; padding-inline: 4px; }
-.exercise-actions button.answer-choice[data-arrow-answer] .answer-text svg { width: 17px; height: 17px; flex: none; }
 @media (max-width: 700px) {
-  .exercise-actions .answer-choice .answer-key { flex-basis: 26px; font-size: var(--fs-m); }
-  .exercise-actions .answer-choice .answer-text { gap: 4px; padding-inline: 6px; }
+  .exercise-actions .answer-choice .answer-key { font-size: var(--fs-m); }
+  .exercise-actions .answer-choice .answer-text { padding-inline: 6px; }
 }
 @media (max-height: 700px) {
   .training-inspector-content .exercise-actions .exercise-answers > button.answer-choice { min-height: var(--tap-l, 44px); }

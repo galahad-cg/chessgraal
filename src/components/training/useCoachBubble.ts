@@ -20,7 +20,7 @@ export function useCoachBubble({
   hintLevel, currentStepFen, stepExpectedUci, inMateSequence, stepIndex, mateMovesRemaining, lessonTip, asksQuestion, questionLine, retried, lineIndex, lineSteps,
   quizAsk = null, quizStatus = null, quizPrefix = null, quizRule = null,
 }: {
-  /** Galahad's A–D question as long as the answer has not been given: « Que répond l’adversaire ? » after a refused move, « Quel est le thème tactique ? » after a success. */
+  /** Galahad's multiple-choice question as long as the answer has not been given: « Que répond l’adversaire ? » after a refused move, « Quel est le thème tactique ? » after a success. */
   quizAsk?: string | null;
   /** Progress line under the question (moves already shown, remark): displayed separately, without rewriting the bubble. */
   quizStatus?: string | null;

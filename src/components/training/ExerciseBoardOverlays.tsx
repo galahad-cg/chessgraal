@@ -53,7 +53,7 @@ export default function ExerciseBoardOverlays({
   question: OpponentQuestion | null;
   /** Answers to « Que répond l'adversaire ? » after a refused move, as long as they are asked. */
   quizChoices?: OpponentChoice[] | null;
-  /** A–D answer hovered: its arrow stays sharp, the others fade. */
+  /** Answer hovered: its arrow stays sharp, the others fade. */
   hoveredChoice?: number | null;
   /** Indexes of the answers already refused: their arrow is no longer drawn. */
   refusedChoices?: number[];

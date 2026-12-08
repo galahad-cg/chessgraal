@@ -73,7 +73,7 @@ if (process.argv.includes("--sleep")) { // 5 clicks on the avatar: Galahad falls
 }
 
 // Preliminary question « Que ferait l’adversaire ? »: an answer unlocks the hints and the board
-const prelude = page.getByRole("button", { name: /Rien d.immédiat/ });
+const prelude = page.getByRole("button", { name: "Autre réponse" });
 if (await prelude.count()) { await prelude.click(); await page.waitForTimeout(1500); }
 // --no-hints: no hint (hint 2 names the theme and removes « Pourquoi ça marche ? »)
 for (let i = 1; i <= (process.argv.includes("--no-hints") ? 0 : 2); i++) { // the 3rd click on « Indice » gives the solution (see --solution)
@@ -116,7 +116,7 @@ if (play) {
   await page.waitForTimeout(7500);
   await page.screenshot({ path: join(out, "apres-coup.png") });
 }
-// --answer C: answers the A–D question displayed (keyboard key), captures reponse.png and reads the coach's bubble.
+// --answer C: answers the multiple-choice question displayed (keyboard key), captures reponse.png and reads the coach's bubble.
 if (arg("answer", "")) {
   await page.screenshot({ path: join(out, "question.png") });
   await page.keyboard.press(arg("answer", "").toLowerCase());

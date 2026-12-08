@@ -29,13 +29,19 @@ const base = {
 const html = (answers: Parameters<typeof ExerciseActions>[0]["answers"]) => renderToStaticMarkup(<ExerciseActions {...base} answers={answers} />);
 
 describe("lettres des boutons de réponse", () => {
-  it("garde la lettre sur une réponse écrite accompagnée d'une flèche (« Que répond l'adversaire ? »)", () => {
-    const markup = html([{ key: "A", label: "Txd7", text: true, icon: <svg />, onClick: noop, onHover: noop }]);
+  it("n'affiche que la lettre quand l'échiquier montre la réponse", () => {
+    const markup = html([{ key: "A", label: "Txd7", onClick: noop, onHover: noop }]);
     expect(markup).toContain('class="answer-key"');
-    expect(markup).toContain("Txd7");
+    expect(markup).not.toContain("Txd7");
   });
-  it("retire la lettre d'une réponse écrite seule (question de thème)", () => {
-    const markup = html([{ key: "A", label: "Fourchette", text: true, bare: true, icon: null, onClick: noop }]);
+  it("affiche « ? » pour l'autre réponse, sans la nommer", () => {
+    const markup = html([{ key: "D", keyLabel: "?", label: "Un autre coup", onClick: noop }]);
+    expect(markup).toContain('aria-label="Autre réponse"');
+    expect(markup).toContain(">?</span>");
+    expect(markup).not.toContain("Un autre coup");
+  });
+  it("retire la lettre d'une réponse écrite (question de thème)", () => {
+    const markup = html([{ key: "A", label: "Fourchette", text: true, onClick: noop }]);
     expect(markup).not.toContain("answer-key");
     expect(markup).toContain("Fourchette");
   });

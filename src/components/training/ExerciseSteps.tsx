@@ -3,13 +3,13 @@ import { L } from "../../lib/hints/core";
 
 /**
  * Step cue shown above the exercise buttons around the preliminary questions:
- * 1 · pick an answer (A–D), 2 · draw the checks and captures as arrows on the board, then confirm, 3 · play the move
+ * 1 · pick an answer (A, B, C or « ? »), 2 · draw the checks and captures as arrows on the board, then confirm, 3 · play the move
  * (without arrows to draw: 1 · pick an answer, 2 · play the move).
  * `step` is the one in progress; the previous ones are shown as done.
  */
 export default function ExerciseSteps({ step, mobile, withArrows = true }: { step: 1 | 2 | 3; mobile: boolean; /** No checks or captures to draw: two steps only, « Play the move » being the second. */ withArrows?: boolean }) {
   const items: Array<{ n: 1 | 2 | 3; label: string; hint?: string }> = [
-    { n: 1 as const, label: L("Choisis A, B, C ou D", "Pick A, B, C or D") },
+    { n: 1 as const, label: L("Choisis une réponse", "Pick an answer") },
     ...(withArrows ? [{ n: 2 as const, label: L("Trace les flèches", "Draw arrows"), hint: mobile ? L("(appui long)", "(long press)") : L("(clic droit)", "(right click)") }] : []),
     { n: withArrows ? 3 as const : 2 as const, label: L("Joue le coup", "Play the move") },
   ];

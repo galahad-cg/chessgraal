@@ -86,6 +86,14 @@ export type OpponentReveal = { uci: string } | { square: Square; attackerSquares
 /** `confirmed`: what Galahad answers to the right answer; `revealed`, to a wrong one (the threat, then what is needed to see it alone next time). */
 export type OpponentQuestion = { kind: ThreatKind; choices: OpponentChoice[]; revealed: string; confirmed: string; reveal: OpponentReveal };
 
+/**
+ * At most three answers are shown on the board (A, B, C); the fourth is « the other one » (« ? »), right when the true
+ * answer is the one left out.
+ */
+export function withOtherAnswer(choices: OpponentChoice[], text: string): OpponentChoice[] {
+  return [...choices.slice(0, 3), { text, correct: choices.slice(3).some((choice) => choice.correct) }];
+}
+
 const capitalize = (text: string) => `${text[0].toUpperCase()}${text.slice(1)}`;
 
 /** « une fois », « deux fois »…; « once », « twice »… */
@@ -305,10 +313,11 @@ export function weaknessQuestion(fen: string, bestUci: string | undefined, rando
       .slice(0, 3);
     if (decoys.length < 3) return null;
     const label = (square: Square) => capitalize(theirPiece(chess.get(square)!.type, square));
-    const choices = [{ text: label(target), correct: true, square: target }, ...decoys.map((square) => ({ text: label(square), correct: false, square }))]
+    const shuffled = [{ text: label(target), correct: true, square: target }, ...decoys.map((square) => ({ text: label(square), correct: false, square }))]
       .map((choice) => ({ choice, order: random() }))
       .sort((first, second) => first.order - second.order)
       .map((item) => item.choice);
+    const choices = withOtherAnswer(shuffled, L("Une autre pièce", "Another piece"));
 
     // What is needed to see it alone next time: no defender, cheaper attacker, or the count.
     const type = chess.get(target)!.type;
@@ -351,7 +360,7 @@ export function ignoredThreatLine({ reveal }: OpponentQuestion, answeredRight: b
 
 /** The question as an exercise poses it: only one quiet position in three, chosen according to the position, otherwise « Nothing immediate » would be the right answer one time in two. */
 export function exerciseQuestion(fen: string, random = Math.random): OpponentQuestion | null {
-  // Four times in ten, drawn at each exercise: the true move is not drawn and the right answer is « the other one » (D), otherwise D would always be wrong outside a quiet position.
+  // Four times in ten, drawn at each exercise: the true move is not drawn and the right answer is « the other one » (« ? »), otherwise « ? » would always be wrong outside a quiet position.
   const question = opponentQuestion(fen, random, random() < 0.4);
   return question?.kind === "calm" && vary(fen, ["ask", "skip", "skip"]) === "skip" ? null : question;
 }

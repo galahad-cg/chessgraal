@@ -53,7 +53,7 @@ export function useOpponentQuestion({ move, fen, inMateSequence, hintLevel, mess
       const uci = `${from}${to}`;
       // An answer already refused is no longer offered: the move is ignored.
       if (question.choices.some((item, index) => item.uci === uci && refused.includes(index))) return false;
-      // The real move, when it has no arrow, can also be played: it is the right answer « the other » (D).
+      // The real move, when it has no arrow, can also be played: it is the right answer « the other » (« ? »).
       const hiddenTruth = "uci" in question.reveal && question.reveal.uci === uci && !question.choices.some((item) => item.uci === uci) ? question.choices.find((item) => item.correct) : undefined;
       answerQuestion(question.choices.find((item) => item.uci === uci) ?? hiddenTruth ?? { text: uci, correct: false, uci });
       return false;
@@ -77,10 +77,10 @@ export function useOpponentQuestion({ move, fen, inMateSequence, hintLevel, mess
     setRevealDismissed(false);
     setMessage(text);
     setRevealFor(choice.correct ? null : { text, choice });
-    // « Un autre coup » (D): the right answer had no arrow, Galahad shows it now.
+    // « Un autre coup » (« ? »): the right answer had no arrow, Galahad shows it now.
     setShownTruth(choice.correct && !choice.uci && "uci" in question.reveal ? text : null);
   }
-  // Real move shown after the right answer D: the arrow is the colour of the right answers, not red like a missed threat.
+  // Real move shown after the right answer « ? »: the arrow is the colour of the right answers, not red like a missed threat.
   const reveal = question && showArrows && !revealDismissed ? (message === revealFor?.text ? (question.kind === "calm" && revealFor.choice.revealed ? revealFor.choice.reveal ?? null : question.reveal) : message === shownTruth ? { ...question.reveal, correct: true } : null) : null;
 
   // Mirror question « Où est sa faiblesse ? » when nothing threatens: after a well-answered « Rien d’immédiat », or straight away if the threat question does not arise.
