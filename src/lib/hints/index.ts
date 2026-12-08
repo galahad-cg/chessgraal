@@ -1,8 +1,8 @@
 /** Public API of Galahad's hints: the code is split by subject in this folder. */
 export { parseUci, isQuietExplanation, replayLine } from "./core";
 export type { MaterialComparison, ReplyContext } from "./core";
-export { threatHint, ANSWER_KEYS, opponentQuestion, opponentTurnFen, ignoredThreatLine, exerciseQuestion, weaknessQuestion } from "./question";
-export type { OpponentChoice, ThreatKind, OpponentReveal, OpponentQuestion, WeaknessQuestion } from "./question";
+export { threatHint, ANSWER_KEYS, opponentQuestion, opponentTurnFen, ignoredThreatLine, exerciseQuestion } from "./question";
+export type { OpponentChoice, ThreatKind, OpponentReveal, OpponentQuestion } from "./question";
 export { refutationQuestion } from "./refutation";
 export type { RefutationQuestion } from "./refutation";
 export { bestMoveTheme, missedThemeText, motifHint, pieceHint, variationHint } from "./theme";

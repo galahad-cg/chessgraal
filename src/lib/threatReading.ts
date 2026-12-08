@@ -5,7 +5,7 @@ import { readStoredJson } from "./storageSafety";
 /** Storage key for the answers to Galahad's questions: “What does the opponent want?” per type of position, then the other habits. */
 export const THREAT_READING_KEY = "chessgraal-threat-reading-v1";
 
-/** The other thinking habits: “Where is their weakness?”, “What does the opponent reply?” (after a refused move), “What is the tactical theme?”, “Your checks and captures?”. */
+/** The other thinking habits: “Do you see a tactical signal?” (“weakness”), “What does the opponent reply?” (after a refused move), “What is the tactical theme?”, “Your checks and captures?”. */
 export type HabitKind = "weakness" | "refutation" | "why" | "predict" | "candidates" | "visualize";
 export type AnswerKind = ThreatKind | HabitKind;
 export type ThreatTally = { right: number; total: number };
@@ -36,7 +36,7 @@ const ADVICE: Record<AnswerKind, string> = {
   mate: "Des mats en un t’échappent : avant de jouer, regarde d’abord les échecs de l’adversaire.",
   capture: "Des prises gagnantes t’échappent : compte les attaquants et les défenseurs de tes pièces attaquées.",
   calm: "Tu vois des menaces qui n’existent pas : une pièce attaquée mais bien défendue ne risque rien.",
-  weakness: "Ses pièces mal gardées t’échappent : compte aussi les attaquants et les défenseurs de son côté.",
+  weakness: "Les signaux tactiques t’échappent : avant de calculer, cherche chez lui pièce en prise, roi exposé, fourchette, clouage et défenseur surchargé.",
   refutation: "Sa réponse à ton coup t’échappe : avant de valider, regarde ses échecs et ses prises.",
   why: "Tu trouves le coup sans toujours nommer le motif : demande-toi quelle pièce travaille et contre quoi.",
   predict: "Ses coups dans les lignes te surprennent : à sa place, regarde d’abord tes échecs, tes prises et tes menaces.",
@@ -115,7 +115,7 @@ export function sessionHabits(log: ThreatAnswer[], since: number): HabitSession[
 
 const SESSION_BETTER: Record<Habit, () => string> = {
   threat: () => L("Tu as mieux lu ses menaces que d’habitude.", "You read their threats better than usual."),
-  weakness: () => L("Tu as mieux repéré ses faiblesses que d’habitude.", "You spotted their weaknesses better than usual."),
+  weakness: () => L("Tu as mieux repéré les signaux tactiques que d’habitude.", "You spotted the tactical signals better than usual."),
   refutation: () => L("Tu as mieux vu ses réponses à tes coups que d’habitude.", "You saw their replies to your moves better than usual."),
   why: () => L("Tu as mieux nommé les motifs que d’habitude.", "You named the motifs better than usual."),
   predict: () => L("Tu as mieux deviné ses coups dans les lignes que d’habitude.", "You guessed their moves in the lines better than usual."),
@@ -124,7 +124,7 @@ const SESSION_BETTER: Record<Habit, () => string> = {
 };
 const SESSION_WORSE: Record<Habit, () => string> = {
   threat: () => L("Ses menaces t’ont échappé plus que d’habitude : avant de jouer, regarde d’abord ses échecs et ses prises.", "Their threats slipped past you more than usual: before moving, look at their checks and captures first."),
-  weakness: () => L("Ses faiblesses t’ont échappé plus que d’habitude : compte aussi les attaquants et les défenseurs de son côté.", "Their weaknesses slipped past you more than usual: count attackers and defenders on their side too."),
+  weakness: () => L("Des signaux tactiques t’ont échappé plus que d’habitude : cherche pièce en prise, roi exposé, fourchette, clouage, défenseur surchargé.", "Tactical signals slipped past you more than usual: look for a hanging piece, an exposed king, a fork, a pin, an overloaded defender."),
   refutation: () => L("Ses réponses à tes coups t’ont échappé plus que d’habitude : avant de valider, regarde ses échecs et ses prises.", "Their replies to your moves slipped past you more than usual: before confirming, look at their checks and captures."),
   why: () => L("Les motifs ont été plus durs à nommer que d’habitude : demande-toi quelle pièce travaille et contre quoi.", "Motifs were harder to name than usual: ask yourself which piece is working and against what."),
   predict: () => L("Ses coups dans les lignes t’ont plus surpris que d’habitude : à sa place, regarde d’abord tes échecs, tes prises et tes menaces.", "Their moves in the lines surprised you more than usual: in their shoes, look at your checks, captures and threats first."),

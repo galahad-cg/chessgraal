@@ -1,4 +1,5 @@
-import { exerciseQuestion, weaknessQuestion } from "./hints";
+import { exerciseQuestion } from "./hints";
+import { signalQuestion } from "./tacticSignals";
 import type { AnswerKind } from "./threatReading";
 import type { ReviewMove } from "./types";
 import { whyQuestion } from "./whyQuestion";
@@ -15,10 +16,10 @@ export function trainsAnswerKind(move: ReviewMove, kind: AnswerKind): boolean {
     case "capture":
     case "calm":
       return exerciseQuestion(move.fenBefore)?.kind === kind;
-    // “Where is their weakness?” is asked only if nothing is threatening.
+    // “Do you see a tactical signal?” (stored as “weakness”) is asked only if nothing is threatening.
     case "weakness": {
       const threat = exerciseQuestion(move.fenBefore);
-      return (!threat || threat.kind === "calm") && weaknessQuestion(move.fenBefore, move.bestUci, () => 0) !== null;
+      return (!threat || threat.kind === "calm") && signalQuestion(move, () => 0) !== null;
     }
     // The game's move had a refutation: it is the move one risks playing again.
     case "refutation":

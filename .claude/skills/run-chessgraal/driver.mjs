@@ -99,7 +99,7 @@ if (process.argv.includes("--solution")) {
 
 // --resize 390x844: shrinks the window once the exercise is open (desktop flow, narrow layout: the mobile flow's selectors differ).
 if (arg("resize", "")) { const [w, h] = arg("resize", "").split("x").map(Number); await page.setViewportSize({ width: w, height: h }); await page.waitForTimeout(800); }
-// --pre B: answers (key press) the question asked before playing, e.g. “Où est sa faiblesse ?”.
+// --pre B: answers (key press) the question asked before playing, e.g. “Vois-tu un signal tactique ?”.
 if (arg("pre", "")) { await page.keyboard.press(arg("pre", "").toLowerCase()); await page.waitForTimeout(1500); }
 // Flipped board (Black at the bottom): files h→a from left to right, ranks 1→8 from top to bottom; 87.5 px squares from (161,100).
 const white = process.argv.includes("--white"); // the player being worked on has White: board not flipped

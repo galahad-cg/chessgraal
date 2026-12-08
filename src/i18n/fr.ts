@@ -350,7 +350,7 @@ export const fr = {
   "acc.clickOpen": "Clic : ouvrir l’analyse",
   "acc.foot": "La précision d’une partie varie beaucoup : on ne parle de progrès ou de recul que si l’écart dépasse ces variations. La cadence et la force des adversaires ne sont pas prises en compte.",
   "habit.threat": "Que veut l’adversaire ?",
-  "habit.weakness": "Où est sa faiblesse ?",
+  "habit.weakness": "Vois-tu un signal tactique ?",
   "habit.refutation": "Que répond l’adversaire ?",
   "habit.why": "Quel est le thème tactique ?",
   "habit.predict": "Que joue-t-il ici ?",

@@ -13,7 +13,7 @@ import { useReferenceEval } from "../PositionCoach";
 import { whitePovScore } from "../../lib/reviewFormat";
 import { L } from "../../lib/hints/core";
 import { useIsMobile } from "../../lib/mobile";
-import type { CSSProperties, ReactNode } from "react";
+import type { ReactNode } from "react";
 import { Chessboard } from "react-chessboard";
 import { BASE_BOARD_OPTIONS, boardIsMeasurable } from "../../lib/boardTheme";
 import { useSettings } from "../../hooks/useSettings";
@@ -24,7 +24,6 @@ import { useActionShortcuts } from "../../hooks/useActionShortcuts";
 import { ReviewPlayerProfile } from "../board/ReviewPlayerProfile";
 import { CoachBubble, foldPoint, MoreLines, TermOpenContext, TypedText, type CoachAvatarAction } from "./ExerciseFeedback";
 import BoardWorkspace from "../review/BoardWorkspace";
-import { ARROW_COLORS } from "./OpponentChoices";
 import ExerciseActions from "./ExerciseActions";
 import { useExploreMode } from "./useExploreMode";
 import type { Tentative } from "./exerciseTypes";
@@ -137,15 +136,15 @@ export default function ExercisePanel({
   const dragArrow = useDragArrow();
   const arrowFrom = useRef<string | null>(null);
   const pieceDragRef = useRef<(square: string | null) => void>(() => {});
-  const { retry: retryQuestion, refused: refusedAsk, weakness, weaknessAnswered, asksWeakness, weaknessLine, answerWeakness, question, questionLine, questionAnswered, setQuestionAnswered, revealFor, asksQuestion, askInput, isAskPiece, askTargets, answerQuestion, reveal, dismissReveal } = useOpponentQuestion({ move, fen, inMateSequence, hintLevel, message, checking, finished, showSolution, hasWrong: wrong !== null, exploring, stepIndex, showArrows: settings.showArrows, setMessage });
+  const { retry: retryQuestion, refused: refusedAsk, signal, signalAnswered, asksSignal, signalLine, answerSignal, signalSquares, question, questionLine, questionAnswered, setQuestionAnswered, revealFor, asksQuestion, askInput, isAskPiece, askTargets, answerQuestion, reveal, dismissReveal } = useOpponentQuestion({ move, fen, inMateSequence, hintLevel, message, checking, finished, showSolution, hasWrong: wrong !== null, exploring, stepIndex, showArrows: settings.showArrows, setMessage });
   const { quiz, asking: asksRefutation, answerQuiz, quizPrefix, quizRule, quizQuestion } = useRefutationQuiz({ wrong, fen, message, enabled: !free });
-  // “Tes échecs et tes prises ?”: after “Que veut l'adversaire ?” (and its weakness), before the first move.
+  // “Tes échecs et tes prises ?”: after “Que veut l'adversaire ?” (and the tactical signal), before the first move.
   const hintWait = useHintCooldown(hintLevel, wrong !== null, `${stepIndex}-${boardKey}`);
   // Phone, “Draw your checks and captures” step: a short demo until an arrow has been drawn (or the tip closed); Galahad then does not repeat the gesture.
   const [arrowTipSeen, setArrowTipSeen] = useState(() => loadSeenTips().has("arrows"));
   const dismissArrowTip = () => { if (!arrowTipSeen) setArrowTipSeen(markTipSeen("arrows").has("arrows")); };
   const tipTaught = useMemo(() => mobile && !arrowTipSeen, [move]); // eslint-disable-line react-hooks/exhaustive-deps
-  const candidates = useCandidateMoves({ move, fen, message, setMessage, mobile, tipTaught, cued: !!(question || weakness), ready: !free && !asksQuestion && !asksWeakness && hintLevel === 0 && !checking && !finished && !showSolution && !wrong && !exploring && stepIndex === 0 && !tentative });
+  const candidates = useCandidateMoves({ move, fen, message, setMessage, mobile, tipTaught, cued: !!(question || signal), ready: !free && !asksQuestion && !asksSignal && hintLevel === 0 && !checking && !finished && !showSolution && !wrong && !exploring && stepIndex === 0 && !tentative });
   const why = useWhyQuiz({ move, announced: context?.theme?.id, finished, exploring, showSolution, hintLevel, verdict, message });
   // As long as the refutation is to be found, the board does not show it: no red arrow, no marked squares, no exchange tally.
   const shownWrong = wrong && asksRefutation ? { ...wrong, refutationUci: null, marks: [], balance: null } : wrong;
@@ -181,14 +180,10 @@ export default function ExercisePanel({
   // Hint 3: the square of the piece to play stays circled as long as the position is not solved.
   const hintedFrom = hintLevel >= 3 && !showSolution && !finished && !wrong ? (stepExpectedUci ?? move.bestUci ?? move.pv?.[0])?.slice(0, 2) : undefined;
   const hintedBase = hintedFrom ? mergeSquareStyles(squareStyles, hintSquareStyles(hintedFrom)) : squareStyles;
-  // “Où est sa faiblesse ?”: the proposed pieces can be clicked, the hand cursor says so.
-  // Hovering an answer button lights up its piece's square in the same way.
+  // Hovering an answer button lights up what it stands for on the board.
   const [hoveredPick, setHoveredPick] = useState<number | null>(null);
-  // The square itself is tinted in the answer's colour (its background, so the piece keeps its own colours); hovered, the tint is stronger.
-  const pickTint = (index: number, strong: boolean): CSSProperties => ({ boxShadow: `inset 0 0 0 ${strong ? 4 : 3}px ${ARROW_COLORS[index]}`, backgroundColor: `color-mix(in srgb, ${ARROW_COLORS[index]} ${strong ? 70 : 55}%, transparent)` });
-  const hintedSquareStyles = asksWeakness && weakness
-    ? mergeSquareStyles(hintedBase, Object.fromEntries(weakness.choices.flatMap((choice, index) => choice.square ? [[choice.square, { cursor: "pointer", "--pick": ARROW_COLORS[index], ...(settings.showArrows ? pickTint(index, hoveredPick === index) : {}) } as CSSProperties]] : [])))
-    : hintedBase;
+  // After “Vois-tu un signal tactique ?”, the pieces concerned are circled.
+  const hintedSquareStyles = signalSquares.reduce((styles, square) => mergeSquareStyles(styles, hintSquareStyles(square)), hintedBase);
   // Bubble term touched (fork, pin, discovery…): the move is played on the board and its arrows are drawn there.
   const { termShown, onTermOpen } = useTermIllustration({ fen, lineSteps, lineIndex, lineStartFen, tentative, finished, wrong, currentStepFen, expectedUci: stepExpectedUci ?? move.bestUci ?? move.pv?.[0], playBoardSound });
   // Reading of the recommended line: one half-move at a time, with the arrows or the keyboard.
@@ -262,7 +257,7 @@ export default function ExercisePanel({
   const bottomName = nameOf(move.color);
   const bottomRating = ratingOf(move.color);
 
-  const { bubble, coachMood, engineLine, stepHead, bubbleBody, setHintSpeech } = useCoachBubble({ move, context, fen, message, checking, finished, showSolution, exploring, exploreVerdicts, exploreView, wrong, verdict, tentative, hintLevel, currentStepFen, stepExpectedUci, inMateSequence, stepIndex, mateMovesRemaining, lessonTip, asksQuestion, questionLine, retried, lineIndex, lineSteps, quizAsk: asksRefutation ? quizQuestion : why.asking ? why.question : asksWeakness ? weaknessLine : candidates.asking ? candidates.ask : null, quizStatus: !asksRefutation && !why.asking && !asksWeakness ? candidates.asking ? candidates.status : null : null, quizPrefix: quizPrefix ?? why.prefix, quizRule });
+  const { bubble, coachMood, engineLine, stepHead, bubbleBody, setHintSpeech } = useCoachBubble({ move, context, fen, message, checking, finished, showSolution, exploring, exploreVerdicts, exploreView, wrong, verdict, tentative, hintLevel, currentStepFen, stepExpectedUci, inMateSequence, stepIndex, mateMovesRemaining, lessonTip, asksQuestion, questionLine, retried, lineIndex, lineSteps, quizAsk: asksRefutation ? quizQuestion : why.asking ? why.question : asksSignal ? signalLine : candidates.asking ? candidates.ask : null, quizStatus: !asksRefutation && !why.asking && !asksSignal ? candidates.asking ? candidates.status : null : null, quizPrefix: quizPrefix ?? why.prefix, quizRule });
   // Line budget: the end of the bubble (rest of the text, score, lesson) waits behind “Voir plus”.
   const foldedBody = (() => {
     const bodyLines = bubbleBody.split("\n");
@@ -304,7 +299,7 @@ export default function ExercisePanel({
   }));
   const boardAnswers = settings.showArrows ? letterAnswers : writtenAnswers;
   const quizAnswers = asksRefutation && quiz ? boardAnswers(quiz.choices, answerQuiz)
-    : asksWeakness && weakness ? boardAnswers(weakness.choices, answerWeakness)
+    : asksSignal && signal ? writtenAnswers(signal.choices, answerSignal)
     : why.asking && why.quiz ? writtenAnswers(why.quiz.choices, why.answerQuiz).filter((_, index) => !why.refused.includes(why.quiz!.choices[index].text))
     // Opponent question with arrows turned off: its moves are only drawn by hand, “?” alone keeps a button.
     : asksQuestion && question ? letterAnswers(question.choices, answerQuestion).filter((_, index) => (!question.choices[index].uci || settings.showArrows) && !refusedAsk.includes(index))
@@ -314,7 +309,7 @@ export default function ExercisePanel({
   // and no automatic reading: each half-move waits for the ‹ › arrows (or ← / →), as in the Review.
   // The invitation to click is in the tooltip under the avatar (once, see coachHint.ts): not also in Galahad's bubble.
   // Clickable Galahad: he opens the line on its first half-move; a second click closes it.
-  const avatarAction: CoachAvatarAction | undefined = lineSteps && !asksRefutation && !why.asking && !asksWeakness ? {
+  const avatarAction: CoachAvatarAction | undefined = lineSteps && !asksRefutation && !why.asking && !asksSignal ? {
     active: lineIndex !== null,
     state: lineIndex !== null ? "playing" : "play",
     label: lineIndex !== null ? L("Fermer la ligne et revenir à la position", "Close the line and return to the position") : wrong?.refutation ? L("Voir la ligne qui le prouve", "See the line that proves it") : L("Voir la ligne recommandée", "See the recommended line"),
@@ -349,7 +344,7 @@ export default function ExercisePanel({
         checking={checking}
         asksQuestion={asksQuestion}
         candidatesOpen={candidates.asking}
-        step={question || weakness ? (asksQuestion || asksWeakness ? 1 : candidates.available ? (candidates.asking ? 2 : candidates.answered && !finished && !solved && !wrong && !showSolution ? 3 : null) : (question ? questionAnswered : weaknessAnswered) && !finished && !solved && !wrong && !showSolution ? 2 : null) : null}
+        step={question || signal ? (asksQuestion || asksSignal ? 1 : candidates.available ? (candidates.asking ? 2 : candidates.answered && !finished && !solved && !wrong && !showSolution ? 3 : null) : (question ? questionAnswered : signalAnswered) && !finished && !solved && !wrong && !showSolution ? 2 : null) : null}
         withArrows={candidates.available}
 hintLevel={hintLevel}
         hintWait={hintWait}
@@ -377,7 +372,7 @@ hintLevel={hintLevel}
         onClose={onClose}
         onNextSameTheme={onNextSameTheme}
         answers={quizAnswers}
-        answersLabel={asksRefutation ? L("Que répond l’adversaire ?", "How does your opponent reply?") : asksWeakness ? L("Où est sa faiblesse ?", "Where is their weakness?") : L("Quel est le thème tactique ?", "Which tactical theme is it?")}
+        answersLabel={asksRefutation ? L("Que répond l’adversaire ?", "How does your opponent reply?") : asksSignal ? L("Vois-tu un signal tactique ?", "Do you see a tactical signal?") : L("Quel est le thème tactique ?", "Which tactical theme is it?")}
         modeAction={candidates.asking ? { label: L("Valider", "Confirm"), icon: <Check size={16} aria-hidden="true" />, onClick: candidates.finish, disabled: !candidates.canFinish } : null}
       />
 
@@ -485,8 +480,6 @@ hintLevel={hintLevel}
                 clearAnnotations();
                 dismissReveal();
                 candidates.dismissArrows();
-                // “Où est sa faiblesse ?”: clicking the piece answers, like the button of the same piece (“?” for the one left out).
-                if (asksWeakness) { const choice = weakness?.choices.find((item) => item.square === square) ?? (square === weakness?.square ? weakness.choices.find((item) => item.correct) : undefined); if (choice) answerWeakness(choice); return; }
                 if (predicting !== null) { predictInput.handleSquareClick(square); return; }
                 if (candidates.asking) return;
                 // Opponent question: neither click nor drag plays a move (neither his nor yours); the answer is a drawn arrow or an answer button.

@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { playedThreatArrows, ignoredThreatLine, exerciseQuestion, opponentQuestion, weaknessQuestion, concession } from "../lib/hints";
+import { playedThreatArrows, ignoredThreatLine, exerciseQuestion, opponentQuestion, concession } from "../lib/hints";
 
 describe("rappel de la menace", () => {
   const fen = "4k3/8/8/8/1b6/2N5/P4PPP/4K3 w - - 0 1";
@@ -192,29 +192,3 @@ describe("playedThreatArrows", () => {
   });
 });
 
-describe("weaknessQuestion", () => {
-  const hanging = "2b1k2r/8/p7/3n4/8/8/6PP/3R2K1 w - - 0 1";
-
-  it("demande la pièce adverse mal gardée que vise le meilleur coup, parmi trois autres", () => {
-    const question = weaknessQuestion(hanging, "d1d5", () => 0.5)!;
-    expect(question.choices).toHaveLength(4);
-    expect(question.choices.filter((choice) => choice.correct)).toEqual([{ text: "Son cavalier d5", correct: true, square: "d5" }]);
-    // Two decoys drawn on the board; the third gives its place to “the other one”.
-    expect(question.choices.slice(0, 3).every((choice) => choice.square)).toBe(true);
-    expect(question.choices[3]).toEqual({ text: "Une autre pièce", correct: false });
-    expect(question.confirmed).toBe("Oui. Son cavalier d5 n’a aucun défenseur. À toi de jouer.");
-    expect(question.revealed).toBe("Non : regarde son cavalier d5. Son cavalier d5 n’a aucun défenseur.");
-  });
-
-  it("explique l'échange quand l'attaquant vaut moins que la pièce défendue", () => {
-    const question = weaknessQuestion("2b1k2r/8/p3p3/3n4/4P3/8/6PP/3R2K1 w - - 0 1", "e4d5")!;
-    expect(question.revealed).toContain("Ton pion vaut moins que son cavalier d5 : l’échange te profite.");
-  });
-
-  it("se tait si le meilleur coup vise autre chose ou si l'adversaire menace", () => {
-    expect(weaknessQuestion(hanging, "g2g3")).toBeNull();
-    expect(weaknessQuestion(hanging, undefined)).toBeNull();
-    // The black knight attacks the undefended white rook on c3: it is no longer “rien ne te menace”.
-    expect(weaknessQuestion("2b1k2r/8/p7/3n4/8/2R5/6PP/3R2K1 w - - 0 1", "d1d5")).toBeNull();
-  });
-});
