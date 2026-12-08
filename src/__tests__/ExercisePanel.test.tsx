@@ -141,10 +141,9 @@ describe("ExercisePanel : parcours d'un exercice", () => {
   });
 
   it("demande d'abord tes échecs et tes prises, puis dit ceux qui manquaient", async () => {
-    // Rxd4 takes the queen, Ra8+ gives check: the solution is a capture, Galahad asks for the forced moves before the move.
-    const forcing = { ...move, san: "Kf1", uci: "e1f1", fenBefore: "4k3/8/8/8/3q4/8/8/R2RK3 w - - 0 1", bestUci: "d1d4", bestSan: "Rxd4", pv: ["d1d4"] } as ReviewMove;
+    // Rxd4 takes the queen, Ra8+ gives check: the solution is the check, no signal to find, Galahad asks for the forced moves before the move.
+    const forcing = { ...move, san: "Kf1", uci: "e1f1", fenBefore: "4k3/8/8/8/3q4/8/8/R2RK3 w - - 0 1", bestUci: "a1a8", bestSan: "Ra8+", pv: ["a1a8"] } as ReviewMove;
     render(<ExercisePanel move={forcing} onClose={vi.fn()} onAttemptRecorded={vi.fn()} />);
-    closeSignal();
     const done = await screen.findByRole("button", { name: "Valider" });
     drawArrow("a1", "a2");
     expect(await screen.findByText(/Ta2 n’est ni un échec ni une prise/)).toBeInTheDocument();
@@ -160,15 +159,24 @@ describe("ExercisePanel : parcours d'un exercice", () => {
   });
 
   it("tout tracé puis Valider : Galahad conclut et donne le trait", async () => {
-    const forcing = { ...move, san: "Kf1", uci: "e1f1", fenBefore: "4k3/8/8/8/3q4/8/8/R2RK3 w - - 0 1", bestUci: "d1d4", bestSan: "Rxd4", pv: ["d1d4"] } as ReviewMove;
+    const forcing = { ...move, san: "Kf1", uci: "e1f1", fenBefore: "4k3/8/8/8/3q4/8/8/R2RK3 w - - 0 1", bestUci: "a1a8", bestSan: "Ra8+", pv: ["a1a8"] } as ReviewMove;
     render(<ExercisePanel move={forcing} onClose={vi.fn()} onAttemptRecorded={vi.fn()} />);
-    closeSignal();
     const done = await screen.findByRole("button", { name: "Valider" });
     drawArrow("a1", "a8");
     drawArrow("d1", "d4");
     expect(await screen.findByText(/Vu : Txd4\./)).toBeInTheDocument();
     fireEvent.click(done);
     expect(await screen.findByLabelText(/Tu les as tous vus\. Trait aux Blancs\. À toi de jouer\./)).toBeInTheDocument();
+  });
+
+  it("ne fait pas retracer en flèches ce que le signal tactique vient de montrer", () => {
+    // The same position with Rxd4 as the solution: the hanging queen is the signal.
+    const hanging = { ...move, san: "Kf1", uci: "e1f1", fenBefore: "4k3/8/8/8/3q4/8/8/R2RK3 w - - 0 1", bestUci: "d1d4", bestSan: "Rxd4", pv: ["d1d4"] } as ReviewMove;
+    render(<ExercisePanel move={hanging} onClose={vi.fn()} onAttemptRecorded={vi.fn()} />);
+    expect(screen.getByRole("group", { name: "Vois-tu un signal tactique ?" })).toBeInTheDocument();
+    closeSignal();
+    expect(screen.queryByRole("button", { name: "Valider" })).not.toBeInTheDocument();
+    expect(screen.queryByText(/Trace les flèches/)).not.toBeInTheDocument();
   });
 
   it("donne un sujet aux raisons qui commencent par un verbe", async () => {

@@ -41,8 +41,9 @@ export function trainsAnswerKind(move: ReviewMove, kind: AnswerKind): boolean {
     // The solution line contains at least one opponent reply to guess.
     case "predict":
       return (move.pv?.length ?? 0) >= 2;
+    // Not asked when the signal question comes instead.
     case "candidates":
-      return candidateExercise(move) !== null;
+      return candidateExercise(move) !== null && !(maySignal(move) && signalTheme(move) !== null);
     case "visualize":
       // The “follow-up as arrows” step no longer exists.
       return false;

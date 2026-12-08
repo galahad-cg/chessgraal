@@ -136,7 +136,7 @@ export default function ExercisePanel({
   const dragArrow = useDragArrow();
   const arrowFrom = useRef<string | null>(null);
   const pieceDragRef = useRef<(square: string | null) => void>(() => {});
-  const { retry: retryQuestion, refused: refusedAsk, signal, signalAnswered, asksSignal, signalLine, answerSignal, signalSquares, question, questionLine, questionAnswered, setQuestionAnswered, revealFor, asksQuestion, askInput, isAskPiece, askTargets, answerQuestion, reveal, dismissReveal } = useOpponentQuestion({ move, fen, inMateSequence, hintLevel, message, checking, finished, showSolution, hasWrong: wrong !== null, exploring, stepIndex, showArrows: settings.showArrows, setMessage });
+  const { retry: retryQuestion, refused: refusedAsk, signal, signalOnPath, signalAnswered, asksSignal, signalLine, answerSignal, signalSquares, question, questionLine, questionAnswered, setQuestionAnswered, revealFor, asksQuestion, askInput, isAskPiece, askTargets, answerQuestion, reveal, dismissReveal } = useOpponentQuestion({ move, fen, inMateSequence, hintLevel, message, checking, finished, showSolution, hasWrong: wrong !== null, exploring, stepIndex, showArrows: settings.showArrows, setMessage });
   const { quiz, asking: asksRefutation, answerQuiz, quizPrefix, quizRule, quizQuestion } = useRefutationQuiz({ wrong, fen, message, enabled: !free });
   // “Tes échecs et tes prises ?”: after “Que veut l'adversaire ?” (and the tactical signal), before the first move.
   const hintWait = useHintCooldown(hintLevel, wrong !== null, `${stepIndex}-${boardKey}`);
@@ -144,7 +144,7 @@ export default function ExercisePanel({
   const [arrowTipSeen, setArrowTipSeen] = useState(() => loadSeenTips().has("arrows"));
   const dismissArrowTip = () => { if (!arrowTipSeen) setArrowTipSeen(markTipSeen("arrows").has("arrows")); };
   const tipTaught = useMemo(() => mobile && !arrowTipSeen, [move]); // eslint-disable-line react-hooks/exhaustive-deps
-  const candidates = useCandidateMoves({ move, fen, message, setMessage, mobile, tipTaught, cued: !!(question || signal), ready: !free && !asksQuestion && !asksSignal && hintLevel === 0 && !checking && !finished && !showSolution && !wrong && !exploring && stepIndex === 0 && !tentative });
+  const candidates = useCandidateMoves({ move, fen, message, setMessage, mobile, tipTaught, skip: signalOnPath, cued: !!(question || signal), ready: !free && !asksQuestion && !asksSignal && hintLevel === 0 && !checking && !finished && !showSolution && !wrong && !exploring && stepIndex === 0 && !tentative });
   const why = useWhyQuiz({ move, announced: context?.theme?.id, finished, exploring, showSolution, hintLevel, verdict, message });
   // As long as the refutation is to be found, the board does not show it: no red arrow, no marked squares, no exchange tally.
   const shownWrong = wrong && asksRefutation ? { ...wrong, refutationUci: null, marks: [], balance: null } : wrong;

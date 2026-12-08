@@ -92,6 +92,9 @@ export function useOpponentQuestion({ move, fen, inMateSequence, hintLevel, mess
   const signalLine = question
     ? L("Oui, rien d’immédiat. Et chez lui, vois-tu un signal tactique\u00a0?", "Yes, nothing immediate. And on their side, do you see a tactical signal?")
     : L("Rien d’immédiat ne te menace. Vois-tu un signal tactique chez lui\u00a0?", "Nothing immediate threatens you. Do you see a tactical signal on their side?");
+  // The signal question is on this exercise's path (a wrong “Rien d’immédiat” leaves it): its answer shows what to strike,
+  // so the checks-and-captures arrows would only draw the same thing again.
+  const signalOnPath = signal !== null && (!question || (question.kind === "calm" && revealFor === null));
   function answerSignal(choice: OpponentChoice) {
     if (!signal) return;
     // Stored under the former “weakness” key: same habit, the history is kept.
@@ -108,5 +111,5 @@ export function useOpponentQuestion({ move, fen, inMateSequence, hintLevel, mess
     ? () => { setQuestionAnswered(false); setRevealFor(null); setShownTruth(null); setMessage(""); }
     : null;
 
-  return { retry, refused, signal, signalAnswered, asksSignal, signalLine, answerSignal, signalSquares, question, questionLine, questionAnswered, setQuestionAnswered: resetQuestions, revealFor, asksQuestion, askInput, isAskPiece, askTargets, answerQuestion, reveal, dismissReveal: () => setRevealDismissed(true) };
+  return { retry, refused, signal, signalOnPath, signalAnswered, asksSignal, signalLine, answerSignal, signalSquares, question, questionLine, questionAnswered, setQuestionAnswered: resetQuestions, revealFor, asksQuestion, askInput, isAskPiece, askTargets, answerQuestion, reveal, dismissReveal: () => setRevealDismissed(true) };
 }
