@@ -4,11 +4,11 @@ import type { MoveClass } from "./types";
 
 type ScoredLine = { pv: string[]; scoreCp: number; mate?: number | null };
 
-/** Expected-score loss (% points) beyond which a line is a « Erreur » (or worse): see classifyMove. */
+/** Expected-score loss (% points) beyond which a line is a “Erreur” (or worse): see classifyMove. */
 export const WEAK_LINE_LOSS = 8;
 
 /**
- * Useless lines to offer: at least one « Erreur » against the best (loss > 8 points) AND worse than the move actually played.
+ * Useless lines to offer: at least one “Erreur” against the best (loss > 8 points) AND worse than the move actually played.
  * The move played itself is always offered, even a faulty one (it is the one being explained); without it in the list, nothing is discarded.
  * The scores are all from the point of view of the side to move in the same position, so comparable with each other.
  */
@@ -20,7 +20,7 @@ export function weakCandidateLines(lines: ScoredLine[], playedUci: string | null
   return lines.map((line) => line !== played && best - score(line) > WEAK_LINE_LOSS && score(line) < score(played));
 }
 
-/** Ranking of each line against the best, with the same thresholds as the game's moves (line 1 is « Meilleur coup »). */
+/** Ranking of each line against the best, with the same thresholds as the game's moves (line 1 is “Meilleur coup”). */
 export function candidateLineClasses(lines: ScoredLine[]): MoveClass[] {
   if (!lines[0]) return [];
   const best = expectedScore(lines[0].scoreCp, lines[0].mate ?? null) * 100;

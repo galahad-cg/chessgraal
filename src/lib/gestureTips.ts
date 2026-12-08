@@ -7,7 +7,7 @@ const KEY = "chessgraal-review-gesture-hint-v1";
 /** The Review has to be underway before any tip: not over the very first position, nor over the opening spotlight. */
 export const FIRST_TIP_PLY = 2;
 
-/** Tips already seen. The first version stored "1" for « everything seen »; the key is kept. */
+/** Tips already seen. The first version stored "1" for “everything seen”; the key is kept. */
 export function parseSeenTips(raw: string | null): Set<GestureTip> {
   if (raw === "1") return new Set(ALL_TIPS);
   return new Set(ALL_TIPS.filter((tip) => (raw ?? "").split(",").includes(tip)));

@@ -10,11 +10,11 @@ const ENTRIES: Entry[] = [
   { id: "happy", title: "Content", when: "Un bon coup (ou une faute de l'adversaire).", what: "Petit sourire (le même que sur le mat donné) ; la tête ne bouge pas.", tone: "success", mood: "happy" },
   { id: "knight", title: "Meilleur coup au cavalier", when: "Le meilleur coup est joué avec un cavalier.", what: "Clin d’œil, grand sourire, une ruade et un reflet clair qui balaie le cavalier.", tone: "success", mood: "knight" },
   { id: "doubtful", title: "Sceptique", when: "Imprécision.", what: "Œil plissé et incliné ; il baisse un peu la tête et serre l’œil comme pour jauger le coup, puis se redresse.", tone: "warning", mood: "doubtful" },
-  { id: "angry", title: "Agacé", when: "Erreur.", what: "Sourcil froncé ; un petit mouvement de tête sec, deux fois (un « tss »), l’œil qui se serre.", tone: "warning", mood: "angry" },
+  { id: "angry", title: "Agacé", when: "Erreur.", what: "Sourcil froncé ; un petit mouvement de tête sec, deux fois (un “tss”), l’œil qui se serre.", tone: "warning", mood: "angry" },
   { id: "furious", title: "Furieux", when: "Gaffe.", what: "Œil furieux et recul de la tête, halo rouge, petites volutes de fumée qui sortent du museau.", tone: "danger", mood: "furious" },
   { id: "thinking", title: "Réfléchit", when: "Pendant qu'il écrit ou analyse.", what: "Son œil lève les yeux (en haut à gauche), sans autre animation ; les trois points de saisie s’animent dans la bulle.", tone: "neutral", mood: "thinking" },
   { id: "hint", title: "Indice", when: "Il donne un indice.", what: "Iris ambré, pupille un peu plus grande.", tone: "neutral", mood: "hint" },
-  { id: "sleeping", title: "Endormi", when: "Après plusieurs clics sur son avatar.", what: "Tête qui s'affaisse, œil fermé, « z Z Z » qui montent.", tone: "neutral", mood: "sleeping", asleep: true },
+  { id: "sleeping", title: "Endormi", when: "Après plusieurs clics sur son avatar.", what: "Tête qui s'affaisse, œil fermé, “z Z Z” qui montent.", tone: "neutral", mood: "sleeping", asleep: true },
   { id: "startled", title: "Réveil en sursaut", when: "Tu joues un coup pendant qu'il dort.", what: "La tête se redresse d'un coup, l'œil grand ouvert.", tone: "neutral", mood: "neutral", startled: true },
   { id: "won", title: "Mat donné", when: "Tu mats l'adversaire.", what: "La couronne tombe sur la tête, puis la même célébration que le meilleur coup au cavalier (clin d’œil, ruade, grand sourire), avec le reflet sur le corps et sur la couronne en même temps.", tone: "success", mood: "happy", life: "won" },
   { id: "mated", title: "Mat subi", when: "Tu te fais mater.", what: "Œil en croix, gris, le cavalier tombe.", tone: "danger", mood: "neutral", life: "mated" },
@@ -61,7 +61,7 @@ export default function GalahadGallery() {
         .gg-when { opacity: .7; font-style: italic; }
       `}</style>
       <h1>Animations de Galahad</h1>
-      <div>Page de consultation (développement) : les vrais avatars et le vrai CSS. « Rejouer » relance l'animation d'une carte.</div>
+      <div>Page de consultation (développement) : les vrais avatars et le vrai CSS. “Rejouer” relance l'animation d'une carte.</div>
       <div className="gg-bar">
         <button type="button" aria-pressed={style === "cyber"} onClick={() => setStyle("cyber")}>Cavalier</button>
         <button type="button" aria-pressed={style === "merlin"} onClick={() => setStyle("merlin")}>Œil (merlin)</button>

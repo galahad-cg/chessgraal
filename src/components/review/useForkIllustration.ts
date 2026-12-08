@@ -4,7 +4,7 @@ import { tacticIllustration, type TacticContext, type TacticIllustration } from 
 import type { ReviewMove } from "../../lib/types";
 
 /**
- * « Fourchette » (or another tactical term) touched in Galahad's bubble: the board plays the move that creates it and draws the attacks.
+ * “Fourchette” (or another tactical term) touched in Galahad's bubble: the board plays the move that creates it and draws the attacks.
  * The illustration disappears when the move or variation changes.
  */
 export function useForkIllustration({ currentMove, gameFen, index, lineSelected, linePly, playBoardSound }: {

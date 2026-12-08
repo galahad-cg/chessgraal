@@ -12,9 +12,9 @@ import { L } from "./hints/core";
 export type MoveClock = { color: "w" | "b"; seconds: number | null };
 
 export type GameClocks = {
-  /** Starting time read from the TimeControl header (e.g. « 600+5 » → 600), or null if it cannot be used. */
+  /** Starting time read from the TimeControl header (e.g. “600+5” → 600), or null if it cannot be used. */
   initial: number | null;
-  /** Increment per move (e.g. « 600+5 » → 5); absent if not readable. */
+  /** Increment per move (e.g. “600+5” → 5); absent if not readable. */
   increment?: number;
   /** One element per half-move: remaining time of the player who just moved, or null if the move has no clock. */
   moves: MoveClock[];
@@ -32,13 +32,13 @@ export function parseClockTag(comment: string): number | null {
   return Number.isFinite(seconds) ? seconds : null;
 }
 
-/** Starting time of a « base » or « base+increment » TimeControl header; null for correspondence or staged time controls. */
+/** Starting time of a “base” or “base+increment” TimeControl header; null for correspondence or staged time controls. */
 export function parseTimeControlBase(timeControl: string | undefined): number | null {
   const match = /^(\d+)(?:\+\d+)?$/.exec((timeControl ?? "").trim());
   return match ? Number(match[1]) : null;
 }
 
-/** Increment of a « base+increment » TimeControl header; undefined without a readable increment. */
+/** Increment of a “base+increment” TimeControl header; undefined without a readable increment. */
 export function parseTimeControlIncrement(timeControl: string | undefined): number | undefined {
   const match = /^\d+\+(\d+)$/.exec((timeControl ?? "").trim());
   return match ? Number(match[1]) : undefined;
@@ -68,8 +68,8 @@ export type ClockInspection = { status: ClockStatus; clocks: GameClocks | null; 
 
 /**
  * Reads the PGN clocks and explains why they are absent where applicable:
- * - « none »: no `[%clk ...]` comment in the PGN;
- * - « mismatch »: the PGN's moves do not match exactly those of the analysed game.
+ * - “none”: no `[%clk ...]` comment in the PGN;
+ * - “mismatch”: the PGN's moves do not match exactly those of the analysed game.
  */
 export function inspectClocks(
   pgn: string,
@@ -115,7 +115,7 @@ export function inspectClocks(
     return {
       status: "mismatch",
       clocks: null,
-      detail: L(`Pendules ignorées : au demi-coup ${differing + 1}, le PGN note « ${tokens[differing].san} » et l'analyse « ${gameMoves[differing].san} ».`, `Clocks ignored: at half-move ${differing + 1}, the PGN has “${tokens[differing].san}” and the analysis “${gameMoves[differing].san}”.`),
+      detail: L(`Pendules ignorées : au demi-coup ${differing + 1}, le PGN note “${tokens[differing].san}” et l'analyse “${gameMoves[differing].san}”.`, `Clocks ignored: at half-move ${differing + 1}, the PGN has “${tokens[differing].san}” and the analysis “${gameMoves[differing].san}”.`),
     };
   }
   if (tokens.every((token) => token.seconds === null)) {
@@ -154,7 +154,7 @@ export function clockAfterPlies(clocks: GameClocks, plies: number, color: "w" | 
   return clocks.initial;
 }
 
-/** « 9:58 », « 1:02:05 » or, under 10 seconds, « 0:09.8 ». */
+/** “9:58”, “1:02:05” or, under 10 seconds, “0:09.8”. */
 export function formatClock(seconds: number): string {
   if (!Number.isFinite(seconds) || seconds < 0) return "--:--";
   if (seconds < 10) {

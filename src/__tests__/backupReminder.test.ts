@@ -25,7 +25,7 @@ describe("rappel de sauvegarde", () => {
     expect(daysSinceBackup(loadReminderState(), day(45))).toBe(5);
   });
 
-  it("« Plus tard » repousse le rappel de 7 jours", () => {
+  it("“Plus tard” repousse le rappel de 7 jours", () => {
     isBackupReminderDue(true, day(0));
     snoozeBackupReminder(day(31));
     expect(isBackupReminderDue(true, day(37))).toBe(false);

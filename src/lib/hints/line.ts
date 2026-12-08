@@ -8,7 +8,7 @@ import { maskedAim, solutionExplanation } from "./solution";
 
 /**
  * Continuation of the engine line (opponent reply, player's riposte, then opponent move): the gain sometimes only comes at the
- * third move, for example a piece left en prise after an exchange. Returns « then the queen takes your bishop b5 », or null.
+ * third move, for example a piece left en prise after an exchange. Returns “then the queen takes your bishop b5”, or null.
  */
 export function lineFollowUp(candidateFen: string, pv: string[]): string | null {
   if (pv.length < 3) return null;
@@ -66,7 +66,7 @@ export function lineWalkthrough(fen: string, pv: string[], scoreCp?: number | nu
   const full = replayLine(fen, pv.slice(0, MAX_LINE_PLIES));
   if (!full) return null;
   let end = full.length;
-  // « Last move is mine » depends on who opens the line (the opponent opens when the player has just gone wrong).
+  // “Last move is mine” depends on who opens the line (the opponent opens when the player has just gone wrong).
   const lastIsOwn = ((end - 1) % 2 === 0) !== Boolean(options.opponentFirst);
   if (lastIsOwn && end > 2 && (full[end - 1].captured || full[end - 1].promotion)) end--;
   const line = full.slice(0, end);

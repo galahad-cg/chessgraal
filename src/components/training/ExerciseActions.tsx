@@ -27,7 +27,7 @@ export type LineWalk = {
   next: () => void;
 };
 
-/** Browsing of moves already played in « Continuer la partie » mode. */
+/** Browsing of moves already played in “Continuer la partie” mode. */
 export type ExploreNav = {
   view: number;
   length: number;
@@ -36,7 +36,7 @@ export type ExploreNav = {
   next: () => void;
 };
 
-/** Exercise action bar: hints, « Réessayer », next, or navigation in a line / in the game in progress. */
+/** Exercise action bar: hints, “Réessayer”, next, or navigation in a line / in the game in progress. */
 export default function ExerciseActions({
   containerRef,
   mobile,
@@ -92,7 +92,7 @@ export default function ExerciseActions({
   onHint: () => void;
   onRestart: () => void;
   onUndoWrong: () => void;
-  /** Wrong answer to « Which tactical theme? »: « Try again » asks the question again (without the answer already refused). */
+  /** Wrong answer to “Which tactical theme?”: “Try again” asks the question again (without the answer already refused). */
   onRetryQuiz?: (() => void) | null;
   onConclude: () => void;
   onContinue: () => void;
@@ -100,21 +100,21 @@ export default function ExerciseActions({
   quizOpen?: boolean;
   onClose: () => void;
   onNextSameTheme?: () => void;
-  /** Action specific to the current mode (« Valider », « Voir la suite »…): it is placed here, with the other buttons, not in Galahad's bubble. */
+  /** Action specific to the current mode (“Valider”, “Voir la suite”…): it is placed here, with the other buttons, not in Galahad's bubble. */
   modeAction?: { label: string; icon: ReactNode; onClick: () => void; disabled?: boolean } | null;
   /** Answers to Galahad's question; `key` is also their keyboard shortcut. */
-  answers?: { key: string; /** Shown in place of the key (« ? » for the answer the board does not show); the key stays the shortcut. */ keyLabel?: string; label: string; onClick: () => void; /** Written in full, without a letter (tactical theme, arrows turned off); otherwise a letter alone. */ text?: boolean; /** Hover or focus of the button: the board highlights what it designates. */ onHover?: (on: boolean) => void }[];
-  /** « Tes échecs et tes prises ? » in progress: neither hint (it would close the question) nor retry, the buttons are removed. */
+  answers?: { key: string; /** Shown in place of the key (“?” for the answer the board does not show); the key stays the shortcut. */ keyLabel?: string; label: string; onClick: () => void; /** Written in full, without a letter (tactical theme, arrows turned off); otherwise a letter alone. */ text?: boolean; /** Hover or focus of the button: the board highlights what it designates. */ onHover?: (on: boolean) => void }[];
+  /** “Tes échecs et tes prises ?” in progress: neither hint (it would close the question) nor retry, the buttons are removed. */
   candidatesOpen?: boolean;
   /** Question asked by Galahad when the answers are written in full: accessible name of the button group. */
   answersLabel?: string;
-  /** Step in progress of the « answer, then draw arrows » sequence (null = no cue). */
+  /** Step in progress of the “answer, then draw arrows” sequence (null = no cue). */
   step?: 1 | 2 | 3 | null;
-  /** The cue has an arrows step (false: two steps, the last one being « Play the move »). */
+  /** The cue has an arrows step (false: two steps, the last one being “Play the move”). */
   withArrows?: boolean;
 }) {
   const lineIndex = line?.index ?? null;
-  // Question open: neither hint (it would give the answer) nor retry, « Suivant » or « Continuer »; the answers take their place.
+  // Question open: neither hint (it would give the answer) nor retry, “Suivant” or “Continuer”; the answers take their place.
   const answering = answers.length > 0;
   const textAnswers = answers.some((answer) => answer.text);
   const answerButton = (answer: (typeof answers)[number]) => (
@@ -172,7 +172,7 @@ export default function ExerciseActions({
         <>
           {step && <ExerciseSteps step={step} mobile={mobile} withArrows={withArrows} />}
           {/* As long as a preliminary question is asked (opponent, checks and captures: a hint would close it): neither hint (it would give the answer) nor retry, they would be useless: they are removed.
-              Hints 1 (turn), 2 (motif) and 3 (piece); the 4th gives the answer, like the old « Solution » button. */}
+              Hints 1 (turn), 2 (motif) and 3 (piece); the 4th gives the answer, like the old “Solution” button. */}
           {!asksQuestion && !candidatesOpen && !answering && <>
           <HintButton
             given={showSolution ? 3 : Math.max(hintLevel - 1, 0)}
@@ -184,7 +184,7 @@ export default function ExerciseActions({
             suffix={hintWait > 0 && !showSolution ? <span className="hint-wait" aria-hidden="true">{` · ${hintWait}`}</span> : undefined}
           />
 
-          {/* Only a refused move offers to retry (undo that move): a finished exercise is not started over, « Suivant » moves on. */}
+          {/* Only a refused move offers to retry (undo that move): a finished exercise is not started over, “Suivant” moves on. */}
           {(wrong || onRetryQuiz) && <button
             type="button"
             className="primary-button"
@@ -200,7 +200,7 @@ export default function ExerciseActions({
           </button>}
           </>}
 
-          {/* As long as a question is asked, neither « Suivant » nor « Continuer »: they would skip it. */}
+          {/* As long as a question is asked, neither “Suivant” nor “Continuer”: they would skip it. */}
           {textAnswers ? (
             <div className="exercise-answers" role="group" aria-label={answersLabel}>
               {answers.map(answerButton)}

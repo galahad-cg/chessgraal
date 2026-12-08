@@ -6,7 +6,7 @@ const SHOW_AFTER_MS = 500;
 
 /**
  * Placeholder of the Review (summary) while its chunk loads: same order as the real summary
- * (opening line, accuracy and classification table, evaluation curve, figures, « Start »), reusing the Training skeleton's frame.
+ * (opening line, accuracy and classification table, evaluation curve, figures, “Start”), reusing the Training skeleton's frame.
  */
 export function ReviewSkeleton() {
   const [shown, setShown] = useState(false);

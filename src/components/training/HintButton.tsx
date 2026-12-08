@@ -4,7 +4,7 @@ import { ActionIcon } from "./ExerciseFeedback";
 import { L } from "../../lib/hints/core";
 
 /**
- * « Indice n/total [I] » button: the same in exercises, openings and traps (light bulb, eye when the next click gives the solution,
+ * “Indice n/total [I]” button: the same in exercises, openings and traps (light bulb, eye when the next click gives the solution,
  * I key). The shortcut is triggered by `useActionShortcuts` on the buttons' container.
  * `given`: hints already given; `total`: number of hints; `solution`: the next click shows the solution (eye icon).
  */

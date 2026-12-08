@@ -4,7 +4,7 @@ const started = "2026-11-19T10:00:00Z";
 const now = new Date("2026-11-19T10:05:00Z");
 
 describe("sessionEnd", () => {
-  it("une séance terminée s'arrête à la dernière réponse, pas au clic sur « Suivant »", () => {
+  it("une séance terminée s'arrête à la dernière réponse, pas au clic sur “Suivant”", () => {
     const answered = Date.parse("2026-11-19T10:00:20Z");
     const end = sessionEnd("completed", started, answered, now);
     expect(end.getTime()).toBe(answered);

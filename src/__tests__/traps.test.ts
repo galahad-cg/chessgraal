@@ -48,7 +48,7 @@ describe("pièges d'ouverture", () => {
     expect(userMoveCount(legal, variantLine(legal, { ply: 9, reply: "Ne7", then: ["Bxf7#"] }))).toBe(userMoveCount(legal) - 1);
   });
 
-  it("les pièges « dame » finissent sur la prise de la dame adverse", () => {
+  it("les pièges “dame” finissent sur la prise de la dame adverse", () => {
     const traps = TRAPS.filter((trap) => trap.goal === "dame");
     expect(traps.length).toBeGreaterThan(1);
     for (const trap of traps) {

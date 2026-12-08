@@ -28,7 +28,7 @@ export type LibraryCardProps = {
   /** Number of personal notes on the game. */
   notes: number;
   onAnalyze: (game: LibraryGame) => void;
-  /** A selection is in progress: touching the card or « Analyser » (de)selects it instead of opening the game, so that a stray click does not start an analysis. */
+  /** A selection is in progress: touching the card or “Analyser” (de)selects it instead of opening the game, so that a stray click does not start an analysis. */
   selecting: boolean;
   onToggle: (gameId: string) => void;
   /** Card that the analysis banner has just brought the user back to: highlighted for a few seconds. */
@@ -44,7 +44,7 @@ export const LibraryCard = memo(function LibraryCard({ game, summary, analyzed, 
   const toggleShort = selected ? L('Retirer', 'Remove') : toggleLabel;
   const open = () => (selecting ? onToggle(game.id) : onAnalyze(game));
   const versus = L(`${game.white} contre ${game.black}`, `${game.white} vs ${game.black}`);
-  // Long press with a finger: (de)selects the card, as in a gallery; the « click » that follows the release is ignored.
+  // Long press with a finger: (de)selects the card, as in a gallery; the “click” that follows the release is ignored.
   const press = useRef<{ timer: number; x: number; y: number; fired: boolean } | null>(null);
   const endPress = () => { if (press.current) window.clearTimeout(press.current.timer); };
   useEffect(() => endPress, []);

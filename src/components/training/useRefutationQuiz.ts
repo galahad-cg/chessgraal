@@ -5,8 +5,8 @@ import { recordThreatAnswer } from "../../lib/threatReading";
 import type { WrongAttempt } from "./exerciseTypes";
 
 /**
- * « Trouve la réfutation »: after a refused move that loses material or gets mated, Galahad first asks
- * what the opponent replies (A, B, C or « ? »); arrow, marked squares and explanation arrive only after the answer.
+ * “Trouve la réfutation”: after a refused move that loses material or gets mated, Galahad first asks
+ * what the opponent replies (A, B, C or “?”); arrow, marked squares and explanation arrive only after the answer.
  * `fen` is the position after the refused move, opponent to move.
  */
 export function useRefutationQuiz({ wrong, fen, message, enabled = true }: { wrong: WrongAttempt | null; fen: string; message: string; enabled?: boolean }) {

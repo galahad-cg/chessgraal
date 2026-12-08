@@ -13,7 +13,7 @@ type Props = {
   diagnosis: Diagnosis;
   /** True during a training session: we do not change exercise along the way. */
   busy: boolean;
-  /** « Ta Défense Philidor te coûte 0.6 pion en moyenne »: the costliest opening, or null. */
+  /** “Ta Défense Philidor te coûte 0.6 pion en moyenne”: the costliest opening, or null. */
   openingCost?: string | null;
   /** Line about the opening where you most often leave theory with a mistake. */
   theoryExit?: string | null;

@@ -59,7 +59,7 @@
    ========================================================= */
 .app-sidebar { background:var(--app-surface); border-right:1px solid var(--app-border); }
 .app-tab { color:var(--c-text2); }
-/* No « stuck » hover on touch screens: after a tap, the tab left would remain highlighted as if it were active. */
+/* No “stuck” hover on touch screens: after a tap, the tab left would remain highlighted as if it were active. */
 @media (hover: hover) { .app-tab:hover:not(:disabled) { border-color:transparent; background:var(--app-surface-raised); color:var(--c-strong); } }
 .app-tab.active { border-color:transparent; background:var(--app-accent-soft); color:var(--c-strong); }
 .app-tab.active svg { color:var(--app-green); }
@@ -113,7 +113,7 @@
 .skeleton-metrics { display:grid; grid-template-columns:repeat(2, 1fr); gap:8px; }
 .skeleton-actions { display:none; }
 .skeleton-link { align-self:center; height:10px; }
-/* Review summary: table of rows, curve, « Start » button. */
+/* Review summary: table of rows, curve, “Start” button. */
 .skeleton-table { display:flex; flex-direction:column; gap:3px; }
 .skeleton-row { height:30px; border-radius: var(--app-radius-sm); }
 .skeleton-graph { height:110px; border-radius: var(--app-radius-md); }

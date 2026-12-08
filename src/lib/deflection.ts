@@ -120,7 +120,7 @@ export function deflectionTheme(kind: Deflection["kind"]): string {
   return { overload: "une surcharge", deflection: "une déviation", removal: "une élimination du défenseur" }[kind];
 }
 
-/** The sentence, without a capital or full stop: `owner` says whose the defender is (« ton », « son », or « le » when we do not know who is reading). */
+/** The sentence, without a capital or full stop: `owner` says whose the defender is (“ton”, “son”, or “le” when we do not know who is reading). */
 export function deflectionText({ kind, lure, reply, blow, mate }: Deflection, owner: "ton" | "son" | "le"): string {
   if (getActiveLanguage() !== "fr") {
     const english = (type: string) => `${ENGLISH_OWNERS[owner]} ${ENGLISH_NAMES[type]}`;

@@ -1,4 +1,4 @@
-/* Themes: « tournoi » (displayed « Sienne », default; it also applies without the data-app-theme attribute), « tokyo » and « vert » (colours --c-*, board --board-*, metallic pieces --pc-*). The interface colours all go through these --c-* variables. */:root[data-app-theme="tokyo"] {
+/* Themes: “tournoi” (displayed “Sienne”, default; it also applies without the data-app-theme attribute), “tokyo” and “vert” (colours --c-*, board --board-*, metallic pieces --pc-*). The interface colours all go through these --c-* variables. */:root[data-app-theme="tokyo"] {
   /* Tokyo Night */
   --c-bg: #16161e; --c-surf: #1a1b26; --c-surf2: #1f2335; --c-surf3: #292e42;
   --c-line: #2f334d; --c-line2: #3b4261;
@@ -8,7 +8,7 @@
   --board-light: #c0caf5; --board-dark: #5f6da6; --lm-w: #19e6ff; --lm-b: #ff9e64; --arrow-choice: #9ece6a;
   /* Galahad's bubble in the Review: neutral slate grey, so that the avatar (verdict colour) stands out. */
   --c-coach: #aab3d1;
-  /* « Metallic » pieces: black and white take up the theme's favicon tints (Galahad's knight included); steel white here (ivory for Sienne, grey-white for Brocéliande). */
+  /* “Metallic” pieces: black and white take up the theme's favicon tints (Galahad's knight included); steel white here (ivory for Sienne, grey-white for Brocéliande). */
   --pc-outline: #0a1018; --pc-outline-w: 2.4;
   --pc-w-fill: #93aec5; --pc-w-rim: #e9f3fa; --pc-w-shine: #dfe7ee; --pc-w-shade: #849db1; --pc-w-detail: #eff3f6;
   --pc-b-fill: #28313d; --pc-b-rim: #d2c5b3; --pc-b-shine: #6e6256; --pc-b-shade: #1d242c; --pc-b-detail: #d2c5b3;
@@ -25,7 +25,7 @@
   --pc-outline: #0d0907; --pc-outline-w: 2.4;
   --pc-w-fill: #d9cbb6; --pc-w-rim: #f6eee2; --pc-w-shine: #f4efe9; --pc-w-shade: #c3b7a4; --pc-w-detail: #f9f7f4;
   --pc-b-fill: #261f1a; --pc-b-rim: #d2c5b3; --pc-b-shine: #6e6256; --pc-b-shade: #1b1511; --pc-b-detail: #d2c5b3;
-}/* Light themes (« clair » = light Sienne, « broceliande-clair »; App.tsx sets data-app-scheme="light"): what they have in common (state colours, move classes, soft shadows tinted by --shadow-rgb); each one's palette follows. */:root[data-app-scheme="light"] {
+}/* Light themes (“clair” = light Sienne, “broceliande-clair”; App.tsx sets data-app-scheme="light"): what they have in common (state colours, move classes, soft shadows tinted by --shadow-rgb); each one's palette follows. */:root[data-app-scheme="light"] {
   color-scheme: light;
   --c-strong: #14100d; --c-good-text: #17703d; --c-bad-text: #b3261e;
   --c-danger-bg: #fbe9e6; --c-danger-bg-hover: #f6d6d1; --c-danger-line: #e2aaa3; --c-danger-line-hover: #c9776d; --c-danger-text: #a12a1f;
@@ -35,7 +35,7 @@
   --cls-brilliant: #1c8fb8; --cls-great: #3a63c4; --cls-best: #3d8a1e; --cls-excellent: #5f8f1f; --cls-good: #6b7494; --cls-book: #9a6f3f;
   --cls-inaccuracy: #b07a14; --cls-miss: #b5651c; --cls-mistake: #d2561b; --cls-blunder: #c8324f;
 }:root[data-app-theme="clair"] {
-  /* Light Sienne: warm paper, almost white cards, terracotta accent with white text. Board and pieces as in « Sienne ». */
+  /* Light Sienne: warm paper, almost white cards, terracotta accent with white text. Board and pieces as in “Sienne”. */
   --c-bg: #f0eadf; --c-surf: #faf6ee; --c-surf2: #f5efe4; --c-surf3: #e9dfcf;
   --c-line: #ddd1bc; --c-line2: #cbbca3;
   --c-text: #2a211b; --c-text2: #4a3d33; --c-mut: #6b5d50; --c-mut2: #6a5c4f;
@@ -54,7 +54,7 @@
   --pc-w-fill: #d9cbb6; --pc-w-rim: #f6eee2; --pc-w-shine: #f4efe9; --pc-w-shade: #c3b7a4; --pc-w-detail: #f9f7f4;
   --pc-b-fill: #523720; --pc-b-rim: #ecdab0; --pc-b-shine: #8b6a40; --pc-b-shade: #35230f; --pc-b-detail: #ecdab0;
 }:root[data-app-theme="broceliande-clair"] {
-  /* Light Brocéliande: neutral off-white, white cards, green accent with white text. Board and pieces as in « Brocéliande ». */
+  /* Light Brocéliande: neutral off-white, white cards, green accent with white text. Board and pieces as in “Brocéliande”. */
   --c-bg: #ebeae3; --c-surf: #f7f6f1; --c-surf2: #f1f0ea; --c-surf3: #e3e1d8;
   --c-line: #d9d7cc; --c-line2: #c3c0b4;
   --c-text: #262522; --c-text2: #45433e; --c-mut: #66645d; --c-mut2: #64625b;
@@ -67,13 +67,13 @@
   --c-acc2: #a87d00;
   --c-coach: #66645d;
   --board-light: #e0dfc6; --board-dark: #758d5d; --lm-w: #e6e18a; --lm-b: #d8d078; --arrow-w: #4d66c0; --arrow-b: #4860b6; --arrow-cue: #4b8fbd; --arrow-choice: #4b8fbd; --lm-fill: 45%; --lm-thick: 0px; --lm-edge-light: transparent; --lm-edge-dark: transparent;
-  /* Galahad's warm brown knight, as in « light Sienne ». */
+  /* Galahad's warm brown knight, as in “light Sienne”. */
   --pc-outline: #241608; --pc-outline-w: 2.4;
   --pc-w-fill: #c9c7c0; --pc-w-rim: #f1f0ec; --pc-w-shine: #efeeec; --pc-w-shade: #b5b3ad; --pc-w-detail: #f7f7f6;
   --pc-b-fill: #523720; --pc-b-rim: #ecdab0; --pc-b-shine: #8b6a40; --pc-b-shade: #35230f; --pc-b-detail: #ecdab0;
 }/* Light themes: white cards that stand out from the paper by a soft tinted shadow, instead of a simple hairline. */:root[data-app-scheme="light"] .library-card,
 :root[data-app-scheme="light"] .segmented { box-shadow: 0 1px 2px rgb(var(--shadow-rgb) / .06), 0 8px 18px -12px rgb(var(--shadow-rgb) / .28); }:root[data-app-scheme="light"] .library-card:hover { box-shadow: 0 1px 2px rgb(var(--shadow-rgb) / .08), 0 12px 22px -12px rgb(var(--shadow-rgb) / .36); }/* Light themes: Galahad and his bubble without a dark halo or heavy shadow (designed for the black background); light shadows instead. */:root[data-app-scheme="light"] .coach-avatar { box-shadow: 0 0 0 1px color-mix(in srgb, var(--coach-tint) 45%, transparent), 0 3px 8px -3px rgb(var(--shadow-rgb) / .35); }:root[data-app-scheme="light"] .coach-bubble,
-:root[data-app-scheme="light"] .coach-message:not(.asleep) .coach-bubble { border-width: 1.5px; box-shadow: 2px 2px 0 rgb(0 0 0 / .26); }/* Light themes: « classic comic », cream paper barely tinted by the verdict, ink outline; the tail follows the same tints. */:root[data-app-scheme="light"] .coach-message:not(.asleep) { --bub-fill: color-mix(in srgb, var(--coach-tint) 5%, #f7efdd); --bub-edge: color-mix(in srgb, var(--coach-tint) 18%, #17120d); }/* Light themes: light avatar disc (cream tinted by the verdict) with a thin ring, instead of the black disc with a halo; the white knight (player as White) too, its dark outline keeps it legible. */:root[data-app-scheme="light"] .coach-avatar:not([data-white]),
+:root[data-app-scheme="light"] .coach-message:not(.asleep) .coach-bubble { border-width: 1.5px; box-shadow: 2px 2px 0 rgb(0 0 0 / .26); }/* Light themes: “classic comic”, cream paper barely tinted by the verdict, ink outline; the tail follows the same tints. */:root[data-app-scheme="light"] .coach-message:not(.asleep) { --bub-fill: color-mix(in srgb, var(--coach-tint) 5%, #f7efdd); --bub-edge: color-mix(in srgb, var(--coach-tint) 18%, #17120d); }/* Light themes: light avatar disc (cream tinted by the verdict) with a thin ring, instead of the black disc with a halo; the white knight (player as White) too, its dark outline keeps it legible. */:root[data-app-scheme="light"] .coach-avatar:not([data-white]),
 :root[data-app-scheme="light"] .coach-avatar[data-white] { color: var(--coach-tint); background: radial-gradient(circle at 50% 38%, color-mix(in srgb, var(--coach-tint) 12%, var(--c-surf2)), color-mix(in srgb, var(--coach-tint) 32%, var(--c-surf2)) 78%); box-shadow: 0 0 0 1.5px color-mix(in srgb, var(--coach-tint) 70%, var(--c-surf)), 0 3px 8px -3px rgb(var(--shadow-rgb) / .35); }/* Avatar's play/replay badge: ring in the background colour and white icon, not the almost black ring of the dark theme. *//* Sleeping Galahad: pale blue-grey bubble (the dark theme keeps it midnight blue, see 05-coach-galahad.css). */:root[data-app-scheme="light"] .coach-message.asleep { --coach-tint: var(--sleep); }:root[data-app-scheme="light"] .coach-zzz i { color: color-mix(in srgb, var(--sleep) 85%, #000); }:root[data-app-scheme="light"] .coach-message.asleep .coach-bubble { border-color: color-mix(in srgb, var(--sleep) 45%, transparent); background: linear-gradient(150deg, color-mix(in srgb, var(--sleep) 12%, #f6f3ec), color-mix(in srgb, var(--sleep) 22%, #f1eee6)); box-shadow: 0 1px 2px rgb(var(--shadow-rgb) / .08), 0 8px 18px -12px rgb(var(--shadow-rgb) / .32); color: color-mix(in srgb, var(--sleep) 40%, #1f1f1f); }:root[data-app-scheme="light"] .coach-message.asleep .coach-tail::before { background: color-mix(in srgb, var(--sleep) 45%, #f1eee6); }:root[data-app-scheme="light"] .coach-message.asleep .coach-tail::after { background: color-mix(in srgb, var(--sleep) 17%, #f3f0e9); }:root[data-app-scheme="light"] .coach-avatar-badge-action { color: #fff; box-shadow: 0 0 0 2px var(--c-surf), 0 1px 4px rgb(var(--shadow-rgb) / .35); }/* Knight's eye and mouth (black as well as white, same palette as the pieces): almost the mood colour, without a halo; the darkened outline is enough to set them off from the body. */:root[data-app-scheme="light"] .coach-avatar :is(.coach-knight-eye, .coach-mouth) { fill: color-mix(in srgb, var(--iris) 88%, #fff); stroke: color-mix(in srgb, var(--iris) 60%, #000); filter: none; }:root[data-app-theme="broceliande"] {
   /* Green and white: green and cream board, neutral charcoal interface, green accent with dark text. */
   --c-bg: #262522; --c-surf: #2b2926; --c-surf2: #34312d; --c-surf3: #403d38;
@@ -186,7 +186,7 @@ body,
   min-width: 320px;
   min-height: 100%;
   margin: 0;
-}/* On mobile, 100vh is the « address bar collapsed » height: taller than the visible screen, it made the whole page scroll.
+}/* On mobile, 100vh is the “address bar collapsed” height: taller than the visible screen, it made the whole page scroll.
    .app-shell fits in 100dvh and handles its own scrolling: the document never scrolls. */html,
 body {
   overflow: hidden;
@@ -252,5 +252,5 @@ select:focus-visible {
   overflow: hidden;
   background: transparent;
 }
-/* Setting « Highlight last move » off (default): every last-move square layer fades to transparent (see lastMove.ts). */
+/* Setting “Highlight last move” off (default): every last-move square layer fades to transparent (see lastMove.ts). */
 :root[data-last-move="off"] { --lm-alpha: 0%; }

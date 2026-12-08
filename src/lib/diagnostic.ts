@@ -1,14 +1,14 @@
 /**
  * Personal diagnosis: recurring weaknesses, fragile phases and trend.
  *
- * This module is deliberately « pure »: it reads neither `localStorage`, nor the engine, nor chess.js. It works
+ * This module is deliberately “pure”: it reads neither `localStorage`, nor the engine, nor chess.js. It works
  * only from the already analysed moves (`ReviewMove`) of the followed player, which makes it testable and free of
  * side effects. All the categories below are Chessgraal HEURISTICS based on the classification of moves,
  * the expected-score loss and the motifs already detected; they do not prove the cause of a mistake.
  *
- * Reminder on the motifs of `tactical.ts`: only « piece possibly left en prise » and « missed mate in one »
- * describe a MISTAKE by the player. « Fork », « pin » and « discovered check » describe what their move
- * created; they are never counted as weaknesses, but feed the « strengths » (`computeStrengths`).
+ * Reminder on the motifs of `tactical.ts`: only “piece possibly left en prise” and “missed mate in one”
+ * describe a MISTAKE by the player. “Fork”, “pin” and “discovered check” describe what their move
+ * created; they are never counted as weaknesses, but feed the “strengths” (`computeStrengths`).
  */
 import { accuracyFromExpectedLosses, moveExpectedLoss } from "./accuracy";
 import { average, round1 } from "./numbers";
@@ -115,9 +115,9 @@ export function collectionProtocol(analyzedGames: number, playerName: string): s
   const name = playerName.trim() || getDefaultPlayer() || L("ton pseudo (à renseigner dans les réglages)", "your username (set it in Settings)");
   return [
     analyzedGames === 0
-      ? L(`Aucune partie analysée n'est attribuée à « ${name} » pour l'instant.`, `No analysed game is assigned to “${name}” yet.`)
+      ? L(`Aucune partie analysée n'est attribuée à “${name}” pour l'instant.`, `No analysed game is assigned to “${name}” yet.`)
       : L(
-          `Seulement ${analyzedGames} partie(s) analysée(s) pour « ${name} » : le diagnostic en demande au moins ${MIN_GAMES_FOR_DIAGNOSIS}, idéalement 10.`,
+          `Seulement ${analyzedGames} partie(s) analysée(s) pour “${name}” : le diagnostic en demande au moins ${MIN_GAMES_FOR_DIAGNOSIS}, idéalement 10.`,
           `Only ${analyzedGames} analysed game${analyzedGames === 1 ? "" : "s"} for “${name}”: the diagnosis needs at least ${MIN_GAMES_FOR_DIAGNOSIS}, ideally 10.`,
         ),
     L(
@@ -139,7 +139,7 @@ export function collectionProtocol(analyzedGames: number, playerName: string): s
 
 /**
  * Diagnosis of the player's main weaknesses from their analysed games.
- * - Fewer than `MIN_GAMES_FOR_DIAGNOSIS` games: « insufficient » status, provisional observations and data-collection protocol.
+ * - Fewer than `MIN_GAMES_FOR_DIAGNOSIS` games: “insufficient” status, provisional observations and data-collection protocol.
  * - Priorities are sorted: recurring first, then level (P0, P1, P3), then frequency per game.
  * - A weakness whose moves are more than 60 % already covered by a retained priority is not repeated.
  */

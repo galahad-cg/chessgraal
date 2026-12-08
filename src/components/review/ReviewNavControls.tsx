@@ -74,7 +74,7 @@ export default function ReviewNavControls({
   /** Mobile: opens the move's note (the desktop note area has no room in the phone's tight layout). */
   /** Mobile: long press on a strip move → note of that move. */
   onNote?: { open: (ply: number) => void; has: (ply: number) => boolean };
-  /** The variation was opened by Galahad: its cross (✕) closes it, the bar's « back » button would be redundant. */
+  /** The variation was opened by Galahad: its cross (✕) closes it, the bar's “back” button would be redundant. */
   coachCloses?: boolean;
 }) {
   const cueNext = useFirstStepCue(lineLength !== null, candidates.ply <= 0);

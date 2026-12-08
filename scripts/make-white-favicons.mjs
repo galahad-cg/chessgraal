@@ -1,4 +1,4 @@
-// Generates the « white Galahad » favicons (public/favicon-*-white.svg) from the black favicons: same template, theme's tile and eye,
+// Generates the “white Galahad” favicons (public/favicon-*-white.svg) from the black favicons: same template, theme's tile and eye,
 // white knight tinted according to the theme. To rerun if a black favicon changes.
 import { readFile, writeFile } from "node:fs/promises";
 

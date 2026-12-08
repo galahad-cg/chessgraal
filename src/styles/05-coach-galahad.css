@@ -105,7 +105,7 @@
 .gloss-term { display: inline; font: inherit; font-weight: 700; color: var(--c-acc-text); background: none; border: 0; padding: 0; margin: 0; cursor: pointer; text-decoration: underline solid color-mix(in srgb, var(--c-acc-text) 55%, transparent) 1.5px; text-underline-offset: 3px; -webkit-tap-highlight-color: transparent; }
 /* Term being typed: already bold and in the accent colour, only the line comes at the end. */
 .gloss-term-pending { display: inline-block; font-weight: 700; color: var(--c-acc-text); }
-/* Term of the comment (it draws on the board): a badge; the motif named at the end of the bubble (« Motif: Fork. ») keeps the underline. */
+/* Term of the comment (it draws on the board): a badge; the motif named at the end of the bubble (“Motif: Fork.”) keeps the underline. */
 .gloss-chip { padding: 0 7px; border-radius: var(--radius-pill); background: color-mix(in srgb, var(--c-acc-text) 16%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--c-acc-text) 38%, transparent); text-decoration: none; }
 .gloss-chip:hover, .gloss-chip[aria-expanded="true"] { background: color-mix(in srgb, var(--c-acc-text) 28%, transparent); }
 /* While typing, the badge reserves its place but is not drawn yet: it appears with the clickable term. */
@@ -149,7 +149,7 @@
 .coach-avatar[data-robot][data-mood="doubtful"] .coach-knight-eye { animation: coach-skeptic-eye 1.8s ease-in-out 1; }
 @keyframes coach-skeptic { 0%, 100% { transform: none; } 30%, 70% { transform: rotate(-5deg) translateY(.5px); } }
 @keyframes coach-skeptic-eye { 0%, 100% { transform: rotate(5deg) scaleY(.7); } 30%, 70% { transform: rotate(5deg) scaleY(.4) translateX(-.5px); } }
-/* Annoyed (mistake): a small sharp head movement, twice, like a « tsk », with the eye tightening. */
+/* Annoyed (mistake): a small sharp head movement, twice, like a “tsk”, with the eye tightening. */
 .coach-avatar[data-robot][data-mood="angry"] .coach-knight, .coach-avatar:not([data-robot])[data-mood="angry"] .coach-talk { animation: coach-annoyed .9s ease-in-out 1; }
 .coach-avatar[data-robot][data-mood="angry"] .coach-knight-eye { animation: coach-annoyed-eye .9s ease-in-out 1; }
 @keyframes coach-annoyed { 0%, 100% { transform: none; } 12% { transform: rotate(-3.5deg); } 26% { transform: rotate(3.5deg); } 40% { transform: rotate(-2.5deg); } 54% { transform: rotate(2deg); } 68% { transform: none; } }
@@ -209,12 +209,12 @@
 .coach-avatar[data-life="won"] .coach-crown { display: inline; animation: life-crown 1s cubic-bezier(.3, 0, .4, 1) .05s both; }
 /* Asleep during the mate given: the crown and the smile stay in place, nothing replays on waking (`data-settled`, see ExerciseFeedback.tsx). */
 .coach-avatar[data-life="won"][data-settled] :is(.coach-crown, .coach-smile) { animation: none; }
-/* Mate given: no head swaying (« pleased » mood, knight…) while the mate is played on the board. Once the crown is in place (0.7 s), Galahad redoes exactly the celebration of the best move by a knight: kick, wink, big smile, and the glint that sweeps over his body at the same time as the crown's. */
+/* Mate given: no head swaying (“pleased” mood, knight…) while the mate is played on the board. Once the crown is in place (0.7 s), Galahad redoes exactly the celebration of the best move by a knight: kick, wink, big smile, and the glint that sweeps over his body at the same time as the crown's. */
 .coach-avatar[data-winning][data-style] :is(.coach-knight, .coach-talk) { animation: none; }
 .coach-avatar[data-robot][data-life="won"][data-winning]:not([data-settled]) .coach-knight { animation: coach-rear 2.2s cubic-bezier(.3, 1.3, .5, 1) .7s 1 both; }
 .coach-avatar[data-robot][data-life="won"]:not([data-settled]) .coach-knight-eye { animation: coach-wink-won 2.2s ease-in-out .7s 1 both; transform-origin: center; }
 .coach-avatar[data-robot][data-life="won"]:not([data-settled]) .coach-knight-glint { animation: coach-knight-glint .8s ease-in-out .65s 1 both; }
-/* Glint on the crown, synchronised with the body's (same start, same duration). Both, like the kick (high point at 1.05 s), are halfway through their sweep at the mate's « clack » (see `REAR_PEAK_MS` in ExerciseFeedback.tsx). */
+/* Glint on the crown, synchronised with the body's (same start, same duration). Both, like the kick (high point at 1.05 s), are halfway through their sweep at the mate's “clack” (see `REAR_PEAK_MS` in ExerciseFeedback.tsx). */
 .coach-glint { opacity: 0; }
 .coach-avatar[data-life="won"]:not([data-settled]) .coach-glint { animation: life-glint .8s ease-in-out .65s both; }
 @keyframes life-glint { 0% { opacity: 0; translate: -9px 0; } 25% { opacity: .85; } 75% { opacity: .85; } 100% { opacity: 0; translate: 9px 0; } }

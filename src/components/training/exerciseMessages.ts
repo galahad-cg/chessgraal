@@ -13,10 +13,10 @@ export function puzzleRatingDelta(after: PuzzleState | null, before: number): st
   return after ? ` ${L("Classement", "Rating")} ${after.rating} (${after.rating >= before ? "+" : "−"}${Math.abs(after.rating - before)}).` : "";
 }
 
-/** The best move was found: it is said as it is, without an interjection (« Bien vu », « Oui »…) that would only lengthen the bubble. */
+/** The best move was found: it is said as it is, without an interjection (“Bien vu”, “Oui”…) that would only lengthen the bubble. */
 const bestMoveLine = (san: string) => L(`${san} est le meilleur coup.`, `${san} is the best move.`);
 
-/** Move accepted: the move played is named, then the « why » (the start of the explanation repeats the move already named). */
+/** Move accepted: the move played is named, then the “why” (the start of the explanation repeats the move already named). */
 export function acceptedMoveMessage(san: string, comparison: ReturnType<typeof compareCandidate>, explanation: string, bestSan?: string): string {
   if (comparison.isBest) return `${bestMoveLine(san)}${reasonTail(explanation)}`;
   // The move is only acceptable: the best one, which the player did not find, is named (and marked with an arrow on the board).
@@ -49,7 +49,7 @@ export function mateLineStatus({ move, stepIndex, stepExpectedUci, playedUci, ca
   return { mateTarget, candidateMateLength, offMateLine };
 }
 
-/** « Solution » message: the expected best move and its explanation. */
+/** “Solution” message: the expected best move and its explanation. */
 export function solutionAnnouncement(move: ReviewMove, currentStepFen: string, stepExpectedUci: string | null): string {
   const solutionUci = stepExpectedUci ?? move.bestUci ?? move.pv?.[0];
   let solutionSan = move.bestSan;

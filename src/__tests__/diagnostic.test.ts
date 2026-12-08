@@ -22,7 +22,7 @@ import { phasesForMoves } from "../lib/phases";
 import type { MoveClass, ReviewMove, TacticalMotifType } from "../lib/types";
 import { setDefaultPlayer } from "../lib/defaultPlayer";
 
-// The followed nickname is no longer hard-coded: this file's fixtures play under « Joueur1 ».
+// The followed nickname is no longer hard-coded: this file's fixtures play under “Joueur1”.
 beforeEach(() => setDefaultPlayer("Joueur1"));
 
 const OPENING_FEN = (ply: number) => `rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 ${ply}`;
@@ -206,7 +206,7 @@ describe("matchesWeakness", () => {
     expect(matchesWeakness("safety", playerMove({ cls: "mistake", motifs: ["hanging-piece"] }))).toBe(true);
   });
 
-  it("ne compte pas une pièce « en prise » quand le coup n'a rien coûté", () => {
+  it("ne compte pas une pièce “en prise” quand le coup n'a rien coûté", () => {
     expect(matchesWeakness("safety", playerMove({ cls: "good", motifs: ["hanging-piece"] }))).toBe(false);
     expect(matchesWeakness("safety", playerMove({ cls: "best", motifs: ["hanging-piece"] }))).toBe(false);
   });
@@ -292,7 +292,7 @@ describe("buildDiagnosis", () => {
     expect(diagnosis.gamesWithoutBlunder).toBe(2);
   });
 
-  it("marque « à surveiller » une faiblesse qui n'est pas répétée", () => {
+  it("marque “à surveiller” une faiblesse qui n'est pas répétée", () => {
     const analyses = Array.from({ length: 5 }, (_, n) => analysis(`g${n}`, standardMoves(n === 0 ? { 21: BLUNDER } : {})));
     const [first] = buildDiagnosis(samplesFrom(analyses), "").weaknesses;
     expect(first.id).toBe("safety");
@@ -300,7 +300,7 @@ describe("buildDiagnosis", () => {
   });
 
   it("ne répète pas une faiblesse déjà couverte par une priorité retenue", () => {
-    // Each blunder starts from a winning position: « avantage gâché » covers « sécurité » and must not be doubled.
+    // Each blunder starts from a winning position: “avantage gâché” covers “sécurité” and must not be doubled.
     const winningBlunder: MoveOptions = { ...BLUNDER, before: 500, after: -400 };
     const analyses = Array.from({ length: 5 }, (_, n) => analysis(`g${n}`, standardMoves({ 21: winningBlunder })));
     const ids = buildDiagnosis(samplesFrom(analyses), "").weaknesses.map((item) => item.id);

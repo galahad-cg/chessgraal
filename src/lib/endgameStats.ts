@@ -78,7 +78,7 @@ export function costliestEndgame(stats: EndgameStat[]): EndgameStat | null {
   return worst && worst.lossPawns >= ENDGAME_COST_MIN_PAWNS ? worst : null;
 }
 
-/** « Your rook endgame costs you 0.9 pawn on average ». */
+/** “Your rook endgame costs you 0.9 pawn on average”. */
 export function endgameCostLine(stat: EndgameStat): string {
   const pawns = stat.lossPawns.toFixed(1);
   return L(

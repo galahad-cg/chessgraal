@@ -4,7 +4,7 @@ import type { LibraryGame } from '../../lib/library';
 import { L } from '../../lib/hints/core';
 import { useI18n } from '../../hooks/useI18n';
 
-/** Bulk-actions bar: selection, status and error. The progress and « Arrêter » of the running analysis are in the shared `AnalysisDock` banner. */
+/** Bulk-actions bar: selection, status and error. The progress and “Arrêter” of the running analysis are in the shared `AnalysisDock` banner. */
 export default function LibraryBulkToolbar({
   selectedGames,
   analysisBusy,

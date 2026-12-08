@@ -24,7 +24,7 @@ const POSITION_BANDS = [
   { from: -Infinity, fr: "perdue", en: "lost" },
 ] as const;
 
-/** Number of scale notches lost from which the position « swings » rather than « becomes » worse. */
+/** Number of scale notches lost from which the position “swings” rather than “becomes” worse. */
 const BIG_SWING_BANDS = 3;
 
 const bandIndex = (cp: number) => POSITION_BANDS.findIndex((band) => cp >= band.from);
@@ -32,7 +32,7 @@ const bandIndex = (cp: number) => POSITION_BANDS.findIndex((band) => cp >= band.
 /** Notches of the verbal scale lost between the best move and the move played (0 if the position stays in the same notch). */
 export const bandsLost = (scores: ScoreComparison) => Math.max(0, bandIndex(scores.playedCp) - bandIndex(scores.bestCp));
 
-/** Quality of the position in one word (« equal », « slightly worse »…), in the active language. */
+/** Quality of the position in one word (“equal”, “slightly worse”…), in the active language. */
 export const positionWord = (cp: number) => L(POSITION_BANDS[bandIndex(cp)].fr, POSITION_BANDS[bandIndex(cp)].en);
 
 /** Last line of a refused move, without figures: beginning of the sentences of `scoreSentence` (the panel recognises them to display them apart). */
@@ -47,10 +47,10 @@ export function scoreSentence(scores: ScoreComparison): string {
     L(`Le meilleur coup faisait un peu mieux, mais ta position reste ${played}.`, `The best move did slightly better, but your position stays ${played}.`),
     L(`Le meilleur coup était un peu plus précis, mais ta position reste ${played}.`, `The best move was a little more precise, but your position stays ${played}.`),
   ], seed);
-  // Severity is said in the verb: one notch lost « becomes », three notches or more (winning → equal, equal → lost…) « swings ».
+  // Severity is said in the verb: one notch lost “becomes”, three notches or more (winning → equal, equal → lost…) “swings”.
   const swing = bandsLost(scores) >= BIG_SWING_BANDS;
   const becomes = swing ? L("bascule et devient", "flips and becomes") : L("devient", "becomes");
-  // The best move did not leave a good position (« the best move gave a slightly worse position » reads as if it were a bad move):
+  // The best move did not leave a good position (“the best move gave a slightly worse position” reads as if it were a bad move):
   // we say that the position was already below equal, and that the best move only limited the damage.
   if (scores.bestCp < POSITION_BANDS[3].from) return pick("score-shift-behind", [
     L(`Avec le meilleur coup, ta position restait ${best} ; ici, elle ${becomes} ${played}.`, `With the best move, your position would have stayed ${best}; here it ${becomes} ${played}.`),
@@ -259,14 +259,14 @@ export function replyExplanation(candidateFen: string, replyUci: string, pv?: st
   if (!move) return null;
   if (chess.isCheckmate()) return L(`Réponse : ${move.san.replace("#", "")}, échec et mat.`, `Reply: ${move.san.replace("#", "")}, checkmate.`);
   const capturing = move.captured ? L(` pour capturer ${PIECE_ARTICLES[move.captured]} ${PIECE_NAMES[move.captured]}`, ` to capture ${PIECE_ARTICLES[move.captured]} ${PIECE_NAMES[move.captured]}`) : "";
-  // The move's « + » already says the check, on screen as by voice.
+  // The move's “+” already says the check, on screen as by voice.
   const check = chess.isCheck();
   const promotion = move.promotion ? L(` en promouvant en ${PIECE_NAMES[move.promotion]}`, ` promoting to a ${PIECE_NAMES[move.promotion]}`) : "";
   const findings: Finding[] = describeThreatFindings(chess, move.to, move.color);
   // The player took at least as much on this square: the recapture is an exchange, not a piece that falls.
   const retaken = Boolean(move.captured && playerCaptured && context?.playedTo === move.to && PIECE_VALUES[playerCaptured as keyof typeof PIECE_VALUES] >= PIECE_VALUES[move.captured]);
   const reason = move.captured && !move.isEnPassant() && !retaken ? captureReason(new Chess(candidateFen), move.to, move.color, move.from) : null;
-  // Without a score, the short sentence already says « to capture a knight »: that it had no defender teaches nothing more.
+  // Without a score, the short sentence already says “to capture a knight”: that it had no defender teaches nothing more.
   const bareTake = Boolean(reason?.plain && reason.defenders === 0 && !scores);
   if (reason && !bareTake) findings.unshift(finding("capture", reason.text, Infinity));
   // Nothing striking in the reply: the real weakness may be a player's piece left en prise.
@@ -334,7 +334,7 @@ export function replyExplanation(candidateFen: string, replyUci: string, pv?: st
   // Capped below the real threat on a rook (5): a hypothetical fork must not hide a piece that is attacked now.
   if (parried) findings.push(finding("foiled", parried.replace(/, (?:qui attaque|attacking) .*$/, ""), /fait mat$|checkmate$/.test(parried) ? 4.5 : Math.min(findingWeight(parried.slice(parried.search(/qui aurait fait|which would have been/))) - 3, 4.5)));
   const declined = declinedCapture(candidateFen, move);
-  // If the line takes this piece further on, « he has better » would contradict itself.
+  // If the line takes this piece further on, “he has better” would contradict itself.
   const takenLater = declined && replayLine(candidateFen, pv ?? [])?.some((step) => step.to === declined.square && step.captured);
   if (declined && !takenLater) findings.push(finding("declined", L(`il pouvait prendre ${PIECE_POSSESSIVES[declined.type]} ${PIECE_NAMES[declined.type]} ${declined.square}, mais il a mieux`, `it could have taken ${PIECE_POSSESSIVES[declined.type]} ${PIECE_NAMES[declined.type]} ${declined.square}, but it has something better`), PIECE_VALUES[declined.type] - 4.5));
   // The motif's sentence already names the piece that falls: speaking of it again would duplicate.
@@ -350,7 +350,7 @@ export function replyExplanation(candidateFen: string, replyUci: string, pv?: st
     const seed = `${candidateFen}${replyUci}`;
     // Version displayed in the exercise panel: one line per idea, so that what is wrong shows at a glance.
     const sentence = (parts: string[]) => {
-      // After a complete sentence (« simple exchange. The best move obtained more »), a semicolon no longer connects anything.
+      // After a complete sentence (“simple exchange. The best move obtained more”), a semicolon no longer connects anything.
       const why = parts.map((part, index) => part.replace(/^(?:menace|threatens) /, `${pick("threat-verb", threatVerbs(), `${seed}${index}`)} `)).join(" ; ").replace(/(?<=\. [^;]*) ; (.)/, (_, letter: string) => `. ${letter.toUpperCase()}`);
       return `${why.charAt(0).toUpperCase()}${why.slice(1)}.`;
     };
@@ -365,7 +365,7 @@ export function replyExplanation(candidateFen: string, replyUci: string, pv?: st
       return [L(`${move.san}${promotion} : ${victim} ${PIECE_NAMES[move.captured]} tombe. ${why}`, `${move.san}${promotion}: the ${PIECE_NAMES[move.captured]} falls. ${why}`), rest.length ? sentence(rest) : null, score].filter(Boolean).join("\n");
     }
     const taken = move.captured ? L(` et ${retaken ? "reprend" : "prend"} ${PIECE_POSSESSIVES[move.captured]} ${PIECE_NAMES[move.captured]}`, ` and ${retaken ? "retake" : "take"} ${PIECE_POSSESSIVES[move.captured]} ${PIECE_NAMES[move.captured]}`) : "";
-    // A threat extends the move: a single sentence, without the « He » of the reason.
+    // A threat extends the move: a single sentence, without the “He” of the reason.
     if (/^(?:menace|threatens) /.test(shown[0] ?? "") && !taken && !promotion && !parry) return [L(`Il joue ${move.san} et ${sentence(shown).slice(3)}`, `They play ${move.san}, which ${sentence(shown).slice(3)}`), score].filter(Boolean).join("\n");
     // A reply quoted alone would pass for the refutation of the move.
     const bare = !shown.length && !taken && !promotion && !parry;
@@ -407,7 +407,7 @@ function parriedFork(candidateFen: string, reply: Move, after: Chess): string | 
       again.move(candidate.san);
       if (!again.attackers(candidate.to, replyColor).includes(reply.to)) continue;
       if (mate) return L(`il garde ${candidate.to} et déjoue ${candidate.san}, qui aurait fait mat`, `it guards ${candidate.to} and foils ${candidate.san}, which would have been checkmate`);
-      // The fork's targets are pieces of the opponent of the reply: « his », « her », « their ».
+      // The fork's targets are pieces of the opponent of the reply: “his”, “her”, “their”.
       return L(
         `il garde ${candidate.to} et déjoue ${candidate.san}, qui aurait fait une ${(fork ?? "").replace(/\bton\b/g, "son").replace(/\bta\b/g, "sa").replace(/\btes\b/g, "ses")}`,
         `it guards ${candidate.to} and foils ${candidate.san}, which would have been a ${(fork ?? "").replace(/\byour\b/g, "their")}`,

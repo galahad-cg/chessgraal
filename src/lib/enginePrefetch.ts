@@ -2,7 +2,7 @@ import { Capacitor } from "@capacitor/core";
 
 /**
  * Downloads the Stockfish files (script + 1.8 MB WebAssembly) in the background so that the service worker has them in its cache
- * before the first analysis: without it, the first « Analyze » click waits for the download. Nothing to do in the Android app,
+ * before the first analysis: without it, the first “Analyze” click waits for the download. Nothing to do in the Android app,
  * where the files are already on the phone. On a first visit the service worker takes control of the page a moment after the load:
  * a request sent before that bypasses it and is never cached, so the download waits for it.
  */

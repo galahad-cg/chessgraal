@@ -10,7 +10,7 @@ import type { WrongAttempt } from "./exerciseTypes";
 import { L } from "../../lib/hints/core";
 import { ENGINE_SCORE_LINE, registerMistake, tipFits, uciForMove, type ExerciseContext } from "./exerciseHelpers";
 
-/** Move refused: what Galahad says, the displayed verdict, the theme's tip and the wrong move left on the board until « Réessayer ». */
+/** Move refused: what Galahad says, the displayed verdict, the theme's tip and the wrong move left on the board until “Réessayer”. */
 export function rejectedMoveFeedback({ move, theme, played, currentStepFen, candidateFen, reference, candidate, comparison, inMateSequence, stepExpectedUci, stepIndex, question, questionAnswered, revealUnused, offMateLine, mateTarget, candidateMateLength }: {
   move: ReviewMove;
   theme: ExerciseContext["theme"];
@@ -25,7 +25,7 @@ export function rejectedMoveFeedback({ move, theme, played, currentStepFen, cand
   stepIndex: number;
   question: OpponentQuestion | null;
   questionAnswered: boolean;
-  /** No wrong answer to « Que veut l'adversaire ? » has been given (the right answer need not be recalled). */
+  /** No wrong answer to “Que veut l'adversaire ?” has been given (the right answer need not be recalled). */
   revealUnused: boolean;
   offMateLine: boolean;
   mateTarget: number | null;
@@ -36,7 +36,7 @@ export function rejectedMoveFeedback({ move, theme, played, currentStepFen, cand
 
   // A forced mate is announced: the opposing reply is enough, the detail (unprotected piece, fork) would drown the essential.
   const mateAnnounced = !inMateSequence && candidate.mate !== null && candidate.mate > 0;
-  // « La dame tombe. Personne ne la gardait. » already says it was en prise.
+  // “La dame tombe. Personne ne la gardait.” already says it was en prise.
   const tactical = inMateSequence || comparison.mateInvolved || / (tombe|falls)\. /.test(replyText ?? "")
     ? null
     : explainRejectedMove({ fenBefore: currentStepFen, fenAfter: candidateFen, color: move.color, replyUci: candidate.pv[0] });
@@ -68,7 +68,7 @@ export function rejectedMoveFeedback({ move, theme, played, currentStepFen, cand
     : [inMateSequence ? L(`${played.san} concède la séquence de mat.`, `${played.san} gives up the mating sequence.`) : candidate.mate !== null && candidate.mate > 0 ? L(`${played.san} te fait mater en ${candidate.mate} coup${candidate.mate > 1 ? "s" : ""}.`, `${played.san} lets you get mated in ${candidate.mate} move${candidate.mate > 1 ? "s" : ""}.`) : null, tactical, withExtras(mateAnnounced ? replyText?.split(" — ")[0] ?? null : replyText, [reminder, material?.text ?? null, crowded ? null : missedTheme])].filter(Boolean).join("\n") || L(`${played.san} n’est pas le bon coup.`, `${played.san} is not the right move.`);
 
 
-  // The position played stays displayed with its verdict and the best opposing reply, until « Réessayer ».
+  // The position played stays displayed with its verdict and the best opposing reply, until “Réessayer”.
   // The move is refused: the badge cannot be positive, even if the expected score stays close (e.g. winning position, missed mate).
   const rawVerdict = evaluateMoveClassification(reference, candidate, uciForMove(played), currentStepFen).classification;
   const verdict: MoveClass = !offMateLine && (rawVerdict === "mistake" || rawVerdict === "blunder") ? rawVerdict : "inaccuracy";

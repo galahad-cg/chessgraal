@@ -242,7 +242,7 @@ function detectBackRank(move: Played, before: Chess, after: Chess): TacticalMoti
         label: "Mat du couloir",
         description:
           `${move.san} met mat sur la dernière rangée : le roi ${kingSquare} est bloqué par ses propres pièces ` +
-          "devant lui. Penser à faire une case de fuite (« luft ») évite ce motif.",
+          "devant lui. Penser à faire une case de fuite (“luft”) évite ce motif.",
       };
     }
     return null;

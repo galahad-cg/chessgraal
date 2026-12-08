@@ -9,7 +9,7 @@ import { DAY_MS } from "./numbers";
 
 /**
  * Exercise queue of the Training centre: faulty positions of the analysed games, enriched with the history of
- * attempts and the adaptive state (spaced reviews). Shared with the navigation's « to review » badge.
+ * attempts and the adaptive state (spaced reviews). Shared with the navigation's “to review” badge.
  */
 
 export const STORAGE_KEY = "chessgraal-coach-exercises-v1";

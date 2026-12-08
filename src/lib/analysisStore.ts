@@ -156,7 +156,7 @@ export function withKeptMatesReclassified(move: ReviewMove): ReviewMove {
   const after = { scoreCp: -move.evalAfterForMover, mate: move.evalAfterMate };
   const classification = keptMateClassification({ mate: move.evalBeforeMate }, after, move.bestUci === move.uci);
   if (!classification || (classification === move.classification && move.cpLoss === 0)) return move;
-  // « Manqué » applies only to inaccuracies and mistakes.
+  // “Manqué” applies only to inaccuracies and mistakes.
   const next: ReviewMove = { ...move, classification, cpLoss: 0 };
   delete next.missed;
   return next;

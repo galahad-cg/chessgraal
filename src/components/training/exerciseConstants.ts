@@ -3,7 +3,7 @@ import { L } from "../../lib/hints/core";
 
 /** Depth of the exercise's Stockfish evaluations. */
 export const EXERCISE_DEPTH = 12;
-/** Minimum delay before Stockfish's reply in « Continuer la partie » mode. */
+/** Minimum delay before Stockfish's reply in “Continuer la partie” mode. */
 export const ENGINE_REPLY_MIN_MS = 900;
 /** Said when returning to a position where the opponent is to move: the player may try another move there in their place. */
 export const opponentSeat = () => L("Ici, c’est à lui de jouer : déplace sa pièce pour essayer un autre coup.", "It is his turn to move here: move his piece to try another move.");

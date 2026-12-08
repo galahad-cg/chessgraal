@@ -59,11 +59,11 @@ export function reminderMessage(player: string, streak = 0, weakness: string | n
       ] : []),
     ];
   const { text, targeted } = pool[Math.abs(seed) % pool.length];
-  // After « Nickname, » the sentence continues in lowercase, except before the proper name « Galahad ».
+  // After “Nickname,” the sentence continues in lowercase, except before the proper name “Galahad”.
   return { body: name ? `${name}, ${/^(Galahad|\d)/.test(text) ? text : text.charAt(0).toLowerCase() + text.slice(1)}` : text, targeted };
 }
 
-/** Reminder time « HH:MM » (value of a `type="time"` field) → hour and minute, or null if it is invalid. */
+/** Reminder time “HH:MM” (value of a `type="time"` field) → hour and minute, or null if it is invalid. */
 export function parseReminderTime(value: string): { hour: number; minute: number } | null {
   const match = /^(\d{1,2}):(\d{2})$/.exec(value);
   if (!match) return null;

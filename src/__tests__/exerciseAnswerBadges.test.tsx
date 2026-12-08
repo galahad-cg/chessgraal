@@ -34,7 +34,7 @@ describe("lettres des boutons de réponse", () => {
     expect(markup).toContain('class="answer-key"');
     expect(markup).not.toContain("Txd7");
   });
-  it("affiche « ? » pour l'autre réponse, sans la nommer", () => {
+  it("affiche “?” pour l'autre réponse, sans la nommer", () => {
     const markup = html([{ key: "D", keyLabel: "?", label: "Un autre coup", onClick: noop }]);
     expect(markup).toContain('aria-label="Autre réponse"');
     expect(markup).toContain(">?</span>");

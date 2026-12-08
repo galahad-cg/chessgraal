@@ -2,10 +2,10 @@ import type { ThreatKind } from "./hints";
 import { L } from "./hints/core";
 import { readStoredJson } from "./storageSafety";
 
-/** Storage key for the answers to Galahad's questions: « What does the opponent want? » per type of position, then the other habits. */
+/** Storage key for the answers to Galahad's questions: “What does the opponent want?” per type of position, then the other habits. */
 export const THREAT_READING_KEY = "chessgraal-threat-reading-v1";
 
-/** The other thinking habits: « Where is their weakness? », « What does the opponent reply? » (after a refused move), « What is the tactical theme? », « Your checks and captures? ». */
+/** The other thinking habits: “Where is their weakness?”, “What does the opponent reply?” (after a refused move), “What is the tactical theme?”, “Your checks and captures?”. */
 export type HabitKind = "weakness" | "refutation" | "why" | "predict" | "candidates" | "visualize";
 export type AnswerKind = ThreatKind | HabitKind;
 export type ThreatTally = { right: number; total: number };
@@ -83,7 +83,7 @@ export function recordThreatAnswer(kind: AnswerKind, correct: boolean, now: numb
 export function weakestAnswer(reading: ThreatTallies & Partial<Record<HabitKind, ThreatTally>>): AnswerKind | null {
   const rate = (kind: AnswerKind) => reading[kind]!.right / reading[kind]!.total;
   return ANSWER_KINDS
-    // The « follow-up as arrows » step was removed: a stored tally for it must not steer the training.
+    // The “follow-up as arrows” step was removed: a stored tally for it must not steer the training.
     .filter((kind) => kind !== "visualize" && reading[kind])
     .filter((kind) => reading[kind]!.total >= MIN_ANSWERS && rate(kind) < WEAK_RATE)
     .sort((first, second) => rate(first) - rate(second))[0] ?? null;

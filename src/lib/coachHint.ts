@@ -1,4 +1,4 @@
-/** « Touche Galahad… » tooltip: shown only once, then never again. */
+/** “Touche Galahad…” tooltip: shown only once, then never again. */
 const KEY = "chessgraal-coach-avatar-hint-v1";
 
 export function avatarHintSeen(): boolean {

@@ -29,7 +29,7 @@ function materialStory(moves: Move[], me: "w" | "b"): string | null {
       `your ${square(first) === square(second) ? `two ${PIECE_NAMES[first.captured!]}s on ${square(first)}` : `${PIECE_NAMES[first.captured!]}s ${square(first)} and ${square(second)}`}`,
     )
     : named.map((move) => `${PIECE_POSSESSIVES[move.captured!]} ${PIECE_NAMES[move.captured!]} ${square(move)}`).join(L(" puis ", " then "));
-  // The gain's square is specified in the singular: without it, « against a pawn » suggests it was on the square that falls.
+  // The gain's square is specified in the singular: without it, “against a pawn” suggests it was on the square that falls.
   const against = [...won].map(([type, wins]) => `${wins.length > 1 ? (wins.length === 2 ? L("deux", "two") : wins.length) : PIECE_ARTICLES[type]} ${PIECE_NAMES[type]}${wins.length > 1 ? "s" : ""}${wins.length === 1 ? ` ${square(wins[0])}` : ""}`).join(L(" et ", " and "));
   const fall = pieces ? `${pieces} ${L(named.length > 1 ? "tombent" : "tombe", named.length > 1 ? "fall" : "falls")}${against ? `${L(", contre ", ", in return for ")}${against}` : ""}.` : "";
   const sentence = [fall, crowned && !queenTaken ? L("Son pion fait dame.", "Their pawn promotes to a queen.") : ""].filter(Boolean).join(" ");
@@ -77,7 +77,7 @@ export function materialComparison(fenBefore: string, playedUci: string, candida
   const cost = `${announced ? "" : `${story} `}${L("Ça te coûte", "That costs you")} ${points(played)}`;
   if ((best - played) * 100 > gapCp * 2 + 100) return played < 0 ? { text: `${cost}.`, played } : null;
   // The player may retry: naming the best move would give the solution.
-  // Pieces have just fallen in the bubble: « nothing lost » would sound wrong there.
+  // Pieces have just fallen in the bubble: “nothing lost” would sound wrong there.
   const even = playedEnd.traded ? L("Au final, le matériel s’équilibre", "In the end, the material evens out") : L("Rien de perdu", "Nothing lost");
   const text = played < 0
     ? `${cost}${best > 0 ? `${L(", le meilleur ", ", whereas the best move ")}${gain(best)}` : ""}.`

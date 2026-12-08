@@ -55,7 +55,7 @@ export function annotatedPgn(review: ReviewResult, notes: Record<string, string>
   review.moves.forEach((move, index) => {
     const nag = NAGS[move.classification];
     const text = comment(move, review.evaluationsWhitePov[move.ply], notes[move.ply]);
-    // Black's move number is repeated after a comment (« 1... e5 »), and at the first move if Black starts.
+    // Black's move number is repeated after a comment (“1... e5”), and at the first move if Black starts.
     const number = move.color === "w" ? `${move.moveNumber}.` : index === 0 || tokens[tokens.length - 1]?.endsWith("}") ? `${move.moveNumber}...` : "";
     tokens.push([number, move.san, nag, text ? `{ ${text} }` : ""].filter(Boolean).join(" "));
   });

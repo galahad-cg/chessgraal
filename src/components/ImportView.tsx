@@ -80,7 +80,7 @@ export default function ImportView({
   const pasteForced = busy || pgn.trim() !== "";
   const pasteShown = pasteOpen || pasteForced;
 
-  /** After a successful import, the account is silently remembered for the library's « Récupérer » button (see useGameSync). */
+  /** After a successful import, the account is silently remembered for the library's “Récupérer” button (see useGameSync). */
   function rememberAccount(fetchedSite: SyncSite, username: string) {
     rememberSyncAccount(fetchedSite, username, dateTo);
   }
@@ -134,7 +134,7 @@ export default function ImportView({
 
   return (
     <section className="import-view">
-      {/* The « Parties » tab already names the page: the title stays for screen readers, the bar only serves for going back. */}
+      {/* The “Parties” tab already names the page: the title stays for screen readers, the bar only serves for going back. */}
       <h2 className="sr-only">{t("import.title")}</h2>
       {(progressLabel || error) && (
         <div className="import-toolbar">

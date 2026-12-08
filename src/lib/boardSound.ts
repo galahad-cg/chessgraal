@@ -1,10 +1,10 @@
 /**
  * Board sounds, entirely synthesised with Web Audio (no file, no third-party licence):
  *  - "move"    : a dull, muffled wooden clack (discreet contact click + short modal resonances of the piece and the board).
- *  - "capture" : a single snapping « tac » (very dry, high-pitched, strong click, almost no bass).
+ *  - "capture" : a single snapping “tac” (very dry, high-pitched, strong click, almost no bass).
  *  - "castle" / "castleLong" : king then rook, two clacks of the same weight (longer gap and lower rook for long castling).
- *  - "check"   : the capture's « tac », three times, closer and closer together.
- *  - "mate"    : the check's three « tac », a short pause, then a single dry, strong, higher « clac » (the finishing blow).
+ *  - "check"   : the capture's “tac”, three times, closer and closer together.
+ *  - "mate"    : the check's three “tac”, a short pause, then a single dry, strong, higher “clac” (the finishing blow).
  *  - "resign"  : the king lying down on resignation, a dull shock at the end of its fall then a small rebound.
  */
 export type BoardSoundKind = "move" | "capture" | "castle" | "castleLong" | "check" | "mate" | "resign";
@@ -42,7 +42,7 @@ interface Knock {
   delay?: number;
   /** Multiplies the pitches (tac and body): < 1 lower, > 1 higher. */
   pitch?: number;
-  /** Weight of the bass (the piece's « body ») relative to the tac. */
+  /** Weight of the bass (the piece's “body”) relative to the tac. */
   body?: number;
   /** Multiplies the duration of the resonances: < 1 drier. */
   decay?: number;
@@ -52,10 +52,10 @@ interface Knock {
   clickHz?: number;
 }
 
-/** Piece placement, « dull and muffled »: very short, little treble, bass. Also used for the two placements of castling. */
+/** Piece placement, “dull and muffled”: very short, little treble, bass. Also used for the two placements of castling. */
 const MOVE_KNOCK: Knock = { body: 0.8, decay: 0.3, click: 0.15, clickHz: 1200 };
 const MOVE_GAIN = 1.2;
-/** Capture, « snapping »: very dry, high-pitched, strong click, almost no bass. Also used for the check, played twice. */
+/** Capture, “snapping”: very dry, high-pitched, strong click, almost no bass. Also used for the check, played twice. */
 const CAPTURE_KNOCK: Knock = { body: 0.15, decay: 0.28, click: 0.95, clickHz: 3200 };
 const CAPTURE_GAIN = 1.1;
 const CAPTURE_PITCH = 1.25;
@@ -66,7 +66,7 @@ const CAPTURE_PITCH = 1.25;
  */
 const WOOD_MODES: Array<[number, number, number]> = [[1, 0.5, 0.07], [2.76, 0.32, 0.04], [5.4, 0.16, 0.022], [8.93, 0.08, 0.012]];
 const WOOD_BASE_HZ = 620;
-/** Low, very brief resonance of the board under the piece (no pitch glide, otherwise it sounds like a « bass drum »). */
+/** Low, very brief resonance of the board under the piece (no pitch glide, otherwise it sounds like a “bass drum”). */
 const BOARD_HZ = 230;
 
 /** Damped sine wave: 1 ms attack then exponential decay. */
@@ -104,7 +104,7 @@ function playKnock(context: AudioContext, volume: number, { delay = 0, pitch = 1
   playMode(context, start, BOARD_HZ * pitch, 0.35 * body * volume, 0.05 * ring);
 }
 
-/** Check: the capture's « tac », three times, closer and closer together. Returns the instant (s) of the last one. */
+/** Check: the capture's “tac”, three times, closer and closer together. Returns the instant (s) of the last one. */
 function playCheck(context: AudioContext, volume: number): number {
   let time = 0;
   let gap = 0.17;
@@ -116,15 +116,15 @@ function playCheck(context: AudioContext, volume: number): number {
   return time;
 }
 
-/** Mate: the check's three « tac », then, after a short pause, a single dry, louder and higher « clac » (no bass: it would sound like a « boom »). */
+/** Mate: the check's three “tac”, then, after a short pause, a single dry, louder and higher “clac” (no bass: it would sound like a “boom”). */
 function playMate(context: AudioContext, volume: number): void {
   const last = playCheck(context, volume);
   playKnock(context, volume * 1.5, { body: 0.1, decay: 0.45, click: 1.2, clickHz: 3800, pitch: 1.7, delay: last + MATE_CLAC_GAP });
 }
 
-/** Delay (s) between the check's last « tac » and the mate's « clac ». */
+/** Delay (s) between the check's last “tac” and the mate's “clac”. */
 const MATE_CLAC_GAP = 0.38;
-/** Instant (ms) of the mate's « clac » after the start of the sound: Galahad's flash lands there, right on the finishing blow. */
+/** Instant (ms) of the mate's “clac” after the start of the sound: Galahad's flash lands there, right on the finishing blow. */
 export const MATE_CLAC_MS = Math.round((0.17 + 0.17 * 0.65 + MATE_CLAC_GAP) * 1000);
 
 /** Resignation: the lying king touches the board at the end of its fall, a heavy, dull shock then a single small rebound. */
@@ -150,7 +150,7 @@ export async function playBoardSoundOn(
       playKnock(context, level * MOVE_GAIN, { ...MOVE_KNOCK, pitch: pitch * 0.9 });
       break;
     case "capture":
-      // A single dry « tac »: resonances twice as short, more marked click, little bass.
+      // A single dry “tac”: resonances twice as short, more marked click, little bass.
       playKnock(context, level * CAPTURE_GAIN, { ...CAPTURE_KNOCK, pitch: pitch * CAPTURE_PITCH });
       break;
     // Castling: the king is set down, then the rook, two clacks of the same weight.

@@ -4,14 +4,14 @@ import { getOwnPlayer } from "../../lib/defaultPlayer";
 import { loadSyncAccounts, rememberDefaultPlayerAccount, SITE_LABEL, type SyncChoice, type SyncSite } from "../../lib/gameSync";
 
 /**
- * « Récupérer »: fetches the new games of the accounts remembered at import (all by default, or a single platform
+ * “Récupérer”: fetches the new games of the accounts remembered at import (all by default, or a single platform
  * from the ⋯ menu). With no remembered account, the username from the settings is used; with no username, the user is sent to the import.
  */
 export function useSyncAction(onSync: (choice: SyncChoice) => void, onImport?: () => void, onNotice?: (message: string) => void) {
   const { t } = useI18n();
   const [accounts, setAccounts] = useState(loadSyncAccounts);
   const defaultPlayer = getOwnPlayer();
-  /** Targeted platforms: « all » = remembered accounts (Chess.com if none). */
+  /** Targeted platforms: “all” = remembered accounts (Chess.com if none). */
   function sitesOf(choice: SyncChoice): SyncSite[] {
     return choice === "all" ? (accounts.length ? accounts.map((account) => account.site) : ["chesscom"]) : [choice];
   }
@@ -19,7 +19,7 @@ export function useSyncAction(onSync: (choice: SyncChoice) => void, onImport?: (
   function hintOf(choice: SyncChoice): string {
     return sitesOf(choice).map((site) => {
       const name = accounts.find((account) => account.site === site)?.username ?? defaultPlayer;
-      return name ? `${SITE_LABEL[site]} « ${name} »` : null;
+      return name ? `${SITE_LABEL[site]} “${name}”` : null;
     }).filter(Boolean).join(", ") || t("library.syncSetup");
   }
   function run(choice: SyncChoice) {

@@ -30,8 +30,8 @@ export function lineContinuation(candidateFen: string, pv: string[], playerCaptu
 }
 
 /**
- * What the opponent's mistake offers the player, said plainly: « You can now win a bishop. » `fen` is the position after their move,
- * `pv` the engine line (the player opens). The piece is named when it is worth the net gain; otherwise the gain is counted in points. Forced mate: « force mate in N ».
+ * What the opponent's mistake offers the player, said plainly: “You can now win a bishop.” `fen` is the position after their move,
+ * `pv` the engine line (the player opens). The piece is named when it is worth the net gain; otherwise the gain is counted in points. Forced mate: “force mate in N”.
  */
 export function concession(fen: string, pv: string[]): string | null {
   try {
@@ -117,14 +117,14 @@ export function solutionExplanation(fen: string, bestUci: string, pv?: string[],
     const sources = [...new Set(threatened.filter((square) => saved.includes(square === move.from ? move.to : square)).flatMap((square) => before.attackers(square, me === "w" ? "b" : "w")))];
     const source = sources.length === 1 && sources[0] !== move.to ? before.get(sources[0])!.type : null;
     const safeFrom = source ? L(` de ${theirs(source)} ${PIECE_NAMES[source]}`, ` from ${theirs(source)} ${PIECE_NAMES[source]}`) : "";
-    // Taking the only piece that was threatening is not « bringing to safety »: the capture is already said.
+    // Taking the only piece that was threatening is not “bringing to safety”: the capture is already said.
     const tookThreat = sources.length > 0 && sources.every((square) => square === move.to);
     if (saved.length && !tookThreat) {
       const savedNames = saved.map((square) => { const { type } = chess.get(square)!; return square === move.to ? `${PIECE_POSSESSIVES[type]} ${PIECE_NAMES[type]}` : describePiece(type, square); }).join(L(" et ", " and "));
       findings.push(finding("saved", L(`met ${savedNames} à l'abri${safeFrom}`, `moves ${savedNames} to safety${safeFrom}`), Math.max(...saved.map((square) => PIECE_VALUES[chess.get(square)!.type])) + 1));
     }
     const reason = move.captured && !move.isEnPassant() ? captureReason(before, move.to, move.color, move.from) : null;
-    // A piece with no defender: « to capture a knight » already says it, the count teaches nothing more.
+    // A piece with no defender: “to capture a knight” already says it, the count teaches nothing more.
     if (reason && !(reason.plain && reason.defenders === 0)) findings.push(finding("capture", aboutOpponent(reason.text), Infinity));
     findings.push(...describeThreatFindings(chess, move.to, move.color).map((item) => ({ ...item, text: aboutOpponent(item.text) })));
     const played = { san: move.san, uci: bestUci, color: move.color, fenBefore: fen, fenAfter: chess.fen(), moveNumber: 0 };
@@ -140,13 +140,13 @@ export function solutionExplanation(fen: string, bestUci: string, pv?: string[],
     const promotion = move.promotion ? L(` en promouvant en ${PIECE_NAMES[move.promotion]}`, ` promoting to a ${PIECE_NAMES[move.promotion]}`) : "";
     const check = chess.isCheck();
     const purpose = reasons.length ? null : quietPurpose(chess, move);
-    // « The best move » is already said by the previous sentence or by « Solution »: only a move with nothing to say keeps a formula.
+    // “The best move” is already said by the previous sentence or by “Solution”: only a move with nothing to say keeps a formula.
     if (!reasons.length && (neutral || purpose || captured || check || promotion)) return `${move.san}${captured}${promotion}${purpose ? `${colon}${purpose}` : ""}.`;
     const seed = `${fen}${bestUci}`;
     // Two ideas at most; the material gain remains one, it is what justifies the move.
     const kept = mergeSavedThreat(gain && reasons.indexOf(gain) > 1 ? [reasons[0], gain] : reasons.slice(0, 2));
     const shown = kept.length ? kept.join(" ; ") : pick("quiet-move", quietLines(), seed);
-    // A capture (or promotion) followed by a reason that starts with a verb: « Nxe5 to capture a pawn and puts his knight to safety », no colon.
+    // A capture (or promotion) followed by a reason that starts with a verb: “Nxe5 to capture a pawn and puts his knight to safety”, no colon.
     const VERB_START = inFrench() ? /^(met|menace|pare|attaque) / : /^(moves|threatens|parries|attacks) /;
     const joinsWithAnd = Boolean(captured || promotion) && kept.length > 0 && kept.every((reason) => VERB_START.test(reason));
     return `${move.san}${captured}${promotion}${joinsWithAnd ? L(" et ", " and ") : colon}${shown}.`;
@@ -155,7 +155,7 @@ export function solutionExplanation(fen: string, bestUci: string, pv?: string[],
   }
 }
 
-/** « puts her queen d8 to safety from his bishop; threatens his bishop g5 » → « puts her queen d8 to safety from his bishop and threatens it »: the same piece is not named twice. */
+/** “puts her queen d8 to safety from his bishop; threatens his bishop g5” → “puts her queen d8 to safety from his bishop and threatens it”: the same piece is not named twice. */
 function mergeSavedThreat(reasons: string[]): string[] {
   if (!inFrench()) {
     const savedEn = reasons[0]?.match(/^moves .+ to safety from their (bishop|knight|pawn|rook|queen)$/);
@@ -169,12 +169,12 @@ function mergeSavedThreat(reasons: string[]): string[] {
 }
 
 /**
- * How a capture is said: « to recapture the queen » when it exactly restores the material lost (a piece worth more than the deficit is not a "recapture": it falls to the trade / capture wordings),
- * « to trade queens » when the piece taken can be recaptured at equal value, otherwise « to capture a queen ».
+ * How a capture is said: “to recapture the queen” when it exactly restores the material lost (a piece worth more than the deficit is not a "recapture": it falls to the trade / capture wordings),
+ * “to trade queens” when the piece taken can be recaptured at equal value, otherwise “to capture a queen”.
  */
 function captureWording(before: Chess, after: Chess, move: Move, continuesExchange = false): string {
   const taken = move.captured!;
-  // Five recaptures in a row on the same square would not say « to recapture the bishop » five times: we say where the exchange stands.
+  // Five recaptures in a row on the same square would not say “to recapture the bishop” five times: we say where the exchange stands.
   if (continuesExchange && !move.isEnPassant()) return L(` pour poursuivre l’échange en ${move.to}`, ` to continue the exchange on ${move.to}`);
   const me = move.color;
   const foe = me === "w" ? "b" : "w";

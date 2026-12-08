@@ -33,8 +33,8 @@ const WEAKNESS_TEXTS: Record<WeaknessId, WeaknessMeta> = {
     title: "Mats en un coup manqués",
     planLabel: "mats en un coup manqués",
     rule: "À chaque coup, regarde d'abord tous les échecs possibles : si l'un d'eux ne laisse au roi adverse aucune case ni défense, c'est un mat.",
-    tips: ["Regarde dans cet ordre : échecs, captures, menaces. Le mat se cache souvent dans un échec.", "Pour un mat, compte les cases de fuite du roi adverse et vérifie qu’aucune pièce ne peut prendre ou s’interposer.", "Quand le roi adverse est près du bord, cherche les échecs de dame ou de tour qui coupent toutes les cases de fuite.", "Avant de jouer un coup « tranquille », vérifie qu’un échec ne gagnait pas tout de suite."],
-    drill: "Rejoue les positions de mat manqué (« Mat en un manqué » dans la file), puis cherche les échecs dans tes prochaines parties.",
+    tips: ["Regarde dans cet ordre : échecs, captures, menaces. Le mat se cache souvent dans un échec.", "Pour un mat, compte les cases de fuite du roi adverse et vérifie qu’aucune pièce ne peut prendre ou s’interposer.", "Quand le roi adverse est près du bord, cherche les échecs de dame ou de tour qui coupent toutes les cases de fuite.", "Avant de jouer un coup “tranquille”, vérifie qu’un échec ne gagnait pas tout de suite."],
+    drill: "Rejoue les positions de mat manqué (“Mat en un manqué” dans la file), puis cherche les échecs dans tes prochaines parties.",
   },
   calculation: {
     tier: 1,
@@ -93,7 +93,7 @@ export function matchesWeakness(id: WeaknessId, playerMove: PlayerMove): boolean
   const missedMate = hasMotif(move, "missed-mate");
   switch (id) {
     case "safety":
-      // A missed mate has its own category; a piece « en prise » counts only if the move really cost something.
+      // A missed mate has its own category; a piece “en prise” counts only if the move really cost something.
       return !missedMate && (move.classification === "blunder" || (isError(move) && hanging));
     case "missed-mate":
       return missedMate;

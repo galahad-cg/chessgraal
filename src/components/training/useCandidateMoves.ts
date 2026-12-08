@@ -8,8 +8,8 @@ import { recordThreatAnswer } from "../../lib/threatReading";
 import type { ReviewMove } from "../../lib/types";
 
 /**
- * « Before playing, show your checks and captures »: once per exercise, the player plays each of their forced moves on the board
- * (the piece goes back, an arrow stays), then « Valider » (never triggered on its own: otherwise the end would reveal the number of moves). Galahad says which ones were missing; the answer counts as a habit.
+ * “Before playing, show your checks and captures”: once per exercise, the player plays each of their forced moves on the board
+ * (the piece goes back, an arrow stays), then “Valider” (never triggered on its own: otherwise the end would reveal the number of moves). Galahad says which ones were missing; the answer counts as a habit.
  */
 export function useCandidateMoves({ move, fen, message, ready, setMessage, mobile = false, cued = false, tipTaught = false }: {
   move: ReviewMove;
@@ -20,7 +20,7 @@ export function useCandidateMoves({ move, fen, message, ready, setMessage, mobil
   setMessage: (message: string) => void;
   /** Touch screen: long press on the piece then drag; otherwise held right click. */
   mobile?: boolean;
-  /** The step cue (« 2 Draw arrows ») is displayed above the buttons: the bubble no longer explains the gesture. */
+  /** The step cue (“2 Draw arrows”) is displayed above the buttons: the bubble no longer explains the gesture. */
   cued?: boolean;
   /** An animated tip already shows the gesture: the bubble does not describe it. */
   tipTaught?: boolean;
@@ -28,14 +28,14 @@ export function useCandidateMoves({ move, fen, message, ready, setMessage, mobil
   const all = useMemo(() => candidateExercise(move), [move]);
   const [found, setFound] = useState<string[]>([]);
   const [note, setNote] = useState<string | null>(null);
-  // « Valider » stays greyed out as long as no move is drawn (even a wrong one: otherwise, whoever sees nothing would be stuck).
+  // “Valider” stays greyed out as long as no move is drawn (even a wrong one: otherwise, whoever sees nothing would be stuck).
   const [traced, setTraced] = useState(false);
   const [result, setResult] = useState<{ text: string; missed: string[]; dismissed: boolean } | null>(null);
   const asking = all !== null && result === null && ready;
   // The gesture is explained only at the very first arrow exercise (remembered); read at each new exercise, never along the way.
   const taught = useMemo(arrowGestureTaught, [move]) || tipTaught;
   useEffect(() => { if (asking) markArrowGestureTaught(); }, [asking]);
-  // The instruction (« each move is drawn as an arrow ») has already been read: the following bubbles do not repeat it.
+  // The instruction (“each move is drawn as an arrow”) has already been read: the following bubbles do not repeat it.
   const [introduced, setIntroduced] = useState(false);
   if (asking && !introduced) setIntroduced(true);
 
@@ -77,15 +77,15 @@ export function useCandidateMoves({ move, fen, message, ready, setMessage, mobil
 
   // English notation: Galahad's bubble translates it.
   const sans = found.map((uci) => all?.find((candidate) => candidate.uci === uci)?.san ?? uci);
-  // The answer to the previous question (« Que veut l’adversaire ? ») stays above the instruction.
-  // After a question, a new step is announced: otherwise « Valider » seems to close the question just answered.
-  // The « À toi de jouer » of the previous answer is removed: the instruction that follows already says what to do.
+  // The answer to the previous question (“Que veut l’adversaire ?”) stays above the instruction.
+  // After a question, a new step is announced: otherwise “Valider” seems to close the question just answered.
+  // The “À toi de jouer” of the previous answer is removed: the instruction that follows already says what to do.
   const previous = message.replace(/\s*(À toi de jouer\.|Your move\.)\s*$/, "");
   // The gesture depends on the device: held right click on desktop, long press on the piece then drag on mobile.
   const gesture = mobile
     ? L("reste appuyé sur la pièce, glisse jusqu’à la case visée, relâche", "press and hold the piece, slide to the target square, release")
     : L("clic droit maintenu sur la pièce, glisse jusqu’à la case visée, relâche", "hold the right mouse button on the piece, drag to the target square, release");
-  // With the step cue above the buttons (« 2 Draw arrows (right click) »), the bubble does not repeat the gesture.
+  // With the step cue above the buttons (“2 Draw arrows (right click)”), the bubble does not repeat the gesture.
   const askText = [
     previous,
     message ? L("Étape suivante : tes échecs et tes prises.", "Next step: your checks and captures.") : "",

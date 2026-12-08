@@ -2,7 +2,7 @@
  * Adaptive training (specification §5): review scheduling, the player's difficulty level and
  * selection of a session's exercises.
  *
- * « Pure » module: no localStorage, no chess.js, no engine. The rules are Chessgraal HEURISTICS, deliberately
+ * “Pure” module: no localStorage, no chess.js, no engine. The rules are Chessgraal HEURISTICS, deliberately
  * cautious: a level never goes up after a single good answer, and an answer obtained with a lot of help
  * does not count as mastery.
  */
@@ -15,7 +15,7 @@ import { L } from "./hints/core";
 export const REVIEW_INTERVALS_DAYS = [1, 3, 7, 14, 30] as const;
 /** Interval after a success obtained with help: the position is reviewed the very next day. */
 export const ASSISTED_INTERVAL_DAYS = 1;
-/** Hint level (0 to 3) from which a success is considered « helped ». */
+/** Hint level (0 to 3) from which a success is considered “helped”. */
 export const ASSISTED_HINT_LEVEL = 2;
 /** Minimum number of attempts at a level before judging mastery or difficulty. */
 export const MIN_ATTEMPTS_PER_LEVEL = 5;
@@ -282,7 +282,7 @@ export type SessionCandidate = {
   attempted: boolean;
   /** Review due date (ISO), or null. */
   dueAt: string | null;
-  /** Position that asks the question where the player fails the most (« Que répond l’adversaire ? », etc.). */
+  /** Position that asks the question where the player fails the most (“Que répond l’adversaire ?”, etc.). */
   habit?: boolean;
 };
 

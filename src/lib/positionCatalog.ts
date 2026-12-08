@@ -5,7 +5,7 @@ export type SavedPosition = {
   fen: string;
   title: string;
   subtitle: string;
-  /** Optional label (« Objectif 2000 »…), empty if absent. */
+  /** Optional label (“Objectif 2000”…), empty if absent. */
   tag: string;
   savedAt: string;
 };

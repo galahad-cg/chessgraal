@@ -1,4 +1,4 @@
-/** After a refused move: « What does the opponent reply? », the true refutation among three decoys. */
+/** After a refused move: “What does the opponent reply?”, the true refutation among three decoys. */
 import { Chess, type Move, type Square } from "chess.js";
 import { frenchSan } from "../reviewFormat";
 import { exchangeGain, L, PIECE_VALUES, squareValues } from "./core";

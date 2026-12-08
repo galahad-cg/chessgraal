@@ -44,7 +44,7 @@ type Session = {
   extra: number; ended: boolean; recorded: boolean;
 };
 
-/** Half-moves played freely against Stockfish after the theory, before Galahad's conclusion (« Continuer » adds as many). */
+/** Half-moves played freely against Stockfish after the theory, before Galahad's conclusion (“Continuer” adds as many). */
 const FREE_PLIES = 6;
 /** Delay before theory's reply, to let the move just played be seen. */
 const REPLY_DELAY_MS = 650;

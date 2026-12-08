@@ -31,7 +31,7 @@ type Options = {
   branch?: { fen: string; moves: () => ExplorationMove[]; captured: CapturedPiecesByColor } | null;
   /**
    * Best line already displayed (arrows) for the position `fen`: a move played from this position is judged against it,
-   * so that the « best move » verdict agrees with the darkest arrow (two searches may rank nearly equal moves differently).
+   * so that the “best move” verdict agrees with the darkest arrow (two searches may rank nearly equal moves differently).
    */
   reference?: { fen: string; line: EngineEval } | null;
   /** Called when a move played in a variation has turned it into an exploration. */

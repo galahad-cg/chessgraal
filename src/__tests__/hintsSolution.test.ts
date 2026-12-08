@@ -27,7 +27,7 @@ describe("solutionExplanation : échanges, reprises et fianchetto", () => {
   });
 
   it("ne parle pas de reprise quand la prise rapporte plus que le matériel perdu (un pion de retard, un cavalier pris)", () => {
-    // 4.dxe5 Fxf3: Black is a pawn down and takes a knight (the move is also an exchange of equal pieces): not « pour reprendre le cavalier ».
+    // 4.dxe5 Fxf3: Black is a pawn down and takes a knight (the move is also an exchange of equal pieces): not “pour reprendre le cavalier”.
     const text = solutionExplanation("rn1qkbnr/ppp2ppp/2p5/4P3/2B3b1/5N2/PPPP1PPP/RNBQK2R b KQkq - 0 4", "g4f3") ?? "";
     expect(text).not.toContain("reprendre");
   });
@@ -67,7 +67,7 @@ describe("solutionExplanation : coups calmes", () => {
     expect(solutionExplanation(START, "a2a3")).toBe(solutionExplanation(START, "a2a3"));
   });
 
-  it("raccorde une prise et une raison à verbe par « et », sans deux-points", () => {
+  it("raccorde une prise et une raison à verbe par “et”, sans deux-points", () => {
     const text = solutionExplanation("4k3/8/8/3pp3/2N5/8/8/4K3 w - - 0 1", "c4e5", undefined, true);
     expect(text).toMatch(/^Nxe5 pour capturer un pion et met ton cavalier à l'abri/);
     expect(text).not.toContain(" : ");
@@ -93,7 +93,7 @@ describe("solutionExplanation : coups calmes", () => {
 
 describe("solutionExplanation : échange en cours", () => {
   const fen = "rnbqkbnr/pppp1ppp/8/4p3/3P4/8/PPP1PPPP/RNBQKBNR w KQkq - 0 2";
-  it("une prise qui suit une prise sur la même case poursuit l’échange au lieu de répéter « pour capturer »", () => {
+  it("une prise qui suit une prise sur la même case poursuit l’échange au lieu de répéter “pour capturer”", () => {
     expect(solutionExplanation(fen, "d4e5", undefined, true)).toContain("pour capturer un pion");
     expect(solutionExplanation(fen, "d4e5", undefined, true, "e5")).toContain("pour poursuivre l’échange en e5");
     expect(solutionExplanation(fen, "d4e5", undefined, true, "f3")).toContain("pour capturer un pion");

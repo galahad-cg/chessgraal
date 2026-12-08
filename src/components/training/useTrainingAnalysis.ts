@@ -49,11 +49,11 @@ export function useTrainingAnalysis({ trainingData, stage, followedPlayer, stats
   const r2 = ready(2), r3 = ready(3), r4 = ready(4), r5 = ready(5), r6 = ready(6), r8 = ready(8), r10 = ready(10), r11 = ready(11), r12 = ready(12), r13 = ready(13);
   const accuracyTrend = useMemo(() => computeAccuracyTrend(r2 ? diagnosticSamples : NO_SAMPLES), [r2, diagnosticSamples]);
 
-  // The tactical motifs (chess.js on each mistake) weigh several seconds and are only used by the collapsed « Erreurs et thèmes » panel:
+  // The tactical motifs (chess.js on each mistake) weigh several seconds and are only used by the collapsed “Erreurs et thèmes” panel:
   // they are computed after display, in small batches that yield control, then the panel appears.
   const [motifsReady, setMotifsReady] = useState(false);
   const [errorsReady, setErrorsReady] = useState(false);
-  // Progress (in %, by steps of 5 to limit renders) of the first phase, the one the « Mes erreurs » tab waits for.
+  // Progress (in %, by steps of 5 to limit renders) of the first phase, the one the “Mes erreurs” tab waits for.
   const [themesProgress, setThemesProgress] = useState(0);
   const motifs = useMemo(() => motifStats(r3 && motifsReady ? diagnosticSamples.flatMap((sample) => sample.moves.map(({ move }) => move)) : []), [r3, motifsReady, diagnosticSamples, language]);
   const openingSamples = useMemo(
@@ -105,7 +105,7 @@ export function useTrainingAnalysis({ trainingData, stage, followedPlayer, stats
     if (stage < LAST_STAGE || motifsReady) return;
     const heads = latestItems.flatMap((item) => (item.move ? [item.move] : []));
     const moves = diagnosticSamples.flatMap((sample) => sample.moves.map(({ move }) => move)).filter(isFault);
-    // First the positions of the « Mes erreurs » tab (which waits for this calculation), then the offered motifs of the collapsed panel.
+    // First the positions of the “Mes erreurs” tab (which waits for this calculation), then the offered motifs of the collapsed panel.
     const queue = [...heads.map((move) => [move, false] as const), ...moves.map((move) => [move, true] as const)];
     let index = 0;
     let timer = 0;

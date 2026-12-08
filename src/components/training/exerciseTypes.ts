@@ -1,7 +1,7 @@
 import type { CapturedPieceType } from "../../lib/captured";
 import type { LineStep, ThreatMark, captureBalance } from "../../lib/hints";
 
-/** Wrong move shown on the board until « Réessayer »; refutationUci = best opponent reply (red arrow). */
+/** Wrong move shown on the board until “Réessayer”; refutationUci = best opponent reply (red arrow). */
 export type WrongAttempt = {
   refutationUci: string | null;
   offLine?: boolean;

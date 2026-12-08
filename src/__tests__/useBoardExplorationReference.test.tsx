@@ -50,7 +50,7 @@ describe("useBoardExploration : ligne de référence", () => {
     expect(evaluate.mock.calls.some(([fen]) => fen === START)).toBe(false);
   });
 
-  it("un autre coup que celui de la ligne affichée n'est pas « meilleur »", async () => {
+  it("un autre coup que celui de la ligne affichée n'est pas “meilleur”", async () => {
     const { result } = explore({ fen: START, line: line("e2e4", 80, 22) });
     act(() => { result.current.handleDrop("d2", "d4"); });
     await waitFor(() => expect(result.current.lastMove?.isCalculating).toBe(false));

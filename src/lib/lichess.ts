@@ -26,11 +26,11 @@ export async function fetchLichessRange(username: string, from: string, to: stri
     if (cause instanceof DOMException && cause.name === "AbortError") throw cause;
     throw new Error(L("Impossible de joindre Lichess. Vérifie ta connexion, ou télécharge le PGN à la main.", "Could not reach Lichess. Check your connection, or download the PGN by hand."));
   }
-  if (response.status === 404) throw new Error(L(`Aucun joueur Lichess trouvé pour « ${username.trim()} ».`, `No Lichess player found for “${username.trim()}”.`));
+  if (response.status === 404) throw new Error(L(`Aucun joueur Lichess trouvé pour “${username.trim()}”.`, `No Lichess player found for “${username.trim()}”.`));
   if (response.status === 429) throw new Error(L("Lichess limite les requêtes : réessaie dans une minute.", "Lichess is rate-limiting requests: try again in a minute."));
   if (!response.ok) throw new Error(L(`Lichess a répondu avec une erreur (${response.status}).`, `Lichess responded with an error (${response.status}).`));
   const chunks = (await response.text()).trim().split(/\n\s*\n(?=\[Event\s+")/).filter((chunk) => chunk.trim());
   if (!chunks.length && allowEmpty) return { pgn: "", games: 0 };
-  if (!chunks.length) throw new Error(L(`Aucune partie pour « ${username.trim()} » entre le ${from} et le ${to}.`, `No games for “${username.trim()}” between ${from} and ${to}.`));
+  if (!chunks.length) throw new Error(L(`Aucune partie pour “${username.trim()}” entre le ${from} et le ${to}.`, `No games for “${username.trim()}” between ${from} and ${to}.`));
   return { pgn: chunks.join("\n\n"), games: chunks.length };
 }

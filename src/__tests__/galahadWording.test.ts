@@ -55,7 +55,7 @@ describe("Galahad : revue FR/EN des nouvelles phrases", () => {
     }
   });
 
-  it("la gravité se dit dans le verbe : un ou deux crans perdus « devient », trois ou plus « bascule »", () => {
+  it("la gravité se dit dans le verbe : un ou deux crans perdus “devient”, trois ou plus “bascule”", () => {
     const sentence = (playedCp: number, bestCp: number) => inBoth(() => scoreSentence({ playedCp, bestCp } as Parameters<typeof scoreSentence>[0]));
     // equal → slightly worse (1 notch), equal → worse (2 notches): nothing dramatic.
     for (const [played, best] of [[-60, 0], [-150, 0]]) {

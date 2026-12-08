@@ -303,7 +303,7 @@ export function detectTacticalMotifs(
               };
             } else {
               // The target behind the pinned piece must belong to it.
-              // A « pinned » pawn in front of a non-royal piece is not a real pin: only the absolute pin (king) counts for a pawn.
+              // A “pinned” pawn in front of a non-royal piece is not a real pin: only the absolute pin (king) counts for a pawn.
               if (
                 piece.color === pinned.piece.color &&
                 (piece.type === "k" ||

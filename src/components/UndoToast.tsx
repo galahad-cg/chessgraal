@@ -2,7 +2,7 @@ import { useEffect, type CSSProperties } from "react";
 import { useI18n } from "../hooks/useI18n";
 
 /**
- * Ephemeral banner « action done — Undo »: the action is already applied, it closes by itself after `duration` ms.
+ * Ephemeral banner “action done — Undo”: the action is already applied, it closes by itself after `duration` ms.
  * A bar at the bottom empties during this delay; the caller sets a different `key` at each new action to restart the countdown.
  */
 export default function UndoToast({
@@ -13,7 +13,7 @@ export default function UndoToast({
   actionLabel,
 }: {
   message: string;
-  /** Button label (« Annuler » by default). */
+  /** Button label (“Annuler” by default). */
   actionLabel?: string;
   /** Without an action, the banner shows only the message. */
   onUndo?: () => void;

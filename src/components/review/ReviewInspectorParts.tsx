@@ -47,7 +47,7 @@ export function AnalysisProgress({ progress, onStop }: { progress: { done: numbe
   );
 }
 
-/** Banner under the navigation: « Masquer les coups » mode, engine and depth. */
+/** Banner under the navigation: “Masquer les coups” mode, engine and depth. */
 export function LiveEngineBar({
   guessMode,
   disabled,

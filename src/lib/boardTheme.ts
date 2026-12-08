@@ -39,7 +39,7 @@ export function nextBoardStep(previous: BoardStep, fen: string, now: number, o: 
 }
 
 /**
- * Is the board displayed and measurable? react-chessboard throws « Square width not found » if it animates a piece
+ * Is the board displayed and measurable? react-chessboard throws “Square width not found” if it animates a piece
  * while its square has no width (hidden board, screen rotation, background page): we do not animate then.
  */
 export function boardIsMeasurable(id: BoardId): boolean {
@@ -62,7 +62,7 @@ export const BASE_BOARD_OPTIONS = {
   // The grabbed piece leaves its square: no transparent ghost at its starting point.
   draggingPieceGhostStyle: { opacity: 0 },
   // A simple tap (finger moving 1 px) must not start a drag: on a loaded phone, the end of the drag
-  // came before the next render, the « piece grabbed » state stayed stuck and the piece stayed invisible.
+  // came before the next render, the “piece grabbed” state stayed stuck and the piece stayed invisible.
   dragActivationDistance: 8,
   boardStyle: { width: "100%", height: "100%" },
 };

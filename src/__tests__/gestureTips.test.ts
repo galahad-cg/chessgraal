@@ -4,7 +4,7 @@ import { nextTip, parseSeenTips, serializeSeenTips, type GestureTip } from "../l
 const none = new Set<GestureTip>();
 
 describe("gesture tips", () => {
-  it("keeps the old « everything seen » value and round-trips the list", () => {
+  it("keeps the old “everything seen” value and round-trips the list", () => {
     expect(parseSeenTips("1").size).toBe(2);
     expect(parseSeenTips(null).size).toBe(0);
     expect(serializeSeenTips(parseSeenTips("note,slot,arrows,junk"))).toBe("arrows,note");

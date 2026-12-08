@@ -47,7 +47,7 @@ if (process.argv.includes("--review")) {
   await page.screenshot({ path: join(out, "resume.png"), clip: { x: 800, y: 0, width: 480, height: 900 } });
 }
 
-// Training: « Adv » is the player who makes the mistakes
+// Training: “Adv” is the player who makes the mistakes
 // The followed nickname is set in the Settings (overlay closed with Escape)
 await page.getByRole("button", { name: "Réglages" }).first().click();
 await page.getByLabel("Pseudo du joueur suivi").fill(player);
@@ -57,7 +57,7 @@ await page.waitForTimeout(800);
 await page.getByRole("button", { name: "Entraînement" }).first().click();
 await page.waitForTimeout(2500);
 await page.screenshot({ path: join(out, "accueil.png") });
-if (process.argv.includes("--rush")) { // Home: « Chrono » starts the time trial on the board
+if (process.argv.includes("--rush")) { // Home: “Chrono” starts the time trial on the board
   await page.getByRole("button", { name: "Contre la montre" }).click();
   await page.waitForTimeout(2500);
   await page.screenshot({ path: join(out, "chrono.png") });
@@ -72,11 +72,11 @@ if (process.argv.includes("--sleep")) { // 5 clicks on the avatar: Galahad falls
   await browser.close(); process.exit(0);
 }
 
-// Preliminary question « Que ferait l’adversaire ? »: an answer unlocks the hints and the board
+// Preliminary question “Que ferait l’adversaire ?”: an answer unlocks the hints and the board
 const prelude = page.getByRole("button", { name: "Autre réponse" });
 if (await prelude.count()) { await prelude.click(); await page.waitForTimeout(1500); }
-// --no-hints: no hint (hint 2 names the theme and removes « Pourquoi ça marche ? »)
-for (let i = 1; i <= (process.argv.includes("--no-hints") ? 0 : 2); i++) { // the 3rd click on « Indice » gives the solution (see --solution)
+// --no-hints: no hint (hint 2 names the theme and removes “Pourquoi ça marche ?”)
+for (let i = 1; i <= (process.argv.includes("--no-hints") ? 0 : 2); i++) { // the 3rd click on “Indice” gives the solution (see --solution)
   await page.getByRole("button", { name: /Indice/ }).click();
   await page.waitForTimeout(600);
   await page.screenshot({ path: join(out, `indice${i}.png`), clip: { x: 790, y: 150, width: 490, height: 750 } });
@@ -99,7 +99,7 @@ if (process.argv.includes("--solution")) {
 
 // --resize 390x844: shrinks the window once the exercise is open (desktop flow, narrow layout: the mobile flow's selectors differ).
 if (arg("resize", "")) { const [w, h] = arg("resize", "").split("x").map(Number); await page.setViewportSize({ width: w, height: h }); await page.waitForTimeout(800); }
-// --pre B: answers (key press) the question asked before playing, e.g. « Où est sa faiblesse ? ».
+// --pre B: answers (key press) the question asked before playing, e.g. “Où est sa faiblesse ?”.
 if (arg("pre", "")) { await page.keyboard.press(arg("pre", "").toLowerCase()); await page.waitForTimeout(1500); }
 // Flipped board (Black at the bottom): files h→a from left to right, ranks 1→8 from top to bottom; 87.5 px squares from (161,100).
 const white = process.argv.includes("--white"); // the player being worked on has White: board not flipped
@@ -124,7 +124,7 @@ if (arg("answer", "")) {
   await page.screenshot({ path: join(out, "reponse.png") });
   console.log((await page.getByRole("log").innerText()).split("\n").filter(Boolean).slice(-6).join("\n"));
 }
-// --trace d1f3,g8f6: draws these arrows (right-button drag) for the « Trace les flèches » step.
+// --trace d1f3,g8f6: draws these arrows (right-button drag) for the “Trace les flèches” step.
 for (const uci of arg("trace", "").split(",").filter(Boolean)) {
   const from = at(uci.slice(0, 2)), to = at(uci.slice(2, 4));
   await page.mouse.move(from.x, from.y);
@@ -133,13 +133,13 @@ for (const uci of arg("trace", "").split(",").filter(Boolean)) {
   await page.mouse.up({ button: "right" });
   await page.waitForTimeout(300);
 }
-// --validate: clicks « Valider » (« tes échecs et tes prises » step) then captures valide.png: often « Pourquoi ça marche ? ».
+// --validate: clicks “Valider” (“tes échecs et tes prises” step) then captures valide.png: often “Pourquoi ça marche ?”.
 if (process.argv.includes("--validate")) {
   await page.getByRole("button", { name: /^Valider/ }).click();
   await page.waitForTimeout(3000);
   await page.screenshot({ path: join(out, "valide.png") });
 }
-// --then d1f3: plays this move after the steps above (step 3 « Joue le coup »); captures apres-then.png (often the theme question « Pourquoi ça marche ? »).
+// --then d1f3: plays this move after the steps above (step 3 “Joue le coup”); captures apres-then.png (often the theme question “Pourquoi ça marche ?”).
 if (arg("then", "")) {
   const m = arg("then", "");
   const from = at(m.slice(0, 2)), to = at(m.slice(2, 4));
@@ -157,7 +157,7 @@ if (arg("line", "")) {
   await page.screenshot({ path: join(out, "ligne.png") });
   console.log((await page.getByRole("log").innerText()).split("\n").filter(Boolean).slice(-4).join("\n"));
 }
-// --continue: « Continuer la partie » (exploration mode), to check the « Revenir à l'exercice » row + arrows
+// --continue: “Continuer la partie” (exploration mode), to check the “Revenir à l'exercice” row + arrows
 if (process.argv.includes("--continue")) {
   await page.getByRole("button", { name: /^Continuer/ }).first().click();
   await page.waitForTimeout(1500);

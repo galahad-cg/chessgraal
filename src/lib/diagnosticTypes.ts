@@ -6,7 +6,7 @@ import type { GamePhase } from "./phases";
 
 /** Minimum number of analysed games before drawing conclusions. */
 export const MIN_GAMES_FOR_DIAGNOSIS = 5;
-/** A weakness is « recurring » from this number of occurrences, spread over at least two games. */
+/** A weakness is “recurring” from this number of occurrences, spread over at least two games. */
 export const RECURRENT_MIN_OCCURRENCES = 3;
 export const RECURRENT_MIN_GAMES = 2;
 /** Maximum number of priorities displayed. */
@@ -15,11 +15,11 @@ export const MAX_PRIORITIES = 3;
 export const PHASE_MIN_MOVES = 10;
 /** Accuracy gap (points) between the phase and all the moves to speak of a fragile phase. */
 export const PHASE_MIN_GAP = 10;
-/** Expected-score thresholds (0..1) for « advantage thrown away » and « winning position reached ». */
+/** Expected-score thresholds (0..1) for “advantage thrown away” and “winning position reached”. */
 export const ADVANTAGE_BEFORE = 0.7;
 export const ADVANTAGE_AFTER = 0.55;
 export const WINNING_EXPECTED = 0.8;
-/** Minimum share of « new » moves for a weakness not to be a mere repetition of another. */
+/** Minimum share of “new” moves for a weakness not to be a mere repetition of another. */
 export const MIN_NOVEL_SHARE = 0.4;
 
 

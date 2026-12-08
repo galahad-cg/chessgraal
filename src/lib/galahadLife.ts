@@ -45,7 +45,7 @@ export type LifeEffectKind = "hurt" | "heal" | "mated" | "won";
 
 export type LifeEffect = {
   kind: LifeEffectKind;
-  /** Floating text: pawns lost or gained (« −1.50 »), or « Mate in 3 »; absent for the mate. */
+  /** Floating text: pawns lost or gained (“−1.50”), or “Mate in 3”; absent for the mate. */
   text: string | null;
   /** Signed gap in pawns behind the text; null for a mate or when it is unknown. */
   pawns?: number | null;
@@ -55,7 +55,7 @@ export type LifeEffect = {
   at: number;
 };
 
-/** Signed gap in pawns, in the evaluation bar's format (« -1.50 », « +0.40 »). */
+/** Signed gap in pawns, in the evaluation bar's format (“-1.50”, “+0.40”). */
 export function formatPawns(pawns: number, signed = true): string {
   const text = Math.abs(pawns).toFixed(2);
   return `${pawns < 0 ? "-" : signed ? "+" : ""}${text}`;
@@ -64,7 +64,7 @@ export function formatPawns(pawns: number, signed = true): string {
 /** Below this gap (in pawns), the variation is too thin to be displayed next to the move's comment; a mate always is. */
 export const DELTA_MIN_PAWNS = 0.5;
 
-/** Variation badge of the commented move: « −1.50 » (followed player's loss, `hurt`), « +1.50 » (gain, `heal`) or « Mate in 2 ». */
+/** Variation badge of the commented move: “−1.50” (followed player's loss, `hurt`), “+1.50” (gain, `heal`) or “Mate in 2”. */
 export type MoveDelta = { kind: "hurt" | "heal"; text: string };
 
 /** Badge to display for a move's effect, or null (no loss or gain, gap too thin, mate won or suffered). */
@@ -77,7 +77,7 @@ export function moveDelta(effect: LifeEffect | null): MoveDelta | null {
 /**
  * Galahad's reaction to the move leading from `before` to `after`. `mine`: the followed player played this move.
  * Only a mistake by the player hurts him, only an opponent's mistake cheers him up;
- * the rest (correct moves, best moves, theory, forced moves) does nothing. `mateText`: « Mate in N » wording.
+ * the rest (correct moves, best moves, theory, forced moves) does nothing. `mateText`: “Mate in N” wording.
  */
 export function lifeEffect(before: GalahadLife, after: GalahadLife, mine: boolean, mateText: (moves: number) => string, now = Date.now()): LifeEffect | null {
   if (after.state === "mated") return { kind: "mated", text: null, at: now };
@@ -89,7 +89,7 @@ export function lifeEffect(before: GalahadLife, after: GalahadLife, mine: boolea
   const edgePawns = nearEdge(before) || nearEdge(after) ? pawnSwing : null;
   const lost = swing <= -LIFE_EFFECT_THRESHOLD || (edgePawns !== null && edgePawns <= -LIFE_EDGE_PAWNS);
   const gained = swing >= LIFE_EFFECT_THRESHOLD || (edgePawns !== null && edgePawns >= LIFE_EDGE_PAWNS);
-  // A mate looming against the player is spelled out (« Mate in 2 »).
+  // A mate looming against the player is spelled out (“Mate in 2”).
   const mateAgainst = after.mate?.by === "opponent" && before.mate?.by !== "opponent";
   if (mine && (lost || mateAgainst)) return { kind: "hurt", text: mateAgainst ? mateText(after.mate!.in) : pawnSwing === null ? null : formatPawns(pawnSwing), pawns: mateAgainst ? null : pawnSwing, settled: !mateAgainst && settled, at: now };
   if (!mine && gained) return { kind: "heal", text: pawnSwing === null ? null : formatPawns(pawnSwing), pawns: pawnSwing, settled, at: now };

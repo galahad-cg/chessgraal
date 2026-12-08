@@ -2,12 +2,12 @@ import { ChevronLeft } from "lucide-react";
 import CloseButton from "./CloseButton";
 import { L } from "../lib/hints/core";
 
-/** « Licences et crédits » page of the Settings drawer (mandatory: Stockfish is under GPLv3). Board sounds are synthesised (src/lib/boardSound.ts), with no credit to display. Full detail: THIRD_PARTY_LICENSES.md. */
+/** “Licences et crédits” page of the Settings drawer (mandatory: Stockfish is under GPLv3). Board sounds are synthesised (src/lib/boardSound.ts), with no credit to display. Full detail: THIRD_PARTY_LICENSES.md. */
 export default function LicensesNote({ onBack, onClose, closeLabel }: { onBack: () => void; onClose: () => void; closeLabel: string }) {
   const credits: Array<{ title: string; text: string }> = [
     { title: L("Moteur d'analyse", "Analysis engine"), text: L("Stockfish 19, adapté au navigateur par Chess.com, LLC (GPL-3.0).", "Stockfish 19, adapted to the browser by Chess.com, LLC (GPL-3.0).") },
-    { title: L("Pièces « Table ronde »", "“Round Table” pieces"), text: L("Colin M.L. Burnett (GPL-2.0 ou ultérieure).", "Colin M.L. Burnett (GPL-2.0 or later).") },
-    { title: L("Galahad, pièces « Excalibur » et icônes", "Galahad, “Excalibur” pieces and icons"), text: L("Créés pour Chessgraal (GPL-3.0 ou ultérieure).", "Made for Chessgraal (GPL-3.0 or later).") },
+    { title: L("Pièces “Table ronde”", "“Round Table” pieces"), text: L("Colin M.L. Burnett (GPL-2.0 ou ultérieure).", "Colin M.L. Burnett (GPL-2.0 or later).") },
+    { title: L("Galahad, pièces “Excalibur” et icônes", "Galahad, “Excalibur” pieces and icons"), text: L("Créés pour Chessgraal (GPL-3.0 ou ultérieure).", "Made for Chessgraal (GPL-3.0 or later).") },
     { title: L("Sons et voix", "Sounds and voice"), text: L("Sons de l'échiquier synthétisés par l'application ; voix de Galahad : synthèse vocale d'Android ou du navigateur.", "Board sounds synthesised by the app; Galahad's voice: Android's or the browser's speech synthesis.") },
     { title: L("Ouvertures et problèmes", "Openings and puzzles"), text: L("Base de données ouverte de Lichess (CC0).", "Lichess open database (CC0).") },
     { title: L("Polices", "Fonts"), text: L("Fraunces (© The Fraunces Project Authors) et Inter (© The Inter Project Authors), SIL Open Font License 1.1.", "Fraunces (© The Fraunces Project Authors) and Inter (© The Inter Project Authors), SIL Open Font License 1.1.") },

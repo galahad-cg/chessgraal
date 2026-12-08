@@ -9,7 +9,7 @@ import { nextQuestionLine } from "./exerciseHelpers";
 import { yourTurn } from "./exerciseConstants";
 
 /**
- * « Que veut l'adversaire ? »: once per exercise, without preventing direct play. We answer by choosing a move
+ * “Que veut l'adversaire ?”: once per exercise, without preventing direct play. We answer by choosing a move
  * of the opponent in the bubble or by drawing it on the board (the piece does not move: only its arrow stays).
  */
 export function useOpponentQuestion({ move, fen, inMateSequence, hintLevel, message, checking, finished, showSolution, hasWrong, exploring, stepIndex, showArrows, setMessage }: {
@@ -28,13 +28,13 @@ export function useOpponentQuestion({ move, fen, inMateSequence, hintLevel, mess
   setMessage: (message: string) => void;
 }) {
   const question = useMemo(() => (inMateSequence || move.puzzle || move.endgame || move.repertoire ? null : exerciseQuestion(move.fenBefore)), [move.fenBefore, move.puzzle, move.endgame, move.repertoire, inMateSequence]);
-  // The question names the opponent's colour: « Qu'est-ce que les Blancs aimeraient jouer ? ».
+  // The question names the opponent's colour: “Qu'est-ce que les Blancs aimeraient jouer ?”.
   const questionLine = useMemo(() => nextQuestionLine().replaceAll("{c}", L(move.color === "w" ? "Noirs" : "Blancs", move.color === "w" ? "Black" : "White")), [move.fenBefore, move.color]);
   const [questionAnswered, setQuestionAnswered] = useState(false);
   // Text of the wrong answer: the board shows the threat as long as Galahad says it, so until the next move.
   const [revealFor, setRevealFor] = useState<{ text: string; choice: OpponentChoice } | null>(null);
   const [shownTruth, setShownTruth] = useState<string | null>(null);
-  // Wrong answers already given to this question (indexes in `question.choices`): « Réessayer » asks it again without them.
+  // Wrong answers already given to this question (indexes in `question.choices`): “Réessayer” asks it again without them.
   const [refusedAt, setRefusedAt] = useState<{ fen: string; indexes: number[] }>({ fen: "", indexes: [] });
   const refused = refusedAt.fen === move.fenBefore ? refusedAt.indexes : [];
   // Arrow shown after the answer: it disappears as soon as the player touches a piece or the board.
@@ -53,7 +53,7 @@ export function useOpponentQuestion({ move, fen, inMateSequence, hintLevel, mess
       const uci = `${from}${to}`;
       // An answer already refused is no longer offered: the move is ignored.
       if (question.choices.some((item, index) => item.uci === uci && refused.includes(index))) return false;
-      // The real move, when it has no arrow, can also be played: it is the right answer « the other » (« ? »).
+      // The real move, when it has no arrow, can also be played: it is the right answer “the other” (“?”).
       const hiddenTruth = "uci" in question.reveal && question.reveal.uci === uci && !question.choices.some((item) => item.uci === uci) ? question.choices.find((item) => item.correct) : undefined;
       answerQuestion(question.choices.find((item) => item.uci === uci) ?? hiddenTruth ?? { text: uci, correct: false, uci });
       return false;
@@ -64,8 +64,8 @@ export function useOpponentQuestion({ move, fen, inMateSequence, hintLevel, mess
   const askTargets = askInput.selectedSquare ? askInput.legalTargets.filter((target) => question?.choices.some((item, index) => item.uci === `${askInput.selectedSquare}${target}` && !refused.includes(index))) : [];
   function answerQuestion(choice: OpponentChoice) {
     if (!question) return;
-    // Right answer: it is the player's move, Galahad announces it. Not for « rien d’immédiat » (the question about its weakness takes up this text) nor for a mistake (the opponent's move is shown first, then « À toi de jouer »).
-    // « Rien d’immédiat »: each wrong answer gets its own explanation (the piece it names), not the question's default.
+    // Right answer: it is the player's move, Galahad announces it. Not for “rien d’immédiat” (the question about its weakness takes up this text) nor for a mistake (the opponent's move is shown first, then “À toi de jouer”).
+    // “Rien d’immédiat”: each wrong answer gets its own explanation (the piece it names), not the question's default.
     const base = choice.correct ? question.confirmed : question.kind === "calm" ? choice.revealed ?? question.revealed : question.revealed;
     const turn = move.color === "w" ? L("Trait aux Blancs.", "White to move.") : L("Trait aux Noirs.", "Black to move.");
     const text = choice.correct && question.kind !== "calm" ? `${base} ${turn} ${yourTurn()}` : base;
@@ -77,13 +77,13 @@ export function useOpponentQuestion({ move, fen, inMateSequence, hintLevel, mess
     setRevealDismissed(false);
     setMessage(text);
     setRevealFor(choice.correct ? null : { text, choice });
-    // « Un autre coup » (« ? »): the right answer had no arrow, Galahad shows it now.
+    // “Un autre coup” (“?”): the right answer had no arrow, Galahad shows it now.
     setShownTruth(choice.correct && !choice.uci && "uci" in question.reveal ? text : null);
   }
-  // Real move shown after the right answer « ? »: the arrow is the colour of the right answers, not red like a missed threat.
+  // Real move shown after the right answer “?”: the arrow is the colour of the right answers, not red like a missed threat.
   const reveal = question && showArrows && !revealDismissed ? (message === revealFor?.text ? (question.kind === "calm" && revealFor.choice.revealed ? revealFor.choice.reveal ?? null : question.reveal) : message === shownTruth ? { ...question.reveal, correct: true } : null) : null;
 
-  // Mirror question « Où est sa faiblesse ? » when nothing threatens: after a well-answered « Rien d’immédiat », or straight away if the threat question does not arise.
+  // Mirror question “Où est sa faiblesse ?” when nothing threatens: after a well-answered “Rien d’immédiat”, or straight away if the threat question does not arise.
   const weakness = useMemo(() => (inMateSequence || move.puzzle || move.endgame || move.repertoire ? null : weaknessQuestion(move.fenBefore, move.bestUci)), [move.fenBefore, move.bestUci, move.puzzle, move.endgame, move.repertoire, inMateSequence]);
   const [weaknessAnswered, setWeaknessAnswered] = useState(false);
   const asksWeakness = weakness !== null && !weaknessAnswered && hintLevel === 0 && !checking && !finished && !showSolution && !hasWrong && !exploring && stepIndex === 0
@@ -99,7 +99,7 @@ export function useOpponentQuestion({ move, fen, inMateSequence, hintLevel, mess
   }
   // Retrying asks both questions again.
   const resetQuestions = (answered: boolean) => { setQuestionAnswered(answered); if (!answered) { setWeaknessAnswered(false); setRefusedAt({ fen: "", indexes: [] }); } };
-  // « Réessayer » after a wrong answer, as long as nothing was played: the question is asked again without the refused choices.
+  // “Réessayer” after a wrong answer, as long as nothing was played: the question is asked again without the refused choices.
   const retry = question !== null && questionAnswered && revealFor !== null && hintLevel === 0 && !checking && !finished && !showSolution && !hasWrong && !exploring && stepIndex === 0
     ? () => { setQuestionAnswered(false); setRevealFor(null); setShownTruth(null); setMessage(""); }
     : null;

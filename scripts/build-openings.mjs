@@ -1,6 +1,6 @@
 // Generates src/data/openings.json from the files a.tsv … e.tsv of https://github.com/lichess-org/chess-openings (CC0).
 // Usage : node scripts/build-openings.mjs <dossier contenant a.tsv … e.tsv>
-// Key = position (first 4 FEN fields): a transposition finds the same opening. Value = « ECO|Name ».
+// Key = position (first 4 FEN fields): a transposition finds the same opening. Value = “ECO|Name”.
 import { readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { Chess } from "chess.js";

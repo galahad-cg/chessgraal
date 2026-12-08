@@ -1,4 +1,4 @@
-/** Games whose Review has already been opened: a game that is analysed but absent from this list is « new » in the library. */
+/** Games whose Review has already been opened: a game that is analysed but absent from this list is “new” in the library. */
 const KEY = "chessgraal-opened-games-v1";
 
 function read(): string[] | null {

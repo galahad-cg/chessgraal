@@ -5,7 +5,7 @@ import { lucenaBridge, philidorDefence } from "./rookEndings";
 import { freesBishop, opensForBishop } from "./minorEndings";
 
 /**
- * Galahad's « advice » layer: at the end of some bubbles, a single established principle (develop, castle, centre,
+ * Galahad's “advice” layer: at the end of some bubbles, a single established principle (develop, castle, centre,
  * open file, active king in the endgame, passed pawn), tied to the move just played. Nothing new is analysed:
  * we only recognise an ordinary move that illustrates the principle, never an engine figure.
  */
@@ -173,7 +173,7 @@ export function illustratedPrinciples(fen: string, uci: string): AdviceId[] {
       const pawnsOnFile = chess.board().flat().some((square) => square?.type === "p" && square.square[0] === to[0]);
       if (!pawnsOnFile) found.push("open-file");
     }
-    // King and pawn endgames: more precise landmarks than « the king becomes active » or « push the passed pawn », hence first.
+    // King and pawn endgames: more precise landmarks than “the king becomes active” or “push the passed pawn”, hence first.
     if (endgame && takesOpposition(fen, uci)) found.push("opposition");
     if (endgame && squareRule(fen, uci)) found.push("square-rule");
     if (endgame && lucenaBridge(fen, uci)) found.push("lucena");

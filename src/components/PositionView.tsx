@@ -99,7 +99,7 @@ export default function PositionView({ depth, playBoardSound }: PositionViewProp
   const { history, setHistory, setRedo, redo, moveLine, jumpTo } = usePositionHistory({ fen, playing, exitLine: candidates.exitLine, setText });
   // A position being edited (without a king, for example) stays displayed even if it cannot be analysed.
   const shownFen = candidates.lineFen ?? fen ?? (parts ? buildFen(parts) : START_FEN);
-  // Scores always from White's point of view (« + »: White is better), whatever the side to move or the board orientation.
+  // Scores always from White's point of view (“+”: White is better), whatever the side to move or the board orientation.
   const whiteEvaluation = fen && analysing ? candidates.whiteEval : undefined;
   const orientation = flipped ? "black" : "white";
   /** Side shown at the top of the board; captured pieces are deduced from the position (exploration only: in editing, the position is free). */
@@ -116,7 +116,7 @@ export default function PositionView({ depth, playBoardSound }: PositionViewProp
     played: playedNow,
     playerColor: orientation === "white" ? "w" : "b",
   });
-  // Square of the mated king of the displayed position (« # » badge like the Review's verdicts).
+  // Square of the mated king of the displayed position (“#” badge like the Review's verdicts).
   const matedKing = useMemo(() => matedKingSquare(shownFen), [shownFen]);
 
   const editable = !candidates.lineFen;
@@ -128,7 +128,7 @@ export default function PositionView({ depth, playBoardSound }: PositionViewProp
     playBoardSound("move");
   };
   const toolLetter = PALETTE.find((item) => item.key === tool)?.letter ?? null;
-  // A tool chosen in the palette stays active (as on lichess / chess.com); the « P » ring's tool is used only once.
+  // A tool chosen in the palette stays active (as on lichess / chess.com); the “P” ring's tool is used only once.
   const toolFromRing = useRef(false);
   const chooseTool = (key: string) => { toolFromRing.current = false; setTool(tool === key ? null : key); };
   // Touch: react-chessboard's mouse sensor (no activation distance) takes the mousedown emulated after a tap, and the
@@ -154,7 +154,7 @@ export default function PositionView({ depth, playBoardSound }: PositionViewProp
   /** Phone: it is Galahad who announces the opening (at the head of his bubble), not one more line under the board. */
   const coachShown = galahad && analysing;
   const openingByCoach = mobile && coachShown;
-  // Stockfish's best lines (« Lignes Stockfish » setting): their first move as arrows (decreasing thickness), outside an open variation.
+  // Stockfish's best lines (“Lignes Stockfish” setting): their first move as arrows (decreasing thickness), outside an open variation.
   const rootArrows = useMemo(
     () => (analysing && fen && !inVariant ? candidates.lines.slice(0, Math.min(bestLines, candidates.extraFrom)).flatMap((line, rank) => (line.pv[0] ? [{ uci: line.pv[0], rank }] : [])) : []),
     [analysing, fen, inVariant, candidates.lines, candidates.extraFrom, bestLines],
@@ -328,7 +328,7 @@ export default function PositionView({ depth, playBoardSound }: PositionViewProp
     },
   };
 
-  /** Menu of the play bar (analysis, Galahad, Restart, Flip), the same under « Previous / Next » and under the variation navigation. */
+  /** Menu of the play bar (analysis, Galahad, Restart, Flip), the same under “Previous / Next” and under the variation navigation. */
   const menu = <PositionMenu title={t("position.menuTitle")}>{(closeMenu) => <>
     <label className="position-menu-item position-menu-toggle">
       <input type="checkbox" className="switch" checked={analysisOn} onChange={(event) => setAnalysing(event.target.checked)} />
@@ -524,7 +524,7 @@ export default function PositionView({ depth, playBoardSound }: PositionViewProp
                         counter={t("position.variantCounter", { n: candidates.selected! + 1, ply: candidates.ply, total: variantTotal })}
                       >{menu}</LineNavBar>
                     )) : mobile ? null : (
-                    /* Same arrow bar as in a variation, the Review and Training (without a « back » button). */
+                    /* Same arrow bar as in a variation, the Review and Training (without a “back” button). */
                     <LineNavBar
                       onPrevious={() => jumpTo(history.length - 1)}
                       onNext={() => jumpTo(history.length + 1)}

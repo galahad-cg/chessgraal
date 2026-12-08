@@ -22,7 +22,7 @@ export default function ReviewMoveList({
 }: {
   moves: ReviewMove[];
   index: number;
-  /** « Masquer les coups » mode: the list is hidden. */
+  /** “Masquer les coups” mode: the list is hidden. */
   masked: boolean;
   variationTrail: VariationTrail | null;
   /** Tab open: the scroll readjusts when it changes. */

@@ -20,10 +20,10 @@ export function parseOpeningLines(raw: readonly (readonly [string, string, strin
   return raw.map(([eco, name, moves]) => ({ eco, name, moves: moves.split(" ").filter(Boolean) }));
 }
 
-/** Family of a Lichess name: the part before « : » (« Sicilian Defense: Najdorf Variation » → « Sicilian Defense »). */
+/** Family of a Lichess name: the part before “:” (“Sicilian Defense: Najdorf Variation” → “Sicilian Defense”). */
 export const familyOf = (name: string): string => name.split(": ")[0];
 
-/** First-level variation (« Najdorf Variation, English Attack » → « Najdorf Variation »); empty string for the family alone. */
+/** First-level variation (“Najdorf Variation, English Attack” → “Najdorf Variation”); empty string for the family alone. */
 export const variationOf = (name: string): string => (name.split(": ")[1] ?? "").split(", ")[0];
 
 export type BookVariation = { id: string; lines: BookLine[] };
@@ -48,7 +48,7 @@ export function buildFamilies(lines: readonly BookLine[]): BookFamily[] {
 
 /**
  * Family matching an opening name coming from elsewhere (Diagnostic, PGN header), British or American spelling:
- * the family is that of the name before « : ». `null` if the database does not know it.
+ * the family is that of the name before “:”. `null` if the database does not know it.
  */
 export function findFamily(families: readonly BookFamily[], name: string): BookFamily | null {
   const normalized = familyOf(name).replace(/\bDefence\b/g, "Defense").replace(/\bCentre\b/g, "Center").trim().toLowerCase();
@@ -62,7 +62,7 @@ export type BookNode = {
   san: string;
   /** Number of half-moves played to get here. */
   ply: number;
-  /** Number of lines going through this move: the bigger it is, the more « main » the move. */
+  /** Number of lines going through this move: the bigger it is, the more “main” the move. */
   weight: number;
   children: BookNode[];
   /** Names of the lines that stop exactly here. */
@@ -172,7 +172,7 @@ export function recordOpeningStudy(id: string, outcome: AttemptOutcome, now: num
   return next;
 }
 
-/** « solid »: succeeded twice in a row and not yet due for review. */
+/** “solid”: succeeded twice in a row and not yet due for review. */
 export function studyStatus(study: OpeningStudy, id: string, now: number): StudyStatus {
   const entry = study[id];
   if (!entry) return "new";

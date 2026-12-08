@@ -2,7 +2,7 @@ import { act, renderHook } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { useOpponentQuestion } from "../components/training/useOpponentQuestion";
 
-describe("useOpponentQuestion : « Un autre coup »", () => {
+describe("useOpponentQuestion : “Un autre coup”", () => {
   afterEach(() => vi.restoreAllMocks());
 
   it("montre la flèche du vrai coup quand on répond D", () => {

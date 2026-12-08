@@ -76,7 +76,7 @@ describe('expectedScoreLoss', () => {
   });
 
   it('ne peut pas être négatif', () => {
-    // Case where the eval improves (« brilliant » move implied by the engine)
+    // Case where the eval improves (“brilliant” move implied by the engine)
     const before = { scoreCp: -200, mate: null };
     const after  = { scoreCp: -100, mate: null };
     expect(expectedScoreLoss(before, after)).toBeGreaterThanOrEqual(0);

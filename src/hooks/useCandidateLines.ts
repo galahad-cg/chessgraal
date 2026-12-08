@@ -202,7 +202,7 @@ export function useCandidateLines({ fen, depth, enabled, resetKey, autoSelect = 
     };
   }, [enabled, depth, fen, retryCount, resetKey, count, lazy]);
 
-  // Stockfish cuts its lines at its search depth: a « mate in 15 » may stop well before the mate. We extend them, once per position.
+  // Stockfish cuts its lines at its search depth: a “mate in 15” may stop well before the mate. We extend them, once per position.
   const completed = useRef(new Set<string>());
   useEffect(() => {
     // The mate announced on screen is that of the move played (score of the game's analysis), not necessarily that of this calculation.
@@ -330,7 +330,7 @@ export function useCandidateLines({ fen, depth, enabled, resetKey, autoSelect = 
         depth: result.depth,
         pv: [uci, ...result.pv],
       };
-      // The line is shown right away; an announced mate (« mat en 15 ») whose line is cut is extended up to the checkmate.
+      // The line is shown right away; an announced mate (“mat en 15”) whose line is cut is extended up to the checkmate.
       settle(line);
       if (!matePvIsShort(fen, line)) return;
       const full = await completeMatePv(engine, fen, line, () => extraEngineRef.current !== engine);

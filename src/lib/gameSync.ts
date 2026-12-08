@@ -4,7 +4,7 @@ import { getOwnPlayer } from "./defaultPlayer";
 import { DAY_MS } from "./numbers";
 
 /**
- * The library's « Fetch » button: a Chess.com or Lichess account remembered at import is reread on demand to
+ * The library's “Fetch” button: a Chess.com or Lichess account remembered at import is reread on demand to
  * add its new games. The period reread starts the day before the last refresh (games already known
  * are discarded by the library).
  */
@@ -16,7 +16,7 @@ export type SyncAccount = {
   /** Last day (YYYY-MM-DD, UTC) already fetched. */
   syncedUntil: string;
 };
-/** Platform reread by the « Fetch » button: one site, or all the remembered accounts. */
+/** Platform reread by the “Fetch” button: one site, or all the remembered accounts. */
 export type SyncChoice = SyncSite | "all";
 
 export const SYNC_KEY = "chessgraal-sync-v1";
@@ -56,7 +56,7 @@ export function rememberSyncAccount(site: SyncSite, username: string, syncedUnti
 }
 
 /**
- * No account remembered for this site but a username set: « Fetch » takes it on the chosen site and fetches the last month
+ * No account remembered for this site but a username set: “Fetch” takes it on the chosen site and fetches the last month
  * (games already in the library are discarded) instead of sending back to the import. False if no username is set.
  */
 export function rememberDefaultPlayerAccount(site: SyncSite = "chesscom", now = Date.now()): boolean {
@@ -83,7 +83,7 @@ export function saveSyncChoice(choice: SyncChoice): void {
   try {
     localStorage.setItem(SYNC_CHOICE_KEY, choice);
   } catch {
-    // Optional choice: without storage, it goes back to « all ».
+    // Optional choice: without storage, it goes back to “all”.
   }
 }
 

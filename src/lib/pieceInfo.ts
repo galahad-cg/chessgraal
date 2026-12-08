@@ -1,4 +1,4 @@
-/** Piece values and names shared by the tactical detectors (the king is worth 100: never « tradable »). */
+/** Piece values and names shared by the tactical detectors (the king is worth 100: never “tradable”). */
 export const PIECE_VALUES: Record<string, number> = {
   p: 1,
   n: 3,

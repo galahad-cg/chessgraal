@@ -2,7 +2,7 @@ import type { OpponentChoice } from "../../lib/hints";
 import { avoidOverlaps, BestMovesArrows, spreadOffsets } from "../review/BoardOverlays";
 
 // Neither red nor green: the colour links an answer to its arrow, it does not say whether the answer is right.
-// Three colours: at most A, B and C are drawn, « ? » never is.
+// Three colours: at most A, B and C are drawn, “?” never is.
 export const ARROW_COLORS = ["var(--arrow-choice, #4aa8ff)", "#f5a524", "#e0709f"];
 
 /** One arrow per answer, in the colour of its button; `only` keeps just one, that of the answer given. */

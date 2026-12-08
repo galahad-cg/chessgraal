@@ -48,7 +48,7 @@ const FEMININE_OPENING_WORDS = new Set([
   "russe", "scandinave", "hollandaise", "slave", "indienne", "viennoise", "écossaise",
 ]);
 
-/** « Your Philidor Defence costs you 0.6 pawn on average »: the cost of an opening, in plain French. */
+/** “Your Philidor Defence costs you 0.6 pawn on average”: the cost of an opening, in plain French. */
 export function openingCostLine(stat: OpeningStat): string {
   if (getActiveLanguage() !== "fr") {
     const value = stat.openingLossPawns.toFixed(1);
@@ -114,7 +114,7 @@ export function costliestTheoryExit(samples: PlayerGameSample[], table: OpeningT
   return best;
 }
 
-/** « Your Italian Game: you leave theory through a mistake in 2 games out of 3, at move 4. The known variations continue with Be7 or Bc5. » */
+/** “Your Italian Game: you leave theory through a mistake in 2 games out of 3, at move 4. The known variations continue with Be7 or Bc5.” */
 export function theoryExitLine(stat: TheoryExitStat): string {
   if (getActiveLanguage() !== "fr") {
     const shownEn = stat.continuations.slice(0, 3);

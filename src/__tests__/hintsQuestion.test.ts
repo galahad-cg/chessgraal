@@ -47,7 +47,7 @@ describe("opponentQuestion", () => {
     expect(opponentQuestion(fen)?.choices.find((choice) => choice.correct)?.uci).toBe("b4c3");
   });
 
-  it("propose toujours quatre réponses, avec une flèche sauf pour « Rien d’immédiat »", () => {
+  it("propose toujours quatre réponses, avec une flèche sauf pour “Rien d’immédiat”", () => {
     // Only attacked piece: the quiet moves of the bishop and the king complete the answers.
     for (const fen of ["4k3/8/8/8/1b6/2N5/P4PPP/4K3 w - - 0 1", "4k3/8/8/8/1b6/2N5/PP3PPP/4K3 w - - 0 1", "4k3/4n3/8/3P4/8/8/8/4R1K1 w - - 0 1"]) {
       const choices = opponentQuestion(fen)!.choices;
@@ -58,7 +58,7 @@ describe("opponentQuestion", () => {
     }
   });
 
-  it("peut cacher le vrai coup : trois leurres fléchés, et la bonne réponse est « Un autre coup » (D)", () => {
+  it("peut cacher le vrai coup : trois leurres fléchés, et la bonne réponse est “Un autre coup” (D)", () => {
     const fen = "4k3/8/8/8/1b6/2N5/P4PPP/4K3 w - - 0 1";
     const question = opponentQuestion(fen, Math.random, true)!;
     expect(question.choices).toHaveLength(4);
@@ -101,7 +101,7 @@ describe("opponentQuestion", () => {
     expect(opponentQuestion(fen)?.revealed).toContain("Re1#");
   });
 
-  it("répond « Rien d’immédiat » quand la pièce attaquée est défendue", () => {
+  it("répond “Rien d’immédiat” quand la pièce attaquée est défendue", () => {
     // Knight defended by a pawn: the exchange wins nothing.
     const fen = "4k3/8/8/8/1b6/2N5/PP3PPP/4K3 w - - 0 1";
     expect(right(fen)).toEqual(["Rien d’immédiat"]);
@@ -113,7 +113,7 @@ describe("opponentQuestion", () => {
     expect(opponentQuestion(fen)?.reveal).toEqual({ square: "c3", attackerSquares: ["b4"], defenderSquares: ["b2"] });
   });
 
-  it("« Rien d’immédiat » : chaque mauvaise réponse est expliquée par sa propre pièce", () => {
+  it("“Rien d’immédiat” : chaque mauvaise réponse est expliquée par sa propre pièce", () => {
     const fen = "4k3/8/8/8/1b6/2N5/PP3PPP/4K3 w - - 0 1";
     const choices = opponentQuestion(fen)!.choices;
     const take = choices.find((choice) => choice.text === "Prendre ton cavalier c3")!;
@@ -199,7 +199,7 @@ describe("weaknessQuestion", () => {
     const question = weaknessQuestion(hanging, "d1d5", () => 0.5)!;
     expect(question.choices).toHaveLength(4);
     expect(question.choices.filter((choice) => choice.correct)).toEqual([{ text: "Son cavalier d5", correct: true, square: "d5" }]);
-    // Two decoys drawn on the board; the third gives its place to « the other one ».
+    // Two decoys drawn on the board; the third gives its place to “the other one”.
     expect(question.choices.slice(0, 3).every((choice) => choice.square)).toBe(true);
     expect(question.choices[3]).toEqual({ text: "Une autre pièce", correct: false });
     expect(question.confirmed).toBe("Oui. Son cavalier d5 n’a aucun défenseur. À toi de jouer.");
@@ -214,7 +214,7 @@ describe("weaknessQuestion", () => {
   it("se tait si le meilleur coup vise autre chose ou si l'adversaire menace", () => {
     expect(weaknessQuestion(hanging, "g2g3")).toBeNull();
     expect(weaknessQuestion(hanging, undefined)).toBeNull();
-    // The black knight attacks the undefended white rook on c3: it is no longer « rien ne te menace ».
+    // The black knight attacks the undefended white rook on c3: it is no longer “rien ne te menace”.
     expect(weaknessQuestion("2b1k2r/8/p7/3n4/8/2R5/6PP/3R2K1 w - - 0 1", "d1d5")).toBeNull();
   });
 });

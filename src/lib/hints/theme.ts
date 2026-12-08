@@ -53,7 +53,7 @@ export function bestMoveTheme(fen: string, bestUci: string, pv?: string[]): stri
   return themeOf(fen, bestUci, pv)?.text ?? null;
 }
 
-/** These sentences are written from the victim's point of view (« ton fou », « your bishop »): here the victim is the opponent. */
+/** These sentences are written from the victim's point of view (“ton fou”, “your bishop”): here the victim is the opponent. */
 export const aboutOpponent = (text: string) => text.replace(/\bton /g, "son ").replace(/\bta /g, "sa ").replace(/\byour /g, "their ");
 
 /** After a refused attempt: the missed theme and what it targeted, never the move nor the piece that plays it, which remain to be found. */

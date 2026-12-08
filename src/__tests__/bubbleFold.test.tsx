@@ -13,7 +13,7 @@ describe("budget de lignes d'une bulle", () => {
     expect(foldPoint(["a\nb\nc\nd", "e"])).toBe(1);
   });
 
-  it("« Voir plus » dévoile la suite, qui se referme quand la bulle change", () => {
+  it("“Voir plus” dévoile la suite, qui se referme quand la bulle change", () => {
     const { rerender } = render(<MoreLines id="x"><p>suite</p></MoreLines>);
     expect(screen.queryByText("suite")).toBeNull();
     fireEvent.click(screen.getByRole("button", { name: "Voir plus" }));

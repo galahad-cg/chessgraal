@@ -38,9 +38,9 @@ type LibraryPanelProps = {
   analysisError: string;
   analyzingGameId: string | null;
   onImport?: () => void;
-  /** « Récupérer » button: new games of the accounts remembered at import. */
+  /** “Récupérer” button: new games of the accounts remembered at import. */
   onSync?: (choice: SyncChoice) => void;
-  /** Brief banner (e.g. « Récupérer » with no saved username). */
+  /** Brief banner (e.g. “Récupérer” with no saved username). */
   onNotice?: (message: string) => void;
   syncing?: boolean;
   /** Adds the sample game to the library (welcome card of the empty library). */
@@ -85,7 +85,7 @@ export default function LibraryPanel({
   const [filters, setFilters] = useState(loadFilters);
   const player = getDefaultPlayer();
   const { search, analysisFilter, sortOrder } = filters;
-  // Without a tracked username (Settings), « Victoires » / « Défaites » cannot find anything: it falls back to « Tous ».
+  // Without a tracked username (Settings), “Victoires” / “Défaites” cannot find anything: it falls back to “Tous”.
   const resultFilter = !player && (filters.resultFilter === 'won' || filters.resultFilter === 'lost') ? 'all' : filters.resultFilter;
   const updateFilter = <K extends keyof LibraryFilters>(key: K, value: LibraryFilters[K]) =>
     setFilters((current) => {
@@ -276,7 +276,7 @@ export default function LibraryPanel({
       if (group) group.games.push(game);
       else months.set(key, { title: monthLabel(game.date), games: [game] });
     });
-    // A lone « Date inconnue » header teaches nothing: it is removed when there is no other group.
+    // A lone “Date inconnue” header teaches nothing: it is removed when there is no other group.
     if (months.size === 1 && months.has(monthKey(''))) return [{ key: '', title: '', games: filteredGames }];
     return [...months].map(([key, month]) => ({ key, title: month.title, games: month.games }));
   }, [filteredGames, groupedByMonth, language]);

@@ -81,7 +81,7 @@ export default function CandidateExplorer({ fen, candidates, playedUci = null, p
   const lineClasses = useMemo(() => candidateLineClasses(lines), [lines]);
 
   // Keyboard: ← / → previous / next half-move of the displayed variation; ← at the start of the variation resumes the game
-  // (the « Reprise » button and Backspace are in the Review's control strip).
+  // (the “Reprise” button and Backspace are in the Review's control strip).
   useEffect(() => {
     if (selected === null || !selectedLine) return;
     const onKey = (event: KeyboardEvent) => {
@@ -89,7 +89,7 @@ export default function CandidateExplorer({ fen, candidates, playedUci = null, p
       if (isTypingTarget(event)) return;
       if (event.key === "ArrowLeft") {
         event.preventDefault();
-        if (ply > 0) showLine(selected, ply - 1); // at the start: we stay in the variation, « Retour à la partie » leaves it
+        if (ply > 0) showLine(selected, ply - 1); // at the start: we stay in the variation, “Retour à la partie” leaves it
       } else if (event.key === "ArrowRight" && ply < selectedLine.pv.length) {
         event.preventDefault();
         showLine(selected, ply + 1);
@@ -100,7 +100,7 @@ export default function CandidateExplorer({ fen, candidates, playedUci = null, p
   }, [selected, selectedLine, ply, showLine, exitLine]);
 
   // Desktop: the continuation of each variation fits on one line. That of the open variation scrolls to keep the current half-move visible;
-  // « … » on the left / right (data-cut) signals what is hidden on each side, and disappears when the end is reached.
+  // “…” on the left / right (data-cut) signals what is hidden on each side, and disappears when the end is reached.
   const listRef = useRef<HTMLDivElement>(null);
   useLayoutEffect(() => {
     for (const small of listRef.current?.querySelectorAll<HTMLElement>(".candidate-item > .candidate-main > small") ?? []) {
@@ -149,7 +149,7 @@ export default function CandidateExplorer({ fen, candidates, playedUci = null, p
               const weak = weakLines[lineIndex] && selected !== lineIndex;
               // Review: each line carries its badge (the move played, its real verdict in the game; the others, their ranking against the best).
               const isPlayed = !!playedUci && line.pv[0] === playedUci;
-              // A single star per position: the move played that is not the 1st line is « Meilleur » only in the game's verdict, not in this ranking.
+              // A single star per position: the move played that is not the 1st line is “Meilleur” only in the game's verdict, not in this ranking.
               const badgeClass = isPlayed ? (playedClass === "best" && lineIndex > 0 ? lineClasses[lineIndex] ?? playedClass : playedClass) : playedUci ? lineClasses[lineIndex] ?? null : null;
               return (
                 <button

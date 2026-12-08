@@ -7,7 +7,7 @@ describe("openingFamily", () => {
     expect(openingFamily({ Opening: "Italian Game: Two Knights" })).toBe("Italian Game");
   });
 
-  it("garde les deux premiers mots, séparés par des espaces et non par la lettre « s »", () => {
+  it("garde les deux premiers mots, séparés par des espaces et non par la lettre “s”", () => {
     expect(openingFamily({ Opening: "Ruy   Lopez Exchange Variation" })).toBe("Ruy Lopez");
     expect(openingFamily({ Opening: "Scandinavian Variation" })).toBe("Scandinavian Variation");
   });

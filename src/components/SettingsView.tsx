@@ -48,7 +48,7 @@ type SettingsViewProps = {
   onClose: () => void;
   /** The drawer starts to close (animation in progress), before the final `onClose`. */
   onClosing?: () => void;
-  /** Highlights the username field on opening (« Régler mon pseudo » link of the library). */
+  /** Highlights the username field on opening (“Régler mon pseudo” link of the library). */
   highlightPlayer?: boolean;
 };
 
@@ -151,7 +151,7 @@ export default function SettingsView({
     open: openSection === id,
     onToggle: (event: SyntheticEvent<HTMLDetailsElement>) => {
       const details = event.currentTarget;
-      // Closing: « all closed » is remembered only if no other group opens at the same time (accordion).
+      // Closing: “all closed” is remembered only if no other group opens at the same time (accordion).
       const next = details.open ? id : details.parentElement?.querySelector("details[open]") ? openSection : "";
       if (next === openSection) return;
       setOpenSection(next);

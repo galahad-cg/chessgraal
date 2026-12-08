@@ -187,7 +187,7 @@ async function run(label, viewport) {
   }
   await tryClick(page.getByRole("button", { name: "Position", exact: true }));
   await sweep("Position", ".review-layout [role=tab]");
-  // Exercise free play (its own ‹ ›): solve the first mistake of legall.pgn, then « Continuer ». Arrow questions are drawn with a right drag, hence the desktop size meanwhile.
+  // Exercise free play (its own ‹ ›): solve the first mistake of legall.pgn, then “Continuer”. Arrow questions are drawn with a right drag, hence the desktop size meanwhile.
   await page.reload();
   await page.waitForTimeout(1500);
   await page.addStyleTag({ content: NO_SCROLLBAR });
@@ -213,7 +213,7 @@ async function run(label, viewport) {
   if (!results["exercise-line"].rects.prevArrow) console.log("!! exercise-line was not reached: update the steps above");
   await page.keyboard.press("Escape");
   await page.setViewportSize(VIEWPORTS.desktop);
-  await page.keyboard.press("c"); // « Que répond l’adversaire ? » must be answered before « Réessayer » shows
+  await page.keyboard.press("c"); // “Que répond l’adversaire ?” must be answered before “Réessayer” shows
   await page.waitForTimeout(1500);
   await tryClick(page.getByRole("button", { name: /Réessayer/ }));
   await page.waitForTimeout(1500);

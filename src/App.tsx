@@ -81,7 +81,7 @@ export default function App() {
   const [depth, setDepthState] = useState<AnalysisDepth>(loadAnalysisDepth);
   const [result, setResult] = useState<ReviewResult | null>(initial.review);
   const [index, setIndex] = useState(initial.ply);
-  // Game shown in the Review, and Review left for another tab (« Parties » then brings the user back to it).
+  // Game shown in the Review, and Review left for another tab (“Parties” then brings the user back to it).
   const openGameIdRef = useRef<string | null>(initial.game?.id ?? null);
   const reviewParkedRef = useRef(false);
   const [activeTab, setActiveTab] = useState<AppTab>(initial.tab);
@@ -90,7 +90,7 @@ export default function App() {
   // Phone: the game summary comes before the Review, except from an exercise (specific move).
   const [reviewStarted, setReviewStarted] = useState(initial.origin === "training");
   const { progress, setProgress, busy, analyzingGameId, bulkAnalysis, bulkStatus, finished, dismissFinished, error, setError, analyze, analyzeSelectedGames, cancelBulkAnalysis, stopAnalysis } = useAnalysisRunner({ pgn, depth, setLibrary, setPgn, setResult, setIndex, setReviewOrigin, setReviewStarted, setActiveTab, openGameIdRef });
-  // Global analysis banner: the library has its own bar, the Review its banner during the computation. « Terminée » clears as soon as the list is shown.
+  // Global analysis banner: the library has its own bar, the Review its banner during the computation. “Terminée” clears as soon as the list is shown.
   const [focusGame, setFocusGame] = useState<{ id: string; at: number } | null>(null);
   /** Sample game just analysed: the page dims around the game row, then around the Training tab, and leaves the choice to the user. */
   const [spot, setSpot] = useState<"game" | "training" | null>(null);
@@ -104,7 +104,7 @@ export default function App() {
   const mobile = useIsMobile();
   // Settings open as an overlay over the current page (close: cross, click outside or Escape).
   const [settingsOpen, setSettingsOpen] = useState(false);
-  /** Settings opened from « Régler mon pseudo »: the username field is highlighted. */
+  /** Settings opened from “Régler mon pseudo”: the username field is highlighted. */
   const [highlightPlayer, setHighlightPlayer] = useState(false);
   /** The Settings drawer is closing: the tab is already no longer selected. */
   const [settingsClosing, setSettingsClosing] = useState(false);
@@ -144,7 +144,7 @@ export default function App() {
   }, [reviewSettings]);
 
   // Daily training reminder (Android): rescheduled at every launch, in case the device lost it.
-  // Active by default: if Android refuses notifications, the switch goes back to « off » rather than lying.
+  // Active by default: if Android refuses notifications, the switch goes back to “off” rather than lying.
   useEffect(() => {
     void syncTrainingReminder(reviewSettings.trainingReminder, reviewSettings.trainingReminderTime).then((ok) => {
       if (!ok && canRemindTraining()) setReviewSettings((current) => (current.trainingReminder ? { ...current, trainingReminder: false } : current));
@@ -218,7 +218,7 @@ export default function App() {
     setArrowSpot(true);
   }
 
-  /** Click on « terminée »: one game opens; several go back to the list, scrolled to the last one analysed. */
+  /** Click on “terminée”: one game opens; several go back to the list, scrolled to the last one analysed. */
   function openFinished() {
     if (!finished) return;
     const games = finished.gameIds.map((id) => library.find((game) => game.id === id)).filter((game): game is LibraryGame => !!game);
@@ -246,7 +246,7 @@ export default function App() {
     }
     setSettingsOpen(false);
     if (tab === "library") {
-      // « Parties » is one tab for the list, the import and the Review: from another tab it reopens the screen that was left, and on it nothing happens (the Back bar goes up a screen).
+      // “Parties” is one tab for the list, the import and the Review: from another tab it reopens the screen that was left, and on it nothing happens (the Back bar goes up a screen).
       if (activeTab === "library" || activeTab === "import" || activeTab === "results") return;
       setActiveTab(reviewParkedRef.current && result ? "results" : "library");
       reviewParkedRef.current = false;
@@ -396,7 +396,7 @@ export default function App() {
   });
   const openGameFromTraining = useCallback((gameId: string, ply?: number) => trainingOpenRef.current(gameId, ply), []);
   const openImportFromTraining = useCallback(() => setActiveTab("import"), []);
-  // « Explore » in a workshop: the Position view opens on the displayed position, free to play and analyse.
+  // “Explore” in a workshop: the Position view opens on the displayed position, free to play and analyse.
   const openPositionFromTraining = useCallback((fen: string, flipped: boolean) => { openPositionSession(fen, flipped); setActiveTab("position"); }, []);
 
   return (

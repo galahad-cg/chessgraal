@@ -278,11 +278,11 @@
 
 .exercise-actions { display: flex; flex-wrap: wrap; gap: 8px; }
 
-/* Action of the current mode (« Check », « See the continuation »): far right of the row. */
+/* Action of the current mode (“Check”, “See the continuation”): far right of the row. */
 
 .exercise-actions > .mode-action { margin-left: auto; }
 
-/* Arrow exercises: dragging a piece draws an arrow, the piece is not « grabbed » (no carried copy, drawing cursor). */
+/* Arrow exercises: dragging a piece draws an arrow, the piece is not “grabbed” (no carried copy, drawing cursor). */
 
 body.arrow-dragging, body.arrow-dragging * { cursor: crosshair !important; }
 
@@ -298,7 +298,7 @@ body.arrow-dragging [data-piece][style*="grabbing"] { opacity: 0 !important; }
 .candidate-list { display:grid; gap:7px; }
 .candidate-item { display:grid; grid-template-columns:26px minmax(0,1fr) auto auto; align-items:center; gap:10px; width:100%; text-align:left; padding:10px; border:1px solid var(--app-border); border-radius: var(--app-radius-md); color:inherit; background:color-mix(in srgb, var(--c-text) 3%, transparent); cursor:pointer; }
 .candidate-item.active { border-color:var(--app-green-border); background:var(--app-green-soft); }
-/* Hover with the mouse only: on touch, :hover stays stuck after the tap and would look « selected ». */
+/* Hover with the mouse only: on touch, :hover stays stuck after the tap and would look “selected”. */
 @media (hover: hover) { .candidate-item:hover { border-color:var(--app-green-border); background:var(--app-green-soft); } }
 .candidate-rank { display:grid; place-items:center; width:24px; height:24px; border-radius: var(--app-radius-sm); background:rgba(100,130,160,.18); font-weight:700; }
 .candidate-main { min-width:0; display:grid; gap:4px; }
@@ -733,7 +733,7 @@ body.arrow-dragging [data-piece][style*="grabbing"] { opacity: 0 !important; }
 .highlights-mode .review-live-controls > span { color:var(--c-strong); font-size: var(--fs-sm); }
 /* Analysis panel */
 .app-shell:has(.review-layout) .review-layout.highlights-mode .review-live-inspector { border:0; border-radius:var(--app-radius-md); }
-/* background and shadow: « Surface relief » block lower down */
+/* background and shadow: “Surface relief” block lower down */
 .inspector-tabs { gap:0; padding:0; border-bottom:1px solid var(--app-border); background:var(--app-surface); }
 .inspector-tabs button { min-height: var(--tap-xl); border:0; border-bottom:3px solid transparent; border-radius:0; color:var(--c-mut); font-size: var(--fs-sm); font-weight:700; }
 @media (hover: hover) { .inspector-tabs button:hover { background:var(--app-surface-2); color:var(--c-strong); } }
@@ -744,7 +744,7 @@ body.arrow-dragging [data-piece][style*="grabbing"] { opacity: 0 !important; }
 .live-engine-status { width:8px; height:8px; border-radius:50%; background:var(--c-acc); }
 .live-movelist { position:relative; max-height:238px; margin:-14px -14px 0; overflow-y:auto; border-bottom:1px solid var(--c-line); background:var(--c-surf); scrollbar-width:thin; }
 .highlights-mode .live-movelist { margin-top:0; }
-/* the top of the list no longer covers the bottom of the « Hide the moves » bar */
+/* the top of the list no longer covers the bottom of the “Hide the moves” bar */
 .live-move-row { display:grid; grid-template-columns:44px 1fr 1fr; align-items:center; min-height: 30px; border-bottom:1px solid var(--c-line); }
 .live-move-head { position:sticky; top:0; z-index:1; min-height:26px; border-bottom:2px solid var(--c-text2); background:var(--c-surf); color:var(--c-mut); font-size: var(--fs-xs); font-weight:700; letter-spacing:.08em; text-transform:uppercase; }
 .live-move-head span:not(.live-move-number) { padding:0 10px; }
@@ -752,7 +752,7 @@ body.arrow-dragging [data-piece][style*="grabbing"] { opacity: 0 !important; }
 .live-move-cell { display:flex; align-items:center; gap:8px; min-height: 30px; padding:0 10px; border:0; border-radius:0; background:transparent; color:var(--c-strong); font-size: var(--fs-sm); font-weight:700; text-align:left; cursor:pointer; }
 .live-move-cell:hover { background:var(--c-line); }
 .live-move-cell.selected { background:var(--c-text); color:var(--c-bg); }
-/* Variation open: the game's move stays marked but is no longer « the displayed position »; the variation is written just below. */
+/* Variation open: the game's move stays marked but is no longer “the displayed position”; the variation is written just below. */
 .live-move-cell.selected.in-variation { background:color-mix(in srgb, var(--c-acc) 16%, transparent); color:var(--c-strong); outline:1.5px dashed var(--c-acc); outline-offset:-3px; }
 .live-move-variation { display:flex; align-items:baseline; gap:8px; padding:5px 14px 6px 44px; border-bottom:1px solid var(--c-line); border-left:3px solid var(--c-acc); background:color-mix(in srgb, var(--c-acc) 11%, var(--c-surf)); color:var(--c-text2); font-size: var(--fs-s); line-height:1.4; animation:coach-fade .2s ease-out both; }
 .live-move-variation > span[aria-hidden] { color:var(--c-acc); font-weight:700; }
@@ -850,7 +850,7 @@ body.arrow-dragging [data-piece][style*="grabbing"] { opacity: 0 !important; }
 .training-inspector-content > .atelier-switch { margin:2px 0 14px; }
 .theme-group-body .primary-button { padding:8px; font-size: var(--fs-s); }
 .theme-exercises .training-footnote { color:var(--c-mut); font-size: var(--fs-s); line-height:1.5; }
-/* An endgame family: title, list, then « Session » aligned to the right like the « Play » buttons, with air around. */
+/* An endgame family: title, list, then “Session” aligned to the right like the “Play” buttons, with air around. */
 .theme-exercises > section { display:grid; gap:10px; margin-top:10px; }
 .theme-exercises > section > .training-queue { margin-top:0; }
 .theme-exercises > section > .training-card-heading { margin-bottom:0; }
@@ -877,13 +877,13 @@ body.arrow-dragging [data-piece][style*="grabbing"] { opacity: 0 !important; }
 /* Mobile: the list of traps comes before the board, which appears only once a trap is chosen. */
 @media (max-width: 900px), (pointer: coarse) {
   .review-live-workspace:has(.calc-stage-slot[data-idle="true"], .training-board-empty[data-idle="true"]) .review-eval-bar { display:none; }
-  /* The board is collapsed (height 0) and not display:none: react-chessboard throws « Square width not found » if it mounts without a measurable width. */
+  /* The board is collapsed (height 0) and not display:none: react-chessboard throws “Square width not found” if it mounts without a measurable width. */
   .review-live-workspace:has(.calc-stage-slot[data-idle="true"], .training-board-empty[data-idle="true"]) .review-live-board-panel { height:0 !important; min-height:0 !important; flex:0 0 0 !important; margin:0 !important; padding:0 !important; border:0 !important; overflow:hidden; visibility:hidden; }
 }
 .calc-hint { margin:0; font-size: var(--fs-s); color:var(--c-mut); }
 .calc-choices { display:flex; flex-wrap:wrap; gap:6px; align-items:center; }
 .training-progress-panel > .training-progress-card { display:block; margin:14px 0; padding:14px; }
-/* Same card as the other sections (Progress, Weak point…), but a tightened padding like the neighbouring .opening-row bubbles (« Piece en prise »…), rather than the generous padding designed for a two-column layout. */
+/* Same card as the other sections (Progress, Weak point…), but a tightened padding like the neighbouring .opening-row bubbles (“Piece en prise”…), rather than the generous padding designed for a two-column layout. */
 .training-progress-panel .training-themes-card { display:block; padding:12px; }
 .training-progress-panel .training-progress-card p { margin:7px 0 10px; color:var(--c-text2); font-size: var(--fs-s); line-height:1.5; }
 .training-progress-metrics { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; }
@@ -909,7 +909,7 @@ body.arrow-dragging [data-piece][style*="grabbing"] { opacity: 0 !important; }
 .settings-overlay .game-settings-view { max-width:640px; max-height:100%; margin:0; padding:0; }
 .settings-overlay .settings-dialog-heading { display:flex; align-items:flex-start; justify-content:space-between; gap:12px; }
 .settings-overlay .settings-version { margin: 12px 0 0; text-align: center; font-size: var(--fs-s); opacity: .55; }
-/* Shared round « close / leave » button (CloseButton). */
+/* Shared round “close / leave” button (CloseButton). */
 .close-button { flex:none; display:inline-flex; align-items:center; justify-content:center; width:32px; height:32px; padding:0; border:1px solid var(--app-border); border-radius:50%; background:var(--app-surface-2); color:var(--app-text); cursor:pointer; }
 .close-button:hover:not(:disabled) { background:var(--app-surface-raised); }
 .game-settings-view { width:100%; max-width:880px; margin:0 auto; padding:32px; overflow-y:auto; }
@@ -968,7 +968,7 @@ body.arrow-dragging [data-piece][style*="grabbing"] { opacity: 0 !important; }
 .sk-move { width:44px; }
 .sk-score { width:38px; }
 .sk-pv { width:72%; height:9px; }
-/* Loading: Galahad surrounded by a rotating ring (6 s per turn, off the main thread, even with « reduce motion »), breathing label. */
+/* Loading: Galahad surrounded by a rotating ring (6 s per turn, off the main thread, even with “reduce motion”), breathing label. */
 .loader { position:fixed; inset:0; z-index:5; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:14px; color:var(--c-text2); pointer-events:none; animation:sk-appear .3s ease-out .4s backwards; }
 .loader-badge { position:relative; width:72px; height:72px; color:var(--c-acc); }
 .loader-badge .coach-ring { display:none; }
@@ -1086,7 +1086,7 @@ body.arrow-dragging [data-piece][style*="grabbing"] { opacity: 0 !important; }
 .training-home-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
 /* Workshops with a paused session: the resume row stands apart from the launches under it. */
 .training-home-actions + .training-home-actions { margin-top: 10px; }
-/* Resume in a workshop panel: full width like the « Mixed session » button it replaces, abandon under it. */
+/* Resume in a workshop panel: full width like the “Mixed session” button it replaces, abandon under it. */
 .training-resume-panel > .training-home-actions { flex-direction: column; align-items: stretch; }
 .training-resume-panel > .training-home-actions > .text-button { align-self: center; }
 .training-home-actions > button { flex: 0 1 auto; min-width: 150px; }
@@ -1161,7 +1161,7 @@ details.settings-column:not([open]) { padding-bottom: 0; }
 details.settings-column::details-content { block-size: 0; overflow: clip; transition: block-size .25s ease, content-visibility .25s allow-discrete; }
 details.settings-column[open]::details-content { block-size: auto; }
 @media (prefers-reduced-motion: reduce) { details.settings-column, details.settings-column::details-content { transition: none; } }
-/* « Analyse a position » view: piece palette and editing options. */
+/* “Analyse a position” view: piece palette and editing options. */
 .position-editor { min-width: 0; overflow-x: hidden; display: flex; flex-direction: column; gap: 8px; align-items: stretch; }
 .position-editor h2 { margin: 0; }
 .position-editor .inspector-muted { margin: 0; }
@@ -1172,7 +1172,7 @@ details.settings-column[open]::details-content { block-size: auto; }
 .position-palette > .position-menu { grid-row: 1; display: grid; }
 .position-palette .position-icon-button { width: 100%; height: 100%; min-width: 0; border-radius: var(--app-radius-sm); }
 .position-tool[aria-pressed="true"] { box-shadow: inset 0 0 0 1px var(--c-acc); }
-/* Eraser and menu: icon buttons to the right of the « Side to move » line; the menu opens as a panel under the button. */
+/* Eraser and menu: icon buttons to the right of the “Side to move” line; the menu opens as a panel under the button. */
 .position-icon-button { display: grid; place-items: center; width: 36px; height: 36px; padding: 0; border: 1px solid var(--app-border); border-radius: var(--app-radius-md); background: transparent; color: inherit; cursor: pointer; }
 .position-icon-button:hover, .position-icon-button[aria-expanded="true"] { background: color-mix(in srgb, var(--c-text) 10%, transparent); }
 .position-icon-button[aria-pressed="true"] { border-color: var(--c-acc); background: color-mix(in srgb, var(--c-text) 14%, transparent); box-shadow: inset 0 0 0 1px var(--c-acc); }
@@ -1220,7 +1220,7 @@ details.settings-column[open]::details-content { block-size: auto; }
 .fen-thumb svg { display: block; width: 100%; height: 100%; }
 .position-ring { position: fixed; z-index: 60; width: 0; height: 0; pointer-events: none; }
 .position-ring-piece { position: absolute; width: var(--ring-piece); height: var(--ring-piece); margin: calc(var(--ring-piece) / -2) 0 0 calc(var(--ring-piece) / -2); padding: 3px; pointer-events: auto; background: rgba(20, 26, 34, .92); box-shadow: 0 6px 16px rgba(0,0,0,.45); touch-action: none; }
-/* Piece chosen in the ring: keeps the ring's dark background (the palette's « chosen » style lightened it until it became transparent on the board). */
+/* Piece chosen in the ring: keeps the ring's dark background (the palette's “chosen” style lightened it until it became transparent on the board). */
 .position-ring-piece[aria-pressed="true"] { background: rgba(44, 58, 78, .98); border-color: var(--c-acc); box-shadow: 0 6px 16px rgba(0,0,0,.45), 0 0 0 1px var(--c-acc); }
 /* Piece dragged from the palette: same size as a board square (the palette is smaller). We target the fixed layer
    of dnd-kit that carries the cloned piece; no :has() on the style attribute: each modified inline style (pieces, arrows,
@@ -1284,7 +1284,7 @@ details.settings-column[open]::details-content { block-size: auto; }
 /* Variation of the commented move (Review), right after the title: neutral, the sign (− or +) carries the information; the colour is already that of the board's badges. */
 .coach-delta { display: inline-block; margin-left: 6px; padding: 0 5px; border-radius: var(--app-radius-sm); font-size: var(--fs-xs); font-weight: 700; line-height: 16px; letter-spacing: -.02em; white-space: nowrap; vertical-align: 1px; text-shadow: none; color: var(--c-text2); background: color-mix(in srgb, var(--c-text) 12%, transparent); }
 .position-coach .coach-bubble .coach-opening::before { content: ""; display: inline-block; width: 13px; height: 13px; margin-right: 6px; vertical-align: -2px; background: currentColor; -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2 4h6a4 4 0 0 1 4 4v13a3 3 0 0 0-3-3H2z'/%3E%3Cpath d='M22 4h-6a4 4 0 0 0-4 4v13a3 3 0 0 1 3-3h7z'/%3E%3C/svg%3E") center / contain no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2 4h6a4 4 0 0 1 4 4v13a3 3 0 0 0-3-3H2z'/%3E%3Cpath d='M22 4h-6a4 4 0 0 0-4 4v13a3 3 0 0 1 3-3h7z'/%3E%3C/svg%3E") center / contain no-repeat; }
-/* When the text overflows, the buttons (« See the best move ») stay stuck at the bottom of the bubble instead of being cut off. */
+/* When the text overflows, the buttons (“See the best move”) stay stuck at the bottom of the bubble instead of being cut off. */
 @media (min-width: 901px) and (pointer: fine) { .inspector-coach-tab:has(.position-coach) .live-movelist { max-height: clamp(110px, calc(100vh - 666px), 238px); flex-shrink: 1; min-height: 110px; } }
 /* Computer: Galahad (the verdict) first, then the moves; the Stockfish lines are collapsed behind their title. On mobile, they keep their page. */
 .candidate-fold { display: none; }
@@ -1307,7 +1307,7 @@ details.settings-column[open]::details-content { block-size: auto; }
   .position-layout .review-live-inspector > .inspector-coach-tab > .coach-chat.position-coach :is(.coach-message, .coach-bubble) { max-height: 100%; }
   .position-layout .review-live-inspector > .inspector-coach-tab > .line-nav { order: -2; margin-top: 6px; }
   /* !important: `alignCoachWithBoard` sets an inline padding-bottom (old alignment on the board's bottom), pointless now that Galahad is at the top. */
-  /* min-height: « Hint » and « Retry » no longer jump from one hint to the next (the bubble does not shrink below 134 px, as in the Review); a longer message enlarges it without being cut off. */
+  /* min-height: “Hint” and “Retry” no longer jump from one hint to the next (the bubble does not shrink below 134 px, as in the Review); a longer message enlarges it without being cut off. */
   .exercise-inspector-body > .coach-chat { order: -2; margin-top: 0; padding: 0 0 18px !important; box-sizing: border-box; min-height: 134px; }
   /* Question steps (1 pick an answer, 2 draw arrows): the bubble keeps one height, so the buttons below do not jump when its text changes (beyond it, it scrolls). */
   .exercise-inspector-body:has(.exercise-steps) > .coach-chat { height: 166px; min-height: 0; }
@@ -1372,8 +1372,8 @@ details.settings-column[open]::details-content { block-size: auto; }
   .highlights-mode .review-live-workspace { --coach-slot: clamp(124px, calc(100dvh - 100vw - 196px), 200px); }
   .highlights-mode .coach-chat.position-coach { flex: 0 0 auto; box-sizing: border-box; height: var(--coach-slot); justify-content: flex-start; padding-block: 4px; }
   .highlights-mode .position-coach .coach-engine { margin-top: 2px; }
-  /* No « Galahad » line (the avatar is enough): the move's title rises next to the voice buttons.
-     The buttons (« See the best move »…) stay stuck at the bottom of the bubble, visible even if the text scrolls. */
+  /* No “Galahad” line (the avatar is enough): the move's title rises next to the voice buttons.
+     The buttons (“See the best move”…) stay stuck at the bottom of the bubble, visible even if the text scrolls. */
   .highlights-mode .position-coach .coach-bubble { display: flex; flex-wrap: wrap; align-items: center; align-content: flex-start; column-gap: 6px; }
   .highlights-mode .position-coach .coach-bubble > * { order: 2; flex: 0 1 100%; }
   .highlights-mode .position-coach .coach-message:not(.plain) .coach-step-body { padding-left: 46px; }
@@ -1408,15 +1408,15 @@ details.settings-column[open]::details-content { block-size: auto; }
   .game-review-layout .review-live-workspace > .review-live-board-panel { flex: 1 1 0; border-radius: 0; }
   .game-review-layout .review-live-board { width: 100%; margin: 0; border-radius: 0; }
   .game-review-layout .review-eval-label { font-size: 7.5px; letter-spacing: -.05em; }
-  /* Right thumb: the move strip goes to the left, « previous » and « next » touch each other on the right. */
+  /* Right thumb: the move strip goes to the left, “previous” and “next” touch each other on the right. */
   .game-review-layout .review-live-controls { grid-template-columns: minmax(0, 1fr) 60px 60px; gap: 6px; padding: 4px var(--edge, 10px) 10px; }
   .game-review-layout .review-live-controls > .review-move-strip { order: -1; }
   /* Open variation: the strip is also first (order -1), the columns follow (60 px per arrow, never more). */
   .game-review-layout .review-live-controls.move-strip-bar { grid-template-columns: minmax(0, 1fr) 60px 60px; }
-  /* Exploration on the board: « leave » stays at the far left, the strip follows, the arrows stay on the right. */
+  /* Exploration on the board: “leave” stays at the far left, the strip follows, the arrows stay on the right. */
   .game-review-layout .review-live-controls.move-strip-bar.has-leading { grid-template-columns: 44px minmax(0, 1fr) 60px 60px; }
   .game-review-layout .review-live-controls.move-strip-bar > .strip-return { order: -2; }
-  /* Large previous / next buttons, easy to hit with the thumb; « next » in the accent colour. */
+  /* Large previous / next buttons, easy to hit with the thumb; “next” in the accent colour. */
   .game-review-layout .review-live-controls > button:not(.review-nav-edge) { height: 40px; padding: 0; display: inline-flex; align-items: center; justify-content: center; border-radius: var(--app-radius-md); font-size: var(--fs-3xl); line-height: 1; }
   .game-review-layout .review-live-controls > .review-nav-edge, .game-review-layout .review-live-controls > .review-move-label { display: none; }
   .game-review-layout .review-move-strip { display: flex; }
@@ -1433,7 +1433,7 @@ details.settings-column[open]::details-content { block-size: auto; }
   .game-review-layout .review-live-workspace > *, .game-review-layout .review-live-inspector > *, .game-review-layout .inspector-coach-tab > * { grid-column: 1 / -1; }
   .game-review-layout .review-live-workspace::before { display: none; }
   .game-review-layout .review-live-workspace > .review-eval-bar { grid-row: 3; grid-column: 1; }
-  /* « At the very top » setting: the evaluation bar becomes a horizontal strip stuck to the top of the screen. */
+  /* “At the very top” setting: the evaluation bar becomes a horizontal strip stuck to the top of the screen. */
   .game-review-layout .review-live-workspace[data-eval-bar="top"] { position: relative; padding-top: 24px; }
   .game-review-layout .review-live-workspace[data-eval-bar="top"] > .review-eval-bar { position: absolute; top: 11px; left: var(--edge, 8px); right: var(--edge, 8px); z-index: 2; width: auto; height: 12px; border-radius: var(--app-radius-sm); overflow: hidden; grid-row: auto; grid-column: auto; }
   .game-review-layout .review-live-workspace[data-eval-bar="top"] > .review-live-board-panel { grid-column: 1 / -1; }
@@ -1466,7 +1466,7 @@ details.settings-column[open]::details-content { block-size: auto; }
   .game-review-layout .position-coach > .coach-message { flex: 0 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
   .game-review-layout .inspector-summary-tab { grid-row: 2; min-height: 0; margin: 0; padding: 10px 14px; overflow-y: auto; overscroll-behavior: contain; scrollbar-gutter: stable; }
   /* Move tab: Galahad alone above the board; the move table (the strip replaces it) and the engine
-     are hidden. An open variation replaces the strip with « Resume » (X). */
+     are hidden. An open variation replaces the strip with “Resume” (X). */
   .game-review-layout.review-tab-coup .inspector-coach-tab > :not(.position-coach, .candidate-explorer),
   .game-review-layout.review-tab-coup :is(.live-engine-bar, .candidate-list, .candidate-error) { display: none; }
   .game-review-layout.review-tab-coup .candidate-explorer { display: contents; }
@@ -1548,12 +1548,12 @@ details.settings-column[open]::details-content { block-size: auto; }
   .exercise-panel-workspace .game-review-highlights { padding: 0; }
   /* Same Galahad row height in all states (question, answer, finished exercise): the board does not move from one screen to the other. */
   .exercise-panel-workspace .review-live-workspace { --coach-size: 68px; --coach-slot: clamp(150px, calc(100dvh - 100vw - 121px - var(--coach-heading-extra, 0px) - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px)), 200px); display: flex; flex-direction: column; gap: 0; padding: 0; }
-  /* Exercise opened from a list: the « LEVEL » row is added to the controls; Galahad gives up space so that nothing overflows the screen. */
+  /* Exercise opened from a list: the “LEVEL” row is added to the controls; Galahad gives up space so that nothing overflows the screen. */
   .exercise-panel-workspace .review-live-workspace:has(.live-inspector-heading button) { --coach-heading-extra: 8px; }
   /* Traps: Galahad takes the same height as on the other screens (--board-top) and only gives some up when the rows under the board need it, never going under the bottom bar. */
   .training-workspace:has(.trap-session) { flex: 1 1 auto; min-height: 0; }
   .exercise-panel-workspace .review-live-workspace:has(.trap-session) .coach-chat { height: auto; flex: 1 1 var(--board-top); min-height: 100px; max-height: var(--board-top); }
-  /* Large screen: the extra space goes not to Galahad but to the middle — name and counter stay under the board, the move bar (and « I'm practising ») drops to the bottom. */
+  /* Large screen: the extra space goes not to Galahad but to the middle — name and counter stay under the board, the move bar (and “I'm practising”) drops to the bottom. */
   .exercise-panel-workspace .calc-session > .move-strip-bar { margin-top: auto; }
   .exercise-panel-workspace .calc-session > .trap-practice { flex: 1 1 auto; grid-template-rows: auto auto; align-content: space-between; }
   /* Large screen: evaluation bar at the top, as in the Review (on a small screen, there is no room for Galahad). */
@@ -1583,7 +1583,7 @@ details.settings-column[open]::details-content { block-size: auto; }
   .exercise-panel-workspace .coach-message:not(.plain) { --coach-gap: 12px; display: flex; flex: 1 1 0; align-items: flex-end; min-height: 0; overflow: visible; }
   .exercise-panel-workspace .coach-message:not(.plain) .coach-avatar { position: relative; flex: 0 0 auto; width: 68px; height: 68px; }
   .exercise-panel-workspace .coach-message:not(.plain) .coach-bubble { flex: 1 1 0; min-width: 0; max-width: none; max-height: 100%; overflow-y: auto; padding: 9px 12px 10px; scrollbar-width: thin; }
-  /* Same compact bubble as the Review: no « Galahad Coach » line, the title rises next to the voice buttons. */
+  /* Same compact bubble as the Review: no “Galahad Coach” line, the title rises next to the voice buttons. */
   .exercise-panel-workspace .coach-message:not(.plain) .coach-bubble { display: flex; flex-wrap: wrap; align-items: center; align-content: flex-start; column-gap: 6px; }
   .exercise-panel-workspace .coach-message:not(.plain) .coach-bubble > * { order: 2; flex: 0 1 100%; }
   .exercise-panel-workspace .coach-engine, .exercise-panel-workspace .coach-note-extra { font-size: var(--fs-s); line-height: 1.4; }
@@ -1596,7 +1596,7 @@ details.settings-column[open]::details-content { block-size: auto; }
   /* The controls are inset by 8 px from the board (like the title above): stuck to the screen's edges, they were hard to touch. */
   /* 2 px below: the panel clips what overflows it, and the buttons' relief is a 2 px shadow under them. */
   .exercise-panel-workspace .exercise-actions { margin: 8px 8px 2px; }
-  /* Tightened controls (no keyboard shortcut); the finished exercise keeps Retry and the « Next » buttons, on two rows at most — Galahad's row gives up space. */
+  /* Tightened controls (no keyboard shortcut); the finished exercise keeps Retry and the “Next” buttons, on two rows at most — Galahad's row gives up space. */
   .exercise-panel-workspace .exercise-actions { gap: 6px; }
   .exercise-panel-workspace .exercise-actions > button { min-height: var(--tap-xs); padding: 5px 10px; font-size: var(--fs-s); }
   .exercise-panel-workspace .exercise-actions .key-cap { display: none; }
@@ -1605,7 +1605,7 @@ details.settings-column[open]::details-content { block-size: auto; }
   .exercise-panel-workspace .exercise-actions:not(.is-finished):has(> button[title^="Conclure"]) { flex-wrap: nowrap; }
   .exercise-panel-workspace .exercise-actions:not(.is-finished):has(> button[title^="Conclure"]) button:not(.exercise-back) { flex: 1 1 0; min-width: 0; padding-inline: 4px; }
   .exercise-panel-workspace .exercise-actions:not(.is-finished):has(> button[title^="Conclure"]) .action-icon { display: none; }
-  /* Finished exercise: all the buttons (Retry, Continue, Next…) on a single row, with icon, columns at the labels' width. Full labels (line break rather than « … »).
+  /* Finished exercise: all the buttons (Retry, Continue, Next…) on a single row, with icon, columns at the labels' width. Full labels (line break rather than “…”).
      Selectors stronger than `.training-inspector-content .exercise-actions button` (nowrap, flex) of the other sheets. */
   .exercise-panel-workspace .exercise-actions.is-finished { display: grid; grid-auto-flow: column; grid-auto-columns: auto; gap: 6px; }
   .exercise-panel-workspace .exercise-actions.is-finished > button:not(.exercise-back) { min-width: 0; min-height: var(--tap-s); height: auto; padding-inline: 8px; line-height: 1.2; white-space: normal; text-overflow: clip; overflow: visible; justify-content: center; }
@@ -1613,13 +1613,13 @@ details.settings-column[open]::details-content { block-size: auto; }
   .exercise-panel-workspace .exercise-actions.is-finished .action-icon { display: inline-block; flex: none; }
   /* The line's move strip (↩ ‹ › bar at the bottom): across the whole width of the row. */
   .exercise-panel-workspace .exercise-actions > .move-strip-bar { flex: 1 1 100%; min-width: 0; }
-  /* Right thumb, as in the Review: the move strip on the left, « previous » and « next » side by side on the right — same bar in exercises and trap/opening sessions. */
+  /* Right thumb, as in the Review: the move strip on the left, “previous” and “next” side by side on the right — same bar in exercises and trap/opening sessions. */
   .exercise-panel-workspace :is(.exercise-actions > .move-strip-bar, .trap-session .move-strip-bar) { grid-template-columns: minmax(0, 1fr) 60px 60px; }
   .exercise-panel-workspace :is(.exercise-actions > .move-strip-bar, .trap-session .move-strip-bar) > .review-move-strip { order: -1; }
-  /* The « Forced mate sequence » title is superfluous (Galahad announces it); the header disappears when only this title remains. */
+  /* The “Forced mate sequence” title is superfluous (Galahad announces it); the header disappears when only this title remains. */
   .exercise-panel-workspace .live-inspector-heading h3 { display: none; }
   .exercise-panel-workspace .live-inspector-heading:not(:has(button)) { display: none; }
-  /* The way back is always the arrow of the bottom bar: no more « Close », « ‹ Training », « Leave the session » or secondary tabs (Review and its sub-tabs, Off-game, workshops) once an exercise or session has started. */
+  /* The way back is always the arrow of the bottom bar: no more “Close”, “‹ Training”, “Leave the session” or secondary tabs (Review and its sub-tabs, Off-game, workshops) once an exercise or session has started. */
   .exercise-panel-workspace .live-inspector-heading > button, .exercise-panel-workspace .exercise-actions button.exercise-back { display: none; }
   .exercise-panel-workspace .live-inspector-heading { padding-bottom: 0; border-bottom: 0; }
   .training-inspector.is-focused > .inspector-tabs, .training-inspector.is-focused .atelier-switch { display: none; }
@@ -1648,31 +1648,31 @@ details.settings-column[open]::details-content { block-size: auto; }
   .exercise-panel-workspace .trap-session .trap-practice > .calc-hint { grid-area: 1 / 1; margin: 0 0 0 10px; }
   .exercise-panel-workspace .trap-session .trap-practice > .calc-choices { grid-area: 1 / 2; margin: 0 10px 0 0; }
   .exercise-panel-workspace .trap-session .trap-practice > .trap-practice-bar { grid-area: 2 / 1 / 3 / 3; margin: 0; }
-  /* Edge-to-edge move bar; the way back is the « Back » / « Cancel » button under the bar. */
+  /* Edge-to-edge move bar; the way back is the “Back” / “Cancel” button under the bar. */
   .exercise-panel-workspace .calc-session > .move-strip-bar { margin-inline: 0; }
   /* The action buttons are also set to the right (the bar's own columns are above, shared with the exercises). */
   .exercise-panel-workspace .trap-session .calc-choices { justify-content: flex-end; }
   .exercise-panel-workspace .trap-session .trap-heading p { margin: 0; min-width: 0; overflow: hidden; font-size: var(--fs-s); text-overflow: ellipsis; white-space: nowrap; }
-  /* During an exercise: no tabs (Queue, Themes…), they stay on the first page; only « 1/10 » sits above Galahad's head. */
+  /* During an exercise: no tabs (Queue, Themes…), they stay on the first page; only “1/10” sits above Galahad's head. */
   .exercise-panel-workspace:not(.training-home) .inspector-tabs, .exercise-panel-workspace:not(.training-home) .training-inspector > [role="tablist"] { display: none; }
   .exercise-panel-workspace .review-live-workspace { position: relative; }
   /* Progress badge: exercise number in bold, total discreet, and a thin gauge below. */
   /* It sits in the 32 px band above the board that the coach area already reserves (48 px bottom padding): where the Review shows the player name and captured pieces. */
   .exercise-panel-workspace .inspector-session { position: absolute; z-index: 1; left: var(--edge, 8px); right: var(--edge, 8px); top: calc(var(--coach-slot) - 32px); height: 32px; display: flex; flex-direction: row; align-items: center; gap: 12px; width: auto; margin: 0; padding: 0; border: 0; background: none; pointer-events: none; }
 }
-/* « 1/10 » badge above Galahad's head, phone as computer. */
+/* “1/10” badge above Galahad's head, phone as computer. */
 @media (min-width: 901px) and (pointer: fine) {
   .exercise-panel-workspace .training-inspector { position: relative; }
   /* Same box as the Review and Position panels (same left and right edges): no Training screen sits 13 px further in. */
   .training-center { padding-inline: 0; }
   /* Galahad is at the top, as in Review and Position: the (hidden) tab bar's 49 px stay empty, so his head and bubble keep the same X and Y whatever the screen.
-     The « Exercise N/M » count and its gauge sit in that band, not clickable. */
+     The “Exercise N/M” count and its gauge sit in that band, not clickable. */
   .exercise-panel-workspace:not(.training-home) .training-inspector::before { content: ""; flex: 0 0 49px; }
   /* No scrollbar gutter in the exercise panel (it still scrolls): it would take 10 px on the right and make the bubble narrower than in Review and Position. */
   .exercise-panel-workspace:not(.training-home) .training-inspector-content { scrollbar-gutter: auto; scrollbar-width: none; }
   .exercise-panel-workspace:not(.training-home) .training-inspector .inspector-session { position: absolute; z-index: 1; top: 0; left: 14px; right: 14px; height: 49px; display: flex; flex-direction: row; align-items: center; gap: 12px; width: auto; margin: 0; pointer-events: none; }
 }
-/* « Exercise N/M · Level X » pill and its gauge on one row, same look on phone and computer. */
+/* “Exercise N/M · Level X” pill and its gauge on one row, same look on phone and computer. */
 .exercise-panel-workspace .training-inspector .inspector-session > div:first-child { flex: 0 1 auto; min-width: 0; }
 .exercise-panel-workspace .training-inspector .inspector-session strong { padding: 3px 10px 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; box-shadow: none; }
 .exercise-panel-workspace .training-inspector .inspector-session .session-wording { display: inline; margin-inline: 2px 4px; color: var(--c-text2); font-size: var(--fs-s); font-weight: 700; }
@@ -1685,12 +1685,12 @@ details.settings-column[open]::details-content { block-size: auto; }
   .training-inspector-content .exercise-actions:not(.is-finished) { flex-wrap: nowrap; }
   .training-inspector-content .exercise-actions:not(.is-finished) button:not(.exercise-back, .step-button) { flex: 1 1 0; min-width: 0; padding-inline: 8px; }}
 /* Desktop, finished exercise: three clear levels on a single row, lower than before.
-   « Retry » discreet (no frame), « Continue the game » outlined, « Next » solid. The hint, useless here, disappears. */
+   “Retry” discreet (no frame), “Continue the game” outlined, “Next” solid. The hint, useless here, disappears. */
 @media (min-width: 901px) and (pointer: fine) {
   .exercise-panel-workspace .training-inspector-content .exercise-actions.is-finished { flex-wrap: wrap; gap: 6px; }
   .exercise-panel-workspace .training-inspector-content .exercise-actions.is-finished > button { flex: 0 1 auto; min-height: var(--tap-m); padding: 4px 10px; font-size: var(--fs-s); }
   .exercise-panel-workspace .training-inspector-content .exercise-actions.is-finished > button:disabled { display: none; }
-  /* The R / C keys do not fit in the panel's width: only Next's « Enter » stays displayed. */
+  /* The R / C keys do not fit in the panel's width: only Next's “Enter” stays displayed. */
   .exercise-panel-workspace .training-inspector-content .exercise-actions.is-finished > button:not(.primary-button) .key-cap { display: none; }
   .exercise-panel-workspace .training-inspector-content .exercise-actions.is-finished > button { white-space: nowrap; }
   .exercise-panel-workspace .training-inspector-content .exercise-actions.is-finished > button.primary-button { padding-inline: 16px; }
@@ -1700,8 +1700,8 @@ details.settings-column[open]::details-content { block-size: auto; }
 .exercise-panel-workspace .inspector-session .session-wording { display: none; }
 .exercise-panel-workspace .inspector-session .training-session-progress { display: block; flex: 0 0 4px; min-width: 0; height: 4px; margin: 0 6px; border-radius: 2px; overflow: hidden; background: color-mix(in srgb, var(--c-text) 20%, transparent); }
 .exercise-panel-workspace .inspector-session .training-session-progress i { display: block; height: 100%; border-radius: 2px; background: var(--c-acc, var(--c-acc-text, #8ab4ff)); }
-/* Computer: same compact bubble as on phone — no « Galahad Coach » line (the avatar is enough), the move's title
-   rises onto the button's line (« See the best move »), placed to its right. */
+/* Computer: same compact bubble as on phone — no “Galahad Coach” line (the avatar is enough), the move's title
+   rises onto the button's line (“See the best move”), placed to its right. */
 @media (min-width: 901px) and (pointer: fine) {
   .game-review-layout .position-coach .coach-message:not(.plain) .coach-bubble { display: flex; flex-wrap: wrap; align-items: center; align-content: flex-start; column-gap: 6px; padding: 9px 12px 10px; }
   .game-review-layout .position-coach .coach-message:not(.plain) .coach-bubble > * { order: 2; flex: 0 1 100%; }
@@ -1751,7 +1751,7 @@ details.settings-column[open]::details-content { block-size: auto; }
   /* Galahad's row stops where the Edit board begins (--pos-board-top); the surplus screen falls under the tabs. */
   .app-shell:has(.review-layout) .review-layout.position-layout.game-review-layout .review-live-workspace:not(:has(.analysis-off)) { grid-template-rows: auto minmax(0, calc(var(--pos-board-top) - var(--pos-tabs-h) - 16px)) auto auto auto auto auto; align-content: start; }
   .position-layout.game-review-layout .review-live-workspace:has(.analysis-off) { grid-template-rows: auto 0 auto auto auto auto auto; align-content: start; }
-  /* « Study · White to move… » banner: cumbersome above Galahad, hidden on mobile/tablet. */
+  /* “Study · White to move…” banner: cumbersome above Galahad, hidden on mobile/tablet. */
   .position-layout.game-review-layout .inspector-coach-tab > .position-loaded { display: none; }
   /* Galahad absent: the opening's name takes his place, above the board, against it. */
   .game-review-layout .position-opening-slot { grid-row: 2; align-self: end; padding: 0 14px 40px; font-size: var(--fs-sm); text-align: center; }
@@ -1842,8 +1842,8 @@ details.settings-column[open]::details-content { block-size: auto; }
 .position-menu-toggle .switch { flex: none; }
 .position-play-actions .position-icon-button { height: auto; min-height: var(--tap-s); }
 /* Open variation: ‹ Back to position n/total › then the menu. */
-/* Position on phone: horizontal evaluation bar, stuck above the board (like the Review's « At the very top » setting).
-   Always present (« — » without analysis) so that the tabs do not move from one tab to another. */
+/* Position on phone: horizontal evaluation bar, stuck above the board (like the Review's “At the very top” setting).
+   Always present (“—” without analysis) so that the tabs do not move from one tab to another. */
 @media (max-width: 900px), (pointer: coarse) {
   .position-layout:not(.game-review-layout) .review-live-workspace { gap: 0; }
   /* Notice of the loaded position (Edit): a real card detached from the board, sharp title, muted subtitle. */
@@ -1852,7 +1852,7 @@ details.settings-column[open]::details-content { block-size: auto; }
   .position-layout:not(.game-review-layout) .position-loaded small { font-size: var(--fs-sm); line-height: 1.3; opacity: .72; }
   .position-layout:not(.game-review-layout) .position-loaded-close { right: 4px; background: color-mix(in srgb, var(--c-text) 8%, transparent); border-radius: 50%; }
   .position-layout:not(.game-review-layout) .review-live-workspace > .review-live-board-panel { order: -1; }
-  /* Same bar as the Review (« At the very top » setting): rounded strip, inset by 8 px, placed in the 16 px above the board. */
+  /* Same bar as the Review (“At the very top” setting): rounded strip, inset by 8 px, placed in the 16 px above the board. */
   /* --pos-board-top: top of the board common to Exploration and Edit (it does not move when changing tabs) = screen height minus the board and what follows it (move bar, navigation menu), capped at 200 px. */
   .review-layout.position-layout { --pos-tabs-h: 49px; --pos-tool-h: 44px; --pos-board-top: min(200px, calc(100dvh - 100vw - 121px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px))); }
   .review-layout.position-layout .review-live-workspace { position: relative; padding-top: calc(var(--pos-tabs-h) + 16px); }
@@ -1878,7 +1878,7 @@ details.settings-column[open]::details-content { block-size: auto; }
   .position-layout:not(.game-review-layout) .review-live-workspace .review-eval-bar.flipped .review-eval-label.white-side { left: auto; right: 0; text-align: right; top: 0; bottom: 0; }
   .position-layout:not(.game-review-layout) .review-live-workspace .review-eval-bar.flipped .review-eval-label.black-side { right: auto; left: 0; text-align: left; top: 0; bottom: 0; }
   /* No margin above the tabs: it would show the panel's light background as a strip. */
-  /* The « Black / White » banners (no clock or rating here) are useless on a phone: the room goes back to the board and Galahad. */
+  /* The “Black / White” banners (no clock or rating here) are useless on a phone: the room goes back to the board and Galahad. */
   .position-layout .review-live-player { display: none; }
   .position-layout.catalogue-open .review-live-workspace > .review-eval-bar { display: none; }
   .review-layout.position-layout.catalogue-open .review-live-workspace { padding-top: var(--pos-tabs-h); }
@@ -1911,7 +1911,7 @@ details.settings-column[open]::details-content { block-size: auto; }
   .review-layout.position-layout:not(.game-review-layout) .review-live-workspace { padding-top: var(--pos-tabs-h); }
   .position-layout:not(.game-review-layout) .position-editor > :not(.position-palette) { margin-inline: 14px; }
 }
-/* « Next » arrow of a freshly opened line: halo that pulses until the first step, to show that one advances with it. */
+/* “Next” arrow of a freshly opened line: halo that pulses until the first step, to show that one advances with it. */
 /* !important: the buttons of these bars set their colours with very specific selectors (08-polish-overrides.css). */
 .step-cue:not(:disabled) { border-color: var(--c-acc) !important; color: var(--c-acc) !important; animation: step-cue-pulse 2s ease-in-out infinite; }
 @media (prefers-reduced-motion: reduce) { .step-cue:not(:disabled) { animation: none; box-shadow: 0 0 0 3px color-mix(in srgb, var(--c-acc) 28%, transparent); } }
@@ -1969,7 +1969,7 @@ details.settings-column[open]::details-content { block-size: auto; }
 :is(.library-card, .theme-trend, .opening-row):nth-child(7) { animation-delay: 180ms; }
 :is(.library-card, .theme-trend, .opening-row):nth-child(8) { animation-delay: 210ms; }
 :is(.library-card, .theme-trend, .opening-row):nth-child(n+9) { animation-delay: 240ms; }
-/* « Import a PGN file » button (label + file input): same relief and same press as the other buttons */
+/* “Import a PGN file” button (label + file input): same relief and same press as the other buttons */
 .file-button {
   background: linear-gradient(180deg, color-mix(in srgb, var(--app-green) 86%, white), var(--app-green));
   box-shadow: var(--shadow-glow);
@@ -2031,11 +2031,11 @@ details.settings-column[open]::details-content { block-size: auto; }
 .training-bar i { transform-origin: left; animation: accuracy-fill .9s cubic-bezier(.2, .7, .2, 1) .1s backwards; }
 @media (prefers-reduced-motion: reduce) { .training-bar i { animation: none; } }
 @media (max-width: 900px), (pointer: coarse) {
-  /* 376 px = everything the Review puts off the board at its minimum height: « ‹ Summary » line 42, eval bar 24, Galahad 84, two players 64, variations 48, arrows 54, bottom bar 57 (minus 1). */
+  /* 376 px = everything the Review puts off the board at its minimum height: “‹ Summary” line 42, eval bar 24, Galahad 84, two players 64, variations 48, arrows 54, bottom bar 57 (minus 1). */
   .review-layout.highlights-mode { --board-reserve: 376px; --col-w: min(100vw, 570px, calc(100dvh - var(--board-reserve) - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px))); /* --edge: margin of the column's elements (8 px if the board takes the screen's full width, 0 otherwise: everything aligns on the board's edges). */ --edge: clamp(0px, calc(8px - (100vw - var(--col-w)) * 1000), 8px); }
   .review-layout.highlights-mode .review-live-workspace { width: min(100%, 570px, calc(100dvh - var(--board-reserve) - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px))); margin-inline: auto; overflow: clip; overflow-clip-margin: 28px; }
   .review-layout.highlights-mode .review-player-details { padding-inline: 3px; margin-inline: -3px; }
-  /* Captured pieces: pieces overlapped at 15 px can no longer be counted. One piece per type, larger, followed by its count (« ♟×5 »). */
+  /* Captured pieces: pieces overlapped at 15 px can no longer be counted. One piece per type, larger, followed by its count (“♟×5”). */
   /* Captured pieces are never cropped: it is the name that gives way (ellipsis), not the material. */
   .review-layout.highlights-mode .review-player-material { flex: 0 0 auto; max-width: none; }
   .review-layout.highlights-mode .review-player-details { overflow: visible; }
@@ -2066,12 +2066,12 @@ details.settings-column[open]::details-content { block-size: auto; }
   /* Full-width tab background and hairline (like the bottom navigation); only the active underline stays in the column. Height = that of the tab bar (45 px). */
   .exercise-panel-workspace.training-home { position: relative; }
   .exercise-panel-workspace.training-home::before { content: ""; position: absolute; top: 0; left: 0; right: 0; height: 45px; box-sizing: border-box; border-bottom: 1px solid var(--app-border); background: var(--app-surface); pointer-events: none; }
-  /* In a session (trap, puzzle) the tabs are replaced by the « ‹ Back » header: no tab band, no hairline across Galahad. */
+  /* In a session (trap, puzzle) the tabs are replaced by the “‹ Back” header: no tab band, no hairline across Galahad. */
   .exercise-panel-workspace.training-home:has(.trap-session, .calc-session)::before { display: none; }
   /* Common top of the board (Training, Review, Position): the board does not move from one tab to another. It is bounded by the Review, the most demanding:
-     under the board, the move strip + navigation (screen < 810 px) or, on a tall screen, also the variations and the engine line (131 px, « review-spare »). */
+     under the board, the move strip + navigation (screen < 810 px) or, on a tall screen, also the variations and the engine line (131 px, “review-spare”). */
   .review-layout.highlights-mode { --board-top: clamp(140px, calc(100dvh - 100vw - 235px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px)), 200px); }
-  /* Training and Review set their board 42 px under --board-top (« ‹ Session » / « ‹ Summary » line above): Position does the same so that the board does not jump from one screen to another. */
+  /* Training and Review set their board 42 px under --board-top (“‹ Session” / “‹ Summary” line above): Position does the same so that the board does not jump from one screen to another. */
   .review-layout.position-layout { --pos-board-top: calc(var(--board-top) + 42px); }
   .exercise-panel-workspace.review-layout.highlights-mode .review-live-workspace { --coach-slot: var(--board-top); }
   /* Review: Galahad's place (84 to 144 px) gives up what is needed so that the board starts at this same top (eval bar 24 px and player name 32 px above). */
@@ -2084,7 +2084,7 @@ details.settings-column[open]::details-content { block-size: auto; }
    Placed at the end of the file and prefixed with `div` to win over the generic button rules of each screen. */
 .line-nav { display: grid; grid-template-columns: 44px 52px minmax(0, 1fr) 52px; gap: 6px; align-items: center; min-width: 0; width: 100%; }
 .line-nav.has-extra { grid-template-columns: 44px 52px minmax(0, 1fr) 52px auto; }
-/* Without a « back » button (Position outside a variation): ‹ counter › then the menu, same buttons. */
+/* Without a “back” button (Position outside a variation): ‹ counter › then the menu, same buttons. */
 .line-nav.no-return { grid-template-columns: 52px minmax(0, 1fr) 52px; }
 .line-nav.no-return.has-extra { grid-template-columns: 52px minmax(0, 1fr) 52px auto; }
 .review-live-controls > .line-nav { grid-column: 1 / -1; }
@@ -2124,14 +2124,14 @@ button.step-button:not(#_):disabled { opacity: .35; cursor: not-allowed; }
 /* Computer: the opening name lines up with the arrows above it and the moves below it (no side padding). */
 @media (min-width: 901px) and (pointer: fine) { .position-moves > .position-opening { padding-left: 0; padding-right: 0; } }
 .position-moves .review-live-controls.move-strip-bar .position-icon-button { width: 44px; height: 40px; min-height: var(--tap-m); border-radius: var(--app-radius-md); }
-/* Open variation (mobile Review): « back to the game » button before the arrows. */
+/* Open variation (mobile Review): “back to the game” button before the arrows. */
 .review-live-controls.move-strip-bar.has-leading { grid-template-columns: 44px 60px minmax(0, 1fr) 60px; }
 .review-live-controls.move-strip-bar.has-leading.has-trailing { grid-template-columns: 40px 44px minmax(0, 1fr) 44px 44px; }
 .review-live-controls.move-strip-bar > button.strip-return { border: 1.5px solid var(--c-acc); background: var(--app-accent-soft); color: var(--c-acc); }
-/* Voice selector alone (the « Voice » label above is enough): it takes the whole line. */
+/* Voice selector alone (the “Voice” label above is enough): it takes the whole line. */
 .review-voice-row select { flex: 1 1 auto; }
 .review-eval-bar.is-reserved { visibility: hidden; }
-/* « Evaluation bar » setting unticked: the bar is not rendered, its place (30 px column on computer, 16 px or top strip on phone) disappears with it. */
+/* “Evaluation bar” setting unticked: the bar is not rendered, its place (30 px column on computer, 16 px or top strip on phone) disappears with it. */
 @media (min-width: 901px) and (pointer: fine) {
   .app-shell:has(.review-layout) .review-layout.highlights-mode .review-live-workspace[data-no-eval-bar] { grid-template-columns: minmax(280px, min(60vw, var(--board-size), calc(100% - 394px))) clamp(372px, calc(100% - var(--board-size) - 22px), 460px); }
 }
@@ -2185,7 +2185,7 @@ button.step-button:not(#_):disabled { opacity: .35; cursor: not-allowed; }
   .training-home-compact .training-home-actions > button { flex: 0 0 auto; width: 100%; min-width: 0; }
   .training-home-compact .training-focus-sessions { width: 100%; }
   .training-home-compact .training-focus-sessions > button { flex-grow: 1; min-width: 0; }
-  /* « Your accuracy »: text aligned with the cards' text (their frame is at 14 px, their content at 29 px). */
+  /* “Your accuracy”: text aligned with the cards' text (their frame is at 14 px, their content at 29 px). */
   .training-progress-panel .accuracy-trend { padding-inline: 15px; }
 }
 /* Tertiary action: text only, no frame or background (hierarchy: solid > tint > text). */
@@ -2245,12 +2245,12 @@ button.step-button:not(#_):disabled { opacity: .35; cursor: not-allowed; }
   .position-layout.game-review-layout .inspector-coach-tab .candidate-rank { display: none; }
   .position-layout.game-review-layout .inspector-coach-tab .candidate-head { display: flex; flex-direction: column; align-items: center; gap: 0; }
 }
-/* Galahad's multiple-choice questions (refutation, weakness, « What is the tactical theme? »): the answers are in the action bar, not in the bubble.
+/* Galahad's multiple-choice questions (refutation, weakness, “What is the tactical theme?”): the answers are in the action bar, not in the bubble.
    Desktop: the four answers on one line under Galahad, badge above the label. Phone: two columns under the board, without the keyboard shortcut. */
 .training-inspector-content .exercise-actions .exercise-answers { display: grid; flex: 1 1 100%; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
 .training-inspector-content .exercise-actions .exercise-answers > button { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; width: 100%; min-height: 64px; padding: 8px 6px; font-size: var(--fs-sm); line-height: 1.2; text-align: center; white-space: normal; }
 .exercise-actions .exercise-answers > button { cursor: pointer; }
-/* Step cue « 1 pick an answer → 2 draw arrows »: full-width row above the buttons of the preliminary questions. */
+/* Step cue “1 pick an answer → 2 draw arrows”: full-width row above the buttons of the preliminary questions. */
 .training-inspector-content .exercise-actions:not(.is-finished):has(> .exercise-steps) { flex-wrap: wrap; }
 .exercise-actions > .exercise-steps { display: flex; flex: 1 1 100%; gap: 6px; margin: 0; padding: 0; list-style: none; }
 .exercise-step { display: flex; flex: 1 1 0; align-items: center; gap: 8px; min-width: 0; padding: 7px 10px; border: 1px solid var(--app-border); border-radius: var(--app-radius-sm); background: transparent; color: var(--c-text2, var(--app-text)); font-size: var(--fs-s, 12px); font-weight: 700; line-height: 1.2; opacity: .62; transition: opacity .2s ease, border-color .2s ease, background .2s ease; }
@@ -2283,7 +2283,7 @@ button.step-button:not(#_):disabled { opacity: .35; cursor: not-allowed; }
   .exercise-panel-workspace .exercise-actions .exercise-answers .answer-text { flex-direction: row; gap: 8px; }
   .exercise-panel-workspace .exercise-actions .exercise-answers .key-cap { display: none; }
 }
-/* « Where is its weakness? »: on hovering a proposed piece, its square is outlined in the colour of its badge (--pick, set by ExercisePanel). */
+/* “Where is its weakness?”: on hovering a proposed piece, its square is outlined in the colour of its badge (--pick, set by ExercisePanel). */
 .exercise-panel-workspace [style*="--pick"]:hover { box-shadow: inset 0 0 0 4px var(--pick); background-color: color-mix(in srgb, var(--pick) 28%, transparent); }
 /* Move strip without arrows (memory training of openings and traps): it takes the full width, on computer as on phone. */
 .review-live-controls.move-strip-bar.no-steps, .exercise-panel-workspace .trap-session .move-strip-bar.no-steps { grid-template-columns: minmax(0, 1fr); }
@@ -2371,7 +2371,7 @@ button.step-button:not(#_):disabled { opacity: .35; cursor: not-allowed; }
   .line-nav.no-return.has-extra { grid-template-columns: 52px 52px minmax(0, 1fr) auto; }
   .line-nav > .line-nav-counter { order: 3; padding-left: 4px; text-align: left; }
   .line-nav > :not(.line-nav-return, .step-button, .line-nav-counter) { order: 4; }
-  /* The ‹ › never move: a button that only exists in some states (↩ out of a line, « Revenir ») comes after them. */
+  /* The ‹ › never move: a button that only exists in some states (↩ out of a line, “Revenir”) comes after them. */
   .line-nav > .line-nav-return { order: 5; }
   .training-inspector-content .exercise-actions > button.step-button { order: -1; flex: 0 0 52px; width: 52px; min-width: 52px; height: 40px; }
   .training-inspector-content .exercise-actions:has(> .line-nav, > .step-button) { margin-top: 14px; }
@@ -2400,7 +2400,7 @@ button.step-button:not(#_):disabled { opacity: .35; cursor: not-allowed; }
 @media (min-width: 901px) and (pointer: fine) and (max-height: 740px) {
   .review-layout:not(.position-layout) .review-live-inspector > .inspector-coach-tab > .coach-chat.position-coach { height: 100px; }
 }
-/* The open line scrolls: no native ellipsis (it would truncate before the current ply); « … » at the cut edges, absent at the end of the line. */
+/* The open line scrolls: no native ellipsis (it would truncate before the current ply); “…” at the cut edges, absent at the end of the line. */
 @media (min-width: 901px) and (pointer: fine) {
   .review-live-inspector .candidate-item.active .candidate-main { position: relative; }
   .review-live-inspector .candidate-item.active .candidate-main > small { text-overflow: clip; }
@@ -2412,14 +2412,14 @@ button.step-button:not(#_):disabled { opacity: .35; cursor: not-allowed; }
   .review-live-inspector .candidate-item.active .candidate-main[data-cut~="r"] > small { -webkit-mask-image: linear-gradient(to left, transparent 0, transparent 8px, #000 20px); mask-image: linear-gradient(to left, transparent 0, transparent 8px, #000 20px); }
   .review-live-inspector .candidate-item.active .candidate-main[data-cut~="l"][data-cut~="r"] > small { -webkit-mask-image: linear-gradient(to right, transparent 0, transparent 8px, #000 20px, #000 calc(100% - 20px), transparent calc(100% - 8px)); mask-image: linear-gradient(to right, transparent 0, transparent 8px, #000 20px, #000 calc(100% - 20px), transparent calc(100% - 8px)); }
 }
-/* Desktop: a long note does not push the Stockfish lines out of the panel; it is truncated to a few lines (the full text opens with « Edit »). */
+/* Desktop: a long note does not push the Stockfish lines out of the panel; it is truncated to a few lines (the full text opens with “Edit”). */
 @media (min-width: 901px) and (pointer: fine) {
   .review-live-inspector > .inspector-coach-tab > .move-note p:not(.move-note-error) { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; line-clamp: 3; overflow: hidden; }
 }
 @media (min-width: 901px) and (pointer: fine) and (max-height: 860px) {
   .review-live-inspector > .inspector-coach-tab > .move-note p:not(.move-note-error) { -webkit-line-clamp: 2; line-clamp: 2; }
 }
-/* Low screen: the saved note fits on one line (icon · truncated text · « Edit »), to leave room for the 5 lines. */
+/* Low screen: the saved note fits on one line (icon · truncated text · “Edit”), to leave room for the 5 lines. */
 @media (min-width: 901px) and (pointer: fine) and (max-height: 860px) {
   .review-live-inspector > .inspector-coach-tab > .move-note { display: flex; align-items: center; gap: 8px; margin-top: 4px; padding: 3px 8px; }
   .review-live-inspector > .inspector-coach-tab > .move-note > .move-note-label { flex: none; gap: 0; font-size: 0; }
@@ -2438,7 +2438,7 @@ button.step-button:not(#_):disabled { opacity: .35; cursor: not-allowed; }
 /* Stockfish badges too narrow (three lines on a small screen): the move goes above the score, without a number, so that the badge of the move played no longer covers the score. Measured on the width of the lines area, not on the screen's. */
 .app-shell .review-layout.game-review-layout.review-spare.review-tab-coup .candidate-explorer,
 .position-layout.game-review-layout:not(.slot-pages) .inspector-coach-tab > .candidate-explorer { container-type: inline-size; }
-/* 400 px and not 364: at 3 lines on a 393 px phone, the badge is 122 px and « Qxd7 (!?) Mate +2 » fit there on two lines, the badge of the move played coming between the move and the score. */
+/* 400 px and not 364: at 3 lines on a 393 px phone, the badge is 122 px and “Qxd7 (!?) Mate +2” fit there on two lines, the badge of the move played coming between the move and the score. */
 .candidate-list .candidate-score { white-space: nowrap; }
 @container (max-width: 400px) {
   .app-shell .review-layout.game-review-layout.review-spare.review-tab-coup .candidate-list { gap: 4px; }
@@ -2461,7 +2461,7 @@ button.step-button:not(#_):disabled { opacity: .35; cursor: not-allowed; }
 /* Answers: a plain button like the others, holding either a letter alone or the answer written in full. */
 :is(.training-inspector-content, .exercise-panel-workspace) .exercise-actions button.answer-choice.answer-choice { display: flex; flex-direction: row; align-items: stretch; justify-content: flex-start; gap: 0; padding: 0; overflow: hidden; border-radius: 12px; text-align: left; }
 .exercise-actions .answer-choice .answer-key { flex: 1 1 auto; display: grid; place-items: center; font-size: var(--fs-md, 15px); font-weight: 800; line-height: 1; color: var(--app-text); position: relative; isolation: isolate; }
-/* A round dot behind the letter, in the colour of the answer's arrow (neutral for « ? »). */
+/* A round dot behind the letter, in the colour of the answer's arrow (neutral for “?”). */
 .exercise-actions .answer-choice .answer-key::before { content: ""; position: absolute; top: 50%; left: 50%; width: 26px; height: 26px; border-radius: 50%; transform: translate(-50%, -50%); z-index: -1; background: color-mix(in srgb, var(--app-text) 62%, var(--app-surface)); }
 .exercise-actions .answer-choice:not([style*="--col"]) .answer-key { color: var(--app-surface); }
 .exercise-actions .answer-choice[style*="--col"] .answer-key { color: #1b130d; }
@@ -2524,7 +2524,7 @@ button.step-button:not(#_):disabled { opacity: .35; cursor: not-allowed; }
 .position-edit-tools > .position-icon-button { box-sizing: border-box; width: 52px; height: 40px; min-height: var(--tap-m); border-radius: var(--app-radius-md); background: var(--app-surface-2); }
 .position-edit-bar .position-menu { display: grid; }
 .position-edit-bar .position-menu .position-icon-button { width: 44px; height: 40px; min-height: var(--tap-m); border-radius: var(--app-radius-md); }
-/* Phone: the same bottom bar as Exploration (menu left, the tool on the right at the « next » arrow's place), the strip between them stays empty. */
+/* Phone: the same bottom bar as Exploration (menu left, the tool on the right at the “next” arrow's place), the strip between them stays empty. */
 @media (max-width: 900px), (pointer: coarse) {
   .position-edit-moves .review-live-controls.move-strip-bar.has-leading.has-trailing { grid-template-columns: 44px minmax(0, 1fr) 60px 60px; }
   .position-edit-moves .review-move-strip { visibility: hidden; }
@@ -2571,7 +2571,7 @@ button.step-button:not(#_):disabled { opacity: .35; cursor: not-allowed; }
 @media (max-height: 620px) and ((max-width: 900px) or (pointer: coarse)) {
   .exercise-panel-workspace .review-live-workspace:has(.trap-session) { overflow-y: auto; scrollbar-width: none; }
 }
-/* Trap discovery on a 640 px-tall phone: bar + « Practise » button were ~35 px too low, under the bottom tabs. Heading out, Galahad and the bar's bottom padding give a little. */
+/* Trap discovery on a 640 px-tall phone: bar + “Practise” button were ~35 px too low, under the bottom tabs. Heading out, Galahad and the bar's bottom padding give a little. */
 @media (max-height: 700px) and ((max-width: 900px) or (pointer: coarse)) {
   /* The variation chips add a row: the band reserved under Galahad for the Review's banner (48 → 16 px) goes back to his bubble, the board does not move. */
   .exercise-panel-workspace .review-live-workspace:has(.trap-session > .calc-choices) .coach-chat { min-height: 80px; padding-bottom: 16px; }
@@ -2591,9 +2591,9 @@ button.step-button:not(#_):disabled { opacity: .35; cursor: not-allowed; }
 @media (max-width: 900px), (pointer: coarse) {
   .review-layout.position-layout.game-review-layout .coach-chat.position-coach { padding-bottom: 44px; }
   .exercise-panel-workspace .coach-chat, .exercise-panel-workspace .calc-session .coach-chat { padding-bottom: 48px; }
-  /* Trap discovery has two more rows than practice under the board: the strip gives up its padding so that Galahad keeps his full height (the board stays put on « Practise »). */
+  /* Trap discovery has two more rows than practice under the board: the strip gives up its padding so that Galahad keeps his full height (the board stays put on “Practise”). */
   .exercise-panel-workspace .trap-session:has(> .calc-choices) > .move-strip-bar { padding-block: 0; }
-  /* ‹ › at the Review place: discovery ends with the move bar (chips and buttons above it), free play ends with the arrows (↩ and « Suivant » before them). */
+  /* ‹ › at the Review place: discovery ends with the move bar (chips and buttons above it), free play ends with the arrows (↩ and “Suivant” before them). */
   .exercise-panel-workspace .trap-session:has(> .calc-choices) > .move-strip-bar:not(.no-steps) { order: 1; margin-top: auto; padding: 0 var(--edge, 8px) 10px; }
   /* Discovery buttons on the left and clear of the bar: a thumb scrolling the moves or stepping through them must not hit them. */
   .exercise-panel-workspace .trap-session:has(> .move-strip-bar:not(.no-steps)) > .trap-line-chips { margin-top: 4px; }

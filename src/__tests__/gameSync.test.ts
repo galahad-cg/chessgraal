@@ -30,7 +30,7 @@ describe("comptes retenus", () => {
 });
 
 describe("pseudo des réglages", () => {
-  it("sans compte retenu, « Récupérer » prend le pseudo réglé sur Chess.com (dernier mois)", () => {
+  it("sans compte retenu, “Récupérer” prend le pseudo réglé sur Chess.com (dernier mois)", () => {
     expect(rememberDefaultPlayerAccount("chesscom", NOW)).toBe(false);
     expect(loadSyncAccounts()).toEqual([]);
     setDefaultPlayer(" moi ");

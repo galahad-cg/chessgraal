@@ -59,7 +59,7 @@ export default function ReviewBoardOverlays({
   previewPly: number | null;
   coachInfo: ReturnType<typeof usePositionCoach>;
   lineCount: number;
-  /** Resigned game, king laid down: square of the king that receives the white flag in place of the mate's « # ». */
+  /** Resigned game, king laid down: square of the king that receives the white flag in place of the mate's “#”. */
   resignedKing?: string | null;
 }) {
   const explorationFen = exploration.fen;
@@ -94,7 +94,7 @@ export default function ReviewBoardOverlays({
       {showArrows && showMoveVerdicts && playedThreats.length > 0 && !forkArrows && (
         <BestMovesArrows orientation={orientation} highlightedRank={null} color="#e5484d" arrows={playedThreats.slice(0, 2).map(redArrow)} />
       )}
-      {/* Move played by hand: the reply that Galahad announces (« l'adversaire peut répondre… ») is drawn in red. */}
+      {/* Move played by hand: the reply that Galahad announces (“l'adversaire peut répondre…”) is drawn in red. */}
       {showArrows && explorationFen && !lineFen && previewPly === null && !guessMasked && !forkArrows && coachInfo?.replyUci && !coachInfo.opponentMoves && (
         <BestMovesArrows orientation={orientation} highlightedRank={null} color="#e5484d" arrows={[redArrow(coachInfo.replyUci)]} />
       )}
@@ -111,7 +111,7 @@ export default function ReviewBoardOverlays({
       {!matedKing && !guessMasked && lineFen && candidates.lineMove && (candidates.lineMove.classification || candidates.lineMove.calculating) && (
         <VerdictBadge square={candidates.lineMove.square} orientation={orientation} classification={candidates.lineMove.classification} calculating={candidates.lineMove.calculating} />
       )}
-      {/* On a mate, only the mating move's badge gives way to the « # »; the other explored moves keep theirs. */}
+      {/* On a mate, only the mating move's badge gives way to the “#”; the other explored moves keep theirs. */}
       {!guessMasked && explorationFen && !lineFen && previewPly === null && exploration.badges.filter((badge) => !matedKing || badge.square !== lastExplorationMove?.to).map((badge) => (
         <VerdictBadge key={`badge-${badge.square}-${badge.san}`} square={badge.square} orientation={orientation} classification={badge.classification ?? null} san={badge.san} calculating={badge.isCalculating} />
       ))}

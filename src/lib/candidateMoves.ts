@@ -22,7 +22,7 @@ const MIN_CANDIDATES = 2;
 const MAX_CANDIDATES = 6;
 
 /**
- * « Before playing, show your checks and captures »: only when the solution is one, there are enough to search
+ * “Before playing, show your checks and captures”: only when the solution is one, there are enough to search
  * and not too many to show them all. Without promotion (its piece choice has no place here).
  * Problems, endgames and repertoire positions do not ask Galahad's questions; nor does a position where the side to move is in check.
  */

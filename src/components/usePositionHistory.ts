@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 
-/** History of the moves played in exploration: past positions, undone moves that « Suivant » can replay, full line and jump to one of its elements. */
+/** History of the moves played in exploration: past positions, undone moves that “Suivant” can replay, full line and jump to one of its elements. */
 export function usePositionHistory({ fen, playing, exitLine, setText }: {
   fen: string | null;
   playing: boolean;
@@ -8,7 +8,7 @@ export function usePositionHistory({ fen, playing, exitLine, setText }: {
   setText: (fen: string) => void;
 }) {
   const [history, setHistory] = useState<string[]>([]);
-  // Undone moves that « Suivant » can replay; valid only as long as the position stays the one where we stopped.
+  // Undone moves that “Suivant” can replay; valid only as long as the position stays the one where we stopped.
   const [redoState, setRedo] = useState<{ at: string; fens: string[] }>({ at: "", fens: [] });
   // Line played in exploration: past positions, current position, then undone moves still replayable.
   const redo = fen !== null && redoState.at === fen ? redoState.fens : [];

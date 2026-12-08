@@ -18,14 +18,14 @@ const MOVES: Record<Language, RegExp> = {
   fr: /(?<![\p{L}\d])(?:(O-O(?:-O)?)|([RDTFC]?)([a-h]?[1-8]?)(x?)([a-h][1-8])(?:=([DTFC]))?)([+#]?)(?![\p{L}\d])/gu,
   en: /(?<![\p{L}\d])(?:(O-O(?:-O)?)|([KQRBN]?)([a-h]?[1-8]?)(x?)([a-h][1-8])(?:=([QRBN]))?)([+#]?)(?![\p{L}\d])/gu,
 };
-/** The voice must pause before the announced move; the « | » avoids the long gap of a real comma, see `spokenClauses`. */
+/** The voice must pause before the announced move; the “|” avoids the long gap of a real comma, see `spokenClauses`. */
 const MOVE_ANNOUNCES: Record<Language, RegExp> = {
   fr: /\bIl (répond|joue) (?=O-O|[RDTFC]?[a-h]?[1-8]?x?[a-h][1-8])/g,
   en: /\bThey (reply|play) (?=O-O|[KQRBN]?[a-h]?[1-8]?x?[a-h][1-8])/g,
 };
-/** A move number (« 9. », « 3… ») is read on screen, not aloud; a digit ending a square or a sentence about « coup 12. » stays. */
+/** A move number (“9.”, “3…”) is read on screen, not aloud; a digit ending a square or a sentence about “coup 12.” stays. */
 const MOVE_NUMBERS = /(?<![\p{L}\d.,])(?<!(?:coup|move) )\d+ ?(?:\.{1,3}|…) ?(?=(?:O-O|[KQRBNDTFC]?[a-h]?[1-8]?x?[a-h][1-8])(?![\p{L}\d]))/gu;
-/** The voice always reads « 1 » as masculine. */
+/** The voice always reads “1” as masculine. */
 const FEMININE_ONE = /(?<![\d,])1 (?=(?:fois|cases?|pièces?|menaces?)\b)/g;
 
 const listeners = new Set<() => void>();
@@ -37,7 +37,7 @@ const SYLLABLE_MS = 170 / NATIVE_RATE;
 let wordAt = 0;
 let wordSyllables = 1;
 let wordListening = false;
-/** Syllables of a French word, estimated from the vowel groups (the final silent « e » does not count): they set the back-and-forth of the mouth. */
+/** Syllables of a French word, estimated from the vowel groups (the final silent “e” does not count): they set the back-and-forth of the mouth. */
 export function countSyllables(word: string): number {
   const lower = word.toLowerCase().replace(/[^a-zàâäéèêëîïôöùûüœç0-9]/g, "");
   if (!lower) return 1;
@@ -63,10 +63,10 @@ let onStart: (() => void) | null = null;
 /** The text read by the voice, without its breaks. */
 const bareWords = (text: string) => text.replace(/[|\s]/g, "");
 
-/** Each sign of a square is read separately (« e| 4| »), so that the voice spells « é quatre » instead of linking the letter to the digit. */
+/** Each sign of a square is read separately (“e| 4|”), so that the voice spells “é quatre” instead of linking the letter to the digit. */
 const signs = (square = "") => [...square].map((sign) => `${sign}|`);
 
-/** The « | » separates the pieces, see `spokenClauses`; without a piece, the first « | » detaches the square from the preceding word. */
+/** The “|” separates the pieces, see `spokenClauses`; without a piece, the first “|” detaches the square from the preceding word. */
 function spokenMove(piece: string, from: string, take: string, to: string, language: Language): string {
   const word = PIECE_WORDS[language][piece];
   const takes = MOVE_WORDS[language].takes;
@@ -77,7 +77,7 @@ function spokenMove(piece: string, from: string, take: string, to: string, langu
 /** Parts of a bubble to read, one per line; empty lines disappear. */
 export const spokenLines = (...parts: (string | null | undefined | false)[]) => parts.filter(Boolean).join("\n");
 
-/** Galahad's text (moves in English SAN, as in `hints.ts`) as it must be pronounced: « Dxf3+ » becomes « dame prend f3 échec », « Qxf3+ » « queen takes f3 check ». */
+/** Galahad's text (moves in English SAN, as in `hints.ts`) as it must be pronounced: “Dxf3+” becomes “dame prend f3 échec”, “Qxf3+” “queen takes f3 check”. */
 export function speakableText(text: string): string {
   const language = getActiveLanguage();
   const words = MOVE_WORDS[language];
@@ -92,7 +92,7 @@ export function speakableText(text: string): string {
       mark && `${mark === "#" ? words.mate : words.check}|`,
     ].filter(Boolean).join(" "))
     .replace(french ? /\bcolonne ([a-h])\b/g : /\b([a-h])-file\b/g, french ? "colonne| $1|" : "$1| file")
-    // Numbers are written with a point; the French voice has to say « virgule ».
+    // Numbers are written with a point; the French voice has to say “virgule”.
     .replace(french ? /(\d)\.(\d)/g : /(?!)/g, "$1,$2")
     .replace(french ? FEMININE_ONE : /(?!)/g, "une ")
     .replace(/(\d)\/(\d)/g, french ? "$1 sur $2" : "$1 of $2")
@@ -220,10 +220,10 @@ function sayWithSystem(text: string, voice: number | undefined): Promise<void> {
 
 const readVoiceChoice = () => { try { return localStorage.getItem(nativeVoiceKey()); } catch { return null; } };
 
-/** The browser's « Google français »: the most natural, preferred on the web even if it is female; in English, « Google UK English Male ». */
+/** The browser's “Google français”: the most natural, preferred on the web even if it is female; in English, “Google UK English Male”. */
 const googleVoice = () => (getActiveLanguage() === "fr" ? /^google fran[cç]ais/i : /^google uk english male/i);
 
-/** The voice chosen in the Settings, otherwise (web) « Google français », otherwise a male voice, otherwise the device's. */
+/** The voice chosen in the Settings, otherwise (web) “Google français”, otherwise a male voice, otherwise the device's. */
 export async function chosenPhoneVoice(): Promise<string | undefined> {
   const voices = await listPhoneVoices();
   const wanted = readVoiceChoice();

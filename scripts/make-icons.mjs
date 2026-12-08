@@ -7,7 +7,7 @@ import { mkdir, readFile, writeFile } from "node:fs/promises";
 const BACKGROUND = "#1f1a17";
 const svg = (await readFile("public/favicon-sienne.svg")).toString().replace(/<rect[^>]*\/>/, ""); // knight alone
 const dataUrl = `data:image/svg+xml;base64,${Buffer.from(svg).toString("base64")}`;
-// `scale`: size of the knight drawing relative to the square (the knight itself fills ≈ 70% of it); « maskable » icons keep the safe zone because Android crops them.
+// `scale`: size of the knight drawing relative to the square (the knight itself fills ≈ 70% of it); “maskable” icons keep the safe zone because Android crops them.
 const icons = [
   { file: "icon-192.png", size: 192, scale: 0.88 },
   { file: "icon-512.png", size: 512, scale: 0.88 },

@@ -21,7 +21,7 @@ describe("tablebaseLines : ce que Galahad dit des tables de finales", () => {
     expect(lines[1]).not.toMatch(/Kh6/);
   });
 
-  it("gain : le camp qui gagne est celui qui a le trait si le résultat est « win », avec le mat quand il est connu", () => {
+  it("gain : le camp qui gagne est celui qui a le trait si le résultat est “win”, avec le mat quand il est connu", () => {
     const win = result({ outcome: "win", mateIn: 7, moves: [{ uci: "a1a2", san: "Ka2", outcome: "win", mateIn: 7 }] });
     expect(tablebaseLines(win, WHITE)[0]).toMatch(/Blancs gagnent, mat en 7\./);
     expect(tablebaseLines(win, BLACK)[0]).toMatch(/Noirs gagnent, mat en 7\./);

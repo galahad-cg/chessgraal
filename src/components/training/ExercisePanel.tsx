@@ -61,7 +61,7 @@ import { useOpponentReply } from "./useOpponentReply";
 
 export type { ExerciseContext };
 
-/** Bubble that announces the mate (« Échec et mat (Dd8#) ! »): the mate sound is heard, Galahad does not also read it. */
+/** Bubble that announces the mate (“Échec et mat (Dd8#) !”): the mate sound is heard, Galahad does not also read it. */
 const MATE_ANNOUNCEMENT = /^(Échec et mat|Checkmate)( \([^)]*\))? ?!?$/i;
 
 export default function ExercisePanel({
@@ -79,7 +79,7 @@ export default function ExercisePanel({
   /** `firstTry`: succeeded with no failed attempt, no hint and no solution. */
   onAttemptRecorded?: (accepted: boolean, firstTry?: boolean) => void;
   autoAdvance?: boolean;
-  /** Last exercise of the session (e.g. problem of the day): « Terminer » instead of « Suivant ». */
+  /** Last exercise of the session (e.g. problem of the day): “Terminer” instead of “Suivant”. */
   finishesSession?: boolean;
   renderInspectorContent?: (content: ReactNode) => ReactNode;
   /** Names, captured pieces, last move and clocks of the original game (banners and board of the Review). */
@@ -89,7 +89,7 @@ export default function ExercisePanel({
   /** Leaves the exercise session in progress (present only during a session). */
 }) {
   const { fen, setFen, message, setMessage, checking, setChecking, hintLevel, setHintLevel, showSolution, setShowSolution, solved, setSolved, boardKey, setBoardKey, verdict, setVerdict, wrong, setWrong, finished, setFinished, attemptScore, setAttemptScore, attemptStartedRef, attemptRecordedRef, currentStepFen, setCurrentStepFen, stepIndex, setStepIndex, stepExpectedUci, setStepExpectedUci, inMateSequence, mateMovesRemaining, setMateMovesRemaining, opponentReplyTimeoutRef } = useExerciseState(move);
-  // Reading of the engine's line after « Solution »: index of the displayed half-move (-1 = starting position, null = no reading).
+  // Reading of the engine's line after “Solution”: index of the displayed half-move (-1 = starting position, null = no reading).
   const mobile = useIsMobile();
   const stuckPieceKey = useStuckPieceGuard();
   const [lineIndex, setLineIndex] = useState<number | null>(null);
@@ -99,7 +99,7 @@ export default function ExercisePanel({
   const [tentative, setTentative] = useState<Tentative | null>(null);
   const { playBoardSound } = useBoardSound(true, 1.0);
   const playSound = (san: string, captured?: boolean) => playBoardSound(soundKindForMove(san, captured));
-  // « Continuer la partie » mode (outside statistics): history, verdicts and engine of the free game.
+  // “Continuer la partie” mode (outside statistics): history, verdicts and engine of the free game.
   const explore = useExploreMode({ fen, color: move.color, checking, setFen, setTentative, setMessage, setChecking, clearAnnotations, playSound });
   const { exploring, setExploring } = explore;
   const exploreView = explore.view;
@@ -133,15 +133,15 @@ export default function ExercisePanel({
     recordAdaptiveAttempt(positionKeyOf(move), difficulty, outcome);
     return null;
   };
-  // « Que veut l'adversaire ? »: once per exercise, without preventing direct play.
+  // “Que veut l'adversaire ?”: once per exercise, without preventing direct play.
   const dragArrow = useDragArrow();
   const arrowFrom = useRef<string | null>(null);
   const pieceDragRef = useRef<(square: string | null) => void>(() => {});
   const { retry: retryQuestion, refused: refusedAsk, weakness, weaknessAnswered, asksWeakness, weaknessLine, answerWeakness, question, questionLine, questionAnswered, setQuestionAnswered, revealFor, asksQuestion, askInput, isAskPiece, askTargets, answerQuestion, reveal, dismissReveal } = useOpponentQuestion({ move, fen, inMateSequence, hintLevel, message, checking, finished, showSolution, hasWrong: wrong !== null, exploring, stepIndex, showArrows: settings.showArrows, setMessage });
   const { quiz, asking: asksRefutation, answerQuiz, quizPrefix, quizRule, quizQuestion } = useRefutationQuiz({ wrong, fen, message, enabled: !free });
-  // « Tes échecs et tes prises ? »: after « Que veut l'adversaire ? » (and its weakness), before the first move.
+  // “Tes échecs et tes prises ?”: after “Que veut l'adversaire ?” (and its weakness), before the first move.
   const hintWait = useHintCooldown(hintLevel, wrong !== null, `${stepIndex}-${boardKey}`);
-  // Phone, « Draw your checks and captures » step: a short demo until an arrow has been drawn (or the tip closed); Galahad then does not repeat the gesture.
+  // Phone, “Draw your checks and captures” step: a short demo until an arrow has been drawn (or the tip closed); Galahad then does not repeat the gesture.
   const [arrowTipSeen, setArrowTipSeen] = useState(() => loadSeenTips().has("arrows"));
   const dismissArrowTip = () => { if (!arrowTipSeen) setArrowTipSeen(markTipSeen("arrows").has("arrows")); };
   const tipTaught = useMemo(() => mobile && !arrowTipSeen, [move]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -149,14 +149,14 @@ export default function ExercisePanel({
   const why = useWhyQuiz({ move, announced: context?.theme?.id, finished, exploring, showSolution, hintLevel, verdict, message });
   // As long as the refutation is to be found, the board does not show it: no red arrow, no marked squares, no exchange tally.
   const shownWrong = wrong && asksRefutation ? { ...wrong, refutationUci: null, marks: [], balance: null } : wrong;
-  // After « Réessayer », the player already knows the position: no need to present it again.
+  // After “Réessayer”, the player already knows the position: no need to present it again.
   const [retried, setRetried] = useState(false);
   const orientation =
     move.color === "w" ? "white" : "black";
 
   // Exercises always play the sound, regardless of the Review setting (original behaviour).
 
-  // Line recommended by the engine: available after « Solution » and after a success, to browse move by move.
+  // Line recommended by the engine: available after “Solution” and after a success, to browse move by move.
   // Another move as good as the analysis's (two best moves): the line starts from the move the player played, not from the other.
   const [playedPv, setPlayedPv] = useState<string[] | null>(null);
   const solutionSteps = useMemo(() => {
@@ -181,7 +181,7 @@ export default function ExercisePanel({
   // Hint 3: the square of the piece to play stays circled as long as the position is not solved.
   const hintedFrom = hintLevel >= 3 && !showSolution && !finished && !wrong ? (stepExpectedUci ?? move.bestUci ?? move.pv?.[0])?.slice(0, 2) : undefined;
   const hintedBase = hintedFrom ? mergeSquareStyles(squareStyles, hintSquareStyles(hintedFrom)) : squareStyles;
-  // « Où est sa faiblesse ? »: the proposed pieces can be clicked, the hand cursor says so.
+  // “Où est sa faiblesse ?”: the proposed pieces can be clicked, the hand cursor says so.
   // Hovering an answer button lights up its piece's square in the same way.
   const [hoveredPick, setHoveredPick] = useState<number | null>(null);
   // The square itself is tinted in the answer's colour (its background, so the piece keeps its own colours); hovered, the tint is stronger.
@@ -194,7 +194,7 @@ export default function ExercisePanel({
   // Reading of the recommended line: one half-move at a time, with the arrows or the keyboard.
   // Arrow exercises (checks and captures): on desktop, only right click draws; on mobile, dragging.
   const arrowsOnly = candidates.asking || asksQuestion;
-  // « Que répond l'adversaire ? »: the answers are also arrows; drawing one (right click or long press) chooses it.
+  // “Que répond l'adversaire ?”: the answers are also arrows; drawing one (right click or long press) chooses it.
   const quizByArrow = asksRefutation && settings.showArrows && !arrowsOnly;
   const { lineFloor, showLineStep, exitLine, predicting, predictInput } = useSolutionLine({ lineSteps, askGuess: !free && !(finished && !showSolution), lineStartFen, lineIndex, setLineIndex, fen, tentative, message, wrong, finished, showSolution, verdict, punishments, mobile, setFen, setTentative, setMessage, clearAnnotations, playSound });
 
@@ -263,10 +263,10 @@ export default function ExercisePanel({
   const bottomRating = ratingOf(move.color);
 
   const { bubble, coachMood, engineLine, stepHead, bubbleBody, setHintSpeech } = useCoachBubble({ move, context, fen, message, checking, finished, showSolution, exploring, exploreVerdicts, exploreView, wrong, verdict, tentative, hintLevel, currentStepFen, stepExpectedUci, inMateSequence, stepIndex, mateMovesRemaining, lessonTip, asksQuestion, questionLine, retried, lineIndex, lineSteps, quizAsk: asksRefutation ? quizQuestion : why.asking ? why.question : asksWeakness ? weaknessLine : candidates.asking ? candidates.ask : null, quizStatus: !asksRefutation && !why.asking && !asksWeakness ? candidates.asking ? candidates.status : null : null, quizPrefix: quizPrefix ?? why.prefix, quizRule });
-  // Line budget: the end of the bubble (rest of the text, score, lesson) waits behind « Voir plus ».
+  // Line budget: the end of the bubble (rest of the text, score, lesson) waits behind “Voir plus”.
   const foldedBody = (() => {
     const bodyLines = bubbleBody.split("\n");
-    // The lesson (« À retenir », tip) always stays visible: it is what we want remembered.
+    // The lesson (“À retenir”, tip) always stays visible: it is what we want remembered.
     const blocks = [...bodyLines, ...(engineLine ? [engineLine[1]] : [])];
     const cut = foldPoint(blocks);
     if (cut >= blocks.length) return { visible: bubbleBody, folded: null };
@@ -284,7 +284,7 @@ export default function ExercisePanel({
   const cue = useLineCue(cueStep && (punishments[cueStep.fen]?.cues ?? cueStep.cues), bubbleBody, settings.coachVoice);
   const asleep = useCoachAsleep(bubble.key, checking);
   // Answers are not placed in the bubble but in the action bar (under Galahad on desktop, under the board on phone), in one of two forms.
-  // A letter on its dot when the board shows what each one stands for (arrow or tinted square, same colour); « ? » is the other one.
+  // A letter on its dot when the board shows what each one stands for (arrow or tinted square, same colour); “?” is the other one.
   const letterAnswers = (choices: OpponentChoice[], onAnswer: (choice: OpponentChoice) => void) => choices.map((choice, index) => {
     const shown = Boolean(choice.uci || choice.square);
     return {
@@ -306,7 +306,7 @@ export default function ExercisePanel({
   const quizAnswers = asksRefutation && quiz ? boardAnswers(quiz.choices, answerQuiz)
     : asksWeakness && weakness ? boardAnswers(weakness.choices, answerWeakness)
     : why.asking && why.quiz ? writtenAnswers(why.quiz.choices, why.answerQuiz).filter((_, index) => !why.refused.includes(why.quiz!.choices[index].text))
-    // Opponent question with arrows turned off: its moves are only drawn by hand, « ? » alone keeps a button.
+    // Opponent question with arrows turned off: its moves are only drawn by hand, “?” alone keeps a button.
     : asksQuestion && question ? letterAnswers(question.choices, answerQuestion).filter((_, index) => (!question.choices[index].uci || settings.showArrows) && !refusedAsk.includes(index))
     : [];
 
@@ -322,7 +322,7 @@ export default function ExercisePanel({
       if (lineIndex !== null) { exitLine(); return; }
       showLineStep(lineFloor);
     },
-    // No arrows in the bubble: as in the Review, ‹ › and « Retour » are in the action bar.
+    // No arrows in the bubble: as in the Review, ‹ › and “Retour” are in the action bar.
   } : undefined;
   const lineStepRef = useRef({ prev: () => {}, next: () => {} });
   lineStepRef.current = { prev: () => showLineStep((lineIndex ?? 0) - 1), next: () => showLineStep((lineIndex ?? 0) + 1) };
@@ -485,7 +485,7 @@ hintLevel={hintLevel}
                 clearAnnotations();
                 dismissReveal();
                 candidates.dismissArrows();
-                // « Où est sa faiblesse ? »: clicking the piece answers, like the button of the same piece (« ? » for the one left out).
+                // “Où est sa faiblesse ?”: clicking the piece answers, like the button of the same piece (“?” for the one left out).
                 if (asksWeakness) { const choice = weakness?.choices.find((item) => item.square === square) ?? (square === weakness?.square ? weakness.choices.find((item) => item.correct) : undefined); if (choice) answerWeakness(choice); return; }
                 if (predicting !== null) { predictInput.handleSquareClick(square); return; }
                 if (candidates.asking) return;
@@ -502,7 +502,7 @@ hintLevel={hintLevel}
                 const from = arrowFrom.current;
                 if (event.button !== 2 || !from) return;
                 arrowFrom.current = null;
-                // Refutation to find: drawing the arrow of an answer chooses it, like the button (the one left out is « ? »).
+                // Refutation to find: drawing the arrow of an answer chooses it, like the button (the one left out is “?”).
                 if (quizByArrow) { const uci = `${from}${square}`; const choice = quiz?.choices.find((item) => item.uci === uci) ?? (uci === wrong?.refutationUci ? quiz?.choices.find((item) => item.correct) : undefined); if (choice) { setHoveredPick(null); answerQuiz(choice); } return; }
                 if (arrowsOnly && from !== square) (asksQuestion ? askInput : candidates.input).handleDrop(from, square);
               },

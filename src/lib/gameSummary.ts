@@ -33,7 +33,7 @@ function validElo(value: string): string {
   return /^[1-9]\d*$/.test(value) ? value : "";
 }
 
-/** « 900+10 » → « 15+10 », « 600 » → « 10+0 », « 1/86400 » → « 1 j ». */
+/** “900+10” → “15+10”, “600” → “10+0”, “1/86400” → “1 j”. */
 export function formatCadence(timeControl: string): string {
   const daily = /^1\/(\d+)$/.exec(timeControl);
   if (daily) return `${Math.round(Number(daily[1]) / 86400)} ${L("j", "d")}`;
@@ -58,7 +58,7 @@ export function formatEnding(termination: string): string {
 
 /**
  * Square of the king of the side that resigned, in the final position; null if the game did not end by resignation.
- * Chess.com spells it out (« won by resignation », « a gagné par abandon »); Lichess writes « Normal »: game won
+ * Chess.com spells it out (“won by resignation”, “a gagné par abandon”); Lichess writes “Normal”: game won
  * without mate on the last move.
  */
 export function resignedKingSquare(headers: Record<string, string | undefined>, lastSan: string | undefined, finalFen: string | undefined): string | null {
@@ -126,7 +126,7 @@ function parseDate(date: string): Date | null {
   return Number.isNaN(parsed.getTime()) ? null : parsed;
 }
 
-/** « October 2026 »: the title of the group of games. */
+/** “October 2026”: the title of the group of games. */
 export function monthLabel(date: string): string {
   const parsed = parseDate(date);
   if (!parsed) return L("Date inconnue", "Unknown date");

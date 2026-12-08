@@ -15,7 +15,7 @@ export function readSessions(): SessionRecord[] {
   } catch { return []; }
 }
 /**
- * End of a session: a finished session stops at the last answer (the click on « Suivant » may come well after);
+ * End of a session: a finished session stops at the last answer (the click on “Suivant” may come well after);
  * an abandoned session, or one with no valid answer since its start, stops now.
  */
 export function sessionEnd(status: SessionRecord["status"], startedAt: string, lastAnswerAt: number | null, now: Date): Date {

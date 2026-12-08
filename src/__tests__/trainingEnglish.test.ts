@@ -65,7 +65,7 @@ describe("Entraînement en anglais", () => {
 });
 
 describe("Phrase de raisons en anglais", () => {
-  it("relie les raisons par « and », pas par « et »", () => {
+  it("relie les raisons par “and”, pas par “et”", () => {
     setActiveLanguage("en");
     const tail = reasonTail("Rf4+: threatens their rook ; puts the king to safety.");
     expect(tail).toBe(" It threatens their rook and puts the king to safety.");

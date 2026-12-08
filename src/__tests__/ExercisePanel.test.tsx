@@ -50,7 +50,7 @@ const move = {
   bestUci: "e2e4", bestSan: "e4", pv: ["e2e4", "e7e5"], tacticalMotifs: [],
 } as unknown as ReviewMove;
 
-/** « Tes échecs et tes prises ? »: neither Hint nor Retry while it is open. « Valider » is greyed out as long as no move is drawn: we draw a move first. */
+/** “Tes échecs et tes prises ?”: neither Hint nor Retry while it is open. “Valider” is greyed out as long as no move is drawn: we draw a move first. */
 /** Held right click from `from` to `to`: the arrow of the checks and captures. */
 function drawArrow(from: string, to: string) {
   fireEvent.mouseDown(screen.getByTestId(`sq-${from}`), { button: 2 });
@@ -67,14 +67,14 @@ function closeCandidates(from: string, to: string) {
 function play(from: string, to: string) {
   // These paths play directly: the question about checks and captures is closed without an answer.
   closeCandidates(from, to);
-  // « Que veut l'adversaire ? » blocks the way (neither click nor drag plays): we answer it first, at random (« ? »).
+  // “Que veut l'adversaire ?” blocks the way (neither click nor drag plays): we answer it first, at random (“?”).
   const other = screen.queryByRole("button", { name: "Autre réponse" });
   if (other) fireEvent.click(other);
   fireEvent.click(screen.getByTestId(`sq-${from}`));
   fireEvent.click(screen.getByTestId(`sq-${to}`));
 }
 
-/** Right move found alone: Galahad first asks « Quel est le thème tactique ? »; `pick` chooses the answer (the first by default). */
+/** Right move found alone: Galahad first asks “Quel est le thème tactique ?”; `pick` chooses the answer (the first by default). */
 async function answerWhy(pick?: RegExp) {
   const group = await screen.findByRole("group", { name: "Quel est le thème tactique ?" });
   const buttons = within(group).getAllByRole("button");
@@ -238,7 +238,7 @@ describe("ExercisePanel : parcours d'un exercice", () => {
     await waitFor(() => expect(screen.getByRole("log").textContent).toMatch(new RegExp(`^Non, pas “${label}”\\.`)));
   });
 
-  it("pourquoi ça marche : une mauvaise réponse propose « Réessayer », qui repose la question sans le leurre refusé", async () => {
+  it("pourquoi ça marche : une mauvaise réponse propose “Réessayer”, qui repose la question sans le leurre refusé", async () => {
     const fen = "4k3/1n6/8/8/8/8/4Q3/6K1 w - - 0 1";
     const fork = { ...move, san: "Kh1", uci: "g1h1", fenBefore: fen, bestUci: "e2e4", bestSan: "Qe4+", pv: ["e2e4", "e8d7", "e4b7"] } as ReviewMove;
     engineResults.push(evaluation(900, fork.pv), evaluation(-900, ["e8d7", "e4b7"]));
@@ -277,7 +277,7 @@ describe("ExercisePanel : parcours d'un exercice", () => {
   });
 
 
-  it("ne présente pas de nouveau la position après « Réessayer »", async () => {
+  it("ne présente pas de nouveau la position après “Réessayer”", async () => {
     engineResults.push(evaluation(30, ["e2e4", "e7e5"]), evaluation(200, ["e7e5"]));
     renderExercise();
     play("a2", "a3");
@@ -322,7 +322,7 @@ describe("ExercisePanel : parcours d'un exercice", () => {
     expect(recordAdaptiveAttempt).toHaveBeenCalledTimes(1);
   });
 
-  // Hints 1 (motif) and 2 (piece) are displayed as is; the 3rd press on « Indice » gives the solution (no more dedicated button).
+  // Hints 1 (motif) and 2 (piece) are displayed as is; the 3rd press on “Indice” gives the solution (no more dedicated button).
   const clickHint = (times: number) => { for (let i = 0; i < times; i++) fireEvent.click(screen.getByRole("button", { name: /Indice/ })); };
 
   it("le 3e indice affiche la solution et la compte comme un échec, une seule fois", async () => {
@@ -475,7 +475,7 @@ describe("ExercisePanel : que veut l'adversaire ?", () => {
   beforeEach(() => localStorage.removeItem(THREAT_READING_KEY));
   const hanging = { ...move, fenBefore: "4k3/8/8/8/1b6/2N5/P4PPP/4K3 w - - 0 1", bestUci: "c3d5", bestSan: "Nd5", pv: ["c3d5"] } as ReviewMove;
 
-  it("pendant la question : boutons A, B, C et « ? » sous l'échiquier, ni Indice ni Réessayer, et A répond comme le coup joué", async () => {
+  it("pendant la question : boutons A, B, C et “?” sous l'échiquier, ni Indice ni Réessayer, et A répond comme le coup joué", async () => {
     render(<ExercisePanel move={hanging} onClose={vi.fn()} onAttemptRecorded={vi.fn()} />);
     for (const name of ["A", "B", "C", "Autre réponse"]) expect(screen.getByRole("button", { name })).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: /Indice/ })).toBeNull();
@@ -485,7 +485,7 @@ describe("ExercisePanel : que veut l'adversaire ?", () => {
     expect(screen.getByRole("button", { name: /Indice/ })).toBeInTheDocument();
   });
 
-  it("pose la question quand une pièce est en prise, et donne la menace après la réponse, qui reste affichée jusqu'à « Réessayer »", async () => {
+  it("pose la question quand une pièce est en prise, et donne la menace après la réponse, qui reste affichée jusqu'à “Réessayer”", async () => {
     vi.useFakeTimers({ shouldAdvanceTime: true });
     try {
       render(<ExercisePanel move={hanging} onClose={vi.fn()} onAttemptRecorded={vi.fn()} />);
@@ -507,7 +507,7 @@ describe("ExercisePanel : que veut l'adversaire ?", () => {
     }
   });
 
-  it("après une mauvaise réponse, « Réessayer » repose la question sans le choix refusé, et la statistique ne compte que la première réponse", async () => {
+  it("après une mauvaise réponse, “Réessayer” repose la question sans le choix refusé, et la statistique ne compte que la première réponse", async () => {
     render(<ExercisePanel move={hanging} onClose={vi.fn()} onAttemptRecorded={vi.fn()} />);
     fireEvent.click(screen.getByRole("button", { name: "Autre réponse" }));
     await waitFor(() => expect(screen.getByRole("log").textContent).toContain("Non : il menace Fxc3+."));

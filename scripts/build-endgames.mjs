@@ -17,7 +17,7 @@ const OUT = path.resolve("src/data/endgames.json");
 const DEPTH = 22;
 const PV_PLIES = 12;
 
-/** `goal`: « win » = the side to move wins, « draw » = it holds the draw. `level`: 1 (basic) to 3 (subtle). */
+/** `goal`: “win” = the side to move wins, “draw” = it holds the draw. `level`: 1 (basic) to 3 (subtle). */
 const DRILLS = [
   // Pawn endgames: win (White to move)
   { id: "pions-case-cle-6e", family: "pions", goal: "win", level: 1, fen: "3k4/8/8/3P1K2/8/8/8/8 w - - 0 1", title: "Atteindre la 6e rangée", idea: "Le roi qui atteint la 6e rangée, devant ou à côté de son pion, gagne : il occupe une case clé." },
@@ -118,8 +118,8 @@ for (const drill of DRILLS) {
     const result = await analyse(drill.fen);
     if (!result) throw new Error("pas de réponse du moteur");
     const cp = result.kind === "mate" ? Math.sign(result.value) * 10000 : result.value;
-    if (drill.goal === "win" && cp < 300) throw new Error(`objectif « gagner » mais évaluation ${cp}`);
-    if (drill.goal === "draw" && Math.abs(cp) > 40) throw new Error(`objectif « annuler » mais évaluation ${cp}`);
+    if (drill.goal === "win" && cp < 300) throw new Error(`objectif “gagner” mais évaluation ${cp}`);
+    if (drill.goal === "draw" && Math.abs(cp) > 40) throw new Error(`objectif “annuler” mais évaluation ${cp}`);
     const pv = result.pv.slice(0, PV_PLIES);
     const replay = new Chess(drill.fen);
     for (const uci of pv) replay.move({ from: uci.slice(0, 2), to: uci.slice(2, 4), promotion: uci[4] });

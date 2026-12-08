@@ -53,7 +53,7 @@ const readBoard = (page) => page.evaluate(() => {
   return { pieces, hidden, bottom: y("a1") > y("a8") ? "w" : "b" };
 });
 
-/** The piece « in hand »: react-chessboard's drag overlay (a fixed, non-scrolling layer holding a piece). */
+/** The piece “in hand”: react-chessboard's drag overlay (a fixed, non-scrolling layer holding a piece). */
 const readHand = (page, from) => page.evaluate((name) => {
   const layer = [...document.querySelectorAll('div[style*="position: fixed"]')].find((n) => n.style.touchAction === "none" && n.querySelector("[data-piece], svg, img"));
   const source = name && [...document.querySelectorAll(`[data-square="${name}"]`)].find((x) => !x.closest("[hidden]") && x.getBoundingClientRect().width > 0)?.querySelector("[data-piece]");
@@ -162,7 +162,7 @@ async function boardWhen(page, done) {
 
 /**
  * Plays one legal move (drop or two taps), then reads where the piece is. `anyChange`: the position may be replaced at once (a timed puzzle
- * goes on to the next one after a wrong answer), so only « the drop was taken » is checked.
+ * goes on to the next one after a wrong answer), so only “the drop was taken” is checked.
  */
 async function lands(ctx, name, from, to, { anyChange = false } = {}) {
   const before = (await readBoard(ctx.page)).pieces;

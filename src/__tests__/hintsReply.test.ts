@@ -49,7 +49,7 @@ describe("replyExplanation", () => {
     expect(text).toContain("menace sa dame d6");
   });
 
-  it("ne nomme pas deux fois la pièce qui menaçait puis se fait menacer (« … à l'abri de son fou et le menace »)", () => {
+  it("ne nomme pas deux fois la pièce qui menaçait puis se fait menacer (“… à l'abri de son fou et le menace”)", () => {
     const text = solutionExplanation("rnbqkbnr/pppp1ppp/8/6B1/8/8/PPPPPPPP/RN1QKBNR b KQkq - 0 1", "f7f6");
     expect(text).toContain("met ta dame d8 à l'abri de son fou et le menace");
     expect(text).not.toContain("menace son fou g5");
@@ -75,7 +75,7 @@ describe("replyExplanation", () => {
     expect(text).toContain("puis la tour prend ton fou b5");
   });
 
-  it("ne dit pas « puis le fou prend ta dame » quand le joueur peut d'abord prendre ce fou", () => {
+  it("ne dit pas “puis le fou prend ta dame” quand le joueur peut d'abord prendre ce fou", () => {
     // After Bxf6 (pv[0]), the e7 queen could take the f6 bishop (not forced that the bishop take the queen).
     const text = replyExplanation("4k3/4q1p1/5n2/6B1/8/8/8/4K3 w - - 0 1", "g5f6", ["g5f6", "e8d8", "f6e7"]);
     expect(text ?? "").not.toContain("puis le fou prend ta dame");
@@ -83,7 +83,7 @@ describe("replyExplanation", () => {
 
   it("ne dit pas qu'une pièce reste en prise quand le troisième coup ne fait que reprendre un échange égal", () => {
     // After Qc5-b6, your d4 knight takes the c6 knight (pv[1]) and the b7 pawn recaptures at once (pv[2]): a simple
-    // knight-for-knight exchange, not a piece that « reste en prise ».
+    // knight-for-knight exchange, not a piece that “reste en prise”.
     const text = replyExplanation("r1b2rk1/pp3ppp/2n1p3/1Nq5/2PNn3/4P3/PP2QPPP/2R2RK1 b - - 0 1", "c5b6", ["c5b6", "d4c6", "b7c6"]);
     expect(text).not.toContain("prend ton cavalier c6");
   });
@@ -134,7 +134,7 @@ describe("replyExplanation", () => {
     expect(steps?.[1].tally).toEqual([]);
   });
 
-  it("une ligne plus longue que ce qui est commenté ne dit pas « Fin de la ligne » à son dernier pas commenté", () => {
+  it("une ligne plus longue que ce qui est commenté ne dit pas “Fin de la ligne” à son dernier pas commenté", () => {
     const pv = Array.from({ length: 4 }, () => ["g1f3", "g8f6", "f3g1", "f6g8"]).flat();
     const steps = lineWalkthrough("rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1", pv, 0);
     expect(steps).toHaveLength(12);
@@ -216,7 +216,7 @@ describe("réponse qui déjoue une fourchette : détails", () => {
 });
 
 describe("défenseur à rayons X", () => {
-  it("ne dit pas « pas protégé » quand la dame qui capture démasque la reprise de la tour", () => {
+  it("ne dit pas “pas protégé” quand la dame qui capture démasque la reprise de la tour", () => {
     // Qxh3: the c3 queen was masking the a3 rook, which then recaptures on h3.
     const text = replyExplanation("r2kr3/1p6/2np2p1/1P1Pp1Pp/P1p2pb1/R1q4N/2P1PPnP/1KB1NR2 b - - 1 28", "c3h3", undefined, { playedCp: -150, bestCp: 40 }) ?? "";
     expect(text).not.toContain("pas protégé");

@@ -44,7 +44,7 @@ describe("bilan matériel comparé", () => {
     const start = "r2qk3/8/8/8/8/8/P7/3QK3 w - - 0 1";
     expect(materialComparison(start, "e1e2", ["d8d1", "e2d1", "a8a2"], ["d1d8", "a8d8", "a2a3", "d8d3"])?.text).toBe("Ton pion a2 tombe. Ça te coûte 1 point.");
   });
-  it("ne dit plus « il a mieux » quand la ligne prend justement cette pièce", () => {
+  it("ne dit plus “il a mieux” quand la ligne prend justement cette pièce", () => {
     const rook = "6k1/p2r4/8/8/8/8/7P/3Q2K1 w - - 0 1";
     const scores = { playedCp: -300, bestCp: 0 };
     expect(replyExplanation(rook, "h2h3", ["h2h3", "a7a6", "g1h2"], scores)).toContain("il a mieux");
@@ -88,7 +88,7 @@ describe("bilan matériel comparé", () => {
     it("attend la reprise : Fb4+ Fd2 Fxd2+ ne coûte pas un fou", () => {
       expect(materialComparison(pawnLeft, "e4e5", ["f8b4", "c1d2", "b4d2", "d1d2", "b8c6"], best)?.text).toBe("Au final, le matériel s’équilibre, mais il y avait 1 point à gagner.");
     });
-    it("garde « rien de perdu » quand rien n'a été pris", () => {
+    it("garde “rien de perdu” quand rien n'a été pris", () => {
       expect(materialComparison(pawnLeft, "a2a3", ["a7a6"], ["f1c4", "a7a6"])?.text).toBe("Rien de perdu, mais il y avait 1 point à gagner.");
     });
     it("se tait si la ligne s'arrête avant la reprise", () => {

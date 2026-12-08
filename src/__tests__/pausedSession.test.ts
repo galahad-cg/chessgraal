@@ -12,7 +12,7 @@ describe("pausedSession", () => {
     expect(loadPausedSession()).toBeNull();
   });
 
-  it("garde le départ, le score et le nombre d'exercices déjà passés pour reprendre « 6/10 » et non « 1/5 »", () => {
+  it("garde le départ, le score et le nombre d'exercices déjà passés pour reprendre “6/10” et non “1/5”", () => {
     const keys = ["f", "g", "h", "i", "j"];
     const progress = { attempts: 7, successes: 5, held: 4, completed: 5 };
     savePausedSession({ keys, index: 0, flaw: null, offset: 5, startedAt: "2026-11-19T10:00:00.000Z", id: "s1", progress, seconds: 90 });

@@ -11,15 +11,15 @@ import type { Tentative, WrongAttempt } from "./exerciseTypes";
 import type { useLinePunishments } from "./useLinePunishments";
 
 /**
- * Reading of the recommended line (after « Solution », a success or a refused move that loses material):
+ * Reading of the recommended line (after “Solution”, a success or a refused move that loses material):
  * one half-move at a time, commented by the coach, with the ‹ › or ← / → arrows; Backspace (or Escape) leaves it.
  * `lineIndex`: index of the displayed half-move (-1 = starting position), null = no reading.
- * Before each opponent move, the first time, Galahad asks « que joue-t-il ici ? »: the player plays it on the board,
+ * Before each opponent move, the first time, Galahad asks “que joue-t-il ici ?”: the player plays it on the board,
  * or advances further to see it (`predicting` = index of the move to guess).
  */
 export function useSolutionLine({ lineSteps, askGuess = true, known = [], lineStartFen, lineIndex, setLineIndex, fen, tentative, message, wrong, finished, showSolution, verdict, punishments, mobile, setFen, setTentative, setMessage, clearAnnotations, playSound }: {
   lineSteps: LineStep[] | null | undefined;
-  /** False (free exercise): the line is browsed without « que joue-t-il ici ? ». */
+  /** False (free exercise): the line is browsed without “que joue-t-il ici ?”. */
   askGuess?: boolean;
   /** Opponent moves already revealed elsewhere (blind calculation), per position reached: not asked again. */
   known?: string[];
@@ -72,7 +72,7 @@ export function useSolutionLine({ lineSteps, askGuess = true, known = [], lineSt
     if (guessed !== null) setPredicting(null);
     if (target === lineIndex && guessed === null) return;
     // One step forward to an opponent move not yet asked: Galahad has it guessed before showing it.
-    // The first reply of a refutation line has already been the subject of « Que répond l’adversaire ? ».
+    // The first reply of a refutation line has already been the subject of “Que répond l’adversaire ?”.
     const ahead = lineSteps[target];
     if (askGuess && guessed === null && lineIndex !== null && target === lineIndex + 1 && ahead && !ahead.own && !(wrong?.refutation && target === 0) && !askedRef.current.has(ahead.fen) && !known.includes(ahead.fen)) {
       // The instruction (play your move on the board, or advance) is given only at the first question.
