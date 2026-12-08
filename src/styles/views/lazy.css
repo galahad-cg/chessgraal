@@ -836,6 +836,9 @@ body.arrow-dragging [data-piece][style*="grabbing"] { opacity: 0 !important; }
 .timed-clock.is-short { color:var(--c-bad-text); }
 .training-queue-item.is-selected { border-color:var(--app-green-border); background:var(--app-green-soft); }
 .training-queue-item button { flex:none; padding:7px 9px; font-size: var(--fs-s); }
+/* Heart and main action of a list row (openings, traps). */
+.training-queue-actions { display:flex; flex:none; align-items:stretch; gap:6px; }
+.favorite-button[aria-pressed="true"] svg { color:var(--c-acc-text); fill:currentColor; }
 .theme-group-head strong { font-size: var(--fs-s); }
 .theme-group-head span { font-size: var(--fs-s); }
 .theme-group-idea { font-size: var(--fs-s); line-height:1.5; }

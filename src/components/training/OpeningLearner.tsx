@@ -35,6 +35,9 @@ import { useActionShortcuts } from "../../hooks/useActionShortcuts";
 import SearchField from "../SearchField";
 import SelectField from "../SelectField";
 import { SegmentedControl } from "../SegmentedControl";
+import FavoriteButton from "./FavoriteButton";
+import MyTraining, { DrillEntry } from "./MyTraining";
+import { favoriteId, loadFavorites, toggleOpeningFavorite, type OpeningFavorite } from "../../lib/favorites";
 
 type Color = "w" | "b";
 /** `sans`: the moves played since the start; `bookEnd`: number of half-moves at the end of theory (null while still in the book). */
@@ -94,10 +97,12 @@ export default function OpeningLearner({ stage = null, busy = false, focus = nul
   const pieces = useMemo(() => boardPiecesForTheme(settings.pieceTheme), [settings.pieceTheme]);
   const [families, setFamilies] = useState<BookFamily[] | null>(null);
   const [study, setStudy] = useState(loadOpeningStudy);
+  const [favorites, setFavorites] = useState(loadFavorites);
   const [listColor, setListColor] = useState<Color>("w");
   const [search, setSearch] = useState("");
   const [selected, setSelected] = useState<{ family: BookFamily; variation: string | null } | null>(null);
   const [session, setSession] = useState<Session | null>(null);
+  const [drilling, setDrilling] = useState(false);
   const { annotatedSquares, toggleSquareAnnotation, clearAnnotations } = useSquareAnnotations();
   const { playBoardSound } = useBoardSound(true, 1.0);
   const lease = useRef<EngineLease | null>(null);
@@ -117,6 +122,7 @@ export default function OpeningLearner({ stage = null, busy = false, focus = nul
     handledFocus.current = focus.at;
     const family = findFamily(families, englishFamilyName(focus.opening));
     setSession(null);
+    setDrilling(false);
     setListColor(focus.color);
     if (family) setSelected({ family, variation: null });
   }, [focus, families]);
@@ -143,7 +149,7 @@ export default function OpeningLearner({ stage = null, busy = false, focus = nul
   // Session or selection card: the “‹ Ouvertures” bar leaves it.
   const inSubScreen = inSession || Boolean(selected);
 
-  useIdleStage(stage, !session);
+  useIdleStage(stage, !session && !drilling);
   useEffect(() => { clearAnnotations(); }, [fen, clearAnnotations]);
 
   const leaveRef = useRef(() => {});
@@ -309,6 +315,8 @@ export default function OpeningLearner({ stage = null, busy = false, focus = nul
     </>
   );
 
+  if (drilling) return <MyTraining stage={stage} backLabel={L("Ouvertures", "Openings")} onBack={onBack} onExit={() => { setDrilling(false); setStudy(loadOpeningStudy()); }} />;
+
   if (session && tree) {
     const { family } = session;
     const current = nameAt(tree, session.sans) ?? family.id;
@@ -371,10 +379,16 @@ export default function OpeningLearner({ stage = null, busy = false, focus = nul
   const now = Date.now();
   const query = plain(search.trim());
   const all = families ?? [];
-  const shown = (query
-    ? all.filter((family) => plain(family.id).includes(query) || plain(openingName(family.id)).includes(query))
-    : all.filter((family) => FEATURED.has(family.id))
-  ).slice(0, 60);
+  const matches = (family: BookFamily) => plain(family.id).includes(query) || plain(openingName(family.id)).includes(query);
+  // The favourites come first, each with its side and variation; their family is not listed a second time.
+  const hearted = favorites.openings.flatMap((favorite) => {
+    const family = all.find((candidate) => candidate.id === favorite.family);
+    return family && (!query || matches(family)) ? [{ family, favorite }] : [];
+  });
+  const others = (query ? all.filter(matches) : all.filter((family) => FEATURED.has(family.id)))
+    .filter((family) => !favorites.openings.some((favorite) => favorite.family === family.id));
+  const shown: { family: BookFamily; favorite: OpeningFavorite | null }[] = [...hearted, ...others.map((family) => ({ family, favorite: null }))].slice(0, 60);
+  const toggle = (favorite: OpeningFavorite) => setFavorites(toggleOpeningFavorite(favorite));
   const dueList = dueStudies(study, now).slice(0, 3).flatMap((id) => {
     const [side, familyId, variation] = id.split("|");
     const family = all.find((candidate) => candidate.id === familyId);
@@ -398,6 +412,7 @@ export default function OpeningLearner({ stage = null, busy = false, focus = nul
         <article><span>{L("Ouvertures connues", "Openings in the base")}</span><strong>{families ? all.length : "…"}</strong></article>
         <article><span>{L("Déjà travaillées", "Already studied")}</span><strong>{studied}</strong></article>
       </div>
+      {!selected && <DrillEntry favorites={favorites} busy={busy} onStart={() => setDrilling(true)} />}
       {dueList.length > 0 && (
         <div className="training-queue">
           {dueList.map((entry) => (
@@ -435,6 +450,12 @@ export default function OpeningLearner({ stage = null, busy = false, focus = nul
             </label>
             <div className="calc-choices" style={{ flex: "1 1 100%" }}>
               <button type="button" className="primary-button" disabled={busy} onClick={() => begin(selected.family, selected.variation, listColor)}><Play size={16} aria-hidden="true" />{L("Jouer", "Play")}</button>
+              {/* The heart keeps the side and the variation chosen above. */}
+              <FavoriteButton
+                on={favorites.openings.some((favorite) => favoriteId(favorite) === favoriteId({ color: listColor, family: selected.family.id, variation: selected.variation }))}
+                name={openingName(selected.family.id)}
+                onToggle={() => toggle({ color: listColor, family: selected.family.id, variation: selected.variation })}
+              />
             </div>
           </article>
         </div>
@@ -443,15 +464,21 @@ export default function OpeningLearner({ stage = null, busy = false, focus = nul
           <SearchField value={search} onChange={setSearch} label={L("Chercher une ouverture", "Search an opening")} placeholder={L("Chercher parmi toutes les ouvertures…", "Search among all openings…")} clearLabel={L("Effacer la recherche", "Clear the search")} />
           {!families && <p className="training-footnote" role="status">{L("Chargement des ouvertures…", "Loading the openings…")}</p>}
           <div className="training-queue">
-            {shown.map((family) => (
-              <article key={family.id} className="training-queue-item">
-                <div>
-                  <strong>{openingName(family.id)}</strong>
-                  <span>{family.lines.length} {L("lignes", "lines")}{statusText(family)}</span>
-                </div>
-                <button type="button" className="secondary-button" disabled={busy} onClick={() => { setListColor(familySide(family)); setSelected({ family, variation: null }); }}><Play size={16} aria-hidden="true" />{L("Choisir", "Choose")}</button>
-              </article>
-            ))}
+            {shown.map(({ family, favorite }) => {
+              const mine: OpeningFavorite = favorite ?? { color: familySide(family), family: family.id, variation: null };
+              return (
+                <article key={favorite ? favoriteId(favorite) : family.id} className="training-queue-item">
+                  <div>
+                    <strong>{openingName(family.id)}</strong>
+                    <span>{favorite ? `${camp(favorite.color)} · ${variationLabel(favorite.variation)}` : `${family.lines.length} ${L("lignes", "lines")}`}{statusText(family)}</span>
+                  </div>
+                  <div className="training-queue-actions">
+                    <FavoriteButton on={Boolean(favorite)} name={openingName(family.id)} onToggle={() => toggle(mine)} />
+                    <button type="button" className="secondary-button" disabled={busy} onClick={() => { setListColor(mine.color); setSelected({ family, variation: mine.variation }); }}><Play size={16} aria-hidden="true" />{L("Choisir", "Choose")}</button>
+                  </div>
+                </article>
+              );
+            })}
             {families && !shown.length && <p className="training-footnote">{L("Aucune ouverture de ce nom.", "No opening with that name.")}</p>}
             {!query && families && <p className="training-footnote">{L("Les grandes ouvertures sont listées ; cherche un nom pour accéder aux autres.", "The main openings are listed; search a name to reach the others.")}</p>}
           </div>

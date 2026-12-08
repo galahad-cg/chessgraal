@@ -52,7 +52,7 @@ export function boardIsMeasurable(id: BoardId): boolean {
  * One id per board: react-chessboard finds its squares by id in the whole page, and the training screen stays mounted
  * (hidden) behind the others. A shared id made a dragged piece stay still and animations measure the hidden board.
  */
-export type BoardId = "review" | "position" | "exercise" | "trap" | "opening" | "puzzle";
+export type BoardId = "review" | "position" | "exercise" | "trap" | "opening" | "puzzle" | "drill";
 
 /** Options common to all the application's boards (Review, Position, exercises). */
 export const BASE_BOARD_OPTIONS = {

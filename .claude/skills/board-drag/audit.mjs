@@ -347,12 +347,23 @@ for (const [device, mode] of RUNS) {
   await session(browser, device, async (page, toDevice) => {
     const ctx = await toDevice();
     await step("opening", async () => {
-      await open(page, ...ateliers(page), button(page, /Ouvertures/), button(page, /Choisir/), button(page, "Jouer", true));
+      await open(page, ...ateliers(page), button(page, /Ouvertures/), button(page, /Choisir/), button(page, "Blancs", true).or(page.getByRole("radio", { name: "Blancs" })), button(page, "Jouer", true));
+      // As White, the first listed family takes 1.e4 as theory.
       await page.waitForTimeout(2500);
       const move = await pickMoves(page);
       await goesBack(ctx, "opening", move.from, move.illegal);
-      const { bottom } = await readBoard(page);
-      await lands(ctx, "opening", bottom === "w" ? "e2" : "e7", bottom === "w" ? "e4" : "e5");
+      await lands(ctx, "opening", "e2", "e4");
+    });
+  });
+
+  await session(browser, device, async (page, toDevice) => {
+    const ctx = await toDevice();
+    await step("my training", async () => {
+      // The only favourite is a White trap starting with 1.e4, so the first move is known.
+      await open(page, ...ateliers(page), button(page, /Pièges/), button(page, "Ajouter à mes favoris : Mat du berger"), button(page, "Lancer", true));
+      await page.waitForTimeout(1500);
+      await goesBack(ctx, "my-training", "e2", "e5");
+      await lands(ctx, "my-training", "e2", "e4");
     });
   });
 

@@ -1,0 +1,297 @@
+import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
+import { createPortal } from "react-dom";
+import { Chess } from "chess.js";
+import { ArrowRight, Play, RotateCcw } from "lucide-react";
+import { Chessboard } from "react-chessboard";
+import { MoveStripBar, lineStripItems } from "../MoveStrip";
+import CoachSays from "./CoachSays";
+import HintButton from "./HintButton";
+import { useActionShortcuts } from "../../hooks/useActionShortcuts";
+import { useSettings } from "../../hooks/useSettings";
+import { useBoardSound } from "../../hooks/useBoardSound";
+import { useIdleStage } from "../../hooks/useIdleStage";
+import { useMoveInput } from "../../hooks/useMoveInput";
+import { useSquareAnnotations } from "../../hooks/useSquareAnnotations";
+import { BASE_BOARD_OPTIONS, boardIsMeasurable } from "../../lib/boardTheme";
+import { soundKindForMove } from "../../lib/boardSound";
+import { matedKingSquare } from "../../lib/exerciseSequence";
+import { VerdictBadge } from "../review/BoardOverlays";
+import { boardPiecesForTheme } from "../../lib/boardPieces";
+import { checkSquareStyles, interactionSquareStyles, lastMoveFromFen, lastMoveSquareStyles, mergeSquareStyles } from "../../lib/lastMove";
+import { withPieceReturn } from "../../lib/pieceReturn";
+import { L } from "../../lib/hints/core";
+import { loadFavorites, type Favorites } from "../../lib/favorites";
+import { openingName } from "../../lib/openings";
+import { openingIdea } from "../../lib/openingIdeas";
+import { buildFamilies, loadOpeningLines, loadOpeningStudy, nameAt, recordOpeningStudy, type BookFamily } from "../../lib/openingBook";
+import { loadTrapProgress, recordTrapResult } from "../../lib/traps";
+import { paradeNote, trapText } from "../../lib/trapsEn";
+import { DRILL_ROUNDS, acceptedMoves, drawRound, drillItems, isSprung, opponentMove, retarget, roundOver, type DrillItem, type DrillRound } from "../../lib/drill";
+
+/** Delay before the opponent's reply, to let the move just played be seen. */
+const REPLY_DELAY_MS = 650;
+const hintStyle = (square: string): Record<string, CSSProperties> => ({ [square]: { boxShadow: "inset 0 0 0 5px #f59e0b", backgroundColor: "rgba(245,158,11,.4)" } });
+const camp = (side: "w" | "b") => (side === "w" ? L("Blancs", "White") : L("Noirs", "Black"));
+
+/** `errors`: wrong moves and hints; `shown`: the move itself was given at least once. */
+type Play = {
+  items: DrillItem[]; round: DrillRound; number: number; sans: string[];
+  errors: number; hints: number; shown: boolean; hint: 0 | 1 | 2; message: string | null; recorded: boolean;
+};
+type Result = { name: string; color: "w" | "b"; errors: number };
+
+/** Draws round `number` from the favourites as they stand now: what was just missed weighs more. */
+function newRound(families: readonly BookFamily[], number: number, previousId: string | null): Play | null {
+  const items = drillItems(loadFavorites(), families, loadOpeningStudy(), loadTrapProgress(), Date.now());
+  if (!items.length) return null;
+  return { items, round: drawRound(items, previousId), number, sans: [], errors: 0, hints: 0, shown: false, hint: 0, message: null, recorded: false };
+}
+
+/** What the round was, told once it is over. */
+const roundName = ({ round, sans }: Play) => (round.item.kind === "trap" ? trapText(round.item.trap).name : openingName(nameAt(round.item.tree, sans) ?? round.item.favorite.family));
+
+/** Entry to the series, at the top of the Openings and Traps lists. */
+export function DrillEntry({ favorites, busy, onStart }: { favorites: Favorites; busy: boolean; onStart: () => void }) {
+  const count = favorites.openings.length + favorites.traps.length;
+  if (!count) return <p className="training-footnote">{L("Touche le cœur d’une ouverture ou d’un piège pour composer ton entraînement.", "Tap the heart of an opening or a trap to build your training.")}</p>;
+  return (
+    <div className="training-queue">
+      <article className="training-queue-item is-selected">
+        <div>
+          <strong>{L("Mon entraînement", "My training")}</strong>
+          <span>{L(`${count} favori(s) · série de ${DRILL_ROUNDS}, sans annoncer ce que tu affrontes`, `${count} favourite(s) · a series of ${DRILL_ROUNDS}, without saying what you are facing`)}</span>
+        </div>
+        <button type="button" className="primary-button" disabled={busy} onClick={onStart}><Play size={16} aria-hidden="true" />{L("Lancer", "Start")}</button>
+      </article>
+    </div>
+  );
+}
+
+/** “My training”: a series of positions from the favourite openings and traps, mixed. `stage`: location of the shared board. */
+export default function MyTraining({ stage = null, backLabel, onExit, onBack }: {
+  stage?: HTMLElement | null; backLabel: string; onExit: () => void;
+  onBack?: (back: { label: string; go: () => void } | null) => void;
+}) {
+  const settings = useSettings();
+  const pieces = useMemo(() => boardPiecesForTheme(settings.pieceTheme), [settings.pieceTheme]);
+  const [families, setFamilies] = useState<BookFamily[] | null>(null);
+  const [play, setPlay] = useState<Play | null>(null);
+  const [results, setResults] = useState<Result[]>([]);
+  const [summary, setSummary] = useState(false);
+  const { annotatedSquares, toggleSquareAnnotation, clearAnnotations } = useSquareAnnotations();
+  const { playBoardSound } = useBoardSound(true, 1.0);
+
+  useEffect(() => {
+    let cancelled = false;
+    void loadOpeningLines().then((lines) => buildFamilies(lines)).catch(() => []).then((built) => {
+      if (cancelled) return;
+      setFamilies(built);
+      setPlay(newRound(built, 1, null));
+    });
+    return () => { cancelled = true; };
+  }, []);
+
+  const sans = play?.sans;
+  const { fens, steps } = useMemo(() => {
+    const chess = new Chess();
+    const positions = [chess.fen()];
+    const moves = (sans ?? []).map((san) => {
+      const move = chess.move(san);
+      positions.push(chess.fen());
+      return { san: move.san, uci: move.from + move.to };
+    });
+    return { fens: positions, steps: moves };
+  }, [sans]);
+  const fen = fens[fens.length - 1];
+  const color = play?.round.item.color ?? "w";
+  const finished = Boolean(play && roundOver(play.round, play.sans));
+  const userToMove = fen.split(" ")[1] === color;
+  const userTurn = Boolean(play && !summary && !finished && userToMove);
+
+  // The opponent's reply.
+  useEffect(() => {
+    if (!play || summary || finished || userToMove) return;
+    const length = play.sans.length;
+    const timer = window.setTimeout(() => {
+      const reply = opponentMove(play.round, play.sans);
+      if (!reply) return;
+      playBoardSound(soundKindForMove(reply));
+      setPlay((state) => (state && state.sans.length === length ? { ...state, sans: [...state.sans, reply], message: null } : state));
+    }, REPLY_DELAY_MS);
+    return () => window.clearTimeout(timer);
+  }, [play, summary, finished, userToMove, playBoardSound]);
+
+  // End of a round: the result is kept only once. A parried trap counts only when something was missed.
+  useEffect(() => {
+    if (!play || !finished || play.recorded) return;
+    const { item, parade } = play.round;
+    if (item.kind === "opening") recordOpeningStudy(item.id, { ok: play.errors === 0, hints: Math.min(2, play.hints) as 0 | 1 | 2, solutionShown: play.shown, seconds: null });
+    else if (!parade || play.errors > 0) recordTrapResult(item.id, play.errors === 0);
+    setResults((previous) => [...previous, { name: roundName(play), color: item.color, errors: play.errors }]);
+    setPlay({ ...play, recorded: true, hint: 0, message: null });
+  }, [play, finished]);
+
+  useEffect(() => { clearAnnotations(); }, [fen, clearAnnotations]);
+  useIdleStage(stage, summary);
+
+  const leaveRef = useRef(onExit);
+  leaveRef.current = onExit;
+  const actionsRef = useRef<HTMLDivElement>(null);
+  useActionShortcuts(actionsRef);
+  useEffect(() => {
+    onBack?.({ label: backLabel, go: () => leaveRef.current() });
+    return () => onBack?.(null);
+  }, [backLabel, onBack]);
+
+  const accepted = useMemo(() => (play && userTurn ? acceptedMoves(play.items, play.round, play.sans) : []), [play?.items, play?.round, play?.sans, userTurn]); // eslint-disable-line react-hooks/exhaustive-deps
+  const expected = useMemo(() => {
+    if (!accepted.length) return null;
+    const move = new Chess(fen).move(accepted[0]);
+    return { san: move.san, from: move.from, to: move.to };
+  }, [accepted, fen]);
+
+  function move(from: string, to: string): boolean {
+    if (!play || !userTurn) return false;
+    let san: string;
+    try { san = new Chess(fen).move({ from, to, promotion: "q" }).san; } catch { return false; }
+    if (accepted.includes(san)) {
+      const next = [...play.sans, san];
+      playBoardSound(soundKindForMove(san));
+      setPlay({ ...play, round: retarget(play.items, play.round, next), sans: next, hint: 0, message: null });
+      return true;
+    }
+    const message = isSprung(play.round, play.sans)
+      ? L("Il y a mieux ici. Cherche ce qui fait mal à l’adversaire, ou demande un indice.", "There is better here. Look for what hurts your opponent, or ask for a hint.")
+      : L("Ce coup n’est pas dans ton répertoire. Essaie encore, ou demande un indice.", "That move is not in your repertoire. Try again, or ask for a hint.");
+    setPlay({ ...play, errors: play.errors + 1, message });
+    return false;
+  }
+
+  const input = useMoveInput({ fen, enabled: userTurn, onMove: move });
+
+  const last = steps.length ? lastMoveFromFen(fen, steps[steps.length - 1].uci) : null;
+  let squareStyles = mergeSquareStyles(lastMoveSquareStyles(last), checkSquareStyles(fen));
+  if (play && expected && play.hint >= 1) squareStyles = mergeSquareStyles(squareStyles, hintStyle(expected.from));
+  if (play && expected && play.hint >= 2) squareStyles = mergeSquareStyles(squareStyles, hintStyle(expected.to));
+  squareStyles = mergeSquareStyles(squareStyles, interactionSquareStyles(annotatedSquares, input.selectedSquare, input.legalTargets, input.captureTargets));
+
+  const matedKing = useMemo(() => matedKingSquare(fen), [fen]);
+  const orientation = color === "b" ? "black" : "white";
+
+  const board = (
+    <>
+      <Chessboard
+        options={{
+          ...BASE_BOARD_OPTIONS, id: "drill",
+          pieces,
+          position: fen,
+          boardOrientation: orientation,
+          allowDragging: userTurn,
+          showAnimations: boardIsMeasurable("drill"),
+          squareStyles,
+          onPieceDrag: ({ square }) => { clearAnnotations(); if (square) input.showLegalMoves(square); },
+          onPieceDragCancel: input.clearSelection,
+          onPieceDrop: withPieceReturn(({ sourceSquare, targetSquare }) => userTurn && targetSquare !== null && input.handleDrop(sourceSquare, targetSquare)),
+          onSquareClick: ({ square }) => { clearAnnotations(); if (userTurn) input.handleSquareClick(square); },
+          onSquareRightClick: ({ square }) => { input.clearSelection(); toggleSquareAnnotation(square); },
+        }}
+      />
+      {matedKing && <VerdictBadge square={matedKing} orientation={orientation} classification="checkmate" />}
+    </>
+  );
+
+  if (summary) {
+    const clean = results.filter((result) => result.errors === 0).length;
+    return (
+      <div className="theme-exercises">
+        {stage && createPortal(board, stage)}
+        <div className="training-card-heading"><div>
+          <h3>{L("Série terminée", "Series over")}</h3>
+          <p>{L(`${clean} sans faute sur ${results.length}.`, `${clean} flawless out of ${results.length}.`)}</p>
+        </div></div>
+        <div className="training-queue">
+          {results.map((result, index) => (
+            <article key={index} className="training-queue-item">
+              <div>
+                <strong>{result.name}</strong>
+                <span>{camp(result.color)} · {result.errors === 0 ? L("sans faute", "flawless") : L(`${result.errors} erreur(s) ou indice(s)`, `${result.errors} mistake(s) or hint(s)`)}</span>
+              </div>
+            </article>
+          ))}
+        </div>
+        <div className="calc-choices">
+          <button type="button" className="primary-button" onClick={() => { if (!families) return; setResults([]); setSummary(false); setPlay(newRound(families, 1, null)); }}><RotateCcw size={16} aria-hidden="true" />{L("Relancer", "Start again")}</button>
+        </div>
+      </div>
+    );
+  }
+
+  if (!play) {
+    return (
+      <div className="theme-exercises">
+        {stage && createPortal(board, stage)}
+        <p className="training-footnote" role="status">{families ? L("Aucun favori jouable.", "No playable favourite.") : L("Préparation de ta série…", "Preparing your series…")}</p>
+      </div>
+    );
+  }
+
+  // Nothing here may name the opening or the trap before the round is over.
+  let coach: { text: string; tone?: "neutral" | "success" | "warning"; mood?: "neutral" | "happy" | "doubtful" };
+  if (finished) {
+    const { item, parade } = play.round;
+    const outcome = play.errors === 0
+      ? L("Sans aucune erreur ni indice.", "No mistakes or hints.")
+      : L(`${play.errors} erreur(s) ou indice(s) : ${item.kind === "trap" ? "il" : "elle"} reviendra plus souvent.`, `${play.errors} mistake(s) or hint(s): it will come back more often.`);
+    const name = roundName(play);
+    const text = item.kind === "opening"
+      ? `${L(`C’était : ${name}.`, `That was: ${name}.`)} ${outcome} ${openingIdea(item.favorite.family) ?? ""}`
+      : parade
+        ? `${L(`C’était : ${name}, mais l’adversaire a paré avec ${parade.reply}.`, `That was: ${name}, but your opponent defended with ${parade.reply}.`)} ${outcome} ${paradeNote(item.trap, parade.reply)}`
+        : `${L(`C’était : ${name}. Le coup fautif de l’adversaire : ${item.trap.moves[item.trap.mistakePly]}?.`, `That was: ${name}. Your opponent’s faulty move: ${item.trap.moves[item.trap.mistakePly]}?.`)} ${outcome}`;
+    coach = { text: text.trim(), tone: play.errors === 0 ? "success" : "neutral", mood: play.errors === 0 ? "happy" : "neutral" };
+  } else if (play.message) {
+    coach = { text: play.message, tone: "warning", mood: "doubtful" };
+  } else if (play.hint >= 2 && expected) {
+    coach = { text: `${L("Le coup", "The move")}${L(" : ", ": ")}${expected.san}` };
+  } else {
+    coach = { text: L("Joue comme dans une vraie partie : je ne te dis pas ce que tu affrontes.", "Play as in a real game: I will not say what you are facing.") };
+  }
+
+  const lastRound = play.number >= DRILL_ROUNDS;
+  const next = () => {
+    if (lastRound || !families) { setSummary(true); return; }
+    setPlay(newRound(families, play.number + 1, play.round.item.id));
+  };
+
+  return (
+    <div className="theme-exercises calc-session trap-session drill-session">
+      {stage && createPortal(board, stage)}
+      <div className="training-card-heading trap-heading">
+        <div>
+          <h3>{L("Mon entraînement", "My training")}</h3>
+          <p>{L(`Manche ${play.number} sur ${DRILL_ROUNDS} · tu joues les `, `Round ${play.number} of ${DRILL_ROUNDS} · you play `)}{camp(color)}</p>
+        </div>
+      </div>
+      <CoachSays white={color === "w"} text={coach.text} tone={coach.tone} mood={coach.mood} />
+      <div className="trap-practice">
+        <p className="calc-hint">{finished ? L("Manche terminée", "Round over") : userTurn ? L(`Coup ${Math.floor(play.sans.length / 2) + 1} : à toi`, `Move ${Math.floor(play.sans.length / 2) + 1}: your turn`) : L("L’adversaire joue…", "Your opponent is playing…")}</p>
+        <div className="trap-practice-bar">
+          <MoveStripBar label={L("Coups joués", "Moves played")} items={lineStripItems(steps.map((step) => step.san), { view: steps.length, onSelect: () => {} })} />
+        </div>
+        <div className="calc-choices" ref={actionsRef}>
+          {!finished && (
+            <HintButton
+              given={play.hint}
+              total={2}
+              solution={play.hint === 1}
+              title={play.hint === 0 ? L("Indice : la pièce à jouer (I)", "Hint: the piece to move (I)") : play.hint === 1 ? L("Indice suivant : voir le coup (I)", "Next hint: show the move (I)") : undefined}
+              disabled={!userTurn || play.hint >= 2}
+              onClick={() => setPlay({ ...play, hint: Math.min(2, play.hint + 1) as 1 | 2, hints: play.hints + 1, errors: play.errors + 1, shown: play.shown || play.hint === 1, message: null })}
+            />
+          )}
+          {finished && <button type="button" className="primary-button" onClick={next}><ArrowRight size={16} aria-hidden="true" />{lastRound ? L("Voir le résumé", "See the summary") : L("Suivant", "Next")}</button>}
+        </div>
+      </div>
+    </div>
+  );
+}

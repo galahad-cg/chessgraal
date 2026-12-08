@@ -1,6 +1,6 @@
 ---
 name: board-drag
-description: Check that moving a piece works, by drag-and-drop and by two taps (piece then square), on every board (Review, Position exploration and edit, Exercise, trap, opening, timed puzzle), with a finger on a phone and with the mouse on desktop. Use whenever a board, its options, its overlays or the CSS over it is touched, a new screen gets a board, react-chessboard is upgraded, or the user says a piece lifts but does not follow, stays stuck, disappears, does not drop, does not react to a tap or cannot be moved, even on a single screen.
+description: Check that moving a piece works, by drag-and-drop and by two taps (piece then square), on every board (Review, Position exploration and edit, Exercise, trap, opening, my training, timed puzzle), with a finger on a phone and with the mouse on desktop. Use whenever a board, its options, its overlays or the CSS over it is touched, a new screen gets a board, react-chessboard is upgraded, or the user says a piece lifts but does not follow, stays stuck, disappears, does not drop, does not react to a tap or cannot be moved, even on a single screen.
 ---
 
 Drag-and-drop broke more than once on one board while the others worked, and only after a given navigation: reading the code or trying one screen does not show it. Run the audit, it drags and taps on all of them.
