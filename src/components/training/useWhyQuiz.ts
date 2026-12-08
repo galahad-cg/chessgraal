@@ -42,7 +42,8 @@ export function useWhyQuiz({ move, announced, finished, exploring, showSolution,
     refused,
     /** A wrong answer was given: « Réessayer » asks the question again without it. */
     retry: quiz !== null && answered && !answered.correct ? () => setAnswer(null) : null,
-    prefix: answered && !answered.correct ? L(`Non, pas ${answered.text}.`, `No, not ${answered.text}.`) : null,
-    question: refused.length > 0 ? L(`Non, pas ${refused[refused.length - 1]}. Quel est le thème tactique ?`, `No, not ${refused[refused.length - 1]}. Which tactical theme is it?`) : L("C’est le bon coup. Quel est le thème tactique ?", "That’s the right move. Which tactical theme is it?"),
+    // Theme names are quoted: they differ in gender and keep their capital inside the sentence.
+    prefix: answered && !answered.correct ? L(`Non, pas « ${answered.text} ».`, `No, not “${answered.text}”.`) : null,
+    question: refused.length > 0 ? L(`Non, pas « ${refused[refused.length - 1]} ». Quel est le thème tactique ?`, `No, not “${refused[refused.length - 1]}”. Which tactical theme is it?`) : L("C’est le bon coup. Quel est le thème tactique ?", "That’s the right move. Which tactical theme is it?"),
   };
 }
