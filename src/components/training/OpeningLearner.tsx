@@ -7,7 +7,6 @@ import { MoveStripBar, lineStripItems } from "../MoveStrip";
 import CoachSays from "./CoachSays";
 import { useSettings } from "../../hooks/useSettings";
 import { useBoardSound } from "../../hooks/useBoardSound";
-import { useIdleStage } from "../../hooks/useIdleStage";
 import { useMoveInput } from "../../hooks/useMoveInput";
 import { useSquareAnnotations } from "../../hooks/useSquareAnnotations";
 import { BASE_BOARD_OPTIONS, boardIsMeasurable } from "../../lib/boardTheme";
@@ -89,9 +88,10 @@ function replay(sans: readonly string[]): Replay {
  * on both sides (the opponent varies), then Stockfish takes over for a few moves and Galahad concludes on the evaluation.
  * `focus`: opening coming from the Diagnosis (French or English name of the family), which preselects family and side.
  */
-export default function OpeningLearner({ stage = null, busy = false, focus = null, onBack }: {
+export default function OpeningLearner({ stage = null, busy = false, focus = null, onBack, onRunChange }: {
   stage?: HTMLElement | null; busy?: boolean; focus?: { opening: string; color: Color; at: number } | null;
   onBack?: (back: { label: string; go: () => void } | null) => void;
+  onRunChange?: (running: boolean) => void;
 }) {
   const settings = useSettings();
   const pieces = useMemo(() => boardPiecesForTheme(settings.pieceTheme), [settings.pieceTheme]);
@@ -149,7 +149,8 @@ export default function OpeningLearner({ stage = null, busy = false, focus = nul
   // Session or selection card: the “‹ Ouvertures” bar leaves it.
   const inSubScreen = inSession || Boolean(selected);
 
-  useIdleStage(stage, !session && !drilling);
+  const running = Boolean(session) || drilling;
+  useEffect(() => { onRunChange?.(running); return () => onRunChange?.(false); }, [running, onRunChange]);
   useEffect(() => { clearAnnotations(); }, [fen, clearAnnotations]);
 
   const leaveRef = useRef(() => {});

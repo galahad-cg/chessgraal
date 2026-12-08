@@ -9,7 +9,6 @@ import HintButton from "./HintButton";
 import { useActionShortcuts } from "../../hooks/useActionShortcuts";
 import { useSettings } from "../../hooks/useSettings";
 import { useBoardSound } from "../../hooks/useBoardSound";
-import { useIdleStage } from "../../hooks/useIdleStage";
 import { useMoveInput } from "../../hooks/useMoveInput";
 import { useSquareAnnotations } from "../../hooks/useSquareAnnotations";
 import { BASE_BOARD_OPTIONS, boardIsMeasurable } from "../../lib/boardTheme";
@@ -43,7 +42,7 @@ const camp = (side: "w" | "b") => (side === "w" ? L("Blancs", "White") : L("Noir
 
 /** Opening traps: we discover the line, then replay White's moves from memory (Black replies on its own). `stage`: location of the shared board. */
 
-export default function TrapTrainer({ stage = null, busy = false, onBack, onOpenPosition }: { stage?: HTMLElement | null; busy?: boolean; onBack?: (back: { label: string; go: () => void } | null) => void; onOpenPosition?: (fen: string, flipped: boolean) => void }) {
+export default function TrapTrainer({ stage = null, busy = false, onBack, onOpenPosition, onRunChange }: { stage?: HTMLElement | null; busy?: boolean; onBack?: (back: { label: string; go: () => void } | null) => void; onOpenPosition?: (fen: string, flipped: boolean) => void; onRunChange?: (running: boolean) => void }) {
   const settings = useSettings();
   const pieces = useMemo(() => boardPiecesForTheme(settings.pieceTheme), [settings.pieceTheme]);
   const [progress, setProgress] = useState(loadTrapProgress);
@@ -85,7 +84,8 @@ export default function TrapTrainer({ stage = null, busy = false, onBack, onOpen
 
   useEffect(() => { clearAnnotations(); }, [shownFen, clearAnnotations]);
 
-  useIdleStage(stage, !session && !drilling);
+  const running = Boolean(session) || drilling;
+  useEffect(() => { onRunChange?.(running); return () => onRunChange?.(false); }, [running, onRunChange]);
 
   // Phone: the back arrow is in the bottom bar (Training tab), not in the screen.
   const inSession = Boolean(session);

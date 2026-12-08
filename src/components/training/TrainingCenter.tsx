@@ -211,6 +211,8 @@ function TrainingCenter({ active = true, sessionRequest = null, onOpenGame, onBa
   /** Time trial in progress: the Problems tab takes the board, like the traps. */
   const [timedRun, setTimedRun] = useState(false);
   useEffect(() => { if (inspectorTab !== "puzzles") setTimedRun(false); }, [inspectorTab]);
+  /** An opening, a trap or a “My training” series is being played: it takes the board, the home card otherwise. */
+  const [learningRun, setLearningRun] = useState(false);
   const dailyPuzzle = useDailyPuzzle(sessionActive);
   const backGoRef = useRef(() => {});
   backGoRef.current = detour ? () => setDetour(null)
@@ -497,9 +499,9 @@ function TrainingCenter({ active = true, sessionRequest = null, onOpenGame, onBa
     } else if (shownTab === "repertoire") {
       tabContent = <RepertoireTrainer lines={repertoireLines} busy={sessionActive} onStart={(moves) => launchBankSession(moves, "repertoire")} withSession={mobile} />;
     } else if (shownTab === "openings") {
-      tabContent = <OpeningLearner stage={calcStage} busy={Boolean(activeMove)} focus={learnFocus} onBack={setTrainerBack} />;
+      tabContent = <OpeningLearner stage={calcStage} busy={Boolean(activeMove)} focus={learnFocus} onBack={setTrainerBack} onRunChange={setLearningRun} />;
     } else if (shownTab === "traps") {
-      tabContent = <TrapTrainer stage={calcStage} busy={Boolean(activeMove)} onBack={setTrainerBack} onOpenPosition={onOpenPosition} />;
+      tabContent = <TrapTrainer stage={calcStage} busy={Boolean(activeMove)} onBack={setTrainerBack} onOpenPosition={onOpenPosition} onRunChange={setLearningRun} />;
     } else if (shownTab === "diagnostic") {
       tabContent = <DiagnosticPanel
         diagnosis={diagnosis}
@@ -655,8 +657,8 @@ function TrainingCenter({ active = true, sessionRequest = null, onOpenGame, onBa
       <div className="training-focus-sessions">
         {puzzlePaused && dailyButton()}
         {rushButton()}
-        <button type="button" className="secondary-button" title={L("Apprendre la théorie d’une ouverture contre Stockfish", "Learn an opening's theory against Stockfish")} aria-label={L("Apprendre une ouverture", "Learn an opening")} disabled={sessionActive}
-          onClick={() => setInspectorTab("openings")}><BookOpen size={16} aria-hidden="true" />{L("Ouvertures", "Openings")}</button>
+        {inspectorTab !== "openings" && <button type="button" className="secondary-button" title={L("Apprendre la théorie d’une ouverture contre Stockfish", "Learn an opening's theory against Stockfish")} aria-label={L("Apprendre une ouverture", "Learn an opening")} disabled={sessionActive}
+          onClick={() => setInspectorTab("openings")}><BookOpen size={16} aria-hidden="true" />{L("Ouvertures", "Openings")}</button>}
         {!endgamePaused && <button type="button" className="secondary-button" title={L("Séance mixte de finales fondamentales", "Mixed session of fundamental endgames")} disabled={!endgameBank || sessionActive}
           onClick={() => launch(endgameMoves(), "endgame")}><Crown size={16} aria-hidden="true" />{L("Finales", "Endgames")} · {ENDGAME_SESSION_SIZE}</button>}
         {inspectorTab !== "traps" && <button type="button" className="secondary-button" title={L("Pièges d’ouverture à déjouer ou à tendre", "Opening traps to avoid or to set")} aria-label={L("Pièges d’ouverture", "Opening traps")} disabled={sessionActive}
@@ -708,7 +710,7 @@ function TrainingCenter({ active = true, sessionRequest = null, onOpenGame, onBa
               noEvalBar={learning}
               masked
               panelLabel={inspectorTab === "traps" ? L("Plateau des pièges d’ouverture", "Opening traps board") : learning ? L("Plateau d’apprentissage des ouvertures", "Opening learning board") : L("Plateau d’entraînement", "Training board")}
-              board={learning || (inspectorTab === "puzzles" && timedRun)
+              board={(learning && learningRun) || (inspectorTab === "puzzles" && timedRun)
                 ? <div className="calc-stage-slot" ref={setCalcStage} />
                 : <section className="training-board-empty" data-idle="true">
                   <span className="review-eyebrow">{fromGames ? L("MON JEU", "MY GAME") : L("ATELIERS", "WORKSHOPS")}</span>
