@@ -24,6 +24,7 @@ import { COLLAPSED_MONTHS_KEY, FILTERS_KEY, loadCollapsedMonths, loadFilters, ty
 import { usePersonalNotes } from '../../hooks/usePersonalNotes';
 import { noteCount, noteSearchText } from '../../lib/personalNotes';
 import './LibraryPanel.css';
+import { SegmentedControl } from '../SegmentedControl';
 
 type LibraryPanelProps = {
   games: LibraryGame[];
@@ -355,13 +356,9 @@ export default function LibraryPanel({
       </header>
 
       {games.length > 0 && <div className="library-toolbar">
-        <div className="library-segmented" role="group" aria-label={t("library.analysisState")}>
-          {([['all', t('library.filterAll'), games.length], ['not-analyzed', t('library.filterToAnalyze'), games.length - analyzedCount], ['analyzed', t('library.filterAnalyzed'), analyzedCount], ['new', t('library.filterNew'), newCount], ['noted', t('library.filterNoted'), notedCount]] as const)
-            .filter(([value, , count]) => (value !== 'new' && value !== 'noted') || count > 0 || analysisFilter === value)
-            .map(([value, label, count]) => (
-            <button key={value} type="button" aria-pressed={analysisFilter === value} className={analysisFilter === value ? 'is-active' : ''} onClick={() => setAnalysisFilter(value)}>{label}<small>{count > 999 ? '999+' : count}</small></button>
-          ))}
-        </div>
+        <SegmentedControl className="library-segmented" label={t("library.analysisState")} value={analysisFilter} onChange={setAnalysisFilter} options={([['all', t('library.filterAll'), games.length], ['not-analyzed', t('library.filterToAnalyze'), games.length - analyzedCount], ['analyzed', t('library.filterAnalyzed'), analyzedCount], ['new', t('library.filterNew'), newCount], ['noted', t('library.filterNoted'), notedCount]] as const)
+          .filter(([value, , count]) => (value !== 'new' && value !== 'noted') || count > 0 || analysisFilter === value)
+          .map(([value, label, count]) => ({ value, label, count: count > 999 ? '999+' : count }))} />
 
         <SearchField id="library-search" className="library-search" value={search} onChange={setSearch} placeholder={t("library.searchPlaceholder")} label={t("library.searchLabel")} clearLabel={t("library.clearSearch")} />
 

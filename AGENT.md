@@ -54,6 +54,7 @@ The three boards (Review, Position, Exercise) must stay identical visually and f
 | Contest arrows and lines | `BestMovesArrows`, `ContestLines` (`review/BoardOverlays`) |
 | Board + inspector layout | `BoardWorkspace` |
 | Inspector tabs | `InspectorTabs` (auto grid, one column per tab) |
+| « Pick one » on a screen (filter, view, side) | `SegmentedControl` (`components/`): Games, Training, Diagnostic, levels, opening side; the number goes in `count` |
 | Search field (magnifier + cross) | `SearchField` (`components/`): Games and Openings; the caller only passes a placement class |
 | Drop-down list | `SelectField` (`components/`): a real `<select>` in the `SearchField` style (Games, Settings, Import, Line, depth); never a bare `<select>` |
 | "Hint n/N" button (+ key I) | `HintButton` (`training/`) + `useActionShortcuts`: exercises, openings, traps |

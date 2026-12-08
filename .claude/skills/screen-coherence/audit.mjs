@@ -43,6 +43,7 @@ const LOOKS = {
   tab: '[role="tablist"] [role="tab"][aria-selected="false"]',
   stripMove: ".review-move-strip button:not(.selected)",
   bubble: ".coach-bubble",
+  segment: ".segmented button:not(.is-active):not(:disabled)",
   primaryButton: ".primary-button",
   secondaryButton: ".secondary-button:not(.answer-choice):not(.training-focus-sessions *)", // answers and the home card's buttons are their own variants
 };

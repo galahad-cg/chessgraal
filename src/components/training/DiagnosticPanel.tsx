@@ -7,6 +7,7 @@ import { useI18n } from "../../hooks/useI18n";
 import { L } from "../../lib/hints/core";
 import type { ReviewMove } from "../../lib/types";
 import "./DiagnosticPanel.css";
+import { SegmentedControl } from "../SegmentedControl";
 
 type Props = {
   diagnosis: Diagnosis;
@@ -129,9 +130,7 @@ export default function DiagnosticPanel({ diagnosis, busy, openingCost = null, t
 
       {shownView && (
         <section className="dx-views">
-          <div className="theme-level-filter" role="group" aria-label={L("Détail", "Details")}>
-            {views.map((item) => <button key={item.id} type="button" className={item.id === shownView.id ? "is-active" : ""} aria-pressed={item.id === shownView.id} onClick={() => setView(item.id)}>{item.label}</button>)}
-          </div>
+          <SegmentedControl label={L("Détail", "Details")} value={shownView.id} onChange={setView} options={views.map((item) => ({ value: item.id, label: item.label }))} />
           <div className="dx-view">{shownView.content}</div>
         </section>
       )}

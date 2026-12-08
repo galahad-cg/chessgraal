@@ -56,6 +56,7 @@ import { FOCUS_SESSIONS, ATELIERS, BILAN, isAtelier, isBilan, type AtelierId, ty
 import { clearPausedSession, clearPausedWorkshop, loadPausedSession, loadPausedWorkshop, savePausedSession, savePausedWorkshop, type PausedSession, type WorkshopKind } from "../../lib/pausedSession";
 import { SESSION_STORAGE_KEY, readSessions, sessionEnd, type SessionRecord } from "./trainingSessions";
 import { rememberReminderWeakness, resyncTrainingReminder } from "../../lib/trainingReminder";
+import { SegmentedControl } from "../SegmentedControl";
 
 const WEEKLY_GOAL = 50;
 const FOCUS_ICON: Record<string, typeof Crown> = { endgame: Crown, opening: BookOpen };
@@ -514,9 +515,7 @@ function TrainingCenter({ active = true, sessionRequest = null, onOpenGame, onBa
     const group = isAtelier(shownTab) ? { label: t("training.tabWorkshops"), entries: ATELIERS } : isBilan(shownTab) ? { label: t("training.tabReview"), entries: BILAN } : null;
     if (group) {
       tabContent = <>
-        <div className="theme-level-filter atelier-switch" role="group" aria-label={group.label}>
-          {group.entries.map((entry) => <button key={entry.id} type="button" className={entry.id === shownTab ? "is-active" : ""} aria-pressed={entry.id === shownTab} onClick={() => selectTab(entry.id)}>{t(`training.tab.${entry.id}`)}</button>)}
-        </div>
+        <SegmentedControl className="atelier-switch" label={group.label} value={shownTab} onChange={selectTab} options={group.entries.map((entry) => ({ value: entry.id, label: t(`training.tab.${entry.id}`) }))} />
         {compactHome && !activeMove && shownTab === "progress" && <div className="training-home-compact">
           {needsGames && <p className="training-empty-note">{gamesExplanation()}</p>}
           {wrongPseudo && <p className="training-empty-note" role="status">{wrongPseudoExplanation()}</p>}

@@ -75,11 +75,9 @@
 /* Filters: a single row. */
 .library-toolbar { display: flex; flex-shrink: 0; flex-wrap: wrap; align-items: center; gap: 8px; padding-bottom: 12px; }
 
-.library-segmented { display: inline-flex; flex-shrink: 0; gap: 2px; padding: 3px; border: 1px solid var(--c-line); border-radius: var(--app-radius-md); background: var(--c-surf); }
-.library-segmented button { display: inline-flex; align-items: baseline; gap: 6px; min-height: var(--tap-xs); padding: 0 14px; border: 1px solid transparent; border-radius: var(--app-radius-sm); background: none; color: var(--c-mut); font: inherit; font-size: var(--fs-s); font-weight: 750; line-height: 30px; white-space: nowrap; cursor: pointer; }
-.library-segmented button small { color: inherit; font-size: var(--fs-s); font-weight: 600; font-variant-numeric: tabular-nums; opacity: .8; }
-.library-segmented button:hover { background: var(--c-surf2); color: var(--c-text); }
-.library-segmented button.is-active { border-color: var(--c-acc-line); background: var(--c-acc-soft); color: var(--c-acc-text); }
+/* Two classes: SegmentedControl.css may load after this sheet. */
+.segmented.library-segmented { flex-shrink: 0; grid-auto-columns: auto; }
+.segmented.library-segmented button { display: inline-flex; align-items: baseline; justify-content: center; gap: 6px; padding: 0 14px; line-height: 30px; }
 
 /* The field itself is the shared SearchField component: here only its place in the bar. */
 .library-search { flex: 1 1 200px; min-width: 160px; }
@@ -269,7 +267,8 @@
   .library-toolbar { gap: 6px; padding-bottom: 8px; }
   .library-segmented { width: 100%; }
   /* The number goes under the label: 4 tabs with 3 digits fit without overflowing. */
-  .library-segmented button { flex: 1 1 0; min-width: 0; flex-direction: column; align-items: center; justify-content: center; gap: 0; min-height: var(--tap-m); padding: 2px 4px; line-height: 1.25; }
+  .segmented.library-segmented { grid-auto-columns: 1fr; }
+  .segmented.library-segmented button { flex-direction: column; align-items: center; justify-content: center; gap: 0; padding: 2px 4px; line-height: 1.25; }
   .library-search { flex-basis: 100%; }
   .library-select { flex: 1 1 0; max-width: none; min-width: 0; }
   /* On phone the bar is tall: it sits above the navigation so as not to hide the games to tick. */

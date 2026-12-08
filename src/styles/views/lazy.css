@@ -332,10 +332,6 @@ body.arrow-dragging [data-piece][style*="grabbing"] { opacity: 0 !important; }
 .theme-group-head span { color:var(--app-muted); font-size: var(--fs-sm); }
 .theme-group-body { display:grid; gap:10px; padding:0 12px 12px; }
 .theme-group-idea { margin:0; color:var(--app-muted); font-size: var(--fs-m); }
-.theme-level-filter { display:flex; flex-wrap:wrap; gap:6px; }
-.theme-level-filter button { padding:4px 10px; border:1px solid var(--app-border); border-radius: var(--radius-pill); background:var(--app-surface); color:var(--app-text); font:inherit; font-size: var(--fs-sm); cursor:pointer; }
-.theme-level-filter button.is-active { border-color:var(--app-green-border); background:var(--app-green-soft); color:var(--app-green-text); }
-.theme-level-filter button:disabled { opacity:.45; cursor:default; }
 .theme-group-body .training-queue { margin-top:0; }
 .theme-group { transition:border-color .15s, background .15s; }
 .theme-group:hover { border-color:var(--app-border-strong); }
@@ -343,8 +339,6 @@ body.arrow-dragging [data-piece][style*="grabbing"] { opacity: 0 !important; }
 .theme-group-head:hover { background:var(--app-surface-raised); }
 .theme-group-head:hover strong { color:var(--c-strong); }
 .theme-group-head:focus-visible { outline:2px solid var(--app-green-border); outline-offset:-2px; }
-.theme-level-filter button { transition:border-color .15s, background .15s; }
-.theme-level-filter button:hover:not(:disabled):not(.is-active) { border-color:var(--app-border-strong); background:var(--app-surface-raised); }
 .training-bar { height:8px; background:var(--app-surface-2); border-radius: var(--radius-pill); overflow:hidden; }
 .training-bar i { display:block; height:100%; background:var(--app-green); border-radius: var(--radius-pill); }
 .training-footnote { border-top:1px solid var(--app-border); padding-top:12px; font-size: var(--fs-sm); }
@@ -853,7 +847,6 @@ body.arrow-dragging [data-piece][style*="grabbing"] { opacity: 0 !important; }
 .theme-group-head strong { font-size: var(--fs-s); }
 .theme-group-head span { font-size: var(--fs-s); }
 .theme-group-idea { font-size: var(--fs-s); line-height:1.5; }
-.theme-level-filter button { font-size: var(--fs-s); }
 .training-inspector-content > .atelier-switch { margin:2px 0 14px; }
 .theme-group-body .primary-button { padding:8px; font-size: var(--fs-s); }
 .theme-exercises .training-footnote { color:var(--c-mut); font-size: var(--fs-s); line-height:1.5; }
@@ -868,7 +861,7 @@ body.arrow-dragging [data-piece][style*="grabbing"] { opacity: 0 !important; }
 .theme-group-titles { display:grid; gap:2px; min-width:0; }
 .theme-group-titles strong { color:var(--c-text); font-size: var(--fs-m); }
 .theme-group-head .theme-group-titles { color:inherit; font-size:inherit; }
-.theme-group-row > :is(.primary-button, .secondary-button) { flex:none; min-height: var(--tap-s); padding:6px 10px; font-size: var(--fs-s); }
+.theme-group-row > :is(.primary-button, .secondary-button) { flex:none; padding:6px 10px; font-size: var(--fs-s); }
 .theme-exercises > section > :is(.primary-button, .secondary-button) { justify-self:end; margin-top:2px; padding:8px 12px; font-size: var(--fs-s); }
 .calc-stage-slot { width:100%; height:100%; }
 .training-card-heading.trap-heading { flex-direction:row; align-items:center; gap:10px; }
@@ -1695,7 +1688,7 @@ details.settings-column[open]::details-content { block-size: auto; }
    « Retry » discreet (no frame), « Continue the game » outlined, « Next » solid. The hint, useless here, disappears. */
 @media (min-width: 901px) and (pointer: fine) {
   .exercise-panel-workspace .training-inspector-content .exercise-actions.is-finished { flex-wrap: wrap; gap: 6px; }
-  .exercise-panel-workspace .training-inspector-content .exercise-actions.is-finished > button { flex: 0 1 auto; min-height: 30px; padding: 4px 10px; font-size: var(--fs-s); }
+  .exercise-panel-workspace .training-inspector-content .exercise-actions.is-finished > button { flex: 0 1 auto; min-height: var(--tap-m); padding: 4px 10px; font-size: var(--fs-s); }
   .exercise-panel-workspace .training-inspector-content .exercise-actions.is-finished > button:disabled { display: none; }
   /* The R / C keys do not fit in the panel's width: only Next's « Enter » stays displayed. */
   .exercise-panel-workspace .training-inspector-content .exercise-actions.is-finished > button:not(.primary-button) .key-cap { display: none; }
@@ -2130,7 +2123,7 @@ button.step-button:not(#_):disabled { opacity: .35; cursor: not-allowed; }
 .position-moves > .position-opening { padding: 2px 12px 0; }
 /* Computer: the opening name lines up with the arrows above it and the moves below it (no side padding). */
 @media (min-width: 901px) and (pointer: fine) { .position-moves > .position-opening { padding-left: 0; padding-right: 0; } }
-.position-moves .review-live-controls.move-strip-bar .position-icon-button { width: 44px; height: 40px; min-height: var(--tap-m); }
+.position-moves .review-live-controls.move-strip-bar .position-icon-button { width: 44px; height: 40px; min-height: var(--tap-m); border-radius: var(--app-radius-md); }
 /* Open variation (mobile Review): « back to the game » button before the arrows. */
 .review-live-controls.move-strip-bar.has-leading { grid-template-columns: 44px 60px minmax(0, 1fr) 60px; }
 .review-live-controls.move-strip-bar.has-leading.has-trailing { grid-template-columns: 40px 44px minmax(0, 1fr) 44px 44px; }
@@ -2154,10 +2147,6 @@ button.step-button:not(#_):disabled { opacity: .35; cursor: not-allowed; }
 /* Small phone: the text comes before the air (Galahad's row is low, the bubble must not scroll for a short message). */
 @media (max-height: 780px) { .exercise-panel-workspace .coach-message:not(.plain) .coach-bubble.coach-bubble { padding-block: 5px 6px; } }
 /* Sub-navigation (Review: Progress/Diagnostic/…, Off-game: Problems/Endgames/Traps): full-width segmented control, to stop looking like filter tags. */
-.atelier-switch { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 2px; padding: 3px; border: 1px solid var(--app-border); border-radius: var(--app-radius-lg); background: var(--app-surface); }
-.atelier-switch button { min-width: 0; padding: 8px 4px; border: 0; border-radius: var(--app-radius-md); background: transparent; color: var(--c-mut, var(--app-text)); font-size: var(--fs-s); font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.atelier-switch button:hover:not(:disabled):not(.is-active) { background: var(--app-surface-raised); color: var(--c-text); }
-.atelier-switch button.is-active { background: color-mix(in srgb, var(--c-acc) 24%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--c-acc) 55%, transparent); color: var(--c-text); }
 /* Scrolling: the bar reserves its place (no shift when changing view). On mobile it is the training page that scrolls, on a large screen the inspector's content. */
 .training-inspector-content { scrollbar-gutter: stable; }
 @media (max-width: 900px), (pointer: coarse) { .training-inspector-content { scrollbar-gutter: auto; } }
@@ -2182,7 +2171,7 @@ button.step-button:not(#_):disabled { opacity: .35; cursor: not-allowed; }
   :is(.primary-button, .secondary-button, .danger-button, .file-button) { min-height: var(--tap-l); }
 }
 @media (pointer: coarse), (max-width: 900px) {
-  :is(.inspector-tabs button, .atelier-switch button, .theme-group-body button, .theme-level-filter button, .library-segmented button, .library-open, .search-field-input, .select-field, .library-menu-trigger, .position-loaded-close, .close-button, .library-import-button, .library-month button, .chesscom-fetch input, .position-icon-button) { min-height: var(--tap-l); }
+  :is(.inspector-tabs button, .theme-group-body button, .library-open, .search-field-input, .select-field, .library-menu-trigger, .position-loaded-close, .close-button, .library-import-button, .library-month button, .chesscom-fetch input, .position-icon-button) { min-height: var(--tap-l); }
   :is(.library-open.is-open, .library-import-button, .position-icon-button, .library-menu-trigger, .position-loaded-close, .close-button) { min-width: 44px; }
 }
 @media (max-width: 900px) {
@@ -2310,8 +2299,6 @@ button.step-button:not(#_):disabled { opacity: .35; cursor: not-allowed; }
 @media (prefers-reduced-motion: reduce) { .review-live-workspace:has(.exercise-actions[data-solved]) .review-live-board { animation: none; } }
 /* Training: two levels of tabs, a single accent. The top level (amber underline) carries the colour; the sub-tabs stay neutral, and the text rises to 13 px and more. */
 @media (min-width: 341px) and (min-height: 601px) { .inspector-tabs button { font-size: var(--fs-m); } }
-.atelier-switch button { font-size: var(--fs-sm); }
-.atelier-switch button.is-active { background: var(--c-surf3); box-shadow: inset 0 0 0 1px var(--c-line2); color: var(--c-text); }
 .training-inspector-content .inspector-muted, .training-inspector-content .review-eyebrow + p { font-size: var(--fs-sm); }
 .training-inspector-content .review-eyebrow { font-size: var(--fs-s); letter-spacing: .08em; }
 /* Inspector section titles: same serif as the card titles, more legible than the 14 px bold. */
@@ -2553,7 +2540,7 @@ button.step-button:not(#_):disabled { opacity: .35; cursor: not-allowed; }
   .exercise-panel-workspace .exercise-actions > button { min-height: var(--tap-l); }
   .exercise-panel-workspace .exercise-actions.is-finished > button:not(.exercise-back) { min-height: var(--tap-l); }
   .exercise-panel-workspace :is(.exercise-actions, .trap-session) :is(.review-live-controls.move-strip-bar > button, .review-move-strip, .review-move-strip button) { height: var(--tap-l); }
-  .exercise-panel-workspace .calc-session:not(.trap-session) :is(.calc-choices button, .primary-button, .secondary-button) { min-height: var(--tap-l); }
+  .exercise-panel-workspace .calc-session :is(.calc-choices button, .primary-button, .secondary-button) { min-height: var(--tap-l); }
 }
 
 /* Settings (touch): switch rows, text fields and the licences link reach 44 px. */
@@ -2616,4 +2603,10 @@ button.step-button:not(#_):disabled { opacity: .35; cursor: not-allowed; }
   .training-workspace:has(.exercise-actions > :is(.step-button, .move-strip-bar)) { flex: 1 1 auto; min-height: 0; }
   .exercise-panel-workspace .exercise-actions:has(> .step-button) { margin: auto var(--edge, 8px) 10px; }
   .exercise-panel-workspace .exercise-actions:has(> .move-strip-bar) { margin-top: auto; margin-bottom: 0; }
+}
+/* Short phone, trap discovery (two rows between the board and the move bar): 40 px buttons and tighter gaps, so that Galahad and the board do not move. */
+@media (pointer: coarse) and (max-height: 800px) {
+  .exercise-panel-workspace .trap-session:has(> .move-strip-bar:not(.no-steps)) > .trap-line-chips { margin-top: 2px; }
+  .exercise-panel-workspace .trap-session:has(> .move-strip-bar:not(.no-steps)) > .calc-choices { margin-block: 4px; }
+  .exercise-panel-workspace .calc-session.trap-session:has(> .move-strip-bar:not(.no-steps)) > .calc-choices button { min-height: var(--tap-m); }
 }
