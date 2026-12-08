@@ -137,7 +137,7 @@
 @keyframes coach-zzz { 0% { opacity: 0; transform: translate(0, 4px) scale(.7); } 25% { opacity: 1; } 100% { opacity: 0; transform: translate(6px, -16px) scale(1.15); } }
 @keyframes coach-blink { 0%, 100% { opacity: 1; } 50% { opacity: .25; } }
 @media (prefers-reduced-motion: reduce) { .coach-message, .coach-bubble .coach-engine, .coach-typing i, .coach-ring, .coach-iris, .coach-pupil, .coach-knight, .coach-talk, .coach-knight-eye, .coach-robot-look, .coach-robot-blink, .coach-avatar, .coach-zzz i, .coach-thought i, .coach-avatar::before, .coach-avatar::after { animation: none !important; } }
-@media (max-width: 900px), (pointer: coarse) { .app-tabs-bottom { margin:0 0 0 4px; } }
+@media (max-width: 900px), (pointer: coarse) and ((max-width: 999.98px) or (not (min-aspect-ratio: 6/5))) { .app-tabs-bottom { margin:0 0 0 4px; } }
 .coach-avatar[data-style="cyber"] .coach-robot-look { animation: none !important; transform: none !important; }
 /* Best move by a knight: green iris, mischievous eye (squinted, tilted), a kick and a golden glint sweeping over the knight (as on the crown). */
 .coach-avatar[data-mood="knight"] .coach-lid-bottom { transform: translateY(6px); }

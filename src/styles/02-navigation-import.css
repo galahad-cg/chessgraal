@@ -171,7 +171,7 @@
   background: var(--c-danger-bg-hover);
 }
 
-@media (max-width: 560px), (pointer: coarse) {
+@media (max-width: 560px), (pointer: coarse) and ((max-width: 999.98px) or (not (min-aspect-ratio: 6/5))) {
   .app-tabs {
     gap: 5px;
     padding: 8px 9px;

@@ -11,7 +11,7 @@ import type { ReviewMove } from "../../lib/types";
  * “Before playing, show your checks and captures”: once per exercise, the player plays each of their forced moves on the board
  * (the piece goes back, an arrow stays), then “Valider” (never triggered on its own: otherwise the end would reveal the number of moves). Galahad says which ones were missing; the answer counts as a habit.
  */
-export function useCandidateMoves({ move, fen, message, ready, setMessage, mobile = false, cued = false, tipTaught = false, skip = false }: {
+export function useCandidateMoves({ move, fen, message, ready, setMessage, touch = false, cued = false, tipTaught = false, skip = false }: {
   move: ReviewMove;
   fen: string;
   message: string;
@@ -19,7 +19,7 @@ export function useCandidateMoves({ move, fen, message, ready, setMessage, mobil
   ready: boolean;
   setMessage: (message: string) => void;
   /** Touch screen: long press on the piece then drag; otherwise held right click. */
-  mobile?: boolean;
+  touch?: boolean;
   /** The step cue (“2 Draw arrows”) is displayed above the buttons: the bubble no longer explains the gesture. */
   cued?: boolean;
   /** An animated tip already shows the gesture: the bubble does not describe it. */
@@ -83,8 +83,8 @@ export function useCandidateMoves({ move, fen, message, ready, setMessage, mobil
   // After a question, a new step is announced: otherwise “Valider” seems to close the question just answered.
   // The “À toi de jouer” of the previous answer is removed: the instruction that follows already says what to do.
   const previous = message.replace(/\s*(À toi de jouer\.|Your move\.)\s*$/, "");
-  // The gesture depends on the device: held right click on desktop, long press on the piece then drag on mobile.
-  const gesture = mobile
+  // The gesture depends on the device: held right click with a mouse, long press on the piece then drag with a finger.
+  const gesture = touch
     ? L("reste appuyé sur la pièce, glisse jusqu’à la case visée, relâche", "press and hold the piece, slide to the target square, release")
     : L("clic droit maintenu sur la pièce, glisse jusqu’à la case visée, relâche", "hold the right mouse button on the piece, drag to the target square, release");
   // With the step cue above the buttons (“2 Draw arrows (right click)”), the bubble does not repeat the gesture.
