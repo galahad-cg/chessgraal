@@ -59,7 +59,7 @@ The three boards (Review, Position, Exercise) must stay identical visually and f
 | Drop-down list | `SelectField` (`components/`): a real `<select>` in the `SearchField` style (Games, Settings, Import, Line, depth); never a bare `<select>` |
 | Drop-down menu (⋯, ☰) | `PopupMenu` (`components/`): rows take `popup-menu-item`; Games and Position |
 | Round close cross | `CloseButton` (`components/`): Settings, exercise, session summary |
-| Window or menu over a screen | `useBackToClose` (`hooks/`): Android's back closes it before leaving the screen |
+| Window, menu or on-screen “Back” step | `useBackToClose` (`hooks/`): the phone's back closes it (or goes up that step) before leaving the screen |
 | "Hint n/N" button (+ key I) | `HintButton` (`training/`) + `useActionShortcuts`: exercises, openings, traps |
 | Move strip | `MoveStripBar`; without `previous`/`next` when there is nothing to browse (memory training) |
 | ‹ › move arrow | `StepButton`, the only one; screens place it, never restyle it |
