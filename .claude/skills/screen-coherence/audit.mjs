@@ -244,8 +244,7 @@ for (const [label, viewport] of Object.entries(VIEWPORTS)) {
   const isDesktop = viewport.width > 900;
   for (const name of Object.keys(ANCHORS)) {
     // The frame (board, eval bar, right-hand panel, ‹ ›, Galahad's head) is compared on every screen and tab; the rest on the three core screens.
-    // The timed puzzle has its own header on a phone (no Galahad, no tabs): its board is higher on purpose.
-    const compared = screens.filter((s) => res[s].rects[name] && !(!isDesktop && name === "board" && s === "puzzle-timed") && (FRAME.includes(name) || (!isDesktop && name === "tabs") || CORE.includes(s)));
+    const compared = screens.filter((s) => res[s].rects[name] && (FRAME.includes(name) || (!isDesktop && name === "tabs") || CORE.includes(s)));
     if (!compared.length) continue;
     // The bubble follows its text; on a phone the panel's height follows its content (the page scrolls).
     const keys = ["x", "y", "w", "h", "r"].filter((k) => !(name === "bubble" && (k === "y" || k === "h")) && !(!isDesktop && name === "inspector" && k === "h"));

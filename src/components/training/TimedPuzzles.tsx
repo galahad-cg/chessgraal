@@ -213,10 +213,12 @@ export default function TimedPuzzles({ puzzles, rating, best, stage, onBack, onE
     </>
   );
 
+  // Same frame as a trap or an opening: Galahad and the name above the board, the rest under it.
+  const frame = "theme-exercises calc-session trap-session timed-session";
   const heading = (
-    <div className="training-card-heading"><div>
+    <div className="training-card-heading trap-heading"><div>
       <h3>{L("Contre la montre", "Puzzle rush")}</h3>
-      <p>{L(`${TIMED_DURATION_MS / 60_000} minutes, du plus simple au plus difficile ; la partie s’arrête à la ${TIMED_MAX_ERRORS}e erreur. Ton classement n’est pas touché.`, `${TIMED_DURATION_MS / 60_000} minutes, from easiest to hardest; the run ends at the ${TIMED_MAX_ERRORS}rd mistake. Your rating is not affected.`)}</p>
+      <p>{L(`${TIMED_DURATION_MS / 60_000} min · ${TIMED_MAX_ERRORS} erreurs permises · classement inchangé`, `${TIMED_DURATION_MS / 60_000} min · ${TIMED_MAX_ERRORS} mistakes allowed · rating unchanged`)}</p>
     </div></div>
   );
 
@@ -235,7 +237,7 @@ export default function TimedPuzzles({ puzzles, rating, best, stage, onBack, onE
     const isRecord = run.score > previousBest && run.score > 0;
     const why = reason === "time" ? L("Temps écoulé.", "Time is up.") : reason === "errors" ? L(`${TIMED_MAX_ERRORS} erreurs : partie terminée.`, `${TIMED_MAX_ERRORS} mistakes: run over.`) : reason === "empty" ? L("Plus de problème dans la banque.", "No more puzzles in the bank.") : L("Partie abandonnée.", "Run abandoned.");
     return (
-      <div className="theme-exercises calc-session">
+      <div className={frame}>
         {stage && createPortal(board, stage)}
         {heading}
         <CoachSays
@@ -259,18 +261,22 @@ export default function TimedPuzzles({ puzzles, rating, best, stage, onBack, onE
   const left = run.deadline - now;
   const side = run.move.color === "w" ? L("Les Blancs", "White") : L("Les Noirs", "Black");
   return (
-    <div className="theme-exercises calc-session">
+    <div className={frame}>
       {stage && createPortal(board, stage)}
       {heading}
+      {/* Not read aloud: the next problem arrives before the voice would finish. */}
+      <CoachSays
+        text={run.flash === "bad" ? L("Raté : voici le bon coup.", "Missed: here is the right move.") : run.flash === "ok" ? L("Bien joué !", "Well played!") : L(`${side} jouent et gagnent.`, `${side} to play and win.`)}
+        speech=""
+        tone={run.flash === "bad" ? "danger" : run.flash === "ok" ? "success" : "neutral"}
+        mood={run.flash === "bad" ? "doubtful" : run.flash === "ok" ? "happy" : "hint"}
+      />
       <div className="training-progress-metrics">
         <article><span>{L("Temps", "Time")}</span><strong className={left <= 20_000 ? "timed-clock is-short" : "timed-clock"}>{clock(left)}</strong></article>
         <article><span>{L("Résolus", "Solved")}</span><strong>{run.score}</strong></article>
         <article><span>{L("Erreurs", "Mistakes")}</span><strong>{run.errors} / {TIMED_MAX_ERRORS}</strong></article>
         <article><span>{L("Record", "Best")}</span><strong>{best}</strong></article>
       </div>
-      <p className={`timed-turn${run.flash ? ` is-${run.flash}` : ""}`} role="status">
-        {run.flash === "bad" ? L("Raté : voici le bon coup.", "Missed: here is the right move.") : run.flash === "ok" ? L("Bien joué !", "Well played!") : L(`${side} jouent et gagnent.`, `${side} to play and win.`)}
-      </p>
       <button type="button" className="secondary-button" onClick={() => setRun(finish(run, "quit"))}><Flag size={16} aria-hidden="true" />{L("Abandonner", "Give up")}</button>
     </div>
   );
