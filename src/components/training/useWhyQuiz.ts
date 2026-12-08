@@ -10,10 +10,12 @@ import { whyQuestion } from "../../lib/whyQuestion";
  * “Quel est le thème tactique ?”: the best move found alone (without the hint that names the theme, without the solution),
  * Galahad asks for the motif before showing his message; the motif and the idea to remember follow the answer.
  */
-export function useWhyQuiz({ move, announced, finished, exploring, showSolution, hintLevel, verdict, message }: {
+export function useWhyQuiz({ move, announced, signalled, finished, exploring, showSolution, hintLevel, verdict, message }: {
   move: ReviewMove;
   /** Theme announced at the top of the exercise: already known, it is not asked. */
   announced?: string;
+  /** Theme the answered signal question gave: naming it again would repeat it. */
+  signalled?: string | null;
   finished: boolean;
   exploring: boolean;
   showSolution: boolean;
@@ -21,7 +23,7 @@ export function useWhyQuiz({ move, announced, finished, exploring, showSolution,
   verdict: MoveClass | null;
   message: string;
 }) {
-  const question = useMemo(() => (move.puzzle || move.endgame || move.repertoire ? null : whyQuestion(move, announced)), [move, announced]);
+  const question = useMemo(() => (move.puzzle || move.endgame || move.repertoire ? null : whyQuestion(move, announced, signalled)), [move, announced, signalled]);
   const [answer, setAnswer] = useState<{ choice: OpponentChoice; message: string } | null>(null);
   // The wrong answers already given (offered no more after “Réessayer”); only the first answer counts in the statistics.
   const [refused, setRefused] = useState<string[]>([]);

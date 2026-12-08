@@ -56,6 +56,7 @@ import { useReviewExploration } from "./useReviewExploration";
 import { useReviewNavigation } from "./useReviewNavigation";
 import { variationView } from "./variationView";
 import MoveNote from "./MoveNote";
+import MoveNoteSheet from "./MoveNoteSheet";
 import MoveNoteDialog from "./MoveNoteDialog";
 import { L } from "../../lib/hints/core";
 import { usePersonalNotes } from "../../hooks/usePersonalNotes";
@@ -502,9 +503,9 @@ export default function ReviewView({ result, pgn, index, onIndexChange: setIndex
             {busy && <AnalysisProgress progress={analysisProgress} onStop={onStopAnalysis} />}
             {analysisError && <p className="review-inspector-error" role="alert">{analysisError}</p>}
             {!mobile && noteDialogPly !== null && <MoveNoteDialog gameId={gameId} ply={noteDialogPly} label={noteDialogPly ? noteLabel : L("Ma note sur la partie", "My note on this game")} onClose={() => setNoteDialogPly(null)} />}
-            {mobile && noteSheet && <div className="move-note-sheet" role="dialog" aria-label={tr("rv.moveNote")} style={noteTop === null ? undefined : { top: noteTop }}>
+            {mobile && noteSheet && <MoveNoteSheet label={tr("rv.moveNote")} style={noteTop === null ? undefined : { top: noteTop }} onClose={() => setNoteSheet(false)}>
               <MoveNote gameId={gameId} ply={index} label={noteLabel} startEditing onDone={() => setNoteSheet(false)} />
-            </div>}
+            </MoveNoteSheet>}
             {moveTab && <>
             <ReviewNavControls
               moves={result.moves}

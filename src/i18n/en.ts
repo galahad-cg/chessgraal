@@ -349,7 +349,7 @@ export const en: Record<MessageKey, string> = {
   "acc.clickOpen": "Click: open the analysis",
   "acc.foot": "A game’s accuracy varies a lot: we only talk about progress or decline when the gap exceeds these variations. Time control and opponent strength are not taken into account.",
   "habit.threat": "What does the opponent want?",
-  "habit.weakness": "Where is their weakness?",
+  "habit.weakness": "Do you see a tactical signal?",
   "habit.refutation": "How does your opponent reply?",
   "habit.why": "Which tactical theme is it?",
   "habit.predict": "What do they play here?",

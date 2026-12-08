@@ -1,6 +1,6 @@
 /** Opponent's threats and the question “What does the opponent want?”. */
 import { Chess, type Color, type Move, type Square } from "chess.js";
-import { describePiece, exchangeGain, inFrench, L, PIECE_NAMES, pieceName, PIECE_POSSESSIVES, PIECE_VALUES, pickAs, SQUARES, squareValues, vary, withTurn } from "./core";
+import { describePiece, exchangeGain, inFrench, L, PIECE_NAMES, PIECE_POSSESSIVES, PIECE_VALUES, pickAs, SQUARES, squareValues, vary, withTurn } from "./core";
 
 /** Hint 1, the threat: pieces of the player on the move that are attacked and poorly protected, or a check to parry. */
 export function threatHint(fen: string): string {
@@ -138,7 +138,7 @@ function harmlessAnswer(chess: Chess, square: Square, attackerSquares: Square[],
 }
 
 /** Net gain of the capture `move`, the exchange being replayed in legal moves: pins and batteries count, and each side may stop. */
-function captureGain(chess: Chess, move: Move): number {
+export function captureGain(chess: Chess, move: Move): number {
   chess.move({ from: move.from, to: move.to, promotion: move.promotion });
   const replies = chess.moves({ verbose: true }).filter((reply) => reply.to === move.to && reply.captured);
   const cheapest = replies.sort((first, second) => PIECE_VALUES[first.piece] - PIECE_VALUES[second.piece])[0];
@@ -278,68 +278,8 @@ export function opponentQuestion(fen: string, random = Math.random, hideTruth = 
   }
 }
 
-/** `confirmed` / `revealed`: what Galahad answers to the right / to a wrong answer; `square`: the weak piece. */
-export type WeaknessQuestion = { choices: OpponentChoice[]; confirmed: string; revealed: string; square: Square };
-
 /** “sa tour a8”, “their rook a8”. */
-const theirPiece = (type: keyof typeof PIECE_NAMES, square: Square) => inFrench() ? `${PIECE_POSSESSIVES[type].replace(/^t/, "s")} ${PIECE_NAMES[type]} ${square}` : `their ${PIECE_NAMES[type]} ${square}`;
-
-/**
- * Mirror question of “What would the opponent do?”, when nothing threatens the player: “Where is their weakness?”.
- * The right answer is the only opposing piece the player can take with a gain (exchange replayed in legal moves) and the one
- * the best move targets: otherwise the question would mislead towards a capture that is not the solution. The decoys: first the pieces
- * that are attacked but sufficiently defended, then the pieces without a defender that nothing attacks, then the most expensive. null if the position does not lend itself to it.
- */
-export function weaknessQuestion(fen: string, bestUci: string | undefined, random = Math.random): WeaknessQuestion | null {
-  try {
-    const chess = new Chess(fen);
-    if (!bestUci || chess.isCheck() || chess.isGameOver()) return null;
-    const me = chess.turn();
-    const opponent = me === "w" ? "b" : "w";
-    const board = withTurn(fen, opponent);
-    if (board.moves({ verbose: true }).some((move) => move.san.endsWith("#") || (move.captured && captureGain(board, move) > 0))) return null;
-    const gains = new Map<Square, number>();
-    for (const move of chess.moves({ verbose: true })) {
-      if (move.captured && !move.flags.includes("e")) gains.set(move.to, Math.max(gains.get(move.to) ?? -Infinity, captureGain(chess, move)));
-    }
-    const weak = [...gains].filter(([, gain]) => gain > 0).map(([square]) => square);
-    const target = bestUci.slice(2, 4) as Square;
-    if (weak.length !== 1 || weak[0] !== target) return null;
-
-    const pieces = SQUARES.filter((square) => square !== target && chess.get(square)?.color === opponent && chess.get(square)?.type !== "k");
-    const rank = (square: Square) => gains.has(square) ? 0 : chess.attackers(square, opponent).length === 0 ? 1 : 2;
-    const decoys = pieces
-      .sort((first, second) => rank(first) - rank(second) || PIECE_VALUES[chess.get(second)!.type] - PIECE_VALUES[chess.get(first)!.type])
-      .slice(0, 3);
-    if (decoys.length < 3) return null;
-    const label = (square: Square) => capitalize(theirPiece(chess.get(square)!.type, square));
-    const shuffled = [{ text: label(target), correct: true, square: target }, ...decoys.map((square) => ({ text: label(square), correct: false, square }))]
-      .map((choice) => ({ choice, order: random() }))
-      .sort((first, second) => first.order - second.order)
-      .map((item) => item.choice);
-    const choices = withOtherAnswer(shuffled, L("Une autre pièce", "Another piece"));
-
-    // What is needed to see it alone next time: no defender, cheaper attacker, or the count.
-    const type = chess.get(target)!.type;
-    const named = theirPiece(type, target);
-    const attackers = chess.attackers(target, me);
-    const defenders = chess.attackers(target, opponent).length;
-    const cheapest = attackers.map((square) => chess.get(square)!.type).sort((first, second) => PIECE_VALUES[first] - PIECE_VALUES[second])[0];
-    const reason = !defenders
-      ? L(`${capitalize(named)} n’a aucun défenseur.`, `${capitalize(named)} has no defender.`)
-      : PIECE_VALUES[cheapest] < PIECE_VALUES[type]
-        ? L(`${capitalize(pieceName(cheapest))} vaut moins que ${named} : l’échange te profite.`, `${capitalize(pieceName(cheapest))} is worth less than ${named}: the trade favours you.`)
-        : L(`Compte sur ${target} : ${counted(attackers.length, "attaquant", "attacker")}, ${counted(defenders, "défenseur", "defender")}.`, `Count on ${target}: ${counted(attackers.length, "attacker", "attacker")}, ${counted(defenders, "defender", "defender")}.`);
-    return {
-      choices,
-      square: target,
-      confirmed: L(`Oui. ${reason} À toi de jouer.`, `Yes. ${reason} Your move.`),
-      revealed: L(`Non : regarde ${named}. ${reason}`, `No: look at ${named}. ${reason}`),
-    };
-  } catch {
-    return null;
-  }
-}
+export const theirPiece = (type: keyof typeof PIECE_NAMES, square: Square) => inFrench() ? `${PIECE_POSSESSIVES[type].replace(/^t/, "s")} ${PIECE_NAMES[type]} ${square}` : `their ${PIECE_NAMES[type]} ${square}`;
 
 /** The question's position: opponent on the move, no en passant (the player “passes their turn”). */
 export function opponentTurnFen(fen: string): string {

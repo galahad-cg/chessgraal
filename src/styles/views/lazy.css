@@ -769,8 +769,7 @@ body.arrow-dragging [data-piece][style*="grabbing"] { opacity: 0 !important; }
 .move-note-edit { justify-self:start; padding:0; border:0; background:none; color:var(--c-text2); font-size: var(--fs-s); text-decoration:underline; cursor:pointer; }
 .move-note-error { color:var(--c-bad-text); font-size: var(--fs-s); }
 .move-note textarea { width:100%; box-sizing:border-box; resize:vertical; min-height:64px; padding:6px 8px; border:1px solid var(--app-border); border-radius: var(--app-radius-sm); background:var(--c-surf); color:var(--c-text); font:inherit; }
-.move-note-actions { display:flex; justify-content:flex-end; gap:8px; }
-.move-note-actions button { padding:4px 12px; font-size: var(--fs-s); }
+.move-note-actions { display:flex; justify-content:flex-end; gap:10px; }
 .inspector-tab-content h3,.inspector-tab-content h4,.live-inspector-heading h3 { color:var(--c-strong); }
 .inspector-muted { color:var(--c-text2); }
 .live-inspector-heading { border-bottom-color:var(--c-line); }
@@ -996,8 +995,6 @@ body.arrow-dragging [data-piece][style*="grabbing"] { opacity: 0 !important; }
 /* The sheet is already the card: the note sits flat in it (no second border), the field takes the whole free height. */
 .move-note-sheet .move-note { flex: 1 1 auto; min-height: 0; margin: 0; padding: 0; gap: 10px; border: 0; border-radius: 0; background: none; grid-template-rows: auto minmax(0, 1fr) auto; }
 .move-note-sheet .move-note textarea { resize: none; min-height: 0; height: 100%; }
-.move-note-sheet .move-note-actions { gap: 10px; }
-.move-note-sheet .move-note-actions button { min-height: 34px; padding: 4px 12px; font-size: var(--fs-sm); }
 .move-note-dialog { width: min(520px, 100%); }
 .move-note-dialog .move-note { margin: 0; padding: 0; gap: 10px; border: 0; border-radius: 0; background: none; }
 .move-note-dialog .move-note textarea { min-height: 140px; }
@@ -1177,11 +1174,7 @@ details.settings-column[open]::details-content { block-size: auto; }
 .position-icon-button:hover, .position-icon-button[aria-expanded="true"] { background: color-mix(in srgb, var(--c-text) 10%, transparent); }
 .position-icon-button[aria-pressed="true"] { border-color: var(--c-acc); background: color-mix(in srgb, var(--c-text) 14%, transparent); box-shadow: inset 0 0 0 1px var(--c-acc); }
 .position-menu { position: relative; }
-.position-menu-panel { position: fixed; z-index: 60; display: flex; flex-direction: column; gap: 8px; width: min(300px, calc(100vw - 24px)); padding: 8px; border: 1px solid var(--app-border); border-radius: var(--app-radius-lg); background: var(--app-surface-raised); box-shadow: 0 10px 30px rgba(0,0,0,.45); font-weight: 500; }
-.position-menu-item { display: flex; align-items: center; gap: 10px; width: 100%; min-height: var(--tap-m); padding: 8px 10px; border: 0; border-radius: var(--app-radius-md); background: transparent; color: inherit; font: inherit; font-size: var(--fs-sm); text-align: left; cursor: pointer; }
-.position-menu-item:hover:not(:disabled) { background: color-mix(in srgb, var(--c-text) 10%, transparent); }
-.position-menu-item:disabled { opacity: .45; cursor: default; }
-.position-menu-panel .position-castling { padding: 4px 10px; }
+.popup-menu .position-castling { padding: 4px 10px; }
 .position-tool { min-width: 0; aspect-ratio: 1; padding: 2px; border: 1px solid var(--app-border); border-radius: var(--app-radius-sm); background: transparent; cursor: pointer; }
 .position-tool[aria-pressed="true"] { border-color: var(--c-acc); background: color-mix(in srgb, var(--c-text) 10%, transparent); }
 .position-tool > svg { display: block; }
@@ -1837,9 +1830,6 @@ details.settings-column[open]::details-content { block-size: auto; }
   .position-layout .inspector-coach-tab > .position-actions.position-play-actions .secondary-button, .position-layout .position-play-actions .position-icon-button { min-height: var(--tap-m); }
 }
 /* Switches of the exploration menu (Stockfish analysis, Galahad): same template as the menu's actions. */
-.position-menu-toggle { justify-content: flex-start; font-weight: 600; cursor: pointer; }
-.position-menu-toggle:has(:disabled) { opacity: .5; cursor: default; }
-.position-menu-toggle .switch { flex: none; }
 .position-play-actions .position-icon-button { height: auto; min-height: var(--tap-s); }
 /* Open variation: ‹ Back to position n/total › then the menu. */
 /* Position on phone: horizontal evaluation bar, stuck above the board (like the Review's “At the very top” setting).
@@ -1931,24 +1921,17 @@ details.settings-column[open]::details-content { block-size: auto; }
   .highlights-mode .review-live-inspector,
   .exercise-panel-workspace .exercise-inspector-content,
   .position-card,
-  .game-settings-panel,
-  .position-menu-panel
+  .game-settings-panel
 ) {
   background: linear-gradient(var(--c-surf), var(--c-surf)) padding-box, linear-gradient(var(--c-line), var(--c-line)) border-box;
 }
 :is(.theme-trend, .opening-row):is(:hover, :focus-visible) { border-color: var(--c-acc-line); background: var(--c-surf2); }
-:is(.position-card, .game-settings-panel, .position-menu-panel) {
+:is(.position-card, .game-settings-panel) {
   border-color: transparent;
   background:
     linear-gradient(180deg, color-mix(in srgb, var(--c-surf) 92%, white), var(--c-surf)) padding-box,
     linear-gradient(145deg, var(--c-line2), var(--c-line) 55%, var(--c-line2)) border-box;
   box-shadow: var(--shadow-card);
-}
-.position-menu-panel {
-  background:
-    linear-gradient(180deg, color-mix(in srgb, var(--c-surf2) 92%, white), var(--c-surf2)) padding-box,
-    linear-gradient(145deg, var(--c-line2), var(--c-line) 55%, var(--c-line2)) border-box;
-  box-shadow: var(--shadow-raised);
 }
 .position-card { transition: transform .15s, background .15s, box-shadow .15s; }
 .position-card:is(:hover, :focus-visible) {
@@ -2008,8 +1991,7 @@ details.settings-column[open]::details-content { block-size: auto; }
 .session-summary > p { margin: 4px 0 14px; color: var(--c-mut); font-size: var(--fs-sm); line-height: 1.55; }
 .session-summary > p.training-daily-line { color: var(--c-text); font-weight: 600; }
 .session-summary .coach-chat { margin: 0 0 14px; text-align: left; }
-.session-summary-x { position: absolute; top: 8px; right: 8px; display: grid; place-items: center; width: 34px; height: 34px; border: 0; border-radius: 50%; background: var(--app-surface-2, transparent); color: var(--c-text2, inherit); cursor: pointer; }
-.session-summary-x:hover { color: var(--c-text); }
+.session-summary-x { position: absolute; top: 8px; right: 8px; }
 .session-celebration { display: grid; place-items: center; margin-bottom: 12px; }
 .session-gauge { position: relative; display: grid; place-items: center; width: 88px; height: 88px; }
 .session-gauge svg { transform: rotate(-90deg); overflow: visible; }
@@ -2166,7 +2148,6 @@ button.step-button:not(#_):disabled { opacity: .35; cursor: not-allowed; }
 :is(.training-focus-sessions, .training-home-actions + .training-home-actions) .secondary-button:hover:not(:disabled) { border-color: var(--c-acc); background: color-mix(in srgb, var(--c-acc) 26%, var(--c-surf3)); }
 :is(.primary-button, .secondary-button, .danger-button, .file-button, .text-button):focus-visible { outline: 2px solid var(--c-acc); outline-offset: 2px; }
 :is(.primary-button, .secondary-button, .danger-button, .file-button):disabled { opacity: .45; cursor: not-allowed; box-shadow: none; }
-.session-summary-x:focus-visible { outline: 2px solid var(--c-acc); outline-offset: 2px; }
 @media (pointer: coarse) {
   :is(.primary-button, .secondary-button, .danger-button, .file-button) { min-height: var(--tap-l); }
 }
@@ -2177,7 +2158,7 @@ button.step-button:not(#_):disabled { opacity: .35; cursor: not-allowed; }
 @media (max-width: 900px) {
   .training-focus-sessions { gap: 8px; }
   :is(.training-home-actions, .training-focus-sessions) > button { min-height: var(--tap-l); }
-  .session-summary-x { width: 44px; height: 44px; top: 4px; right: 4px; }
+  .session-summary-x { top: 4px; right: 4px; }
 }
 /* Phone: the Training home actions take the full width, at the same margin as the cards (no more narrow centred buttons). */
 @media (max-width: 900px) and (min-width: 341px) and (min-height: 601px) {

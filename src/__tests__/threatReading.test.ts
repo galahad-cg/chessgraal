@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import { BACKUP_KEYS } from "../lib/backup";
-import { THREAT_READING_KEY, loadThreatReading, recordThreatAnswer, threatAdvice, threatTrend, sessionHabits, sessionHabitsComment, weakestAnswer } from "../lib/threatReading";
+import { THREAT_READING_KEY, loadThreatReading, missedSignals, recordThreatAnswer,threatAdvice, threatTrend, sessionHabits, sessionHabitsComment, weakestAnswer } from "../lib/threatReading";
 
 describe("threatReading", () => {
   beforeEach(() => localStorage.clear());
@@ -26,6 +26,23 @@ describe("threatReading", () => {
   it("repart de zéro sur un stockage inattendu", () => {
     localStorage.setItem(THREAT_READING_KEY, JSON.stringify({ calm: { right: 9, total: 2 }, mate: "x", log: [{ kind: "x" }, { kind: "mate", correct: true, at: 1 }] }));
     expect(loadThreatReading()).toEqual({ mate: { right: 0, total: 0 }, capture: { right: 0, total: 0 }, calm: { right: 2, total: 2 }, weakness: { right: 0, total: 0 }, refutation: { right: 0, total: 0 }, why: { right: 0, total: 0 }, predict: { right: 0, total: 0 }, candidates: { right: 0, total: 0 }, visualize: { right: 0, total: 0 }, log: [{ kind: "mate", correct: true, at: 1 }] });
+  });
+
+  it("keeps a missed signal until it is found twice in a row", () => {
+    const answer = (signal: "fork" | "pin", correct: boolean) => recordThreatAnswer("weakness", correct, 1, signal);
+    const missed = () => [...missedSignals(loadThreatReading().log)];
+    answer("pin", true);
+    answer("fork", false);
+    expect(missed()).toEqual(["fork"]);
+    answer("fork", true);
+    answer("fork", false);
+    answer("fork", true);
+    expect(missed()).toEqual(["fork"]);
+    answer("fork", true);
+    expect(missed()).toEqual([]);
+    // A quiet position names no signal: nothing to bring back.
+    recordThreatAnswer("weakness", false, 1, null);
+    expect(missed()).toEqual([]);
   });
 
   const answers = (...runs: [number, boolean][]) => runs.flatMap(([count, correct]) => Array.from({ length: count }, (_, at) => ({ kind: "calm" as const, correct, at })));

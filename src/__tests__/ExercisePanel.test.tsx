@@ -57,7 +57,14 @@ function drawArrow(from: string, to: string) {
   fireEvent.mouseUp(screen.getByTestId(`sq-${to}`), { button: 2 });
 }
 
+/** “Vois-tu un signal tactique ?” comes first when it is asked: any answer moves on to the next step. */
+function closeSignal() {
+  const group = screen.queryByRole("group", { name: "Vois-tu un signal tactique ?" });
+  if (group) fireEvent.click(within(group).getAllByRole("button")[0]);
+}
+
 function closeCandidates(from: string, to: string) {
+  closeSignal();
   const done = screen.queryByRole("button", { name: "Valider" }) as HTMLButtonElement | null;
   if (!done) return;
   if (done.disabled) drawArrow(from, to);
@@ -134,8 +141,8 @@ describe("ExercisePanel : parcours d'un exercice", () => {
   });
 
   it("demande d'abord tes échecs et tes prises, puis dit ceux qui manquaient", async () => {
-    // Rxd4 takes the queen, Ra8+ gives check: the solution is a capture, Galahad asks for the forced moves before the move.
-    const forcing = { ...move, san: "Kf1", uci: "e1f1", fenBefore: "4k3/8/8/8/3q4/8/8/R2RK3 w - - 0 1", bestUci: "d1d4", bestSan: "Rxd4", pv: ["d1d4"] } as ReviewMove;
+    // Rxd4 takes the queen, Ra8+ gives check: the solution is the check, no signal to find, Galahad asks for the forced moves before the move.
+    const forcing = { ...move, san: "Kf1", uci: "e1f1", fenBefore: "4k3/8/8/8/3q4/8/8/R2RK3 w - - 0 1", bestUci: "a1a8", bestSan: "Ra8+", pv: ["a1a8"] } as ReviewMove;
     render(<ExercisePanel move={forcing} onClose={vi.fn()} onAttemptRecorded={vi.fn()} />);
     const done = await screen.findByRole("button", { name: "Valider" });
     drawArrow("a1", "a2");
@@ -152,7 +159,7 @@ describe("ExercisePanel : parcours d'un exercice", () => {
   });
 
   it("tout tracé puis Valider : Galahad conclut et donne le trait", async () => {
-    const forcing = { ...move, san: "Kf1", uci: "e1f1", fenBefore: "4k3/8/8/8/3q4/8/8/R2RK3 w - - 0 1", bestUci: "d1d4", bestSan: "Rxd4", pv: ["d1d4"] } as ReviewMove;
+    const forcing = { ...move, san: "Kf1", uci: "e1f1", fenBefore: "4k3/8/8/8/3q4/8/8/R2RK3 w - - 0 1", bestUci: "a1a8", bestSan: "Ra8+", pv: ["a1a8"] } as ReviewMove;
     render(<ExercisePanel move={forcing} onClose={vi.fn()} onAttemptRecorded={vi.fn()} />);
     const done = await screen.findByRole("button", { name: "Valider" });
     drawArrow("a1", "a8");
@@ -160,6 +167,16 @@ describe("ExercisePanel : parcours d'un exercice", () => {
     expect(await screen.findByText(/Vu : Txd4\./)).toBeInTheDocument();
     fireEvent.click(done);
     expect(await screen.findByLabelText(/Tu les as tous vus\. Trait aux Blancs\. À toi de jouer\./)).toBeInTheDocument();
+  });
+
+  it("ne fait pas retracer en flèches ce que le signal tactique vient de montrer", () => {
+    // The same position with Rxd4 as the solution: the hanging queen is the signal.
+    const hanging = { ...move, san: "Kf1", uci: "e1f1", fenBefore: "4k3/8/8/8/3q4/8/8/R2RK3 w - - 0 1", bestUci: "d1d4", bestSan: "Rxd4", pv: ["d1d4"] } as ReviewMove;
+    render(<ExercisePanel move={hanging} onClose={vi.fn()} onAttemptRecorded={vi.fn()} />);
+    expect(screen.getByRole("group", { name: "Vois-tu un signal tactique ?" })).toBeInTheDocument();
+    closeSignal();
+    expect(screen.queryByRole("button", { name: "Valider" })).not.toBeInTheDocument();
+    expect(screen.queryByText(/Trace les flèches/)).not.toBeInTheDocument();
   });
 
   it("donne un sujet aux raisons qui commencent par un verbe", async () => {
@@ -199,30 +216,16 @@ describe("ExercisePanel : parcours d'un exercice", () => {
     expect(screen.getByText(/Motif : Fourchette/)).toBeInTheDocument();
   });
 
-  it("où est sa faiblesse : rien ne menace, Galahad demande la pièce adverse mal gardée", async () => {
-    const fen = "2b1k2r/8/p7/3n4/8/8/8/3R2K1 w - - 0 1";
-    const hanging = { ...move, san: "Kh1", uci: "g1h1", fenBefore: fen, bestUci: "d1d5", bestSan: "Rxd5", pv: ["d1d5"] } as ReviewMove;
-    const random = vi.spyOn(Math, "random").mockReturnValue(0.5);
-    render(<ExercisePanel move={hanging} onClose={vi.fn()} onAttemptRecorded={vi.fn()} />);
-    await screen.findByRole("button", { name: "Autre réponse" });
-    random.mockRestore();
-    for (const name of ["A", "B", "C"]) expect(screen.getByRole("button", { name })).toHaveTextContent(name);
-    expect(screen.getByLabelText(/^Rien d’immédiat ne te menace\. Où est sa faiblesse \?/)).toBeInTheDocument();
-    fireEvent.click(screen.getByRole("button", { name: "B" }));
-    await waitFor(() => expect(screen.getByRole("log").textContent).toMatch(/Non : regarde son cavalier d5\. Son cavalier d5 n’a aucun défenseur\./));
-    expect(screen.queryByRole("button", { name: "Autre réponse" })).toBeNull();
-  });
-
-  it("où est sa faiblesse : cliquer la pièce sur l'échiquier répond comme son bouton", async () => {
+  it("signal tactique : rien ne menace, Galahad demande s’il y en a un et entoure la pièce en prise", async () => {
     const fen = "2b1k2r/8/p7/3n4/8/8/8/3R2K1 w - - 0 1";
     const hanging = { ...move, san: "Kh1", uci: "g1h1", fenBefore: fen, bestUci: "d1d5", bestSan: "Rxd5", pv: ["d1d5"] } as ReviewMove;
     render(<ExercisePanel move={hanging} onClose={vi.fn()} onAttemptRecorded={vi.fn()} />);
-    await screen.findByRole("button", { name: "Autre réponse" });
-    fireEvent.click(screen.getByTestId("sq-e2")); // a square without a question: nothing happens
-    expect(screen.getByRole("button", { name: "Autre réponse" })).toBeInTheDocument();
-    fireEvent.click(screen.getByTestId("sq-d5"));
-    await waitFor(() => expect(screen.queryByRole("button", { name: "Autre réponse" })).toBeNull());
-    expect(screen.getByRole("log").textContent).toMatch(/cavalier d5/);
+    const group = await screen.findByRole("group", { name: "Vois-tu un signal tactique ?" });
+    expect(screen.getByLabelText(/^Rien d’immédiat ne te menace. Vois-tu un signal tactique ?/)).toBeInTheDocument();
+    const none = within(group).getAllByRole("button").find((button) => /Aucun signal/.test(button.textContent ?? ""))!;
+    fireEvent.click(none);
+    await waitFor(() => expect(screen.getByRole("log").textContent).toMatch(/Non : son cavalier d5 est en prise. À toi de calculer./));
+    expect(screen.queryByRole("group", { name: "Vois-tu un signal tactique ?" })).toBeNull();
   });
 
   it("pourquoi ça marche : nomme le leurre choisi", async () => {
@@ -258,9 +261,10 @@ describe("ExercisePanel : parcours d'un exercice", () => {
     const twoBest = { ...move, san: "Nxc3", uci: "e2c3", fenBefore: "4k3/8/8/8/1B6/2r5/4N3/4K3 w - - 0 1", bestUci: "b4c3", bestSan: "Bxc3", pv: ["b4c3", "e8d7"] } as ReviewMove;
     engineResults.push(evaluation(300, ["e2c3", "e8d7"]), evaluation(-300, ["e8d7", "c3d5"]));
     render(<ExercisePanel move={twoBest} onClose={vi.fn()} onAttemptRecorded={vi.fn()} />);
+    // The signal question (rook en prise) is answered before the move: the theme is not asked again.
     play("e2", "c3");
-    await answerWhy();
-    fireEvent.click(screen.getByRole("button", { name: "Voir la ligne recommandée" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Voir la ligne recommandée" }));
+    expect(screen.queryByRole("group", { name: "Quel est le thème tactique ?" })).toBeNull();
     expect(await screen.findByLabelText(/Tu as joué Cxc3\./)).toBeInTheDocument();
     expect(screen.queryByLabelText(/Fxc3/)).toBeNull();
   });

@@ -11,7 +11,7 @@ import type { ReviewMove } from "../../lib/types";
  * “Before playing, show your checks and captures”: once per exercise, the player plays each of their forced moves on the board
  * (the piece goes back, an arrow stays), then “Valider” (never triggered on its own: otherwise the end would reveal the number of moves). Galahad says which ones were missing; the answer counts as a habit.
  */
-export function useCandidateMoves({ move, fen, message, ready, setMessage, mobile = false, cued = false, tipTaught = false }: {
+export function useCandidateMoves({ move, fen, message, ready, setMessage, mobile = false, cued = false, tipTaught = false, skip = false }: {
   move: ReviewMove;
   fen: string;
   message: string;
@@ -24,8 +24,10 @@ export function useCandidateMoves({ move, fen, message, ready, setMessage, mobil
   cued?: boolean;
   /** An animated tip already shows the gesture: the bubble does not describe it. */
   tipTaught?: boolean;
+  /** Another question already covers this exercise: the arrows are not asked. */
+  skip?: boolean;
 }) {
-  const all = useMemo(() => candidateExercise(move), [move]);
+  const all = useMemo(() => (skip ? null : candidateExercise(move)), [move, skip]);
   const [found, setFound] = useState<string[]>([]);
   const [note, setNote] = useState<string | null>(null);
   // “Valider” stays greyed out as long as no move is drawn (even a wrong one: otherwise, whoever sees nothing would be stuck).

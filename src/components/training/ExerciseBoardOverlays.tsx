@@ -58,7 +58,6 @@ export default function ExerciseBoardOverlays({
   /** Indexes of the answers already refused: their arrow is no longer drawn. */
   refusedChoices?: number[];
   /** “Tes échecs et tes prises ?”: the moves shown by the player, then those that were missing. */
-  /** “Où est sa faiblesse ?”: a coloured lettered badge on the piece of each answer. */
   candidateArrows?: { found: string[]; missed: string[] } | null;
   /** Arrow being drawn during a drag (arrow exercises), from the piece's square to the hovered square. */
   dragArrow?: string | null;

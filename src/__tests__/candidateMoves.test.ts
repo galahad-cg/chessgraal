@@ -16,7 +16,9 @@ describe("forcingMoves", () => {
 describe("candidateExercise", () => {
   it("pose la question quand la solution est un échec ou une prise", () => {
     expect(candidateExercise(position(twoForcing, "d1d4"))?.length).toBe(2);
-    expect(trainsAnswerKind(position(twoForcing, "d1d4"), "candidates")).toBe(true);
+    expect(trainsAnswerKind(position(twoForcing, "a1a8"), "candidates")).toBe(true);
+    // Taking the hanging queen is the signal question's job: the arrows are not asked then.
+    expect(trainsAnswerKind(position(twoForcing, "d1d4"), "candidates")).toBe(false);
   });
 
   it("se tait quand la solution est un coup calme ou qu'il n'y a qu'un coup forcé", () => {

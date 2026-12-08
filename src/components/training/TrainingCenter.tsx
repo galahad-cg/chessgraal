@@ -31,8 +31,8 @@ import RepertoireTrainer from "./RepertoireTrainer";
 import { loadRepertoireState, pickRepertoire, repertoireToMove } from "../../lib/repertoire";
 import { ENDGAME_GOAL_LABELS,ENDGAME_SESSION_SIZE, endgameToMove, loadEndgameState, loadEndgames, pickEndgames, type EndgameDrill } from "../../lib/endgames";
 import { dailyStatus, loadDailyState } from "../../lib/puzzleModes";
-import { loadThreatReading, sessionHabits, sessionHabitsComment, weakestAnswer } from "../../lib/threatReading";
-import { trainsAnswerKind } from "../../lib/habitFocus";
+import { loadThreatReading, missedSignals, sessionHabits, sessionHabitsComment, weakestAnswer } from "../../lib/threatReading";
+import { showsSignal, trainsAnswerKind } from "../../lib/habitFocus";
 import OpeningStats from "./OpeningStats";
 import EndgameStats from "./EndgameStats";
 import { endgameCostLine } from "../../lib/endgameStats";
@@ -392,8 +392,10 @@ function TrainingCenter({ active = true, sessionRequest = null, onOpenGame, onBa
     // Adaptive selection: due reviews first, then the current level, a little easier and a little harder.
     const freshAdaptive = loadAdaptive();
     const assessment = assessLevel(freshAdaptive.log);
-    // Galahad's least successful question: the positions that ask it come first in each level.
-    const weakAnswer = weakestAnswer(loadThreatReading());
+    // The missed signals, then Galahad's least successful question: their positions come first in each level.
+    const reading = loadThreatReading();
+    const missed = missedSignals(reading.log);
+    const weakAnswer = weakestAnswer(reading);
     const { picks } = buildAdaptiveSession(
       pool.map((item) => ({
         item,
@@ -401,7 +403,9 @@ function TrainingCenter({ active = true, sessionRequest = null, onOpenGame, onBa
         difficulty: levelOfItem(item),
         attempted: Boolean(item.attempted),
         dueAt: item.dueAt ?? null,
-        habit: weakAnswer !== null && trainsAnswerKind(item.move as ReviewMove, weakAnswer),
+        // Getters: reading the board takes time, only the positions the draw examines pay it.
+        get habit() { return weakAnswer !== null && trainsAnswerKind(item.move as ReviewMove, weakAnswer); },
+        get missed() { return missed.size > 0 && showsSignal(item.move as ReviewMove, missed); },
       })),
       assessment.level,
       Date.now(),
@@ -631,7 +635,7 @@ function TrainingCenter({ active = true, sessionRequest = null, onOpenGame, onBa
   }
   /** “Ateliers” hub: a mixed session of problems or endgames, the problem of the day, the timer and the traps. */
   function atelierActions() {
-    const puzzleMoves = () => puzzleBank ? pickPuzzles(puzzleBank, loadPuzzleState(), { theme: null }).flatMap((puzzle) => puzzleToMove(puzzle) ?? []) : [];
+    const puzzleMoves = () => puzzleBank ? pickPuzzles(puzzleBank, loadPuzzleState(), { missed: missedSignals(loadThreatReading().log) }).flatMap((puzzle) => puzzleToMove(puzzle) ?? []) : [];
     const endgameMoves = () => endgameBank ? pickEndgames(endgameBank, loadEndgameState(), { family: null }).flatMap((drill) => endgameToMove(drill) ?? []) : [];
     const launch = (moves: ReviewMove[], kind: "puzzle" | "endgame") => { if (moves.length) launchBankSession(moves, kind); };
     const puzzlePaused = !sessionActive && leftIn("puzzle") > 0;

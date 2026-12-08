@@ -16,6 +16,7 @@ import { useTouchBoardArrows } from "./hooks/useTouchBoardArrows";
 import { useTrainingMount } from "./hooks/useTrainingMount";
 import { useRouteSync } from "./hooks/useRouteSync";
 import { useAndroidBack } from "./hooks/useAndroidBack";
+import { closeTopLayer } from "./hooks/useBackToClose";
 import { useAnalysisRunner } from "./hooks/useAnalysisRunner";
 import { useGameSync } from "./hooks/useGameSync";
 import { isAnalysisDepth, loadAnalysisDepth, saveAnalysisDepth, type AnalysisDepth } from "./lib/analysisDepth";
@@ -275,10 +276,9 @@ export default function App() {
   }
 
   useRouteSync({ activeTab, index, result, openGameIdRef, reviewOrigin, applyRoute });
-  // Android back button: closes the confirmation or the settings, then goes up one screen like the Back button.
+  // Android back button: closes the open window or menu, then goes up one screen like the Back button.
   useAndroidBack(() => {
-    if (confirmingReset) { setConfirmingReset(false); return true; }
-    if (settingsOpen) { setSettingsOpen(false); setSettingsClosing(false); setHighlightPlayer(false); return true; }
+    if (closeTopLayer()) return true;
     if (back) { back.go(); return true; }
     return false;
   });

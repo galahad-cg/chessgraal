@@ -1,16 +1,18 @@
 import type { ThreatKind } from "./hints";
 import { L } from "./hints/core";
 import { readStoredJson } from "./storageSafety";
+import type { TacticThemeId } from "./tacticThemes";
 
 /** Storage key for the answers to Galahad's questions: “What does the opponent want?” per type of position, then the other habits. */
 export const THREAT_READING_KEY = "chessgraal-threat-reading-v1";
 
-/** The other thinking habits: “Where is their weakness?”, “What does the opponent reply?” (after a refused move), “What is the tactical theme?”, “Your checks and captures?”. */
+/** The other thinking habits: “Do you see a tactical signal?” (“weakness”), “What does the opponent reply?” (after a refused move), “What is the tactical theme?”, “Your checks and captures?”. */
 export type HabitKind = "weakness" | "refutation" | "why" | "predict" | "candidates" | "visualize";
 export type AnswerKind = ThreatKind | HabitKind;
 export type ThreatTally = { right: number; total: number };
 export type ThreatTallies = Record<ThreatKind, ThreatTally>;
-export type ThreatAnswer = { kind: AnswerKind; correct: boolean; at: number };
+/** `signal`: for “Do you see a tactical signal?”, the one there was to find. */
+export type ThreatAnswer = { kind: AnswerKind; correct: boolean; at: number; signal?: TacticThemeId };
 /** `log` keeps the latest dated answers, from the oldest to the most recent; the totals are never truncated. */
 export type ThreatReading = ThreatTallies & Record<HabitKind, ThreatTally> & { log: ThreatAnswer[] };
 export type ThreatTrend = { window: number; recent: number; previous: number; direction: "better" | "stable" | "worse"; series: number[] };
@@ -26,6 +28,8 @@ export type Habit = keyof typeof HABITS;
 /** Below this, a rate says nothing yet. */
 const MIN_ANSWERS = 5;
 const WEAK_RATE = 0.7;
+/** A missed signal counts as regained after this many right answers in a row. */
+const SIGNAL_REGAINED = 2;
 const LOG_LIMIT = 200;
 const TREND_WINDOW = 20;
 const TREND_MIN_WINDOW = 10;
@@ -36,7 +40,7 @@ const ADVICE: Record<AnswerKind, string> = {
   mate: "Des mats en un t’échappent : avant de jouer, regarde d’abord les échecs de l’adversaire.",
   capture: "Des prises gagnantes t’échappent : compte les attaquants et les défenseurs de tes pièces attaquées.",
   calm: "Tu vois des menaces qui n’existent pas : une pièce attaquée mais bien défendue ne risque rien.",
-  weakness: "Ses pièces mal gardées t’échappent : compte aussi les attaquants et les défenseurs de son côté.",
+  weakness: "Les signaux tactiques t’échappent : avant de calculer, cherche chez lui pièce en prise, roi exposé, fourchette, clouage et défenseur surchargé.",
   refutation: "Sa réponse à ton coup t’échappe : avant de valider, regarde ses échecs et ses prises.",
   why: "Tu trouves le coup sans toujours nommer le motif : demande-toi quelle pièce travaille et contre quoi.",
   predict: "Ses coups dans les lignes te surprennent : à sa place, regarde d’abord tes échecs, tes prises et tes menaces.",
@@ -64,13 +68,13 @@ export function loadThreatReading(): ThreatReading {
   return { mate: tally("mate"), capture: tally("capture"), calm: tally("calm"), weakness: tally("weakness"), refutation: tally("refutation"), why: tally("why"), predict: tally("predict"), candidates: tally("candidates"), visualize: tally("visualize"), log };
 }
 
-export function recordThreatAnswer(kind: AnswerKind, correct: boolean, now: number = Date.now()) {
+export function recordThreatAnswer(kind: AnswerKind, correct: boolean, now: number = Date.now(), signal?: TacticThemeId | null) {
   const reading = loadThreatReading();
   const tally = reading[kind];
   const next = {
     ...reading,
     [kind]: { right: tally.right + (correct ? 1 : 0), total: tally.total + 1 },
-    log: [...reading.log, { kind, correct, at: now }].slice(-LOG_LIMIT),
+    log: [...reading.log, { kind, correct, at: now, ...(signal ? { signal } : {}) }].slice(-LOG_LIMIT),
   };
   try {
     localStorage.setItem(THREAT_READING_KEY, JSON.stringify(next));
@@ -87,6 +91,18 @@ export function weakestAnswer(reading: ThreatTallies & Partial<Record<HabitKind,
     .filter((kind) => kind !== "visualize" && reading[kind])
     .filter((kind) => reading[kind]!.total >= MIN_ANSWERS && rate(kind) < WEAK_RATE)
     .sort((first, second) => rate(first) - rate(second))[0] ?? null;
+}
+
+/** The tactical signals missed and not yet regained: the sessions bring back positions that show them. */
+export function missedSignals(log: ThreatAnswer[]): Set<TacticThemeId> {
+  // Right answers still owed, per signal.
+  const owed = new Map<TacticThemeId, number>();
+  for (const { signal, correct } of log) {
+    if (!signal) continue;
+    if (!correct) owed.set(signal, SIGNAL_REGAINED);
+    else if (owed.has(signal)) owed.set(signal, owed.get(signal)! - 1);
+  }
+  return new Set([...owed].filter(([, left]) => left > 0).map(([signal]) => signal));
 }
 
 /** Advice on the least successful question. */
@@ -115,7 +131,7 @@ export function sessionHabits(log: ThreatAnswer[], since: number): HabitSession[
 
 const SESSION_BETTER: Record<Habit, () => string> = {
   threat: () => L("Tu as mieux lu ses menaces que d’habitude.", "You read their threats better than usual."),
-  weakness: () => L("Tu as mieux repéré ses faiblesses que d’habitude.", "You spotted their weaknesses better than usual."),
+  weakness: () => L("Tu as mieux repéré les signaux tactiques que d’habitude.", "You spotted the tactical signals better than usual."),
   refutation: () => L("Tu as mieux vu ses réponses à tes coups que d’habitude.", "You saw their replies to your moves better than usual."),
   why: () => L("Tu as mieux nommé les motifs que d’habitude.", "You named the motifs better than usual."),
   predict: () => L("Tu as mieux deviné ses coups dans les lignes que d’habitude.", "You guessed their moves in the lines better than usual."),
@@ -124,7 +140,7 @@ const SESSION_BETTER: Record<Habit, () => string> = {
 };
 const SESSION_WORSE: Record<Habit, () => string> = {
   threat: () => L("Ses menaces t’ont échappé plus que d’habitude : avant de jouer, regarde d’abord ses échecs et ses prises.", "Their threats slipped past you more than usual: before moving, look at their checks and captures first."),
-  weakness: () => L("Ses faiblesses t’ont échappé plus que d’habitude : compte aussi les attaquants et les défenseurs de son côté.", "Their weaknesses slipped past you more than usual: count attackers and defenders on their side too."),
+  weakness: () => L("Des signaux tactiques t’ont échappé plus que d’habitude : cherche pièce en prise, roi exposé, fourchette, clouage, défenseur surchargé.", "Tactical signals slipped past you more than usual: look for a hanging piece, an exposed king, a fork, a pin, an overloaded defender."),
   refutation: () => L("Ses réponses à tes coups t’ont échappé plus que d’habitude : avant de valider, regarde ses échecs et ses prises.", "Their replies to your moves slipped past you more than usual: before confirming, look at their checks and captures."),
   why: () => L("Les motifs ont été plus durs à nommer que d’habitude : demande-toi quelle pièce travaille et contre quoi.", "Motifs were harder to name than usual: ask yourself which piece is working and against what."),
   predict: () => L("Ses coups dans les lignes t’ont plus surpris que d’habitude : à sa place, regarde d’abord tes échecs, tes prises et tes menaces.", "Their moves in the lines surprised you more than usual: in their shoes, look at your checks, captures and threats first."),

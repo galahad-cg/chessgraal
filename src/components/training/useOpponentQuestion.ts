@@ -1,8 +1,9 @@
 import { useMemo, useState } from "react";
 import { Chess, type Square } from "chess.js";
 import { useMoveInput } from "../../hooks/useMoveInput";
-import { exerciseQuestion, opponentTurnFen, weaknessQuestion, type OpponentChoice } from "../../lib/hints";
+import { exerciseQuestion, opponentTurnFen, type OpponentChoice } from "../../lib/hints";
 import { L } from "../../lib/hints/core";
+import { signalQuestion } from "../../lib/tacticSignals";
 import { recordThreatAnswer } from "../../lib/threatReading";
 import type { ReviewMove } from "../../lib/types";
 import { nextQuestionLine } from "./exerciseHelpers";
@@ -83,26 +84,32 @@ export function useOpponentQuestion({ move, fen, inMateSequence, hintLevel, mess
   // Real move shown after the right answer “?”: the arrow is the colour of the right answers, not red like a missed threat.
   const reveal = question && showArrows && !revealDismissed ? (message === revealFor?.text ? (question.kind === "calm" && revealFor.choice.revealed ? revealFor.choice.reveal ?? null : question.reveal) : message === shownTruth ? { ...question.reveal, correct: true } : null) : null;
 
-  // Mirror question “Où est sa faiblesse ?” when nothing threatens: after a well-answered “Rien d’immédiat”, or straight away if the threat question does not arise.
-  const weakness = useMemo(() => (inMateSequence || move.puzzle || move.endgame || move.repertoire ? null : weaknessQuestion(move.fenBefore, move.bestUci)), [move.fenBefore, move.bestUci, move.puzzle, move.endgame, move.repertoire, inMateSequence]);
-  const [weaknessAnswered, setWeaknessAnswered] = useState(false);
-  const asksWeakness = weakness !== null && !weaknessAnswered && hintLevel === 0 && !checking && !finished && !showSolution && !hasWrong && !exploring && stepIndex === 0
+  // “Vois-tu un signal tactique ?” when nothing threatens: after a well-answered “Rien d’immédiat”, or straight away if the threat question does not arise.
+  const signal = useMemo(() => (inMateSequence || move.puzzle || move.endgame || move.repertoire ? null : signalQuestion(move)), [move, inMateSequence]);
+  const [signalAnswered, setSignalAnswered] = useState(false);
+  const asksSignal = signal !== null && !signalAnswered && hintLevel === 0 && !checking && !finished && !showSolution && !hasWrong && !exploring && stepIndex === 0
     && (question ? question.kind === "calm" && questionAnswered && message === question.confirmed : !message);
-  const weaknessLine = question
-    ? L("Oui, rien d’immédiat. Et chez lui, où est la faiblesse ?", "Yes, nothing immediate. And on their side, where is the weakness?")
-    : L("Rien d’immédiat ne te menace. Où est sa faiblesse ?", "Nothing immediate threatens you. Where is their weakness?");
-  function answerWeakness(choice: OpponentChoice) {
-    if (!weakness) return;
-    recordThreatAnswer("weakness", choice.correct);
-    setWeaknessAnswered(true);
-    setMessage(choice.correct ? weakness.confirmed : weakness.revealed);
+  const signalLine = question
+    ? L("Oui, rien d’immédiat. Et chez lui, vois-tu un signal tactique\u00a0?", "Yes, nothing immediate. And on their side, do you see a tactical signal?")
+    : L("Rien d’immédiat ne te menace. Vois-tu un signal tactique chez lui\u00a0?", "Nothing immediate threatens you. Do you see a tactical signal on their side?");
+  // The signal question is on this exercise's path (a wrong “Rien d’immédiat” leaves it): its answer shows what to strike,
+  // so the checks-and-captures arrows would only draw the same thing again.
+  const signalOnPath = signal !== null && (!question || (question.kind === "calm" && revealFor === null));
+  function answerSignal(choice: OpponentChoice) {
+    if (!signal) return;
+    // Stored under the former “weakness” key: same habit, the history is kept.
+    recordThreatAnswer("weakness", choice.correct, Date.now(), signal.theme);
+    setSignalAnswered(true);
+    setMessage(choice.correct ? signal.confirmed : signal.revealed);
   }
+  // The pieces concerned stay marked as long as Galahad talks about them.
+  const signalSquares = showArrows && signal && signalAnswered && (message === signal.confirmed || message === signal.revealed) ? signal.squares : [];
   // Retrying asks both questions again.
-  const resetQuestions = (answered: boolean) => { setQuestionAnswered(answered); if (!answered) { setWeaknessAnswered(false); setRefusedAt({ fen: "", indexes: [] }); } };
+  const resetQuestions = (answered: boolean) => { setQuestionAnswered(answered); if (!answered) { setSignalAnswered(false); setRefusedAt({ fen: "", indexes: [] }); } };
   // “Réessayer” after a wrong answer, as long as nothing was played: the question is asked again without the refused choices.
   const retry = question !== null && questionAnswered && revealFor !== null && hintLevel === 0 && !checking && !finished && !showSolution && !hasWrong && !exploring && stepIndex === 0
     ? () => { setQuestionAnswered(false); setRevealFor(null); setShownTruth(null); setMessage(""); }
     : null;
 
-  return { retry, refused, weakness, weaknessAnswered, asksWeakness, weaknessLine, answerWeakness, question, questionLine, questionAnswered, setQuestionAnswered: resetQuestions, revealFor, asksQuestion, askInput, isAskPiece, askTargets, answerQuestion, reveal, dismissReveal: () => setRevealDismissed(true) };
+  return { retry, refused, signal, signalOnPath, signalAnswered, asksSignal, signalLine, answerSignal, signalSquares, question, questionLine, questionAnswered, setQuestionAnswered: resetQuestions, revealFor, asksQuestion, askInput, isAskPiece, askTargets, answerQuestion, reveal, dismissReveal: () => setRevealDismissed(true) };
 }

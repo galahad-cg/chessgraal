@@ -15,6 +15,7 @@ import { BOARD_PIECE_THEME_OPTIONS, boardPiecesForTheme, isBoardPieceTheme, type
 import { APP_THEME_OPTIONS, COACH_STYLE_OPTIONS, isAppTheme, isCoachStyle, isLightAppTheme, type ReviewSettings } from "../lib/reviewSettings";
 import ChoiceChips from "./ChoiceChips";
 import { DEPTH_CHOICES, depthName } from "./depthName";
+import { useBackToClose } from "../hooks/useBackToClose";
 import { useFocusTrap } from "../hooks/useFocusTrap";
 import { CoachAvatarBadge } from "./training/ExerciseFeedback";
 import { canRemindTraining, syncTrainingReminder } from "../lib/trainingReminder";
@@ -166,6 +167,7 @@ export default function SettingsView({
     if (slide) setClosing(true);
     else onClose();
   };
+  useBackToClose(close);
   const unlockScroll = (view: HTMLElement) => {
     const panel = view.querySelector<HTMLElement>(".game-settings-panel");
     if (panel) panel.style.overflowY = "";
