@@ -5,9 +5,9 @@ import { FastForward, Flag, Play, RotateCcw } from "lucide-react";
 import { Chessboard } from "react-chessboard";
 import { MoveStripBar, lineStripItems } from "../MoveStrip";
 import CoachSays from "./CoachSays";
+import { isTypingTarget } from "../../lib/keyboard";
 import { useSettings } from "../../hooks/useSettings";
 import { useBoardSound } from "../../hooks/useBoardSound";
-import { useIdleStage } from "../../hooks/useIdleStage";
 import { useMoveInput } from "../../hooks/useMoveInput";
 import { useSquareAnnotations } from "../../hooks/useSquareAnnotations";
 import { BASE_BOARD_OPTIONS, boardIsMeasurable } from "../../lib/boardTheme";
@@ -22,6 +22,7 @@ import { acquireEngine, type EngineLease } from "../../lib/enginePool";
 import { cacheEvaluation, getCachedEvaluation } from "../../lib/evaluationCache";
 import { formatNumber } from "../../i18n";
 import { L } from "../../lib/hints/core";
+import { givenMove, opponentThreat } from "../../lib/hints/moveIdea";
 import { englishFamilyName, openingName, variationName } from "../../lib/openings";
 import { FEATURED_FAMILIES, openingIdea, positionVerdict } from "../../lib/openingIdeas";
 import {
@@ -35,6 +36,9 @@ import { useActionShortcuts } from "../../hooks/useActionShortcuts";
 import SearchField from "../SearchField";
 import SelectField from "../SelectField";
 import { SegmentedControl } from "../SegmentedControl";
+import FavoriteButton from "./FavoriteButton";
+import MyTraining, { DrillEntry } from "./MyTraining";
+import { favoriteId, loadFavorites, toggleOpeningFavorite, type OpeningFavorite } from "../../lib/favorites";
 
 type Color = "w" | "b";
 /** `sans`: the moves played since the start; `bookEnd`: number of half-moves at the end of theory (null while still in the book). */
@@ -42,6 +46,8 @@ type Session = {
   family: BookFamily; variation: string | null; color: Color; sans: string[];
   bookEnd: number | null; errors: number; hint: 0 | 1 | 2; reveal: string | null; message: { text: string; tone: "warning" | "neutral" } | null;
   extra: number; ended: boolean; recorded: boolean;
+  /** Free play only: number of moves on the board after stepping back; null = the latest position. */
+  view: number | null;
 };
 
 /** Half-moves played freely against Stockfish after the theory, before Galahad's conclusion (“Continuer” adds as many). */
@@ -86,18 +92,21 @@ function replay(sans: readonly string[]): Replay {
  * on both sides (the opponent varies), then Stockfish takes over for a few moves and Galahad concludes on the evaluation.
  * `focus`: opening coming from the Diagnosis (French or English name of the family), which preselects family and side.
  */
-export default function OpeningLearner({ stage = null, busy = false, focus = null, onBack }: {
+export default function OpeningLearner({ stage = null, busy = false, focus = null, onBack, onRunChange }: {
   stage?: HTMLElement | null; busy?: boolean; focus?: { opening: string; color: Color; at: number } | null;
   onBack?: (back: { label: string; go: () => void } | null) => void;
+  onRunChange?: (running: boolean) => void;
 }) {
   const settings = useSettings();
   const pieces = useMemo(() => boardPiecesForTheme(settings.pieceTheme), [settings.pieceTheme]);
   const [families, setFamilies] = useState<BookFamily[] | null>(null);
   const [study, setStudy] = useState(loadOpeningStudy);
+  const [favorites, setFavorites] = useState(loadFavorites);
   const [listColor, setListColor] = useState<Color>("w");
   const [search, setSearch] = useState("");
   const [selected, setSelected] = useState<{ family: BookFamily; variation: string | null } | null>(null);
   const [session, setSession] = useState<Session | null>(null);
+  const [drilling, setDrilling] = useState(false);
   const { annotatedSquares, toggleSquareAnnotation, clearAnnotations } = useSquareAnnotations();
   const { playBoardSound } = useBoardSound(true, 1.0);
   const lease = useRef<EngineLease | null>(null);
@@ -117,6 +126,7 @@ export default function OpeningLearner({ stage = null, busy = false, focus = nul
     handledFocus.current = focus.at;
     const family = findFamily(families, englishFamilyName(focus.opening));
     setSession(null);
+    setDrilling(false);
     setListColor(focus.color);
     if (family) setSelected({ family, variation: null });
   }, [focus, families]);
@@ -138,13 +148,46 @@ export default function OpeningLearner({ stage = null, busy = false, focus = nul
   const node: BookNode | null = session && tree && session.bookEnd === null ? nodeAt(tree, session.sans) : null;
   const freePlayed = session && session.bookEnd !== null ? session.sans.length - session.bookEnd : 0;
   const finished = Boolean(session && (session.ended || over || (session.bookEnd !== null && userToMove && freePlayed >= FREE_PLIES + session.extra)));
-  const userTurn = Boolean(session && !finished && userToMove);
+  // Stepped back in free play: the board shows an earlier position, from which another move can be tried (never back inside the theory).
+  const view = session?.view ?? steps.length;
+  const atEnd = view === steps.length;
+  const shownFen = fens[view];
+  const shownTurn = shownFen.split(" ")[1];
+  const userTurn = Boolean(session && (atEnd ? !finished && userToMove : session.bookEnd !== null && view >= session.bookEnd && shownTurn === color));
   const inSession = Boolean(session);
   // Session or selection card: the “‹ Ouvertures” bar leaves it.
   const inSubScreen = inSession || Boolean(selected);
 
-  useIdleStage(stage, !session);
-  useEffect(() => { clearAnnotations(); }, [fen, clearAnnotations]);
+  const running = Boolean(session) || drilling;
+  useEffect(() => { onRunChange?.(running); return () => onRunChange?.(false); }, [running, onRunChange]);
+  useEffect(() => { clearAnnotations(); }, [shownFen, clearAnnotations]);
+
+  // One step along the game; reread at every render, so up to date when a held press repeats it.
+  const stepRef = useRef<(delta: number) => void>(() => {});
+  stepRef.current = (delta) => {
+    const next = Math.min(steps.length, Math.max(0, view + delta));
+    if (next === view) return;
+    playBoardSound(delta > 0 ? soundKindForMove(steps[view].san) : "move");
+    setSession((state) => {
+      if (!state) return state;
+      const target = Math.min(state.sans.length, Math.max(0, (state.view ?? state.sans.length) + delta));
+      return { ...state, view: target === state.sans.length ? null : target };
+    });
+  };
+
+  // Free play: ← / → browse the moves like the “‹ ›” buttons.
+  const browsable = Boolean(session && session.bookEnd !== null);
+  useEffect(() => {
+    if (!browsable) return;
+    const onKey = (event: KeyboardEvent) => {
+      if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey || isTypingTarget(event)) return;
+      if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
+      event.preventDefault();
+      stepRef.current(event.key === "ArrowLeft" ? -1 : 1);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [browsable]);
 
   const leaveRef = useRef(() => {});
   const actionsRef = useRef<HTMLDivElement>(null);
@@ -180,9 +223,9 @@ export default function OpeningLearner({ stage = null, busy = false, focus = nul
     return () => window.clearTimeout(timer);
   }, [session, tree, finished, userToMove, playBoardSound]);
 
-  // After the theory, Stockfish plays the opposing side.
+  // After the theory, Stockfish plays the opposing side; it waits while you look at earlier moves.
   useEffect(() => {
-    if (!session || finished || userToMove || session.bookEnd === null) return;
+    if (!session || finished || userToMove || session.bookEnd === null || session.view !== null) return;
     const length = session.sans.length;
     let cancelled = false;
     void (async () => {
@@ -228,11 +271,12 @@ export default function OpeningLearner({ stage = null, busy = false, focus = nul
   function play(from: string, to: string): boolean {
     if (!session || !userTurn) return false;
     let move;
-    try { move = new Chess(fen).move({ from, to, promotion: "q" }); } catch { return false; }
+    try { move = new Chess(shownFen).move({ from, to, promotion: "q" }); } catch { return false; }
     const length = session.sans.length;
     if (session.bookEnd !== null || !node) {
       playBoardSound(soundKindForMove(move.san));
-      setSession({ ...session, sans: [...session.sans, move.san], message: null, reveal: null });
+      // From an earlier position, the moves that followed are dropped and the game goes on from this one.
+      setSession({ ...session, sans: [...session.sans.slice(0, view), move.san], view: null, ended: false, message: null, reveal: null });
       return true;
     }
     if (node.children.some((child) => child.san === move.san)) {
@@ -253,11 +297,11 @@ export default function OpeningLearner({ stage = null, busy = false, focus = nul
     return false;
   }
 
-  const input = useMoveInput({ fen, enabled: userTurn, onMove: play });
+  const input = useMoveInput({ fen: shownFen, enabled: userTurn, onMove: play });
 
   function begin(family: BookFamily, variation: string | null, side: Color) {
     setSelected(null);
-    setSession({ family, variation, color: side, sans: [], bookEnd: null, errors: 0, hint: 0, reveal: null, message: null, extra: 0, ended: false, recorded: false });
+    setSession({ family, variation, color: side, sans: [], bookEnd: null, errors: 0, hint: 0, reveal: null, message: null, extra: 0, ended: false, recorded: false, view: null });
   }
 
   // Book move to show (hint or after a mistake): origin and arrival squares.
@@ -270,8 +314,8 @@ export default function OpeningLearner({ stage = null, busy = false, focus = nul
 
   let squareStyles: Record<string, CSSProperties> = {};
   if (session) {
-    const last = steps.length ? lastMoveFromFen(fen, steps[steps.length - 1].uci) : null;
-    squareStyles = mergeSquareStyles(lastMoveSquareStyles(last), checkSquareStyles(fen));
+    const last = view > 0 ? lastMoveFromFen(shownFen, steps[view - 1].uci) : null;
+    squareStyles = mergeSquareStyles(lastMoveSquareStyles(last), checkSquareStyles(shownFen));
     if (bookStep && session.reveal) squareStyles = mergeSquareStyles(mergeSquareStyles(squareStyles, hintStyle(bookStep.from)), hintStyle(bookStep.to));
     else if (bookStep && session.hint >= 1) squareStyles = mergeSquareStyles(squareStyles, hintStyle(bookStep.from));
     squareStyles = mergeSquareStyles(squareStyles, interactionSquareStyles(annotatedSquares, input.selectedSquare, input.legalTargets, input.captureTargets));
@@ -280,6 +324,7 @@ export default function OpeningLearner({ stage = null, busy = false, focus = nul
   }
 
   const matedKing = useMemo(() => matedKingSquare(fen), [fen]);
+  const shownMatedKing = useMemo(() => matedKingSquare(shownFen), [shownFen]);
   const orientation = color === "b" ? "black" : "white";
 
   // Stockfish judges the displayed position (score from White's point of view): it feeds Galahad's verdict at the end of the exercise.
@@ -293,7 +338,7 @@ export default function OpeningLearner({ stage = null, busy = false, focus = nul
         options={{
           ...BASE_BOARD_OPTIONS, id: "opening",
           pieces,
-          position: fen,
+          position: shownFen,
           boardOrientation: orientation,
           allowDragging: userTurn,
           showAnimations: boardIsMeasurable("opening"),
@@ -305,9 +350,11 @@ export default function OpeningLearner({ stage = null, busy = false, focus = nul
           onSquareRightClick: ({ square }) => { input.clearSelection(); toggleSquareAnnotation(square); },
         }}
       />
-      {matedKing && <VerdictBadge square={matedKing} orientation={orientation} classification="checkmate" />}
+      {shownMatedKing && <VerdictBadge square={shownMatedKing} orientation={orientation} classification="checkmate" />}
     </>
   );
+
+  if (drilling) return <MyTraining stage={stage} backLabel={L("Ouvertures", "Openings")} onBack={onBack} onExit={() => { setDrilling(false); setStudy(loadOpeningStudy()); }} />;
 
   if (session && tree) {
     const { family } = session;
@@ -315,6 +362,8 @@ export default function OpeningLearner({ stage = null, busy = false, focus = nul
     const idea = openingIdea(family.id);
     const inBook = session.bookEnd === null;
     const userScore = freshScore === undefined ? undefined : color === "w" ? freshScore : -freshScore;
+    // The move to answer is the opponent's; at the end of the theory, the invitation to play freely comes first.
+    const threat = userTurn && view > 0 && (session.bookEnd === null || view > session.bookEnd) ? opponentThreat(fens[view - 1], steps[view - 1].san) : null;
     let coach: { text: string; tone?: "neutral" | "success" | "warning"; mood?: "neutral" | "happy" | "doubtful" | "hint" };
     if (finished) {
       const theory = session.errors === 0 ? L("Théorie sans faute.", "Theory without a mistake.") : L(`${session.errors} erreur(s) ou indice(s) dans la théorie : rejoue-la pour la fixer.`, `${session.errors} mistake(s) or hint(s) in the theory: play it again to fix it.`);
@@ -323,7 +372,9 @@ export default function OpeningLearner({ stage = null, busy = false, focus = nul
     } else if (session.message) {
       coach = { text: session.message.text, tone: "warning", mood: "doubtful" };
     } else if (inBook && session.hint >= 2 && bookStep) {
-      coach = { text: L(`Le coup : ${bookStep.san}`, `The move: ${bookStep.san}`) };
+      coach = { text: givenMove(shownFen, bookStep.san) };
+    } else if (threat) {
+      coach = { text: threat };
     } else if (!inBook) {
       coach = { text: L(`Tu connais la ligne : ${openingName(current)}. Maintenant, joue librement : Stockfish te répond.`, `You know the line: ${openingName(current)}. Now play freely: Stockfish answers.`) };
     } else if (!session.sans.length) {
@@ -331,7 +382,10 @@ export default function OpeningLearner({ stage = null, busy = false, focus = nul
     } else {
       coach = { text: L(`Théorie : ${openingName(current)}. Joue le coup suivant de la ligne.`, `Theory: ${openingName(current)}. Play the next move of the line.`) };
     }
-    const stripItems = lineStripItems(steps.map((step) => step.san), { view: steps.length, onSelect: () => {} });
+    const stripItems = lineStripItems(steps.map((step) => step.san), { view, onSelect: inBook ? () => {} : (next) => setSession({ ...session, view: next === steps.length ? null : next }) });
+    const status = !atEnd
+      ? (userTurn ? L("Retour en arrière : essaie un autre coup", "Stepped back: try another move") : L("Coups précédents", "Earlier moves"))
+      : finished ? L("Terminé", "Finished") : userTurn ? (inBook ? L(`Coup ${Math.floor(session.sans.length / 2) + 1} : joue la théorie`, `Move ${Math.floor(session.sans.length / 2) + 1}: play the book`) : L("À toi de jouer", "Your move")) : L("L'adversaire joue…", "Your opponent is playing…");
     return (
       <div className="theme-exercises calc-session trap-session opening-session">
         {stage && createPortal(board, stage)}
@@ -343,9 +397,15 @@ export default function OpeningLearner({ stage = null, busy = false, focus = nul
         </div>
         <CoachSays white={color === "w"} text={coach.text} tone={coach.tone} mood={coach.mood} />
         <div className="trap-practice">
-          <p className="calc-hint">{finished ? L("Terminé", "Finished") : userTurn ? (inBook ? L(`Coup ${Math.floor(session.sans.length / 2) + 1} : joue la théorie`, `Move ${Math.floor(session.sans.length / 2) + 1}: play the book`) : L("À toi de jouer", "Your move")) : L("L'adversaire joue…", "Your opponent is playing…")}</p>
+          <p className="calc-hint">{status}</p>
           <div className="trap-practice-bar">
-            <MoveStripBar label={L("Coups joués", "Moves played")} items={stripItems} />
+            {/* In theory there is nothing to browse; in free play, the same arrows as everywhere else. */}
+            <MoveStripBar
+              label={L("Coups joués", "Moves played")}
+              items={stripItems}
+              previous={inBook ? undefined : { disabled: view === 0, onStep: () => stepRef.current(-1), repeat: () => stepRef.current(-1) }}
+              next={inBook ? undefined : { disabled: atEnd, onStep: () => stepRef.current(1), repeat: () => stepRef.current(1) }}
+            />
           </div>
           <div className="calc-choices" ref={actionsRef}>
             {!finished && inBook && (
@@ -358,8 +418,8 @@ export default function OpeningLearner({ stage = null, busy = false, focus = nul
                 onClick={() => setSession({ ...session, hint: Math.min(2, session.hint + 1) as 1 | 2, errors: session.errors + (session.hint === 1 ? 1 : 0) })}
               />
             )}
-            {!finished && !inBook && <button type="button" className="secondary-button" title={L("Arrêter ici et connaître le verdict de Stockfish", "Stop here and get Stockfish's verdict")} onClick={() => setSession({ ...session, ended: true })}><Flag size={16} aria-hidden="true" />{L("Terminer", "Finish")}</button>}
-            {finished && !over && <button type="button" className="secondary-button" onClick={() => setSession({ ...session, ended: false, extra: Math.max(session.extra, freePlayed - FREE_PLIES + 1) + FREE_PLIES })}><FastForward size={16} aria-hidden="true" />{L("Continuer", "Keep playing")}</button>}
+            {!finished && !inBook && <button type="button" className="secondary-button" title={L("Arrêter ici et connaître le verdict de Stockfish", "Stop here and get Stockfish's verdict")} onClick={() => setSession({ ...session, ended: true, view: null })}><Flag size={16} aria-hidden="true" />{L("Terminer", "Finish")}</button>}
+            {finished && !over && <button type="button" className="secondary-button" onClick={() => setSession({ ...session, ended: false, view: null, extra: Math.max(session.extra, freePlayed - FREE_PLIES + 1) + FREE_PLIES })}><FastForward size={16} aria-hidden="true" />{L("Continuer", "Keep playing")}</button>}
             {finished && <button type="button" className="primary-button" onClick={() => begin(family, session.variation, color)}><RotateCcw size={16} aria-hidden="true" />{L("Rejouer", "Play again")}</button>}
           </div>
         </div>
@@ -371,10 +431,16 @@ export default function OpeningLearner({ stage = null, busy = false, focus = nul
   const now = Date.now();
   const query = plain(search.trim());
   const all = families ?? [];
-  const shown = (query
-    ? all.filter((family) => plain(family.id).includes(query) || plain(openingName(family.id)).includes(query))
-    : all.filter((family) => FEATURED.has(family.id))
-  ).slice(0, 60);
+  const matches = (family: BookFamily) => plain(family.id).includes(query) || plain(openingName(family.id)).includes(query);
+  // The favourites come first, each with its side and variation; their family is not listed a second time.
+  const hearted = favorites.openings.flatMap((favorite) => {
+    const family = all.find((candidate) => candidate.id === favorite.family);
+    return family && (!query || matches(family)) ? [{ family, favorite }] : [];
+  });
+  const others = (query ? all.filter(matches) : all.filter((family) => FEATURED.has(family.id)))
+    .filter((family) => !favorites.openings.some((favorite) => favorite.family === family.id));
+  const shown: { family: BookFamily; favorite: OpeningFavorite | null }[] = [...hearted, ...others.map((family) => ({ family, favorite: null }))].slice(0, 60);
+  const toggle = (favorite: OpeningFavorite) => setFavorites(toggleOpeningFavorite(favorite));
   const dueList = dueStudies(study, now).slice(0, 3).flatMap((id) => {
     const [side, familyId, variation] = id.split("|");
     const family = all.find((candidate) => candidate.id === familyId);
@@ -398,6 +464,7 @@ export default function OpeningLearner({ stage = null, busy = false, focus = nul
         <article><span>{L("Ouvertures connues", "Openings in the base")}</span><strong>{families ? all.length : "…"}</strong></article>
         <article><span>{L("Déjà travaillées", "Already studied")}</span><strong>{studied}</strong></article>
       </div>
+      {!selected && <DrillEntry favorites={favorites} busy={busy} onStart={() => setDrilling(true)} />}
       {dueList.length > 0 && (
         <div className="training-queue">
           {dueList.map((entry) => (
@@ -435,6 +502,12 @@ export default function OpeningLearner({ stage = null, busy = false, focus = nul
             </label>
             <div className="calc-choices" style={{ flex: "1 1 100%" }}>
               <button type="button" className="primary-button" disabled={busy} onClick={() => begin(selected.family, selected.variation, listColor)}><Play size={16} aria-hidden="true" />{L("Jouer", "Play")}</button>
+              {/* The heart keeps the side and the variation chosen above. */}
+              <FavoriteButton
+                on={favorites.openings.some((favorite) => favoriteId(favorite) === favoriteId({ color: listColor, family: selected.family.id, variation: selected.variation }))}
+                name={openingName(selected.family.id)}
+                onToggle={() => toggle({ color: listColor, family: selected.family.id, variation: selected.variation })}
+              />
             </div>
           </article>
         </div>
@@ -443,15 +516,21 @@ export default function OpeningLearner({ stage = null, busy = false, focus = nul
           <SearchField value={search} onChange={setSearch} label={L("Chercher une ouverture", "Search an opening")} placeholder={L("Chercher parmi toutes les ouvertures…", "Search among all openings…")} clearLabel={L("Effacer la recherche", "Clear the search")} />
           {!families && <p className="training-footnote" role="status">{L("Chargement des ouvertures…", "Loading the openings…")}</p>}
           <div className="training-queue">
-            {shown.map((family) => (
-              <article key={family.id} className="training-queue-item">
-                <div>
-                  <strong>{openingName(family.id)}</strong>
-                  <span>{family.lines.length} {L("lignes", "lines")}{statusText(family)}</span>
-                </div>
-                <button type="button" className="secondary-button" disabled={busy} onClick={() => { setListColor(familySide(family)); setSelected({ family, variation: null }); }}><Play size={16} aria-hidden="true" />{L("Choisir", "Choose")}</button>
-              </article>
-            ))}
+            {shown.map(({ family, favorite }) => {
+              const mine: OpeningFavorite = favorite ?? { color: familySide(family), family: family.id, variation: null };
+              return (
+                <article key={favorite ? favoriteId(favorite) : family.id} className="training-queue-item">
+                  <div>
+                    <strong>{openingName(family.id)}</strong>
+                    <span>{favorite ? `${camp(favorite.color)} · ${variationLabel(favorite.variation)}` : `${family.lines.length} ${L("lignes", "lines")}`}{statusText(family)}</span>
+                  </div>
+                  <div className="training-queue-actions">
+                    <FavoriteButton on={Boolean(favorite)} name={openingName(family.id)} onToggle={() => toggle(mine)} />
+                    <button type="button" className="secondary-button" disabled={busy} onClick={() => { setListColor(mine.color); setSelected({ family, variation: mine.variation }); }}><Play size={16} aria-hidden="true" />{L("Choisir", "Choose")}</button>
+                  </div>
+                </article>
+              );
+            })}
             {families && !shown.length && <p className="training-footnote">{L("Aucune ouverture de ce nom.", "No opening with that name.")}</p>}
             {!query && families && <p className="training-footnote">{L("Les grandes ouvertures sont listées ; cherche un nom pour accéder aux autres.", "The main openings are listed; search a name to reach the others.")}</p>}
           </div>

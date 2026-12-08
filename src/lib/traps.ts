@@ -394,7 +394,8 @@ export function expectedMove(trap: Trap, ply: number): TrapStep | null {
   return trapSteps(trap)[ply] ?? null;
 }
 
-export type TrapProgress = Record<string, { clean: number; played: number; last: string }>;
+/** `lastClean`: whether the last run was flawless (absent from older entries). */
+export type TrapProgress = Record<string, { clean: number; played: number; last: string; lastClean?: boolean }>;
 export const TRAPS_STORAGE_KEY = "chessgraal-traps-v1";
 
 export function loadTrapProgress(): TrapProgress {
@@ -403,9 +404,9 @@ export function loadTrapProgress(): TrapProgress {
     if (!raw || typeof raw !== "object") return {};
     const out: TrapProgress = {};
     for (const [id, value] of Object.entries(raw as Record<string, unknown>)) {
-      const entry = value as { clean?: unknown; played?: unknown; last?: unknown };
+      const entry = value as { clean?: unknown; played?: unknown; last?: unknown; lastClean?: unknown };
       if (TRAPS.some((trap) => trap.id === id) && Number.isFinite(entry?.clean) && Number.isFinite(entry?.played)) {
-        out[id] = { clean: Number(entry.clean), played: Number(entry.played), last: typeof entry.last === "string" ? entry.last : "" };
+        out[id] = { clean: Number(entry.clean), played: Number(entry.played), last: typeof entry.last === "string" ? entry.last : "", ...(typeof entry.lastClean === "boolean" ? { lastClean: entry.lastClean } : {}) };
       }
     }
     return out;
@@ -418,7 +419,7 @@ export function loadTrapProgress(): TrapProgress {
 export function recordTrapResult(id: string, clean: boolean, now: number = Date.now()): TrapProgress {
   const progress = loadTrapProgress();
   const previous = progress[id] ?? { clean: 0, played: 0, last: "" };
-  const next = { ...progress, [id]: { clean: previous.clean + (clean ? 1 : 0), played: previous.played + 1, last: new Date(now).toISOString() } };
+  const next = { ...progress, [id]: { clean: previous.clean + (clean ? 1 : 0), played: previous.played + 1, last: new Date(now).toISOString(), lastClean: clean } };
   try {
     localStorage.setItem(TRAPS_STORAGE_KEY, JSON.stringify(next));
   } catch {

@@ -9,7 +9,6 @@ import HintButton from "./HintButton";
 import { useActionShortcuts } from "../../hooks/useActionShortcuts";
 import { useSettings } from "../../hooks/useSettings";
 import { useBoardSound } from "../../hooks/useBoardSound";
-import { useIdleStage } from "../../hooks/useIdleStage";
 import { useMoveInput } from "../../hooks/useMoveInput";
 import { useSquareAnnotations } from "../../hooks/useSquareAnnotations";
 import { BASE_BOARD_OPTIONS, boardIsMeasurable } from "../../lib/boardTheme";
@@ -20,11 +19,15 @@ import { boardPiecesForTheme } from "../../lib/boardPieces";
 import { checkSquareStyles, interactionSquareStyles, lastMoveFromFen, lastMoveSquareStyles, mergeSquareStyles } from "../../lib/lastMove";
 import { isTypingTarget } from "../../lib/keyboard";
 import { L } from "../../lib/hints/core";
+import { givenMove } from "../../lib/hints/moveIdea";
 import { paradeNote, trapText } from "../../lib/trapsEn";
 import { TRAPS, linePositions, lineSteps, loadTrapProgress, numberedMove, paradeLine, recordTrapResult, userMoveCount, userParity, variantLine, type Trap, type TrapVariant } from "../../lib/traps";
 import { frenchSan } from "../../lib/reviewFormat";
 import { withPieceReturn } from "../../lib/pieceReturn";
 import ChoiceChips from "../ChoiceChips";
+import FavoriteButton from "./FavoriteButton";
+import MyTraining, { DrillEntry } from "./MyTraining";
+import { loadFavorites, toggleTrapFavorite } from "../../lib/favorites";
 
 type Mode = "learn" | "practice";
 /** `line`: the line in progress (the trap's, or its variation once the opponent has varied); `varied`: the variation reply played, if any; `switched`: another line was chosen in discovery; `planned`: the variation drawn for this practice run (null: the main line). */
@@ -40,12 +43,14 @@ const camp = (side: "w" | "b") => (side === "w" ? L("Blancs", "White") : L("Noir
 
 /** Opening traps: we discover the line, then replay White's moves from memory (Black replies on its own). `stage`: location of the shared board. */
 
-export default function TrapTrainer({ stage = null, busy = false, onBack, onOpenPosition }: { stage?: HTMLElement | null; busy?: boolean; onBack?: (back: { label: string; go: () => void } | null) => void; onOpenPosition?: (fen: string, flipped: boolean) => void }) {
+export default function TrapTrainer({ stage = null, busy = false, onBack, onOpenPosition, onRunChange }: { stage?: HTMLElement | null; busy?: boolean; onBack?: (back: { label: string; go: () => void } | null) => void; onOpenPosition?: (fen: string, flipped: boolean) => void; onRunChange?: (running: boolean) => void }) {
   const settings = useSettings();
   const pieces = useMemo(() => boardPiecesForTheme(settings.pieceTheme), [settings.pieceTheme]);
   const [progress, setProgress] = useState(loadTrapProgress);
+  const [favorites, setFavorites] = useState(loadFavorites);
   const [listSide, setListSide] = useState<"w" | "b">("w");
   const [session, setSession] = useState<Session | null>(null);
+  const [drilling, setDrilling] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
   const { annotatedSquares, toggleSquareAnnotation, clearAnnotations } = useSquareAnnotations();
   const { playBoardSound } = useBoardSound(true, 1.0);
@@ -80,7 +85,8 @@ export default function TrapTrainer({ stage = null, busy = false, onBack, onOpen
 
   useEffect(() => { clearAnnotations(); }, [shownFen, clearAnnotations]);
 
-  useIdleStage(stage, !session);
+  const running = Boolean(session) || drilling;
+  useEffect(() => { onRunChange?.(running); return () => onRunChange?.(false); }, [running, onRunChange]);
 
   // Phone: the back arrow is in the bottom bar (Training tab), not in the screen.
   const inSession = Boolean(session);
@@ -182,6 +188,8 @@ export default function TrapTrainer({ stage = null, busy = false, onBack, onOpen
     </>
   );
 
+  if (drilling) return <MyTraining stage={stage} backLabel={L("Pièges", "Traps")} onBack={onBack} onExit={() => { setDrilling(false); setProgress(loadTrapProgress()); }} />;
+
   if (session) {
     const { trap, view } = session;
     // The faulty move of the usual line; if the opponent varied right at that spot, we say so so that the refutation (written against that move) stays understandable.
@@ -271,7 +279,7 @@ export default function TrapTrainer({ stage = null, busy = false, onBack, onOpen
               {...(message
                 ? { text: message, tone: "warning" as const, mood: "doubtful" as const }
                 : session.hint >= 2 && expected
-                  ? { text: `${L("Le coup", "The move")}${L(" : ", ": ")}${expected.san}` }
+                  ? { text: givenMove(shownFen, expected.san) }
                   : { text: L(`Joue les coups des ${camp(trap.side)} de mémoire : l’adversaire répond seul, et il ne joue pas toujours la même chose.`, `Play ${camp(trap.side)}’s moves from memory: your opponent replies on their own, and does not always play the same thing.`) })}
             />
             {/* Desktop: the three blocks follow one another; phone: the counter and “Indice” share a line, the move bar goes below. */}
@@ -331,6 +339,7 @@ export default function TrapTrainer({ stage = null, busy = false, onBack, onOpen
         <article><span>{L("Pièges", "Traps")}</span><strong>{TRAPS.length}</strong></article>
         <article><span>{L("Sus sans faute", "Known without error")}</span><strong>{learned}</strong></article>
       </div>
+      <DrillEntry favorites={favorites} busy={busy} onStart={() => setDrilling(true)} />
       <InspectorTabs
         label={L("Camp des pièges", "Side of the traps")}
         value={listSide}
@@ -338,7 +347,8 @@ export default function TrapTrainer({ stage = null, busy = false, onBack, onOpen
         tabs={(["w", "b"] as const).map((side) => ({ id: side, label: `${camp(side)} · ${TRAPS.filter((trap) => trap.side === side).length}` }))}
       />
       <div className="training-queue">
-        {TRAPS.filter((trap) => trap.side === listSide).map((trap) => {
+        {/* The favourites come first. */}
+        {TRAPS.filter((trap) => trap.side === listSide).sort((a, b) => Number(favorites.traps.includes(b.id)) - Number(favorites.traps.includes(a.id))).map((trap) => {
           const entry = progress[trap.id];
           return (
             <article key={trap.id} className="training-queue-item">
@@ -346,7 +356,10 @@ export default function TrapTrainer({ stage = null, busy = false, onBack, onOpen
                 <strong>{trapText(trap).name}</strong>
                 <span>1.{trap.moves[0]} · {goalLabel(trap)}{entry ? ` · ${entry.clean} ${L("sans faute", "flawless")} / ${entry.played}` : ""}</span>
               </div>
-              <button type="button" className="secondary-button" disabled={busy} onClick={() => begin(trap, "learn")}><Play size={16} aria-hidden="true" />{L("Jouer", "Play")}</button>
+              <div className="training-queue-actions">
+                <FavoriteButton on={favorites.traps.includes(trap.id)} name={trapText(trap).name} onToggle={() => setFavorites(toggleTrapFavorite(trap.id))} />
+                <button type="button" className="secondary-button" disabled={busy} onClick={() => begin(trap, "learn")}><Play size={16} aria-hidden="true" />{L("Jouer", "Play")}</button>
+              </div>
             </article>
           );
         })}
