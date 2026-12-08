@@ -150,13 +150,8 @@ export default function ExerciseActions({
         />
       ) : exploring ? (
         <>
-          {/* Mobile: ↩ alone, as in the variations' move strip. */}
-          <button type="button" className="secondary-button" title={L("Revenir à l’exercice (R)", "Return to the exercise (R)")} aria-label={mobile ? L("Revenir à l’exercice", "Return to the exercise") : undefined} aria-keyshortcuts="R" onClick={onRestart} disabled={checking}>
-            {mobile ? <CornerUpLeft size={20} aria-hidden="true" /> : <>
-              <ActionIcon name="retry" />
-              {L("Revenir", "Back")}
-              <KeyCap>R</KeyCap>
-            </>}
+          <button type="button" className="secondary-button exercise-return" title={L("Revenir à l’exercice (R)", "Return to the exercise (R)")} aria-label={L("Revenir à l’exercice", "Return to the exercise")} aria-keyshortcuts="R" onClick={onRestart} disabled={checking}>
+            <CornerUpLeft size={20} aria-hidden="true" />
           </button>
           <StepButton direction="previous" onStep={() => explore.go(explore.view - 1)} repeat={explore.previous} disabled={checking || explore.view <= 0} />
           <StepButton direction="next" onStep={() => explore.go(explore.view + 1)} repeat={explore.next} disabled={checking || explore.view >= explore.length - 1} />

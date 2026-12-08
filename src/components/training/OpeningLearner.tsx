@@ -1,14 +1,13 @@
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import { createPortal } from "react-dom";
 import { Chess } from "chess.js";
-import { CornerUpLeft, FastForward, Flag, Play, RotateCcw } from "lucide-react";
+import { FastForward, Flag, Play, RotateCcw } from "lucide-react";
 import { Chessboard } from "react-chessboard";
 import { MoveStripBar, lineStripItems } from "../MoveStrip";
 import CoachSays from "./CoachSays";
 import { useSettings } from "../../hooks/useSettings";
 import { useBoardSound } from "../../hooks/useBoardSound";
 import { useIdleStage } from "../../hooks/useIdleStage";
-import { useBackToClose } from "../../hooks/useBackToClose";
 import { useMoveInput } from "../../hooks/useMoveInput";
 import { useSquareAnnotations } from "../../hooks/useSquareAnnotations";
 import { BASE_BOARD_OPTIONS, boardIsMeasurable } from "../../lib/boardTheme";
@@ -87,11 +86,9 @@ function replay(sans: readonly string[]): Replay {
  * on both sides (the opponent varies), then Stockfish takes over for a few moves and Galahad concludes on the evaluation.
  * `focus`: opening coming from the Diagnosis (French or English name of the family), which preselects family and side.
  */
-export default function OpeningLearner({ stage = null, busy = false, focus = null, onBack, visible = true }: {
+export default function OpeningLearner({ stage = null, busy = false, focus = null, onBack }: {
   stage?: HTMLElement | null; busy?: boolean; focus?: { opening: string; color: Color; at: number } | null;
   onBack?: (back: { label: string; go: () => void } | null) => void;
-  /** False while the Training screen is hidden: the phone back button must not act on it. */
-  visible?: boolean;
 }) {
   const settings = useSettings();
   const pieces = useMemo(() => boardPiecesForTheme(settings.pieceTheme), [settings.pieceTheme]);
@@ -143,21 +140,20 @@ export default function OpeningLearner({ stage = null, busy = false, focus = nul
   const finished = Boolean(session && (session.ended || over || (session.bookEnd !== null && userToMove && freePlayed >= FREE_PLIES + session.extra)));
   const userTurn = Boolean(session && !finished && userToMove);
   const inSession = Boolean(session);
+  // Session or selection card: the “‹ Ouvertures” bar leaves it.
+  const inSubScreen = inSession || Boolean(selected);
 
   useIdleStage(stage, !session);
-  // Phone back button on the selection card: same as its “Back” button.
-  useBackToClose(() => setSelected(null), visible && Boolean(selected) && !session);
   useEffect(() => { clearAnnotations(); }, [fen, clearAnnotations]);
 
-  // Phone: the back arrow is in the bottom bar.
   const leaveRef = useRef(() => {});
   const actionsRef = useRef<HTMLDivElement>(null);
   useActionShortcuts(actionsRef);
-  leaveRef.current = () => { setSession(null); setStudy(loadOpeningStudy()); };
+  leaveRef.current = () => { if (session) { setSession(null); setStudy(loadOpeningStudy()); } else setSelected(null); };
   useEffect(() => {
-    onBack?.(inSession ? { label: L("Ouvertures", "Openings"), go: () => leaveRef.current() } : null);
+    onBack?.(inSubScreen ? { label: L("Ouvertures", "Openings"), go: () => leaveRef.current() } : null);
     return () => onBack?.(null);
-  }, [inSession, onBack]);
+  }, [inSession, inSubScreen, onBack]);
 
   // End of theory: no known move left in the book. The session counts once, based on the theory's mistakes.
   useEffect(() => {
@@ -352,7 +348,6 @@ export default function OpeningLearner({ stage = null, busy = false, focus = nul
             <MoveStripBar label={L("Coups joués", "Moves played")} items={stripItems} />
           </div>
           <div className="calc-choices" ref={actionsRef}>
-            <button type="button" className="secondary-button" title={L("Revenir au choix des ouvertures", "Back to the opening list")} onClick={() => leaveRef.current()}><CornerUpLeft size={16} aria-hidden="true" />{L("Retour", "Back")}</button>
             {!finished && inBook && (
               <HintButton
                 given={session.hint}
@@ -439,7 +434,6 @@ export default function OpeningLearner({ stage = null, busy = false, focus = nul
               />
             </label>
             <div className="calc-choices" style={{ flex: "1 1 100%" }}>
-              <button type="button" className="secondary-button" onClick={() => setSelected(null)}><CornerUpLeft size={16} aria-hidden="true" />{L("Retour", "Back")}</button>
               <button type="button" className="primary-button" disabled={busy} onClick={() => begin(selected.family, selected.variation, listColor)}><Play size={16} aria-hidden="true" />{L("Jouer", "Play")}</button>
             </div>
           </article>

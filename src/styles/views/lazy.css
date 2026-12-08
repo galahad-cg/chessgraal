@@ -976,8 +976,7 @@ body.arrow-dragging [data-piece][style*="grabbing"] { opacity: 0 !important; }
 .settings-overlay .settings-dialog-heading.settings-licenses-heading { align-items: center; justify-content: flex-start; }
 .settings-overlay .settings-dialog-heading.settings-licenses-heading h2 { position: static; width: auto; height: auto; flex: 1; margin: 0; overflow: visible; clip-path: none; white-space: normal; font-size: var(--fs-xl); }
 .settings-overlay .settings-licenses-heading .close-button { margin-left: auto; }
-.settings-overlay .settings-licenses-back { display: inline-flex; align-items: center; justify-content: center; width: 36px; height: 36px; padding: 0; border: 0; border-radius: 50%; background: transparent; color: inherit; cursor: pointer; }
-.settings-overlay .settings-licenses-back:hover { background: rgba(127, 127, 127, .15); }
+.settings-overlay .back-bar { padding: 0; margin-left: -6px; }
 .settings-overlay .settings-licenses { margin: 12px 0 0; font-size: var(--fs-m); line-height: 1.5; }
 .settings-overlay .settings-licenses p { margin: 0 0 12px; opacity: .85; }
 .settings-overlay .settings-licenses dl { margin: 0 0 12px; display: grid; gap: 10px; }
@@ -2103,7 +2102,7 @@ button.step-button:not(#_):disabled { opacity: .35; cursor: not-allowed; }
 /* Open variation (mobile Review): “back to the game” button before the arrows. */
 .review-live-controls.move-strip-bar.has-leading { grid-template-columns: 44px 60px minmax(0, 1fr) 60px; }
 .review-live-controls.move-strip-bar.has-leading.has-trailing { grid-template-columns: 40px 44px minmax(0, 1fr) 44px 44px; }
-.review-live-controls.move-strip-bar > button.strip-return { border: 1.5px solid var(--c-acc); background: var(--app-accent-soft); color: var(--c-acc); }
+.review-live-controls.move-strip-bar > button.strip-return, button.secondary-button.exercise-return { border: 1.5px solid var(--c-acc); background: var(--app-accent-soft); color: var(--c-acc); }
 /* Voice selector alone (the “Voice” label above is enough): it takes the whole line. */
 .review-voice-row select { flex: 1 1 auto; }
 .review-eval-bar.is-reserved { visibility: hidden; }

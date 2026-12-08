@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import { createPortal } from "react-dom";
 import { Chess } from "chess.js";
-import { ArrowLeft, Flag, RotateCcw } from "lucide-react";
+import { Flag, RotateCcw } from "lucide-react";
 import { Chessboard } from "react-chessboard";
 import CoachSays from "./CoachSays";
 import PromotionPicker from "../board/PromotionPicker";
@@ -227,7 +227,6 @@ export default function TimedPuzzles({ puzzles, rating, best, stage, onBack, onE
       <div className="theme-exercises calc-session">
         {heading}
         <div className="training-empty"><p>{L("Aucun problème disponible.", "No puzzle available.")}</p></div>
-        <button type="button" className="secondary-button" title={L("Retour aux problèmes", "Back to puzzles")} onClick={onExit}><ArrowLeft size={16} aria-hidden="true" />{L("Retour", "Back")}</button>
       </div>
     );
   }
@@ -252,7 +251,6 @@ export default function TimedPuzzles({ puzzles, rating, best, stage, onBack, onE
         </div>
         <div className="calc-choices">
           <button type="button" className="primary-button" onClick={begin}><RotateCcw size={16} aria-hidden="true" />{L("Rejouer", "Play again")}</button>
-          <button type="button" className="secondary-button" title={L("Retour aux problèmes", "Back to puzzles")} onClick={onExit}><ArrowLeft size={16} aria-hidden="true" />{L("Retour", "Back")}</button>
         </div>
       </div>
     );

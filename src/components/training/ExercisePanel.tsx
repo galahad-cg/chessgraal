@@ -43,6 +43,7 @@ import { useBoardSound } from "../../hooks/useBoardSound";
 import "./ExerciseAdaptive.css";
 import { withPieceReturn } from "../../lib/pieceReturn";
 import { useDragArrow } from "../../hooks/useDragArrow";
+import { useBackToClose } from "../../hooks/useBackToClose";
 import { useStuckPieceGuard } from "../../lib/useStuckPieceGuard";
 import { spokenLines } from "../../lib/speech";
 import { type ExerciseContext } from "./exerciseHelpers";
@@ -72,6 +73,7 @@ export default function ExercisePanel({
   renderInspectorContent,
   context,
   onNextSameTheme,
+  visible = true,
 }: {
   move: ReviewMove;
   onClose: () => void;
@@ -85,7 +87,8 @@ export default function ExercisePanel({
   context?: ExerciseContext;
   /** Moves to another exercise of the same theme (outside a session); absent if there is none. */
   onNextSameTheme?: () => void;
-  /** Leaves the exercise session in progress (present only during a session). */
+  /** False while the Training screen is hidden: the phone back button must not act on it. */
+  visible?: boolean;
 }) {
   const { fen, setFen, message, setMessage, checking, setChecking, hintLevel, setHintLevel, showSolution, setShowSolution, solved, setSolved, boardKey, setBoardKey, verdict, setVerdict, wrong, setWrong, finished, setFinished, attemptScore, setAttemptScore, attemptStartedRef, attemptRecordedRef, currentStepFen, setCurrentStepFen, stepIndex, setStepIndex, stepExpectedUci, setStepExpectedUci, inMateSequence, mateMovesRemaining, setMateMovesRemaining, opponentReplyTimeoutRef } = useExerciseState(move);
   // Reading of the engine's line after “Solution”: index of the displayed half-move (-1 = starting position, null = no reading).
@@ -247,6 +250,11 @@ export default function ExercisePanel({
   const { submitMove } = useExerciseSubmit({ move, context, locked, showSolution, lineIndex, exploring, explorePlay: explore.play, currentStepFen, stepIndex, stepExpectedUci, inMateSequence, hintLevel, question, questionAnswered, revealUnused: revealFor === null, tentative, attemptStartedRef, attemptRecordedRef, opponentReplyTimeoutRef, recordPractice, recordAdaptive, onAttemptRecorded, scheduleOpponentReply, playSound, setShowSolution, setFen, setBoardKey, setTentative, setChecking, setMessage, setVerdict, setAttemptScore, setFinished, setWrong, setPlayedPv, setLessonTip });
 
   const { revealSolution, restartExercise, undoWrongMove } = useExerciseControls({ move, resetStart, finished, hintLevel, currentStepFen, stepExpectedUci, opponentReplyTimeoutRef, attemptStartedRef, attemptRecordedRef, recordAdaptive, clearAnnotations, setFen, setBoardKey, setMessage, setFinished, setExploring, setVerdict, setWrong, setAttemptScore, setPlayedPv, setShowSolution, setHintLevel, setTentative, setRetried });
+
+  // Phone back while exploring: same as ↩. Armed one render later, to stay above the exercise’s own back when the screen is shown again.
+  const [backArmed, setBackArmed] = useState(false);
+  useEffect(() => { setBackArmed(visible && exploring); }, [visible, exploring]);
+  useBackToClose(() => { if (!checking) restartExercise(); }, backArmed);
 
   const opponentColor = move.color === "w" ? "b" : "w";
   const players = context?.players;

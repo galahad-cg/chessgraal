@@ -497,7 +497,7 @@ function TrainingCenter({ active = true, sessionRequest = null, onOpenGame, onBa
     } else if (shownTab === "repertoire") {
       tabContent = <RepertoireTrainer lines={repertoireLines} busy={sessionActive} onStart={(moves) => launchBankSession(moves, "repertoire")} withSession={mobile} />;
     } else if (shownTab === "openings") {
-      tabContent = <OpeningLearner stage={calcStage} busy={Boolean(activeMove)} focus={learnFocus} onBack={setTrainerBack} visible={active} />;
+      tabContent = <OpeningLearner stage={calcStage} busy={Boolean(activeMove)} focus={learnFocus} onBack={setTrainerBack} />;
     } else if (shownTab === "traps") {
       tabContent = <TrapTrainer stage={calcStage} busy={Boolean(activeMove)} onBack={setTrainerBack} onOpenPosition={onOpenPosition} />;
     } else if (shownTab === "diagnostic") {
@@ -688,6 +688,7 @@ function TrainingCenter({ active = true, sessionRequest = null, onOpenGame, onBa
     <main className="training-workspace">
       {activeMove
         ? <ExercisePanel
+          visible={active}
           // The language is part of the key: the coach's messages (refused move, solution, hint) are already written in the language of the time, so the exercise restarts in the new one.
           key={`${language}-${detour ? "detour" : sessionActive ? "session" : "single"}-${sessionIndex}-${activeMove.ply}-${activeMove.fenBefore}`}
           move={activeMove}
