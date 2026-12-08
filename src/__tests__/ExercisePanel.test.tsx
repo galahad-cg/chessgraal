@@ -261,9 +261,10 @@ describe("ExercisePanel : parcours d'un exercice", () => {
     const twoBest = { ...move, san: "Nxc3", uci: "e2c3", fenBefore: "4k3/8/8/8/1B6/2r5/4N3/4K3 w - - 0 1", bestUci: "b4c3", bestSan: "Bxc3", pv: ["b4c3", "e8d7"] } as ReviewMove;
     engineResults.push(evaluation(300, ["e2c3", "e8d7"]), evaluation(-300, ["e8d7", "c3d5"]));
     render(<ExercisePanel move={twoBest} onClose={vi.fn()} onAttemptRecorded={vi.fn()} />);
+    // The signal question (rook en prise) is answered before the move: the theme is not asked again.
     play("e2", "c3");
-    await answerWhy();
-    fireEvent.click(screen.getByRole("button", { name: "Voir la ligne recommandée" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Voir la ligne recommandée" }));
+    expect(screen.queryByRole("group", { name: "Quel est le thème tactique ?" })).toBeNull();
     expect(await screen.findByLabelText(/Tu as joué Cxc3\./)).toBeInTheDocument();
     expect(screen.queryByLabelText(/Fxc3/)).toBeNull();
   });

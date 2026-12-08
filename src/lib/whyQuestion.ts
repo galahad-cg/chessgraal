@@ -16,17 +16,17 @@ const MATES: TacticThemeId[] = ["mate", "back-rank", "smothered"];
 const seeded = (seed: string) => [...seed].reduce((hash, char) => (hash * 31 + char.charCodeAt(0)) >>> 0, 7);
 
 /**
- * Null without a recognised motif (or a mate alone): nothing to ask; nor when the motif is already known (theme `announced` announced
- * at the top of the exercise, problem chosen by theme). The solution's other motifs never serve as decoys.
+ * Null without a recognised motif (or a mate alone): nothing to ask; nor when the motif is already known (among `known`: theme announced
+ * at the top of the exercise or given by the signal question; problem chosen by theme). The solution's other motifs never serve as decoys.
  */
-export function whyQuestion(move: ReviewMove, announced?: string): WhyQuestion | null {
+export function whyQuestion(move: ReviewMove, ...known: (string | null | undefined)[]): WhyQuestion | null {
   const themes = solvedThemes(move);
   const asked = themes.filter((id) => !NOT_ASKED.includes(id));
   // What is taught comes before what accompanies it: pin, skewer and discovered attack before the incidental fork, and the piece en prise (the motif of every gain) last.
   // The defensive move (the mistake ignored a threat) comes before everything: it is what the exercise teaches to see.
   const rank = (id: TacticThemeId) => (id === "defense" ? -1 : SPECIFIC.includes(id) ? 0 : id === "hanging" ? 2 : 1);
   const answer = [...asked].sort((a, b) => rank(a) - rank(b))[0];
-  if (!answer || answer === move.puzzle?.theme || answer === announced) return null;
+  if (!answer || answer === move.puzzle?.theme || known.includes(answer)) return null;
   const seed = seeded(`${move.fenBefore}${move.bestUci ?? ""}`);
   const excluded = new Set<TacticThemeId>([...themes, ...(themes.some((id) => MATES.includes(id)) ? MATES : [])]);
   const decoys = DECOYS.filter((id) => !excluded.has(id))

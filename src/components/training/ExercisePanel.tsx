@@ -145,7 +145,7 @@ export default function ExercisePanel({
   const dismissArrowTip = () => { if (!arrowTipSeen) setArrowTipSeen(markTipSeen("arrows").has("arrows")); };
   const tipTaught = useMemo(() => mobile && !arrowTipSeen, [move]); // eslint-disable-line react-hooks/exhaustive-deps
   const candidates = useCandidateMoves({ move, fen, message, setMessage, mobile, tipTaught, skip: signalOnPath, cued: !!(question || signal), ready: !free && !asksQuestion && !asksSignal && hintLevel === 0 && !checking && !finished && !showSolution && !wrong && !exploring && stepIndex === 0 && !tentative });
-  const why = useWhyQuiz({ move, announced: context?.theme?.id, finished, exploring, showSolution, hintLevel, verdict, message });
+  const why = useWhyQuiz({ move, announced: context?.theme?.id, signalled: signalAnswered ? signal?.theme : null, finished, exploring, showSolution, hintLevel, verdict, message });
   // As long as the refutation is to be found, the board does not show it: no red arrow, no marked squares, no exchange tally.
   const shownWrong = wrong && asksRefutation ? { ...wrong, refutationUci: null, marks: [], balance: null } : wrong;
   // After “Réessayer”, the player already knows the position: no need to present it again.
