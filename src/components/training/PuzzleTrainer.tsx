@@ -6,6 +6,7 @@ import { L } from "../../lib/hints/core";
 import { TACTIC_THEMES, type TacticThemeId } from "../../lib/tacticThemes";
 import type { ReviewMove } from "../../lib/types";
 import { loadTimedState } from "../../lib/puzzleModes";
+import { loadThreatReading, missedSignals } from "../../lib/threatReading";
 import { duePuzzleCount, loadPuzzles, loadPuzzleState, pickPuzzles, puzzleToMove, themeResults, PUZZLE_SESSION_SIZE, type Puzzle } from "../../lib/puzzles";
 
 type Props = {
@@ -56,7 +57,7 @@ export default function PuzzleTrainer({ busy, onStart, stage = null, onBack, tim
     if (!puzzles) return;
     const fresh = loadPuzzleState();
     setState(fresh);
-    const moves = pickPuzzles(puzzles, fresh, { theme }).flatMap((puzzle) => puzzleToMove(puzzle) ?? []);
+    const moves = pickPuzzles(puzzles, fresh, { theme, missed: missedSignals(loadThreatReading().log) }).flatMap((puzzle) => puzzleToMove(puzzle) ?? []);
     if (moves.length) onStart(moves);
   }
 

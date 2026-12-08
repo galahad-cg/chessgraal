@@ -351,7 +351,8 @@ export function buildAdaptiveSession<T extends SessionCandidate>(
       }
     }
     const chosen = [...favoured, ...pools[group].filter((item) => !favoured.includes(item))].slice(0, count);
-    picks.push(...chosen);
+    // Shuffled so the favoured ones do not always open their level.
+    picks.push(...shuffle(chosen, random));
     mix[group] += chosen.length;
   };
   take("current", currentSlots);

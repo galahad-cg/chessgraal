@@ -106,6 +106,14 @@ describe("choix des séances", () => {
     expect(picks).toHaveLength(10);
   });
 
+  it("gives half of the new places to a missed signal, near the rating", () => {
+    const forks = (missed?: Set<TacticThemeId>) => pickPuzzles(bank, emptyPuzzleState(), { missed, now: NOW, random: seeded }).filter((puzzle) => puzzle.theme === "fork");
+    expect(forks().length).toBeLessThan(5);
+    const favoured = forks(new Set(["fork"]));
+    expect(favoured).toHaveLength(5);
+    for (const puzzle of favoured) expect(Math.abs(puzzle.rating - 1200)).toBeLessThan(400);
+  });
+
   it("complète avec des problèmes déjà vus quand le thème est épuisé", () => {
     const small = bank.filter((puzzle) => puzzle.theme === "double-check").slice(0, 6);
     let state = emptyPuzzleState();

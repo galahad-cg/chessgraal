@@ -635,7 +635,7 @@ function TrainingCenter({ active = true, sessionRequest = null, onOpenGame, onBa
   }
   /** “Ateliers” hub: a mixed session of problems or endgames, the problem of the day, the timer and the traps. */
   function atelierActions() {
-    const puzzleMoves = () => puzzleBank ? pickPuzzles(puzzleBank, loadPuzzleState(), { theme: null }).flatMap((puzzle) => puzzleToMove(puzzle) ?? []) : [];
+    const puzzleMoves = () => puzzleBank ? pickPuzzles(puzzleBank, loadPuzzleState(), { missed: missedSignals(loadThreatReading().log) }).flatMap((puzzle) => puzzleToMove(puzzle) ?? []) : [];
     const endgameMoves = () => endgameBank ? pickEndgames(endgameBank, loadEndgameState(), { family: null }).flatMap((drill) => endgameToMove(drill) ?? []) : [];
     const launch = (moves: ReviewMove[], kind: "puzzle" | "endgame") => { if (moves.length) launchBankSession(moves, kind); };
     const puzzlePaused = !sessionActive && leftIn("puzzle") > 0;

@@ -5,7 +5,7 @@
  * The rating is a simple Elo on the Lichess puzzle scale: a personal landmark, not a game rating.
  */
 import { Chess } from "chess.js";
-import { scheduleNext, isDue, type AdaptiveEntry, type AttemptOutcome, type Difficulty } from "./adaptive";
+import { HABIT_SHARE, scheduleNext, isDue, type AdaptiveEntry, type AttemptOutcome, type Difficulty } from "./adaptive";
 import type { TacticThemeId } from "./tacticThemes";
 import type { ReviewMove } from "./types";
 import { readStoredJson } from "./storageSafety";
@@ -129,25 +129,32 @@ export function duePuzzleCount(state: PuzzleState, now: number): number {
 
 /**
  * Session: the puzzles to review first (at most 40 %), then new puzzles close to the player's rating, with a bit
- * of randomness so as not to replay always the same ones. `theme` limits the session to one motif.
+ * of randomness so as not to replay always the same ones. `theme` limits the session to one motif; `missed`
+ * gives up to half of the new places to the tactical signals the player missed in their own games.
  */
 export function pickPuzzles(
   all: Puzzle[],
   state: PuzzleState,
-  options: { theme?: TacticThemeId | null; count?: number; now?: number; random?: () => number } = {},
+  options: { theme?: TacticThemeId | null; missed?: ReadonlySet<TacticThemeId>; count?: number; now?: number; random?: () => number } = {},
 ): Puzzle[] {
-  const { theme = null, count = PUZZLE_SESSION_SIZE, now = Date.now(), random = Math.random } = options;
+  const { theme = null, missed, count = PUZZLE_SESSION_SIZE, now = Date.now(), random = Math.random } = options;
   const pool = theme ? all.filter((puzzle) => puzzle.theme === theme) : all;
   const toReview = pool
     .filter((puzzle) => state.entries[puzzle.id] && isDue(state.entries[puzzle.id], now))
     .sort((a, b) => Date.parse(state.entries[a.id].dueAt) - Date.parse(state.entries[b.id].dueAt))
     .slice(0, Math.floor(count * REVIEW_SHARE));
   const taken = new Set(toReview.map((puzzle) => puzzle.id));
-  const fresh = pool
+  const unseen = pool
     .filter((puzzle) => !state.entries[puzzle.id] && !taken.has(puzzle.id))
     .map((puzzle) => ({ puzzle, distance: Math.abs(puzzle.rating - state.rating) + random() * 150 }))
-    .sort((a, b) => a.distance - b.distance)
-    .slice(0, count - toReview.length)
+    .sort((a, b) => a.distance - b.distance);
+  const slots = count - toReview.length;
+  const favoured = new Set(unseen.filter(({ puzzle }) => missed?.has(puzzle.theme)).slice(0, Math.round(slots * HABIT_SHARE)));
+  // Closest first; shuffled when a motif is favoured, since a block of the same one would give the answers away.
+  const fresh = [...favoured, ...unseen.filter((item) => !favoured.has(item))]
+    .slice(0, slots)
+    .map(({ puzzle, distance }) => ({ puzzle, order: favoured.size ? random() : distance }))
+    .sort((a, b) => a.order - b.order)
     .map(({ puzzle }) => puzzle);
   // Bank exhausted on this theme: we fill in with puzzles already seen, the oldest first.
   const filler = fresh.length + toReview.length >= count ? [] : pool
