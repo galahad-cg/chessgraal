@@ -35,6 +35,8 @@ export const CURRENT_SHARE = 0.6;
 export const LOWER_SHARE = 0.2;
 /** Maximum share of each level group given to the positions that work on the least successful question. */
 export const HABIT_SHARE = 0.5;
+/** Positions examined per level when looking for the favoured ones (a few milliseconds each). */
+const FLAG_SCAN_LIMIT = 50;
 
 
 /* ------------------------------------------------------------------ types */
@@ -284,6 +286,8 @@ export type SessionCandidate = {
   dueAt: string | null;
   /** Position that asks the question where the player fails the most (“Que répond l’adversaire ?”, etc.). */
   habit?: boolean;
+  /** Position that shows a tactical signal the player missed: favoured before `habit`. */
+  missed?: boolean;
 };
 
 export type SessionMix = { review: number; current: number; lower: number; higher: number };
@@ -302,7 +306,8 @@ function shuffle<T>(items: T[], random: () => number): T[] {
  * 1. first the already-worked positions whose review is due (at most 40% of the session, the most overdue
  *    first): this is the retention check;
  * 2. the rest at the current level (60%), lower level (20%) and upper level (20%), each group taking
- *    first, up to half of its places, the positions that work on the least successful question (`habit`);
+ *    first, up to half of its places, the positions with a missed signal (`missed`), then those that work
+ *    on the least successful question (`habit`), drawn at random among them;
  * 3. if a group lacks exercises, the others fill in by level proximity.
  * The session is ordered from easiest to hardest.
  */
@@ -336,7 +341,15 @@ export function buildAdaptiveSession<T extends SessionCandidate>(
   const picks: T[] = [...reviews];
 
   const take = (group: keyof typeof pools, count: number) => {
-    const favoured = pools[group].filter((item) => item.habit).slice(0, Math.round(count * HABIT_SHARE));
+    const quota = Math.round(count * HABIT_SHARE);
+    const favoured: T[] = [];
+    // The flags may be costly to compute: they are read only until the places are filled, on a limited draw.
+    for (const flag of ["missed", "habit"] as const) {
+      for (const item of pools[group].slice(0, FLAG_SCAN_LIMIT)) {
+        if (favoured.length >= quota) break;
+        if (!favoured.includes(item) && item[flag]) favoured.push(item);
+      }
+    }
     const chosen = [...favoured, ...pools[group].filter((item) => !favoured.includes(item))].slice(0, count);
     picks.push(...chosen);
     mix[group] += chosen.length;

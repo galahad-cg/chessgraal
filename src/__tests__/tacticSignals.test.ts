@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { showsSignal } from "../lib/habitFocus";
 import { signalQuestion } from "../lib/tacticSignals";
 import type { ReviewMove } from "../lib/types";
 
@@ -26,6 +27,12 @@ describe("signalQuestion", () => {
     expect([...ask(fork)!.squares].sort()).toEqual(["b7", "e8"]);
   });
 
+  it("tells the sessions which positions show a given signal", () => {
+    const fork = position("4k3/1n6/8/8/8/8/2Q5/6K1 w - - 0 1", "c2e4", ["c2e4", "e8d7", "e4b7"]);
+    expect(showsSignal(fork, new Set(["fork"]))).toBe(true);
+    expect(showsSignal(fork, new Set(["pin"]))).toBe(false);
+  });
+
   it("offers four answers at most, “Aucun signal” last", () => {
     const { choices } = ask(position("2b1k2r/8/p7/3n4/8/8/6PP/3R2K1 w - - 0 1", "d1d5"))!;
     expect(choices).toHaveLength(4);
@@ -43,7 +50,7 @@ describe("signalQuestion", () => {
     expect(asked.length).toBeGreaterThan(0);
     expect(asked.length).toBeLessThan(quiet.length);
     for (const question of asked) {
-      expect(question.present).toBe(false);
+      expect(question.theme).toBeNull();
       expect(question.choices.filter((choice) => choice.correct).map((choice) => choice.text)).toEqual(["Aucun signal"]);
       expect(question.squares).toEqual([]);
     }

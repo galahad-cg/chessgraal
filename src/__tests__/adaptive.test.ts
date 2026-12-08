@@ -306,6 +306,15 @@ describe("buildAdaptiveSession", () => {
     expect(picks).toHaveLength(10);
   });
 
+  it("favours missed signals before the least successful question, and keeps the draw for the rest", () => {
+    // Nearly every position works on the weak question; six show a missed signal, two per level.
+    const pool = candidates(60, (index) => ({ habit: true, missed: index < 6 }));
+    const { picks } = buildAdaptiveSession(pool, 2, NOW, 10, seeded(12));
+    expect(picks.filter((item) => item.missed).length).toBeGreaterThanOrEqual(4);
+    const half = candidates(60, (index) => ({ missed: index < 30 }));
+    expect(buildAdaptiveSession(half, 2, NOW, 10, seeded(13)).picks.some((item) => !item.missed)).toBe(true);
+  });
+
   it("gère un ensemble vide", () => {
     expect(buildAdaptiveSession([], 1, NOW, 10, seeded(11))).toEqual({ picks: [], mix: { review: 0, current: 0, lower: 0, higher: 0 } });
   });

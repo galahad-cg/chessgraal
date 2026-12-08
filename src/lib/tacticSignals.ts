@@ -6,8 +6,8 @@ import { findDiscoveredAttack } from "./tacticalExtra";
 import { exerciseThemes, TACTIC_THEMES, type TacticThemeId } from "./tacticThemes";
 import type { ReviewMove } from "./types";
 
-/** `squares`: the pieces concerned, shown once answered; `present`: false in a quiet position. */
-export type SignalQuestion = { choices: OpponentChoice[]; confirmed: string; revealed: string; squares: Square[]; present: boolean };
+/** `squares`: the pieces concerned, shown once answered; `theme`: the signal to find, null in a quiet position. */
+export type SignalQuestion = { choices: OpponentChoice[]; confirmed: string; revealed: string; squares: Square[]; theme: TacticThemeId | null };
 
 type Color = "w" | "b";
 type Family = "king" | "fork" | "line" | "defender" | "loose";
@@ -197,25 +197,42 @@ function isQuiet(move: ReviewMove, chess: Chess): boolean {
   return Boolean(line?.every((item) => !item.captured && !item.promotion && !/[+#]/.test(item.san)));
 }
 
+/** The board, the themes and the proven signal of an exercise where nothing threatens the player; null otherwise. */
+function readSignal(move: ReviewMove) {
+  const { fenBefore: fen, bestUci } = move;
+  const chess = new Chess(fen);
+  if (!bestUci || chess.isCheck() || chess.isGameOver()) return null;
+  const opponent = chess.turn() === "w" ? "b" : "w";
+  // Something threatens the player: that comes first, and is the other question.
+  const threats = withTurn(fen, opponent);
+  if (threats.moves({ verbose: true }).some((reply) => reply.san.endsWith("#") || (reply.captured && captureGain(threats, reply) > 0))) return null;
+
+  const themes = exerciseThemes(move);
+  // The point is then to parry, not to strike.
+  if (themes.includes("defense") || themes.includes("exposed-king")) return null;
+  return { chess, themes, signal: usedSignals(move, chess, themes)[0] };
+}
+
+/** The signal there is to find, without building the question: cheap enough to sort a whole pool of exercises. */
+export function signalTheme(move: ReviewMove): TacticThemeId | null {
+  try {
+    return readSignal(move)?.signal?.theme ?? null;
+  } catch {
+    return null;
+  }
+}
+
 /**
  * “Do you see a tactical signal?”, when nothing threatens the player: the question is whether the position is worth calculating.
  * Galahad only states what the board proves: a signal the best move uses and whose pieces he can show, or “no signal” in a
  * calm middlegame with nothing to point at (asked one time in two). null in every other case: better no question than a doubtful one.
  */
 export function signalQuestion(move: ReviewMove, random = Math.random): SignalQuestion | null {
-  const { fenBefore: fen, bestUci } = move;
+  const { fenBefore: fen } = move;
   try {
-    const chess = new Chess(fen);
-    if (!bestUci || chess.isCheck() || chess.isGameOver()) return null;
-    const opponent = chess.turn() === "w" ? "b" : "w";
-    // Something threatens the player: that comes first, and is the other question.
-    const threats = withTurn(fen, opponent);
-    if (threats.moves({ verbose: true }).some((reply) => reply.san.endsWith("#") || (reply.captured && captureGain(threats, reply) > 0))) return null;
-
-    const themes = exerciseThemes(move);
-    // The point is then to parry, not to strike.
-    if (themes.includes("defense") || themes.includes("exposed-king")) return null;
-    const signal = usedSignals(move, chess, themes)[0];
+    const read = readSignal(move);
+    if (!read) return null;
+    const { chess, themes, signal } = read;
     // Without a proven signal, only a position where there is truly nothing to point at can be asked.
     if (!signal && (themes.length > 0 || !isQuiet(move, chess) || vary(fen, ["ask", "skip"]) === "skip")) return null;
 
@@ -241,7 +258,7 @@ export function signalQuestion(move: ReviewMove, random = Math.random): SignalQu
       return {
         choices,
         squares: [],
-        present: false,
+        theme: null,
         confirmed: L("Oui, aucun signal : position calme. Améliore tes pièces.", "Yes, no signal: a quiet position. Improve your pieces."),
         revealed: L("Non, rien à exploiter ici : position calme. Améliore tes pièces.", "No, nothing to exploit here: a quiet position. Improve your pieces."),
       };
@@ -252,7 +269,7 @@ export function signalQuestion(move: ReviewMove, random = Math.random): SignalQu
     return {
       choices,
       squares: signal.squares,
-      present: true,
+      theme: signal.theme,
       confirmed: L(`Oui : ${reason}. À toi de calculer.`, `Yes: ${reason}. Now calculate.`),
       revealed: L(`Non : ${reason}. À toi de calculer.`, `No: ${reason}. Now calculate.`),
     };

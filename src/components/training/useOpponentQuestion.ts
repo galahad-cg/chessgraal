@@ -95,7 +95,7 @@ export function useOpponentQuestion({ move, fen, inMateSequence, hintLevel, mess
   function answerSignal(choice: OpponentChoice) {
     if (!signal) return;
     // Stored under the former “weakness” key: same habit, the history is kept.
-    recordThreatAnswer("weakness", choice.correct);
+    recordThreatAnswer("weakness", choice.correct, Date.now(), signal.theme);
     setSignalAnswered(true);
     setMessage(choice.correct ? signal.confirmed : signal.revealed);
   }

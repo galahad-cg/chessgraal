@@ -1,9 +1,23 @@
 import { exerciseQuestion } from "./hints";
-import { signalQuestion } from "./tacticSignals";
+import { signalQuestion, signalTheme } from "./tacticSignals";
+import type { TacticThemeId } from "./tacticThemes";
 import type { AnswerKind } from "./threatReading";
 import type { ReviewMove } from "./types";
 import { whyQuestion } from "./whyQuestion";
 import { candidateExercise } from "./candidateMoves";
+
+/** The signal question comes only in own-game exercises, when nothing threatens the player. */
+function maySignal(move: ReviewMove): boolean {
+  if (move.puzzle || move.endgame || move.repertoire) return false;
+  const threat = exerciseQuestion(move.fenBefore);
+  return !threat || threat.kind === "calm";
+}
+
+/** Does this position ask the player to find one of these signals? */
+export function showsSignal(move: ReviewMove, signals: Set<TacticThemeId>): boolean {
+  const theme = signalTheme(move);
+  return theme !== null && signals.has(theme) && maySignal(move);
+}
 
 /**
  * Does this position exercise the question where the player goes wrong most? The sessions then offer more of them.
@@ -16,11 +30,9 @@ export function trainsAnswerKind(move: ReviewMove, kind: AnswerKind): boolean {
     case "capture":
     case "calm":
       return exerciseQuestion(move.fenBefore)?.kind === kind;
-    // “Do you see a tactical signal?” (stored as “weakness”) is asked only if nothing is threatening.
-    case "weakness": {
-      const threat = exerciseQuestion(move.fenBefore);
-      return (!threat || threat.kind === "calm") && signalQuestion(move, () => 0) !== null;
-    }
+    // “Do you see a tactical signal?” (stored as “weakness”).
+    case "weakness":
+      return maySignal(move) && signalQuestion(move, () => 0) !== null;
     // The game's move had a refutation: it is the move one risks playing again.
     case "refutation":
       return Boolean(move.refutationUci);
