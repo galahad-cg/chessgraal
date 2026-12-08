@@ -8,13 +8,18 @@ const logEntry = (id: string, ok: boolean, at: Date): PuzzleLogEntry => ({ id, t
 const never = () => false;
 
 describe("problème du jour", () => {
-  it("même tirage le même jour, proche du classement et pas encore travaillé", () => {
+  it("même tirage le même jour, au-dessus du classement et pas encore travaillé", () => {
     const first = pickDailyPuzzle(bank, 1200, "2026-11-20", never)!;
     expect(pickDailyPuzzle(bank, 1200, "2026-11-20", never)!.id).toBe(first.id);
-    expect(first.rating).toBeGreaterThanOrEqual(900);
-    expect(first.rating).toBeLessThanOrEqual(1400);
+    expect(first.rating).toBeGreaterThanOrEqual(1400);
+    expect(first.rating).toBeLessThanOrEqual(1600);
     const seen = (id: string) => id !== "p30";
     expect(pickDailyPuzzle(bank, 1200, "2026-11-20", seen)!.id).toBe("p30");
+  });
+
+  it("au-delà du haut de la banque, tire parmi les plus difficiles", () => {
+    // The bank stops at 2550: nothing is 200 points above 2800.
+    expect(pickDailyPuzzle(bank, 2800, "2026-11-20", never)!.rating).toBeGreaterThanOrEqual(1600);
   });
 
   it("garde le problème tiré dans la journée et marque le jour une fois joué", () => {

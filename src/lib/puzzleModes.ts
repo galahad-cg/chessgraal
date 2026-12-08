@@ -28,11 +28,15 @@ function hash(text: string): number {
   return value >>> 0;
 }
 
-/** Daily puzzle: a puzzle not yet worked on, from a little below to a little above the rating, drawn from the date. */
+/**
+ * Daily puzzle: a challenge, 200 to 400 points above the rating, not yet worked on, drawn from the date (the sessions
+ * already play at the player's level). Off the ends of the bank, one of the puzzles closest to that target.
+ */
 export function pickDailyPuzzle(all: Puzzle[], rating: number, day: string, seen: (id: string) => boolean): Puzzle | null {
   const fresh = all.filter((puzzle) => !seen(puzzle.id));
-  const near = fresh.filter((puzzle) => puzzle.rating >= rating - 300 && puzzle.rating <= rating + 200);
-  const pool = near.length ? near : fresh.length ? fresh : all;
+  const challenge = fresh.filter((puzzle) => puzzle.rating >= rating + 200 && puzzle.rating <= rating + 400);
+  const closest = () => [...(fresh.length ? fresh : all)].sort((a, b) => Math.abs(a.rating - rating - 300) - Math.abs(b.rating - rating - 300)).slice(0, 20);
+  const pool = challenge.length ? challenge : closest();
   return pool.length ? pool[hash(day) % pool.length] : null;
 }
 
