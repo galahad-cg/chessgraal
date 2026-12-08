@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it } from "vitest";
-import { isLightAppTheme, loadReviewSettings, saveReviewSettings } from "../lib/reviewSettings";
+import { isLightAppTheme, loadReviewSettings } from "../lib/reviewSettings";
 
 const KEY = "chessgraal-review-settings-v1";
 
@@ -61,12 +61,5 @@ describe("réglages enregistrés avant les noms chevaleresques", () => {
     expect(loadReviewSettings().appTheme).toBe("broceliande-clair");
     expect(isLightAppTheme("broceliande-clair")).toBe(true);
     expect(isLightAppTheme("broceliande")).toBe(false);
-  });
-
-  it("last move: on by default, even over a “false” saved before; a later choice is kept", () => {
-    localStorage.setItem(KEY, JSON.stringify({ lastMoveHighlight: false }));
-    expect(loadReviewSettings().lastMoveHighlight).toBe(true);
-    saveReviewSettings({ ...loadReviewSettings(), lastMoveHighlight: false });
-    expect(loadReviewSettings().lastMoveHighlight).toBe(false);
   });
 });

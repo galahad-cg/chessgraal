@@ -98,8 +98,7 @@ export function loadReviewSettings(): ReviewSettings {
   const coachStyle = migrated(LEGACY_COACH_STYLES, saved.coachStyle);
   const appTheme = migrated(LEGACY_APP_THEMES, saved.appTheme);
   return {
-    // Every launch saves the settings: a “false” stored without the marker is the former default, not a choice.
-    lastMoveHighlight: saved.lastMoveDefaultOn === true && typeof saved.lastMoveHighlight === "boolean" ? saved.lastMoveHighlight : DEFAULT_SETTINGS.lastMoveHighlight,
+    lastMoveHighlight: typeof saved.lastMoveHighlight === "boolean" ? saved.lastMoveHighlight : DEFAULT_SETTINGS.lastMoveHighlight,
     showBoardSounds: typeof saved.showBoardSounds === "boolean" ? saved.showBoardSounds : DEFAULT_SETTINGS.showBoardSounds,
     showTips: typeof saved.showTips === "boolean" ? saved.showTips : DEFAULT_SETTINGS.showTips,
     pieceTheme: isBoardPieceTheme(pieceTheme) ? pieceTheme : DEFAULT_SETTINGS.pieceTheme,
@@ -121,7 +120,7 @@ export function loadReviewSettings(): ReviewSettings {
 
 export function saveReviewSettings(settings: ReviewSettings): void {
   try {
-    localStorage.setItem(REVIEW_SETTINGS_KEY, JSON.stringify({ ...settings, lastMoveDefaultOn: true }));
+    localStorage.setItem(REVIEW_SETTINGS_KEY, JSON.stringify(settings));
   } catch {
     // Optional local preferences.
   }
