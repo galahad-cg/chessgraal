@@ -8,6 +8,7 @@ import CoachSays from "./CoachSays";
 import { useSettings } from "../../hooks/useSettings";
 import { useBoardSound } from "../../hooks/useBoardSound";
 import { useIdleStage } from "../../hooks/useIdleStage";
+import { useBackToClose } from "../../hooks/useBackToClose";
 import { useMoveInput } from "../../hooks/useMoveInput";
 import { useSquareAnnotations } from "../../hooks/useSquareAnnotations";
 import { BASE_BOARD_OPTIONS, boardIsMeasurable } from "../../lib/boardTheme";
@@ -86,9 +87,11 @@ function replay(sans: readonly string[]): Replay {
  * on both sides (the opponent varies), then Stockfish takes over for a few moves and Galahad concludes on the evaluation.
  * `focus`: opening coming from the Diagnosis (French or English name of the family), which preselects family and side.
  */
-export default function OpeningLearner({ stage = null, busy = false, focus = null, onBack }: {
+export default function OpeningLearner({ stage = null, busy = false, focus = null, onBack, visible = true }: {
   stage?: HTMLElement | null; busy?: boolean; focus?: { opening: string; color: Color; at: number } | null;
   onBack?: (back: { label: string; go: () => void } | null) => void;
+  /** False while the Training screen is hidden: the phone back button must not act on it. */
+  visible?: boolean;
 }) {
   const settings = useSettings();
   const pieces = useMemo(() => boardPiecesForTheme(settings.pieceTheme), [settings.pieceTheme]);
@@ -142,6 +145,8 @@ export default function OpeningLearner({ stage = null, busy = false, focus = nul
   const inSession = Boolean(session);
 
   useIdleStage(stage, !session);
+  // Phone back button on the selection card: same as its “Back” button.
+  useBackToClose(() => setSelected(null), visible && Boolean(selected) && !session);
   useEffect(() => { clearAnnotations(); }, [fen, clearAnnotations]);
 
   // Phone: the back arrow is in the bottom bar.

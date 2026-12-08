@@ -22,7 +22,8 @@ function syncWatcher() {
     watcher = null;
   } else if (!watcher && CloseWatcher && /Android/i.test(navigator.userAgent)) {
     watcher = new CloseWatcher();
-    watcher.onclose = () => { watcher = null; closeTopLayer(); };
+    // Re-armed after the render: the closed layer may stay open on a previous step (exercise twin → exercise).
+    watcher.onclose = () => { watcher = null; closeTopLayer(); setTimeout(syncWatcher); };
   }
 }
 

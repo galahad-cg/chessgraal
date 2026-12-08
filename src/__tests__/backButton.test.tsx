@@ -2,7 +2,9 @@ import { act, cleanup, fireEvent, render, screen } from "@testing-library/react"
 import { afterEach, describe, expect, it, vi } from "vitest";
 import ConfirmDialog from "../components/ConfirmDialog";
 import PopupMenu from "../components/PopupMenu";
-import { closeTopLayer } from "../hooks/useBackToClose";
+import SettingsView from "../components/SettingsView";
+import { loadReviewSettings } from "../lib/reviewSettings";
+import { closeTopLayer, useBackToClose } from "../hooks/useBackToClose";
 
 afterEach(cleanup);
 
@@ -14,6 +16,38 @@ describe("back button", () => {
     act(() => { expect(closeTopLayer()).toBe(true); });
     expect(screen.queryByText("row")).toBeNull();
     expect(closeTopLayer()).toBe(false);
+  });
+
+  it("keeps the installed web app's watcher armed while a layer stays open", () => {
+    vi.useFakeTimers();
+    const watchers: { onclose: (() => void) | null }[] = [];
+    vi.stubGlobal("CloseWatcher", class { onclose: (() => void) | null = null; constructor() { watchers.push(this); } destroy() {} });
+    vi.spyOn(navigator, "userAgent", "get").mockReturnValue("Android");
+    const stepBack = vi.fn();
+    const Layer = () => { useBackToClose(stepBack); return null; };
+    const view = render(<Layer />);
+    watchers[0].onclose?.();
+    vi.runAllTimers();
+    watchers[1].onclose?.();
+    expect(stepBack).toHaveBeenCalledTimes(2);
+    view.unmount();
+    vi.runAllTimers();
+    expect(watchers).toHaveLength(2);
+    vi.useRealTimers();
+    vi.unstubAllGlobals();
+    vi.restoreAllMocks();
+  });
+
+  it("goes from the licences back to the settings before closing them", () => {
+    const onClosing = vi.fn();
+    const noop = () => {};
+    render(<SettingsView depth={16} onDepthChange={noop} busy={false} settings={loadReviewSettings()} onSettingsChange={noop} onBoardSoundsToggle={noop} boardSoundError="" onClose={noop} onClosing={onClosing} />);
+    fireEvent.click(screen.getByRole("button", { name: /Licences/ }));
+    act(() => { closeTopLayer(); });
+    expect(screen.getByRole("button", { name: /Licences/ })).toBeTruthy();
+    expect(onClosing).not.toHaveBeenCalled();
+    act(() => { closeTopLayer(); });
+    expect(onClosing).toHaveBeenCalled();
   });
 
   it("closes the window on top first", () => {

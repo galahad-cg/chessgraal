@@ -168,6 +168,7 @@ export default function SettingsView({
     else onClose();
   };
   useBackToClose(close);
+  useBackToClose(() => setLicensesOpen(false), licensesOpen);
   const unlockScroll = (view: HTMLElement) => {
     const panel = view.querySelector<HTMLElement>(".game-settings-panel");
     if (panel) panel.style.overflowY = "";

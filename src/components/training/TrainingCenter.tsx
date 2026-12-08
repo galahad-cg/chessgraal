@@ -43,6 +43,7 @@ import FlawStats from "./FlawStats";
 import { CoachBubble, TypedText } from "./ExerciseFeedback";
 import { useSettings } from "../../hooks/useSettings";
 import { useI18n } from "../../hooks/useI18n";
+import { useBackToClose } from "../../hooks/useBackToClose";
 import { flawSessionVerdict } from "../../lib/recurringFlaw";
 import SessionSummaryDialog from "./SessionSummaryDialog";
 import { DAILY_GOAL, activeStreak, dailyGoalLine, todayPositions } from "../../lib/dailyGoal";
@@ -224,6 +225,8 @@ function TrainingCenter({ active = true, sessionRequest = null, onOpenGame, onBa
     onBackChange({ label: backActive, go: () => (backLabel ? backGoRef.current() : trainerBack?.go()) });
   }, [active, backActive, backLabel, trainerBack, onBackChange]);
   useEffect(() => () => onBackChange?.(null), [onBackChange]);
+  // Phone back button (APK and installed web app): same as the Back arrow.
+  useBackToClose(() => (backLabel ? backGoRef.current() : trainerBack?.go()), active && Boolean(backActive));
   // An exercise that opens starts again from the top: on phone, the scrolling of the previous list would hide Galahad, above the board.
   useEffect(() => { if (activeMove) centerRef.current?.scrollTo(0, 0); }, [activeMove]);
 
@@ -494,7 +497,7 @@ function TrainingCenter({ active = true, sessionRequest = null, onOpenGame, onBa
     } else if (shownTab === "repertoire") {
       tabContent = <RepertoireTrainer lines={repertoireLines} busy={sessionActive} onStart={(moves) => launchBankSession(moves, "repertoire")} withSession={mobile} />;
     } else if (shownTab === "openings") {
-      tabContent = <OpeningLearner stage={calcStage} busy={Boolean(activeMove)} focus={learnFocus} onBack={setTrainerBack} />;
+      tabContent = <OpeningLearner stage={calcStage} busy={Boolean(activeMove)} focus={learnFocus} onBack={setTrainerBack} visible={active} />;
     } else if (shownTab === "traps") {
       tabContent = <TrapTrainer stage={calcStage} busy={Boolean(activeMove)} onBack={setTrainerBack} onOpenPosition={onOpenPosition} />;
     } else if (shownTab === "diagnostic") {
