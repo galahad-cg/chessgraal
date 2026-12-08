@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Petite icône des notifications (barre d'état) : la silhouette de Galahad, le cavalier de l'appli, blanche sur transparent
-     (Android n'affiche que la transparence de cette icône ; sans elle il montre un « ! »). L'œil est évidé. -->
+     (Android n'affiche que la transparence de cette icône ; sans elle il montre un “!”). L'œil est évidé. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="24dp"
     android:height="24dp"

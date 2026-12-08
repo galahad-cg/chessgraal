@@ -6,7 +6,7 @@ import { tr } from "../../i18n";
 
 type BoardWorkspaceProps = {
   orientation: "white" | "black";
-  /** Evaluation always from White's point of view (« + »: White is better), for the bar and the label; `masked` hides both. */
+  /** Evaluation always from White's point of view (“+”: White is better), for the bar and the label; `masked` hides both. */
   evaluation?: number;
   /** The displayed score is that of a previous position: a new computation is in progress. */
   computing?: boolean;

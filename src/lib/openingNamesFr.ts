@@ -1,5 +1,5 @@
 /**
- * French reading of the Lichess opening names, built from the usual chess words (« Najdorf Variation » → « variante Najdorf »).
+ * French reading of the Lichess opening names, built from the usual chess words (“Najdorf Variation” → “variante Najdorf”).
  * A word that is neither listed here nor a head noun is a proper name or a nickname: it is kept as it is.
  */
 import { frenchSan } from "./reviewFormat";
@@ -79,7 +79,7 @@ const COMPLEMENTS: Record<string, string> = {
   Venice: "de Venise", Edinburgh: "d’Édimbourg", Seville: "de Séville", Lisbon: "de Lisbonne",
 };
 
-/** Words that qualify the rest of the name: « Delayed Alapin Variation » → « variante Alapin différée ». */
+/** Words that qualify the rest of the name: “Delayed Alapin Variation” → “variante Alapin différée”. */
 const LEADING = ["Accelerated", "Delayed", "Deferred", "Ultra-Delayed", "Closed", "Open", "Modern", "Classical", "Improved", "Old", "Reversed", "Original", "Wild"];
 
 /** Segments whose French form is not the sum of their words. */
@@ -119,11 +119,11 @@ function headed(qualifier: string, head: string, gender: Gender): string {
     if (last === "Defensive" || last === "Improved") return `${headed(rest, head, gender)} ${adjective(last, gender)}`;
     if (last === "Advance" || last === "Exchange") return `${headed(rest, `${head} ${COMPLEMENTS[last]}`, gender)}`;
   }
-  // A proper name: only the English possessive is dropped (« Alapin's » → « Alapin »).
+  // A proper name: only the English possessive is dropped (“Alapin's” → “Alapin”).
   return `${head} ${qualifier.replace(/(?:'s|(?<=s)')$/, "")}`;
 }
 
-/** One part of an opening name (between « : » and commas); a name without a known word is returned as it is. */
+/** One part of an opening name (between “:” and commas); a name without a known word is returned as it is. */
 export function frenchWords(segment: string): string {
   if (WHOLE[segment]) return WHOLE[segment];
   if (segment.startsWith("with ")) return `avec ${frenchWords(segment.slice(5).replace(/ and /g, " et "))}`;
@@ -138,7 +138,7 @@ export function frenchWords(segment: string): string {
   const rest = words.slice(0, -1).join(" ");
   const last = words[words.length - 1];
   if (rest) {
-    // Without a head noun: « Declined » is said of a gambit, « Deferred » of a variation.
+    // Without a head noun: “Declined” is said of a gambit, “Deferred” of a variation.
     if (last === "Accepted" || last === "Declined") return `${frenchWords(rest)} ${adjective(last, 0)}`;
     if (last === "Deferred") return `${frenchWords(rest)} ${adjective(last, 1)}`;
     if (last === "Transfer") return `transposition ${rest}`;
@@ -151,13 +151,13 @@ export function frenchWords(segment: string): string {
   return segment;
 }
 
-/** A variation: a bare word (« Closed », « Yugoslav ») is said of a variation. */
+/** A variation: a bare word (“Closed”, “Yugoslav”) is said of a variation. */
 export function frenchSegment(segment: string): string {
   let french = frenchWords(segment);
   if (french === segment) {
     const bare = adjective(segment, 1) ?? COMPLEMENTS[segment];
     if (bare) french = `variante ${bare}`;
   }
-  // The database writes a Black move « .. d6 ».
+  // The database writes a Black move “.. d6”.
   return frenchSan(french.replace(/\.\. /g, "..."));
 }

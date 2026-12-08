@@ -12,7 +12,7 @@ import ThemeExercises from "../components/training/ThemeExercises";
 
 afterEach(() => setActiveLanguage("fr"));
 
-/** An untranslated key would be displayed as it is (« opening.title »): we look for this pattern in the rendered text. */
+/** An untranslated key would be displayed as it is (“opening.title”): we look for this pattern in the rendered text. */
 const rawKey = /\b(?:stat|opening|endgame|motif|principle|flaw|prompt|dx|rep|thx|acc|phase|themeTrend|threat|fmt|trend)\.[a-zA-Z]+\b/;
 
 const opening = { opening: "Italian Game", color: "w" as const, games: 3, wins: 2, draws: 0, losses: 1, scorePct: 67, openingErrorsPerGame: 1.5, openingLossPawns: 0.8, toWork: true, keys: [] };

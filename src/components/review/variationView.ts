@@ -7,7 +7,7 @@ import { tr } from "../../i18n";
 
 /**
  * What the Review shows of an open Stockfish variation or of a free exploration: ‹ › browse it,
- * « Reprise » (or Backspace) returns to the game; its line is written under the game move it starts from,
+ * “Reprise” (or Backspace) returns to the game; its line is written under the game move it starts from,
  * and on mobile it is read in the same move strip as the game.
  */
 export function variationView({ candidates, exploration, previewPly, explorationReplay, mobile }: {

@@ -18,7 +18,7 @@ export interface LineSource {
 }
 
 /**
- * What Galahad says when a variation is worth a look: material gain or loss (« au bout de 2 coups, tu gagnes 2 points de matériel »),
+ * What Galahad says when a variation is worth a look: material gain or loss (“au bout de 2 coups, tu gagnes 2 points de matériel”),
  * mate, or a named combination (sacrifice that draws a piece, intermediate move, overloading, deflection, fork, skewer, discovered check).
  */
 const ANNOUNCEMENT = /points? de matériel|peux maintenant gagner|\bmat en \d|force le mat|forcer le mat|sacrifice|coup intermédiaire|surcharge|déviation|élimination du défenseur|fourchette|enfilade|double échec|échec à la découverte|points? of material|can now win|mate in \d|forces? mate|intermediate move|overload|deflection|defender removal|\bfork|skewer|double check|discovered check/i;
@@ -63,7 +63,7 @@ export function useLineAutoplay({ candidates, coachInfo, available }: {
   return {
     active: open !== null,
     step: open ? {
-      // At the start, going back does not exit: the avatar's cross (or « Retour à la partie ») closes the variation.
+      // At the start, going back does not exit: the avatar's cross (or “Retour à la partie”) closes the variation.
       prev: () => { if (candidates.ply > 0) candidates.showLine(open.line, candidates.ply - 1); },
       next: () => { if (candidates.ply < total) candidates.showLine(open.line, candidates.ply + 1); },
       canNext: candidates.ply < total,

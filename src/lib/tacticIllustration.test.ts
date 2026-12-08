@@ -13,7 +13,7 @@ describe("forkIllustration", () => {
     expect(fork?.arrows.sort()).toEqual(["f6d7", "f6e8"]);
   });
 
-  it("reconnaît aussi l'ancienne tournure « fourchette du cavalier »", () => {
+  it("reconnaît aussi l'ancienne tournure “fourchette du cavalier”", () => {
     expect(forkIllustration("Pour capturer un pion : fourchette du cavalier, qui attaque son roi et sa dame d7.", [KNIGHT_FORK])).not.toBeNull();
   });
 
@@ -76,7 +76,7 @@ describe("discoveryIllustration", () => {
 });
 
 describe("forkSentence", () => {
-  it("fait deux phrases de « : fourchette du cavalier, qui attaque… »", () => {
+  it("fait deux phrases de “: fourchette du cavalier, qui attaque…”", () => {
     expect(forkSentence("Pour capturer un pion : fourchette du cavalier, qui attaque son roi et sa dame d7."))
       .toBe("Pour capturer un pion. Le cavalier fait une fourchette : il attaque son roi et sa dame d7.");
   });
@@ -91,7 +91,7 @@ describe("forkSentence", () => {
       .toBe("Le cavalier fait une fourchette : il attaque ta tour b2 et ta dame b6.");
   });
 
-  it("dans « Ta meilleure réponse », la virgule du libellé introduit aussi la phrase de fourchette", () => {
+  it("dans “Ta meilleure réponse”, la virgule du libellé introduit aussi la phrase de fourchette", () => {
     expect(forkSentence("Cxf6+ pour capturer un pion, fourchette du cavalier, qui attaque son roi et sa dame d7 ; 2 coups plus tard", true))
       .toBe("Cxf6+ pour capturer un pion. Le cavalier fait une fourchette : il attaque son roi et sa dame d7 ; 2 coups plus tard");
   });

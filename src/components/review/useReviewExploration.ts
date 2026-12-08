@@ -23,7 +23,7 @@ export function useReviewExploration({ currentMove, currentFen, mainLineCaptured
   candidates: ReturnType<typeof useCandidateLines>;
   positionKey: object;
   playBoardSound: (kind?: BoardSoundKind) => void;
-  /** An explored move changes the position: « Masquer les coups » mode starts again from zero. */
+  /** An explored move changes the position: “Masquer les coups” mode starts again from zero. */
   onChange: () => void;
   /** During an exploration, the computation of the game's variations is suspended. */
   setExploring: Dispatch<SetStateAction<boolean>>;
@@ -38,7 +38,7 @@ export function useReviewExploration({ currentMove, currentFen, mainLineCaptured
     depth,
     disabled: explorationPly !== null,
     reference: candidates.extraFrom > 0 && candidates.lines[0] ? { fen: candidates.fen, line: candidates.lines[0] } : null,
-    // A move played in a Stockfish variation starts from it: the variation becomes an exploration (« pourquoi ce coup était le meilleur »).
+    // A move played in a Stockfish variation starts from it: the variation becomes an exploration (“pourquoi ce coup était le meilleur”).
     branch: lineFen !== null && candidates.selectedLine ? {
       fen: lineFen,
       captured: beforeMoveCaptured,

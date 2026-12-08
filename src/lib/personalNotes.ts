@@ -13,7 +13,7 @@ export type NotesState = { version: 1; games: Record<string, GameNotes> };
 
 export const emptyNotes = (): NotesState => ({ version: 1, games: {} });
 
-/** Notes of a game, ignoring the keys inherited from Object (« constructor », « __proto__ »…): an identifier must never land on the prototype. */
+/** Notes of a game, ignoring the keys inherited from Object (“constructor”, “__proto__”…): an identifier must never land on the prototype. */
 const gameNotes = (state: NotesState, gameId: string): GameNotes | undefined => (Object.hasOwn(state.games, gameId) ? state.games[gameId] : undefined);
 
 /** Writes (or erases, if the text is empty) the note of a position; a game without a note disappears from the storage. */

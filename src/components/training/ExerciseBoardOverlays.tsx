@@ -47,18 +47,18 @@ export default function ExerciseBoardOverlays({
   /** Move expected at this stage (solution arrow). */
   expectedUci: string | null | undefined;
   wrong: WrongAttempt | null;
-  /** « Arrows » setting: without it, no arrow for a refused move or a question. */
+  /** “Arrows” setting: without it, no arrow for a refused move or a question. */
   arrowsEnabled: boolean;
   asksQuestion: boolean;
   question: OpponentQuestion | null;
-  /** Answers to « Que répond l'adversaire ? » after a refused move, as long as they are asked. */
+  /** Answers to “Que répond l'adversaire ?” after a refused move, as long as they are asked. */
   quizChoices?: OpponentChoice[] | null;
-  /** A–D answer hovered: its arrow stays sharp, the others fade. */
+  /** Answer hovered: its arrow stays sharp, the others fade. */
   hoveredChoice?: number | null;
   /** Indexes of the answers already refused: their arrow is no longer drawn. */
   refusedChoices?: number[];
-  /** « Tes échecs et tes prises ? »: the moves shown by the player, then those that were missing. */
-  /** « Où est sa faiblesse ? »: a coloured lettered badge on the piece of each answer. */
+  /** “Tes échecs et tes prises ?”: the moves shown by the player, then those that were missing. */
+  /** “Où est sa faiblesse ?”: a coloured lettered badge on the piece of each answer. */
   candidateArrows?: { found: string[]; missed: string[] } | null;
   /** Arrow being drawn during a drag (arrow exercises), from the piece's square to the hovered square. */
   dragArrow?: string | null;
@@ -66,7 +66,7 @@ export default function ExerciseBoardOverlays({
   reveal: (OpponentQuestion["reveal"] & { correct?: boolean }) | null;
   matedKing: string | null;
   exploring: boolean;
-  /** Verdict of the displayed move in « Continuer la partie » mode. */
+  /** Verdict of the displayed move in “Continuer la partie” mode. */
   exploreVerdict: MoveClass | undefined;
   tentative: Tentative | null;
   cue: LineCue | null;

@@ -30,8 +30,8 @@ export function classificationLabel(classification: string): string {
 }
 
 /**
- * Class to display (badge, table): « Missed » replaces the inaccuracy or mistake that lets an opportunity pass,
- * « Theory » a known opening move. A move that loses points is still flagged, even in theory.
+ * Class to display (badge, table): “Missed” replaces the inaccuracy or mistake that lets an opportunity pass,
+ * “Theory” a known opening move. A move that loses points is still flagged, even in theory.
  */
 export function displayClassification(move: { classification: MoveClass; missed?: boolean }, inTheory = false): DisplayClass {
   if (move.missed) return "miss";
@@ -62,13 +62,13 @@ export function formatEvaluation(score: number | undefined): string {
   if (score === undefined || !Number.isFinite(score)) return "—";
 
   // Mates are converted to ±(100000 − 100 × distance), hence always >= 90000 in absolute value:
-  // do not present them as centipawns (« +999.00 »).
+  // do not present them as centipawns (“+999.00”).
   if (Math.abs(score) >= 90000) return `${score > 0 ? "+" : "-"}${tr("fmt.mate")}`;
 
   return `${score > 0 ? "+" : ""}${(score / 100).toFixed(2)}`;
 }
 
-/** Evaluation for the bar (30 px wide): « +Mate » was cut off there, so the mate is written « +#3 » (distance deduced from the score; « # » alone if unknown). */
+/** Evaluation for the bar (30 px wide): “+Mate” was cut off there, so the mate is written “+#3” (distance deduced from the score; “#” alone if unknown). */
 export function formatEvaluationShort(score: number | undefined): string {
   if (score === undefined || !Number.isFinite(score) || Math.abs(score) < 90000) return formatEvaluation(score);
   const distance = Math.round((100000 - Math.abs(score)) / 100);

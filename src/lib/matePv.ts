@@ -26,7 +26,7 @@ export function matePvIsShort(fen: string, line: EngineEval): boolean {
 }
 
 /**
- * Extends to the announced mate a line that Stockfish has cut (« mate in 15 » but 14 half-moves): we ask for the continuation
+ * Extends to the announced mate a line that Stockfish has cut (“mate in 15” but 14 half-moves): we ask for the continuation
  * from the last position, as long as the mate is not on the board. A line without a mate, or already complete, is returned as it is.
  */
 export async function completeMatePv(engine: PvEngine, fen: string, line: EngineEval, isCancelled: () => boolean = () => false): Promise<EngineEval> {

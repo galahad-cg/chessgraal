@@ -70,7 +70,7 @@ export const localeTag = (): string => (activeLanguage === "fr" ? "fr-FR" : "en-
 export function formatNumber(value: number, digits = 1): string {
   return value.toFixed(digits);
 }
-/** Short date (« 12 nov. » / « 12 Nov »), empty string without a timestamp. */
+/** Short date (“12 nov.” / “12 Nov”), empty string without a timestamp. */
 // One formatter per language: `toLocaleDateString` with options creates a new one at each call (costly on a 100-game curve).
 const shortDateFormats = new Map<string, Intl.DateTimeFormat>();
 export function shortDate(timestamp: number): string {

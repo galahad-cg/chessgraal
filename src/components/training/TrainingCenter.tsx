@@ -56,6 +56,7 @@ import { FOCUS_SESSIONS, ATELIERS, BILAN, isAtelier, isBilan, type AtelierId, ty
 import { clearPausedSession, clearPausedWorkshop, loadPausedSession, loadPausedWorkshop, savePausedSession, savePausedWorkshop, type PausedSession, type WorkshopKind } from "../../lib/pausedSession";
 import { SESSION_STORAGE_KEY, readSessions, sessionEnd, type SessionRecord } from "./trainingSessions";
 import { rememberReminderWeakness, resyncTrainingReminder } from "../../lib/trainingReminder";
+import { SegmentedControl } from "../SegmentedControl";
 
 const WEEKLY_GOAL = 50;
 const FOCUS_ICON: Record<string, typeof Crown> = { endgame: Crown, opening: BookOpen };
@@ -91,7 +92,7 @@ function TrainingCenter({ active = true, sessionRequest = null, onOpenGame, onBa
   const [followedPlayer, setFollowedPlayer] = useState(getDefaultPlayer);
   const [adaptive, setAdaptive] = useState(loadAdaptive);
   const centerRef = useRef<HTMLElement | null>(null);
-  // We arrive on « Mon jeu » (first tab); the Workshops stay one click away.
+  // We arrive on “Mon jeu” (first tab); the Workshops stay one click away.
   const [inspectorTab, setInspectorTab] = useState<InspectorTab>("progress");
   const [lastAtelier, setLastAtelier] = useState<AtelierId>("puzzles");
   /** Location, in the large zone on the left, where the Traps workshop places its board. */
@@ -117,7 +118,7 @@ function TrainingCenter({ active = true, sessionRequest = null, onOpenGame, onBa
   const [sessionIndex, setSessionIndex] = useState(0);
   // Problem of the day session: its summary is the problem's, not a session's.
   const [sessionDaily, setSessionDaily] = useState(false);
-  /** Session of problems, endgames or repertoire (and not of your mistakes): « Rejouer une session » would make no sense at the end. */
+  /** Session of problems, endgames or repertoire (and not of your mistakes): “Rejouer une session” would make no sense at the end. */
   const [sessionBank, setSessionBank] = useState(false);
   const [sessionActive, setSessionActive] = useState(false);  const [sessionFinished, setSessionFinished] = useState<SessionRecord | null>(null);
   const [sessionStartedAt, setSessionStartedAt] = useState("");
@@ -183,7 +184,7 @@ function TrainingCenter({ active = true, sessionRequest = null, onOpenGame, onBa
   // Problem bank, loaded at the first exercise: it fills in the twin positions when the games have none.
   const [puzzleBank, setPuzzleBank] = useState<Puzzle[] | null>(null);
   const hasExercise = Boolean(activeMove);
-  // The start buttons of the « Ateliers » hub also draw from the bank: it is loaded as soon as a workshop is entered.
+  // The start buttons of the “Ateliers” hub also draw from the bank: it is loaded as soon as a workshop is entered.
   const inAtelier = isAtelier(inspectorTab);
   useEffect(() => {
     if ((!hasExercise && !inAtelier) || puzzleBank) return;
@@ -203,7 +204,7 @@ function TrainingCenter({ active = true, sessionRequest = null, onOpenGame, onBa
   const mobile = useIsMobile();
   const [trainerBack, setTrainerBack] = useState<{ label: string; go: () => void } | null>(null);
   /** Evaluation of the position displayed during a traps session (null: outside a session, bar hidden). */
-  /** « Openings » workshop (theory against Stockfish): `learnFocus` is the opening sent by the Diagnosis. */
+  /** “Openings” workshop (theory against Stockfish): `learnFocus` is the opening sent by the Diagnosis. */
   const [learnFocus, setLearnFocus] = useState<{ opening: string; color: "w" | "b"; at: number } | null>(null);
   const learning = inspectorTab === "traps" || inspectorTab === "openings";
   /** Time trial in progress: the Problems tab takes the board, like the traps. */
@@ -281,7 +282,7 @@ function TrainingCenter({ active = true, sessionRequest = null, onOpenGame, onBa
 
   // On returning to the tab: rereads the analyses and statistics modified in the meantime.
   // Not on mount: the data was just read, rereading it would recompute everything a second time.
-  /** Last answer of the session: the duration stops there, not at the click on « Suivant », which may come well after. */
+  /** Last answer of the session: the duration stops there, not at the click on “Suivant”, which may come well after. */
   const lastAnswerAt = useRef<number | null>(null);
   const mounted = useRef(false);
   useEffect(() => {
@@ -300,7 +301,7 @@ function TrainingCenter({ active = true, sessionRequest = null, onOpenGame, onBa
     if (!sessionStartedAt) return null;
     const segmentStartedAt = new Date(segmentStart.current).toISOString();
     const ended = sessionEnd(status, segmentStartedAt, lastAnswerAt.current, new Date());
-    // A resumed session keeps its identifier: its « abandoned » record is replaced, not doubled; the total stays the original one.
+    // A resumed session keeps its identifier: its “abandoned” record is replaced, not doubled; the total stays the original one.
     const record: SessionRecord = { id: sessionId, startedAt: sessionStartedAt, completedAt: ended.toISOString(), status, planned: sessionOffset + sessionItems.length, completed, attempts: progress.attempts, successes: progress.successes, ...(sessionFlaw ? { flaw: sessionFlaw, held: progress.held } : {}), durationSeconds: priorSeconds.current + Math.max(0, Math.round((ended.getTime() - segmentStart.current) / 1000)) };
     const next = [record, ...readSessions().filter((other) => other.id !== record.id)].slice(0, 30);
     try { localStorage.setItem(SESSION_STORAGE_KEY, JSON.stringify(next)); } catch { /* The session stays usable if storage is unavailable. */ }
@@ -514,9 +515,7 @@ function TrainingCenter({ active = true, sessionRequest = null, onOpenGame, onBa
     const group = isAtelier(shownTab) ? { label: t("training.tabWorkshops"), entries: ATELIERS } : isBilan(shownTab) ? { label: t("training.tabReview"), entries: BILAN } : null;
     if (group) {
       tabContent = <>
-        <div className="theme-level-filter atelier-switch" role="group" aria-label={group.label}>
-          {group.entries.map((entry) => <button key={entry.id} type="button" className={entry.id === shownTab ? "is-active" : ""} aria-pressed={entry.id === shownTab} onClick={() => selectTab(entry.id)}>{t(`training.tab.${entry.id}`)}</button>)}
-        </div>
+        <SegmentedControl className="atelier-switch" label={group.label} value={shownTab} onChange={selectTab} options={group.entries.map((entry) => ({ value: entry.id, label: t(`training.tab.${entry.id}`) }))} />
         {compactHome && !activeMove && shownTab === "progress" && <div className="training-home-compact">
           {needsGames && <p className="training-empty-note">{gamesExplanation()}</p>}
           {wrongPseudo && <p className="training-empty-note" role="status">{wrongPseudoExplanation()}</p>}
@@ -554,7 +553,7 @@ function TrainingCenter({ active = true, sessionRequest = null, onOpenGame, onBa
   const needsPseudo = fromGames && availablePlayers.length > 0 && (!followedPlayer || unmatched);
   // The sample game's side is not a username the user typed: they are simply asked who they are.
   const wrongPseudo = needsPseudo && Boolean(followedPlayer) && followedPlayer !== SAMPLE_PLAYER;
-  const wrongPseudoExplanation = () => L(`« ${followedPlayer} » n’apparaît dans aucune de tes parties analysées. Corrige ton pseudo : tes erreurs deviendront des exercices.`, `“${followedPlayer}” is in none of your analysed games. Correct your username: your mistakes will then become exercises.`);
+  const wrongPseudoExplanation = () => L(`“${followedPlayer}” n’apparaît dans aucune de tes parties analysées. Corrige ton pseudo : tes erreurs deviendront des exercices.`, `“${followedPlayer}” is in none of your analysed games. Correct your username: your mistakes will then become exercises.`);
   const gamesExplanation = () => L("Ici, les exercices viennent de tes propres parties : importe une partie (PGN), l’analyse repère tes erreurs et en fait des exercices.", "Exercises here come from your own games: import a game (PGN), the analysis spots your mistakes and turns them into exercises.");
   function savePseudo(name: string) { setDefaultPlayer(name); refresh(); }
   function firstStepActions() {
@@ -586,7 +585,7 @@ function TrainingCenter({ active = true, sessionRequest = null, onOpenGame, onBa
       <button type="button" className="text-button" onClick={() => setConfirmAbandon(slot)}>{t("training.abandon")}</button>
     </div>;
   }
-  /** What takes the place of « Mixed session » in a workshop’s panel. A large screen launches and resumes from the central card: nothing here, to avoid doubles. */
+  /** What takes the place of “Mixed session” in a workshop’s panel. A large screen launches and resumes from the central card: nothing here, to avoid doubles. */
   const panelResume = (kind: WorkshopKind) => {
     if (!mobile) return <></>;
     const row = resumeRow(kind);
@@ -597,7 +596,7 @@ function TrainingCenter({ active = true, sessionRequest = null, onOpenGame, onBa
     const resuming = !sessionActive && pausedItems.length > 0;
     const actions = <>
       {resumeRow("games")}
-      {/* Resuming replaces « Mes erreurs »: both would launch the same queue. */}
+      {/* Resuming replaces “Mes erreurs”: both would launch the same queue. */}
       {!resuming && items.length > 0 && <div className="training-home-actions">
         <button type="button" className="primary-button" onClick={() => startSession()} disabled={sessionActive}><Play size={16} aria-hidden="true" />{t("training.start", { count: Math.min(items.length, 10) })}</button>
       </div>}
@@ -614,7 +613,7 @@ function TrainingCenter({ active = true, sessionRequest = null, onOpenGame, onBa
     </>;
     return actions;
   }
-  /** Problem of the day and Time trial: in the « Ateliers » hub, and on a phone in the Problems panel. */
+  /** Problem of the day and Time trial: in the “Ateliers” hub, and on a phone in the Problems panel. */
   function dailyButton() {
     return <button type="button" className="secondary-button" title={dailyTitle} aria-label={L("Problème du jour", "Daily puzzle")} disabled={!dailyPuzzle.move || sessionActive}
       onClick={() => dailyPuzzle.move && launchBankSession([dailyPuzzle.move], "puzzle", true)}>
@@ -630,7 +629,7 @@ function TrainingCenter({ active = true, sessionRequest = null, onOpenGame, onBa
   function dailyRushButtons() {
     return <>{dailyButton()}{rushButton()}</>;
   }
-  /** « Ateliers » hub: a mixed session of problems or endgames, the problem of the day, the timer and the traps. */
+  /** “Ateliers” hub: a mixed session of problems or endgames, the problem of the day, the timer and the traps. */
   function atelierActions() {
     const puzzleMoves = () => puzzleBank ? pickPuzzles(puzzleBank, loadPuzzleState(), { theme: null }).flatMap((puzzle) => puzzleToMove(puzzle) ?? []) : [];
     const endgameMoves = () => endgameBank ? pickEndgames(endgameBank, loadEndgameState(), { family: null }).flatMap((drill) => endgameToMove(drill) ?? []) : [];
@@ -664,7 +663,7 @@ function TrainingCenter({ active = true, sessionRequest = null, onOpenGame, onBa
   // Problem of the day: the summary gives the problem's result (reread from the tracking), not a session's.
   const dailyState = sessionFinished && sessionDaily ? loadDailyState() : null;
   const dailyResult = dailyState ? { solved: dailyStatus(dailyState, loadPuzzleState().log) === "solved" } : undefined;
-  // Last exercise of the session (the problem of the day is a one-problem session): « Terminer ».
+  // Last exercise of the session (the problem of the day is a one-problem session): “Terminer”.
   const lastOfSession = sessionActive && !detour && sessionIndex >= sessionItems.length - 1;
   // During the step-by-step calculation, only the loader is mounted: the first full render happens once the data is ready.
   if (stage < LAST_STAGE) return <TrainingSkeleton />;

@@ -7,8 +7,8 @@ import { useI18n } from "../hooks/useI18n";
 type Progress = { done: number; total: number; label: string };
 
 /**
- * Analysis banner present on all tabs (the library has its own): progress and « Arrêter » during the computation,
- * then « terminée » until it is opened or closed. A single game: it opens it; several: it goes back to the list, at the last one.
+ * Analysis banner present on all tabs (the library has its own): progress and “Arrêter” during the computation,
+ * then “terminée” until it is opened or closed. A single game: it opens it; several: it goes back to the list, at the last one.
  */
 export default function AnalysisDock({ running, finished, games, progress, onStop, onOpen, onDismiss }: {
   /** Game in progress (and its rank in the batch); null outside a computation. */

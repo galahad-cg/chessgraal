@@ -23,7 +23,7 @@
   .app-shell:has(.review-layout) .app-tabs { flex: 0 0 48px; min-height: var(--tap-xl); }
   .app-shell:has(.review-layout) .app-view { min-height: 0; overflow: hidden; }
           }
-/* All boards (Review, Position, Training…): a gesture on a square does not scroll the page (otherwise Chrome reports « Ignored attempt to cancel a touchend »). */
+/* All boards (Review, Position, Training…): a gesture on a square does not scroll the page (otherwise Chrome reports “Ignored attempt to cancel a touchend”). */
 [data-square], [data-piece] { touch-action: none; }
 @keyframes verdict-pulse { from { opacity:.65; transform:translate(-50%,-50%) scale(.88); } to { opacity:1; transform:translate(-50%,-50%) scale(1.1); } }
 @keyframes verdict-pop { from { opacity:0; scale:.55; } to { opacity:1; scale:1; } }

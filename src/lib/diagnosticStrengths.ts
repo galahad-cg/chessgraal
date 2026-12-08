@@ -5,7 +5,7 @@ import { hasMotif } from "./diagnosticMoves";
 
 /* ------------------------------------------------------------------ points forts */
 
-/** Motifs that the player's move CREATES (the threat is not a result: « back-rank-threat » and « missed-mate » are excluded). */
+/** Motifs that the player's move CREATES (the threat is not a result: “back-rank-threat” and “missed-mate” are excluded). */
 export const STRENGTH_LABELS: Partial<Record<TacticalMotifType, string>> = {
   fork: "Fourchettes",
   pin: "Clouages",

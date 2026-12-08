@@ -151,7 +151,7 @@ function verdictBadgePosition(square: string, orientation: "white" | "black") {
 
 /**
  * Verdict badge placed on a square (Review, Position, exercises): icon of the move's class,
- * « … » during the computation, or « # » on the mated king (`classification="checkmate"`).
+ * “…” during the computation, or “#” on the mated king (`classification="checkmate"`).
  */
 export function VerdictBadge({ square, orientation, classification, san, calculating = false }: { square: string; orientation: "white" | "black"; classification: string | null; san?: string; calculating?: boolean }) {
   const label = classification === "checkmate" ? tr("rv.checkmate") : classification === "resignation" ? tr("rv.resignation") : classification ? classificationLabel(classification) : null;

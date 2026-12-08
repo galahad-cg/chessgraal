@@ -87,7 +87,7 @@ function pickEdge(node: Node): Edge | null {
 
 /**
  * The repertoire move at this position: the most played. Null when it loses `REPERTOIRE_DOUBT_CP` on average:
- * the repertoire replays only the good moves, not the bad habits (those are worked on in « Openings »).
+ * the repertoire replays only the good moves, not the bad habits (those are worked on in “Openings”).
  */
 function chosenMove(node: Node): { uci: string; san: string; edge: Edge } | null {
   const edge = pickEdge(node);
@@ -206,7 +206,7 @@ export function recordRepertoireResult(state: RepertoireState, info: Pick<Repert
 
 export type RepertoireStatus = "new" | "due" | "solid";
 
-/** « solid »: succeeded twice in a row and not yet due for review. */
+/** “solid”: succeeded twice in a row and not yet due for review. */
 export function repertoireStatus(state: RepertoireState, id: string, now: number): RepertoireStatus {
   const entry = state.entries[id];
   if (!entry) return "new";

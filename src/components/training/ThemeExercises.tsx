@@ -6,6 +6,7 @@ import type { PracticeItem } from "../../lib/trainingQueue";
 import type { ReviewMove } from "../../lib/types";
 import { tr } from "../../i18n";
 import { useI18n } from "../../hooks/useI18n";
+import { SegmentedControl } from "../SegmentedControl";
 
 const LEVELS: Difficulty[] = [1, 2, 3];
 const SESSION_SIZE = 10;
@@ -66,13 +67,13 @@ export default function ThemeExercises({ items, levelOf, busy, onStart, onOpen, 
             {expanded && (
               <div className="theme-group-body">
                 <p className="theme-group-idea">{idea}</p>
-                <div className="theme-level-filter" role="group" aria-label={t("thx.level")}>
-                  <button type="button" className={level === null ? "is-active" : ""} aria-pressed={level === null} onClick={() => { setLevel(null); setLimit(PAGE); }}>{t("thx.all", { count: entries.length })}</button>
-                  {LEVELS.map((value) => {
+                <SegmentedControl label={t("thx.level")} value={level} onChange={(value) => { setLevel(value); setLimit(PAGE); }} options={[
+                  { value: null, label: t("thx.all"), count: entries.length },
+                  ...LEVELS.map((value) => {
                     const count = entries.filter((entry) => entry.level === value).length;
-                    return <button key={value} type="button" className={level === value ? "is-active" : ""} aria-pressed={level === value} disabled={!count} onClick={() => { setLevel(value); setLimit(PAGE); }}>{t("thx.levelCount", { level: value, count })}</button>;
-                  })}
-                </div>
+                    return { value, label: t("thx.levelOne", { level: value }), count, disabled: !count };
+                  }),
+                ]} />
                 <button type="button" className="primary-button" disabled={busy || !shown.length} title={t("thx.sessionTitle", { label: label.toLowerCase(), count: Math.min(SESSION_SIZE, shown.length) })} onClick={() => onStart(shown.map((entry) => entry.item))}>
                   <Play size={16} aria-hidden="true" />{t("thx.session", { count: Math.min(SESSION_SIZE, shown.length) })}
                 </button>

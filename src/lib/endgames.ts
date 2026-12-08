@@ -56,7 +56,7 @@ export function loadEndgames(): Promise<EndgameDrill[]> {
   return cache;
 }
 
-/** Playable exercise: the position as it is, the engine's best move as the solution. No « faulty » move exists. */
+/** Playable exercise: the position as it is, the engine's best move as the solution. No “faulty” move exists. */
 export function endgameToMove(drill: EndgameDrill): ReviewMove | null {
   try {
     const chess = new Chess(drill.fen);
@@ -101,7 +101,7 @@ export function recordEndgameResult(state: EndgameState, info: Pick<EndgameInfo,
 
 export type EndgameStatus = "new" | "due" | "solid";
 
-/** « solid »: succeeded twice in a row and not yet due for review. */
+/** “solid”: succeeded twice in a row and not yet due for review. */
 export function endgameStatus(state: EndgameState, id: string, now: number): EndgameStatus {
   const entry = state.entries[id];
   if (!entry) return "new";

@@ -9,7 +9,7 @@ export type OpeningTable = Record<string, string>;
 
 export type OpeningMatch = {
   eco: string;
-  /** English name, as published by Lichess (« Italian Game: Giuoco Piano »). */
+  /** English name, as published by Lichess (“Italian Game: Giuoco Piano”). */
   name: string;
   /** Last half-move (1 = White's first move) that leads to a known position. */
   lastTheoryPly: number;
@@ -85,7 +85,7 @@ export function theoryExitNote({ name, continuations }: OpeningMatch, byPlayer: 
   return `${byPlayer ? "Tu quittes" : "L’adversaire quitte"} la théorie connue (${frenchOpeningName(name)}).${known}`;
 }
 
-/** Usual French names of the opening families (part before « : » of the Lichess name); the others are built word by word. */
+/** Usual French names of the opening families (part before “:” of the Lichess name); the others are built word by word. */
 const FRENCH_FAMILIES: Record<string, string> = {
   "Sicilian Defense": "Défense sicilienne",
   "Ruy Lopez": "Partie espagnole (Ruy Lopez)",
@@ -149,7 +149,7 @@ const FRENCH_FAMILIES: Record<string, string> = {
 
 const capitalized = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
 
-/** A header that glues family and variation (« Sicilian Defense Najdorf Variation ») is not reordered. */
+/** A header that glues family and variation (“Sicilian Defense Najdorf Variation”) is not reordered. */
 const GLUED = /\b(Defense|Opening|Game|Gambit|Attack)\b.+ /;
 
 /** French family of a name, or null when no usual word says what it is. */
@@ -160,7 +160,7 @@ function frenchFamily(family: string): string | null {
   return french === family ? null : capitalized(french);
 }
 
-/** « Alekhine Defense: Normal Variation » → « Défense Alekhine : variante normale »; unknown name left as it is. */
+/** “Alekhine Defense: Normal Variation” → “Défense Alekhine : variante normale”; unknown name left as it is. */
 export function frenchOpeningName(name: string): string {
   const [head, ...variation] = name.split(": ");
   const [family, ...extras] = head.split(", ");
@@ -177,7 +177,7 @@ export function variationName(segment: string): string {
 
 const ENGLISH_FAMILIES = new Map(Object.entries(FRENCH_FAMILIES).map(([english, french]) => [french, english]));
 
-/** Lichess name of a family from its French name (« Défense sicilienne » → « Sicilian Defense »); an unknown name is returned as it is. */
+/** Lichess name of a family from its French name (“Défense sicilienne” → “Sicilian Defense”); an unknown name is returned as it is. */
 export const englishFamilyName = (name: string): string => ENGLISH_FAMILIES.get(name.split(/ ?: /)[0]) ?? name;
 
 /** British spelling of the (American) Lichess names. */

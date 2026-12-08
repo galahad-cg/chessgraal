@@ -7,7 +7,7 @@ import { useMoveStripScroll } from "./review/useMoveStripScroll";
 export type MoveStripItem = {
   /** Move identifier (half-move); also used as `data-ply`. */
   ply: number;
-  /** Number shown before the move (« 3. », « 3.. »), absent when it goes without saying. */
+  /** Number shown before the move (“3.”, “3..”), absent when it goes without saying. */
   number?: string;
   label: string;
   selected: boolean;
@@ -34,7 +34,7 @@ export default function MoveStrip({ items, label, listRef, onScroll }: {
   onScroll?: () => void;
 }) {
   const own = useRef<HTMLOListElement | null>(null);
-  // Stable reference: a ref recreated at every render would be detached then reattached (the Review tracks the « mounted » state through it).
+  // Stable reference: a ref recreated at every render would be detached then reattached (the Review tracks the “mounted” state through it).
   const setRef = useCallback((el: HTMLOListElement | null) => {
     own.current = el;
     if (typeof listRef === "function") listRef(el);
@@ -110,10 +110,10 @@ export type StepControl = {
 };
 
 /**
- * « previous arrow · move strip · next arrow » bar, the same as in the Review: used by the Traps.
+ * “previous arrow · move strip · next arrow” bar, the same as in the Review: used by the Traps.
  * With arrows, scrolling the strip also steps through the moves (the one passing through the centre).
- * `leading`: button placed before the previous arrow (« back » from a line); `trailing`: after the next arrow (Position menu).
- * Numbers: `startNumber` = number of the first move; `blackFirst` = this first move is Black's (« 3.. »).
+ * `leading`: button placed before the previous arrow (“back” from a line); `trailing`: after the next arrow (Position menu).
+ * Numbers: `startNumber` = number of the first move; `blackFirst` = this first move is Black's (“3..”).
  */
 export function MoveStripBar({ items, label, previous, next, leading, trailing }: { items: MoveStripItem[]; label: string; /** Without arrows (e.g. memory training: nothing to browse) the strip takes up the whole bar. */ previous?: StepControl; next?: StepControl; leading?: ReactNode; trailing?: ReactNode }) {
   // Without arrows (training in progress) scrolling only reads the moves: nothing to step to.
@@ -134,7 +134,7 @@ export function MoveStripBar({ items, label, previous, next, leading, trailing }
   );
 }
 
-/** Strip items for a line of moves: numbers « 3. » before White's moves (and « 3.. » before a first Black move), `view` move highlighted (0 = start, nothing chosen). */
+/** Strip items for a line of moves: numbers “3.” before White's moves (and “3..” before a first Black move), `view` move highlighted (0 = start, nothing chosen). */
 export function lineStripItems(sans: string[], { startNumber = 1, blackFirst = false, view, onSelect }: { startNumber?: number; blackFirst?: boolean; view: number; onSelect: (view: number) => void }): MoveStripItem[] {
   return sans.map((san, index) => {
     const white = blackFirst ? index % 2 === 1 : index % 2 === 0;

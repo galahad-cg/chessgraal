@@ -11,13 +11,13 @@ type LineNavBarProps = {
   repeatNext?: () => void;
   canPrevious: boolean;
   canNext: boolean;
-  /** « Retour à la partie », « Retour à l'exercice »…: leaves the variation. */
+  /** “Retour à la partie”, “Retour à l'exercice”…: leaves the variation. */
   returnLabel?: string;
-  /** Absent: no « back » button (navigation in the game or the position itself, not in a variation). */
+  /** Absent: no “back” button (navigation in the game or the position itself, not in a variation). */
   onReturn?: () => void;
   /** The next arrow pulses: the line has just been opened and nothing yet shows that it advances with a finger. */
   cueNext?: boolean;
-  /** Where we are in the variation (« 3/8 »). */
+  /** Where we are in the variation (“3/8”). */
   counter?: string;
   /** Arrow labels (screen readers, tooltip). */
   previousLabel?: string;

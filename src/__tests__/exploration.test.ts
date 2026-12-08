@@ -82,7 +82,7 @@ describe('evaluateMoveClassification', () => {
 
   it("ne pénalise pas un coup qui garde le mat forcé", () => {
     const before: EngineEval = { scoreCp: 99900, mate: 1, pv: ["e2e4"], depth: 15 };
-    // Mate in 2 instead of mate in 1: still forced, therefore « good » and not « inaccuracy ».
+    // Mate in 2 instead of mate in 1: still forced, therefore “good” and not “inaccuracy”.
     const slower: EngineEval = { scoreCp: -99900, mate: -1, pv: [], depth: 15 };
     const kept = evaluateMoveClassification(before, slower, "a2a3", START_FEN);
     expect(kept.classification).toBe("good");

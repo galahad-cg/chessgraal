@@ -1,6 +1,6 @@
 /**
  * Piece dragging (dnd-kit, inside react-chessboard) calls `preventDefault()` at the end of each gesture, cancelable or not.
- * On a non-cancelable `touchend` (scrolling in progress), Chrome writes « [Intervention] Ignored attempt to cancel a touchend event ».
+ * On a non-cancelable `touchend` (scrolling in progress), Chrome writes “[Intervention] Ignored attempt to cancel a touchend event”.
  * Cancelling an event that cannot be cancelled does nothing: we skip the call, the console stays clean and the behaviour does not change.
  */
 const TOUCH_EVENTS = new Set(["touchstart", "touchmove", "touchend", "touchcancel"]);

@@ -68,7 +68,7 @@ export type PositionCoachInfo = {
   tally?: string[];
 };
 
-/** The coach's sentences are written from the point of view of the side that plays (« ta dame », « tu gagnes »): they are flipped when that side is the opponent of the starting side to move. */
+/** The coach's sentences are written from the point of view of the side that plays (“ta dame”, “tu gagnes”): they are flipped when that side is the opponent of the starting side to move. */
 const SWAP: Record<string, string> = {
   ton: "son", son: "ton", ta: "sa", sa: "ta", tes: "ses", ses: "tes", "tu gagnes": "il gagne", "tu perds": "il perd", "pour toi": "pour lui", "tu cèdes": "il cède", "tu ouvres": "il ouvre", "tu renonces": "il renonce", "tu rejoues": "il rejoue", "Il répond": "Tu réponds", "Il reprend": "Tu reprends",
   your: "their", their: "your", Your: "Their", Their: "Your", "you win": "they win", "you lose": "they lose", "you give up": "they give up", "you open": "they open", "you recapture": "they recapture", "for you": "for them", "They reply": "You reply",
@@ -146,30 +146,30 @@ function capturedSquare(previous: { fenBefore: string; uci: string } | undefined
   try { return new Chess(previous.fenBefore).get(to as Square) ? to : null; } catch { return null; }
 }
 
-/** « Pour capturer un pion : fourchette du cavalier, qui attaque… » becomes a real sentence: « … un pion. Le cavalier fait une fourchette : il attaque… ». */
+/** “Pour capturer un pion : fourchette du cavalier, qui attaque…” becomes a real sentence: “… un pion. Le cavalier fait une fourchette : il attaque…”. */
 export const forkSentence = (text: string | null, afterComma = false) => text
   && text.replace(new RegExp(`(?: : | ; ${afterComma ? "|, " : ""})fourchette (du|de la) ([a-zé]+), qui attaque `, "g"), (_, article: string, piece: string) => `. ${article === "du" ? "Le" : "La"} ${piece} fait une fourchette : ${article === "du" ? "il" : "elle"} attaque `)
     .replace(new RegExp(`(?:: | ; ${afterComma ? "|, " : ""})fork by the ([a-z]+), attacking `, "g"), (_, piece: string) => `. The ${piece} makes a fork: it attacks `);
 
 /**
- * The « … possible » theme (discovered attack, fork, pin…) that the comment on the move played has already said is not repeated
- * in the explanation of the best move: « Cc5 : attaque à la découverte possible. Met… » becomes « Cc5. Met… ».
+ * The “… possible” theme (discovered attack, fork, pin…) that the comment on the move played has already said is not repeated
+ * in the explanation of the best move: “Cc5 : attaque à la découverte possible. Met…” becomes “Cc5. Met…”.
  */
 export function withoutRepeatedMotif(text: string | null, said: string | null): string | null {
   if (!text || !said) return text;
   const spoken = said.toLowerCase();
   const drop = (all: string, motif: string) => spoken.includes(motif.trim().toLowerCase()) ? "" : all;
-  // French: « attaque à la découverte possible »; English: « possible discovered attack ».
+  // French: “attaque à la découverte possible”; English: “possible discovered attack”.
   return text.replace(/\s*[:,]\s*([^.,:;]*?\s+possible)(?=\s*[.;,]|$)/i, drop).replace(/\s*[:,]\s*(possible\s+[^.,:;]+)/i, drop)
-    // A whole sentence already said (« Fg3 : met son fou à l'abri de ton pion. » after « Met son fou à l'abri de ton pion. ») is reduced to the name of the move.
+    // A whole sentence already said (“Fg3 : met son fou à l'abri de ton pion.” after “Met son fou à l'abri de ton pion.”) is reduced to the name of the move.
     .split(/(?<=[.!?])\s+/)
     .map((sentence) => { const m = /^(\S+?)\s*[:,]\s+(.+?)\.?$/.exec(sentence); return m && m[2].length >= 10 && spoken.includes(m[2].toLowerCase()) ? `${m[1]}.` : sentence; })
     .join(" ");
 }
 
 /**
- * « d5 : menace son pion e4. » becomes « Menace son pion e4. »: the move can already be read next to the arrows, in the move list and on the board,
- * so the bubble only says what it does. A move with nothing else to say than a check keeps « Échec. ».
+ * “d5 : menace son pion e4.” becomes “Menace son pion e4.”: the move can already be read next to the arrows, in the move list and on the board,
+ * so the bubble only says what it does. A move with nothing else to say than a check keeps “Échec.”.
  */
 const LEADING_SAN = /^(?:O-O(?:-O)?|[KQRBN]?[a-h]?[1-8]?x?[a-h][1-8](?:=[QRBN])?)([+#]?)(?=[\s:.,;]|$)\s*(?:: ?)?/;
 const FRENCH_THIRD_PERSON: Record<string, string> = { capturer: "capture", échanger: "échange", reprendre: "reprend", poursuivre: "poursuit" };
@@ -177,10 +177,10 @@ export function withoutMove(text: string | null): string | null {
   if (!text) return text;
   const match = LEADING_SAN.exec(text);
   if (!match) return text;
-  // « Cxb2. Le cavalier fait une fourchette… »: the full stop that followed the move must not stay at the head of the sentence.
+  // “Cxb2. Le cavalier fait une fourchette…”: the full stop that followed the move must not stay at the head of the sentence.
   const rest = text.slice(match[0].length).replace(/^\.\s*$/, "").replace(/^\.\s+/, "");
   if (!rest) return match[1] === "+" ? L("Échec.", "Check.") : "";
-  // Without the move in front, « pour capturer un pion » no longer makes sense: « Capture un pion. », « Échange les cavaliers. », « Reprend le pion. », « Poursuit l’échange en b5. ».
+  // Without the move in front, “pour capturer un pion” no longer makes sense: “Capture un pion.”, “Échange les cavaliers.”, “Reprend le pion.”, “Poursuit l’échange en b5.”.
   const verb = rest.replace(/^pour (capturer|échanger|reprendre|poursuivre) /i, (_, v: string) => `${FRENCH_THIRD_PERSON[v.toLowerCase()]} `)
     .replace(/^to (capture|trade|win back|continue) /i, (_, v: string) => `${v.toLowerCase().replace(/^\w+/, "$&s")} `);
   return verb[0].toUpperCase() + verb.slice(1);
@@ -303,7 +303,7 @@ export function coachInfoFor({ fen, lines, selected, ply = 0, played, reference,
     } catch {
       first = null;
     }
-    // Opponent's mistake: the card first says what it offers (« Tu peux maintenant gagner un fou. »), not the purpose of the move made.
+    // Opponent's mistake: the card first says what it offers (“Tu peux maintenant gagner un fou.”), not the purpose of the move made.
     if (playedByOpponent && step === 0 && index === 0 && (verdict === "inaccuracy" || verdict === "mistake" || verdict === "blunder")) {
       playedText = concession(fen, pv) ?? playedText;
     }
@@ -344,7 +344,7 @@ export function prepareReviewCoach(moves: ReviewMove[], from: number, depth: num
 /** After your move: the reply that punishes a mistake, or the threat that follows. After an opponent's move, nothing: your best reply will be shown at your next move if you deviate. */
 function followUpLine({ first, playedByOpponent, mateIn, verdict }: PositionCoachInfo): string | null {
   if (playedByOpponent) return null;
-  // A quiet reply with no motive (« a3. ») says nothing: announced as the reply, it would make the move look like an inexplicable blunder. The best move and the score follow.
+  // A quiet reply with no motive (“a3.”) says nothing: announced as the reply, it would make the move look like an inexplicable blunder. The best move and the score follow.
   if (first && !withoutMove(first)) return null;
   const punished = verdict === "inaccuracy" || verdict === "mistake" || verdict === "blunder";
   const label = punished ? L("Mais l’adversaire peut répondre : ", "But the opponent can reply: ") : L("Menace de l’adversaire : ", "The opponent threatens: ");
@@ -385,11 +385,11 @@ function TypedLines({ lines, note, scoreCount = 0, lead, delta }: { lines: strin
   return <>{lead && <TypedText key="lead" className="coach-opening" text={lead} delay={0} />}{shown}{folded.length > 0 && <MoreLines id={items.map((item) => item.line).join("\n")}>{folded.map((item, i) => typed(item, cut + i, true))}</MoreLines>}</>;
 }
 
-/** Behind a « Meilleur coup : » label, the first « : » of the explanation becomes a comma: no two colons in a row. */
+/** Behind a “Meilleur coup :” label, the first “:” of the explanation becomes a comma: no two colons in a row. */
 const afterLabel = (text: string) => forkSentence(text.replace(/ : |: /, ", "), true) ?? text;
 
 /** Galahad (avatar and training bubbles) commenting on the analysed position. */
-/** `badge`: displayed class of the commented game move (« Théorique », « Manqué »…), whose colour Galahad takes. */
+/** `badge`: displayed class of the commented game move (“Théorique”, “Manqué”…), whose colour Galahad takes. */
 /** `muted`: Galahad writes without speaking (he speaks when it goes back to false). */
 /** `muteWhileHeld`: he also keeps quiet while a navigation button is held down (local subscription: the Review does not re-render on press). */
 export default function PositionCoach({ info, coachStyle, white, thinking = false, badge = null, motif = null, muted = false, muteWhileHeld = false, idle = false, avatarAction, opening = null, tablebase = null, delta = null, silent = false }: { info: PositionCoachInfo | null; coachStyle: CoachStyle; white: boolean; thinking?: boolean; badge?: DisplayClass | null; motif?: string | null; muted?: boolean; muteWhileHeld?: boolean; /** Nothing to comment yet (before the first move): Galahad is placed, avatar alone. */ idle?: boolean; avatarAction?: CoachAvatarAction; /** Name of the recognised opening, announced at the head of the bubble. */ opening?: string | null; /** Position (before the commented move, if there is one) to which Galahad adds the verdict of the endgame tablebases; `playedUci`: the move played from it. */ tablebase?: { fen: string; playedUci?: string | null } | null; /** Change in the evaluation of the commented move, as a badge next to the title. */ delta?: MoveDelta | null; /** Opponent's move without comment (Review setting): Galahad stays as an avatar alone and reacts only to their blunder (delighted). */ silent?: boolean }) {
@@ -415,7 +415,7 @@ export default function PositionCoach({ info, coachStyle, white, thinking = fals
   // The text is always written; the voice is kept for mistakes, finds and mates (suffered or given).
   const speaks = !muted && !held;
   const replyLine = reply && !opponentMoves ? reply.replace(/^Réponse : /, "L’adversaire : ").replace(/^Reply: /, "The opponent: ") : null;
-  // Nothing is played (commented move = the one the arrows show): « e4 : … » would read like a move already made.
+  // Nothing is played (commented move = the one the arrows show): “e4 : …” would read like a move already made.
   // In the variation walked through, the move is already played (and read in the move list): the bubble only says what it does.
   const proposal = first && info.step === 0 ? `${opponentMoves ? L("Stockfish prévoit", "Stockfish expects") :L("Stockfish propose", "Stockfish suggests")} ${first}`
  : withoutMove(first);

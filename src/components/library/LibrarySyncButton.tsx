@@ -2,7 +2,7 @@ import { CloudDownload } from "lucide-react";
 import { useI18n } from "../../hooks/useI18n";
 import type { SyncAction } from "./useSyncAction";
 
-/** « Récupérer »: new games of all the accounts remembered at import; the platform alone is chosen in the ⋯ menu. */
+/** “Récupérer”: new games of all the accounts remembered at import; the platform alone is chosen in the ⋯ menu. */
 export default function LibrarySyncButton({ sync, syncing }: { sync: SyncAction; syncing: boolean }) {
   const { t } = useI18n();
   if (!sync.available) return null;

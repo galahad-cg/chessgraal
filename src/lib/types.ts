@@ -8,7 +8,7 @@ export type MoveClass =
   | "mistake"
   | "blunder";
 
-/** Displayed class: the severity classes plus « Missed » (opportunity let go after an opposing mistake) and « Theory » (known opening move); never stored in `classification`. */
+/** Displayed class: the severity classes plus “Missed” (opportunity let go after an opposing mistake) and “Theory” (known opening move); never stored in `classification`. */
 export type DisplayClass = MoveClass | "miss" | "book";
 
 export type TacticalMotifType =

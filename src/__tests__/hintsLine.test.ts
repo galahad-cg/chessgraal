@@ -12,7 +12,7 @@ describe("lineWalkthrough", () => {
     expect(steps?.[2].fen.split(" ")[1]).toBe("b");
   });
 
-  it("explique une défense qui laisse une pièce en prise au lieu de « sans menace »", () => {
+  it("explique une défense qui laisse une pièce en prise au lieu de “sans menace”", () => {
     const steps = lineWalkthrough("5rk1/4n3/8/8/8/B7/8/6K1 w - - 0 1", ["g1h1", "e7g6", "a3f8", "g6f8"]);
     expect(steps?.[1].san).toBe("Ng6");
     expect(steps?.[1].text).toContain("il laisse sa tour f8 en prise");

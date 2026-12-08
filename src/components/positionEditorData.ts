@@ -1,10 +1,10 @@
 import { Chess } from "chess.js";
 import { tr } from "../i18n";
 
-/** « Eraser » tool of the palette: a click on a square removes its piece. */
+/** “Eraser” tool of the palette: a click on a square removes its piece. */
 export const ERASE_TOOL = "erase";
 
-/** Palette pieces: key of the board's piece set (« wK »), FEN letter and label. */
+/** Palette pieces: key of the board's piece set (“wK”), FEN letter and label. */
 export const PALETTE = (["w", "b"] as const).flatMap((color) =>
   (["K", "Q", "R", "B", "N", "P"] as const).map((type) => ({
     key: `${color}${type}`,

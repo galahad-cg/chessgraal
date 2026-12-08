@@ -5,10 +5,10 @@
   [data-square] span { font-size: var(--fs-s) !important; line-height: 1; }
   :root { --lm-thick: 2px; }
 }
-/* Review: the bubble's title is the move's verdict (« h3 · Mistake »), in place of « Your move », on phone as on computer. */
+/* Review: the bubble's title is the move's verdict (“h3 · Mistake”), in place of “Your move”, on phone as on computer. */
 /* Phone: Galahad on the left, his bubble on the right (as on computer); the avatar grows instead of staying a 38 px corner. */
 @media (max-width: 900px) and (min-height: 640px), (pointer: coarse) and (min-height: 640px) {
-  /* The button (« See the best move ») sits at the top right of the bubble, on the title's line, instead of getting in the way under the text. */
+  /* The button (“See the best move”) sits at the top right of the bubble, on the title's line, instead of getting in the way under the text. */
 }
 /* Training, phone: same layout as the Review — Galahad on the left and his bubble on the right above the board,
    edge-to-edge board, then controls, progress and tabs. The inspector's wrappers become `contents`

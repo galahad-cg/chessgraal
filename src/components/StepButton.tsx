@@ -10,7 +10,7 @@ type StepButtonProps = {
   disabled?: boolean;
   /** The arrow pulses: the line has just been opened and nothing yet shows that it advances. */
   cue?: boolean;
-  /** Screen readers and tooltip; « previous / next move » by default. */
+  /** Screen readers and tooltip; “previous / next move” by default. */
   label?: string;
   /** The Review's next arrow: the one the first-use spotlight points at. */
   spotlight?: boolean;

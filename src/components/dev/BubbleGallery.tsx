@@ -7,7 +7,7 @@ const VARIANTS = [
   { id: "bdnuit", title: "2 · BD de nuit", note: "Même idée, mais à la couleur de l’avatar : acier sombre, contour crème comme son anneau, ombre portée ambre." },
   { id: "plaque", title: "3 · Plaque chanfreinée", note: "Panneau de robot aux angles coupés, filet ambre fin, ergot ambre qui montre l’avatar." },
   { id: "cartouche", title: "4 · Cartouche de chevalier", note: "Cuir sombre (parchemin en thème clair), double filet doré, losanges aux extrémités : le côté chevalier." },
-  { id: "terminal", title: "5 · Terminal", note: "Fenêtre d’instrument : barre de titre « Galahad » avec voyant ambre, curseur qui clignote, liaison ambre vers l’avatar." },
+  { id: "terminal", title: "5 · Terminal", note: "Fenêtre d’instrument : barre de titre “Galahad” avec voyant ambre, curseur qui clignote, liaison ambre vers l’avatar." },
   { id: "pensee", title: "6 · Bulle ronde et petits ronds", note: "Forme arrondie et deux petits ronds qui rapetissent jusqu’à l’avatar, comme une bulle de pensée de BD." },
 ] as const;
 

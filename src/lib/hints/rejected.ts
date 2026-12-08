@@ -25,7 +25,7 @@ export function describeThreats(chess: Chess, square: Square, attackerColor: "w"
   return describeThreatFindings(chess, square, attackerColor, marks).map((item) => item.text);
 }
 
-/** « , cloué par la tour b6 » (« , pinned by the rook b6 ») if the piece on `square` can no longer move without exposing its king, which explains why the threat is serious. A piece sliding along the pin line, on the other hand, can still take the pinner. */
+/** “, cloué par la tour b6” (“, pinned by the rook b6”) if the piece on `square` can no longer move without exposing its king, which explains why the threat is serious. A piece sliding along the pin line, on the other hand, can still take the pinner. */
 export function pinNote(chess: Chess, square: Square, color: "w" | "b", attacker: Square): string {
   const piece = chess.get(square);
   const king = chess.findPiece({ type: "k", color: color })[0];
@@ -91,7 +91,7 @@ export function describeThreatFindings(chess: Chess, square: Square, attackerCol
   } else if (targets.length >= 1) {
     // A single targeted piece (extra pawns do not count), or pawns alone.
     const shown = pieceTargets.length ? pieceTargets : targetSquares.map((target, i) => ({ target, text: targets[i], value: targetValues[i] }));
-    // The check and a pawn do not make a fork: « threatens your king and your pawn a4 ».
+    // The check and a pawn do not make a fork: “threatens your king and your pawn a4”.
     const names = [...(givesCheck ? [L("ton roi", "your king")] : []), ...shown.map(({ text }) => text)].join(L(" et ", " and "));
     phrases.push(finding("tactic", `${L("menace", "threatens")} ${names}${shown.length === 1 && !givesCheck ? pinNote(chess, shown[0].target, victimColor, square) : ""}`, Math.max(...shown.map(({ value }) => value), givesCheck ? KING_WEIGHT : 0)));
   }
@@ -207,7 +207,7 @@ export function explainRejectedMove(input: ExplainRejectedMoveInput): string | n
   const hanging = findNewlyHangingPiece(before, after, input.color);
   if (!hanging) return null;
   if (input.replyUci && input.replyUci.slice(2, 4) !== hanging.square) return null;
-  // The move took at least equivalent opposing material: the piece is not lost « for free ».
+  // The move took at least equivalent opposing material: the piece is not lost “for free”.
   const opponent = input.color === "w" ? "b" : "w";
   if (materialOf(before, opponent) - materialOf(after, opponent) >= PIECE_VALUES[hanging.type]) return null;
   const fem = Boolean(feminine(hanging.type));

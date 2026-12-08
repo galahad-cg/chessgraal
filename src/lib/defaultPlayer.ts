@@ -11,7 +11,7 @@ export function getDefaultPlayer(): string {
   }
 }
 
-/** The user's own username: the sample game's side followed by « Try with a sample game » is not one, so no field or fetch takes it for the user's. */
+/** The user's own username: the sample game's side followed by “Try with a sample game” is not one, so no field or fetch takes it for the user's. */
 export function getOwnPlayer(): string {
   const name = getDefaultPlayer();
   return name === SAMPLE_PLAYER ? "" : name;
@@ -23,7 +23,7 @@ export function adoptDefaultPlayer(name: string): void {
   if (!current || current === SAMPLE_PLAYER) setDefaultPlayer(name);
 }
 
-/** « Try with a sample game »: the sample's losing side is followed, unless the user already chose a name. */
+/** “Try with a sample game”: the sample's losing side is followed, unless the user already chose a name. */
 export function adoptSamplePlayer(): void {
   if (!getDefaultPlayer()) setDefaultPlayer(SAMPLE_PLAYER);
 }

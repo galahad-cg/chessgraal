@@ -131,7 +131,7 @@ function CoachAvatar() {
   );
 }
 
-/** Common silhouette of the « robot knight » variants: head in profile, nape and neck. */
+/** Common silhouette of the “robot knight” variants: head in profile, nape and neck. */
 const KNIGHT_PATH = "M7 29.5L7.3 26.9C7.4 26 8.4 25.4 9.5 25.2C10.5 22.5 12.2 21 13.6 19.6C12 19.8 10.2 20.8 8.4 20.4C6.4 20 5.2 18.4 5.6 16.8C6 15.2 8.2 13.6 10 11.2C11 9.6 11.6 8 12.2 6L13.8 3.8 15.4 5.9C18 5.2 21 6.2 23 9C26 13 26.6 19 24.4 25C25.4 25.2 25.8 25.8 25.8 26.9L26 29.5Z";
 /** Common frame: clipped disc, animated silhouette (`coach-knight`); the eye carries `coach-knight-eye` and takes the mood colour. */
 function RobotFrame({ children }: { children: (shapeClip: string) => ReactNode }) {
@@ -211,7 +211,7 @@ function RobotEye({ children, range = 0.9, symmetric = false, roaming = true }: 
 
 const KNIGHT_EYE = "M9.9 16.2L12.4 13.1 18 14 16.9 15.8 12.1 16.3Z";
 
-/** « Cyber » robot knight: the board's knight in the player's colour, only the eye stays Galahad's. */
+/** “Cyber” robot knight: the board's knight in the player's colour, only the eye stays Galahad's. */
 function CoachCyberAvatar({ white = false }: { white?: boolean }) {
   const { shape } = BOARD_KNIGHT;
   const side = white ? "w" : "b";
@@ -266,12 +266,12 @@ export const typingDuration = (length: number) => Math.ceil(length / TYPING_CHAR
 const TypingSkips = createContext(0);
 /** Each line being written signals it to the bubble (+1 at the start, −1 at the end): Galahad animates his mate only once his bubble has been read. */
 const TypingReport = createContext<((delta: number) => void) | null>(null);
-/** Mate or victory: the animation starts `ARM_GAP_MS` after the end of writing, and never before the « clack » of the mate sound (mate suffered: the animation starts there; mate delivered: the kick peaks there); at `ARM_MAX_MS` if the bubble is late. */
+/** Mate or victory: the animation starts `ARM_GAP_MS` after the end of writing, and never before the “clack” of the mate sound (mate suffered: the animation starts there; mate delivered: the kick peaks there); at `ARM_MAX_MS` if the bubble is late. */
 const ARM_GAP_MS = 150;
 const ARM_MAX_MS = 10000;
 /** Duration of the crown's fall until it touches the head (delay + 65% of `life-crown`, see 05-coach-galahad.css). */
 const CROWN_LAND_MS = 700;
-/** Delay between the start of the kick and its high point (16% of `coach-rear`, which starts at the same moment the crown lands): this high point is what falls on the « clack ». */
+/** Delay between the start of the kick and its high point (16% of `coach-rear`, which starts at the same moment the crown lands): this high point is what falls on the “clack”. */
 const REAR_PEAK_MS = 350;
 
 /**
@@ -296,7 +296,7 @@ const VOICE_WAIT_MS = 4000;
 const NAP_TAPS = 5;
 const NAP_TAP_GAP_MS = 500;
 
-/** For each segment: true if it is a term of the « Motif : Fourchette · Clouage. » list (the sentence that names the motif), not a term of the comment. */
+/** For each segment: true if it is a term of the “Motif : Fourchette · Clouage.” list (the sentence that names the motif), not a term of the comment. */
 function motifTerms(segments: ReturnType<typeof glossarySegments>): boolean[] {
   let before = "";
   return segments.map((segment) => {
@@ -307,7 +307,7 @@ function motifTerms(segments: ReturnType<typeof glossarySegments>): boolean[] {
   });
 }
 
-/** Number of lines a bubble shows at the outset: the rest waits behind « Voir plus » (one idea at a time, not a slab). */
+/** Number of lines a bubble shows at the outset: the rest waits behind “Voir plus” (one idea at a time, not a slab). */
 export const BUBBLE_LINE_BUDGET = 3;
 
 /** Index (exclusive) up to which to show text blocks without exceeding `BUBBLE_LINE_BUDGET` lines; the first block is always shown. */
@@ -320,7 +320,7 @@ export function foldPoint(blocks: string[]): number {
   return blocks.length;
 }
 
-/** « Voir plus » button: shows `children` (the rest of the bubble); closes again as soon as `id` (the bubble's content) changes. */
+/** “Voir plus” button: shows `children` (the rest of the bubble); closes again as soon as `id` (the bubble's content) changes. */
 export function MoreLines({ id, children }: { id: string; children: ReactNode }) {
   const [openId, setOpenId] = useState<string | null>(null);
   if (openId === id) return <>{children}</>;
@@ -570,7 +570,7 @@ export function CoachBubble({ bare = false, keepSize = false, silent = false, to
   useEffect(() => {
     if (spoken && lateSpeech && spoken !== unmuted.current && !reread.current) speakAfter(lateSpeech);
   }, [spoken, lateSpeech]);
-  // Enter (computer) triggers Galahad like a click on his avatar, unless Enter already has a meaning elsewhere (field, focused button, dialog, « next » button).
+  // Enter (computer) triggers Galahad like a click on his avatar, unless Enter already has a meaning elsewhere (field, focused button, dialog, “next” button).
   const avatarToggle = avatarAction && !asleep ? avatarAction.onToggle : null;
   useEffect(() => {
     if (!avatarToggle) return;
@@ -601,7 +601,7 @@ export function CoachBubble({ bare = false, keepSize = false, silent = false, to
       const width = Math.min(240, window.innerWidth - 16);
       const left = Math.max(8, Math.min(rect.left, window.innerWidth - width - 8));
       // Always under the avatar (never above, where it would cover Galahad's text): the only exception,
-      // at the very bottom of a screen, where « below » would go out of the window.
+      // at the very bottom of a screen, where “below” would go out of the window.
       const below = rect.bottom + 52 < window.innerHeight;
       const tint = avatar.current ? getComputedStyle(avatar.current).getPropertyValue("--coach-tint").trim() || getComputedStyle(avatar.current).color : "";
       setHintPos({ left, top: below ? rect.bottom + 10 : rect.top - 10, below, tint, arrow: Math.max(10, Math.min(width - 22, rect.left + rect.width / 2 - left - 6)) });
@@ -633,7 +633,7 @@ export function CoachBubble({ bare = false, keepSize = false, silent = false, to
   const reading = writing > 0 || held || typing;  const [armed, setArmed] = useState(false);
   useEffect(() => {
     if (!staged) { setArmed(false); return; }
-    // Mate delivered: the crown lands, then the kick reaches its high point right on the « clack » (the animation starts CROWN_LAND_MS + REAR_PEAK_MS earlier); mate suffered: the animation starts at the « clack ».
+    // Mate delivered: the crown lands, then the kick reaches its high point right on the “clack” (the animation starts CROWN_LAND_MS + REAR_PEAK_MS earlier); mate suffered: the animation starts at the “clack”.
     const untilClac = reactionEffect ? reactionEffect.at + MATE_CLAC_MS - (lifeState === "won" ? CROWN_LAND_MS + REAR_PEAK_MS : 0) - Date.now() : 0;
     const timer = window.setTimeout(() => setArmed(true), reading ? ARM_MAX_MS : Math.max(ARM_GAP_MS, untilClac));
     return () => window.clearTimeout(timer);
@@ -670,7 +670,7 @@ export function CoachBubble({ bare = false, keepSize = false, silent = false, to
       )}
       <span className="coach-tail" aria-hidden="true" />
       <div className="coach-bubble" ref={bubbleRef} style={holdsSize && lastTextBubbleSize ? { minWidth: lastTextBubbleSize.width, minHeight: lastTextBubbleSize.height } : undefined} data-skipped={skips > 0 ? "" : undefined} data-held={held ? "" : undefined} onClick={() => { setVoiced(spoken); setSkips((count) => count + 1); }}>
-        {/* No more « Galahad · Entraîneur » label (the avatar is enough): only the useful information about the voice remains (loading, failure…). */}
+        {/* No more “Galahad · Entraîneur” label (the avatar is enough): only the useful information about the voice remains (loading, failure…). */}
         {silent ? (
           <span className="coach-typing" aria-hidden="true"><i /><i /><i /></span>
         ) : typing ? (

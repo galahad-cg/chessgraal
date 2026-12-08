@@ -5,8 +5,8 @@ import { recordThreatAnswer } from "../../lib/threatReading";
 import type { WrongAttempt } from "./exerciseTypes";
 
 /**
- * « Trouve la réfutation »: after a refused move that loses material or gets mated, Galahad first asks
- * what the opponent replies (A–D); arrow, marked squares and explanation arrive only after the answer.
+ * “Trouve la réfutation”: after a refused move that loses material or gets mated, Galahad first asks
+ * what the opponent replies (A, B, C or “?”); arrow, marked squares and explanation arrive only after the answer.
  * `fen` is the position after the refused move, opponent to move.
  */
 export function useRefutationQuiz({ wrong, fen, message, enabled = true }: { wrong: WrongAttempt | null; fen: string; message: string; enabled?: boolean }) {
@@ -25,7 +25,8 @@ export function useRefutationQuiz({ wrong, fen, message, enabled = true }: { wro
     quiz,
     asking,
     answerQuiz: (choice: OpponentChoice) => { recordThreatAnswer("refutation", choice.correct); setAnswer({ choice, message }); },
-    quizPrefix: answered && !answered.correct ? L(`Non, pas ${answered.text}.`, `No, not ${answered.text}.`) : null,
+    quizPrefix: !answered || answered.correct ? null
+      : answered.uci ? L(`Non, pas ${answered.text}.`, `No, not ${answered.text}.`) : L("Non, c’est l’un des trois autres.", "No, it is one of the other three."),
     quizRule: answered ? quiz?.rule ?? null : null,
     quizQuestion: L("Ce coup a une faille. Que répond l’adversaire ?", "This move has a flaw. How does your opponent reply?"),
   };

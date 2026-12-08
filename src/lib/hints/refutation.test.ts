@@ -8,7 +8,8 @@ describe("refutationQuestion", () => {
   it("propose la réfutation parmi trois leurres, une seule bonne réponse", () => {
     const question = refutationQuestion(fen, "b4c3")!;
     expect(question.choices).toHaveLength(4);
-    expect(new Set(question.choices.map((choice) => choice.uci)).size).toBe(4);
+    expect(new Set(question.choices.slice(0, 3).map((choice) => choice.uci)).size).toBe(3);
+    expect(question.choices[3]).toEqual({ text: "Un autre coup", correct: false });
     expect(question.choices.filter((choice) => choice.correct)).toEqual([{ text: "Fxc3", correct: true, uci: "b4c3" }]);
     expect(question.rule).toBe("À retenir : avant de valider, demande-toi ce qu’il peut prendre.");
   });

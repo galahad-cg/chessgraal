@@ -161,7 +161,7 @@ describe("explainRejectedMove", () => {
     expect(text?.split("\n")[0]).toBe("Nxe5 : le pion tombe. Trop d’attaquants pour ses défenseurs.");
   });
 
-  it("avec les scores, une réponse sans capture dit « Il répond » puis la raison sans étiquette", () => {
+  it("avec les scores, une réponse sans capture dit “Il répond” puis la raison sans étiquette", () => {
     const text = replyExplanation("rnbqk2r/ppppppbp/6p1/4P3/6n1/2N2N2/PPPP1PPP/R1BQKB1R b KQkq - 0 1", "c7c6", undefined, { playedCp: -88, bestCp: 62 });
     const lines = text?.split("\n") ?? [];
     expect(lines).toHaveLength(3);

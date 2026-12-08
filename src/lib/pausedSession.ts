@@ -11,7 +11,7 @@ export type PausedSession = {
   index: number;
   /** Name of the flaw worked on, for a targeted session. */
   flaw: string | null;
-  /** Exercises already passed before the first of `keys` (session already resumed): the counter stays « n / initial total ». Absent = 0. */
+  /** Exercises already passed before the first of `keys` (session already resumed): the counter stays “n / initial total”. Absent = 0. */
   offset?: number;
   /** Start, identifier, score and duration already accumulated of the original session, so that the resume continues it instead of opening another. */
   startedAt?: string;

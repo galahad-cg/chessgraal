@@ -41,7 +41,7 @@ export function useExerciseSubmit({
   hintLevel: HintLevel;
   question: OpponentQuestion | null;
   questionAnswered: boolean;
-  /** The player has not yet asked for the answer to « Que veut l'adversaire ? ». */
+  /** The player has not yet asked for the answer to “Que veut l'adversaire ?”. */
   revealUnused: boolean;
   tentative: Tentative | null;
   attemptStartedRef: MutableRefObject<number>;
@@ -168,7 +168,7 @@ export function useExerciseSubmit({
     setWrong(null);
     setFinished(true);
 
-    // The « why » of the move played (the start of the explanation, « Cxd5 : », repeats the move already named).
+    // The “why” of the move played (the start of the explanation, “Cxd5 :”, repeats the move already named).
     const playedUci = uciForMove(played);
     setPlayedPv(comparison.isBest && !inMateSequence && playedUci !== (stepExpectedUci ?? move.bestUci) && candidate.pv.length > 0 ? [playedUci, ...candidate.pv] : null);
     const explanation = solutionExplanation(currentStepFen, playedUci, move.pv, !comparison.isBest) ?? "";

@@ -42,7 +42,7 @@ describe("lifeEffect", () => {
     expect(lifeEffect(lifeFromScore(-1300, "w"), lifeFromScore(-1350, "w"), true, mateIn)).toBeNull();
   });
 
-  it("annonce « Mat en N » quand le joueur s'expose à un mat", () => {
+  it("annonce “Mat en N” quand le joueur s'expose à un mat", () => {
     expect(lifeEffect(lifeFromScore(-1300, "w"), lifeFromScore(mate(2, false), "w"), true, mateIn)).toMatchObject({ kind: "hurt", text: "Mat en 2" });
   });
 

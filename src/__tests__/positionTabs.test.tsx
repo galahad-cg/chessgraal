@@ -51,7 +51,7 @@ describe("PositionView : onglets Exploration / Édition", () => {
     fireEvent.click(screen.getByRole("tab", { name: "Exploration" }));
   });
 
-  it("« Recommencer » reste toujours actif en exploration", () => {
+  it("“Recommencer” reste toujours actif en exploration", () => {
     view();
     fireEvent.click(screen.getByRole("button", { name: "Menu" }));
     expect(screen.getByRole("button", { name: "Recommencer" })).toBeEnabled();

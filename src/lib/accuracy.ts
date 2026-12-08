@@ -17,7 +17,7 @@ export function expectedScoreLoss(before: ScoreLike, after: ScoreLike): number {
   const beforeExpected = expectedScore(before.scoreCp, before.mate);
   // Stockfish gives the score after the move from the opponent's point of view (the new side to move).
   // The expected score of the one who just played is its complement. We do not negate `mate`:
-  // -0 === 0, which would confuse « opponent mated » (mate 0) with equality.
+  // -0 === 0, which would confuse “opponent mated” (mate 0) with equality.
   const afterExpected = 1 - expectedScore(after.scoreCp, after.mate);
   return Math.max(0, (beforeExpected - afterExpected) * 100);
 }

@@ -87,7 +87,7 @@ const settledPicks = new Map<string, number>();
 export const resetPicks = () => { recentPicks.clear(); settledPicks.clear(); };
 
 /**
- * Phrasing of an intention (« well spotted », « worse position »…) that avoids those said in the last bubbles.
+ * Phrasing of an intention (“well spotted”, “worse position”…) that avoids those said in the last bubbles.
  * With `seed` (the position), the same move keeps its sentence from one reread to the next; without it, the draw is free among the phrasings not yet repeated.
  * The variants of an intention must keep the same order, the memory retains their rank.
  */
@@ -180,15 +180,15 @@ const BISHOP_DIRECTIONS = [[1, 1], [1, -1], [-1, 1], [-1, -1]];
 
 export const SLIDER_DIRECTIONS = { r: ROOK_DIRECTIONS, b: BISHOP_DIRECTIONS, q: [...ROOK_DIRECTIONS, ...BISHOP_DIRECTIONS] } as const;
 
-/** « e » of the participles agreed with a feminine piece (queen, rook): cloué·e, attaqué·e. Reserved for French sentences. */
+/** “e” of the participles agreed with a feminine piece (queen, rook): cloué·e, attaqué·e. Reserved for French sentences. */
 export const feminine = (type: keyof typeof PIECE_NAMES) => (type === "r" || type === "q" ? "e" : "");
 
 export const pieceName = (type: keyof typeof PIECE_NAMES) => `${PIECE_POSSESSIVES[type]} ${PIECE_NAMES[type]}`;
 
-/** « le/la » (the) before a piece. */
+/** “le/la” (the) before a piece. */
 export const definite = (type: keyof typeof PIECE_NAMES) => L(feminine(type) ? "la" : "le", "the");
 
-/** « son/sa » (his): possessive of the opponent's piece. */
+/** “son/sa” (his): possessive of the opponent's piece. */
 export const theirs = (type: keyof typeof PIECE_NAMES) => L(feminine(type) ? "sa" : "son", "their");
 
 

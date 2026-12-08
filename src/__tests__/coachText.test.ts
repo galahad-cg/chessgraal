@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { plainCoachText } from "../lib/coachText";
 import { speakableText } from "../lib/speech";
 
-describe("Texte de Galahad sans « — » ni « ; »", () => {
+describe("Texte de Galahad sans “—” ni “;”", () => {
   it("remplace le point-virgule par un point et une majuscule", () => {
     expect(plainCoachText("Une pièce attaque deux cibles à la fois ; l’adversaire n’en sauve qu’une."))
       .toBe("Une pièce attaque deux cibles à la fois. L’adversaire n’en sauve qu’une.");
@@ -23,7 +23,7 @@ describe("Texte de Galahad sans « — » ni « ; »", () => {
     expect(speakableText("Bien joué — la dame est libre ; le roi aussi.")).not.toMatch(/[—;]/);
   });
 
-  it("fait dire « virgule » à la voix française", () => {
+  it("fait dire “virgule” à la voix française", () => {
     expect(speakableText("Tu perds 0.7 pion.")).toContain("0,7");
   });
 

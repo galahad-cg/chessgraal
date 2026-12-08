@@ -1,10 +1,10 @@
 /** Editing a FEN square by square: the board may be invalid (no king, for example) during entry. */
 
 export type FenParts = {
-  /** 8 ranks of 8 squares, from the 8th rank to the 1st; FEN letter (« P », « k »…) or null. */
+  /** 8 ranks of 8 squares, from the 8th rank to the 1st; FEN letter (“P”, “k”…) or null. */
   board: (string | null)[][];
   turn: "w" | "b";
-  /** Subset of « KQkq », or « - ». */
+  /** Subset of “KQkq”, or “-”. */
   castling: string;
 };
 
@@ -66,7 +66,7 @@ export function clearBoard({ board }: FenParts): FenParts {
   return { board: cleared, turn: "w", castling: "-" };
 }
 
-/** Places a piece (FEN letter) on a square (« e4 »), or removes it with null. */
+/** Places a piece (FEN letter) on a square (“e4”), or removes it with null. */
 export function setPiece(parts: FenParts, square: string, piece: string | null): FenParts {
   const column = square.charCodeAt(0) - 97;
   const row = 8 - Number(square[1]);

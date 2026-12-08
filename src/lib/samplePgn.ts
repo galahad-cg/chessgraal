@@ -1,7 +1,7 @@
 /** Side of the sample game whose mistakes become the exercises (Black, the one losing). */
 export const SAMPLE_PLAYER = "Duc de Brunswick et comte Isouard";
 
-/** Sample game offered at import (the « Opera Game », public domain) to discover the app without a PGN at hand. */
+/** Sample game offered at import (the “Opera Game”, public domain) to discover the app without a PGN at hand. */
 export const SAMPLE_PGN = `[Event "Partie de l'Opéra"]
 [Site "Paris"]
 [Date "1858.??.??"]

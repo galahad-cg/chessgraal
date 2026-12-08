@@ -7,8 +7,8 @@ import type { MoveClass, ReviewMove } from "../../lib/types";
 import { whyQuestion } from "../../lib/whyQuestion";
 
 /**
- * « Quel est le thème tactique ? »: the best move found alone (without the hint that names the theme, without the solution),
- * Galahad asks for the motif (A–D) before showing his message; the motif and the idea to remember follow the answer.
+ * “Quel est le thème tactique ?”: the best move found alone (without the hint that names the theme, without the solution),
+ * Galahad asks for the motif before showing his message; the motif and the idea to remember follow the answer.
  */
 export function useWhyQuiz({ move, announced, finished, exploring, showSolution, hintLevel, verdict, message }: {
   move: ReviewMove;
@@ -23,7 +23,7 @@ export function useWhyQuiz({ move, announced, finished, exploring, showSolution,
 }) {
   const question = useMemo(() => (move.puzzle || move.endgame || move.repertoire ? null : whyQuestion(move, announced)), [move, announced]);
   const [answer, setAnswer] = useState<{ choice: OpponentChoice; message: string } | null>(null);
-  // The wrong answers already given (offered no more after « Réessayer »); only the first answer counts in the statistics.
+  // The wrong answers already given (offered no more after “Réessayer”); only the first answer counts in the statistics.
   const [refused, setRefused] = useState<string[]>([]);
   const [counted, setCounted] = useState(false);
   useEffect(() => { setAnswer(null); setRefused([]); setCounted(false); }, [move, finished]);
@@ -40,9 +40,10 @@ export function useWhyQuiz({ move, announced, finished, exploring, showSolution,
       setAnswer({ choice, message });
     },
     refused,
-    /** A wrong answer was given: « Réessayer » asks the question again without it. */
+    /** A wrong answer was given: “Réessayer” asks the question again without it. */
     retry: quiz !== null && answered && !answered.correct ? () => setAnswer(null) : null,
-    prefix: answered && !answered.correct ? L(`Non, pas ${answered.text}.`, `No, not ${answered.text}.`) : null,
-    question: refused.length > 0 ? L(`Non, pas ${refused[refused.length - 1]}. Quel est le thème tactique ?`, `No, not ${refused[refused.length - 1]}. Which tactical theme is it?`) : L("C’est le bon coup. Quel est le thème tactique ?", "That’s the right move. Which tactical theme is it?"),
+    // Theme names are quoted: they differ in gender and keep their capital inside the sentence.
+    prefix: answered && !answered.correct ? L(`Non, pas “${answered.text}”.`, `No, not “${answered.text}”.`) : null,
+    question: refused.length > 0 ? L(`Non, pas “${refused[refused.length - 1]}”. Quel est le thème tactique ?`, `No, not “${refused[refused.length - 1]}”. Which tactical theme is it?`) : L("C’est le bon coup. Quel est le thème tactique ?", "That’s the right move. Which tactical theme is it?"),
   };
 }

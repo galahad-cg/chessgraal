@@ -16,7 +16,7 @@ export const APP_THEME_OPTIONS = [
   { value: "broceliande-clair", label: "Brocéliande clair", short: "Brocéliande" },
   { value: "tokyo", label: "Tokyo Night (sombre)", short: "Tokyo Night" },
 ] as const;
-/** Light-background themes (the « clair » value is that of Light Sienna, kept as it is for the settings already saved). */
+/** Light-background themes (the “clair” value is that of Light Sienna, kept as it is for the settings already saved). */
 export const LIGHT_APP_THEMES: readonly string[] = ["clair", "broceliande-clair"];
 export const isLightAppTheme = (value: string): boolean => LIGHT_APP_THEMES.includes(value);
 /** Old keys saved in the browser, before the chivalric names. */
@@ -48,13 +48,13 @@ export type ReviewSettings = {
   evalBarPosition: "left" | "top";
   /** Evaluation bar displayed (Review, exercises, Position); unticked, it disappears everywhere. */
   showEvalBar: boolean;
-  /** Phone: Review in « Hide the moves » mode (on a large screen, the button stays in the page). */
+  /** Phone: Review in “Hide the moves” mode (on a large screen, the button stays in the page). */
   hideMoves: boolean;
   /** Number of Stockfish lines (and arrows) in the Review. */
   bestLines: 1 | 2 | 3 | 4 | 5;
   /** Backup reminder banner (list of games). */
   backupReminder: boolean;
-  /** Android: daily training notification, at the time `trainingReminderTime` (« HH:MM »). */
+  /** Android: daily training notification, at the time `trainingReminderTime` (“HH:MM”). */
   trainingReminder: boolean;
   trainingReminderTime: string;
 };
@@ -113,7 +113,7 @@ export function loadReviewSettings(): ReviewSettings {
     bestLines: saved.bestLines === 1 || saved.bestLines === 2 || saved.bestLines === 3 || saved.bestLines === 4 || saved.bestLines === 5 ? saved.bestLines : defaultBestLines(),
     backupReminder: typeof saved.backupReminder === "boolean" ? saved.backupReminder : DEFAULT_SETTINGS.backupReminder,
     trainingReminder: typeof saved.trainingReminder === "boolean" ? saved.trainingReminder : DEFAULT_SETTINGS.trainingReminder,
-    // « 19:00 » was the old default setting, judged too late: it moves to noon.
+    // “19:00” was the old default setting, judged too late: it moves to noon.
     trainingReminderTime: typeof saved.trainingReminderTime === "string" && /^\d{1,2}:\d{2}$/.test(saved.trainingReminderTime) && saved.trainingReminderTime !== "19:00" ? saved.trainingReminderTime : DEFAULT_SETTINGS.trainingReminderTime,
   };
 }

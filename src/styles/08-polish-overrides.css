@@ -122,12 +122,12 @@
 .error-boundary pre { margin:0; padding:10px; max-height:55dvh; overflow:auto; border:1px solid var(--app-border, #4a403a); border-radius: var(--app-radius-md); background:var(--app-surface, #2a2522); font:11px/1.5 ui-monospace, Consolas, monospace; white-space:pre-wrap; word-break:break-word; user-select:text; }
 /* Corner on Galahad's side rounded under the comic tail, as in the `?bulles` prototype (the tail sits 9 px above the bottom). Last because the compact layouts (desktop) redefine border-radius. */
 .coach-message:not(.plain) .coach-bubble { border-bottom-left-radius: 14px !important; }
-/* Even a single line keeps a bubble tall enough for the tail to look good, the text staying centred (« safe »: if it overflows, the top stays legible). */
+/* Even a single line keeps a bubble tall enough for the tail to look good, the text staying centred (“safe”: if it overflows, the top stays legible). */
 .coach-message:not(.plain) .coach-bubble { min-height: var(--tap-xl); align-content: safe center !important; }
 /* Previous / next buttons (variation bar, Review controls, move strip): background and frame drawn from the theme's text, to stay sharp on each theme (frame ≥ 3:1 on the panel, icon ≥ 6:1 on the button). At the end of the file: comes after the .highlights-mode and .move-strip-bar settings. */
 :root { --nav-bg: color-mix(in srgb, var(--c-text) 16%, var(--c-surf)); --nav-bg-hover: color-mix(in srgb, var(--c-text) 24%, var(--c-surf)); --nav-border: color-mix(in srgb, var(--c-text) 45%, var(--c-surf)); }
 @media (max-width: 900px), (pointer: coarse) { .training-center { scrollbar-gutter: stable; } }
-/* Button hierarchy, everywhere: solid (main action, only one per screen) > tint (secondary) > text (tertiary); « danger » stays apart.
+/* Button hierarchy, everywhere: solid (main action, only one per screen) > tint (secondary) > text (tertiary); “danger” stays apart.
    Dense contexts (exercise, board, position) keep their own size further down in 05–07. */
 .secondary-button {
   border-color: transparent;
@@ -147,9 +147,9 @@
 }
 /* 44 px touch targets (WCAG 2.5.5) on a touch or narrow screen; desktop density does not change. */
 @media (pointer: coarse), (max-width: 900px) {
-  :is(.inspector-tabs button, .atelier-switch button, .theme-group-body button, .theme-level-filter button, .library-segmented button, .library-open, .search-field-input, .select-field, .library-menu-trigger, .position-loaded-close, .close-button, .library-import-button, .library-month button, .chesscom-fetch input, .position-icon-button) { min-height: var(--tap-l); }
+  :is(.inspector-tabs button, .theme-group-body button, .library-open, .search-field-input, .select-field, .library-menu-trigger, .position-loaded-close, .close-button, .library-import-button, .library-month button, .chesscom-fetch input, .position-icon-button) { min-height: var(--tap-l); }
   :is(.library-open.is-open, .library-import-button, .position-icon-button, .library-menu-trigger, .position-loaded-close, .close-button) { min-width: 44px; }
-  .library-segmented { padding: 1px; }
+  .segmented.segmented { padding: 1px; }
   .library-check { position: relative; }
   .library-check::before { content: ""; position: absolute; inset: -14px; }
 }
@@ -158,7 +158,7 @@
 }
 /* Primary/secondary buttons with an icon: icon + label centred, at their natural width (:where = zero specificity, any context rule keeps control). */
 :where(.primary-button, .secondary-button, .danger-button, .file-button):has(> svg) { display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
-/* Very small screens (iPhone SE, 320 px wide or 568 px tall): no label must be truncated (« Training », « Off-game »). */
+/* Very small screens (iPhone SE, 320 px wide or 568 px tall): no label must be truncated (“Training”, “Off-game”). */
 @media (max-width: 340px), (max-height: 600px) {
   .app-tab { font-size: 10px; letter-spacing: -0.01em; }
   .app-tab > span { text-overflow: clip; }
@@ -172,7 +172,7 @@
   font-optical-sizing: auto;
 }
 :is(.library-card b, .library-welcome-steps b) { font-family: var(--font-display); font-weight: 600; }
-/* A single amber action per screen: in the Games header, « Import » keeps the accent, « Fetch the new games » becomes neutral. */
+/* A single amber action per screen: in the Games header, “Import” keeps the accent, “Fetch the new games” becomes neutral. */
 .library-sync-button { border-color: var(--c-line2); background: var(--c-surf2); color: var(--c-text); box-shadow: none; }
 .library-sync-button:hover { border-color: var(--c-acc-line); background: var(--c-surf3); }
 /* Exercise solved: a single green flash that fades around the board (data-solved set by ExerciseActions). Sober, once, without motion for those who refuse it. */
@@ -223,7 +223,7 @@
 :root[data-app-scheme="light"] .coach-avatar { --av-plate-1: color-mix(in srgb, var(--c-surf) 30%, #fff6dc); --av-plate-2: color-mix(in srgb, var(--c-surf) 15%, #8a6a38); --av-ring: #4f381b; --av-ring-out: #fff6e0; --av-bevel-hi-c: #d9c08a; --av-bevel-hi: 1; --av-bevel-lo-c: #5a4020; --av-bevel-lo: 1;
   /* Warm brown knight (instead of black): medium brown body, sand highlight at the top, cream hairline, dark brown outline. */
   --crown-out: #241608; --crown-fill: #e2ad3a; --crown-edge: #8a5c10; --crown-back: #a97b1e; --crown-back-edge: #5e400a; --av-hard: .26; --av-hard-fill: #4a3416; }
-/* Light theme: « Furious » smoke dark brown-grey (light grey blended into the cream plate). */
+/* Light theme: “Furious” smoke dark brown-grey (light grey blended into the cream plate). */
 :root[data-app-scheme="light"] .coach-smoke circle { fill: #6b5a47; stroke: #3f3225; stroke-width: .35; }
 /* Light theme: asleep, the avatar darkens less (blue veil and filter attenuated) so that the Zzz stay legible. */
 :root[data-app-scheme="light"] .coach-avatar[data-mood="sleeping"] > svg { filter: brightness(.88) saturate(.6) sepia(.1); }

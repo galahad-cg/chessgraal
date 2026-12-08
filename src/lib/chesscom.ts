@@ -13,7 +13,7 @@ export async function fetchChessComMonth(username: string, year: number, month: 
     throw new Error(L("Impossible de joindre Chess.com. Vérifie ta connexion, ou télécharge le PGN à la main.", "Could not reach Chess.com. Check your connection, or download the PGN by hand."));
   }
   if (response.status === 404 && allowEmpty) return { pgn: "", games: 0, skipped: 0 };
-  if (response.status === 404) throw new Error(L(`Aucun joueur ou aucun mois trouvé pour « ${name} » (${String(month).padStart(2, "0")}/${year}).`, `No player or no month found for “${name}” (${String(month).padStart(2, "0")}/${year}).`));
+  if (response.status === 404) throw new Error(L(`Aucun joueur ou aucun mois trouvé pour “${name}” (${String(month).padStart(2, "0")}/${year}).`, `No player or no month found for “${name}” (${String(month).padStart(2, "0")}/${year}).`));
   if (!response.ok) throw new Error(L(`Chess.com a répondu avec une erreur (${response.status}).`, `Chess.com responded with an error (${response.status}).`));
   const all = (await response.text()).trim().split(/\n\s*\n(?=\[Event\s+")/).filter((chunk) => chunk.trim());
   // Games against the Chess.com coach / bots: we do not import them.
@@ -21,7 +21,7 @@ export async function fetchChessComMonth(username: string, year: number, month: 
   const pgn = kept.join("\n\n");
   const games = kept.length;
   const skipped = all.length - kept.length;
-  if (!games && !allowEmpty) throw new Error(L(`Aucune partie pour « ${name} » en ${String(month).padStart(2, "0")}/${year}.`, `No games for “${name}” in ${String(month).padStart(2, "0")}/${year}.`));
+  if (!games && !allowEmpty) throw new Error(L(`Aucune partie pour “${name}” en ${String(month).padStart(2, "0")}/${year}.`, `No games for “${name}” in ${String(month).padStart(2, "0")}/${year}.`));
   return { pgn, games, skipped };
 }
 
@@ -56,6 +56,6 @@ export async function fetchChessComRange(username: string, from: string, to: str
     return iso >= from && iso <= to;
   });
   if (!kept.length && allowEmpty && !firstError) return { pgn: "", games: 0, skipped };
-  if (!kept.length) throw firstError ?? new Error(L(`Aucune partie pour « ${username.trim()} » entre le ${from} et le ${to}.`, `No games for “${username.trim()}” between ${from} and ${to}.`));
+  if (!kept.length) throw firstError ?? new Error(L(`Aucune partie pour “${username.trim()}” entre le ${from} et le ${to}.`, `No games for “${username.trim()}” between ${from} and ${to}.`));
   return { pgn: kept.join("\n\n"), games: kept.length, skipped };
 }

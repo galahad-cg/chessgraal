@@ -11,7 +11,7 @@ import PositionCoach from "../PositionCoach";
 import CandidateExplorer from "./CandidateExplorer";
 import { exerciseThemes, motifNote, punishNote } from "../../lib/tacticThemes";
 
-/** « Coup défensif » alone would repeat the best move, already explained in the bubble (« Tf1, protège le pion f2 »). */
+/** “Coup défensif” alone would repeat the best move, already explained in the bubble (“Tf1, protège le pion f2”). */
 const onlyDefense = (move: ReviewMove): boolean => { const themes = exerciseThemes(move); return themes.length === 1 && themes[0] === "defense"; };
 import { TermOpenContext } from "../training/ExerciseFeedback";
 import { LifeReactionContext } from "./GalahadReactions";
@@ -108,7 +108,7 @@ export default function ReviewView({ result, pgn, index, onIndexChange: setIndex
   // Mobile: no tabs, the variations are shown under Galahad, near the arrows.
   const inspectorTab: InspectorTab = mobile ? "coup" : chosenTab;
   const moveTab = inspectorTab === "coup";
-  // « Masquer les coups » mode: move list and verdict hidden until the player has played and confirmed their move.
+  // “Masquer les coups” mode: move list and verdict hidden until the player has played and confirmed their move.
   // Phone: the mode comes from the Settings (the page's button was removed to save height); elsewhere, it is the page's button.
   const [pageGuessMode, setGuessMode] = useState(false);
   const guessMode = mobile ? settings.hideMoves : pageGuessMode;
@@ -161,7 +161,7 @@ export default function ReviewView({ result, pgn, index, onIndexChange: setIndex
   // Centred on the tracked player; failing identification, on White.
   const playerColor: "w" | "b" = trackedPlayer && blackPlayer.toLocaleLowerCase().includes(trackedPlayer) && !whitePlayer.toLocaleLowerCase().includes(trackedPlayer) ? "b" : "w";
   // The move that ends the game (mate, resignation, draw, stalemate) is always commented, animation included, whatever the setting.
-  // « Coups de l'adversaire » setting unchecked: Galahad stays but only reacts (avatar alone, on the tracked player's side), no best-move arrows, no variations on its moves (red arrows kept).
+  // “Coups de l'adversaire” setting unchecked: Galahad stays but only reacts (avatar alone, on the tracked player's side), no best-move arrows, no variations on its moves (red arrows kept).
   const endsGame = currentMove !== null && (currentMove.san.endsWith("#") || (currentMove === result.moves.at(-1) && (result.game.headers.Result ?? "*") !== "*"));
   // Opponent move with the setting off: no variations or arrows (only line 1, already known), whatever the move; Galahad comments on it only if it ends the game.
   const quietOpponent = !settings.opponentMoves && currentMove !== null && currentMove.color !== playerColor;
@@ -217,7 +217,7 @@ export default function ReviewView({ result, pgn, index, onIndexChange: setIndex
     }, 200);
     return () => window.clearTimeout(timer);
   }, [atResignation, kingDownFor, positionKey]);
-  // Open Stockfish variation or free exploration: ‹ › browse the variation, « Reprise » (or Backspace) returns to the game.
+  // Open Stockfish variation or free exploration: ‹ › browse the variation, “Reprise” (or Backspace) returns to the game.
   const { shownLine, inVariation, variationTrail, lineStrip, explorationStrip } = variationView({ candidates, exploration, previewPly, explorationReplay, mobile });
   const controlsRef = useRef<HTMLDivElement>(null);
   useEffect(() => {
@@ -329,7 +329,7 @@ export default function ReviewView({ result, pgn, index, onIndexChange: setIndex
   const boardSquareStyles = useMemo(() => mergeSquareStyles(
     mergeSquareStyles(
       checkSquareStyles(liveBoardFen),
-      // « Tournoi » theme: the last move's squares take the colour of the move's badge (main game only).
+      // “Tournoi” theme: the last move's squares take the colour of the move's badge (main game only).
       lastMoveSquareStyles(lastMoveFromFen(liveBoardFen, lastMoveUci), (settings.appTheme === "sienne" || settings.appTheme === "clair") && !guessMasked && !explorationFen && !lineFen && lastMoveUci === currentMove?.uci ? currentClass : null),
     ),
     interactionSquareStyles(annotatedSquares, exploration.selectedSquare, exploration.legalTargets, exploration.captureTargets),
@@ -339,7 +339,7 @@ export default function ReviewView({ result, pgn, index, onIndexChange: setIndex
   // times stay those of the game position (before the selected move): a variation has no clock.
   const clockInspection = useMemo(() => inspectClocks(pgn, result.game.moves, result.game.headers), [pgn, result]);
   const clockPlies = lineFen ? Math.max(0, index - 1) : index;
-  // Without usable clocks, a greyed « --:-- » explains why (tooltip) instead of silently disappearing.
+  // Without usable clocks, a greyed “--:--” explains why (tooltip) instead of silently disappearing.
   const clockLabel = (color: "w" | "b") => {
     const seconds = clockInspection.clocks ? clockAfterPlies(clockInspection.clocks, clockPlies, color) : null;
     return seconds === null ? "--:--" : formatClock(seconds);

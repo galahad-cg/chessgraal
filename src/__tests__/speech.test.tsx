@@ -86,7 +86,7 @@ describe("speakableText", () => {
 });
 
 describe("spokenSpelling", () => {
-  it("fait entendre le r de « perd »", () => {
+  it("fait entendre le r de “perd”", () => {
     expect(spokenSpelling("ta position y perd.")).toContain("y père");
     expect(spokenSpelling("tu perds")).toContain("tu père");
     expect(spokenSpelling("Développe le fou, puis son développement")).toBe("Dévlope le fou, pui son dévlopeman");
@@ -95,13 +95,13 @@ describe("spokenSpelling", () => {
     expect(spokenSpelling("un pion offert")).toContain("offer");
   });
 
-  it("fait la liaison de « est un appât » et laisse « toi » tel quel", () => {
+  it("fait la liaison de “est un appât” et laisse “toi” tel quel", () => {
     expect(spokenSpelling("Ton pion est un appât : s’il le prenait")).toContain("è t'un apâ :");
     expect(spokenSpelling("Quel appât.")).toBe("Quel apâ.");
     expect(spokenSpelling("À toi de jouer.")).toBe("À toi de joué.");
   });
 
-  it("appuie le R de « tour », à peine audible sinon", () => {
+  it("appuie le R de “tour”, à peine audible sinon", () => {
     expect(spokenSpelling("Il joue tour| a| e| 8.")).toBe("Il joue toure| a| e| 8.");
     expect(spokenSpelling("Tour a1.")).toBe("Toure a1.");
   });
@@ -253,7 +253,7 @@ describe("voix de l'appareil", () => {
     expect(cancel).toHaveBeenCalled();
   });
 
-  it("préfère « Google français » à une voix masculine", async () => {
+  it("préfère “Google français” à une voix masculine", async () => {
     frenchVoices.push({ name: "Google français", voiceURI: "Google français", lang: "fr-FR" });
     try {
       expect(await chosenPhoneVoice()).toBe("Google français");

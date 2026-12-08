@@ -8,7 +8,7 @@ export function usePositionKeys({ pointer, pressed, jumpStepsRef, isPlaying, set
   pointer: MutableRefObject<{ x: number; y: number }>;
   pressed: MutableRefObject<{ alt: boolean; ctrl: boolean }>;
   jumpStepsRef: MutableRefObject<JumpSteps>;
-  /** Read at each key: the « exploration » state persists between two mounts of the page. */
+  /** Read at each key: the “exploration” state persists between two mounts of the page. */
   isPlaying: () => boolean;
   setRing: (update: ((current: { x: number; y: number } | null) => { x: number; y: number } | null) | null) => void;
   clearSelection: () => void;

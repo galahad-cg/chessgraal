@@ -34,6 +34,7 @@ import HintButton from "./HintButton";
 import { useActionShortcuts } from "../../hooks/useActionShortcuts";
 import SearchField from "../SearchField";
 import SelectField from "../SelectField";
+import { SegmentedControl } from "../SegmentedControl";
 
 type Color = "w" | "b";
 /** `sans`: the moves played since the start; `bookEnd`: number of half-moves at the end of theory (null while still in the book). */
@@ -43,7 +44,7 @@ type Session = {
   extra: number; ended: boolean; recorded: boolean;
 };
 
-/** Half-moves played freely against Stockfish after the theory, before Galahad's conclusion (« Continuer » adds as many). */
+/** Half-moves played freely against Stockfish after the theory, before Galahad's conclusion (“Continuer” adds as many). */
 const FREE_PLIES = 6;
 /** Delay before theory's reply, to let the move just played be seen. */
 const REPLY_DELAY_MS = 650;
@@ -416,10 +417,8 @@ export default function OpeningLearner({ stage = null, busy = false, focus = nul
             </div>
             <div style={{ display: "grid", gap: 4, flex: "1 1 100%" }}>
               <span>{L("Ton camp", "Your side")}</span>
-              <div className="library-segmented" style={{ justifySelf: "start" }} role="group" aria-label={L("Ton camp", "Your side")}>
-                {(["w", "b"] as const).map((side) => (
-                  <button key={side} type="button" className={listColor === side ? "is-active" : ""} aria-pressed={listColor === side} onClick={() => setListColor(side)}>{camp(side)}</button>
-                ))}
+              <div style={{ justifySelf: "start" }}>
+                <SegmentedControl label={L("Ton camp", "Your side")} value={listColor} onChange={setListColor} options={(["w", "b"] as const).map((side) => ({ value: side, label: camp(side) }))} />
               </div>
             </div>
             <label style={{ display: "grid", gap: 4, flex: "1 1 100%" }}>

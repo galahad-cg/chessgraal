@@ -12,10 +12,10 @@ export type TacticIllustration = { uci: string; fen: string; san: string; captur
 /** A move the bubble can talk about: the position where it is played and the move. */
 export type TacticContext = { fen: string; uci: string };
 
-/** « The knight forks » or « fork by the knight »: the piece named by the sentence. */
+/** “The knight forks” or “fork by the knight”: the piece named by the sentence. */
 const FORK_PHRASE = /(?:\b(?:le|la) ([a-zé]+) fait une fourchette|fourchette (?:du|de la) ([a-zé]+)|\bthe ([a-z]+) makes a fork|fork by the ([a-z]+))/i;
 
-/** « the bishop c6 is pinned », « the rook a1, pinned by… » or « the queen d7 must move aside »: the square of the pinned or to-be-moved piece. */
+/** “the bishop c6 is pinned”, “the rook a1, pinned by…” or “the queen d7 must move aside”: the square of the pinned or to-be-moved piece. */
 const LINE_PHRASE = /\b([a-h][1-8]),? (?:est |is )?(?:clou[ée]|pinned)|\b([a-h][1-8]) (?:doit (?:prendre ou )?s’écarter|must (?:capture or )?move away)/i;
 
 const ENGLISH_NAMES: Record<string, string> = { p: "pawn", n: "knight", b: "bishop", r: "rook", q: "queen", k: "king" };

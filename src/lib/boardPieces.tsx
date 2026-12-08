@@ -20,7 +20,7 @@ export function isBoardPieceTheme(value: unknown): value is BoardPieceTheme {
   return BOARD_PIECE_THEME_OPTIONS.some((theme) => theme.value === value);
 }
 
-/** « Excalibur » set (metallic): same silhouette as the coach's knight (32 grid), light steel or anthracite body, highlights and shadows in solid strokes. */
+/** “Excalibur” set (metallic): same silhouette as the coach's knight (32 grid), light steel or anthracite body, highlights and shadows in solid strokes. */
 const KNIGHT_PATH = "M7 29.5L7.3 26.9C7.4 26 8.4 25.4 9.5 25.2C10.5 22.5 12.2 21 13.6 19.6C12 19.8 10.2 20.8 8.4 20.4C6.4 20 5.2 18.4 5.6 16.8C6 15.2 8.2 13.6 10 11.2C11 9.6 11.6 8 12.2 6L13.8 3.8 15.4 5.9C18 5.2 21 6.2 23 9C26 13 26.6 19 24.4 25C25.4 25.2 25.8 25.8 25.8 26.9L26 29.5Z";
 const CYBER_BASE = "M6.5 29.5L6.8 26.9C6.9 26 7.9 25.4 9 25.2H23C24.1 25.4 25.1 26 25.2 26.9L25.5 29.5Z";
 // shine = light highlight (left side), shade = shadow (right side): the metal effect is made of solid strokes, with no gradient or id.

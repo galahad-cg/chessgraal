@@ -24,7 +24,7 @@ export function useReviewNavigation({ candidates, exploration, explorationPly, s
   moveCount: number;
   firstPly: number;
   goTo: (ply: number) => void;
-  /** Space bar: toggles « Masquer les coups ». */
+  /** Space bar: toggles “Masquer les coups”. */
   toggleGuess: () => void;
 }) {
   const origin = branchOrigin.current;
@@ -63,14 +63,14 @@ export function useReviewNavigation({ candidates, exploration, explorationPly, s
     const handleReviewNavigation = (event: KeyboardEvent) => {
       if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
       if (isTypingTarget(event)) return;
-      // Space bar: « Masquer les coups » (on a button or a link, it keeps its click role; the button is inactive during a variation).
+      // Space bar: “Masquer les coups” (on a button or a link, it keeps its click role; the button is inactive during a variation).
       if (event.key === " ") {
         if (event.repeat || lineFen !== null || (event.target instanceof HTMLElement && event.target.closest("button, a, summary, [role='button']")) || document.querySelector("[role='dialog'], [role='alertdialog']")) return;
         event.preventDefault();
         toggleGuess();
         return;
       }
-      // Backspace: « Reprise », we leave the variation (open or played on the board) and return to the game.
+      // Backspace: “Reprise”, we leave the variation (open or played on the board) and return to the game.
       if ((event.key === "Backspace" || (event.key === "Escape" && !document.querySelector("[role='dialog'], [role='alertdialog']"))) && inVariation) {
         event.preventDefault();
         if (shownLine) candidates.exitLine(); else exploration.reset();
@@ -84,7 +84,7 @@ export function useReviewNavigation({ candidates, exploration, explorationPly, s
       }
       if (event.key === "ArrowLeft" && exploration.moves.length > 0) {
         event.preventDefault();
-        if (exploration.moves.length > 1) exploration.undo(); // the last move is undone only with « Retour à la partie »
+        if (exploration.moves.length > 1) exploration.undo(); // the last move is undone only with “Retour à la partie”
       } else if (event.key === "ArrowLeft" && index > firstPly) {
         event.preventDefault();
         goTo(index - 1);

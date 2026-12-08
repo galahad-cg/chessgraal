@@ -1,4 +1,4 @@
-/** After a success: « What is the tactical theme? », the solution's motif among three other established motifs. */
+/** After a success: “What is the tactical theme?”, the solution's motif among three other established motifs. */
 import type { OpponentChoice } from "./hints";
 import { solvedThemes, themeLabel, type TacticThemeId } from "./tacticThemes";
 import type { ReviewMove } from "./types";
@@ -6,7 +6,7 @@ import type { ReviewMove } from "./types";
 /** `answer`: the right motif, named in the verdict of a wrong answer. */
 export type WhyQuestion = { choices: OpponentChoice[]; answer: string };
 
-// Mate is visible on the board and « Exposed king » is about the player's king: neither makes a question.
+// Mate is visible on the board and “Exposed king” is about the player's king: neither makes a question.
 const NOT_ASKED: TacticThemeId[] = ["mate", "exposed-king"];
 // Decoys: the motifs that are really confused with each other, not those that the position contradicts from the start (promotion, back rank).
 const DECOYS: TacticThemeId[] = ["fork", "pin", "skewer", "discovered", "double-check", "intermezzo", "hanging", "trapped", "overload", "deflection", "attraction", "removal"];

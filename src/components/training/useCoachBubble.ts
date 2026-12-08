@@ -20,11 +20,11 @@ export function useCoachBubble({
   hintLevel, currentStepFen, stepExpectedUci, inMateSequence, stepIndex, mateMovesRemaining, lessonTip, asksQuestion, questionLine, retried, lineIndex, lineSteps,
   quizAsk = null, quizStatus = null, quizPrefix = null, quizRule = null,
 }: {
-  /** Galahad's A–D question as long as the answer has not been given: « Que répond l’adversaire ? » after a refused move, « Quel est le thème tactique ? » after a success. */
+  /** Galahad's multiple-choice question as long as the answer has not been given: “Que répond l’adversaire ?” after a refused move, “Quel est le thème tactique ?” after a success. */
   quizAsk?: string | null;
   /** Progress line under the question (moves already shown, remark): displayed separately, without rewriting the bubble. */
   quizStatus?: string | null;
-  /** Verdict on this answer (« Non, pas Fxc3. »), placed before the move message. */
+  /** Verdict on this answer (“Non, pas Fxc3.”), placed before the move message. */
   quizPrefix?: string | null;
   /** The rule to remember, under the refusal message. */
   quizRule?: string | null;
@@ -61,7 +61,7 @@ export function useCoachBubble({
       piece: bestUci ? pieceHint(currentStepFen, bestUci) : null,
     };
   }, [currentStepFen, stepExpectedUci, move]);
-  // The coach « says » the requested hint; any new message (move played, solution…) takes the floor again.
+  // The coach “says” the requested hint; any new message (move played, solution…) takes the floor again.
   const [hintSpeech, setHintSpeech] = useState(false);
   useEffect(() => { setHintSpeech(false); }, [message]);
   const saysHint = hintSpeech && hintLevel > 0 && !checking;
@@ -77,7 +77,7 @@ export function useCoachBubble({
       : verdict === "blunder" || verdict === "mistake"
         ? verdict
         : "inaccuracy";
-  // Best move played with a knight: exclusive reaction (« mischievous » expression + little gallop), unless the move has nothing spectacular.
+  // Best move played with a knight: exclusive reaction (“mischievous” expression + little gallop), unless the move has nothing spectacular.
   const knightSquare = tentative?.uci.slice(2, 4) as Square | undefined;
   const playedPiece = finished && (verdict === "best" || !verdict) && knightSquare ? new Chess(fen).get(knightSquare) : undefined;
   const bestWithKnight = playedPiece?.type === "n" && playedPiece.color === move.color && !isQuietExplanation(message);
@@ -96,10 +96,10 @@ export function useCoachBubble({
   const exploreVerdict = exploring ? exploreVerdicts[exploreView] ?? exploreVerdicts[exploreView - 1] : undefined;
   const coachTone: CoachEntry["tone"] = saysHint ? "neutral" : exploring ? toneForVerdict(exploreVerdict) : finished ? "success" : toneForVerdict(wrongClass);
 
-  // Welcome text from the coach as long as he has nothing else to say: the theme, the board already shows the rest. « Calcul » stays quiet: all exercises come from a mistake, this title would teach nothing. A theme already announced at the previous exercise too.
+  // Welcome text from the coach as long as he has nothing else to say: the theme, the board already shows the rest. “Calcul” stays quiet: all exercises come from a mistake, this title would teach nothing. A theme already announced at the previous exercise too.
   const whiteToMove = currentStepFen.split(" ")[1] === "w";
   const introText = [
-    // An endgame's title (« Défense Philidor : la 6e rangée ») gives the solution: it is displayed only once the move is found.
+    // An endgame's title (“Défense Philidor : la 6e rangée”) gives the solution: it is displayed only once the move is found.
     move.endgame ? L(`Finale théorique · objectif : ${move.endgame.goal === "win" ? "gagner" : "annuler"}.`, `Theoretical endgame · goal: ${move.endgame.goal === "win" ? "win" : "draw"}.`) : "",
     move.repertoire ? L(`Ton répertoire${move.repertoire.opening ? ` · ${move.repertoire.opening}` : ""} : quel coup joues-tu ici ?${move.repertoire.fix ? ` Ton coup habituel (${move.repertoire.fix.played}) perd ${(move.repertoire.fix.lossCp / 100).toFixed(1)} pion en moyenne.` : ""}`, `Your repertoire${move.repertoire.opening ? ` · ${move.repertoire.opening}` : ""}: which move do you play here?${move.repertoire.fix ? ` Your usual move (${move.repertoire.fix.played}) loses ${(move.repertoire.fix.lossCp / 100).toFixed(1)} pawns on average.` : ""}`) : "",
     inMateSequence && !move.repertoire ? L(`Étape ${stepIndex + 1}${mateMovesRemaining ? ` · Mat en ${mateMovesRemaining} restant` : ""} · trait aux ${whiteToMove ? "Blancs" : "Noirs"}.`, `Step ${stepIndex + 1}${mateMovesRemaining ? ` · Mate in ${mateMovesRemaining} to go` : ""} · ${whiteToMove ? "White" : "Black"} to move.`) : "",
@@ -132,7 +132,7 @@ export function useCoachBubble({
       : asksQuestion
         ? { key: `question-${move.fenBefore}`, tone: "neutral", text: questionLine, note: null }
         : { key: retried ? "retry" : `intro-${move.fenBefore}-${introText}`, tone: "neutral", text: retried ? yourTurn() : introText, note: null };
-  // Last line « −1.31 pour toi, contre +0.62 avec le meilleur coup. »: displayed small, separate from the main text.
+  // Last line “−1.31 pour toi, contre +0.62 avec le meilleur coup.”: displayed small, separate from the main text.
   const engineLine = ENGINE_SCORE_LINE.exec(bubble.text);
   // Step of the recommended line: the move as a title, then one reason per line.
   const mainText = engineLine ? bubble.text.slice(0, engineLine.index) : bubble.text;

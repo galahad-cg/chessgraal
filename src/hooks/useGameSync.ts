@@ -5,7 +5,7 @@ import type { LibraryGame } from "../lib/library";
 export type SyncNotice = { games: LibraryGame[]; sites: string[]; failed: string[] };
 
 /**
- * « Récupérer » button: rereads the saved accounts of the chosen platform (in parallel) and adds their new
+ * “Récupérer” button: rereads the saved accounts of the chosen platform (in parallel) and adds their new
  * games via `addFetched` (library); `notice` announces the result (games added, nothing new, site unreachable).
  */
 export function useGameSync(addFetched: (pgn: string) => LibraryGame[]) {

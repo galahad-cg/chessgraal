@@ -109,7 +109,7 @@ export default function TimedPuzzles({ puzzles, rating, best, stage, onBack, onE
     }
     setRun({ queue, ...first, fen: first.move.fenBefore, lastUci: first.move.puzzle!.setupUci, step: 0, locked: false, score: 0, errors: 0, deadline: start + TIMED_DURATION_MS, flash: null, end: null });
   }
-  // The game starts as soon as the screen opens (the « Contre la montre » button counts as the start).
+  // The game starts as soon as the screen opens (the “Contre la montre” button counts as the start).
   useEffect(begin, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   function finish(current: Run, reason: "time" | "errors" | "quit" | "empty"): Run {

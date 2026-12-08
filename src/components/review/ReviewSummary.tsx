@@ -25,7 +25,7 @@ type ReviewSummaryProps = {
 };
 
 const CLASS_ORDER: DisplayClass[] = ["brilliant", "great", "book", "best", "excellent", "good", "inaccuracy", "miss", "mistake", "blunder"];
-/** « Brillant » and « Excellent » are never assigned by the current pipeline, and a game may have no theory move: they are shown only if they appear. */
+/** “Brillant” and “Excellent” are never assigned by the current pipeline, and a game may have no theory move: they are shown only if they appear. */
 const OPTIONAL_CLASSES: DisplayClass[] = ["brilliant", "great", "book"];
 
 type SideStats = {
@@ -38,7 +38,7 @@ function emptySide(): SideStats {
   return { losses: [], counts: {}, phaseLosses: { opening: [], middlegame: [], endgame: [] } };
 }
 
-/** Percentage suffix: « 92.3 % » in French, « 92.3% » in English. */
+/** Percentage suffix: “92.3 %” in French, “92.3%” in English. */
 const percentSuffix = () => (getActiveLanguage() === "fr" ? " %" : "%");
 
 function formatAccuracy(losses: number[]): string {

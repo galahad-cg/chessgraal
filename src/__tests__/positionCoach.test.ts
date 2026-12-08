@@ -79,7 +79,7 @@ describe("usePositionCoach : écart de score", () => {
     expect(result.current?.verdict).toMatch(/inaccuracy|mistake|blunder/);
   });
 
-  it("après le coup joué, « À présent » parle de l'adversaire à la 3e personne", () => {
+  it("après le coup joué, “À présent” parle de l'adversaire à la 3e personne", () => {
     const after = "4rk2/p1pQ1pp1/np5p/1N6/2P5/P5PP/5PK1/4qR2 b - - 0 21";
     const { result } = renderHook(() => usePositionCoach({
       fen: after, lines: [ev(157, ["e1f1", "g2f1"])], selected: null, played: { fenBefore: FEN, uci: "h2h3" }, reference: best,
@@ -131,7 +131,7 @@ describe("usePositionCoach : variante parcourue", () => {
     const opp = renderHook(() => usePositionCoach({ fen: FEN, lines, selected: 1, ply: 2 })).result.current;
     expect(own?.opponentMoves).toBe(false);
     expect(opp?.opponentMoves).toBe(true);
-    // Qe7 parries the mate on f7 and puts « sa » queen to safety: never « ta » queen.
+    // Qe7 parries the mate on f7 and puts “sa” queen to safety: never “ta” queen.
     expect(opp?.first).toMatch(/met sa dame à l'abri/);
     expect(opp?.first).toMatch(/pare la menace de mat en f7/);
     expect(opp?.first).not.toMatch(/met ta dame/);
@@ -275,7 +275,7 @@ describe("withoutMove : la bulle ne redit pas le coup", () => {
     expect(withoutMove("O-O : met son roi à l'abri.")).toBe("Met son roi à l'abri.");
   });
 
-  it("un coup sans rien à dire laisse un titre vide ; un échec seul se dit « Échec. »", () => {
+  it("un coup sans rien à dire laisse un titre vide ; un échec seul se dit “Échec.”", () => {
     expect(withoutMove("h3.")).toBe("");
     expect(withoutMove("Qh5+.")).toBe("Échec.");
     expect(withoutMove(null)).toBeNull();
@@ -287,7 +287,7 @@ describe("withoutMove : la bulle ne redit pas le coup", () => {
 });
 
 describe("Galahad : le meilleur coup de l'adversaire ne répète pas la phrase du coup joué", () => {
-  // Black bishop attacked by a pawn: it retreats to c8 (played) or to g4 (best), both « à l'abri de ton pion ».
+  // Black bishop attacked by a pawn: it retreats to c8 (played) or to g4 (best), both “à l'abri de ton pion”.
   const before = "4k3/8/4b3/3P4/8/8/8/4K3 b - - 0 1";
   const after = "2b1k3/8/8/3P4/8/8/8/4K3 w - - 0 2";
   const ref = { depth: 18, scoreCp: -50, mate: null, pv: ["e6g4"] } as unknown as EngineEval;

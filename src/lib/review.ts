@@ -21,7 +21,7 @@ const maxParallelEngines = () => (isTouchDevice() ? 4 : 6);
 /** At the end of the analysis, a position still in progress after this delay is also entrusted to the engines that have become free. */
 const HEDGE_AFTER_MS = 20000;
 const HEDGE_CHECK_MS = 1000;
-/** A « Missed » follows an opponent's mistake of at least 10 points of expected score. */
+/** A “Missed” follows an opponent's mistake of at least 10 points of expected score. */
 const MISS_OPPONENT_LOSS = 10;
 
 function validateEvaluation(

@@ -24,6 +24,7 @@ import { COLLAPSED_MONTHS_KEY, FILTERS_KEY, loadCollapsedMonths, loadFilters, ty
 import { usePersonalNotes } from '../../hooks/usePersonalNotes';
 import { noteCount, noteSearchText } from '../../lib/personalNotes';
 import './LibraryPanel.css';
+import { SegmentedControl } from '../SegmentedControl';
 
 type LibraryPanelProps = {
   games: LibraryGame[];
@@ -37,9 +38,9 @@ type LibraryPanelProps = {
   analysisError: string;
   analyzingGameId: string | null;
   onImport?: () => void;
-  /** « Récupérer » button: new games of the accounts remembered at import. */
+  /** “Récupérer” button: new games of the accounts remembered at import. */
   onSync?: (choice: SyncChoice) => void;
-  /** Brief banner (e.g. « Récupérer » with no saved username). */
+  /** Brief banner (e.g. “Récupérer” with no saved username). */
   onNotice?: (message: string) => void;
   syncing?: boolean;
   /** Adds the sample game to the library (welcome card of the empty library). */
@@ -84,7 +85,7 @@ export default function LibraryPanel({
   const [filters, setFilters] = useState(loadFilters);
   const player = getDefaultPlayer();
   const { search, analysisFilter, sortOrder } = filters;
-  // Without a tracked username (Settings), « Victoires » / « Défaites » cannot find anything: it falls back to « Tous ».
+  // Without a tracked username (Settings), “Victoires” / “Défaites” cannot find anything: it falls back to “Tous”.
   const resultFilter = !player && (filters.resultFilter === 'won' || filters.resultFilter === 'lost') ? 'all' : filters.resultFilter;
   const updateFilter = <K extends keyof LibraryFilters>(key: K, value: LibraryFilters[K]) =>
     setFilters((current) => {
@@ -275,7 +276,7 @@ export default function LibraryPanel({
       if (group) group.games.push(game);
       else months.set(key, { title: monthLabel(game.date), games: [game] });
     });
-    // A lone « Date inconnue » header teaches nothing: it is removed when there is no other group.
+    // A lone “Date inconnue” header teaches nothing: it is removed when there is no other group.
     if (months.size === 1 && months.has(monthKey(''))) return [{ key: '', title: '', games: filteredGames }];
     return [...months].map(([key, month]) => ({ key, title: month.title, games: month.games }));
   }, [filteredGames, groupedByMonth, language]);
@@ -355,13 +356,9 @@ export default function LibraryPanel({
       </header>
 
       {games.length > 0 && <div className="library-toolbar">
-        <div className="library-segmented" role="group" aria-label={t("library.analysisState")}>
-          {([['all', t('library.filterAll'), games.length], ['not-analyzed', t('library.filterToAnalyze'), games.length - analyzedCount], ['analyzed', t('library.filterAnalyzed'), analyzedCount], ['new', t('library.filterNew'), newCount], ['noted', t('library.filterNoted'), notedCount]] as const)
-            .filter(([value, , count]) => (value !== 'new' && value !== 'noted') || count > 0 || analysisFilter === value)
-            .map(([value, label, count]) => (
-            <button key={value} type="button" aria-pressed={analysisFilter === value} className={analysisFilter === value ? 'is-active' : ''} onClick={() => setAnalysisFilter(value)}>{label}<small>{count > 999 ? '999+' : count}</small></button>
-          ))}
-        </div>
+        <SegmentedControl className="library-segmented" label={t("library.analysisState")} value={analysisFilter} onChange={setAnalysisFilter} options={([['all', t('library.filterAll'), games.length], ['not-analyzed', t('library.filterToAnalyze'), games.length - analyzedCount], ['analyzed', t('library.filterAnalyzed'), analyzedCount], ['new', t('library.filterNew'), newCount], ['noted', t('library.filterNoted'), notedCount]] as const)
+          .filter(([value, , count]) => (value !== 'new' && value !== 'noted') || count > 0 || analysisFilter === value)
+          .map(([value, label, count]) => ({ value, label, count: count > 999 ? '999+' : count }))} />
 
         <SearchField id="library-search" className="library-search" value={search} onChange={setSearch} placeholder={t("library.searchPlaceholder")} label={t("library.searchLabel")} clearLabel={t("library.clearSearch")} />
 

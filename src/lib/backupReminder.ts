@@ -6,7 +6,7 @@ import { DAY_MS } from "./numbers";
  */
 export const BACKUP_REMINDER_KEY = "chessgraal-backup-reminder-v1";
 
-/** Delay without a backup after which we remind, and duration of « Plus tard ». */
+/** Delay without a backup after which we remind, and duration of “Plus tard”. */
 export const REMINDER_AFTER_DAYS = 30;
 export const SNOOZE_DAYS = 7;
 
@@ -15,7 +15,7 @@ export type BackupReminderState = {
   lastBackupAt?: string;
   /** First time data was seen without a backup: the count starts from there. */
   since?: string;
-  /** « Plus tard »: no reminder before this date. */
+  /** “Plus tard”: no reminder before this date. */
   snoozedUntil?: string;
 };
 
@@ -59,7 +59,7 @@ export function daysSinceBackup(state: BackupReminderState, now = new Date()): n
 
 /**
  * Should the backup be reminded? Only if there is data to lose, the last backup (or the first
- * sight of unsaved data) is more than 30 days old and the user has not said « Plus tard » recently.
+ * sight of unsaved data) is more than 30 days old and the user has not said “Plus tard” recently.
  */
 export function isBackupReminderDue(hasData: boolean, now = new Date()): boolean {
   if (!hasData) return false;

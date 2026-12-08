@@ -36,7 +36,7 @@ const MAX_PLIES = 9;
 const cells = new Map();
 const trim = (list) => list.sort((a, b) => b.score - a.score).slice(0, perCell * 4);
 
-// Lichess's file starts with a « skippable » frame (magic 0x184D2A5x) that Node cannot read: we skip it.
+// Lichess's file starts with a “skippable” frame (magic 0x184D2A5x) that Node cannot read: we skip it.
 const head = Buffer.alloc(8);
 const fd = openSync(file, "r");
 readSync(fd, head, 0, 8, 0);

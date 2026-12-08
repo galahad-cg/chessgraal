@@ -20,7 +20,7 @@ type Props = {
   onTimedChange: (running: boolean) => void;
   /** Problem of the day and Time trial: on mobile, only this panel is visible, the Workshops home is not. */
   shortcuts?: ReactNode;
-  /** Takes the place of « Mixed session »: the paused session, or nothing on a large screen (the central card launches there). */
+  /** Takes the place of “Mixed session”: the paused session, or nothing on a large screen (the central card launches there). */
   resume?: ReactNode;
 };
 

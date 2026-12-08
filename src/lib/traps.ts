@@ -17,7 +17,7 @@ export type TrapParade = { reply: string; then?: string[]; note: string };
 export type Trap = {
   id: string;
   name: string;
-  /** Targeted outcome: « mat » (mate), « dame » (winning the opposing queen) or « piece » (winning a piece). */
+  /** Targeted outcome: “mat” (mate), “dame” (winning the opposing queen) or “piece” (winning a piece). */
   goal: "mat" | "dame" | "piece";
   /** The player's side: the one setting the trap. */
   side: "w" | "b";
@@ -347,7 +347,7 @@ export const variantLine = (trap: Trap, variant: TrapVariant): string[] => [...t
 /** Complete line when the opponent plays the parade instead of his faulty move. */
 export const paradeLine = (trap: Trap, parade: TrapParade): string[] => [...trap.moves.slice(0, trap.mistakePly), parade.reply, ...(parade.then ?? [])];
 
-/** Move label with its number: « 3…Nf6 » for Black, « 4.Qxf7# » for White (`ply`: index in the line). */
+/** Move label with its number: “3…Nf6” for Black, “4.Qxf7#” for White (`ply`: index in the line). */
 export const numberedMove = (ply: number, san: string): string => `${Math.floor(ply / 2) + 1}${ply % 2 ? "…" : "."}${san}`;
 
 export type TrapStep = { san: string; from: string; to: string; uci: string };
@@ -400,7 +400,7 @@ export function loadTrapProgress(): TrapProgress {
   }
 }
 
-/** Records a success (« clean »: without any mistake) and returns the updated progress. */
+/** Records a success (“clean”: without any mistake) and returns the updated progress. */
 export function recordTrapResult(id: string, clean: boolean, now: number = Date.now()): TrapProgress {
   const progress = loadTrapProgress();
   const previous = progress[id] ?? { clean: 0, played: 0, last: "" };

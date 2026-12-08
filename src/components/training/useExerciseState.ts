@@ -10,12 +10,12 @@ export function useExerciseState(move: ReviewMove) {
   const [checking, setChecking] = useState(false);
   const [hintLevel, setHintLevel] = useState<HintLevel>(0);
   const [showSolution, setShowSolution] = useState(false);
-  // Exercise already succeeded: « Réessayer » resets `finished` to zero but the follow-up buttons must stay.
+  // Exercise already succeeded: “Réessayer” resets `finished` to zero but the follow-up buttons must stay.
   const [solved, setSolved] = useState(false);
   // Remounts the board when the position is brought back: the library's internal state (dragged move, castling) does not always resynchronise.
   const [boardKey, setBoardKey] = useState(0);
   const [verdict, setVerdict] = useState<MoveClass | null>(null);
-  // Wrong move displayed on the board until « Réessayer »; refutationUci = best opponent reply (red arrow).
+  // Wrong move displayed on the board until “Réessayer”; refutationUci = best opponent reply (red arrow).
   const [wrong, setWrong] = useState<WrongAttempt | null>(null);
   const [finished, setFinished] = useState(false);
   // Board frozen during the check and once the verdict is displayed.
@@ -27,7 +27,7 @@ export function useExerciseState(move: ReviewMove) {
   const [attemptScore, setAttemptScore] = useState<number | null>(null);
   // Thinking time: measured from the display of the position (or from the last failed attempt).
   const attemptStartedRef = useRef(Date.now());
-  // At most one « solution displayed » attempt counted per exercise, and only if nothing was recorded before.
+  // At most one “solution displayed” attempt counted per exercise, and only if nothing was recorded before.
   const attemptRecordedRef = useRef(false);
 
   // Tracking of a multi-move sequence (for forced mates in N moves)

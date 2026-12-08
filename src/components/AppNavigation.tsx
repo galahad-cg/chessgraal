@@ -28,7 +28,7 @@ const settingsTab = { id: "settings", label: "nav.settings", Icon: Settings } as
 /** Main navigation, isolated from the application's business flow. */
 export default function AppNavigation({ activeTab, onNavigate, engineDepth }: AppNavigationProps) {
   const { t } = useI18n();
-  // « Parties » covers the list, the import screen and the Review, which are a single one for the user.
+  // “Parties” covers the list, the import screen and the Review, which are a single one for the user.
   const isActive = (id: AppTab) => (id === "library" ? activeTab === "library" || activeTab === "import" || activeTab === "results" : activeTab === id);
   const renderTab = ({ id, label: labelKey, Icon }: { id: AppTab; label: MessageKey; Icon: typeof BookOpen }) => {
     const shownLabel = t(labelKey);

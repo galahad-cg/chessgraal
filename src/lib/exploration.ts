@@ -37,7 +37,7 @@ export function classifyMove(expectedLoss: number, isBest: boolean): MoveClass {
 
 /**
  * A move that keeps a forced mate loses nothing: the convention of 100 cp per extra mate move would classify it
- * as an « inaccuracy ». As fast as the best mate: best or excellent; slower but still forced: good.
+ * as an “inaccuracy”. As fast as the best mate: best or excellent; slower but still forced: good.
  */
 export function keptMateClassification(
   before: Pick<EngineEval, "mate">,

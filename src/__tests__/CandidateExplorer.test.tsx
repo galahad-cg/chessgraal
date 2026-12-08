@@ -84,7 +84,7 @@ describe("CandidateExplorer", () => {
     expect(container.querySelectorAll(".candidate-played")).toHaveLength(0);
   });
 
-  it("une ligne au moins « Erreur » et moins bonne que le coup joué est grisée et non ouvrable", () => {
+  it("une ligne au moins “Erreur” et moins bonne que le coup joué est grisée et non ouvrable", () => {
     const { container } = render(
       <CandidateExplorer fen={START} playedUci="e2e4" playedClass="best" candidates={candidates({ lines: [line(["e2e4"], 30), line(["d2d4"], 20), line(["a2a3"], -300)] as never })} />,
     );

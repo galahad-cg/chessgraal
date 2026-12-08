@@ -18,7 +18,7 @@ describe("glossarySegments", () => {
     expect(termes).toHaveLength(1);
   });
 
-  it("repère « cloué » et « surchargé » en fin de mot accentué", () => {
+  it("repère “cloué” et “surchargé” en fin de mot accentué", () => {
     expect(glossarySegments("Son cavalier b5 est cloué contre son roi.")).toContainEqual({ entry: expect.objectContaining({ name: "Clouage" }), text: "cloué" });
     expect(glossarySegments("Ce fou est surchargé.")).toContainEqual({ entry: expect.objectContaining({ name: "Surcharge" }), text: "surchargé" });
   });
@@ -38,7 +38,7 @@ describe("glossarySegments", () => {
 
     expect(glossarySegments("Cf6 : développe le cavalier.")).toEqual(["Cf6 : développe le cavalier."]);
   });
-  it("marque « échecs » et « prises » seulement dans la question des échecs et des prises", () => {
+  it("marque “échecs” et “prises” seulement dans la question des échecs et des prises", () => {
     const names = (text: string) => glossarySegments(text).filter((segment) => typeof segment !== "string").map((segment) => (segment as { text: string }).text);
     expect(names("Quels sont tes échecs et tes prises ?")).toEqual(["échecs", "prises"]);
     setActiveLanguage("en");

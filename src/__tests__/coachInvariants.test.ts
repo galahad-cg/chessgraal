@@ -82,33 +82,33 @@ function check(candidateFen: string, reply: { from: Square; to: Square; promotio
   if (/\n\s*\n/.test(text) || /  /.test(text)) problems.push("ligne vide ou double espace");
 
   // Agreement: rook and queen are feminine (ta/sa/une/la), pawn, knight, bishop and king masculine (ton/son/un/le).
-  for (const match of text.matchAll(/\b(ta|sa|une|la) (pion|cavalier|fou|roi)\b|\b(ton|son|un|le) (tour|dame)\b/g)) problems.push(`accord : « ${match[0]} »`);
+  for (const match of text.matchAll(/\b(ta|sa|une|la) (pion|cavalier|fou|roi)\b|\b(ton|son|un|le) (tour|dame)\b/g)) problems.push(`accord : “${match[0]}”`);
 
-  // « ta/ton X en sq est cloué(e) »: the piece must really be pinned against its king.
+  // “ta/ton X en sq est cloué(e)”: the piece must really be pinned against its king.
   for (const match of text.matchAll(new RegExp(`${OWNER} ${PIECE} en ([a-h][1-8]) est cloué`, "g"))) {
     const square = match[2] as Square;
     const piece = after.get(square);
-    if (!piece || piece.type !== NAMES[match[1]]) problems.push(`clouage : aucune pièce « ${match[1]} » en ${square}`);
+    if (!piece || piece.type !== NAMES[match[1]]) problems.push(`clouage : aucune pièce “${match[1]}” en ${square}`);
     else if (text.includes("contre ton roi") || text.includes("par ")) {
       if (!isAbsolutelyPinned(after.fen(), square) && !/devant/.test(text)) problems.push(`clouage annoncé en ${square} mais la pièce n'est pas clouée contre le roi`);
     }
   }
 
-  // « reste en prise »: the named piece exists, belongs to the victim and is attacked by the side that has just played.
+  // “reste en prise”: the named piece exists, belongs to the victim and is attacked by the side that has just played.
   for (const match of text.matchAll(new RegExp(`${OWNER} ${PIECE} en ([a-h][1-8]) reste en prise`, "g"))) {
     const square = match[2] as Square;
     const piece = after.get(square);
-    if (!piece || piece.type !== NAMES[match[1]] || piece.color !== victim) problems.push(`« en prise » : pièce introuvable en ${square}`);
-    else if (!after.attackers(square, mover).length) problems.push(`« en prise » mais ${square} n'est pas attaquée`);
+    if (!piece || piece.type !== NAMES[match[1]] || piece.color !== victim) problems.push(`“en prise” : pièce introuvable en ${square}`);
+    else if (!after.attackers(square, mover).length) problems.push(`“en prise” mais ${square} n'est pas attaquée`);
   }
 
-  // « Personne ne le gardait » and its variants: no legal recapture must exist on the capture square.
+  // “Personne ne le gardait” and its variants: no legal recapture must exist on the capture square.
   if (/[Pp]ersonne ne (?:l[ea] )?gardait|sans défense|ne l[ea] protégeait/.test(text) && reply.captured) {
     const recapture = after.moves({ verbose: true }).some((m) => m.to === reply.to && m.captured);
-    if (recapture) problems.push(`« pas protégé » mais ${reply.to} peut être reprise`);
+    if (recapture) problems.push(`“pas protégé” mais ${reply.to} peut être reprise`);
   }
 
-  // « attaqué(e) N fois pour M défenseur(s) »: the counts must match the position.
+  // “attaqué(e) N fois pour M défenseur(s)”: the counts must match the position.
   for (const match of text.matchAll(new RegExp(`${OWNER} ${PIECE} en ([a-h][1-8]) reste attaquée? (\\d+) fois pour (\\d+) défenseur`, "g"))) {
     const square = match[2] as Square;
     if (!after.get(square)) { problems.push(`décompte : rien en ${square}`); continue; }
@@ -118,7 +118,7 @@ function check(candidateFen: string, reply: { from: Square; to: Square; promotio
     if (defenders !== Number(match[4])) problems.push(`décompte de défenseurs faux en ${square} (annoncé ${match[4]}, réel ${defenders})`);
   }
 
-  // « fourchette du/de la X, qui attaque … en sq »: the piece that has just played must attack the named square.
+  // “fourchette du/de la X, qui attaque … en sq”: the piece that has just played must attack the named square.
   const fork = /fourchette (?:du|de la) [a-zé]+, qui attaque ([^;.\n]*)/.exec(text);
   if (fork && !/déjoue/.test(text)) {
     for (const target of fork[1].matchAll(/en ([a-h][1-8])/g)) {
@@ -126,7 +126,7 @@ function check(candidateFen: string, reply: { from: Square; to: Square; promotio
     }
   }
 
-  // « il pouvait prendre X en sq »: the capture must exist, be legal, and not have been played.
+  // “il pouvait prendre X en sq”: the capture must exist, be legal, and not have been played.
   for (const match of text.matchAll(/il pouvait prendre (?:ton|ta) ([a-zé]+) en ([a-h][1-8])/g)) {
     const legal = before.moves({ verbose: true }).some((m) => m.to === match[2] && m.captured === NAMES[match[1]]);
     if (!legal || reply.captured) problems.push(`capture laissée : aucune prise légale de ${match[1]} en ${match[2]}`);
@@ -134,11 +134,11 @@ function check(candidateFen: string, reply: { from: Square; to: Square; promotio
 
   // Check, mate, promotion and captured piece: the message's title must match the move actually played.
   if (after.isCheckmate() !== /échec et mat/.test(text)) problems.push("mat annoncé à tort ou oublié");
-  if (!after.isCheckmate() && (!text.includes(reply.san) || /avec échec/.test(text))) problems.push("échec oublié, ou dit deux fois avec le « + » du coup");
+  if (!after.isCheckmate() && (!text.includes(reply.san) || /avec échec/.test(text))) problems.push("échec oublié, ou dit deux fois avec le “+” du coup");
   if (/promouvant/.test(text) !== Boolean(reply.promotion)) problems.push("promotion annoncée à tort ou oubliée");
   const capturedName = /(?:captur(?:e|er) (?:un|une)|\bprend (?:ton|ta)|reprendre (?:le|la)) (pion|cavalier|fou|tour|dame)|\b(?:le|la) (pion|cavalier|fou|tour|dame) tombe/.exec(text);
   if (capturedName && NAMES[capturedName[1] ?? capturedName[2]] !== reply.captured) problems.push("pièce capturée mal nommée");
-  // An exchange is announced without naming the captured piece: « échanger les dames », « échanger des pièces de même valeur ».
+  // An exchange is announced without naming the captured piece: “échanger les dames”, “échanger des pièces de même valeur”.
   const exchange = /pour échanger (?:les (pion|cavalier|fou|tour|dame)s?|des pièces de même valeur)/.exec(text);
   if (exchange?.[1] && NAMES[exchange[1]] !== reply.captured) problems.push("pièce échangée mal nommée");
   if (reply.captured && !capturedName && !exchange && !after.isCheckmate()) problems.push("capture non mentionnée");
@@ -156,12 +156,12 @@ function check(candidateFen: string, reply: { from: Square; to: Square; promotio
         const piece = after.get(square);
         if (!piece || piece.color !== victim || piece.type === "k" || VALUES[piece.type] < 5 || VALUES[piece.type] <= VALUES[moved.type] - 0) continue;
         if (!after.attackers(square, mover).includes(reply.to)) continue;
-        // A pinned piece that « attacks » cannot capture: the threat does not exist.
+        // A pinned piece that “attacks” cannot capture: the threat does not exist.
         if (!legalCaptureFrom(after, reply.to, mover).has(square)) continue;
         const defended = after.attackers(square, victim).length > 0;
         if (defended && VALUES[piece.type] <= VALUES[moved.type]) continue;
         // Real attack: no pin on the piece that plays (the test stays cautious).
-        // « … à l'abri de sa dame et la menace » names the attacked piece without its square.
+        // “… à l'abri de sa dame et la menace” names the attacked piece without its square.
         if (!text.includes(square) && !/ et (?:le|la) menace/.test(text)) problems.push(`omission : ${piece.type === "q" ? "la dame" : "la tour"} en ${square} est attaquée en sécurité mais le message n'en parle pas`);
       }
     }
@@ -255,11 +255,11 @@ describe("coach : invariants sur des positions aléatoires", () => {
           const mover = replay.turn();
           const move = replay.move({ from: step.uci.slice(0, 2) as Square, to: step.uci.slice(2, 4) as Square, promotion: step.uci[4] });
           const head = step.text.split("\n")[0];
-          if (step.own !== (mover === player) || !head.startsWith(move.san)) bad.push(`${before} ${step.uci}: titre « ${head} » au lieu de ${move.san}, ou mauvais camp`);
+          if (step.own !== (mover === player) || !head.startsWith(move.san)) bad.push(`${before} ${step.uci}: titre “${head}” au lieu de ${move.san}, ou mauvais camp`);
           const named = /pour (?:capturer (?:un|une)|reprendre (?:le|la)) (pion|cavalier|fou|tour|dame)/.exec(head);
           const exchanged = /pour échanger (?:les (pion|cavalier|fou|tour|dame)s?|des pièces de même valeur)/.exec(head);
           // A mate is announced without naming the captured piece.
-          if (!move.san.endsWith("#") && Boolean(named ?? exchanged) !== Boolean(move.captured) || (named && NAMES[named[1]] !== move.captured) || (exchanged?.[1] && NAMES[exchanged[1]] !== move.captured)) bad.push(`${before} ${step.uci}: pièce capturée mal nommée dans « ${head} »`);
+          if (!move.san.endsWith("#") && Boolean(named ?? exchanged) !== Boolean(move.captured) || (named && NAMES[named[1]] !== move.captured) || (exchanged?.[1] && NAMES[exchanged[1]] !== move.captured)) bad.push(`${before} ${step.uci}: pièce capturée mal nommée dans “${head}”`);
           for (const menace of step.text.matchAll(new RegExp(`Menace (?:ton|ta|son|sa) ${PIECE} en ([a-h][1-8])`, "g"))) {
             const square = menace[2] as Square;
             if (!replay.get(square) || (!replay.attackers(square, mover).includes(move.to) && !replay.attackers(square, mover).length)) bad.push(`${before} ${step.uci}: menace sur ${square} sans attaquant`);
@@ -346,7 +346,7 @@ describe("coach : invariants sur des positions aléatoires", () => {
         for (const step of lineWalkthrough(fen, line, 0, { opponentFirst }) ?? []) {
           if (!step.text.trim() || /undefined|NaN|\[object/.test(step.text) || /\n\s*\n/.test(step.text)) bad.push(`${fen} ${step.uci}: ${step.text}`);
           const agreement = step.text.match(/\b(ta|sa|une|la) (pion|cavalier|fou|roi)\b|\b(ton|son|un|le) (tour|dame)\b/);
-          if (agreement) bad.push(`${fen} accord « ${agreement[0]} » : ${step.text}`);
+          if (agreement) bad.push(`${fen} accord “${agreement[0]}” : ${step.text}`);
         }
         const steps = lineWalkthrough(fen, line, 150, { opponentFirst }) ?? [];
         const last = steps[steps.length - 1];

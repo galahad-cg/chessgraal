@@ -1,6 +1,6 @@
 import type { AppTab } from "../components/AppNavigation";
 
-/** Screen displayed, written in the address: a refresh reopens it and the « back » button returns to it. */
+/** Screen displayed, written in the address: a refresh reopens it and the “back” button returns to it. */
 export type Route =
   | { tab: Exclude<AppTab, "results" | "settings"> }
   | { tab: "results"; gameId: string | null; ply: number; origin: "library" | "training" };

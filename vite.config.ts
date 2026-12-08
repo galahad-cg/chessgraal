@@ -28,7 +28,7 @@ export default defineConfig({
           if (id.indexOf("node_modules") === -1) return undefined;
           if (id.indexOf("react-chessboard") !== -1 || id.indexOf("@dnd-kit") !== -1) return "chessboard";
           if (id.indexOf("chess.js") !== -1) return "chess";
-          // Imported on demand (download.ts): outside « vendor », otherwise loaded at startup.
+          // Imported on demand (download.ts): outside “vendor”, otherwise loaded at startup.
           if (id.indexOf("@capacitor/filesystem") !== -1 || id.indexOf("@capacitor/share") !== -1) return undefined;
           return "vendor";
         },

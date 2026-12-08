@@ -45,7 +45,7 @@ export function useTouchBoardArrows() {
     };
 
     /**
-     * Between the arming and the first real slide, dnd-kit (activation after 1 px) would still grab the piece: its « grabbed » state
+     * Between the arming and the first real slide, dnd-kit (activation after 1 px) would still grab the piece: its “grabbed” state
      * is recorded after our cancellation, so the piece stayed invisible during the arrow, and the remount that frees it
      * on release erased the arrow. The pointer events of this stretch therefore never reach it.
      */

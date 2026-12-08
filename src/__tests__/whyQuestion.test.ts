@@ -17,7 +17,7 @@ describe("Coup défensif : le motif à retenir quand la faute ignorait une menac
     expect(exerciseThemes(ignoredThreat())[0]).toBe("defense");
   });
 
-  it("est la bonne réponse de « Quel est le thème tactique ? »", () => {
+  it("est la bonne réponse de “Quel est le thème tactique ?”", () => {
     const question = whyQuestion(ignoredThreat());
     expect(question?.answer).toBe("Coup défensif");
     expect(question?.choices.filter((choice) => choice.correct)).toHaveLength(1);

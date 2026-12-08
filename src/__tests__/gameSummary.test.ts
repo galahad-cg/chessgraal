@@ -77,7 +77,7 @@ describe("resignedKingSquare", () => {
     expect(resignedKingSquare({ Result: "1-0", Termination: "Alice won by resignation" }, "O-O", fen)).toBe("e8");
     expect(resignedKingSquare({ Result: "0-1", Termination: "Bob a gagné par abandon" }, "O-O", fen)).toBe("g1");
   });
-  it("déduit l'abandon d'une fin « Normal » sans mat (Lichess)", () => {
+  it("déduit l'abandon d'une fin “Normal” sans mat (Lichess)", () => {
     expect(resignedKingSquare({ Result: "1-0", Termination: "Normal" }, "O-O", fen)).toBe("e8");
     expect(resignedKingSquare({ Result: "1-0", Termination: "Normal" }, "Qxf7#", fen)).toBeNull();
   });

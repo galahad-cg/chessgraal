@@ -70,7 +70,7 @@ export type SquareRule = { kind: "outrun" | "enter"; pawn: Square };
 
 /**
  * Rule of the square, applied by this move in a pawn endgame: either it pushes a passed pawn that the opposing king no longer catches
- * (« outrun », `pawn` is the arrival square), or its king enters the square of an opposing passed pawn (« enter »).
+ * (“outrun”, `pawn` is the arrival square), or its king enters the square of an opposing passed pawn (“enter”).
  */
 export function squareRule(fen: string, uci: string): SquareRule | null {
   const played = apply(fen, uci);

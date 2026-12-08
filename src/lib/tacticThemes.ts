@@ -43,7 +43,7 @@ export const TACTIC_THEMES: { id: TacticThemeId; label: string; idea: string }[]
   { id: "attraction", label: "Attraction", idea: "On sacrifie pour attirer une pièce, souvent le roi, sur une case où elle se fait frapper." },
   { id: "removal", label: "Élimination du défenseur", idea: "On prend la pièce qui défendait, et la cible tombe." },
   { id: "promotion", label: "Promotion", idea: "Le pion va à dame : compte qui peut encore l’arrêter avant sa case de promotion." },
-  { id: "defense", label: "Coup défensif", idea: "Avant de jouer, demande-toi : « que ferait l’adversaire s’il avait le trait ? » Le bon coup est celui qui pare cette menace." },
+  { id: "defense", label: "Coup défensif", idea: "Avant de jouer, demande-toi : “que ferait l’adversaire s’il avait le trait ?” Le bon coup est celui qui pare cette menace." },
   { id: "exposed-king", label: "Roi exposé", idea: "Ton roi a peu de défenseurs : ferme les lignes qui mènent à lui avant de jouer ailleurs." },
 ] as { id: TacticThemeId; label: string; idea: string }[]).map((theme) => localizedFields(theme, ["label", "idea"]));
 
@@ -103,7 +103,7 @@ export function exposedKing(move: Pick<ReviewMove, "fenAfter" | "refutationUci" 
   return false;
 }
 
-/** « Motif: Fork · Pin. », named once the exercise is solved or the solution shown; `null` without a recognised motif. */
+/** “Motif: Fork · Pin.”, named once the exercise is solved or the solution shown; `null` without a recognised motif. */
 export function motifNote(move: ReviewMove): string | null {
   // A library problem carries its motif (that of the chosen session): it comes before what the analysis detects in addition.
   const labels = solvedThemes(move).map((id) => themeLabel(move, id));
@@ -115,23 +115,23 @@ export function solvedThemes(move: ReviewMove): TacticThemeId[] {
   return [...new Set([...(move.puzzle ? [move.puzzle.theme] : []), ...exerciseThemes(move)])];
 }
 
-/** Name of the motif; what is en prise is a pawn: we say so (« piece » does not designate pawns). */
+/** Name of the motif; what is en prise is a pawn: we say so (“piece” does not designate pawns). */
 export function themeLabel(move: ReviewMove, id: TacticThemeId): string {
   if (id !== "hanging") return TACTIC_THEMES.find((theme) => theme.id === id)!.label;
   return lbl(tryMove(move.fenBefore, move.bestUci)?.move.captured === "p" ? "Pion en prise" : "Pièce en prise");
 }
 
-/** « To remember: … », the idea of the first motif, to recognise the next one alone; `null` without a recognised motif. */
+/** “To remember: …”, the idea of the first motif, to recognise the next one alone; `null` without a recognised motif. */
 export function motifLesson(move: ReviewMove): string | null {
   const id = [...(move.puzzle ? [move.puzzle.theme] : []), ...exerciseThemes(move)][0];
   const idea = id ? TACTIC_THEMES.find((theme) => theme.id === id)?.idea : undefined;
   return idea ? `${getActiveLanguage() === "fr" ? "À retenir :" : "Key point:"} ${idea}` : null;
 }
 
-/** A motif is « recurring » only from this number of mistakes that involved it: below this, it is an accident. */
+/** A motif is “recurring” only from this number of mistakes that involved it: below this, it is an accident. */
 const MIN_RECURRING_MOTIF = 3;
 
-/** « This motif comes back: it was in 5 of your 14 mistakes. », when the solution's motif has already cost several times; `null` otherwise. */
+/** “This motif comes back: it was in 5 of your 14 mistakes.”, when the solution's motif has already cost several times; `null` otherwise. */
 export function recurringMotifNote(move: ReviewMove, stats: { faults: number; missed: MotifCount[] }): string | null {
   const id = solvedThemes(move)[0];
   const entry = id ? stats.missed.find((motif) => motif.id === id) : undefined;
@@ -161,10 +161,10 @@ export function punishThemes(move: ReviewMove): TacticThemeId[] {
 /** Maximum number of tactics cited: beyond this, the list reads like jargon rather than an idea. */
 const PUNISH_MAX = 2;
 
-/** « In your game, the opponent could chain: mate, fork. », the tactic the mistake offered them; `null` without a recognised motif, or for a mere piece en prise. */
+/** “In your game, the opponent could chain: mate, fork.”, the tactic the mistake offered them; `null` without a recognised motif, or for a mere piece en prise. */
 export function punishNote(move: ReviewMove): string | null {
   const themes = punishThemes(move);
-  // « Piece en prise » alone would repeat the reply, already said in the bubble (« Nxe5 to capture a pawn »).
+  // “Piece en prise” alone would repeat the reply, already said in the bubble (“Nxe5 to capture a pawn”).
   if (themes.length === 1 && themes[0] === "hanging") return null;
   const labels = themes.slice(0, PUNISH_MAX).map((id) => TACTIC_THEMES.find((theme) => theme.id === id)!.label.toLowerCase());
   if (!labels.length) return null;

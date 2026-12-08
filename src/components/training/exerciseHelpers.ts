@@ -11,7 +11,7 @@ export type ExerciseContext = {
   captured?: CapturedPiecesByColor;
   /** Previous opponent move, for the last-move outline. */
   previousMoveUci?: string;
-  /** Time remaining for each side before the move (or « --:-- » with an explanation). */
+  /** Time remaining for each side before the move (or “--:--” with an explanation). */
   clocks?: { w: string; b: string; note?: string };
   /** The move being worked on is the one that left theory: opening left and known moves (said once the exercise is solved, so as not to give away the solution). */
   theoryNote?: string;
@@ -37,7 +37,7 @@ export function registerMistake(theme: { id: string; tips: string[] }): string |
   return theme.tips[state.next % theme.tips.length];
 }
 
-/** Score (centipawns, for the player) from which « you are better » is true. */
+/** Score (centipawns, for the player) from which “you are better” is true. */
 const ADVANTAGE_CP = 150;
 
 /** Does the failed attempt illustrate the theme? Otherwise the tip would be off topic; the calculation, opening and endgame themes hold for any attempt. */
@@ -59,7 +59,7 @@ export function uciForMove(move: {
 /** A reason that begins like this has the move as its subject. */
 const REASON_VERB = /^(améliore|développe|gagne|menace|met|occupe|pare|pousse|prend|prive|protège|improves|develops|wins|gains|threatens|puts|moves|occupies|parries|pushes|takes|captures|deprives|protects|supports|frees|controls|aims|places|settles|prepares|gives|forces|doubles|connects|activates) /;
 
-/** « Dc6 : a ; b. » → « a et b »: the « ; » is hard to read in a bubble. */
+/** “Dc6 : a ; b.” → “a et b”: the “;” is hard to read in a bubble. */
 function reasonsOf(explanation: string): string {
   return explanation
     .split(L(" : ", ": "))
@@ -73,7 +73,7 @@ function reasonsOf(explanation: string): string {
     .join(L(" et ", " and "));
 }
 
-/** « Dc6 : a ; b. » → « Il a et b. », to be attached after the sentence that names the move; empty without a reason. */
+/** “Dc6 : a ; b.” → “Il a et b.”, to be attached after the sentence that names the move; empty without a reason. */
 export function reasonTail(explanation: string): string {
   const reasons = reasonsOf(explanation);
   if (!reasons) return "";
@@ -86,14 +86,14 @@ export function acceptableSentence(san: string, explanation: string, margin: num
   return REASON_VERB.test(reasons) ? `${L("Coup acceptable", "Acceptable move")}${L(" : ", ": ")}${san} ${reasons}.` : `${L("Coup acceptable", "Acceptable move")}${L(" : ", ": ")}${L(`${san} reste à moins de ${margin} pion de la référence.`, `${san} stays within ${margin} pawn of the reference.`)}${reasonTail(explanation)}`;
 }
 
-/** « Dc6 : a ; b. » → « Dc6. Il a et b. » */
+/** “Dc6 : a ; b.” → “Dc6. Il a et b.” */
 export function solutionSentence(explanation: string): string {
   return `${explanation.split(L(" : ", ": "))[0].replace(/\.$/, "")}.${reasonTail(explanation)}`;
 }
 
 /**
- * The question before the move: simple wordings that name the opponent's colour (« {c} »: les Blancs / les Noirs, White / Black), which also says whose move it is.
- * All stay neutral: « Rien d'immédiat » may be the right answer, none must suggest that a threat exists.
+ * The question before the move: simple wordings that name the opponent's colour (“{c}”: les Blancs / les Noirs, White / Black), which also says whose move it is.
+ * All stay neutral: “Rien d'immédiat” may be the right answer, none must suggest that a threat exists.
  */
 export const OPPONENT_QUESTION_LINES_EN = [
   "What would {c} like to play?",
@@ -123,7 +123,7 @@ export const OPPONENT_QUESTION_LINES = [
 const QUESTION_LINE_GAP = 5;
 let recentQuestionLines: string[] = [];
 
-/** Last line of a refusal message: « Avec le meilleur coup, ta position pouvait être égale ; ici, elle devient moins bonne. » (or its English equivalent), displayed separately. */
+/** Last line of a refusal message: “Avec le meilleur coup, ta position pouvait être égale ; ici, elle devient moins bonne.” (or its English equivalent), displayed separately. */
 export const ENGINE_SCORE_LINE = new RegExp(`\\n((?:${SCORE_SENTENCE_START})[^\\n]*\\.)$`);
 
 export function nextQuestionLine(): string {

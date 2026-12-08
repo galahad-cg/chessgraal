@@ -14,7 +14,7 @@ export function sessionTitle({ attempts, successes }: Pick<SessionRecord, "attem
 /** End-of-session summary in an overlaid window: once closed, the page underneath is exactly the one from before. */
 export default function SessionSummaryDialog({ record, daily, closeX = true, onClose, children }: {
   record: SessionRecord;
-  /** Cross at the top right; to be removed when the content already has its own « Fermer » button. */
+  /** Cross at the top right; to be removed when the content already has its own “Fermer” button. */
   closeX?: boolean;
   /** Problem of the day session: neither gauge nor session congratulations, only the problem's result. */
   daily?: { solved: boolean };

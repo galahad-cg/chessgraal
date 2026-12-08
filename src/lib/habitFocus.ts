@@ -15,7 +15,7 @@ export function trainsAnswerKind(move: ReviewMove, kind: AnswerKind): boolean {
     case "capture":
     case "calm":
       return exerciseQuestion(move.fenBefore)?.kind === kind;
-    // « Where is their weakness? » is asked only if nothing is threatening.
+    // “Where is their weakness?” is asked only if nothing is threatening.
     case "weakness": {
       const threat = exerciseQuestion(move.fenBefore);
       return (!threat || threat.kind === "calm") && weaknessQuestion(move.fenBefore, move.bestUci, () => 0) !== null;
@@ -31,7 +31,7 @@ export function trainsAnswerKind(move: ReviewMove, kind: AnswerKind): boolean {
     case "candidates":
       return candidateExercise(move) !== null;
     case "visualize":
-      // The « follow-up as arrows » step no longer exists.
+      // The “follow-up as arrows” step no longer exists.
       return false;
   }
 }

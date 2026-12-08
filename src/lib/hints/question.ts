@@ -1,4 +1,4 @@
-/** Opponent's threats and the question « What does the opponent want? ». */
+/** Opponent's threats and the question “What does the opponent want?”. */
 import { Chess, type Color, type Move, type Square } from "chess.js";
 import { describePiece, exchangeGain, inFrench, L, PIECE_NAMES, pieceName, PIECE_POSSESSIVES, PIECE_VALUES, pickAs, SQUARES, squareValues, vary, withTurn } from "./core";
 
@@ -36,7 +36,7 @@ export function threatHint(fen: string): string {
   return `${lead} ${forcingTour(chess)}`;
 }
 
-/** « Do your round: 2 checks, one capture. Start with the checks. »: checks and captures of the player on the move, counted. */
+/** “Do your round: 2 checks, one capture. Start with the checks.”: checks and captures of the player on the move, counted. */
 function forcingTour(chess: Chess): string {
   const moves = chess.moves({ verbose: true });
   const isCheck = (move: Move) => /[+#]$/.test(move.san);
@@ -67,14 +67,14 @@ function hasVulnerableTarget(chess: Chess, me: Color): boolean {
   });
 }
 
-/** `uci`: the reply's arrow on the board (none for « Nothing immediate »). */
+/** `uci`: the reply's arrow on the board (none for “Nothing immediate”). */
 /** Keys of the answers, in the displayed order. */
 export const ANSWER_KEYS = ["A", "B", "C", "D"];
 
 export type OpponentChoice = {
   text: string; correct: boolean; uci?: string;
-  /** « Where is their weakness? »: the square of the cited piece, circled on the board. */ square?: string;
-  /** « Nothing immediate » only: what Galahad says and the board shows when this very answer is picked (otherwise the question's own). */
+  /** “Where is their weakness?”: the square of the cited piece, circled on the board. */ square?: string;
+  /** “Nothing immediate” only: what Galahad says and the board shows when this very answer is picked (otherwise the question's own). */
   revealed?: string; reveal?: OpponentReveal | null;
 };
 
@@ -86,14 +86,22 @@ export type OpponentReveal = { uci: string } | { square: Square; attackerSquares
 /** `confirmed`: what Galahad answers to the right answer; `revealed`, to a wrong one (the threat, then what is needed to see it alone next time). */
 export type OpponentQuestion = { kind: ThreatKind; choices: OpponentChoice[]; revealed: string; confirmed: string; reveal: OpponentReveal };
 
+/**
+ * At most three answers are shown on the board (A, B, C); the fourth is “the other one” (“?”), right when the true
+ * answer is the one left out.
+ */
+export function withOtherAnswer(choices: OpponentChoice[], text: string): OpponentChoice[] {
+  return [...choices.slice(0, 3), { text, correct: choices.slice(3).some((choice) => choice.correct) }];
+}
+
 const capitalize = (text: string) => `${text[0].toUpperCase()}${text.slice(1)}`;
 
-/** « une fois », « deux fois »…; « once », « twice »… */
+/** “une fois”, “deux fois”…; “once”, “twice”… */
 const times = (count: number) => inFrench()
   ? `${["aucune", "une", "deux", "trois", "quatre"][count] ?? count} fois`
   : ["never", "once", "twice", "three times", "four times"][count] ?? `${count} times`;
 
-/** « un seul défenseur », « deux attaquants »… */
+/** “un seul défenseur”, “deux attaquants”… */
 const counted = (count: number, fr: string, en: string) => inFrench()
   ? count === 1 ? `un seul ${fr}` : `${["aucun", "un", "deux", "trois", "quatre"][count] ?? count} ${fr}s`
   : count === 1 ? `only one ${en}` : `${["no", "one", "two", "three", "four"][count] ?? count} ${en}s`;
@@ -116,7 +124,7 @@ function threatReason(chess: Chess, threat: Move): string | null {
   return null;
 }
 
-/** Why the wrong answer « Take <piece> » gains nothing: the piece is enough defended, or the attackers are worth more than it. */
+/** Why the wrong answer “Take <piece>” gains nothing: the piece is enough defended, or the attackers are worth more than it. */
 function harmlessAnswer(chess: Chess, square: Square, attackerSquares: Square[], defenderSquares: Square[]): { revealed: string; reveal: OpponentReveal } {
   const type = chess.get(square)!.type;
   const piece = describePiece(type, square);
@@ -191,10 +199,10 @@ function quietDecoys(chess: Chess, board: Chess, count: number, random: () => nu
 }
 
 /**
- * « What does the opponent want? »: what they would play if the player passed their turn, among the mate in one and the winning captures.
- * If they have neither while attacking a piece, « Nothing immediate » is the right answer: the question alone does not give away the threat.
+ * “What does the opponent want?”: what they would play if the player passed their turn, among the mate in one and the winning captures.
+ * If they have neither while attacking a piece, “Nothing immediate” is the right answer: the question alone does not give away the threat.
  * Always four answers. null if they attack nothing, if the player is in check (the threat is then obvious) or if the opponent has too few moves to offer four.
- * `hideTruth`: the true move has no arrow, three decoys do; the right answer is then the last one (« Another move »), or the true move played on the board.
+ * `hideTruth`: the true move has no arrow, three decoys do; the right answer is then the last one (“Another move”), or the true move played on the board.
  */
 export function opponentQuestion(fen: string, random = Math.random, hideTruth = false): OpponentQuestion | null {
   try {
@@ -273,11 +281,11 @@ export function opponentQuestion(fen: string, random = Math.random, hideTruth = 
 /** `confirmed` / `revealed`: what Galahad answers to the right / to a wrong answer; `square`: the weak piece. */
 export type WeaknessQuestion = { choices: OpponentChoice[]; confirmed: string; revealed: string; square: Square };
 
-/** « sa tour a8 », « their rook a8 ». */
+/** “sa tour a8”, “their rook a8”. */
 const theirPiece = (type: keyof typeof PIECE_NAMES, square: Square) => inFrench() ? `${PIECE_POSSESSIVES[type].replace(/^t/, "s")} ${PIECE_NAMES[type]} ${square}` : `their ${PIECE_NAMES[type]} ${square}`;
 
 /**
- * Mirror question of « What would the opponent do? », when nothing threatens the player: « Where is their weakness? ».
+ * Mirror question of “What would the opponent do?”, when nothing threatens the player: “Where is their weakness?”.
  * The right answer is the only opposing piece the player can take with a gain (exchange replayed in legal moves) and the one
  * the best move targets: otherwise the question would mislead towards a capture that is not the solution. The decoys: first the pieces
  * that are attacked but sufficiently defended, then the pieces without a defender that nothing attacks, then the most expensive. null if the position does not lend itself to it.
@@ -305,10 +313,11 @@ export function weaknessQuestion(fen: string, bestUci: string | undefined, rando
       .slice(0, 3);
     if (decoys.length < 3) return null;
     const label = (square: Square) => capitalize(theirPiece(chess.get(square)!.type, square));
-    const choices = [{ text: label(target), correct: true, square: target }, ...decoys.map((square) => ({ text: label(square), correct: false, square }))]
+    const shuffled = [{ text: label(target), correct: true, square: target }, ...decoys.map((square) => ({ text: label(square), correct: false, square }))]
       .map((choice) => ({ choice, order: random() }))
       .sort((first, second) => first.order - second.order)
       .map((item) => item.choice);
+    const choices = withOtherAnswer(shuffled, L("Une autre pièce", "Another piece"));
 
     // What is needed to see it alone next time: no defender, cheaper attacker, or the count.
     const type = chess.get(target)!.type;
@@ -332,7 +341,7 @@ export function weaknessQuestion(fen: string, bestUci: string | undefined, rando
   }
 }
 
-/** The question's position: opponent on the move, no en passant (the player « passes their turn »). */
+/** The question's position: opponent on the move, no en passant (the player “passes their turn”). */
 export function opponentTurnFen(fen: string): string {
   const fields = fen.split(" ");
   fields[1] = fields[1] === "w" ? "b" : "w";
@@ -349,9 +358,9 @@ export function ignoredThreatLine({ reveal }: OpponentQuestion, answeredRight: b
   return answeredRight ? L("Tu l’avais pourtant vu.", "And yet you had spotted it.") : L("Je te l’avais dit.", "I told you so.");
 }
 
-/** The question as an exercise poses it: only one quiet position in three, chosen according to the position, otherwise « Nothing immediate » would be the right answer one time in two. */
+/** The question as an exercise poses it: only one quiet position in three, chosen according to the position, otherwise “Nothing immediate” would be the right answer one time in two. */
 export function exerciseQuestion(fen: string, random = Math.random): OpponentQuestion | null {
-  // Four times in ten, drawn at each exercise: the true move is not drawn and the right answer is « the other one » (D), otherwise D would always be wrong outside a quiet position.
+  // Four times in ten, drawn at each exercise: the true move is not drawn and the right answer is “the other one” (“?”), otherwise “?” would always be wrong outside a quiet position.
   const question = opponentQuestion(fen, random, random() < 0.4);
   return question?.kind === "calm" && vary(fen, ["ask", "skip", "skip"]) === "skip" ? null : question;
 }

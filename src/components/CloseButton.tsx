@@ -11,7 +11,7 @@ type Props = {
   children?: ReactNode;
 };
 
-/** Shared round « close / leave » button (settings, exercise…). */
+/** Shared round “close / leave” button (settings, exercise…). */
 export default function CloseButton({ label, onClick, title, className = "", children }: Props) {
   return (
     <button type="button" className={`close-button ${className}`.trim()} title={title ?? label} aria-label={label} onClick={onClick}>

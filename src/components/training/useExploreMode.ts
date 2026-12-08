@@ -14,7 +14,7 @@ import type { Tentative } from "./exerciseTypes";
 
 type Entry = { fen: string; tentative: Tentative | null; message?: string };
 
-/** What the game mode borrows from the exercise: the displayed board, the coach message, the « engine is thinking » lock. */
+/** What the game mode borrows from the exercise: the displayed board, the coach message, the “engine is thinking” lock. */
 type Host = {
   fen: string;
   /** The player's colour in the exercise. */
@@ -29,7 +29,7 @@ type Host = {
 };
 
 /**
- * « Continuer la partie » mode: after the success, the player continues freely against Stockfish, outside the statistics.
+ * “Continuer la partie” mode: after the success, the player continues freely against Stockfish, outside the statistics.
  * Keeps the history of positions (← / → to browse it), the verdict of each of the player's moves and the game's engine.
  */
 export function useExploreMode(host: Host) {
@@ -46,7 +46,7 @@ export function useExploreMode(host: Host) {
 
   useEffect(() => () => engineRef.current?.release(), []);
 
-  /** Adds a position to the history (discarding the « undone » moves if we were playing from an earlier position). */
+  /** Adds a position to the history (discarding the “undone” moves if we were playing from an earlier position). */
   function push(nextFen: string, nextTentative: Tentative | null, message?: string) {
     const line = lineRef.current.slice(0, viewRef.current + 1);
     line.push({ fen: nextFen, tentative: nextTentative, message });
@@ -158,7 +158,7 @@ export function useExploreMode(host: Host) {
         const { classification } = evaluateMoveClassification(reference, result, played.uci, fallbackFen);
         setVerdicts((current) => ({ ...current, [played.index]: classification }));
       }
-      // An instantaneous reply is unpleasant: we leave a short « thinking » time.
+      // An instantaneous reply is unpleasant: we leave a short “thinking” time.
       await new Promise((resolve) => window.setTimeout(resolve, Math.max(0, ENGINE_REPLY_MIN_MS - (Date.now() - startedAt))));
       const replyUci = result.pv[0];
       const beforeReply = position.fen();
