@@ -19,6 +19,7 @@ import { boardPiecesForTheme } from "../../lib/boardPieces";
 import { checkSquareStyles, interactionSquareStyles, lastMoveFromFen, lastMoveSquareStyles, mergeSquareStyles } from "../../lib/lastMove";
 import { isTypingTarget } from "../../lib/keyboard";
 import { L } from "../../lib/hints/core";
+import { givenMove } from "../../lib/hints/moveIdea";
 import { paradeNote, trapText } from "../../lib/trapsEn";
 import { TRAPS, linePositions, lineSteps, loadTrapProgress, numberedMove, paradeLine, recordTrapResult, userMoveCount, userParity, variantLine, type Trap, type TrapVariant } from "../../lib/traps";
 import { frenchSan } from "../../lib/reviewFormat";
@@ -278,7 +279,7 @@ export default function TrapTrainer({ stage = null, busy = false, onBack, onOpen
               {...(message
                 ? { text: message, tone: "warning" as const, mood: "doubtful" as const }
                 : session.hint >= 2 && expected
-                  ? { text: `${L("Le coup", "The move")}${L(" : ", ": ")}${expected.san}` }
+                  ? { text: givenMove(shownFen, expected.san) }
                   : { text: L(`Joue les coups des ${camp(trap.side)} de mémoire : l’adversaire répond seul, et il ne joue pas toujours la même chose.`, `Play ${camp(trap.side)}’s moves from memory: your opponent replies on their own, and does not always play the same thing.`) })}
             />
             {/* Desktop: the three blocks follow one another; phone: the counter and “Indice” share a line, the move bar goes below. */}

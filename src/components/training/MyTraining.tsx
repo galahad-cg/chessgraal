@@ -20,6 +20,7 @@ import { boardPiecesForTheme } from "../../lib/boardPieces";
 import { checkSquareStyles, interactionSquareStyles, lastMoveFromFen, lastMoveSquareStyles, mergeSquareStyles } from "../../lib/lastMove";
 import { withPieceReturn } from "../../lib/pieceReturn";
 import { L } from "../../lib/hints/core";
+import { givenMove } from "../../lib/hints/moveIdea";
 import { loadFavorites, type Favorites } from "../../lib/favorites";
 import { openingName } from "../../lib/openings";
 import { openingIdea } from "../../lib/openingIdeas";
@@ -252,7 +253,7 @@ export default function MyTraining({ stage = null, backLabel, onExit, onBack }: 
   } else if (play.message) {
     coach = { text: play.message, tone: "warning", mood: "doubtful" };
   } else if (play.hint >= 2 && expected) {
-    coach = { text: `${L("Le coup", "The move")}${L(" : ", ": ")}${expected.san}` };
+    coach = { text: givenMove(fen, expected.san) };
   } else {
     coach = { text: L("Joue comme dans une vraie partie : je ne te dis pas ce que tu affrontes.", "Play as in a real game: I will not say what you are facing.") };
   }

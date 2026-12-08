@@ -22,6 +22,7 @@ import { acquireEngine, type EngineLease } from "../../lib/enginePool";
 import { cacheEvaluation, getCachedEvaluation } from "../../lib/evaluationCache";
 import { formatNumber } from "../../i18n";
 import { L } from "../../lib/hints/core";
+import { givenMove } from "../../lib/hints/moveIdea";
 import { englishFamilyName, openingName, variationName } from "../../lib/openings";
 import { FEATURED_FAMILIES, openingIdea, positionVerdict } from "../../lib/openingIdeas";
 import {
@@ -369,7 +370,7 @@ export default function OpeningLearner({ stage = null, busy = false, focus = nul
     } else if (session.message) {
       coach = { text: session.message.text, tone: "warning", mood: "doubtful" };
     } else if (inBook && session.hint >= 2 && bookStep) {
-      coach = { text: L(`Le coup : ${bookStep.san}`, `The move: ${bookStep.san}`) };
+      coach = { text: givenMove(shownFen, bookStep.san) };
     } else if (!inBook) {
       coach = { text: L(`Tu connais la ligne : ${openingName(current)}. Maintenant, joue librement : Stockfish te répond.`, `You know the line: ${openingName(current)}. Now play freely: Stockfish answers.`) };
     } else if (!session.sans.length) {
