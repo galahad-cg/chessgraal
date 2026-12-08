@@ -1601,7 +1601,8 @@ details.settings-column[open]::details-content { block-size: auto; }
   }
   .exercise-panel-workspace .live-inspector-heading { margin: 8px 8px 0; }
   /* The controls are inset by 8 px from the board (like the title above): stuck to the screen's edges, they were hard to touch. */
-  .exercise-panel-workspace .exercise-actions { margin: 8px 8px 0; }
+  /* 2 px below: the panel clips what overflows it, and the buttons' relief is a 2 px shadow under them. */
+  .exercise-panel-workspace .exercise-actions { margin: 8px 8px 2px; }
   /* Tightened controls (no keyboard shortcut); the finished exercise keeps Retry and the « Next » buttons, on two rows at most — Galahad's row gives up space. */
   .exercise-panel-workspace .exercise-actions { gap: 6px; }
   .exercise-panel-workspace .exercise-actions > button { min-height: var(--tap-xs); padding: 5px 10px; font-size: var(--fs-s); }
