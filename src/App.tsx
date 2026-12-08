@@ -276,11 +276,9 @@ export default function App() {
   }
 
   useRouteSync({ activeTab, index, result, openGameIdRef, reviewOrigin, applyRoute });
-  // Android back button: closes the open sheet, the confirmation or the settings, then goes up one screen like the Back button.
+  // Android back button: closes the open window or menu, then goes up one screen like the Back button.
   useAndroidBack(() => {
     if (closeTopLayer()) return true;
-    if (confirmingReset) { setConfirmingReset(false); return true; }
-    if (settingsOpen) { setSettingsOpen(false); setSettingsClosing(false); setHighlightPlayer(false); return true; }
     if (back) { back.go(); return true; }
     return false;
   });

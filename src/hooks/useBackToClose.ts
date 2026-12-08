@@ -11,20 +11,32 @@ export function closeTopLayer(): boolean {
 }
 
 type Watcher = { onclose: (() => void) | null; destroy: () => void };
+let watcher: Watcher | null = null;
 
-export function useBackToClose(onClose: () => void) {
+// The installed web app has no back event: Chrome on Android sends it to a CloseWatcher.
+// Android only (elsewhere it would also take Escape, already handled), and a single one: Chrome may close several together.
+function syncWatcher() {
+  const CloseWatcher = (window as unknown as { CloseWatcher?: new () => Watcher }).CloseWatcher;
+  if (!layers.length) {
+    watcher?.destroy();
+    watcher = null;
+  } else if (!watcher && CloseWatcher && /Android/i.test(navigator.userAgent)) {
+    watcher = new CloseWatcher();
+    watcher.onclose = () => { watcher = null; closeTopLayer(); };
+  }
+}
+
+export function useBackToClose(onClose: () => void, open = true) {
   const handler = useRef(onClose);
   handler.current = onClose;
   useEffect(() => {
+    if (!open) return undefined;
     const close = () => handler.current();
     layers.push(close);
-    // The installed web app has no back event: Chrome routes Android's back to a CloseWatcher.
-    const CloseWatcher = (window as unknown as { CloseWatcher?: new () => Watcher }).CloseWatcher;
-    const watcher = CloseWatcher ? new CloseWatcher() : null;
-    if (watcher) watcher.onclose = close;
+    syncWatcher();
     return () => {
-      watcher?.destroy();
       layers.splice(layers.indexOf(close), 1);
+      syncWatcher();
     };
-  }, []);
+  }, [open]);
 }

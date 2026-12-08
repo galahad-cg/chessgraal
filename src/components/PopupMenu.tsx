@@ -1,5 +1,6 @@
 import { useEffect, useId, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { createPortal } from "react-dom";
+import { useBackToClose } from "../hooks/useBackToClose";
 import { useFocusTrap } from "../hooks/useFocusTrap";
 import "./PopupMenu.css";
 
@@ -25,6 +26,7 @@ export default function PopupMenu({ className, triggerClassName, icon, label, ti
   const panelRef = useRef<HTMLDivElement>(null);
   const panelId = useId();
   useFocusTrap(panelRef, open);
+  useBackToClose(() => setOpen(false), open);
   useEffect(() => {
     if (!open) return undefined;
     const onKey = (event: KeyboardEvent) => { if (event.key === "Escape") setOpen(false); };

@@ -1,5 +1,6 @@
 import { CalendarDays } from "lucide-react";
 import { useEffect, useRef, type ReactNode } from "react";
+import { useBackToClose } from "../../hooks/useBackToClose";
 import { useFocusTrap } from "../../hooks/useFocusTrap";
 import { L } from "../../lib/hints/core";
 import CloseButton from "../CloseButton";
@@ -24,6 +25,7 @@ export default function SessionSummaryDialog({ record, daily, closeX = true, onC
 }) {
   const dialog = useRef<HTMLDivElement>(null);
   useFocusTrap(dialog, true);
+  useBackToClose(onClose);
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => { if (event.key === "Escape") onClose(); };
     window.addEventListener("keydown", onKey);

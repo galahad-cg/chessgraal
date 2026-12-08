@@ -1,4 +1,5 @@
 import { useEffect, useRef } from "react";
+import { useBackToClose } from "../../hooks/useBackToClose";
 import { useFocusTrap } from "../../hooks/useFocusTrap";
 import MoveNote from "./MoveNote";
 
@@ -6,6 +7,7 @@ import MoveNote from "./MoveNote";
 export default function MoveNoteDialog({ gameId, ply, label, onClose }: { gameId: string | null; ply: number; label: string; onClose: () => void }) {
   const dialog = useRef<HTMLDivElement>(null);
   useFocusTrap(dialog, true);
+  useBackToClose(onClose);
   // The text area handles its own Escape (and stops it): this one serves the buttons.
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => { if (event.key === "Escape") onClose(); };

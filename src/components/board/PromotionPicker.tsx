@@ -2,6 +2,7 @@ import { useEffect, useRef } from "react";
 import type { PieceRenderObject } from "react-chessboard";
 import { L } from "../../lib/hints/core";
 import { promotionPlacement, type PromotionPiece } from "../../lib/promotion";
+import { useBackToClose } from "../../hooks/useBackToClose";
 import { useFocusTrap } from "../../hooks/useFocusTrap";
 import "./PromotionPicker.css";
 
@@ -43,6 +44,7 @@ export default function PromotionPicker({
   const { column, fromBottom } = promotionPlacement(square, orientation);
   const dialog = useRef<HTMLDivElement>(null);
   useFocusTrap(dialog, true);
+  useBackToClose(onCancel);
 
   return (
     <div className="promotion-layer" role="presentation" onClick={onCancel}>

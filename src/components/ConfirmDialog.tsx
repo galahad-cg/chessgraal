@@ -1,5 +1,6 @@
 import { X } from "lucide-react";
 import { useEffect, useRef } from "react";
+import { useBackToClose } from "../hooks/useBackToClose";
 import { useFocusTrap } from "../hooks/useFocusTrap";
 import { useI18n } from "../hooks/useI18n";
 
@@ -22,6 +23,7 @@ export default function ConfirmDialog({ title, children, confirmLabel, onConfirm
   }, [onCancel]);
   const dialog = useRef<HTMLDivElement>(null);
   useFocusTrap(dialog, true);
+  useBackToClose(onCancel);
 
   return (
     <div className="confirm-backdrop" onClick={onCancel}>
