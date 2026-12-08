@@ -1,0 +1,47 @@
+# Compiles the Android project when a pull request touches it or the dependencies.
+# Compile check only: no APK is packaged, uploaded or published.
+name: Android
+
+on:
+  pull_request:
+    paths:
+      - android/**
+      - capacitor.config.ts
+      - package.json
+      - package-lock.json
+      - patches/**
+      - .github/workflows/android.yml
+  # So that a change to this workflow is tried right away.
+  push:
+    branches: [dev]
+    paths:
+      - .github/workflows/android.yml
+
+permissions:
+  contents: read
+
+concurrency:
+  group: android-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  compile:
+    name: Compile Android
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: gradle
+      - run: npm ci
+      - run: npm run build
+      - run: npx cap sync android
+      - run: bash ./gradlew compileDebugSources processDebugResources
+        working-directory: android
