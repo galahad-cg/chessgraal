@@ -45,7 +45,8 @@ const LOOKS = {
   bubble: ".coach-bubble",
   segment: ".segmented button:not(.is-active):not(:disabled)",
   primaryButton: ".primary-button",
-  secondaryButton: ".secondary-button:not(.answer-choice):not(.training-focus-sessions *)", // answers and the home card's buttons are their own variants
+  secondaryButton: ".secondary-button:not(.answer-choice, .exercise-return):not(.training-focus-sessions *)", // answers, ↩ and the home card's buttons are their own variants
+  returnArrow: ".strip-return, .line-nav-return, .exercise-return", // ↩ (back to the game or the exercise): accented, and the same everywhere
 };
 
 // "short" = a real phone once the system bars are taken off (411x782): the board is slightly narrower than the screen there, which is where Review/Position and the workshops used to drift apart.
