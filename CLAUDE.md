@@ -19,7 +19,10 @@ Project: React 19 + TypeScript + Vite, chess.js, Stockfish WASM, Vitest.
 
 ## Parallel threads (Git worktrees)
 Several threads work on this repository at once: any task that modifies files runs in its own worktree, never in the main folder. Read-only questions need none.
-- Already in a worktree: stay in it. Otherwise, from the main folder: `git fetch origin`, `git worktree add -b wt/<name> ../Chessgraal-worktrees/<name> origin/dev`, then `npm ci` in it (not needed for docs only).
+- Already in a worktree: stay in it. Otherwise, from the main folder: `git fetch origin`, `git worktree add -b wt/<name> ../Chessgraal-worktrees/<name> origin/dev`.
+- No install in a worktree: all share the main folder's `node_modules` through the junction `../Chessgraal-worktrees/node_modules`. If it is missing, from the main folder: `New-Item -ItemType Junction -Path ..\Chessgraal-worktrees\node_modules -Target "$PWD\node_modules"`. Never delete it recursively (that empties the main folder's `node_modules`): `cmd /c rmdir` removes the link only.
+- Run `npm ci` inside a worktree only if its task changes dependencies or runs `scripts/build-endgames.mjs`. When a pull in the main folder changes `package-lock.json`, run `npm ci` there.
+- Reference package files by name (`url("@fontsource-variable/…")`), never `../node_modules/…`: a worktree has none, and the build silently leaves the file out.
 - Never run checkout, stash, reset or `git add -A` in the main folder, and never touch another thread's worktree.
 - The automatic `tsc` hook checks the session's project folder: in a worktree you created yourself, run `npx tsc -b` there.
 - End of a task: commit, `git fetch origin`, `git rebase origin/dev`, verify, `git push origin HEAD:dev` (never `main` unless asked).
