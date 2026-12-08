@@ -1,5 +1,5 @@
 import { Chess } from "chess.js";
-import { buildFamilies, buildTree, findFamily, loadOpeningLines, mainDepth, mainMove, nameAt, nodeAt, parseOpeningLines, pickReply, recordOpeningStudy, loadOpeningStudy, studyId, studyStatus, dueStudies, variationOf } from "../lib/openingBook";
+import { buildFamilies, buildTree, familySide, findFamily, loadOpeningLines, mainDepth, mainMove, nameAt, nodeAt, parseOpeningLines, pickReply, recordOpeningStudy, loadOpeningStudy, studyId, studyStatus, dueStudies, variationOf } from "../lib/openingBook";
 
 const sample = parseOpeningLines([
   ["B20", "Sicilian Defense", "e4 c5"],
@@ -24,6 +24,13 @@ describe("livre d'ouvertures", () => {
     expect(findFamily(families, "Sicilian Defence")?.id).toBe("Sicilian Defense");
     expect(findFamily(families, "Sicilian Defense: Najdorf Variation")?.id).toBe("Sicilian Defense");
     expect(findFamily(families, "Inconnue")).toBeNull();
+  });
+
+  it("propose le camp auquel appartient l'ouverture", async () => {
+    const families = buildFamilies(await loadOpeningLines());
+    const side = (name: string) => familySide(findFamily(families, name)!);
+    expect(["Italian Game", "Four Knights Game", "London System", "King's Gambit", "King's Indian Attack"].map(side)).toEqual(["w", "w", "w", "w", "w"]);
+    expect(["Sicilian Defense", "King's Indian Defense", "Queen's Gambit Declined", "King's Gambit Accepted", "Latvian Gambit"].map(side)).toEqual(["b", "b", "b", "b", "b"]);
   });
 
   it("construit l'arbre : le coup principal est celui que suivent le plus de lignes", () => {

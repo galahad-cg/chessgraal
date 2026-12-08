@@ -47,6 +47,19 @@ export function buildFamilies(lines: readonly BookLine[]): BookFamily[] {
 }
 
 /**
+ * The side the opening belongs to (“Sicilian Defense”: Black, “Italian Game”: White), the one offered by default. Read
+ * from the name when it says it; otherwise (and for a gambit accepted or declined) from who plays the move that defines
+ * the family, the last one of its shortest line.
+ */
+export function familySide(family: BookFamily): "w" | "b" {
+  if (!/Accepted|Declined/.test(family.id)) {
+    if (/Defense|Countergambit/.test(family.id) || family.id === "Marienbad System") return "b";
+    if (/Attack|Opening|System|Formation|Game/.test(family.id)) return "w";
+  }
+  return Math.min(...family.lines.map((line) => line.moves.length)) % 2 === 1 ? "w" : "b";
+}
+
+/**
  * Family matching an opening name coming from elsewhere (Diagnostic, PGN header), British or American spelling:
  * the family is that of the name before “:”. `null` if the database does not know it.
  */

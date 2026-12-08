@@ -25,7 +25,7 @@ import { L } from "../../lib/hints/core";
 import { englishFamilyName, openingName, variationName } from "../../lib/openings";
 import { FEATURED_FAMILIES, openingIdea, positionVerdict } from "../../lib/openingIdeas";
 import {
-  buildFamilies, buildTree, dueStudies, findFamily, loadOpeningLines, loadOpeningStudy, mainMove, nameAt, nodeAt, pickReply, recordOpeningStudy, studyId, studyStatus,
+  buildFamilies, buildTree, dueStudies, familySide, findFamily, loadOpeningLines, loadOpeningStudy, mainMove, nameAt, nodeAt, pickReply, recordOpeningStudy, studyId, studyStatus,
   type BookFamily, type BookNode,
 } from "../../lib/openingBook";
 import type { EngineEval } from "../../lib/types";
@@ -133,7 +133,7 @@ export default function OpeningLearner({ stage = null, busy = false, focus = nul
   const chessNow = useMemo(() => new Chess(fen), [fen]);
   const turn = chessNow.turn();
   const over = chessNow.isGameOver();
-  const color = session?.color ?? "w";
+  const color = session?.color ?? (selected ? listColor : "w");
   const userToMove = turn === color;
   const node: BookNode | null = session && tree && session.bookEnd === null ? nodeAt(tree, session.sans) : null;
   const freePlayed = session && session.bookEnd !== null ? session.sans.length - session.bookEnd : 0;
@@ -450,7 +450,7 @@ export default function OpeningLearner({ stage = null, busy = false, focus = nul
                   <strong>{openingName(family.id)}</strong>
                   <span>{family.lines.length} {L("lignes", "lines")}{statusText(family)}</span>
                 </div>
-                <button type="button" className="secondary-button" disabled={busy} onClick={() => setSelected({ family, variation: null })}><Play size={16} aria-hidden="true" />{L("Choisir", "Choose")}</button>
+                <button type="button" className="secondary-button" disabled={busy} onClick={() => { setListColor(familySide(family)); setSelected({ family, variation: null }); }}><Play size={16} aria-hidden="true" />{L("Choisir", "Choose")}</button>
               </article>
             ))}
             {families && !shown.length && <p className="training-footnote">{L("Aucune ouverture de ce nom.", "No opening with that name.")}</p>}
