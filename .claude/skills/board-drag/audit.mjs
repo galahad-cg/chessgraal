@@ -1,6 +1,6 @@
 // Move input audit of every board, with a finger or the mouse. Drag: the piece lifts, follows, lands, or goes back.
 // Taps: the piece then the square plays the move, an illegal square does not. Exit code 1 when a board fails.
-// Usage (vite already running): node .claude/skills/board-drag/audit.mjs [--port 5199] [--only phone|tablet|desktop] [--how drag|tap] [--engine webkit] [--out <folder>]
+// Usage (vite already running): node .claude/skills/board-drag/audit.mjs [--port 5199] [--only phone|tablet|upright|desktop] [--how drag|tap] [--engine webkit] [--out <folder>]
 // --engine webkit (the iPhone's engine) runs the taps only: a finger cannot be dragged there.
 import { createRequire } from "node:module";
 import { readFileSync, mkdirSync } from "node:fs";
@@ -23,7 +23,7 @@ mkdirSync(out, { recursive: true });
 const pgn = readFileSync(resolve(root, ".claude/skills/run-chessgraal/legall.pgn"), "utf8");
 
 const DESKTOP = { width: 1280, height: 900 };
-const DEVICES = { phone: { width: 390, height: 844, touch: true }, tablet: { width: 1180, height: 820, touch: true }, desktop: { ...DESKTOP, touch: false } };
+const DEVICES = { phone: { width: 390, height: 844, touch: true }, tablet: { width: 1180, height: 820, touch: true }, upright: { width: 820, height: 1180, touch: true }, desktop: { ...DESKTOP, touch: false } };
 const STEPS = 6;
 const RUNS = Object.keys(DEVICES).flatMap((device) => ["drag", "tap"].map((how) => [device, how]))
   .filter(([device, how]) => (!only || only === device) && (!wanted || wanted === how));

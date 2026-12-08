@@ -105,13 +105,16 @@
 
 @keyframes accuracy-fill { from { transform: scaleX(0); } }
 
+/* --col-max: widest the phone column gets (board, tabs, lists, bottom bar). A touch tablet held upright has room for more than a phone. */
+:root { --col-max: 570px; }
+@media (pointer: coarse) and (min-width: 700px) and (orientation: portrait) { :root { --col-max: min(900px, calc(100vw - 48px)); } }
 /* Mobile layout (≤ 720 px or touch): coach, board and buttons fit in a centred column, as wide as the board.
-   The board exceeds neither the screen's height nor 570 px in width (beyond that, it no longer widens: otherwise the page scrolls).
+   The board exceeds neither the screen's height nor --col-max in width (beyond that, it no longer widens: otherwise the page scrolls).
    Training, Review and Position have the SAME board: when changing tabs, it does not move. Its size follows the most demanding screen, the Review
    (coach, player names, move strip, variations + navigation). On a tall screen (≥ 810 px), the Review also shows the variations (131 px) under the board. */
 @media (max-width: 900px), (pointer: coarse) and ((max-width: 999.98px) or (not (min-aspect-ratio: 6/5))) {
   /* The navigation bar stays full width, but its buttons align on the board's column. */
-  .app-sidebar { padding-inline: max(6px, calc((100% - 570px) / 2)); border-right: 0; }
+  .app-sidebar { padding-inline: max(6px, calc((100% - var(--col-max)) / 2)); border-right: 0; }
 }
 /* Fallback screen (ErrorBoundary): readable, copyable error detail instead of a black screen. */
 .error-boundary { box-sizing:border-box; min-height:100dvh; padding:calc(20px + env(safe-area-inset-top, 0px)) 16px 24px; background:var(--app-bg, #1f1b19); color:var(--app-text, #f4eee8); }

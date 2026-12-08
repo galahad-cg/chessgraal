@@ -1705,7 +1705,7 @@ details.settings-column[open]::details-content { block-size: auto; }
   .game-review-layout .position-coach .coach-engine, .game-review-layout .position-coach .coach-note-extra { font-size: var(--fs-s); line-height: 1.3; margin-top: 2px; padding-top: 2px; }
 }
 /* Phone: the game's home page, before the Review. */
-.review-intro { display: grid; align-content: start; gap: 14px; height: 100%; padding: 12px max(16px, calc((100% - 570px) / 2)) 16px; overflow-y: auto; }
+.review-intro { display: grid; align-content: start; gap: 14px; height: 100%; padding: 12px max(16px, calc((100% - var(--col-max)) / 2)) 16px; overflow-y: auto; }
 .review-intro-chart { margin: 0; }
 .review-intro-chart figcaption { margin-top: 6px; color: var(--c-text2); font-size: var(--fs-s); text-align: center; }
 .summary-export { display: block; margin: 8px auto 4px; padding: 6px 10px; border: 0; background: transparent; color: var(--c-text2); font-size: var(--fs-s); text-decoration: underline; cursor: pointer; }
@@ -1726,7 +1726,7 @@ details.settings-column[open]::details-content { block-size: auto; }
 .summary-class-table tbody td { text-align:center; }
 .summary-accuracy-row th, .summary-accuracy-row td { padding-top:10px; padding-bottom:10px; font-size: var(--fs-xl); }
 .summary-accuracy-row th { font-size: var(--fs-sm); }
-/* Full width of the column (capped at 570 px by the padding of .review-intro: on a tablet it stays reasonable). */
+/* Full width of the column (capped at --col-max by the padding of .review-intro). */
 .review-intro > .primary-button { justify-self: stretch; min-height: 52px; font-size: var(--fs-xl); gap: 8px; position: sticky; bottom: -16px; z-index: 2; box-shadow: 0 -10px 14px var(--app-bg, #16161e); }
 /* Position, phone: the catalogue is a page of its own — the board leaves at once, no folding; it closes when a position is chosen. */
 @media (max-width: 900px), (pointer: coarse) and ((max-width: 999.98px) or (not (min-aspect-ratio: 6/5))) {
@@ -1844,7 +1844,7 @@ details.settings-column[open]::details-content { block-size: auto; }
   .review-layout.position-layout .review-live-workspace { position: relative; padding-top: calc(var(--pos-tabs-h) + 16px); }
   /* Exploration / Edit / Catalogue tabs: at the very top, in the same place in the three modes. */
   .review-layout.position-layout.highlights-mode .review-live-workspace { overflow-clip-margin: max(28px, calc((100vw - var(--col-w)) / 2)); }
-  .review-layout.position-layout.highlights-mode .review-live-workspace [role="tablist"] { left: calc((var(--col-w) - min(100vw, 570px)) / 2); right: calc((var(--col-w) - min(100vw, 570px)) / 2); }
+  .review-layout.position-layout.highlights-mode .review-live-workspace [role="tablist"] { left: calc((var(--col-w) - min(100vw, var(--col-max))) / 2); right: calc((var(--col-w) - min(100vw, var(--col-max))) / 2); }
   .review-layout.position-layout .review-live-workspace [role="tablist"] { position: absolute; top: 0; left: 0; right: 0; z-index: 3; margin: 0; grid-row: auto; }
   /* The tabs, their background and hairline run from one edge of the screen to the other, like Training's: same width even when the board's column is narrower (short phone). */
   .review-layout.position-layout { position: relative; }
@@ -2010,8 +2010,8 @@ details.settings-column[open]::details-content { block-size: auto; }
 @media (prefers-reduced-motion: reduce) { .training-bar i { animation: none; } }
 @media (max-width: 900px), (pointer: coarse) and ((max-width: 999.98px) or (not (min-aspect-ratio: 6/5))) {
   /* 376 px = everything the Review puts off the board at its minimum height: “‹ Summary” line 42, eval bar 24, Galahad 84, two players 64, variations 48, arrows 54, bottom bar 57 (minus 1). */
-  .review-layout.highlights-mode { --board-reserve: 376px; --col-w: min(100vw, 570px, calc(100dvh - var(--board-reserve) - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px))); /* --edge: margin of the column's elements (8 px if the board takes the screen's full width, 0 otherwise: everything aligns on the board's edges). */ --edge: clamp(0px, calc(8px - (100vw - var(--col-w)) * 1000), 8px); }
-  .review-layout.highlights-mode .review-live-workspace { width: min(100%, 570px, calc(100dvh - var(--board-reserve) - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px))); margin-inline: auto; overflow: clip; overflow-clip-margin: 28px; }
+  .review-layout.highlights-mode { --board-reserve: 376px; --col-w: min(100vw, var(--col-max), calc(100dvh - var(--board-reserve) - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px))); /* --edge: margin of the column's elements (8 px if the board takes the screen's full width, 0 otherwise: everything aligns on the board's edges). */ --edge: clamp(0px, calc(8px - (100vw - var(--col-w)) * 1000), 8px); }
+  .review-layout.highlights-mode .review-live-workspace { width: min(100%, var(--col-max), calc(100dvh - var(--board-reserve) - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px))); margin-inline: auto; overflow: clip; overflow-clip-margin: 28px; }
   .review-layout.highlights-mode .review-player-details { padding-inline: 3px; margin-inline: -3px; }
   /* Captured pieces: pieces overlapped at 15 px can no longer be counted. One piece per type, larger, followed by its count (“♟×5”). */
   /* Captured pieces are never cropped: it is the name that gives way (ellipsis), not the material. */
@@ -2039,8 +2039,8 @@ details.settings-column[open]::details-content { block-size: auto; }
     .app-shell:has(.review-layout) .review-layout.highlights-mode .game-review-highlights { height: auto; overflow: visible; }
     .app-shell:has(.review-layout) .review-layout.highlights-mode .review-live-workspace { height: auto; flex: 0 0 auto; }
   }
-  /* Training home (Review / Off-game tabs, no board): the column does not depend on the screen's height, it takes the full width (570 px max). */
-  .review-layout.highlights-mode.training-home:not(:has(.trap-session, .calc-session)) .review-live-workspace { width: min(100%, 570px); }
+  /* Training home (Review / Off-game tabs, no board): the column does not depend on the screen's height, it takes the full width (--col-max). */
+  .review-layout.highlights-mode.training-home:not(:has(.trap-session, .calc-session)) .review-live-workspace { width: min(100%, var(--col-max)); }
   /* Full-width tab background and hairline (like the bottom navigation); only the active underline stays in the column. Height = that of the tab bar (45 px). */
   .exercise-panel-workspace.training-home { position: relative; }
   .exercise-panel-workspace.training-home::before { content: ""; position: absolute; top: 0; left: 0; right: 0; height: 45px; box-sizing: border-box; border-bottom: 1px solid var(--app-border); background: var(--app-surface); pointer-events: none; }
@@ -2049,6 +2049,10 @@ details.settings-column[open]::details-content { block-size: auto; }
   /* Common top of the board (Training, Review, Position): the board does not move from one tab to another. It is bounded by the Review, the most demanding:
      under the board, the move strip + navigation (screen < 810 px) or, on a tall screen, also the variations and the engine line (131 px, “review-spare”). */
   .review-layout.highlights-mode { --board-top: clamp(140px, calc(100dvh - 100vw - 235px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px)), 200px); }
+  /* Tablet held upright: the board is narrower than the screen, so what is left above it is counted from the column (otherwise Galahad's bubble gets the minimum and cuts its last line). The trap discovery needs 14 px more under the board than the Review does. */
+  @media (pointer: coarse) and (min-width: 700px) and (orientation: portrait) {
+    .review-layout.highlights-mode { --board-reserve: 390px; --board-top: clamp(140px, calc(100dvh - var(--col-w) - 250px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px)), 200px); }
+  }
   /* Training and Review set their board 42 px under --board-top (“‹ Session” / “‹ Summary” line above): Position does the same so that the board does not jump from one screen to another. */
   .review-layout.position-layout { --pos-board-top: calc(var(--board-top) + 42px); }
   .exercise-panel-workspace.review-layout.highlights-mode .review-live-workspace { --coach-slot: var(--board-top); }
@@ -2296,7 +2300,7 @@ button.step-button:not(#_):disabled { opacity: .35; cursor: not-allowed; }
   .app-shell:has(.review-layout) .review-layout.game-review-layout.review-spare.review-tab-coup .review-live-workspace:not([data-eval-bar="top"]) { grid-template-rows: auto minmax(0, calc(var(--board-top) - 32px)) max-content minmax(104px, 1fr) auto auto auto auto; }
   .app-shell:has(.review-layout) .review-layout.game-review-layout.review-spare.review-tab-coup .review-live-workspace[data-eval-bar="top"] { grid-template-rows: auto minmax(0, calc(var(--board-top) - 56px)) max-content minmax(104px, 1fr) auto auto auto auto; }
 }
-/* Tablet (561–900 px): the main button of the Training home keeps a button width, centred in the 570 px column instead of stretching across its full width. */
+/* Tablet: the main button of the Training home keeps a button width, centred in the column instead of stretching across its full width. */
 @media (min-width: 561px) and (max-width: 900px) and (min-height: 601px) {
   .training-home-compact .training-home-actions > button { width: min(100%, 360px); align-self: center; }
   /* Tablet: room to spare, so the trap variations wrap instead of scrolling sideways (the last chip was cut). */
