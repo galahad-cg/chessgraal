@@ -1,5 +1,5 @@
 diff --git a/node_modules/react-chessboard/dist/index.esm.js b/node_modules/react-chessboard/dist/index.esm.js
-index 68631b2..05e5690 100644
+index 2819933..72dde31 100644
 --- a/node_modules/react-chessboard/dist/index.esm.js
 +++ b/node_modules/react-chessboard/dist/index.esm.js
 @@ -964,7 +964,34 @@ function isScrollable(element, computedStyle) {
@@ -85,7 +85,7 @@ index 68631b2..05e5690 100644
  function ChessboardProvider({ children, options, }) {
      const { 
      // id
-@@ -5169,26 +5222,20 @@ function ChessboardProvider({ children, options, }) {
+@@ -5173,26 +5226,20 @@ function ChessboardProvider({ children, options, }) {
          });
          return;
      }, [currentPosition]);
@@ -118,7 +118,7 @@ index 68631b2..05e5690 100644
              // chessboard options
              id,
              pieces,
-@@ -5237,7 +5284,20 @@ function ChessboardProvider({ children, options, }) {
+@@ -5241,7 +5288,20 @@ function ChessboardProvider({ children, options, }) {
              internalArrows,
              drawArrow,
              clearArrows,
@@ -140,7 +140,7 @@ index 68631b2..05e5690 100644
  }
  
  function Arrows() {
-@@ -5338,7 +5398,7 @@ function Arrows() {
+@@ -5342,7 +5402,7 @@ function Arrows() {
  }
  
  function Draggable({ children, isSparePiece = false, pieceType, position, }) {
@@ -149,7 +149,7 @@ index 68631b2..05e5690 100644
      const { setNodeRef, attributes, listeners } = useDraggable({
          id: position,
          data: {
-@@ -5363,8 +5423,8 @@ function Droppable({ children, squareId }) {
+@@ -5367,8 +5427,8 @@ function Droppable({ children, squareId }) {
      return jsx("div", { ref: setNodeRef, children: children({ isOver }) });
  }
  
@@ -160,7 +160,7 @@ index 68631b2..05e5690 100644
      const [animationStyle, setAnimationStyle] = useState({});
      let cursorStyle = clone ? 'grabbing' : 'grab';
      if (!allowDragging ||
-@@ -5373,9 +5433,9 @@ const Piece = memo(function Piece({ clone, isSparePiece = false, position, piece
+@@ -5377,9 +5437,9 @@ const Piece = memo(function Piece({ clone, isSparePiece = false, position, piece
          cursorStyle = 'pointer';
      }
      useEffect(() => {
@@ -172,7 +172,7 @@ index 68631b2..05e5690 100644
              const squareWidth = document
                  .querySelector(`#${id}-square-${sourceSquare}`)
                  ?.getBoundingClientRect().width;
-@@ -5396,47 +5456,49 @@ const Piece = memo(function Piece({ clone, isSparePiece = false, position, piece
+@@ -5400,47 +5460,49 @@ const Piece = memo(function Piece({ clone, isSparePiece = false, position, piece
          else {
              setAnimationStyle({});
          }
@@ -232,7 +232,7 @@ index 68631b2..05e5690 100644
      // if we are dragging a piece, we are no longer clicking on mobile as that is a drag operation, so reset the clicking on mobile state
      useEffect(() => {
          if (draggingPiece && isClickingOnMobile) {
-@@ -5454,8 +5516,8 @@ const Square = memo(function Square({ children, squareId, isLightSquare, isOver,
+@@ -5458,8 +5520,8 @@ const Square = memo(function Square({ children, squareId, isLightSquare, isOver,
              ...(isOver ? { ...defaultDropSquareStyle, ...dropSquareStyle } : {}),
          }, "data-column": column, "data-row": row, "data-square": squareId, onClick: (e) => {
              if (e.button === 0) {
@@ -243,7 +243,7 @@ index 68631b2..05e5690 100644
                      square: squareId,
                  });
              }
-@@ -5468,8 +5530,8 @@ const Square = memo(function Square({ children, squareId, isLightSquare, isOver,
+@@ -5472,8 +5534,8 @@ const Square = memo(function Square({ children, squareId, isLightSquare, isOver,
              // we only want to fire onSquareClick if the touch event ended within the same square as it started
              const within = isTouchEndWithinSquare(id, squareId, e);
              if (within && isClickingOnMobile) {
@@ -254,7 +254,7 @@ index 68631b2..05e5690 100644
                      square: squareId,
                  });
              }
-@@ -5477,75 +5539,75 @@ const Square = memo(function Square({ children, squareId, isLightSquare, isOver,
+@@ -5481,75 +5543,75 @@ const Square = memo(function Square({ children, squareId, isLightSquare, isOver,
          }, onContextMenu: (e) => {
              e.preventDefault();
              if (!isDrawingArrow) {
@@ -353,7 +353,7 @@ index 68631b2..05e5690 100644
                      square: squareId,
                  });
              }
-@@ -5567,13 +5629,13 @@ const Square = memo(function Square({ children, squareId, isLightSquare, isOver,
+@@ -5571,13 +5633,13 @@ const Square = memo(function Square({ children, squareId, isLightSquare, isOver,
                              ...defaultNumericNotationStyle,
                              ...numericNotationStyle,
                          }, children: row }))] })) : null, squareRenderer?.({
@@ -369,7 +369,7 @@ index 68631b2..05e5690 100644
                  }, children: children }))] }));
  });
  
-@@ -5622,11 +5684,13 @@ const preventDragOffBoard = (boardId, draggingPiecePosition) => {
+@@ -5626,11 +5688,13 @@ const preventDragOffBoard = (boardId, draggingPiecePosition) => {
      };
  };
  
