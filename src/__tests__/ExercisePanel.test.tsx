@@ -235,7 +235,7 @@ describe("ExercisePanel : parcours d'un exercice", () => {
     const decoy = within(group).getAllByRole("button").find((button) => !/Fourchette/.test(button.textContent ?? ""))!;
     const label = decoy.querySelector(".answer-text")!.textContent!;
     fireEvent.click(decoy);
-    await waitFor(() => expect(screen.getByRole("log").textContent).toMatch(new RegExp(`^Non, pas « ${label} »\\.`)));
+    await waitFor(() => expect(screen.getByRole("log").textContent).toMatch(new RegExp(`^Non, pas “${label}”\\.`)));
   });
 
   it("pourquoi ça marche : une mauvaise réponse propose « Réessayer », qui repose la question sans le leurre refusé", async () => {

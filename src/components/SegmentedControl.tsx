@@ -13,7 +13,7 @@ interface SegmentedControlProps<T> {
   className?: string;
 }
 
-/** « Pick one among several » on the same screen (a filter, a view, a side). Screen-level tabs are InspectorTabs. */
+/** “Pick one among several” on the same screen (a filter, a view, a side). Screen-level tabs are InspectorTabs. */
 export function SegmentedControl<T extends string | number | null>({ label, value, options, onChange, className }: SegmentedControlProps<T>) {
   return (
     <div className={className ? `segmented ${className}` : "segmented"} role="group" aria-label={label}>
