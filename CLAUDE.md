@@ -17,6 +17,15 @@ Project: React 19 + TypeScript + Vite, chess.js, Stockfish WASM, Vitest.
 - Chess vocabulary: established terms only (Lichess themes: "Defensive move", "Exposed king"…), never a made-up name. Galahad's festive mood (`data-mood="knight"`) is reserved for a knight's best move: do not generalise it.
 - Never build the APK unless asked. Release APK: do not bump the version (only a deploy, "mep", bumps it: +0.01, `versionCode` +1, `package.json` aligned), then `npm run android:build`.
 
+## Parallel threads (Git worktrees)
+Several threads work on this repository at once: any task that modifies files runs in its own worktree, never in the main folder. Read-only questions need none.
+- Already in a worktree: stay in it. Otherwise, from the main folder: `git fetch origin`, `git worktree add -b wt/<name> ../Chessgraal-worktrees/<name> origin/dev`, then `npm ci` in it (not needed for docs only).
+- Never run checkout, stash, reset or `git add -A` in the main folder, and never touch another thread's worktree.
+- The automatic `tsc` hook checks the session's project folder: in a worktree you created yourself, run `npx tsc -b` there.
+- End of a task: commit, `git fetch origin`, `git rebase origin/dev`, verify, `git push origin HEAD:dev` (never `main` unless asked).
+- Then, if the main folder is clean and on `dev`, `git pull --ff-only` there (otherwise say so), and remove the worktree and branch you created for the task. "Filename too long": `Remove-Item -Recurse -Force -LiteralPath '\\?\<full path>'`, then `git worktree prune`.
+- Exception: a deploy ("mep") and APK builds run in the main folder, once it is clean and up to date.
+
 ## Repository tooling (`.claude/`)
 - Automatic `tsc -b` hook after every Edit/Write of a `.ts`/`.tsx` file in `src/` (errors are returned in context): no need to run `tsc` by hand after a small change.
 - Pre-approved permissions: `npx tsc|vitest|vite`, `git status|diff|log|add|commit`.
