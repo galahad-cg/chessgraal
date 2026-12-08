@@ -1,6 +1,6 @@
 // Cross-screen alignment audit: measures the same anchors on Review, Position and Exercise, at desktop and phone size,
 // and prints every anchor that moves from one screen to another. Usage (vite already running):
-//   node .claude/skills/screen-coherence/audit.mjs [--port 5199] [--out <folder>] [--only desktop|wide|mobile|short] [--extra name=css,name2=css2] [--engine webkit]
+//   node .claude/skills/screen-coherence/audit.mjs [--port 5199] [--out <folder>] [--only desktop|wide|tablet|mobile|short] [--extra name=css,name2=css2] [--engine webkit]
 // --engine webkit is the iPhone's engine: it runs the `mobile` format only, unless --only says otherwise.
 import { createRequire } from "node:module";
 import { readFileSync, mkdirSync } from "node:fs";
@@ -49,14 +49,17 @@ const LOOKS = {
 };
 
 // "short" = a real phone once the system bars are taken off (411x782): the board is slightly narrower than the screen there, which is where Review/Position and the workshops used to drift apart.
-const VIEWPORTS = { desktop: { width: 1280, height: 900 }, wide: { width: 1920, height: 910 }, mobile: { width: 393, height: 852 }, short: { width: 411, height: 782 } };
+// "tablet" = a touch tablet held in landscape: desktop view, with the touch target sizes.
+const VIEWPORTS = { desktop: { width: 1280, height: 900 }, wide: { width: 1920, height: 910 }, tablet: { width: 1180, height: 820, touch: true }, mobile: { width: 393, height: 852 }, short: { width: 411, height: 782 } };
+
+const isTouch = (viewport) => viewport.touch ?? viewport.width <= 900;
 
 const NO_SCROLLBAR = "*::-webkit-scrollbar{width:0!important;height:0!important}";
 
 async function run(label, viewport) {
   const browser = await launchQuietBrowser(playwright[engine], isChromium ? { args: ["--hide-scrollbars"] } : {});
   // Only Chromium can turn touch on afterwards: elsewhere a phone has its touch pointer from the start, set-up included.
-  const page = await browser.newPage({ viewport: VIEWPORTS.desktop, hasTouch: !isChromium && viewport.width <= 900 });
+  const page = await browser.newPage({ viewport: VIEWPORTS.desktop, hasTouch: !isChromium && isTouch(viewport) });
   page.on("pageerror", (e) => console.log("PAGE ERROR", e.message));
   await page.addInitScript(() => localStorage.setItem("chessgraal-language-v1", "fr"));
   await page.goto(`http://localhost:${port}/`);
@@ -76,9 +79,9 @@ async function run(label, viewport) {
   await page.addStyleTag({ content: NO_SCROLLBAR });
   await page.setViewportSize(viewport);
   // Phones: a touch pointer too, several layout rules are `(pointer: coarse)` only.
-  if (isChromium && viewport.width <= 900) await (await page.context().newCDPSession(page)).send("Emulation.setTouchEmulationEnabled", { enabled: true });
+  if (isChromium && isTouch(viewport)) await (await page.context().newCDPSession(page)).send("Emulation.setTouchEmulationEnabled", { enabled: true });
   await page.waitForTimeout(800);
-  if (viewport.width <= 900 && !(await page.evaluate(() => matchMedia("(pointer: coarse)").matches))) console.log("!! touch emulation did not apply");
+  if (isTouch(viewport) && !(await page.evaluate(() => matchMedia("(pointer: coarse)").matches))) console.log("!! touch emulation did not apply");
 
   const results = {};
   const measure = async (screen, wait = 1500) => {

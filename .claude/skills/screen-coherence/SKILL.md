@@ -8,7 +8,7 @@ Goal: switching from one screen to another must never move an element that is th
 ## 1. Measure (never judge by eye)
 ```bash
 (npx vite --port 5199 > /tmp/vite.log 2>&1 &); sleep 6
-node .claude/skills/screen-coherence/audit.mjs            # desktop 1280x900 and 1920x910 + phone 393x852 + short phone 411x782
+node .claude/skills/screen-coherence/audit.mjs            # desktop 1280x900 and 1920x910 + landscape tablet 1180x820 (touch) + phone 393x852 + short phone 411x782
 node .claude/skills/screen-coherence/audit.mjs --only mobile --extra moveStrip=.move-strip-bar
 node .claude/skills/screen-coherence/audit.mjs --engine webkit   # the iPhone's engine, `mobile` format only, about 1.5 min
 ```
@@ -22,7 +22,7 @@ Expected differences, not drift: the bubble's top/height (it is bottom aligned a
 1. **A shared component exists?** See "Shared components" in `AGENT.md` (`BoardWorkspace`, `InspectorTabs`, `CoachMessage`/`CoachBubble`, `ReviewPlayerProfile`, `MoveStripBar`, `SelectField`, `SearchField`…). Reuse it; if a screen re-implements one, replace it.
 2. **Shared variable before local offset**: `--coach-slot`, `--coach-pad`, `--coach-gap`, `--pos-tabs-h` (49 px), `--edge`. Change the variable, not a `margin`/`top` on one screen.
 3. **No useless padding**: a wrapper whose only effect is a margin that another screen does not have is the usual culprit (e.g. `.training-center.is-exercising` padding, a `margin: 0 14px` on a coach box). Remove it rather than compensating elsewhere.
-4. Per-screen CSS lives in `src/styles/views/lazy.css` (read only the useful ranges), polish in `08-polish-overrides.css`. Desktop media: `(min-width: 901px) and (pointer: fine)`; phone: `(max-width: 900px), (pointer: coarse)`. Position and Review share `.review-layout.game-review-layout`; check the exact class list of each (`position-layout`, `highlights-mode`) before writing a selector, a wrong `:not()` silently does nothing.
+4. Per-screen CSS lives in `src/styles/views/lazy.css` (read only the useful ranges), polish in `08-polish-overrides.css`. Desktop media: `(min-width: 901px) and (pointer: fine), (pointer: coarse) and (min-width: 1000px) and (min-aspect-ratio: 6/5)` (a tablet held in landscape); phone: `(max-width: 900px), (pointer: coarse) and ((max-width: 999.98px) or (not (min-aspect-ratio: 6/5)))`. Tap target sizes alone are written `(pointer: coarse)` first, so that a tablet keeps them. Position and Review share `.review-layout.game-review-layout`; check the exact class list of each (`position-layout`, `highlights-mode`) before writing a selector, a wrong `:not()` silently does nothing.
 5. Stay in the layout: no change of colours, wording or behaviour; Galahad's moods are untouched.
 
 ## 3. Pitfalls already met

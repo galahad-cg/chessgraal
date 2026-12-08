@@ -40,6 +40,7 @@ export type ExploreNav = {
 export default function ExerciseActions({
   containerRef,
   mobile,
+  touch,
   line,
   exploring,
   explore,
@@ -72,6 +73,7 @@ export default function ExerciseActions({
 }: {
   containerRef: Ref<HTMLDivElement>;
   mobile: boolean;
+  touch: boolean;
   line: LineWalk | null;
   exploring: boolean;
   explore: ExploreNav;
@@ -165,7 +167,7 @@ export default function ExerciseActions({
         </>
       ) : (
         <>
-          {step && <ExerciseSteps step={step} mobile={mobile} withArrows={withArrows} />}
+          {step && <ExerciseSteps step={step} touch={touch} withArrows={withArrows} />}
           {/* As long as a preliminary question is asked (opponent, checks and captures: a hint would close it): neither hint (it would give the answer) nor retry, they would be useless: they are removed.
               Hints 1 (turn), 2 (motif) and 3 (piece); the 4th gives the answer, like the old “Solution” button. */}
           {!asksQuestion && !candidatesOpen && !answering && <>

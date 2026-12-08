@@ -7,10 +7,10 @@ import { L } from "../../lib/hints/core";
  * (without arrows to draw: 1 · pick an answer, 2 · play the move).
  * `step` is the one in progress; the previous ones are shown as done.
  */
-export default function ExerciseSteps({ step, mobile, withArrows = true }: { step: 1 | 2 | 3; mobile: boolean; /** No checks or captures to draw: two steps only, “Play the move” being the second. */ withArrows?: boolean }) {
+export default function ExerciseSteps({ step, touch, withArrows = true }: { step: 1 | 2 | 3; touch: boolean; /** No checks or captures to draw: two steps only, “Play the move” being the second. */ withArrows?: boolean }) {
   const items: Array<{ n: 1 | 2 | 3; label: string; hint?: string }> = [
     { n: 1 as const, label: L("Choisis une réponse", "Pick an answer") },
-    ...(withArrows ? [{ n: 2 as const, label: L("Trace les flèches", "Draw arrows"), hint: mobile ? L("(appui long)", "(long press)") : L("(clic droit)", "(right click)") }] : []),
+    ...(withArrows ? [{ n: 2 as const, label: L("Trace les flèches", "Draw arrows"), hint: touch ? L("(appui long)", "(long press)") : L("(clic droit)", "(right click)") }] : []),
     { n: withArrows ? 3 as const : 2 as const, label: L("Joue le coup", "Play the move") },
   ];
   return (

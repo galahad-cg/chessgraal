@@ -1,19 +1,19 @@
 /* Mobile: Galahad speaks above the board, then come the controls, the tabs, the engine and the moves.
    His bubble is capped (it scrolls) so that the avatar and the board stay on screen. */
 /* Mobile: discreeter square coordinates (react-chessboard writes them at 13 px inline, hence !important). */
-@media (max-width: 900px), (pointer: coarse) {
+@media (max-width: 900px), (pointer: coarse) and ((max-width: 999.98px) or (not (min-aspect-ratio: 6/5))) {
   [data-square] span { font-size: var(--fs-s) !important; line-height: 1; }
   :root { --lm-thick: 2px; }
 }
 /* Review: the bubble's title is the move's verdict (“h3 · Mistake”), in place of “Your move”, on phone as on computer. */
 /* Phone: Galahad on the left, his bubble on the right (as on computer); the avatar grows instead of staying a 38 px corner. */
-@media (max-width: 900px) and (min-height: 640px), (pointer: coarse) and (min-height: 640px) {
+@media (max-width: 900px) and (min-height: 640px), (pointer: coarse) and ((max-width: 999.98px) or (not (min-aspect-ratio: 6/5))) and (min-height: 640px) {
   /* The button (“See the best move”) sits at the top right of the bubble, on the title's line, instead of getting in the way under the text. */
 }
 /* Training, phone: same layout as the Review — Galahad on the left and his bubble on the right above the board,
    edge-to-edge board, then controls, progress and tabs. The inspector's wrappers become `contents`
    so that the bubble becomes a row of the board; the coach's previous messages are hidden (a single bubble, as in the Review). */
-@media (max-width: 900px), (pointer: coarse) {
+@media (max-width: 900px), (pointer: coarse) and ((max-width: 999.98px) or (not (min-aspect-ratio: 6/5))) {
   .training-center.is-exercising { padding: 0 0 8px; }
 }
 .position-play-actions .secondary-button:disabled { opacity: .45; }

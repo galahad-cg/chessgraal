@@ -17,7 +17,7 @@ import type { useLinePunishments } from "./useLinePunishments";
  * Before each opponent move, the first time, Galahad asks “que joue-t-il ici ?”: the player plays it on the board,
  * or advances further to see it (`predicting` = index of the move to guess).
  */
-export function useSolutionLine({ lineSteps, askGuess = true, known = [], lineStartFen, lineIndex, setLineIndex, fen, tentative, message, wrong, finished, showSolution, verdict, punishments, mobile, setFen, setTentative, setMessage, clearAnnotations, playSound }: {
+export function useSolutionLine({ lineSteps, askGuess = true, known = [], lineStartFen, lineIndex, setLineIndex, fen, tentative, message, wrong, finished, showSolution, verdict, punishments, touch, setFen, setTentative, setMessage, clearAnnotations, playSound }: {
   lineSteps: LineStep[] | null | undefined;
   /** False (free exercise): the line is browsed without “que joue-t-il ici ?”. */
   askGuess?: boolean;
@@ -34,7 +34,7 @@ export function useSolutionLine({ lineSteps, askGuess = true, known = [], lineSt
   showSolution: boolean;
   verdict: MoveClass | null;
   punishments: ReturnType<typeof useLinePunishments>;
-  mobile: boolean;
+  touch: boolean;
   setFen: (fen: string) => void;
   setTentative: (tentative: Tentative | null) => void;
   setMessage: (message: string) => void;
@@ -64,8 +64,8 @@ export function useSolutionLine({ lineSteps, askGuess = true, known = [], lineSt
   /** Displays a half-move of the line (lineFloor = starting position) and has the coach comment on it. */
   function showLineStep(index: number, guess?: boolean) {
     if (!lineSteps) return;
-    // No keyboard on mobile: only the arrows under the board are mentioned.
-    const advanceHint = mobile ? L("Avance avec les flèches ‹ › sous le plateau", "Step forward with the ‹ › arrows under the board") : L("Avance avec la flèche droite de ton clavier (ou les ‹ › sous le plateau)", "Step forward with the right arrow on your keyboard (or the ‹ › under the board)");
+    // No keyboard under a finger: only the ‹ › are mentioned, without a place (under the board on a phone, beside it on a tablet).
+    const advanceHint = touch ? L("Avance avec les flèches ‹ ›", "Step forward with the ‹ › arrows") : L("Avance avec la flèche droite de ton clavier (ou les ‹ › sous le plateau)", "Step forward with the right arrow on your keyboard (or the ‹ › under the board)");
     const target = Math.max(lineFloor, Math.min(lineSteps.length - 1, index));
     if (lineIndex === null) lineHomeRef.current = { fen, tentative, message };
     const guessed = predicting;
@@ -81,7 +81,7 @@ export function useSolutionLine({ lineSteps, askGuess = true, known = [], lineSt
       setPredicting(target);
       clearAnnotations();
       setMessage(first
-        ? L(`À ton avis, que joue-t-il ici ? Joue son coup sur le plateau, ou ${mobile ? "avance avec ›" : "avance (→ ou ›)"} pour le voir.`, `What do you think they play here? Play their move on the board, or ${mobile ? "step forward with ›" : "step forward (→ or ›)"} to see it.`)
+        ? L(`À ton avis, que joue-t-il ici ? Joue son coup sur le plateau, ou ${touch ? "avance avec ›" : "avance (→ ou ›)"} pour le voir.`, `What do you think they play here? Play their move on the board, or ${touch ? "step forward with ›" : "step forward (→ or ›)"} to see it.`)
         : L("À ton avis, que joue-t-il ici ?", "What do you think they play here?"));
       return;
     }

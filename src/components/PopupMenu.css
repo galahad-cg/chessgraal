@@ -7,6 +7,6 @@
 .popup-menu-item.is-danger { color: var(--c-danger-text); }
 .popup-menu-item:disabled, .popup-menu-item:has(:disabled) { opacity: .5; cursor: default; }
 
-@media (max-width: 900px), (pointer: coarse) {
+@media (max-width: 900px), (pointer: coarse) and ((max-width: 999.98px) or (not (min-aspect-ratio: 6/5))) {
   .popup-menu-item { min-height: var(--tap-l); }
 }

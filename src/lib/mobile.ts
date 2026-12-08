@@ -1,7 +1,11 @@
 import { useCallback, useSyncExternalStore } from "react";
 
-/** Mobile and tablet (same threshold as the styles: narrow or touch screen): the Review fits on the screen, the variations have their own page. */
-const MOBILE_QUERY = "(max-width: 900px), (pointer: coarse)";
+/** Phone view (same query as the styles): narrow screen, or touch screen other than a tablet held in landscape. The Review fits on the screen, the variations have their own page.
+ * A shape rather than `orientation`: an on-screen keyboard that shortens a tablet held upright must not switch it to the desktop view. */
+const MOBILE_QUERY = "(max-width: 900px), (pointer: coarse) and ((max-width: 999.98px) or (not (min-aspect-ratio: 6/5)))";
+
+/** Finger or narrow screen: what depends on the gestures and the missing keyboard rather than on the layout, which a landscape tablet takes from the desktop. */
+const TOUCH_QUERY = "(pointer: coarse), (max-width: 900px)";
 
 /** Value of a CSS media query, kept up to date (false where matchMedia does not exist). */
 export function useMediaQuery(query: string): boolean {
@@ -28,4 +32,8 @@ function mediaList(query: string): MediaQueryList | null {
 
 export function useIsMobile(): boolean {
   return useMediaQuery(MOBILE_QUERY);
+}
+
+export function useTouchGestures(): boolean {
+  return useMediaQuery(TOUCH_QUERY);
 }

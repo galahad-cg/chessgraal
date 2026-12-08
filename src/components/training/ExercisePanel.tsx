@@ -12,7 +12,7 @@ import { Check, X } from "lucide-react";
 import { useReferenceEval } from "../PositionCoach";
 import { whitePovScore } from "../../lib/reviewFormat";
 import { L } from "../../lib/hints/core";
-import { useIsMobile } from "../../lib/mobile";
+import { useIsMobile, useTouchGestures } from "../../lib/mobile";
 import type { ReactNode } from "react";
 import { Chessboard } from "react-chessboard";
 import { BASE_BOARD_OPTIONS, boardIsMeasurable } from "../../lib/boardTheme";
@@ -93,6 +93,7 @@ export default function ExercisePanel({
   const { fen, setFen, message, setMessage, checking, setChecking, hintLevel, setHintLevel, showSolution, setShowSolution, solved, setSolved, boardKey, setBoardKey, verdict, setVerdict, wrong, setWrong, finished, setFinished, attemptScore, setAttemptScore, attemptStartedRef, attemptRecordedRef, currentStepFen, setCurrentStepFen, stepIndex, setStepIndex, stepExpectedUci, setStepExpectedUci, inMateSequence, mateMovesRemaining, setMateMovesRemaining, opponentReplyTimeoutRef } = useExerciseState(move);
   // Reading of the engine's line after “Solution”: index of the displayed half-move (-1 = starting position, null = no reading).
   const mobile = useIsMobile();
+  const touch = useTouchGestures();
   const stuckPieceKey = useStuckPieceGuard();
   const [lineIndex, setLineIndex] = useState<number | null>(null);
 
@@ -147,7 +148,7 @@ export default function ExercisePanel({
   const [arrowTipSeen, setArrowTipSeen] = useState(() => loadSeenTips().has("arrows"));
   const dismissArrowTip = () => { if (!arrowTipSeen) setArrowTipSeen(markTipSeen("arrows").has("arrows")); };
   const tipTaught = useMemo(() => mobile && !arrowTipSeen, [move]); // eslint-disable-line react-hooks/exhaustive-deps
-  const candidates = useCandidateMoves({ move, fen, message, setMessage, mobile, tipTaught, skip: signalOnPath, cued: !!(question || signal), ready: !free && !asksQuestion && !asksSignal && hintLevel === 0 && !checking && !finished && !showSolution && !wrong && !exploring && stepIndex === 0 && !tentative });
+  const candidates = useCandidateMoves({ move, fen, message, setMessage, touch, tipTaught, skip: signalOnPath, cued: !!(question || signal), ready: !free && !asksQuestion && !asksSignal && hintLevel === 0 && !checking && !finished && !showSolution && !wrong && !exploring && stepIndex === 0 && !tentative });
   const why = useWhyQuiz({ move, announced: context?.theme?.id, signalled: signalAnswered ? signal?.theme : null, finished, exploring, showSolution, hintLevel, verdict, message });
   // As long as the refutation is to be found, the board does not show it: no red arrow, no marked squares, no exchange tally.
   const shownWrong = wrong && asksRefutation ? { ...wrong, refutationUci: null, marks: [], balance: null } : wrong;
@@ -190,11 +191,11 @@ export default function ExercisePanel({
   // Bubble term touched (fork, pin, discovery…): the move is played on the board and its arrows are drawn there.
   const { termShown, onTermOpen } = useTermIllustration({ fen, lineSteps, lineIndex, lineStartFen, tentative, finished, wrong, currentStepFen, expectedUci: stepExpectedUci ?? move.bestUci ?? move.pv?.[0], playBoardSound });
   // Reading of the recommended line: one half-move at a time, with the arrows or the keyboard.
-  // Arrow exercises (checks and captures): on desktop, only right click draws; on mobile, dragging.
+  // Arrow exercises (checks and captures): with a mouse, only right click draws; with a finger, dragging.
   const arrowsOnly = candidates.asking || asksQuestion;
   // “Que répond l'adversaire ?”: the answers are also arrows; drawing one (right click or long press) chooses it.
   const quizByArrow = asksRefutation && settings.showArrows && !arrowsOnly;
-  const { lineFloor, showLineStep, exitLine, predicting, predictInput } = useSolutionLine({ lineSteps, askGuess: !free && !(finished && !showSolution), lineStartFen, lineIndex, setLineIndex, fen, tentative, message, wrong, finished, showSolution, verdict, punishments, mobile, setFen, setTentative, setMessage, clearAnnotations, playSound });
+  const { lineFloor, showLineStep, exitLine, predicting, predictInput } = useSolutionLine({ lineSteps, askGuess: !free && !(finished && !showSolution), lineStartFen, lineIndex, setLineIndex, fen, tentative, message, wrong, finished, showSolution, verdict, punishments, touch, setFen, setTentative, setMessage, clearAnnotations, playSound });
 
   useEffect(() => {
     return () => {
@@ -346,6 +347,7 @@ export default function ExercisePanel({
       <ExerciseActions
         containerRef={actionsRef}
         mobile={mobile}
+        touch={touch}
         line={lineSteps ? { steps: lineSteps, index: lineIndex, floor: lineFloor, startFen: lineStartFen, show: showLineStep, exit: exitLine, previous: () => lineStepRef.current.prev(), next: () => lineStepRef.current.next() } : null}
         exploring={exploring}
         explore={{ view: exploreView, length: explore.length, go: explore.goTo, previous: () => explore.stepRef.current.prev(), next: () => explore.stepRef.current.next() }}
@@ -472,8 +474,8 @@ hintLevel={hintLevel}
               pieces,
               position: termShown?.fen ?? cue?.fen ?? fen,
               boardOrientation: orientation,
-              // Arrow exercises: on desktop, neither drag nor left click (right click only); on mobile, the drag.
-              allowDragging: (inputEnabled || predicting !== null) && !cue && !termShown && !(arrowsOnly && !mobile),
+              // Arrow exercises: with a mouse, neither drag nor left click (right click only); with a finger, the drag.
+              allowDragging: (inputEnabled || predicting !== null) && !cue && !termShown && !(arrowsOnly && !touch),
               allowDrawingArrows: !arrowsOnly,
               // Opponent question: only his pieces can be dragged (to draw the arrow), yours do not move.
               canDragPiece: ({ square }) => !asksQuestion || (square !== null && isAskPiece(square)),

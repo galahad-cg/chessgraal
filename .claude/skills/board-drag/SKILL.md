@@ -8,7 +8,7 @@ Drag-and-drop broke more than once on one board while the others worked, and onl
 ## 1. Run
 ```bash
 (npx vite --port 5199 > /tmp/vite.log 2>&1 &); sleep 6
-node .claude/skills/board-drag/audit.mjs --port 5199                # phone 390x844 (touch) then desktop 1280x900 (mouse)
+node .claude/skills/board-drag/audit.mjs --port 5199                # phone 390x844 (touch), landscape tablet 1180x820 (touch), desktop 1280x900 (mouse)
 node .claude/skills/board-drag/audit.mjs --port 5199 --only phone
 node .claude/skills/board-drag/audit.mjs --port 5199 --how tap      # two taps only (or --how drag)
 node .claude/skills/board-drag/audit.mjs --port 5199 --engine webkit # taps on the iPhone's engine (once: npx playwright install webkit)
