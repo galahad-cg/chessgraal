@@ -10,7 +10,9 @@ Goal: switching from one screen to another must never move an element that is th
 (npx vite --port 5199 > /tmp/vite.log 2>&1 &); sleep 6
 node .claude/skills/screen-coherence/audit.mjs            # desktop 1280x900 and 1920x910 + phone 393x852 + short phone 411x782
 node .claude/skills/screen-coherence/audit.mjs --only mobile --extra moveStrip=.move-strip-bar
+node .claude/skills/screen-coherence/audit.mjs --engine webkit   # the iPhone's engine, `mobile` format only, about 1.5 min
 ```
+Run the WebKit line too after a phone layout change (once: `npx playwright install webkit`). Its captures are named `webkit-mobile-*.png`.
 It imports `legall.pgn`, analyses it, opens Review, Position and Exercise (strict comparison) plus a trap session (discovery and practice), an opening session and a timed puzzle run, and prints one line per anchor (board, avatar, bubble, eval bar, session count, inspector, tabs) with its rectangle on each screen. `<-- DRIFT` = the anchor moves between screens; `!!` = horizontal overflow, a phone board that is not centred, a session button hidden under the bottom navigation, or (phones) Galahad's inset from the board edge in a workshop that differs from Review. Screenshots go to `.claude/skills/screen-coherence/out/` (ignored by git): **read them**, numbers do not show a double border or a cramped layout.
 Add the anchors of the screen being worked on with `--extra name=css` (or in `ANCHORS` if it is permanent). Kill vite at the end: `Get-NetTCPConnection -LocalPort 5199 -State Listen | % { Stop-Process -Id $_.OwningProcess -Force }`.
 

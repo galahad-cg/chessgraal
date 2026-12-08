@@ -1,6 +1,7 @@
 // Cross-screen alignment audit: measures the same anchors on Review, Position and Exercise, at desktop and phone size,
 // and prints every anchor that moves from one screen to another. Usage (vite already running):
-//   node .claude/skills/screen-coherence/audit.mjs [--port 5199] [--out <folder>] [--only desktop|wide|mobile|short] [--extra name=css,name2=css2]
+//   node .claude/skills/screen-coherence/audit.mjs [--port 5199] [--out <folder>] [--only desktop|wide|mobile|short] [--extra name=css,name2=css2] [--engine webkit]
+// --engine webkit is the iPhone's engine: it runs the `mobile` format only, unless --only says otherwise.
 import { createRequire } from "node:module";
 import { readFileSync, mkdirSync } from "node:fs";
 import { fileURLToPath } from "node:url";
@@ -9,11 +10,13 @@ import { launchQuietBrowser } from "../run-chessgraal/quiet.mjs";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const root = resolve(here, "../../..");
-const { chromium } = createRequire(root + "/")("playwright");
+const playwright = createRequire(root + "/")("playwright");
 const arg = (name, def) => { const i = process.argv.indexOf(`--${name}`); return i > 0 ? process.argv[i + 1] : def; };
 const port = arg("port", "5199");
 const out = resolve(arg("out", resolve(root, ".claude/skills/screen-coherence/out")));
-const only = arg("only", "");
+const engine = arg("engine", "chromium");
+const isChromium = engine === "chromium";
+const only = arg("only", isChromium ? "" : "mobile");
 mkdirSync(out, { recursive: true });
 const pgn = readFileSync(resolve(root, ".claude/skills/run-chessgraal/legall.pgn"), "utf8");
 
@@ -50,8 +53,9 @@ const VIEWPORTS = { desktop: { width: 1280, height: 900 }, wide: { width: 1920, 
 const NO_SCROLLBAR = "*::-webkit-scrollbar{width:0!important;height:0!important}";
 
 async function run(label, viewport) {
-  const browser = await launchQuietBrowser(chromium, { args: ["--hide-scrollbars"] });
-  const page = await browser.newPage({ viewport: VIEWPORTS.desktop });
+  const browser = await launchQuietBrowser(playwright[engine], isChromium ? { args: ["--hide-scrollbars"] } : {});
+  // Only Chromium can turn touch on afterwards: elsewhere a phone has its touch pointer from the start, set-up included.
+  const page = await browser.newPage({ viewport: VIEWPORTS.desktop, hasTouch: !isChromium && viewport.width <= 900 });
   page.on("pageerror", (e) => console.log("PAGE ERROR", e.message));
   await page.addInitScript(() => localStorage.setItem("chessgraal-language-v1", "fr"));
   await page.goto(`http://localhost:${port}/`);
@@ -60,7 +64,7 @@ async function run(label, viewport) {
   await page.getByRole("button", { name: "Coller un PGN" }).click({ timeout: 3000 }).catch(() => {});
   await page.locator("textarea").fill(pgn);
   await page.getByRole("button", { name: "Analyser", exact: true }).click();
-  await page.getByRole("button", { name: /Commencer la revue|Masquer les coups/ }).first().waitFor({ timeout: 120000 });
+  await page.getByRole("button", { name: /Commencer la revue|Masquer les coups|Démarrer/ }).first().waitFor({ timeout: 120000 });
   await page.getByRole("button", { name: "Réglages" }).first().click();
   await page.getByLabel("Pseudo du joueur suivi").fill("Adv");
   await page.getByLabel("Pseudo du joueur suivi").blur();
@@ -71,7 +75,7 @@ async function run(label, viewport) {
   await page.addStyleTag({ content: NO_SCROLLBAR });
   await page.setViewportSize(viewport);
   // Phones: a touch pointer too, several layout rules are `(pointer: coarse)` only.
-  if (viewport.width <= 900) await (await page.context().newCDPSession(page)).send("Emulation.setTouchEmulationEnabled", { enabled: true });
+  if (isChromium && viewport.width <= 900) await (await page.context().newCDPSession(page)).send("Emulation.setTouchEmulationEnabled", { enabled: true });
   await page.waitForTimeout(800);
   if (viewport.width <= 900 && !(await page.evaluate(() => matchMedia("(pointer: coarse)").matches))) console.log("!! touch emulation did not apply");
 
@@ -188,7 +192,8 @@ async function run(label, viewport) {
   await page.addStyleTag({ content: NO_SCROLLBAR });
   await page.setViewportSize(VIEWPORTS.desktop);
   await tryClick(page.getByRole("button", { name: "Entraînement" }));
-  await tryClick(page.getByRole("button", { name: /^Mes erreurs ·/ }));
+  // The session opened above is unfinished: the home screen may offer to resume it instead.
+  await tryClick(page.getByRole("button", { name: /^(Mes erreurs|Reprendre) ·/ }));
   await tryClick(page.locator(".exercise-actions button").filter({ hasText: "?" }));
   await page.waitForTimeout(2500);
   const middle = async (square) => { const b = await page.locator(`[data-square="${square}"]`).boundingBox(); return [b.x + b.width / 2, b.y + b.height / 2]; };
@@ -231,9 +236,10 @@ const FRAME = ["board", "evalBar", "inspector", "prevArrow", "nextArrow", "avata
 let drift = 0;
 for (const [label, viewport] of Object.entries(VIEWPORTS)) {
   if (only && only !== label) continue;
-  const res = await run(label, viewport);
+  const shot = isChromium ? label : `${engine}-${label}`;
+  const res = await run(shot, viewport);
   const screens = Object.keys(res);
-  console.log(`\n=== ${label} ${viewport.width}x${viewport.height} ===`);
+  console.log(`\n=== ${shot} ${viewport.width}x${viewport.height} ===`);
   const isDesktop = viewport.width > 900;
   for (const name of Object.keys(ANCHORS)) {
     // The frame (board, eval bar, right-hand panel, ‹ ›, Galahad's head) is compared on every screen and tab; the rest on the three core screens.
@@ -272,6 +278,6 @@ for (const [label, viewport] of Object.entries(VIEWPORTS)) {
     if (!isDesktop && !CORE.includes(s) && av && board && rav && rb && Math.abs((av.x - board.x) - (rav.x - rb.x)) > 1) { drift++; console.log(`!! ${s}: Galahad inset from the board is ${av.x - board.x}px, ${rav.x - rb.x}px on review`); }
     if (!isDesktop && board && Math.abs(board.x - (inner[0] - board.r)) > 1) { drift++; console.log(`!! ${s}: phone board is not centred on the screen (x${board.x}, right ${board.r}/${inner[0]}); it may be narrower than the screen on a short phone, never off-centre`); }
   }
-  console.log(`screenshots: ${out}/${label}-*.png`);
+  console.log(`screenshots: ${out}/${shot}-*.png`);
 }
 console.log(drift ? `\n${drift} drift(s): fix or justify each one (see SKILL.md).` : "\nNo drift.");
