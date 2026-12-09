@@ -30,7 +30,7 @@ export function useAnalysisRunner({ pgn, depth, setLibrary, setPgn, setResult, s
   setActiveTab: Dispatch<SetStateAction<AppTab>>;
   openGameIdRef: MutableRefObject<string | null>;
 }) {
-  const [progress, setProgress] = useState({ done: 0, total: 0, label: "" });
+  const [progress, setProgress] = useState<{ done: number; total: number; label: string; deep?: boolean }>({ done: 0, total: 0, label: "" });
   const [busy, setBusy] = useState(false);
   const analysisAbortRef = useRef<AbortController | null>(null);
   const [analyzingGameId, setAnalyzingGameId] = useState<string | null>(null);
@@ -125,8 +125,8 @@ export function useAnalysisRunner({ pgn, depth, setLibrary, setPgn, setResult, s
       const data = await reviewPgn(
         gamePgn,
         depth,
-        (done: number, total: number, label: string) => {
-          setProgress({ done, total, label });
+        (done: number, total: number, label: string, deep?: boolean) => {
+          setProgress({ done, total, label, deep });
         },
         controller.signal,
         hasValidAnalysis(libraryGame.id),

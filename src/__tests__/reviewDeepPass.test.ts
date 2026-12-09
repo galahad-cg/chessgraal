@@ -30,10 +30,18 @@ beforeEach(() => {
 describe("reviewPgn : second pass sur les erreurs", () => {
   it("cherche plus profond les erreurs et gaffes, et corrige leur verdict", async () => {
     const labels: string[] = [];
-    const result = await reviewPgn("1. e4 e5 *", 12, (_done, _total, label) => labels.push(label));
+    const deepCalls: Array<[number, number]> = [];
+    const result = await reviewPgn("1. e4 e5 *", 12, (done, total, label, deep) => {
+      labels.push(label);
+      if (deep) deepCalls.push([done, total]);
+    });
     expect(depths.some((depth) => depth === 24)).toBe(true);
     expect(["mistake", "blunder"]).not.toContain(result.moves[0].classification);
     expect(labels.some((label) => /Approfondissement|Deepening/.test(label))).toBe(true);
+    // The bar starts again for the second pass and ends full.
+    expect(deepCalls.length).toBeGreaterThan(0);
+    expect(deepCalls[deepCalls.length - 1][0]).toBe(deepCalls[deepCalls.length - 1][1]);
+    expect(deepCalls[0][0]).toBeLessThanOrEqual(deepCalls[0][1]);
   });
 
   it("garde l'analyse rapide si la seconde passe échoue", async () => {

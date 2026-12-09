@@ -145,7 +145,7 @@ async function deepenCriticalMoves(
   evaluations: EngineEval[],
   depth: number,
   ignoreCache: boolean,
-  onProgress: (done: number, total: number, label: string) => void,
+  onProgress: (done: number, total: number, label: string, deep?: boolean) => void,
   signal?: AbortSignal,
 ): Promise<void> {
   if (depth >= DEEP_DEPTH) return;
@@ -164,7 +164,8 @@ async function deepenCriticalMoves(
   }
   try {
     await evaluatePositions(game.positions, todo, DEEP_DEPTH, refined, (done) => {
-      onProgress(game.positions.length, game.positions.length, tr("an.deepening", { done, total: todo.length }));
+      // The bar starts again for this pass, and says so: a full bar that goes on computing looks stuck.
+      onProgress(done, todo.length, tr("an.deepening"), true);
     }, signal);
   } catch (error) {
     // The fast pass is already a complete analysis: only the user's interruption stops it.
@@ -179,7 +180,7 @@ async function deepenCriticalMoves(
 export async function reviewPgn(
   pgn: string,
   depth: number,
-  onProgress: (done: number, total: number, label: string) => void,
+  onProgress: (done: number, total: number, label: string, deep?: boolean) => void,
   signal?: AbortSignal,
   /** Reanalysis requested: all the positions go through the engine again, the cache is only completed. */
   ignoreCache = false,

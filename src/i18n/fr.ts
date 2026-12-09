@@ -542,7 +542,7 @@ export const fr = {
   "an.slowOne": " · {n} position lente : baisse la profondeur dans les réglages si l’analyse est trop longue",
   "an.slowMany": " · {n} positions lentes : baisse la profondeur dans les réglages si l’analyse est trop longue",
   "an.done": "Analyse terminée",
-  "an.deepening": "Approfondissement des erreurs et gaffes · {done}/{total} positions",
+  "an.deepening": "Approfondissement des erreurs et gaffes",
   "an.doneCached": "Analyse terminée · positions réutilisées depuis le cache",
   "an.doneDot": "Analyse terminée.",
   "an.busy": "Une autre analyse est déjà en cours.",

@@ -24,7 +24,7 @@ export type LibraryCardProps = {
   fullDate: boolean;
   analysisBusy: boolean;
   /** Analysis progress, filled in only for the game being analysed. */
-  progress: { done: number; total: number };
+  progress: { done: number; total: number; deep?: boolean };
   /** Number of personal notes on the game. */
   notes: number;
   onAnalyze: (game: LibraryGame) => void;
@@ -129,7 +129,7 @@ export const LibraryCard = memo(function LibraryCard({ game, summary, analyzed, 
           }
         >
           {isAnalyzing ? (
-            <><span className="button-spinner" aria-hidden="true" />{progress.total > 0 ? `${Math.floor((progress.done / progress.total) * 100)} %` : L('Analyse…', 'Analysing…')}</>
+            <><span className="button-spinner" aria-hidden="true" />{progress.total > 0 ? `${progress.deep ? `${L('Approf.', 'Deep')} ` : ''}${Math.floor((progress.done / progress.total) * 100)} %` : L('Analyse…', 'Analysing…')}</>
           ) : selecting ? (
             <><Check size={13} aria-hidden="true" />{toggleShort}</>
           ) : analyzed ? (
