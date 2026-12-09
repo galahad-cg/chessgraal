@@ -265,7 +265,7 @@ export default function LibraryPanel({
       frame = 0;
       const listTop = list.getBoundingClientRect().top;
       const columns = list.querySelector<HTMLElement>(".library-columns");
-      columns?.toggleAttribute("data-stuck", columns.getBoundingClientRect().top > listTop + 0.5 + (parseFloat(getComputedStyle(list).paddingTop) || 0));
+      columns?.toggleAttribute("data-stuck", list.scrollTop > 0 || columns.getBoundingClientRect().top > listTop + 0.5 + (parseFloat(getComputedStyle(list).paddingTop) || 0));
       for (const month of list.querySelectorAll<HTMLElement>(".library-month")) {
         const section = month.parentElement;
         if (section) month.toggleAttribute("data-stuck", month.getBoundingClientRect().top > section.getBoundingClientRect().top + 0.5);
