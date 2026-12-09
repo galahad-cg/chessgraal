@@ -292,7 +292,7 @@
   .library-month button { padding: 8px 0 6px; }
   .library-grid { grid-template-columns: 1fr; gap: 8px; padding-bottom: 4px; }
 
-  .library-card { grid-template-columns: auto minmax(0, 1fr) minmax(0, 1fr) minmax(98px, 1fr); align-items: center; gap: 0 10px; padding: 10px 10px 10px 16px; border-radius: var(--app-radius-lg); }
+  .library-card { grid-template-columns: auto minmax(0, 1fr) minmax(0, 1fr) minmax(98px, auto); align-items: center; gap: 0 10px; padding: 10px 10px 10px 16px; border-radius: var(--app-radius-lg); }
   .library-card::before { display: block; }
   .library-card-head,
   .library-card-foot,
