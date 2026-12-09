@@ -28,10 +28,16 @@ export function parseFen(text: string): { fen: string } | { error: string } {
   try {
     // An abbreviated FEN (piece placement only) is completed: White to move, no castling or en passant.
     const full = fen.split(" ").length === 1 ? `${fen} w - - 0 1` : fen;
-    return { fen: new Chess(full).fen() };
+    const game = new Chess(full);
+    const normalised = game.fen();
+    // The side that just moved cannot be in check (an illegal position that crashes Stockfish): look at the board with the other side to move.
+    const fields = normalised.split(" ");
+    fields[1] = game.turn() === "w" ? "b" : "w";
+    fields[3] = "-";
+    if (new Chess(fields.join(" ")).isCheck()) return { error: tr("position.fenInvalid") };
+    return { fen: normalised };
   } catch {
     return { error: tr("position.fenInvalid") };
-
   }
 }
 
