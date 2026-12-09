@@ -282,8 +282,11 @@
   .library-columns { height: 30px; }
   .library-month { top: 30px; }
   /* No “fixed” background here: it forces scrolling onto the main thread and makes the sticky rows shake. At the top of the screen the app's gradient is almost uniform, a flat fill of the same tint is enough. */
+  /* Only while pinned (data-stuck, set by LibraryPanel): in their natural place the rows stay transparent and show the gradient. */
   .library-columns,
-  .library-month { background: var(--app-bg-top); background-attachment: scroll; }
+  .library-month { background: transparent; background-attachment: scroll; }
+  .library-columns[data-stuck],
+  .library-month[data-stuck] { background: var(--app-bg-top); }
   /* The sticky rows run to the edges. The shell keeps the app gradient (a flat override flashed: the Training tab, mounted in the background, restored the gradient a moment after the first paint). */
   .library-columns,
   .library-month { margin-inline: -12px; padding-inline: 12px; }
