@@ -638,10 +638,10 @@ function TrainingCenter({ active = true, sessionRequest = null, onOpenGame, onBa
   function dailyRushButtons() {
     return <>{dailyButton()}{rushButton()}</>;
   }
+  const puzzleMoves = () => puzzleBank ? pickPuzzles(puzzleBank, loadPuzzleState(), { missed: missedSignals(loadThreatReading().log) }).flatMap((puzzle) => puzzleToMove(puzzle) ?? []) : [];
+  const endgameMoves = () => endgameBank ? pickEndgames(endgameBank, loadEndgameState(), { family: null }).flatMap((drill) => endgameToMove(drill) ?? []) : [];
   /** “Ateliers” hub: a mixed session of problems or endgames, the problem of the day, the timer, the openings and the traps. The same buttons on every workshop tab (the central card never changes from one tab to the next). */
   function atelierActions() {
-    const puzzleMoves = () => puzzleBank ? pickPuzzles(puzzleBank, loadPuzzleState(), { missed: missedSignals(loadThreatReading().log) }).flatMap((puzzle) => puzzleToMove(puzzle) ?? []) : [];
-    const endgameMoves = () => endgameBank ? pickEndgames(endgameBank, loadEndgameState(), { family: null }).flatMap((drill) => endgameToMove(drill) ?? []) : [];
     const launch = (moves: ReviewMove[], kind: "puzzle" | "endgame") => { if (moves.length) launchBankSession(moves, kind); };
     const puzzlePaused = !sessionActive && leftIn("puzzle") > 0;
     const endgamePaused = !sessionActive && leftIn("endgame") > 0;
@@ -724,16 +724,18 @@ function TrainingCenter({ active = true, sessionRequest = null, onOpenGame, onBa
           </section>
         </section>}
     </main>
-    {sessionFinished && !activeMove && <SessionSummaryDialog record={sessionFinished} daily={dailyResult} closeX={!(dailyResult || sessionBank)} onClose={() => setSessionFinished(null)}>
-      {dailyResult || sessionBank ? <div className="training-home-actions"><button type="button" className="primary-button" onClick={() => setSessionFinished(null)}><X size={16} aria-hidden="true" />{L("Fermer", "Close")}</button></div> : <>
-        <p className="training-daily-line" role="status">{dailyGoalLine(dayPositions, streak)}</p>
+    {sessionFinished && !activeMove && <SessionSummaryDialog record={sessionFinished} daily={dailyResult} closeX={!dailyResult} onClose={() => setSessionFinished(null)}>
+      {dailyResult ? <div className="training-home-actions"><button type="button" className="primary-button" onClick={() => setSessionFinished(null)}><X size={16} aria-hidden="true" />{L("Fermer", "Close")}</button></div> : <>
+        {!sessionBank && <p className="training-daily-line" role="status">{dailyGoalLine(dayPositions, streak)}</p>}
         {/* Galahad's comment already summarises the thinking habits: no extra table. */}
-        {sessionComment && <div className="coach-chat" role="log" aria-label={L("Commentaire de Galahad", "Galahad’s comment")}>
+        {!sessionBank && sessionComment && <div className="coach-chat" role="log" aria-label={L("Commentaire de Galahad", "Galahad’s comment")}>
           <CoachBubble avatarStyle={coachStyle} white={sessionItems[0]?.move?.color === "w"} mood="hint" speech={sessionComment}>
             <TypedText text={sessionComment} />
           </CoachBubble>
         </div>}
-        {fromGames && <div className="training-home-actions"><button type="button" className="primary-button" onClick={() => startSession()} disabled={!items.length} title={`${L("Rejouer une session", "Replay a session")} · ${Math.min(items.length, 10)} position(s)`}><RotateCcw size={16} aria-hidden="true" />{L("Rejouer", "Replay")} · {Math.min(items.length, 10)}</button></div>}
+        {!sessionBank && fromGames && <div className="training-home-actions"><button type="button" className="primary-button" onClick={() => startSession()} disabled={!items.length} title={`${L("Rejouer une session", "Replay a session")} · ${Math.min(items.length, 10)} position(s)`}><RotateCcw size={16} aria-hidden="true" />{L("Rejouer", "Replay")} · {Math.min(items.length, 10)}</button></div>}
+        {/* Same button as after a session on your games: a new session of the same workshop (problems or endgames). */}
+        {sessionBank && (workshopKind === "puzzle" || workshopKind === "endgame") && <div className="training-home-actions"><button type="button" className="primary-button" onClick={() => { const kind = workshopKind; const moves = kind === "puzzle" ? puzzleMoves() : endgameMoves(); setSessionFinished(null); if (moves.length) launchBankSession(moves, kind); }}><RotateCcw size={16} aria-hidden="true" />{L("Rejouer", "Replay")} · {workshopKind === "puzzle" ? PUZZLE_SESSION_SIZE : ENDGAME_SESSION_SIZE}</button></div>}
       </>}
     </SessionSummaryDialog>}
   </section>;
