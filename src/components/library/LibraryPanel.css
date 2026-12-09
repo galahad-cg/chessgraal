@@ -117,7 +117,7 @@
 .library-month button::after { content: ""; flex: 1; height: 1px; background: var(--c-line); }
 .library-month button svg { flex: 0 0 auto; margin-right: -2px; color: var(--c-mut); }
 .library-month button:hover svg { color: var(--c-text); }
-.library-month small { height: 22px; padding: 0 8px; border-radius: var(--radius-pill); background: var(--c-surf3); color: var(--c-text2); font-size: var(--fs-s); font-weight: 700; letter-spacing: 0; line-height: 22px; text-transform: none; font-variant-numeric: tabular-nums; }
+.library-month small { flex: 0 0 auto; height: 22px; white-space: nowrap; padding: 0 8px; border-radius: var(--radius-pill); background: var(--c-surf3); color: var(--c-text2); font-size: var(--fs-s); font-weight: 700; letter-spacing: 0; line-height: 22px; text-transform: none; font-variant-numeric: tabular-nums; }
 
 /* One game = one row: result chip, opponent, details, date, accuracy, action. Colour only serves the result and the accent. */
 .library-grid { display: grid; grid-template-columns: 1fr; gap: 6px; padding-bottom: 6px; }
