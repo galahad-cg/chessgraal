@@ -802,7 +802,7 @@ body.arrow-dragging [data-piece][style*="grabbing"] { opacity: 0 !important; }
 .summary-deepened p { margin: 0; }
 .summary-deepened strong { color: var(--c-strong); }
 .summary-deepened ul { margin: 6px 0 0; padding: 0; list-style: none; display: grid; gap: 4px; }
-.summary-deepened li { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 6px; }
+.summary-deepened li { margin: 0; }
 .summary-deepened li b { color: var(--c-strong); }
 .highlight-chart-wrap { position:relative; }
 .chart-scrub-preview { position:absolute; left:50%; bottom:calc(100% + 8px); z-index:5; width:min(62vw, 240px); transform:translateX(-50%); display:grid; gap:4px; padding:5px; border:1px solid var(--c-line); border-radius: var(--app-radius-md); background:var(--c-bg); color:var(--c-text); box-shadow:0 6px 22px rgba(0,0,0,.45); cursor:pointer; }

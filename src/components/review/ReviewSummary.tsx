@@ -178,16 +178,20 @@ export default function ReviewSummary({
       <p>
         <strong>{tr("rv.deepTitle")}</strong>
         {" · "}
-        {corrected.length === 0 ? tr("rv.deepNone", { moves: deepPass.moves }) : tr(corrected.length === 1 ? "rv.deepOne" : "rv.deepMany", { n: corrected.length, moves: deepPass.moves })}
+        {deepPass.moves === 1 ? tr("rv.deepScopeOne") : tr("rv.deepScopeMany", { moves: deepPass.moves })}
+        {" "}
+        {corrected.length === 0 ? tr("rv.deepNone") : tr(corrected.length === 1 ? "rv.deepOne" : "rv.deepMany", { n: corrected.length })}
       </p>
       {corrected.length > 0 && (
         <ul>
           {corrected.map((move) => (
             <li key={move.ply}>
               <b>{move.moveNumber}{move.color === "b" ? "…" : "."} {frenchSan(move.san)}</b>
-              <span style={{ color: `var(--cls-${move.deepened!.from})` }}>{classificationLabel(move.deepened!.from)}</span>
-              {" → "}
-              <span style={{ color: `var(--cls-${move.classification})` }}>{classificationLabel(move.classification)}</span>
+              {" : "}
+              <span style={{ color: `var(--cls-${move.deepened!.from})` }}>{`“${classificationLabel(move.deepened!.from)}”`}</span>
+              {` ${tr("rv.deepFast")}, `}
+              <span style={{ color: `var(--cls-${move.classification})` }}>{`“${classificationLabel(move.classification)}”`}</span>
+              {` ${tr("rv.deepAfter")}`}
             </li>
           ))}
         </ul>
