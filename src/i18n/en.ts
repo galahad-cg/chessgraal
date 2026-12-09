@@ -541,6 +541,7 @@ export const en: Record<MessageKey, string> = {
   "an.slowOne": " · {n} slow position: lower the depth in Settings if the analysis takes too long",
   "an.slowMany": " · {n} slow positions: lower the depth in Settings if the analysis takes too long",
   "an.done": "Analysis complete",
+  "an.deepening": "Deepening the mistakes and blunders · {done}/{total} positions",
   "an.doneCached": "Analysis complete · positions reused from the cache",
   "an.doneDot": "Analysis complete.",
   "an.busy": "Another analysis is already running.",

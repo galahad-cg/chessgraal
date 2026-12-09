@@ -21,6 +21,10 @@ const maxParallelEngines = () => (isTouchDevice() ? 4 : 6);
 /** At the end of the analysis, a position still in progress after this delay is also entrusted to the engines that have become free. */
 const HEDGE_AFTER_MS = 20000;
 const HEDGE_CHECK_MS = 1000;
+/** Second pass, on the mistakes and blunders: a depth beyond the one chosen in the Settings. */
+const DEEP_DEPTH = 24;
+/** At most this many mistakes and blunders (the heaviest ones) are searched again, to bound the time. */
+const MAX_DEEP_MOVES = 10;
 /** A “Missed” follows an opponent's mistake of at least 10 points of expected score. */
 const MISS_OPPONENT_LOSS = 10;
 
@@ -57,6 +61,121 @@ async function evaluateWithRetry(engine: EngineLease, fen: string, depth: number
   }
 }
 
+/** The positions at `indices` go through several single-threaded engines in parallel; each result lands in `results[i]`, `report` follows the progress. */
+async function evaluatePositions(
+  fens: readonly string[],
+  indices: readonly number[],
+  depth: number,
+  results: Array<EngineEval | undefined>,
+  report: (done: number, workerCount: number, slowPositions: number) => void,
+  signal?: AbortSignal,
+): Promise<void> {
+  if (indices.length === 0) return;
+  // The positions are independent: several single-threaded engines analyse them in parallel.
+  const workerCount = Math.min(indices.length, maxParallelEngines(), Math.max(1, (globalThis.navigator?.hardwareConcurrency ?? 2) - 1));
+  const engines = Array.from({ length: workerCount }, () => acquireEngine());
+  let nextStep = 0;
+  let done = 0;
+  let slowPositions = 0;
+  let settled = false;
+  let finish!: () => void;
+  let fail!: (error: unknown) => void;
+  const finished = new Promise<void>((resolve, reject) => {
+    finish = () => { settled = true; resolve(); };
+    fail = (error) => { settled = true; reject(error); };
+  });
+  const onAbort = () => {
+    engines.forEach((engine) => engine.stop());
+    fail(new DOMException("Analyse interrompue par l’utilisateur.", "AbortError"));
+  };
+  signal?.addEventListener("abort", onAbort, { once: true });
+
+  // An engine that no longer responds must not block the end of the analysis: the free engines redo the straggling position.
+  const startedAt = new Map<number, number>();
+  const attempts = new Map<number, number>();
+  const hedged = new Set<number>();
+  // Written in one go at the end (even if interrupted): the cache fits in localStorage, whose write blocks the main thread.
+  const computed: Array<[string, EngineEval]> = [];
+  const evaluateOne = async (engine: EngineLease, i: number) => {
+    if (!startedAt.has(i)) startedAt.set(i, Date.now());
+    attempts.set(i, (attempts.get(i) ?? 0) + 1);
+    try {
+      const evaluation = validateEvaluation(await evaluateWithRetry(engine, fens[i], depth, () => { slowPositions += 1; }), i);
+      if (settled || results[i]) return;
+      results[i] = evaluation;
+      computed.push([fens[i], evaluation]);
+      done += 1;
+      report(done, workerCount, slowPositions);
+      if (done === indices.length) finish();
+    } catch (error) {
+      const left = (attempts.get(i) ?? 1) - 1;
+      attempts.set(i, left);
+      // A backup attempt that fails does not matter as long as the original attempt is still running.
+      if (!results[i] && left === 0) fail(error);
+    }
+  };
+  const run = async (engine: EngineLease) => {
+    while (!settled) {
+      if (nextStep < indices.length) {
+        await evaluateOne(engine, indices[nextStep++]);
+        continue;
+      }
+      const slow = indices.find((i) => !results[i] && !hedged.has(i) && Date.now() - (startedAt.get(i) ?? Date.now()) > HEDGE_AFTER_MS);
+      if (slow !== undefined) {
+        hedged.add(slow);
+        await evaluateOne(engine, slow);
+        continue;
+      }
+      await new Promise<void>((resolve) => { globalThis.setTimeout(resolve, HEDGE_CHECK_MS); });
+    }
+  };
+  engines.forEach((engine) => { run(engine).catch(fail); });
+  try {
+    await finished;
+  } finally {
+    signal?.removeEventListener("abort", onAbort);
+    engines.forEach((engine) => engine.release());
+    cacheEvaluations(computed);
+  }
+}
+
+/** Mistakes and blunders decide the training: they are searched again deeper, the other moves keep the fast pass. */
+async function deepenCriticalMoves(
+  game: ReturnType<typeof parsePgn>,
+  evaluations: EngineEval[],
+  depth: number,
+  ignoreCache: boolean,
+  onProgress: (done: number, total: number, label: string) => void,
+  signal?: AbortSignal,
+): Promise<void> {
+  if (depth >= DEEP_DEPTH) return;
+  const critical = game.moves
+    .map((move, i) => ({ i, ...evaluateMoveClassification(validateEvaluation(evaluations[i], i), validateEvaluation(evaluations[i + 1], i + 1), move.uci, move.fenBefore) }))
+    .filter(({ classification }) => classification === "mistake" || classification === "blunder")
+    .sort((a, b) => b.cpLoss - a.cpLoss)
+    .slice(0, MAX_DEEP_MOVES);
+  const wanted = [...new Set(critical.flatMap(({ i }) => [i, i + 1]))].sort((a, b) => a - b);
+  const refined: Array<EngineEval | undefined> = new Array(game.positions.length);
+  const todo: number[] = [];
+  for (const i of wanted) {
+    const cached = ignoreCache ? undefined : getCachedEvaluation(game.positions[i], DEEP_DEPTH);
+    if (cached) refined[i] = cached;
+    else todo.push(i);
+  }
+  try {
+    await evaluatePositions(game.positions, todo, DEEP_DEPTH, refined, (done) => {
+      onProgress(game.positions.length, game.positions.length, tr("an.deepening", { done, total: todo.length }));
+    }, signal);
+  } catch (error) {
+    // The fast pass is already a complete analysis: only the user's interruption stops it.
+    if (error instanceof DOMException && error.name === "AbortError") throw error;
+  }
+  for (const i of wanted) {
+    const evaluation = refined[i];
+    if (evaluation) evaluations[i] = evaluation;
+  }
+}
+
 export async function reviewPgn(
   pgn: string,
   depth: number,
@@ -86,79 +205,15 @@ export async function reviewPgn(
     if (signal?.aborted) throw new DOMException("Analyse interrompue par l’utilisateur.", "AbortError");
   };
   assertNotAborted();
-  if (missing.length > 0) {
-    // The positions are independent: several single-threaded engines analyse them in parallel.
-    const workerCount = Math.min(missing.length, maxParallelEngines(), Math.max(1, (globalThis.navigator?.hardwareConcurrency ?? 2) - 1));
-    const engines = Array.from({ length: workerCount }, () => acquireEngine());
-    let nextStep = 0;
-    let done = 0;
-    let slowPositions = 0;
-    let settled = false;
-    let finish!: () => void;
-    let fail!: (error: unknown) => void;
-    const finished = new Promise<void>((resolve, reject) => {
-      finish = () => { settled = true; resolve(); };
-      fail = (error) => { settled = true; reject(error); };
-    });
-    const onAbort = () => {
-      engines.forEach((engine) => engine.stop());
-      fail(new DOMException("Analyse interrompue par l’utilisateur.", "AbortError"));
-    };
-    signal?.addEventListener("abort", onAbort, { once: true });
-
-    // An engine that no longer responds must not block the end of the analysis: the free engines redo the straggling position.
-    const startedAt = new Map<number, number>();
-    const attempts = new Map<number, number>();
-    const hedged = new Set<number>();
-    // Written in one go at the end (even if interrupted): the cache fits in localStorage, whose write blocks the main thread.
-    const computed: Array<[string, EngineEval]> = [];
-    const evaluateOne = async (engine: EngineLease, i: number) => {
-      if (!startedAt.has(i)) startedAt.set(i, Date.now());
-      attempts.set(i, (attempts.get(i) ?? 0) + 1);
-      try {
-        const evaluation = validateEvaluation(await evaluateWithRetry(engine, game.positions[i], depth, () => { slowPositions += 1; }), i);
-        if (settled || evaluations[i]) return;
-        evaluations[i] = evaluation;
-        computed.push([game.positions[i], evaluation]);
-        done += 1;
-        onProgress(
-          cachedCount + done,
-          game.positions.length,
-          `${tr("an.positions", { cached: cachedCount, engines: tr(workerCount > 1 ? "an.engineMany" : "an.engineOne", { n: workerCount }) })}${slowPositions ? tr(slowPositions > 1 ? "an.slowMany" : "an.slowOne", { n: slowPositions }) : ""}`,
-        );
-        if (done === missing.length) finish();
-      } catch (error) {
-        const left = (attempts.get(i) ?? 1) - 1;
-        attempts.set(i, left);
-        // A backup attempt that fails does not matter as long as the original attempt is still running.
-        if (!evaluations[i] && left === 0) fail(error);
-      }
-    };
-    const run = async (engine: EngineLease) => {
-      while (!settled) {
-        if (nextStep < missing.length) {
-          await evaluateOne(engine, missing[nextStep++]);
-          continue;
-        }
-        const slow = missing.find((i) => !evaluations[i] && !hedged.has(i) && Date.now() - (startedAt.get(i) ?? Date.now()) > HEDGE_AFTER_MS);
-        if (slow !== undefined) {
-          hedged.add(slow);
-          await evaluateOne(engine, slow);
-          continue;
-        }
-        await new Promise<void>((resolve) => { globalThis.setTimeout(resolve, HEDGE_CHECK_MS); });
-      }
-    };
-    engines.forEach((engine) => { run(engine).catch(fail); });
-    try {
-      await finished;
-    } finally {
-      signal?.removeEventListener("abort", onAbort);
-      engines.forEach((engine) => engine.release());
-      cacheEvaluations(computed);
-    }
-  }
+  await evaluatePositions(game.positions, missing, depth, evaluations, (done, workerCount, slowPositions) => {
+    onProgress(
+      cachedCount + done,
+      game.positions.length,
+      `${tr("an.positions", { cached: cachedCount, engines: tr(workerCount > 1 ? "an.engineMany" : "an.engineOne", { n: workerCount }) })}${slowPositions ? tr(slowPositions > 1 ? "an.slowMany" : "an.slowOne", { n: slowPositions }) : ""}`,
+    );
+  }, signal);
   assertNotAborted();
+  await deepenCriticalMoves(game, evaluations, depth, ignoreCache, onProgress, signal);
 
   const moves = game.moves.map((move, i) => {
     const before = validateEvaluation(evaluations[i], i);
