@@ -96,7 +96,7 @@ export const LibraryCard = memo(function LibraryCard({ game, summary, analyzed, 
           ) : (
             <strong>{white} – {black}</strong>
           )}
-          {isNewGame && <span className="library-new" title={L('Analysée, pas encore ouverte dans le Bilan', 'Analysed, not yet opened in the Review')}>{L('Nouvelle', 'New')}</span>}
+          {isNewGame && <span className="library-new" role="img" aria-label={L('Nouvelle', 'New')} title={L('Nouvelle : analysée, pas encore ouverte dans le Bilan', 'New: analysed, not yet opened in the Review')} />}
         </div>
         {summary.ending && <span className="library-row-details">{summary.ending}</span>}
       </div>
