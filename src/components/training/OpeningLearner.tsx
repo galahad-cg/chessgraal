@@ -369,10 +369,10 @@ export default function OpeningLearner({ stage = null, busy = false, focus = nul
       const theory = session.errors === 0 ? L("Théorie sans faute.", "Theory without a mistake.") : L(`${session.errors} erreur(s) ou indice(s) dans la théorie : rejoue-la pour la fixer.`, `${session.errors} mistake(s) or hint(s) in the theory: play it again to fix it.`);
       const verdict = userScore === undefined ? L("Stockfish évalue la position…", "Stockfish is evaluating the position…") : L(`Stockfish juge la position ainsi : ${positionVerdict(userScore)}.`, `Stockfish's verdict on the position: ${positionVerdict(userScore)}.`);
       coach = { text: `${L(`Fin de l'exercice sur ${openingName(current)}.`, `End of the exercise on ${openingName(current)}.`)} ${theory} ${verdict}${idea ? ` ${idea}` : ""}`, tone: session.errors === 0 ? "success" : "neutral", mood: session.errors === 0 ? "happy" : "neutral" };
-    } else if (session.message) {
-      coach = { text: session.message.text, tone: "warning", mood: "doubtful" };
     } else if (inBook && session.hint >= 2 && bookStep) {
       coach = { text: givenMove(shownFen, bookStep.san) };
+    } else if (session.message) {
+      coach = { text: session.message.text, tone: "warning", mood: "doubtful" };
     } else if (threat) {
       coach = { text: threat };
     } else if (!inBook) {
@@ -385,7 +385,7 @@ export default function OpeningLearner({ stage = null, busy = false, focus = nul
     const stripItems = lineStripItems(steps.map((step) => step.san), { view, onSelect: inBook ? () => {} : (next) => setSession({ ...session, view: next === steps.length ? null : next }) });
     const status = !atEnd
       ? (userTurn ? L("Retour en arrière : essaie un autre coup", "Stepped back: try another move") : L("Coups précédents", "Earlier moves"))
-      : finished ? L("Terminé", "Finished") : userTurn ? (inBook ? L(`Coup ${Math.floor(session.sans.length / 2) + 1} : joue la théorie`, `Move ${Math.floor(session.sans.length / 2) + 1}: play the book`) : L("À toi de jouer", "Your move")) : L("L'adversaire joue…", "Your opponent is playing…");
+      : finished ? "" : userTurn ? (inBook ? L(`Coup ${Math.floor(session.sans.length / 2) + 1} : joue la théorie`, `Move ${Math.floor(session.sans.length / 2) + 1}: play the book`) : L("À toi de jouer", "Your move")) : L("L'adversaire joue…", "Your opponent is playing…");
     return (
       <div className="theme-exercises calc-session trap-session opening-session">
         {stage && createPortal(board, stage)}
@@ -397,7 +397,7 @@ export default function OpeningLearner({ stage = null, busy = false, focus = nul
         </div>
         <CoachSays white={color === "w"} text={coach.text} tone={coach.tone} mood={coach.mood} />
         <div className="trap-practice">
-          <p className="calc-hint">{status}</p>
+          {status && <p className="calc-hint">{status}</p>}
           <div className="trap-practice-bar">
             {/* In theory there is nothing to browse; in free play, the same arrows as everywhere else. */}
             <MoveStripBar
