@@ -1,4 +1,4 @@
-import { Sparkles, Trash2 } from 'lucide-react';
+import { ScanSearch, Trash2 } from 'lucide-react';
 
 import type { LibraryGame } from '../../lib/library';
 import { L } from '../../lib/hints/core';
@@ -36,7 +36,7 @@ export default function LibraryBulkToolbar({
             <button type="button" className="secondary" onClick={onClearSelection} disabled={analysisBusy}>{L('Effacer la sélection', 'Clear selection')}</button>
             {onDelete && <button type="button" className="library-bulk-delete" onClick={onDelete} disabled={analysisBusy}><Trash2 size={13} aria-hidden="true" /> {L('Supprimer', 'Delete')}</button>}
             <button type="button" className="library-bulk-run" onClick={onAnalyzeSelected} disabled={analysisBusy}>
-              <Sparkles size={13} aria-hidden="true" /> {selectedGames.length === 1 ? L('Analyser la partie', 'Analyse the game') : L(`Analyser les ${selectedGames.length} parties`, `Analyse the ${selectedGames.length} games`)}
+              <ScanSearch size={13} aria-hidden="true" /> {selectedGames.length === 1 ? L('Analyser la partie', 'Analyse the game') : L(`Analyser les ${selectedGames.length} parties`, `Analyse the ${selectedGames.length} games`)}
             </button>
           </>
         )}

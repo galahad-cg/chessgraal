@@ -1,5 +1,5 @@
 import { memo, useEffect, useRef } from 'react';
-import { Check, ChevronRight, Sparkles } from 'lucide-react';
+import { Check, ChevronRight, ScanSearch, Sparkles } from 'lucide-react';
 
 import type { LibraryGame } from '../../lib/library';
 import { dayLabel, outcomeLabel, recordLetters, type GameSummary, type Outcome } from '../../lib/gameSummary';
@@ -96,6 +96,7 @@ export const LibraryCard = memo(function LibraryCard({ game, summary, analyzed, 
           ) : (
             <strong>{white} – {black}</strong>
           )}
+          {isNewGame && <Sparkles className="library-new" size={15} role="img" aria-label={L('Nouvelle', 'New')} />}
         </div>
         {summary.ending && <span className="library-row-details">{summary.ending}</span>}
       </div>
@@ -116,14 +117,14 @@ export const LibraryCard = memo(function LibraryCard({ game, summary, analyzed, 
           className={`library-open ${analyzed && !selecting && !isAnalyzing ? 'is-open' : ''}${analyzed && selecting && !isAnalyzing ? ' is-toggle' : ''}`}
           onClick={open}
           disabled={analysisBusy}
-          title={selecting && !isAnalyzing ? toggleLabel : analyzed ? (isNewGame ? L("Ouvrir l'analyse (nouvelle : pas encore ouverte dans le Bilan)", 'Open the analysis (new: not yet opened in the Review)') : L("Ouvrir l'analyse", 'Open the analysis')) : L('Analyser la partie', 'Analyse the game')}
+          title={selecting && !isAnalyzing ? toggleLabel : analyzed ? L("Ouvrir l'analyse", 'Open the analysis') : L('Analyser la partie', 'Analyse the game')}
           aria-label={
             isAnalyzing
               ? L(`Analyse de ${versus} en cours`, `Analysis of ${versus} in progress`)
               : selecting
                 ? `${toggleLabel} ${versus}`
                 : analyzed
-                ? L(`Ouvrir l'analyse de ${versus}${isNewGame ? ' (nouvelle)' : ''}`, `Open the analysis of ${versus}${isNewGame ? ' (new)' : ''}`)
+                ? L(`Ouvrir l'analyse de ${versus}`, `Open the analysis of ${versus}`)
                 : L(`Analyser ${versus}`, `Analyse ${versus}`)
           }
         >
@@ -132,9 +133,9 @@ export const LibraryCard = memo(function LibraryCard({ game, summary, analyzed, 
           ) : selecting ? (
             <><Check size={13} aria-hidden="true" /><span className="library-open-label">{toggleShort}</span></>
           ) : analyzed ? (
-            <><ChevronRight size={16} aria-hidden="true" />{isNewGame && <span className="library-new" aria-hidden="true" />}</>
+            <ChevronRight size={16} aria-hidden="true" />
           ) : (
-            <><Sparkles size={13} aria-hidden="true" />{L('Analyser', 'Analyse')}</>
+            <><ScanSearch size={13} aria-hidden="true" />{L('Analyser', 'Analyse')}</>
 
           )}
         </button>
