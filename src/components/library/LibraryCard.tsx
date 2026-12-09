@@ -114,7 +114,7 @@ export const LibraryCard = memo(function LibraryCard({ game, summary, analyzed, 
         )}
         <button
           type="button"
-          className={`library-open ${analyzed ? 'is-open' : ''}`}
+          className={`library-open ${analyzed && !selecting && !isAnalyzing ? 'is-open' : ''}`}
           onClick={open}
           disabled={analysisBusy}
           title={selecting && !isAnalyzing ? toggleLabel : analyzed ? L("Ouvrir l'analyse", 'Open the analysis') : L('Analyser la partie', 'Analyse the game')}
