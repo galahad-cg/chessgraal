@@ -1909,6 +1909,8 @@ details.settings-column[open]::details-content { block-size: auto; }
   .app-shell:has(.review-layout) .review-layout.position-layout:not(.game-review-layout) .review-live-inspector:has(> .position-editor), .position-layout:not(.game-review-layout) .position-editor { display: contents; }
   .review-layout.position-layout:not(.game-review-layout) .review-live-workspace { padding-top: var(--pos-tabs-h); }
   .position-layout:not(.game-review-layout) .position-editor > :not(.position-palette) { margin-inline: 14px; }
+  /* `.import-feedback` zeroes its margins with !important: the invalid-position message needs the same gutter as the rest. */
+  .position-layout:not(.game-review-layout) .position-editor > .import-feedback { margin-inline: 14px !important; }
 }
 /* “Next” arrow of a freshly opened line: halo that pulses until the first step, to show that one advances with it. */
 /* !important: the buttons of these bars set their colours with very specific selectors (08-polish-overrides.css). */
