@@ -94,6 +94,9 @@ export type ReviewMove = {
   /** Engine line that follows this reply, to name the tactic offered (absent from old analyses). */
   refutationPv?: string[];
 
+  /** The deeper second pass overturned the verdict of the fast pass: `from` is the fast pass's verdict (absent otherwise). */
+  deepened?: { from: MoveClass };
+
   /** Inaccuracy or mistake made right after an opposing mistake: the opportunity was not seized (absent from old analyses). */
   missed?: boolean;
 
@@ -136,6 +139,8 @@ export type ReviewResult = {
   blackAccuracy: number;
   /** Stockfish depth requested for the analysis; absent from old analyses. */
   depth?: number;
+  /** Second pass on the heaviest mistakes: depth reached and number of moves re-examined (absent when it did not run). */
+  deepPass?: { depth: number; moves: number };
 
   /** Evaluations of all the positions, converted to White's point of view. */
   evaluationsWhitePov: number[];

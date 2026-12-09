@@ -46,6 +46,7 @@ export default function ReviewSummaryBlock({
       playerColor={playerColor}
       criticalCount={stats.criticalCount}
       depth={result.depth}
+      deepPass={result.deepPass}
       tacticalCount={stats.tacticalCount}
       chart={(
         <figure className="review-intro-chart">

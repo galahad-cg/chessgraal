@@ -24,7 +24,7 @@ export type LibraryCardProps = {
   fullDate: boolean;
   analysisBusy: boolean;
   /** Analysis progress, filled in only for the game being analysed. */
-  progress: { done: number; total: number };
+  progress: { done: number; total: number; deep?: boolean };
   /** Number of personal notes on the game. */
   notes: number;
   onAnalyze: (game: LibraryGame) => void;
@@ -140,7 +140,6 @@ export const LibraryCard = memo(function LibraryCard({ game, summary, analyzed, 
           )}
         </button>
       </div>
-      {isAnalyzing && progress.total > 0 && <i className="library-row-progress" style={{ width: `${(progress.done / progress.total) * 100}%` }} />}
     </article>
   );
 });

@@ -14,7 +14,7 @@ import { daysSinceBackup, loadReminderState } from "../lib/backupReminder";
 import { BOARD_PIECE_THEME_OPTIONS, boardPiecesForTheme, isBoardPieceTheme, type BoardPieceTheme } from "../lib/boardPieces";
 import { APP_THEME_OPTIONS, COACH_STYLE_OPTIONS, isAppTheme, isCoachStyle, isLightAppTheme, type ReviewSettings } from "../lib/reviewSettings";
 import ChoiceChips from "./ChoiceChips";
-import { DEPTH_CHOICES, depthName } from "./depthName";
+import { depthChoices, depthName } from "./depthName";
 import { useBackToClose } from "../hooks/useBackToClose";
 import { useFocusTrap } from "../hooks/useFocusTrap";
 import { CoachAvatarBadge } from "./training/ExerciseFeedback";
@@ -282,7 +282,7 @@ export default function SettingsView({
         </div>
         <div className="review-setting-row choice-chips-row">
           <span><strong>{t("settings.depth")}</strong><small>{depthName(depth)}</small></span>
-          <ChoiceChips label={t("settings.depth")} value={depth} options={DEPTH_CHOICES} disabled={busy} onChange={onDepthChange} />
+          <ChoiceChips label={t("settings.depth")} value={depth} options={depthChoices()} disabled={busy} onChange={onDepthChange} />
         </div>
         <div className="review-setting-row app-theme-row" role="radiogroup" aria-label={t("settings.theme")}>
           <span><strong>{t("settings.theme")}</strong></span>

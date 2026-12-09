@@ -133,7 +133,6 @@
 /* Return from the analysis banner: the game that has just been analysed stands out long enough to be found. */
 .library-card { scroll-margin-block: 96px 120px; }
 .library-card.is-focused { border-color: var(--c-acc); background: var(--c-acc-soft2); box-shadow: 0 0 0 2px var(--c-acc-line); }
-.library-row-progress { position: absolute; bottom: 0; left: 0; height: 3px; background: var(--c-acc); }
 
 .library-card-head,
 .library-card-foot { display: contents; }
@@ -186,7 +185,7 @@
 .library-accuracy b { color: var(--c-acc-text); font-size: var(--fs-l); font-weight: 800; font-variant-numeric: tabular-nums; }
 .library-accuracy small { color: var(--c-mut); font-size: var(--fs-s); font-weight: 700; letter-spacing: .06em; text-transform: uppercase; }
 
-.library-open { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 34px; padding: 0 12px; border: 1px solid var(--c-line); border-radius: var(--app-radius-md); background: none; color: var(--c-text2); font: inherit; font-size: var(--fs-s); font-weight: 700; font-variant-numeric: tabular-nums; cursor: pointer; }
+.library-open { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 34px; padding: 0 12px; border: 1px solid var(--c-line); border-radius: var(--app-radius-md); background: none; color: var(--c-text2); font: inherit; font-size: var(--fs-s); font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; cursor: pointer; }
 .library-open.is-open { width: 34px; padding: 0; border-color: transparent; background: none; color: var(--c-mut); }
 .library-open:hover:not(:disabled),
 .library-open:focus-visible { border-color: var(--c-acc-line); background: var(--c-acc-soft); color: var(--c-acc-text); }
