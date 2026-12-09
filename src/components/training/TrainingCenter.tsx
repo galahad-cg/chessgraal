@@ -638,7 +638,7 @@ function TrainingCenter({ active = true, sessionRequest = null, onOpenGame, onBa
   function dailyRushButtons() {
     return <>{dailyButton()}{rushButton()}</>;
   }
-  /** “Ateliers” hub: a mixed session of problems or endgames, the problem of the day, the timer and the traps. */
+  /** “Ateliers” hub: a mixed session of problems or endgames, the problem of the day, the timer, the openings and the traps. The same buttons on every workshop tab (the central card never changes from one tab to the next). */
   function atelierActions() {
     const puzzleMoves = () => puzzleBank ? pickPuzzles(puzzleBank, loadPuzzleState(), { missed: missedSignals(loadThreatReading().log) }).flatMap((puzzle) => puzzleToMove(puzzle) ?? []) : [];
     const endgameMoves = () => endgameBank ? pickEndgames(endgameBank, loadEndgameState(), { family: null }).flatMap((drill) => endgameToMove(drill) ?? []) : [];
@@ -657,12 +657,12 @@ function TrainingCenter({ active = true, sessionRequest = null, onOpenGame, onBa
       <div className="training-focus-sessions">
         {puzzlePaused && dailyButton()}
         {rushButton()}
-        {inspectorTab !== "openings" && <button type="button" className="secondary-button" title={L("Apprendre la théorie d’une ouverture contre Stockfish", "Learn an opening's theory against Stockfish")} aria-label={L("Apprendre une ouverture", "Learn an opening")} disabled={sessionActive}
-          onClick={() => setInspectorTab("openings")}><BookOpen size={16} aria-hidden="true" />{L("Ouvertures", "Openings")}</button>}
+        <button type="button" className="secondary-button" title={L("Apprendre la théorie d’une ouverture contre Stockfish", "Learn an opening's theory against Stockfish")} aria-label={L("Apprendre une ouverture", "Learn an opening")} aria-current={inspectorTab === "openings" || undefined} disabled={sessionActive}
+          onClick={() => setInspectorTab("openings")}><BookOpen size={16} aria-hidden="true" />{L("Ouvertures", "Openings")}</button>
         {!endgamePaused && <button type="button" className="secondary-button" title={L("Séance mixte de finales fondamentales", "Mixed session of fundamental endgames")} disabled={!endgameBank || sessionActive}
           onClick={() => launch(endgameMoves(), "endgame")}><Crown size={16} aria-hidden="true" />{L("Finales", "Endgames")} · {ENDGAME_SESSION_SIZE}</button>}
-        {inspectorTab !== "traps" && <button type="button" className="secondary-button" title={L("Pièges d’ouverture à déjouer ou à tendre", "Opening traps to avoid or to set")} aria-label={L("Pièges d’ouverture", "Opening traps")} disabled={sessionActive}
-          onClick={() => setInspectorTab("traps")}><Swords size={16} aria-hidden="true" />{L("Pièges", "Traps")}</button>}
+        <button type="button" className="secondary-button" title={L("Pièges d’ouverture à déjouer ou à tendre", "Opening traps to avoid or to set")} aria-label={L("Pièges d’ouverture", "Opening traps")} aria-current={inspectorTab === "traps" || undefined} disabled={sessionActive}
+          onClick={() => setInspectorTab("traps")}><Swords size={16} aria-hidden="true" />{L("Pièges", "Traps")}</button>
       </div>
     </>;
   }
