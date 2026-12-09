@@ -173,10 +173,31 @@ async function deepenCriticalMoves(
     // The fast pass is already a complete analysis: only the user's interruption stops it.
     if (error instanceof DOMException && error.name === "AbortError") throw error;
   }
+  const verdictOf = (i: number) => {
+    const move = game.moves[i];
+    return evaluateMoveClassification(validateEvaluation(evaluations[i], i), validateEvaluation(evaluations[i + 1], i + 1), move.uci, move.fenBefore);
+  };
+  const before = critical.map(({ i }) => verdictOf(i));
   for (const i of wanted) {
     const evaluation = refined[i];
     if (evaluation) evaluations[i] = evaluation;
   }
+  // Trace for the curious (browser console): what the deeper pass changed on each re-examined move.
+  console.info(
+    `[deep pass] depth ${depth} → ${DEEP_DEPTH}, ${critical.length} move(s) re-examined`,
+    critical.map(({ i }, k) => {
+      const after = verdictOf(i);
+      const move = game.moves[i];
+      const changed = before[k].classification !== after.classification || before[k].bestUci !== after.bestUci;
+      return {
+        move: `${move.moveNumber}${move.color === "w" ? "." : "..."} ${move.san}`,
+        verdict: before[k].classification === after.classification ? after.classification : `${before[k].classification} → ${after.classification}`,
+        cpLoss: `${Math.round(before[k].cpLoss)} → ${Math.round(after.cpLoss)}`,
+        best: before[k].bestSan === after.bestSan ? after.bestSan : `${before[k].bestSan} → ${after.bestSan}`,
+        changed,
+      };
+    }),
+  );
 }
 
 export async function reviewPgn(
