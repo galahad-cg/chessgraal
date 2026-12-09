@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { Chess } from "chess.js";
 import { L } from "../lib/hints/core";
 import { acquireEngine, type EngineLease } from "../lib/enginePool";
+import { EngineCrashError } from "../lib/stockfish";
 import { cacheEvaluation } from "../lib/evaluationCache";
 import { asLineFromBefore } from "../lib/engineScore";
 import { expectedScore } from "../lib/accuracy";
@@ -136,6 +137,7 @@ export function useCandidateLines({ fen, depth, enabled, resetKey, autoSelect = 
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [retryCount, setRetryCount] = useState(0);
+  const crashRetry = useRef({ key: "" });
   const [selected, setSelected] = useState<number | null>(null);
   const [ply, setPly] = useState(0);
   const [lineFen, setLineFen] = useState<string | null>(null);
@@ -187,7 +189,10 @@ export function useCandidateLines({ fen, depth, enabled, resetKey, autoSelect = 
         if (result[0]) cacheEvaluation(fen, candidateDepth, result[0]);
         setLines(result.slice(0, count));
       } catch (err) {
-        if (!cancelled) setError(err instanceof Error ? err.message : "Impossible d’analyser les coups candidats.");
+        if (cancelled) return;
+        // A crashed worker restarts by itself: one silent second attempt per position before showing an error.
+        if (err instanceof EngineCrashError && crashRetry.current.key !== key) { crashRetry.current.key = key; setRetryCount((n) => n + 1); return; }
+        setError(err instanceof Error ? err.message : "Impossible d’analyser les coups candidats.");
       } finally {
         engine.release();
         if (!cancelled) setLoading(false);
