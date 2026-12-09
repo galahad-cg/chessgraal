@@ -276,10 +276,10 @@ export default function TrapTrainer({ stage = null, busy = false, onBack, onOpen
           <>
             <CoachSays
               white={trap.side === "w"}
-              {...(message
-                ? { text: message, tone: "warning" as const, mood: "doubtful" as const }
-                : session.hint >= 2 && expected
-                  ? { text: givenMove(shownFen, expected.san) }
+              {...(session.hint >= 2 && expected
+                ? { text: givenMove(shownFen, expected.san) }
+                : message
+                  ? { text: message, tone: "warning" as const, mood: "doubtful" as const }
                   : { text: L(`Joue les coups des ${camp(trap.side)} de mémoire : l’adversaire répond seul, et il ne joue pas toujours la même chose.`, `Play ${camp(trap.side)}’s moves from memory: your opponent replies on their own, and does not always play the same thing.`) })}
             />
             {/* Desktop: the three blocks follow one another; phone: the counter and “Indice” share a line, the move bar goes below. */}
@@ -300,7 +300,7 @@ export default function TrapTrainer({ stage = null, busy = false, onBack, onOpen
                 solution={session.hint === 1}
                 title={session.hint === 0 ? L("Indice : la pièce à jouer (I)", "Hint: the piece to move (I)") : session.hint === 1 ? L("Indice suivant : voir le coup (I)", "Next hint: show the move (I)") : undefined}
                 disabled={!userTurn || session.hint >= 2}
-                onClick={() => setSession({ ...session, hint: Math.min(2, session.hint + 1) as 1 | 2, errors: session.errors + 1 })}
+                onClick={() => { setMessage(null); setSession({ ...session, hint: Math.min(2, session.hint + 1) as 1 | 2, errors: session.errors + 1 }); }}
               />
             </div>
             </div>
