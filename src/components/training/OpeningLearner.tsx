@@ -369,10 +369,10 @@ export default function OpeningLearner({ stage = null, busy = false, focus = nul
       const theory = session.errors === 0 ? L("Théorie sans faute.", "Theory without a mistake.") : L(`${session.errors} erreur(s) ou indice(s) dans la théorie : rejoue-la pour la fixer.`, `${session.errors} mistake(s) or hint(s) in the theory: play it again to fix it.`);
       const verdict = userScore === undefined ? L("Stockfish évalue la position…", "Stockfish is evaluating the position…") : L(`Stockfish juge la position ainsi : ${positionVerdict(userScore)}.`, `Stockfish's verdict on the position: ${positionVerdict(userScore)}.`);
       coach = { text: `${L(`Fin de l'exercice sur ${openingName(current)}.`, `End of the exercise on ${openingName(current)}.`)} ${theory} ${verdict}${idea ? ` ${idea}` : ""}`, tone: session.errors === 0 ? "success" : "neutral", mood: session.errors === 0 ? "happy" : "neutral" };
-    } else if (session.message) {
-      coach = { text: session.message.text, tone: "warning", mood: "doubtful" };
     } else if (inBook && session.hint >= 2 && bookStep) {
       coach = { text: givenMove(shownFen, bookStep.san) };
+    } else if (session.message) {
+      coach = { text: session.message.text, tone: "warning", mood: "doubtful" };
     } else if (threat) {
       coach = { text: threat };
     } else if (!inBook) {
