@@ -355,7 +355,7 @@ export default function ExercisePanel({
               <p>{move.puzzle ? `${move.puzzle.rating} · ` : `${L("objectif : ", "goal: ")}${move.endgame!.goal === "win" ? L("gagner", "win") : L("annuler", "draw")} · `}{L("tu joues les ", "you play ")}{move.color === "w" ? L("Blancs", "White") : L("Noirs", "Black")}</p>
             </div>
           </div>
-          <p className="calc-hint">{finished || solved ? L("Terminé", "Finished") : L("À toi de jouer", "Your move")}</p>
+          {!(finished || solved) && <p className="calc-hint">{L("À toi de jouer", "Your move")}</p>}
         </div>
       )}
       <ExerciseActions

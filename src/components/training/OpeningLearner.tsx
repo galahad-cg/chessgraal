@@ -385,7 +385,7 @@ export default function OpeningLearner({ stage = null, busy = false, focus = nul
     const stripItems = lineStripItems(steps.map((step) => step.san), { view, onSelect: inBook ? () => {} : (next) => setSession({ ...session, view: next === steps.length ? null : next }) });
     const status = !atEnd
       ? (userTurn ? L("Retour en arrière : essaie un autre coup", "Stepped back: try another move") : L("Coups précédents", "Earlier moves"))
-      : finished ? L("Terminé", "Finished") : userTurn ? (inBook ? L(`Coup ${Math.floor(session.sans.length / 2) + 1} : joue la théorie`, `Move ${Math.floor(session.sans.length / 2) + 1}: play the book`) : L("À toi de jouer", "Your move")) : L("L'adversaire joue…", "Your opponent is playing…");
+      : finished ? "" : userTurn ? (inBook ? L(`Coup ${Math.floor(session.sans.length / 2) + 1} : joue la théorie`, `Move ${Math.floor(session.sans.length / 2) + 1}: play the book`) : L("À toi de jouer", "Your move")) : L("L'adversaire joue…", "Your opponent is playing…");
     return (
       <div className="theme-exercises calc-session trap-session opening-session">
         {stage && createPortal(board, stage)}
@@ -397,7 +397,7 @@ export default function OpeningLearner({ stage = null, busy = false, focus = nul
         </div>
         <CoachSays white={color === "w"} text={coach.text} tone={coach.tone} mood={coach.mood} />
         <div className="trap-practice">
-          <p className="calc-hint">{status}</p>
+          {status && <p className="calc-hint">{status}</p>}
           <div className="trap-practice-bar">
             {/* In theory there is nothing to browse; in free play, the same arrows as everywhere else. */}
             <MoveStripBar

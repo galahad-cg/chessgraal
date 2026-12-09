@@ -316,9 +316,8 @@ export default function TrapTrainer({ stage = null, busy = false, onBack, onOpen
               text={`${goalWon(trap)} ${session.errors === 0 ? L("Sans aucune erreur ni indice.", "No mistakes or hints.") : L(`${session.errors} erreur(s) ou indice(s) : rejoue-le pour le fixer.`, `${session.errors} mistake(s) or hint(s): play it again to fix it in your memory.`)} ${faultText} ${L("Parade : ", "Defence: ")}${trapText(trap).defence}`}
             />
 
-            {/* Same blocks as the end of an exercise: status, moves played, then the buttons (primary first). */}
+            {/* Same blocks as the end of an exercise: moves played, then the buttons (primary first); the coach already says it is over. */}
             <div className="trap-practice">
-            <p className="calc-hint">{L("Terminé", "Finished")}</p>
             <div className="trap-practice-bar">
               <MoveStripBar
                 label={L("Coups joués", "Moves played")}
