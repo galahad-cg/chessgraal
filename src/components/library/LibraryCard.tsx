@@ -1,5 +1,5 @@
 import { memo, useEffect, useRef } from 'react';
-import { Check, ChevronRight, Sparkles } from 'lucide-react';
+import { Check, ChevronRight, ScanSearch, Sparkles } from 'lucide-react';
 
 import type { LibraryGame } from '../../lib/library';
 import { dayLabel, outcomeLabel, recordLetters, type GameSummary, type Outcome } from '../../lib/gameSummary';
@@ -96,7 +96,7 @@ export const LibraryCard = memo(function LibraryCard({ game, summary, analyzed, 
           ) : (
             <strong>{white} – {black}</strong>
           )}
-          {isNewGame && <span className="library-new" title={L('Analysée, pas encore ouverte dans le Bilan', 'Analysed, not yet opened in the Review')}>{L('Nouvelle', 'New')}</span>}
+          {isNewGame && <Sparkles className="library-new" size={15} role="img" aria-label={L('Nouvelle', 'New')} />}
         </div>
         {summary.ending && <span className="library-row-details">{summary.ending}</span>}
       </div>
@@ -114,7 +114,7 @@ export const LibraryCard = memo(function LibraryCard({ game, summary, analyzed, 
         )}
         <button
           type="button"
-          className={`library-open ${analyzed ? 'is-open' : ''}`}
+          className={`library-open ${analyzed && !selecting && !isAnalyzing ? 'is-open' : ''}${analyzed && selecting && !isAnalyzing ? ' is-toggle' : ''}`}
           onClick={open}
           disabled={analysisBusy}
           title={selecting && !isAnalyzing ? toggleLabel : analyzed ? L("Ouvrir l'analyse", 'Open the analysis') : L('Analyser la partie', 'Analyse the game')}
@@ -131,11 +131,11 @@ export const LibraryCard = memo(function LibraryCard({ game, summary, analyzed, 
           {isAnalyzing ? (
             <><span className="button-spinner" aria-hidden="true" />{progress.total > 0 ? `${Math.floor((progress.done / progress.total) * 100)} %` : L('Analyse…', 'Analysing…')}</>
           ) : selecting ? (
-            <><Check size={13} aria-hidden="true" />{toggleShort}</>
+            <><Check size={13} aria-hidden="true" /><span className="library-open-label">{toggleShort}</span></>
           ) : analyzed ? (
             <ChevronRight size={16} aria-hidden="true" />
           ) : (
-            <><Sparkles size={13} aria-hidden="true" />{L('Analyser', 'Analyse')}</>
+            <><ScanSearch size={13} aria-hidden="true" />{L('Analyser', 'Analyse')}</>
 
           )}
         </button>
