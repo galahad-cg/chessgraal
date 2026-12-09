@@ -129,7 +129,7 @@ export const LibraryCard = memo(function LibraryCard({ game, summary, analyzed, 
           }
         >
           {isAnalyzing ? (
-            <><span className="button-spinner" aria-hidden="true" />{progress.total > 0 ? `${progress.deep ? `${L('Approf.', 'Deep')} ` : ''}${Math.floor((progress.done / progress.total) * 100)} %` : L('Analyse…', 'Analysing…')}</>
+            <><span className="button-spinner" aria-hidden="true" />{progress.total > 0 ? `${Math.floor((progress.done / progress.total) * 100)} %` : L('Analyse…', 'Analysing…')}</>
           ) : selecting ? (
             <><Check size={13} aria-hidden="true" />{toggleShort}</>
           ) : analyzed ? (

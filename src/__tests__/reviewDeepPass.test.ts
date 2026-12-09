@@ -31,17 +31,20 @@ describe("reviewPgn : second pass sur les erreurs", () => {
   it("cherche plus profond les erreurs et gaffes, et corrige leur verdict", async () => {
     const labels: string[] = [];
     const deepCalls: Array<[number, number]> = [];
+    const fractions: number[] = [];
     const result = await reviewPgn("1. e4 e5 *", 12, (done, total, label, deep) => {
       labels.push(label);
+      fractions.push(done / total);
       if (deep) deepCalls.push([done, total]);
     });
     expect(depths.some((depth) => depth === 24)).toBe(true);
     expect(["mistake", "blunder"]).not.toContain(result.moves[0].classification);
     expect(labels.some((label) => /Approfondissement|Deepening/.test(label))).toBe(true);
-    // The bar starts again for the second pass and ends full.
+    // One bar for both passes: it never goes back, the second pass fills its last part and it ends full.
     expect(deepCalls.length).toBeGreaterThan(0);
-    expect(deepCalls[deepCalls.length - 1][0]).toBe(deepCalls[deepCalls.length - 1][1]);
-    expect(deepCalls[0][0]).toBeLessThanOrEqual(deepCalls[0][1]);
+    expect(deepCalls[0][0] / deepCalls[0][1]).toBeGreaterThanOrEqual(0.8);
+    for (let i = 1; i < fractions.length; i++) expect(fractions[i]).toBeGreaterThanOrEqual(fractions[i - 1]);
+    expect(fractions[fractions.length - 1]).toBe(1);
   });
 
   it("garde l'analyse rapide si la seconde passe échoue", async () => {

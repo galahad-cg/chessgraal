@@ -25,6 +25,9 @@ const HEDGE_CHECK_MS = 1000;
 const DEEP_DEPTH = 24;
 /** At most this many mistakes and blunders (the heaviest ones) are searched again, to bound the time. */
 const MAX_DEEP_MOVES = 10;
+/** Share of the progress bar given to the fast pass when a deeper pass follows: the bar never goes back. */
+const FAST_PASS_SHARE = 0.8;
+const PROGRESS_UNITS = 1000;
 /** A “Missed” follows an opponent's mistake of at least 10 points of expected score. */
 const MISS_OPPONENT_LOSS = 10;
 
@@ -164,8 +167,7 @@ async function deepenCriticalMoves(
   }
   try {
     await evaluatePositions(game.positions, todo, DEEP_DEPTH, refined, (done) => {
-      // The bar starts again for this pass, and says so: a full bar that goes on computing looks stuck.
-      onProgress(done, todo.length, tr("an.deepening"), true);
+      onProgress(FAST_PASS_SHARE * PROGRESS_UNITS + (done / todo.length) * (1 - FAST_PASS_SHARE) * PROGRESS_UNITS, PROGRESS_UNITS, tr("an.deepening"), true);
     }, signal);
   } catch (error) {
     // The fast pass is already a complete analysis: only the user's interruption stops it.
@@ -207,9 +209,10 @@ export async function reviewPgn(
   };
   assertNotAborted();
   await evaluatePositions(game.positions, missing, depth, evaluations, (done, workerCount, slowPositions) => {
+    const share = depth >= DEEP_DEPTH ? 1 : FAST_PASS_SHARE;
     onProgress(
-      cachedCount + done,
-      game.positions.length,
+      ((cachedCount + done) / game.positions.length) * share * PROGRESS_UNITS,
+      PROGRESS_UNITS,
       `${tr("an.positions", { cached: cachedCount, engines: tr(workerCount > 1 ? "an.engineMany" : "an.engineOne", { n: workerCount }) })}${slowPositions ? tr(slowPositions > 1 ? "an.slowMany" : "an.slowOne", { n: slowPositions }) : ""}`,
     );
   }, signal);
@@ -283,8 +286,8 @@ export async function reviewPgn(
   const evaluationsWhitePov = evaluations.map((evaluation, i) => whitePovScore(evaluation.scoreCp, game.positions[i]));
 
   onProgress(
-    game.positions.length,
-    game.positions.length,
+    PROGRESS_UNITS,
+    PROGRESS_UNITS,
     missing.length === 0 ? tr("an.doneCached") : tr("an.done"),
   );
 
