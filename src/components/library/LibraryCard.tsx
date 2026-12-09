@@ -1,5 +1,5 @@
 import { memo, useEffect, useRef } from 'react';
-import { Check, ChevronRight, ScanSearch, Sparkles } from 'lucide-react';
+import { Check, ChevronRight, ScanSearch, Sparkles, Target } from 'lucide-react';
 
 import type { LibraryGame } from '../../lib/library';
 import { dayLabel, outcomeLabel, recordLetters, type GameSummary, type Outcome } from '../../lib/gameSummary';
@@ -109,7 +109,7 @@ export const LibraryCard = memo(function LibraryCard({ game, summary, analyzed, 
         </div>
         {accuracy !== null && (
           <span className="library-accuracy" role="img" aria-label={L(`Précision : ${accuracy} %`, `Accuracy: ${accuracy}%`)} title={L(`Précision : ${accuracy} %`, `Accuracy: ${accuracy}%`)}>
-            <b>{accuracy} %</b><small>{L('précision', 'accuracy')}</small>
+            <Target size={14} aria-hidden="true" /><b>{accuracy} %</b>
           </span>
         )}
         <button

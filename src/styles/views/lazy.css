@@ -1538,7 +1538,8 @@ details.settings-column[open]::details-content { block-size: auto; }
   .game-review-layout .position-coach .coach-message:not(.plain) .coach-step-body { margin-left: 0; padding-left: 0; }
 }
 @media (max-width: 900px), (pointer: coarse) and ((max-width: 999.98px) or (not (min-aspect-ratio: 6/5))) {
-  .training-center:not(.is-exercising) .training-inspector { border-radius: 0; }
+  /* The tab content shows the app background like the Games and Position tabs, not a full-width surface sheet. */
+  .training-center:not(.is-exercising) .training-inspector { border-radius: 0; background: transparent; }
   .training-center .exercise-panel-workspace.review-layout { padding: 0; }
   .exercise-panel-workspace .game-review-highlights { padding: 0; }
   /* Same Galahad row height in all states (question, answer, finished exercise): the board does not move from one screen to the other. */

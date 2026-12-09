@@ -255,6 +255,35 @@ export default function LibraryPanel({
     const timer = window.setTimeout(() => setFocusedId(null), 3500);
     return () => { window.cancelAnimationFrame(frame); window.clearTimeout(timer); };
   }, [focusedId]);
+  // Sticky rows (columns bar, month headers) get data-stuck while they are pinned: the phone stylesheet only paints them then, so that in their natural place they show the app gradient instead of a darker flat band.
+  const listRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const list = listRef.current;
+    if (!list) return;
+    let frame = 0;
+    const update = () => {
+      frame = 0;
+      const listTop = list.getBoundingClientRect().top;
+      const columns = list.querySelector<HTMLElement>(".library-columns");
+      columns?.toggleAttribute("data-stuck", columns.getBoundingClientRect().top > listTop + 0.5 + (parseFloat(getComputedStyle(list).paddingTop) || 0));
+      for (const month of list.querySelectorAll<HTMLElement>(".library-month")) {
+        const section = month.parentElement;
+        if (section) month.toggleAttribute("data-stuck", month.getBoundingClientRect().top > section.getBoundingClientRect().top + 0.5);
+      }
+    };
+    const schedule = () => { if (!frame) frame = window.requestAnimationFrame(update); };
+    document.addEventListener("scroll", schedule, { capture: true, passive: true });
+    window.addEventListener("resize", schedule);
+    const observer = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(schedule);
+    observer?.observe(list);
+    schedule();
+    return () => {
+      document.removeEventListener("scroll", schedule, { capture: true });
+      window.removeEventListener("resize", schedule);
+      observer?.disconnect();
+      if (frame) window.cancelAnimationFrame(frame);
+    };
+  }, []);
 
   const sections = useMemo(() => {
     if (!groupedByMonth) return [{ key: '', title: '', games: filteredGames }];
@@ -376,7 +405,7 @@ export default function LibraryPanel({
           onDelete={onDeleteGames ? () => { onDeleteGames(selectedGames); setSelectedGameIds(new Set()); } : undefined}
         />
       )}
-      <div className={`library-list ${selectedGames.length > 0 ? 'has-selection' : ''}`}>
+      <div ref={listRef} className={`library-list ${selectedGames.length > 0 ? 'has-selection' : ''}`}>
         {games.length > 0 && <div className="library-columns">
           <label className="library-row-select" title={t("library.selectAllTitle")}>
             <input
