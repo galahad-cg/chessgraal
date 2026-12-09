@@ -22,6 +22,8 @@ type ReviewSummaryProps = {
   chart?: ReactNode;
   /** Depth of the analysis (absent from old analyses: nothing is shown). */
   depth?: number;
+  /** Second pass on the heaviest mistakes (absent when it did not run). */
+  deepPass?: { depth: number; moves: number };
 };
 
 const CLASS_ORDER: DisplayClass[] = ["brilliant", "great", "book", "best", "excellent", "good", "inaccuracy", "miss", "mistake", "blunder"];
@@ -55,6 +57,7 @@ export default function ReviewSummary({
   tacticalCount,
   chart,
   depth,
+  deepPass,
 }: ReviewSummaryProps) {
   const opening = useOpeningMatch(moves);
   const lastTheoryPly = opening?.lastTheoryPly ?? 0;
@@ -168,6 +171,29 @@ export default function ReviewSummary({
         </tbody>
       </table>
   );
+  // Verdicts the deeper pass overturned (a later migration may have brought the verdict back to the fast pass's: not shown then).
+  const corrected = moves.filter((move) => move.deepened && move.deepened.from !== move.classification);
+  const deepNote = deepPass && (
+    <section className="summary-deepened" aria-label={tr("rv.deepTitle")}>
+      <p>
+        <strong>{tr("rv.deepTitle")}</strong>
+        {" · "}
+        {corrected.length === 0 ? tr("rv.deepNone", { moves: deepPass.moves }) : tr(corrected.length === 1 ? "rv.deepOne" : "rv.deepMany", { n: corrected.length, moves: deepPass.moves })}
+      </p>
+      {corrected.length > 0 && (
+        <ul>
+          {corrected.map((move) => (
+            <li key={move.ply}>
+              <b>{move.moveNumber}{move.color === "b" ? "…" : "."} {frenchSan(move.san)}</b>
+              <span style={{ color: `var(--cls-${move.deepened!.from})` }}>{classificationLabel(move.deepened!.from)}</span>
+              {" → "}
+              <span style={{ color: `var(--cls-${move.classification})` }}>{classificationLabel(move.classification)}</span>
+            </li>
+          ))}
+        </ul>
+      )}
+    </section>
+  );
   const fold = (title: string, table: ReactNode) => <details className="summary-fold"><summary>{title}</summary>{table}</details>;
 
   return (
@@ -198,6 +224,8 @@ export default function ReviewSummary({
           <strong>{tacticalCount}</strong>
         </article>
       </div>
+
+      {deepNote}
 
       {fold(tr("rv.accuracyByPhase"), phaseTable)}
     </>

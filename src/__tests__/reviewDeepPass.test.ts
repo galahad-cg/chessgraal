@@ -45,6 +45,10 @@ describe("reviewPgn : second pass sur les erreurs", () => {
     expect(deepCalls[0][0] / deepCalls[0][1]).toBeGreaterThanOrEqual(0.8);
     for (let i = 1; i < fractions.length; i++) expect(fractions[i]).toBeGreaterThanOrEqual(fractions[i - 1]);
     expect(fractions[fractions.length - 1]).toBe(1);
+    // The overturned verdict is kept, to show it.
+    expect(result.deepPass).toEqual({ depth: 24, moves: expect.any(Number) });
+    expect(result.moves[0].deepened).toEqual({ from: expect.stringMatching(/mistake|blunder/) });
+    expect(result.moves[0].deepened!.from).not.toBe(result.moves[0].classification);
   });
 
   it("garde l'analyse rapide si la seconde passe échoue", async () => {
@@ -52,11 +56,13 @@ describe("reviewPgn : second pass sur les erreurs", () => {
     const result = await reviewPgn("1. e4 e5 *", 12, () => {});
     expect(result.moves).toHaveLength(2);
     expect(["mistake", "blunder"]).toContain(result.moves[0].classification);
+    expect(result.moves.some((move) => move.deepened)).toBe(false);
   });
 
   it("ne repasse pas à la profondeur maximale réglée", async () => {
-    await reviewPgn("1. e4 e5 *", 24, () => {});
+    const result = await reviewPgn("1. e4 e5 *", 24, () => {});
     expect(depths.every((depth) => depth === 24)).toBe(true);
     expect(depths).toHaveLength(3);
+    expect(result.deepPass).toBeUndefined();
   });
 });

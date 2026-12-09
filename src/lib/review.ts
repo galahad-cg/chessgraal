@@ -150,8 +150,9 @@ async function deepenCriticalMoves(
   ignoreCache: boolean,
   onProgress: (done: number, total: number, label: string, deep?: boolean) => void,
   signal?: AbortSignal,
-): Promise<void> {
-  if (depth >= DEEP_DEPTH) return;
+  /** Number of moves re-examined (0 when the pass does not apply). */
+): Promise<number> {
+  if (depth >= DEEP_DEPTH) return 0;
   const critical = game.moves
     .map((move, i) => ({ i, ...evaluateMoveClassification(validateEvaluation(evaluations[i], i), validateEvaluation(evaluations[i + 1], i + 1), move.uci, move.fenBefore) }))
     .filter(({ classification }) => classification === "mistake" || classification === "blunder")
@@ -173,31 +174,11 @@ async function deepenCriticalMoves(
     // The fast pass is already a complete analysis: only the user's interruption stops it.
     if (error instanceof DOMException && error.name === "AbortError") throw error;
   }
-  const verdictOf = (i: number) => {
-    const move = game.moves[i];
-    return evaluateMoveClassification(validateEvaluation(evaluations[i], i), validateEvaluation(evaluations[i + 1], i + 1), move.uci, move.fenBefore);
-  };
-  const before = critical.map(({ i }) => verdictOf(i));
   for (const i of wanted) {
     const evaluation = refined[i];
     if (evaluation) evaluations[i] = evaluation;
   }
-  // Trace for the curious (browser console): what the deeper pass changed on each re-examined move.
-  console.info(
-    `[deep pass] depth ${depth} → ${DEEP_DEPTH}, ${critical.length} move(s) re-examined`,
-    critical.map(({ i }, k) => {
-      const after = verdictOf(i);
-      const move = game.moves[i];
-      const changed = before[k].classification !== after.classification || before[k].bestUci !== after.bestUci;
-      return {
-        move: `${move.moveNumber}${move.color === "w" ? "." : "..."} ${move.san}`,
-        verdict: before[k].classification === after.classification ? after.classification : `${before[k].classification} → ${after.classification}`,
-        cpLoss: `${Math.round(before[k].cpLoss)} → ${Math.round(after.cpLoss)}`,
-        best: before[k].bestSan === after.bestSan ? after.bestSan : `${before[k].bestSan} → ${after.bestSan}`,
-        changed,
-      };
-    }),
-  );
+  return critical.length;
 }
 
 export async function reviewPgn(
@@ -238,7 +219,9 @@ export async function reviewPgn(
     );
   }, signal);
   assertNotAborted();
-  await deepenCriticalMoves(game, evaluations, depth, ignoreCache, onProgress, signal);
+  const verdictOf = (i: number) => evaluateMoveClassification(validateEvaluation(evaluations[i], i), validateEvaluation(evaluations[i + 1], i + 1), game.moves[i].uci, game.moves[i].fenBefore).classification;
+  const fastVerdicts = game.moves.map((_, i) => verdictOf(i));
+  const deepMoves = await deepenCriticalMoves(game, evaluations, depth, ignoreCache, onProgress, signal);
 
   const moves = game.moves.map((move, i) => {
     const before = validateEvaluation(evaluations[i], i);
@@ -290,6 +273,8 @@ export async function reviewPgn(
       pv: before.pv,
       tacticalMotifs,
       ...(missed ? { missed } : {}),
+      // The deeper pass overturned the verdict of the fast pass.
+      ...(fastVerdicts[i] !== classification ? { deepened: { from: fastVerdicts[i] } } : {}),
     };
   });
 
@@ -318,6 +303,7 @@ export async function reviewPgn(
     whiteAccuracy: accuracyFromExpectedLosses(whiteLosses),
     blackAccuracy: accuracyFromExpectedLosses(blackLosses),
     depth,
+    ...(deepMoves > 0 ? { deepPass: { depth: DEEP_DEPTH, moves: deepMoves } } : {}),
     evaluationsWhitePov,
   };
 }
