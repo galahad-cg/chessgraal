@@ -316,10 +316,20 @@ export default function TrapTrainer({ stage = null, busy = false, onBack, onOpen
               text={`${goalWon(trap)} ${session.errors === 0 ? L("Sans aucune erreur ni indice.", "No mistakes or hints.") : L(`${session.errors} erreur(s) ou indice(s) : rejoue-le pour le fixer.`, `${session.errors} mistake(s) or hint(s): play it again to fix it in your memory.`)} ${faultText} ${L("Parade : ", "Defence: ")}${trapText(trap).defence}`}
             />
 
+            {/* Same blocks as the end of an exercise: status, moves played, then the buttons (primary first). */}
+            <div className="trap-practice">
+            <p className="calc-hint">{L("Terminé", "Finished")}</p>
+            <div className="trap-practice-bar">
+              <MoveStripBar
+                label={L("Coups joués", "Moves played")}
+                items={lineStripItems(steps.map((step) => step.san), { view: steps.length, onSelect: () => {} })}
+              />
+            </div>
             <div className="calc-choices">
               <button type="button" className="primary-button" onClick={() => begin(trap, "practice")}><RotateCcw size={16} aria-hidden="true" />{L("Rejouer", "Play again")}</button>
               <button type="button" className="secondary-button" title={L("Revoir la ligne", "Review the line")} onClick={() => begin(trap, "learn")}><Eye size={16} aria-hidden="true" />{L("Revoir", "Review")}</button>
               {exploreButton}
+            </div>
             </div>
           </>
         )}
