@@ -870,7 +870,11 @@ body.arrow-dragging [data-piece][style*="grabbing"] { opacity: 0 !important; }
 .trap-session .trap-heading { order:-1; }
 .training-inspector.is-focused .atelier-switch { display:none; }
 .trap-session .trap-practice { display:contents; }
+.exercise-inspector-body > .session-identity > .trap-practice-bar { min-height: 54px; }
+.exercise-inspector-body > .theme-exercises + .exercise-actions { margin-top: 8px; }
 .trap-session .calc-choices { display:flex; flex-wrap:wrap; gap:7px; }
+/* Same buttons as in an exercise (Hint…): they share the row's width and have the same height. */
+.trap-session .calc-choices > button { flex: 1 1 0; min-width: 0; min-height: 36px; padding: 6px 11px; font-size: var(--fs-s); }
 .trap-session > .primary-button { justify-self:start; }
 .trap-session .trap-line-chips { flex-wrap:wrap; gap:6px; }
 /* Training home card (no board): an evaluation bar would have nothing to measure. */
@@ -1641,6 +1645,8 @@ details.settings-column[open]::details-content { block-size: auto; }
   .exercise-panel-workspace .trap-session .trap-heading h3 { margin: 0; font-size: var(--fs-m); white-space: nowrap; }
   .exercise-panel-workspace .trap-session .trap-practice { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 6px 8px; }
   .exercise-panel-workspace .calc-session > .trap-practice { margin-inline: 0; }
+  /* Problems and endgames: no name block on a phone (no height to spare under the board; Galahad and the “1/10” badge already say it). */
+  .exercise-inspector-body > .session-identity { display: none; }
   .exercise-panel-workspace .trap-session .trap-practice > .calc-hint { grid-area: 1 / 1; margin: 0 0 0 10px; }
   .exercise-panel-workspace .trap-session .trap-practice > .calc-choices { grid-area: 1 / 2; margin: 0 10px 0 0; }
   .exercise-panel-workspace .trap-session .trap-practice > .trap-practice-bar { grid-area: 2 / 1 / 3 / 3; margin: 0; }
@@ -1903,6 +1909,8 @@ details.settings-column[open]::details-content { block-size: auto; }
   .app-shell:has(.review-layout) .review-layout.position-layout:not(.game-review-layout) .review-live-inspector:has(> .position-editor), .position-layout:not(.game-review-layout) .position-editor { display: contents; }
   .review-layout.position-layout:not(.game-review-layout) .review-live-workspace { padding-top: var(--pos-tabs-h); }
   .position-layout:not(.game-review-layout) .position-editor > :not(.position-palette) { margin-inline: 14px; }
+  /* `.import-feedback` zeroes its margins with !important: the invalid-position message needs the same gutter as the rest. */
+  .position-layout:not(.game-review-layout) .position-editor > .import-feedback { margin-inline: 14px !important; }
 }
 /* “Next” arrow of a freshly opened line: halo that pulses until the first step, to show that one advances with it. */
 /* !important: the buttons of these bars set their colours with very specific selectors (08-polish-overrides.css). */

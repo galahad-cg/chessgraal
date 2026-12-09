@@ -11,6 +11,14 @@ export class EngineTimeoutError extends Error {
   }
 }
 
+/** The worker crashed (its raw message, often “Uncaught [object Object]”, says nothing useful): the engine restarts at the next computation. */
+export class EngineCrashError extends Error {
+  constructor(readonly detail: string) {
+    super(L('Le moteur d’analyse s’est arrêté de façon inattendue.', 'The analysis engine stopped unexpectedly.'));
+    this.name = 'EngineCrashError';
+  }
+}
+
 /** Beyond this, an abandoned computation will no longer stop: the worker is restarted. */
 const STOP_TIMEOUT_MS = 5000;
 
@@ -109,7 +117,7 @@ export class StockfishEngine {
     this.worker.onerror = (event: ErrorEvent) => {
       this.broken = true;
       this.onStopped?.();
-      this.rejectPending(new Error(event.message || L('Erreur du moteur Stockfish.', 'Stockfish engine error.')));
+      this.rejectPending(new EngineCrashError(event.message ?? ''));
     };
 
     // A single reset per worker: keeping the transposition table speeds up chained searches. The Review empties it itself (`fresh`).

@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { EngineCancelledError, EngineTimeoutError, StockfishEngine } from '../lib/stockfish';
+import { EngineCancelledError, EngineCrashError, EngineTimeoutError, StockfishEngine } from '../lib/stockfish';
 import { acquireEngine } from '../lib/enginePool';
 
 class FakeWorker {
@@ -110,7 +110,9 @@ describe('StockfishEngine', () => {
     const first = engine.evaluate('fen1', 5).catch((e: Error) => e);
     await flush();
     crashed.onerror?.({ message: 'boom' } as ErrorEvent);
-    expect(await first).toBeInstanceOf(Error);
+    const crash = await first;
+    expect(crash).toBeInstanceOf(EngineCrashError);
+    expect((crash as EngineCrashError).message).not.toContain('boom');
 
     const second = engine.evaluate('fen2', 5);
     await flush();

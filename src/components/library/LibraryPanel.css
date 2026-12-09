@@ -112,9 +112,12 @@
   scrollbar-width: thin;
 }
 
-.library-columns { position: sticky; top: 0; z-index: 3; display: flex; align-items: center; gap: 12px; height: 34px; background: var(--app-bg-fx), var(--c-bg); background-attachment: fixed; color: var(--c-text2); font-size: var(--fs-s); font-weight: 700; }
+.library-columns { position: sticky; top: 0; z-index: 3; display: flex; align-items: center; gap: 12px; height: 34px; color: var(--c-text2); font-size: var(--fs-s); font-weight: 700; }
+/* Transparent in their natural place (a fixed gradient mis-paints in a scroller that is not scrolled); painted only while pinned (data-stuck, set by LibraryPanel). */
+.library-columns[data-stuck],
+.library-month[data-stuck] { background: var(--app-bg-fx), var(--c-bg); background-attachment: fixed; }
 
-.library-month { position: sticky; top: 34px; z-index: 2; margin: 0; padding: 0; background: var(--app-bg-fx), var(--c-bg); background-attachment: fixed; }
+.library-month { position: sticky; top: 34px; z-index: 2; margin: 0; padding: 0; }
 .library-month button { display: flex; align-items: center; gap: 8px; width: 100%; padding: 12px 0 8px; border: 0; background: transparent; color: var(--c-acc-text); font: inherit; font-size: var(--fs-s); font-weight: 800; letter-spacing: .09em; text-align: left; text-transform: uppercase; cursor: pointer; }
 .library-month button::after { content: ""; flex: 1; height: 1px; background: var(--c-line); }
 .library-month button svg { flex: 0 0 auto; margin-right: -2px; color: var(--c-mut); }
@@ -282,9 +285,7 @@
   .library-columns { height: 30px; }
   .library-month { top: 30px; }
   /* No “fixed” background here: it forces scrolling onto the main thread and makes the sticky rows shake. At the top of the screen the app's gradient is almost uniform, a flat fill of the same tint is enough. */
-  /* Only while pinned (data-stuck, set by LibraryPanel): in their natural place the rows stay transparent and show the gradient. */
-  .library-columns,
-  .library-month { background: transparent; background-attachment: scroll; }
+  /* Pinned rows: a flat colour, since a fixed gradient makes sticky rows shake while scrolling on a phone. */
   .library-columns[data-stuck],
   .library-month[data-stuck] { background: var(--app-bg-top); }
   /* The sticky rows run to the edges. The shell keeps the app gradient (a flat override flashed: the Training tab, mounted in the background, restored the gradient a moment after the first paint). */
