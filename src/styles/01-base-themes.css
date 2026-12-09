@@ -145,8 +145,8 @@
   /* App background: accent halo at the top, gradient that lightens towards the bottom; the (lighter) cards stand out better than on a flat colour. */
   --app-bg-fx:
     radial-gradient(120% 55% at 50% 100%, color-mix(in srgb, var(--c-acc) 15%, transparent), transparent 70%),
-    linear-gradient(180deg, color-mix(in srgb, black 2%, var(--c-bg)) 0%, color-mix(in srgb, white 7%, var(--c-bg)) 55%, color-mix(in srgb, white 14%, var(--c-bg)) 100%);
-  --app-bg-top: color-mix(in srgb, black 2%, var(--c-bg));
+    linear-gradient(180deg, color-mix(in srgb, white 10%, var(--c-bg)) 0%, color-mix(in srgb, white 11%, var(--c-bg)) 55%, color-mix(in srgb, white 15%, var(--c-bg)) 100%);
+  --app-bg-top: color-mix(in srgb, white 10%, var(--c-bg));
   --app-surface: var(--c-surf);
   --app-surface-2: var(--c-surf2);
   --app-border: var(--c-line);
