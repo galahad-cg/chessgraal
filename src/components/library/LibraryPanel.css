@@ -71,7 +71,7 @@
 
 /* Two classes: SegmentedControl.css may load after this sheet. */
 .segmented.library-segmented { flex-shrink: 0; grid-auto-columns: auto; }
-.segmented.library-segmented button { display: inline-flex; align-items: baseline; justify-content: center; gap: 6px; padding: 0 14px; line-height: 30px; }
+.segmented.library-segmented button { display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 0 14px; line-height: 1.25; }
 
 /* The field itself is the shared SearchField component: here only its place in the bar. */
 .library-search { flex: 1 1 200px; min-width: 160px; }
