@@ -114,7 +114,7 @@ export const LibraryCard = memo(function LibraryCard({ game, summary, analyzed, 
         )}
         <button
           type="button"
-          className={`library-open ${analyzed && !selecting && !isAnalyzing ? 'is-open' : ''}`}
+          className={`library-open ${analyzed && !selecting && !isAnalyzing ? 'is-open' : ''}${analyzed && selecting && !isAnalyzing ? ' is-toggle' : ''}`}
           onClick={open}
           disabled={analysisBusy}
           title={selecting && !isAnalyzing ? toggleLabel : analyzed ? L("Ouvrir l'analyse", 'Open the analysis') : L('Analyser la partie', 'Analyse the game')}
@@ -131,7 +131,7 @@ export const LibraryCard = memo(function LibraryCard({ game, summary, analyzed, 
           {isAnalyzing ? (
             <><span className="button-spinner" aria-hidden="true" />{progress.total > 0 ? `${Math.floor((progress.done / progress.total) * 100)} %` : L('Analyse…', 'Analysing…')}</>
           ) : selecting ? (
-            <><Check size={13} aria-hidden="true" />{toggleShort}</>
+            <><Check size={13} aria-hidden="true" /><span className="library-open-label">{toggleShort}</span></>
           ) : analyzed ? (
             <ChevronRight size={16} aria-hidden="true" />
           ) : (
