@@ -170,8 +170,9 @@
 .library-opponent { display: grid; gap: 3px; min-width: 0; }
 .library-opponent-name { display: flex; align-items: center; gap: 8px; min-width: 0; }
 .library-opponent-name strong { overflow: hidden; color: var(--c-text); font-size: var(--fs-l); font-weight: 700; text-overflow: ellipsis; white-space: nowrap; }
-/* “New” game: a plain accent dot (unread-badge convention), the wording lives in the tooltip and the accessible name. */
-.library-new { flex: 0 0 auto; width: 9px; height: 9px; border-radius: 50%; background: var(--c-acc-text); box-shadow: 0 0 0 3px var(--c-acc-soft); }
+/* “New” game: an accent badge on the corner of the opening arrow (unread-badge convention); the wording is in the button's tooltip and accessible name. */
+.library-open { position: relative; }
+.library-new { position: absolute; top: 3px; right: 3px; width: 9px; height: 9px; border-radius: 50%; background: var(--c-acc-text); box-shadow: 0 0 0 2px var(--c-surf); pointer-events: none; }
 .library-side { flex: 0 0 auto; width: 11px; height: 11px; border: 1.5px solid var(--c-text2); border-radius: 50%; }
 .library-side.is-w { background: #eceff8; }
 .library-side.is-b { background: #0c0d13; }
