@@ -54,3 +54,11 @@ describe("opponentThreat", () => {
     expect(threatened("e4 e5 Nf3 Nc6 Bc4 Bc5 b4 Bxb4")).toBeNull();
   });
 });
+
+describe("givenMove and pins", () => {
+  it("does not announce a pawn pinned to its king", () => {
+    const text = say("e4 e5 Nf3 Nc6 Bc4 Bc5 b4 Bxb4");
+    expect(text).toContain("Joue Bxb4");
+    expect(text).not.toMatch(/cloué/);
+  });
+});

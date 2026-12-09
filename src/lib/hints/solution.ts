@@ -126,7 +126,9 @@ export function solutionExplanation(fen: string, bestUci: string, pv?: string[],
     const reason = move.captured && !move.isEnPassant() ? captureReason(before, move.to, move.color, move.from) : null;
     // A piece with no defender: “to capture a knight” already says it, the count teaches nothing more.
     if (reason && !(reason.plain && reason.defenders === 0)) findings.push(finding("capture", aboutOpponent(reason.text), Infinity));
-    findings.push(...describeThreatFindings(chess, move.to, move.color).map((item) => ({ ...item, text: aboutOpponent(item.text) })));
+    // A pinned pawn is said only when it is also attacked (“menace son pion…, cloué”): a bare pin on a pawn gives nothing to exploit.
+    const barePawnPin = (text: string) => text.startsWith(L("ton pion", "your pawn")) && /est cloué|is pinned/.test(text);
+    findings.push(...describeThreatFindings(chess, move.to, move.color).filter(({ text }) => !barePawnPin(text)).map((item) => ({ ...item, text: aboutOpponent(item.text) })));
     const played = { san: move.san, uci: bestUci, color: move.color, fenBefore: fen, fenAfter: chess.fen(), moveNumber: 0 };
     for (const motif of detectExtraMotifs(played, before, chess)) findings.push(finding("tactic", motifText(motif), 3));
     const deflection = lineDeflection(fen, pv?.[0] === bestUci ? pv : [bestUci]);
