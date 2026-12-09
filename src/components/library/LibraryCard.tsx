@@ -140,7 +140,6 @@ export const LibraryCard = memo(function LibraryCard({ game, summary, analyzed, 
           )}
         </button>
       </div>
-      {isAnalyzing && progress.total > 0 && <i className="library-row-progress" style={{ width: `${(progress.done / progress.total) * 100}%` }} />}
     </article>
   );
 });

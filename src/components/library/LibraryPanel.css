@@ -133,7 +133,6 @@
 /* Return from the analysis banner: the game that has just been analysed stands out long enough to be found. */
 .library-card { scroll-margin-block: 96px 120px; }
 .library-card.is-focused { border-color: var(--c-acc); background: var(--c-acc-soft2); box-shadow: 0 0 0 2px var(--c-acc-line); }
-.library-row-progress { position: absolute; bottom: 0; left: 0; height: 3px; background: var(--c-acc); }
 
 .library-card-head,
 .library-card-foot { display: contents; }
