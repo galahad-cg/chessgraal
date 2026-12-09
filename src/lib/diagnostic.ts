@@ -124,7 +124,7 @@ export function collectionProtocol(analyzedGames: number, playerName: string): s
       "Choisis des parties jouées sous le même pseudo et à une cadence comparable (par exemple toutes en 10 minutes), pour que les erreurs soient comparables.",
       "Pick games played under the same username and at a comparable time control (for example all at 10 minutes), so that the mistakes can be compared.",
     ),
-    L("Importe-les dans Parties et analyse-les à la profondeur 16 ou plus.", "Import them into Games and analyse them at depth 16 or more."),
+    L("Importe-les dans Parties et analyse-les à la profondeur 15 ou plus.", "Import them into Games and analyse them at depth 15 or more."),
     L(
       "Parcours les deux ou trois erreurs les plus lourdes de chaque partie avant de choisir un thème de travail.",
       "Go through the two or three heaviest mistakes of each game before choosing a theme to work on.",

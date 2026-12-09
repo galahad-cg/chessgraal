@@ -72,6 +72,7 @@ export const en: Record<MessageKey, string> = {
   "settings.depth.fast": "Fast",
   "settings.depth.balanced": "Balanced",
   "settings.depth.precise": "Precise",
+  "settings.depth.veryPrecise": "Very precise, slower",
   "settings.theme": "Theme",
   "settings.themeLight": "Light",
   "settings.themeDark": "Dark",

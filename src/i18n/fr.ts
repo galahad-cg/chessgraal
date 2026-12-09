@@ -73,6 +73,7 @@ export const fr = {
   "settings.depth.fast": "Rapide",
   "settings.depth.balanced": "Équilibré",
   "settings.depth.precise": "Précis",
+  "settings.depth.veryPrecise": "Très précis, plus lent",
   "settings.theme": "Thème",
   "settings.themeLight": "Clair",
   "settings.themeDark": "Sombre",

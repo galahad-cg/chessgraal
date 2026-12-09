@@ -21,10 +21,8 @@ const maxParallelEngines = () => (isTouchDevice() ? 4 : 6);
 /** At the end of the analysis, a position still in progress after this delay is also entrusted to the engines that have become free. */
 const HEDGE_AFTER_MS = 20000;
 const HEDGE_CHECK_MS = 1000;
-/** Second pass, on the mistakes and blunders: a depth beyond the one chosen in the Settings. */
-const DEEP_DEPTH = 24;
-/** At most this many mistakes and blunders (the heaviest ones) are searched again, to bound the time. */
-const MAX_DEEP_MOVES = 10;
+/** Second pass, on the mistakes and blunders: a depth beyond the one chosen in the Settings. Lighter on a phone (heat, battery). */
+const deepSettings = () => (isTouchDevice() ? { depth: 20, maxMoves: 5 } : { depth: 25, maxMoves: 10 });
 /** Share of the progress bar given to the fast pass when a deeper pass follows: the bar never goes back. */
 const FAST_PASS_SHARE = 0.8;
 const PROGRESS_UNITS = 1000;
@@ -152,22 +150,23 @@ async function deepenCriticalMoves(
   signal?: AbortSignal,
   /** Number of moves re-examined (0 when the pass does not apply). */
 ): Promise<number> {
-  if (depth >= DEEP_DEPTH) return 0;
+  const { depth: deepDepth, maxMoves } = deepSettings();
+  if (depth >= deepDepth) return 0;
   const critical = game.moves
     .map((move, i) => ({ i, ...evaluateMoveClassification(validateEvaluation(evaluations[i], i), validateEvaluation(evaluations[i + 1], i + 1), move.uci, move.fenBefore) }))
     .filter(({ classification }) => classification === "mistake" || classification === "blunder")
     .sort((a, b) => b.cpLoss - a.cpLoss)
-    .slice(0, MAX_DEEP_MOVES);
+    .slice(0, maxMoves);
   const wanted = [...new Set(critical.flatMap(({ i }) => [i, i + 1]))].sort((a, b) => a - b);
   const refined: Array<EngineEval | undefined> = new Array(game.positions.length);
   const todo: number[] = [];
   for (const i of wanted) {
-    const cached = ignoreCache ? undefined : getCachedEvaluation(game.positions[i], DEEP_DEPTH);
+    const cached = ignoreCache ? undefined : getCachedEvaluation(game.positions[i], deepDepth);
     if (cached) refined[i] = cached;
     else todo.push(i);
   }
   try {
-    await evaluatePositions(game.positions, todo, DEEP_DEPTH, refined, (done) => {
+    await evaluatePositions(game.positions, todo, deepDepth, refined, (done) => {
       onProgress(FAST_PASS_SHARE * PROGRESS_UNITS + (done / todo.length) * (1 - FAST_PASS_SHARE) * PROGRESS_UNITS, PROGRESS_UNITS, tr("an.deepening"), true);
     }, signal);
   } catch (error) {
@@ -211,7 +210,7 @@ export async function reviewPgn(
   };
   assertNotAborted();
   await evaluatePositions(game.positions, missing, depth, evaluations, (done, workerCount, slowPositions) => {
-    const share = depth >= DEEP_DEPTH ? 1 : FAST_PASS_SHARE;
+    const share = depth >= deepSettings().depth ? 1 : FAST_PASS_SHARE;
     onProgress(
       ((cachedCount + done) / game.positions.length) * share * PROGRESS_UNITS,
       PROGRESS_UNITS,
@@ -303,7 +302,7 @@ export async function reviewPgn(
     whiteAccuracy: accuracyFromExpectedLosses(whiteLosses),
     blackAccuracy: accuracyFromExpectedLosses(blackLosses),
     depth,
-    ...(deepMoves > 0 ? { deepPass: { depth: DEEP_DEPTH, moves: deepMoves } } : {}),
+    ...(deepMoves > 0 ? { deepPass: { depth: deepSettings().depth, moves: deepMoves } } : {}),
     evaluationsWhitePov,
   };
 }

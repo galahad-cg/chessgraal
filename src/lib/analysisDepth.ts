@@ -1,13 +1,19 @@
 const ANALYSIS_DEPTH_KEY = "chessgraal-analysis-depth-v1";
-/** 12: very fast analysis (less stable evaluations, especially on phone); an old value outside the list (10, 15, 18 or 22) falls back to the default. */
-export const ANALYSIS_DEPTHS = [12, 16, 20, 24] as const;
-export type AnalysisDepth = (typeof ANALYSIS_DEPTHS)[number];
+/** Desktop: several engines in parallel, up to 30 (as deep as the analysis boards of the big sites). */
+export const DESKTOP_DEPTHS = [15, 20, 25, 30] as const;
+/** Touch screen (phone): single-threaded Stockfish WASM is much slower and heats the battery, so nothing beyond 20. */
+export const TOUCH_DEPTHS = [10, 15, 20] as const;
+export type AnalysisDepth = (typeof DESKTOP_DEPTHS)[number] | (typeof TOUCH_DEPTHS)[number];
 const DEFAULT_DEPTH: AnalysisDepth = 20;
-/** Touch screen (phone): single-threaded Stockfish WASM is much slower there, the default depth is the lowest (changeable in the Settings). */
-const TOUCH_DEFAULT_DEPTH: AnalysisDepth = 16;
+const TOUCH_DEFAULT_DEPTH: AnalysisDepth = 15;
+
+/** Depths proposed in the Settings on this device; a stored value outside the list falls back to the default. */
+export function analysisDepths(): readonly AnalysisDepth[] {
+  return isTouchDevice() ? TOUCH_DEPTHS : DESKTOP_DEPTHS;
+}
 
 export function isAnalysisDepth(value: number): value is AnalysisDepth {
-  return (ANALYSIS_DEPTHS as readonly number[]).includes(value);
+  return (analysisDepths() as readonly number[]).includes(value);
 }
 
 export function isTouchDevice(): boolean {
