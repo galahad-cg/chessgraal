@@ -96,7 +96,7 @@ function replay(sans: readonly string[]): Replay {
  */
 export default function OpeningLearner({ stage = null, busy = false, focus = null, autoStart = false, onStarted, onBack, onRunChange }: {
   stage?: HTMLElement | null; busy?: boolean; focus?: { opening: string; color: Color; at: number } | null;
-  /** The hub asks for “My training” to start straight away; `onStarted` says the request was taken. */
+  /** The hub asks for “My favourites” to start straight away; `onStarted` says the request was taken. */
   autoStart?: boolean; onStarted?: () => void;
   onBack?: (back: { label: string; go: () => void } | null) => void;
   onRunChange?: (running: boolean) => void;

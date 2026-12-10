@@ -6,7 +6,7 @@ import { trapText } from "../../lib/trapsEn";
 import type { Trap } from "../../lib/traps";
 
 /**
- * The traps set from an opening's lines, for either side, each with its heart (a heart puts it in “My training”).
+ * The traps set from an opening's lines, for either side, each with its heart (a heart puts it in “My favourites”).
  * Folded unless `defaultOpen`; `nested`: drawn inside the opening's own block, under its row.
  */
 export default function LinkedTraps({ traps, hearted, onToggle, defaultOpen = false, nested = false }: {
@@ -26,7 +26,7 @@ export default function LinkedTraps({ traps, hearted, onToggle, defaultOpen = fa
       </button>
       {open && (
         <div className="theme-group-body">
-          <p className="theme-group-idea">{L("Un cœur ajoute le piège à Mon entraînement.", "A heart adds the trap to My training.")}</p>
+          <p className="theme-group-idea">{L("Un cœur ajoute le piège à Mes favoris.", "A heart adds the trap to My favourites.")}</p>
           <div className="training-queue">
             {traps.map((trap) => (
               <article key={trap.id} className="training-queue-item">
