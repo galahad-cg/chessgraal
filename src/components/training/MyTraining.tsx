@@ -14,6 +14,7 @@ import { useMoveInput } from "../../hooks/useMoveInput";
 import { useSquareAnnotations } from "../../hooks/useSquareAnnotations";
 import { BASE_BOARD_OPTIONS, boardIsMeasurable } from "../../lib/boardTheme";
 import { soundKindForMove } from "../../lib/boardSound";
+import { isTypingTarget } from "../../lib/keyboard";
 import { matedKingSquare } from "../../lib/exerciseSequence";
 import { VerdictBadge } from "../review/BoardOverlays";
 import { boardPiecesForTheme } from "../../lib/boardPieces";
@@ -120,6 +121,30 @@ export default function MyTraining({ stage = null, backLabel, onExit, onBack, sc
   const userToMove = fen.split(" ")[1] === color;
   const userTurn = Boolean(play && !summary && !finished && userToMove);
 
+  // Once the round is over, the moves can be browsed again (strip, ‹ ›, ← →) to understand what was played.
+  const [browse, setBrowse] = useState<number | null>(null);
+  const view = finished ? Math.min(browse ?? steps.length, steps.length) : steps.length;
+  const shownFen = fens[view];
+  useEffect(() => { setBrowse(null); }, [play?.round, play?.number]);
+  const stepRef = useRef<(delta: number) => void>(() => {});
+  stepRef.current = (delta) => {
+    const target = Math.min(steps.length, Math.max(0, view + delta));
+    if (target === view) return;
+    playBoardSound(delta > 0 ? soundKindForMove(steps[view].san) : "move");
+    setBrowse(target);
+  };
+  useEffect(() => {
+    if (!finished || summary) return;
+    const onKey = (event: KeyboardEvent) => {
+      if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey || isTypingTarget(event)) return;
+      if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
+      event.preventDefault();
+      stepRef.current(event.key === "ArrowLeft" ? -1 : 1);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [finished, summary]);
+
   // The opponent's reply.
   useEffect(() => {
     if (!play || summary || finished || userToMove) return;
@@ -181,13 +206,13 @@ export default function MyTraining({ stage = null, backLabel, onExit, onBack, sc
 
   const input = useMoveInput({ fen, enabled: userTurn, onMove: move });
 
-  const last = steps.length ? lastMoveFromFen(fen, steps[steps.length - 1].uci) : null;
-  let squareStyles = mergeSquareStyles(lastMoveSquareStyles(last), checkSquareStyles(fen));
+  const last = view > 0 ? lastMoveFromFen(shownFen, steps[view - 1].uci) : null;
+  let squareStyles = mergeSquareStyles(lastMoveSquareStyles(last), checkSquareStyles(shownFen));
   if (play && expected && play.hint >= 1) squareStyles = mergeSquareStyles(squareStyles, hintStyle(expected.from));
   if (play && expected && play.hint >= 2) squareStyles = mergeSquareStyles(squareStyles, hintStyle(expected.to));
   squareStyles = mergeSquareStyles(squareStyles, interactionSquareStyles(annotatedSquares, input.selectedSquare, input.legalTargets, input.captureTargets));
 
-  const matedKing = useMemo(() => matedKingSquare(fen), [fen]);
+  const matedKing = useMemo(() => matedKingSquare(shownFen), [shownFen]);
   const orientation = color === "b" ? "black" : "white";
 
   const board = (
@@ -196,7 +221,7 @@ export default function MyTraining({ stage = null, backLabel, onExit, onBack, sc
         options={{
           ...BASE_BOARD_OPTIONS, id: "drill",
           pieces,
-          position: fen,
+          position: shownFen,
           boardOrientation: orientation,
           allowDragging: userTurn,
           showAnimations: boardIsMeasurable("drill"),
@@ -288,7 +313,12 @@ export default function MyTraining({ stage = null, backLabel, onExit, onBack, sc
       <div className="trap-practice">
         <p className="calc-hint">{finished ? L("Manche terminée", "Round over") : userTurn ? L(`Coup ${Math.floor(play.sans.length / 2) + 1} : à toi`, `Move ${Math.floor(play.sans.length / 2) + 1}: your turn`) : L("L’adversaire joue…", "Your opponent is playing…")}</p>
         <div className="trap-practice-bar">
-          <MoveStripBar label={L("Coups joués", "Moves played")} items={lineStripItems(steps.map((step) => step.san), { view: steps.length, onSelect: () => {} })} />
+          <MoveStripBar
+            label={L("Coups joués", "Moves played")}
+            items={lineStripItems(steps.map((step) => step.san), { view, onSelect: (target) => { if (finished) setBrowse(target); } })}
+            previous={finished ? { disabled: view === 0, onStep: () => stepRef.current(-1), repeat: () => stepRef.current(-1) } : undefined}
+            next={finished ? { disabled: view === steps.length, onStep: () => stepRef.current(1), repeat: () => stepRef.current(1) } : undefined}
+          />
         </div>
         <div className="calc-choices" ref={actionsRef}>
           {!finished && (
