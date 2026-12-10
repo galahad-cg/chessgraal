@@ -1003,7 +1003,7 @@ body.arrow-dragging [data-piece][style*="grabbing"] { opacity: 0 !important; }
 .settings-overlay .settings-dialog-heading.settings-licenses-heading h2 { position: static; width: auto; height: auto; flex: 1; margin: 0; overflow: visible; clip-path: none; white-space: normal; font-size: var(--fs-xl); }
 .settings-overlay .settings-licenses-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
 /* The back button is the same round button as the close one (see .back-bar-button); in the drawer it sits flush left. */
-.settings-overlay .back-bar { min-height: 0; padding: 0; margin-left: 0; }
+.settings-overlay .back-bar { height: auto; min-height: 0; padding: 0; margin-left: 0; }
 .settings-overlay .settings-licenses { margin: 12px 0 0; font-size: var(--fs-m); line-height: 1.5; }
 .settings-overlay .settings-licenses p { margin: 0 0 12px; opacity: .85; }
 .settings-overlay .settings-licenses dl { margin: 0 0 12px; display: grid; gap: 10px; }
@@ -2183,6 +2183,8 @@ button.step-button:not(#_):disabled { opacity: .35; cursor: not-allowed; }
 @media (pointer: coarse), (max-width: 900px) {
   :is(.inspector-tabs button, .theme-group-body button, .library-open, .search-field-input, .select-field, .library-menu-trigger, .position-loaded-close, .close-button, .back-bar-button, .library-import-button, .library-month button, .chesscom-fetch input, .position-icon-button) { min-height: var(--tap-l); }
   :is(.library-open.is-open, .library-import-button, .position-icon-button, .library-menu-trigger, .position-loaded-close, .close-button, .back-bar-button) { min-width: 44px; }
+  /* The 44 px round button replaces the 36 px text one in a bar that keeps its old height (the button overflows it by 2 px): no shift of what lies below. */
+  .back-bar { align-items: flex-start; height: calc(6px + var(--tap-s)); padding-top: 0; }
 }
 @media (max-width: 900px) {
   .training-focus-sessions { gap: 8px; }
@@ -2508,8 +2510,6 @@ button.step-button:not(#_):disabled { opacity: .35; cursor: not-allowed; }
   :is(.settings-grid, .settings-overlay) .review-setting-row input:is([type="text"], [type="time"]) { min-height: var(--tap-l); }
   :is(.library-sample-link, .pgn-toggle) { display: inline-flex; align-items: center; min-height: var(--tap-l); }
   .summary-fold > summary { display: flex; align-items: center; min-height: var(--tap-l); }
-  /* The 44 px round button replaces the 36 px text one: no top padding, so the bar grows by 2 px instead of 8. */
-  .back-bar { padding-top: 0; }
 }
 /* Move strip (Review, Position): 44 px buttons on a touch screen. Not in the training sessions, whose coach slot is computed from the strip's height. */
 @media (pointer: coarse) {
