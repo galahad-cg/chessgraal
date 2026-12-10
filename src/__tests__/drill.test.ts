@@ -16,6 +16,28 @@ const byId = (list: DrillItem[], part: string) => list.find((item) => item.id.in
 const trap = TRAPS.find((candidate) => candidate.parades?.length && candidate.side === "w")!;
 
 describe("drill", () => {
+  it("trains a favourite opening with both colours, with the traps set from its lines", () => {
+    const fegatello = TRAPS.find((candidate) => candidate.id === "fegatello")!;
+    const blackburne = TRAPS.find((candidate) => candidate.id === "blackburne")!;
+    const book = buildFamilies([
+      line("Italian Game", fegatello.moves.slice(0, fegatello.mistakePly).join(" ")),
+      line("Italian Game", blackburne.moves.slice(0, blackburne.mistakePly).join(" ")),
+      line("Scotch Game", "e4 e5 Nf3 Nc6 d4"),
+    ]);
+    const list = drillItems({ openings: [{ color: "w", family: "Italian Game", variation: null }], traps: [] }, book, {}, {}, 0);
+    expect(list.map((item) => `${item.id}:${item.color}`).sort()).toEqual(["b|Italian Game|*:b", "blackburne:b", "fegatello:w", "w|Italian Game|*:w"].sort());
+  });
+
+  it("draws the colour first, so that a single trap does not make one colour rare", () => {
+    const white = TRAPS.filter((candidate) => candidate.side === "w").slice(0, 3);
+    const black = TRAPS.find((candidate) => candidate.side === "b")!;
+    const list = items([], [...white.map((candidate) => candidate.id), black.id]);
+    let blackRounds = 0;
+    for (let draw = 0; draw < 100; draw += 1) if (drawRound(list, null, () => (draw + 0.5) / 100).item.color === "b") blackRounds += 1;
+    expect(blackRounds).toBeGreaterThanOrEqual(45);
+    expect(blackRounds).toBeLessThanOrEqual(55);
+  });
+
   it("accepts the moves of every favourite reaching the position, and follows the one chosen", () => {
     const list = items(["Italian Game", "Scotch Game"], []);
     const round = startRound(byId(list, "Italian"));
