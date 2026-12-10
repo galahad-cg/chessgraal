@@ -1166,7 +1166,8 @@ body.arrow-dragging [data-piece][style*="grabbing"] { opacity: 0 !important; }
 .settings-grid { row-gap: 4px; }
 details.settings-column > summary { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: var(--tap-l); border-bottom: 1px solid var(--app-border); cursor: pointer; list-style: none; }
 details.settings-column > summary::-webkit-details-marker { display: none; }
-details.settings-column > summary::after { content: ""; flex: none; width: 8px; height: 8px; margin-right: 4px; border-right: 2px solid var(--c-mut); border-bottom: 2px solid var(--c-mut); transform: rotate(45deg); transition: transform .15s ease; }
+/* margin-right 12 px: the chevron's centre is 16 px from the edge, on the axis of the drawer's close button (32 px pastille on desktop, see the touch rule below). */
+details.settings-column > summary::after { content: ""; flex: none; width: 8px; height: 8px; margin-right: 12px; border-right: 2px solid var(--c-mut); border-bottom: 2px solid var(--c-mut); transform: rotate(45deg); transition: transform .15s ease; }
 details.settings-column[open] > summary::after { transform: rotate(-135deg); }
 details.settings-column > summary .settings-group-title { margin: 0; }
 details.settings-column > summary:focus-visible { outline: 2px solid var(--c-acc); outline-offset: 2px; }
@@ -2192,8 +2193,8 @@ button.step-button:not(#_):disabled { opacity: .35; cursor: not-allowed; }
   :is(.back-bar-button, .close-button) { border-color: transparent; background: transparent; }
   :is(.back-bar-button, .close-button):active { background: var(--app-surface-2); }
   .back-bar-button { margin-left: -10px; }
-  /* In the settings drawer the bare cross lines up with the accordion chevrons below it (their centre is 8 px from the edge), not with its own 44 px box. */
-  .settings-overlay .close-button { margin-right: -14px; }
+  /* In the settings drawer the bare cross lines up with the accordion chevrons below it (their centre is 16 px from the edge), not with its own 44 px box. */
+  .settings-overlay .close-button { margin-right: -6px; }
   .settings-overlay .back-bar .back-bar-button { margin-left: -16px; }
 }
 @media (max-width: 900px) {
