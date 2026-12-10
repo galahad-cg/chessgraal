@@ -1,5 +1,5 @@
 import "../../styles/views/lazy.css";
-import { memo, useEffect, useMemo, useRef, useState } from "react";
+import { memo, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { ReactNode } from "react";
 import { BookMarked, BookOpen, CalendarDays, CircleCheck, Crown, Download, Dumbbell, Play, Puzzle as PuzzleIcon, RotateCcw, Swords, Target, Timer, X } from "lucide-react";
 import type { ReviewMove } from "../../lib/types";
@@ -27,6 +27,8 @@ import { useDailyPuzzle } from "./useDailyPuzzle";
 import EndgameTrainer from "./EndgameTrainer";
 import TrapTrainer from "./TrapTrainer";
 import OpeningLearner from "./OpeningLearner";
+import { DRILL_ROUNDS } from "../../lib/drill";
+import { loadFavorites } from "../../lib/favorites";
 import RepertoireTrainer from "./RepertoireTrainer";
 import { loadRepertoireState, pickRepertoire, repertoireToMove } from "../../lib/repertoire";
 import { ENDGAME_GOAL_LABELS,ENDGAME_SESSION_SIZE, endgameToMove, loadEndgameState, loadEndgames, pickEndgames, type EndgameDrill } from "../../lib/endgames";
@@ -69,6 +71,16 @@ function hasTheme(themesByKey: Map<string, WeaknessId[]>, item: PracticeItem, id
 
 /** Stays mounted when the tab is hidden: the session and the exercise in progress are kept. */
 /** `onOpenGame`: opens the analysis of a game (point of the accuracy curve). */
+/** Tab shown, kept for the life of the browser tab so that a reload does not go back to “Mon jeu”. */
+const TAB_KEY = "chessgraal-training-tab";
+const SAVED_TABS: readonly InspectorTab[] = ["themes", "puzzles", "finales", "repertoire", "openings", "traps", "progress", "diagnostic"];
+function readSavedTab(): InspectorTab {
+  try {
+    const saved = sessionStorage.getItem(TAB_KEY);
+    return SAVED_TABS.find((tab) => tab === saved) ?? "progress";
+  } catch { return "progress"; }
+}
+
 function TrainingCenter({ active = true, sessionRequest = null, onOpenGame, onBackChange, onImport, onOpenPosition }: { active?: boolean; sessionRequest?: { at: number; focus: "weakness" | "any" } | null; onOpenGame?: (gameId: string, ply?: number) => void; onBackChange?: (back: { label: string; go: () => void } | null) => void; onImport?: () => void; onOpenPosition?: (fen: string, flipped: boolean) => void }) {
   const [stats, setStats] = useState<PracticeStats>(readStats);
   const [sessions, setSessions] = useState<SessionRecord[]>(readSessions);
@@ -93,12 +105,16 @@ function TrainingCenter({ active = true, sessionRequest = null, onOpenGame, onBa
   const [followedPlayer, setFollowedPlayer] = useState(getDefaultPlayer);
   const [adaptive, setAdaptive] = useState(loadAdaptive);
   const centerRef = useRef<HTMLElement | null>(null);
-  // We arrive on “Mon jeu” (first tab); the Workshops stay one click away.
-  const [inspectorTab, setInspectorTab] = useState<InspectorTab>("progress");
-  const [lastAtelier, setLastAtelier] = useState<AtelierId>("puzzles");
+  // We arrive on “Mon jeu” (first tab); the Workshops stay one click away. A reload of the page comes back to the tab it was on.
+  const [inspectorTab, setInspectorTab] = useState<InspectorTab>(readSavedTab);
+  const [lastAtelier, setLastAtelier] = useState<AtelierId>(() => { const saved = readSavedTab(); return isAtelier(saved) ? saved : "puzzles"; });
   /** Location, in the large zone on the left, where the Traps workshop places its board. */
   const [calcStage, setCalcStage] = useState<HTMLElement | null>(null);
-  const [lastBilan, setLastBilan] = useState<BilanId>("progress");
+  const [lastBilan, setLastBilan] = useState<BilanId>(() => { const saved = readSavedTab(); return isBilan(saved) ? saved : "progress"; });
+  useEffect(() => {
+    // An exercise needs the move it was opened from: it is not restored.
+    if (inspectorTab !== "exercise") try { sessionStorage.setItem(TAB_KEY, inspectorTab); } catch { /* The tab is only not remembered. */ }
+  }, [inspectorTab]);
   function selectTab(tab: InspectorTab) {
     if (isAtelier(tab)) setLastAtelier(tab);
     if (isBilan(tab)) setLastBilan(tab);
@@ -213,6 +229,9 @@ function TrainingCenter({ active = true, sessionRequest = null, onOpenGame, onBa
   useEffect(() => { if (inspectorTab !== "puzzles") setTimedRun(false); }, [inspectorTab]);
   /** An opening, a trap or a “My training” series is being played: it takes the board, the home card otherwise. */
   const [learningRun, setLearningRun] = useState(false);
+  /** The hub's Openings / Traps buttons start a series straight away: the workshop takes the request when it opens. */
+  const [autoStart, setAutoStart] = useState<"openings" | "traps" | null>(null);
+  const autoStarted = useCallback(() => setAutoStart(null), []);
   const dailyPuzzle = useDailyPuzzle(sessionActive);
   const backGoRef = useRef(() => {});
   backGoRef.current = detour ? () => setDetour(null)
@@ -499,9 +518,9 @@ function TrainingCenter({ active = true, sessionRequest = null, onOpenGame, onBa
     } else if (shownTab === "repertoire") {
       tabContent = <RepertoireTrainer lines={repertoireLines} busy={sessionActive} onStart={(moves) => launchBankSession(moves, "repertoire")} withSession={mobile} />;
     } else if (shownTab === "openings") {
-      tabContent = <OpeningLearner stage={calcStage} busy={Boolean(activeMove)} focus={learnFocus} onBack={setTrainerBack} onRunChange={setLearningRun} />;
+      tabContent = <OpeningLearner stage={calcStage} busy={Boolean(activeMove)} focus={learnFocus} autoStart={autoStart === "openings"} onStarted={autoStarted} onBack={setTrainerBack} onRunChange={setLearningRun} />;
     } else if (shownTab === "traps") {
-      tabContent = <TrapTrainer stage={calcStage} busy={Boolean(activeMove)} onBack={setTrainerBack} onOpenPosition={onOpenPosition} onRunChange={setLearningRun} />;
+      tabContent = <TrapTrainer stage={calcStage} busy={Boolean(activeMove)} autoStart={autoStart === "traps"} onStarted={autoStarted} onBack={setTrainerBack} onOpenPosition={onOpenPosition} onRunChange={setLearningRun} />;
     } else if (shownTab === "diagnostic") {
       tabContent = <DiagnosticPanel
         diagnosis={diagnosis}
@@ -641,6 +660,12 @@ function TrainingCenter({ active = true, sessionRequest = null, onOpenGame, onBa
   const puzzleMoves = () => puzzleBank ? pickPuzzles(puzzleBank, loadPuzzleState(), { missed: missedSignals(loadThreatReading().log) }).flatMap((puzzle) => puzzleToMove(puzzle) ?? []) : [];
   const endgameMoves = () => endgameBank ? pickEndgames(endgameBank, loadEndgameState(), { family: null }).flatMap((drill) => endgameToMove(drill) ?? []) : [];
   /** “Ateliers” hub: a mixed session of problems or endgames, the problem of the day, the timer, the openings and the traps. The same buttons on every workshop tab (the central card never changes from one tab to the next). */
+  /** Openings: “My training” when there are favourites, otherwise the list to choose from. */
+  function startOpenings() {
+    const { openings, traps } = loadFavorites();
+    selectTab("openings");
+    if (openings.length + traps.length > 0) setAutoStart("openings");
+  }
   function atelierActions() {
     const launch = (moves: ReviewMove[], kind: "puzzle" | "endgame") => { if (moves.length) launchBankSession(moves, kind); };
     const puzzlePaused = !sessionActive && leftIn("puzzle") > 0;
@@ -658,11 +683,11 @@ function TrainingCenter({ active = true, sessionRequest = null, onOpenGame, onBa
         {puzzlePaused && dailyButton()}
         {rushButton()}
         <button type="button" className="secondary-button" title={L("Apprendre la théorie d’une ouverture contre Stockfish", "Learn an opening's theory against Stockfish")} aria-label={L("Apprendre une ouverture", "Learn an opening")} aria-current={inspectorTab === "openings" || undefined} disabled={sessionActive}
-          onClick={() => setInspectorTab("openings")}><BookOpen size={16} aria-hidden="true" />{L("Ouvertures", "Openings")}</button>
+          onClick={startOpenings}><BookOpen size={16} aria-hidden="true" />{L("Ouvertures", "Openings")}</button>
         {!endgamePaused && <button type="button" className="secondary-button" title={L("Séance mixte de finales fondamentales", "Mixed session of fundamental endgames")} disabled={!endgameBank || sessionActive}
           onClick={() => launch(endgameMoves(), "endgame")}><Crown size={16} aria-hidden="true" />{L("Finales", "Endgames")} · {ENDGAME_SESSION_SIZE}</button>}
-        <button type="button" className="secondary-button" title={L("Pièges d’ouverture à déjouer ou à tendre", "Opening traps to avoid or to set")} aria-label={L("Pièges d’ouverture", "Opening traps")} aria-current={inspectorTab === "traps" || undefined} disabled={sessionActive}
-          onClick={() => setInspectorTab("traps")}><Swords size={16} aria-hidden="true" />{L("Pièges", "Traps")}</button>
+        <button type="button" className="secondary-button" title={L("Série mixte de pièges d’ouverture, à déjouer ou à tendre", "Mixed series of opening traps, to avoid or to set")} aria-label={L("Pièges d’ouverture", "Opening traps")} aria-current={inspectorTab === "traps" || undefined} disabled={sessionActive}
+          onClick={() => { selectTab("traps"); setAutoStart("traps"); }}><Swords size={16} aria-hidden="true" />{L("Pièges", "Traps")} · {DRILL_ROUNDS}</button>
       </div>
     </>;
   }

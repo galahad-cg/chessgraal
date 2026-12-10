@@ -3,7 +3,7 @@
  * follows an opening's theory, or makes the mistake that opens a trap, or parries it. Pure logic.
  */
 import { favoriteId, type Favorites, type OpeningFavorite } from "./favorites";
-import { buildTree, nodeAt, studyStatus, type BookFamily, type BookNode, type OpeningStudy } from "./openingBook";
+import { buildTree, nodeAt, studyStatus, type BookFamily, type BookLine, type BookNode, type OpeningStudy } from "./openingBook";
 import { TRAPS, paradeLine, variantLine, type Trap, type TrapParade, type TrapProgress } from "./traps";
 
 export const DRILL_ROUNDS = 5;
@@ -40,22 +40,63 @@ const pick = <T,>(list: readonly T[], weightOf: (entry: T) => number, rng: Rng):
   return list[list.length - 1];
 };
 
-/** The favourites as playable items; an opening unknown to the book or a trap that no longer exists is skipped. */
+/** Shortest stretch of a trap's line that the opening must share with it. */
+const LINK_PLIES = 5;
+
+/** The trap is set from this opening: the book follows its line up to the opponent's mistake, or at least for its first moves (the book is shorter than some traps). */
+function belongsTo(trap: Trap, tree: BookNode): boolean {
+  let shared = 0;
+  while (shared < trap.moves.length && nodeAt(tree, trap.moves.slice(0, shared + 1))) shared += 1;
+  return shared >= Math.min(trap.mistakePly, LINK_PLIES);
+}
+
+/** The lines of a favourite opening: its variation when it names one, else the whole family. */
+export const favoriteLines = (favorite: OpeningFavorite, family: BookFamily) =>
+  favorite.variation === null ? family.lines : family.variations.find((variation) => variation.id === favorite.variation)?.lines ?? family.lines;
+
+/** The traps set from these lines (for either side), to offer as favourites next to the opening. */
+export function linkedTraps(lines: readonly BookLine[]): Trap[] {
+  const tree = buildTree(lines);
+  return TRAPS.filter((trap) => belongsTo(trap, tree));
+}
+
+/** The favourites as playable items; an opening unknown to the book or a trap that no longer exists is skipped. A favourite opening is trained with both colours. */
 export function drillItems(favorites: Favorites, families: readonly BookFamily[], study: OpeningStudy, progress: TrapProgress, now: number): DrillItem[] {
+  const seen = new Set<string>();
   const openings = favorites.openings.flatMap((favorite): DrillItem[] => {
     const family = families.find((candidate) => candidate.id === favorite.family);
     if (!family) return [];
-    const lines = favorite.variation === null ? family.lines : family.variations.find((variation) => variation.id === favorite.variation)?.lines ?? family.lines;
-    const id = favoriteId(favorite);
-    return [{ kind: "opening", id, color: favorite.color, favorite, tree: buildTree(lines), weight: studyStatus(study, id, now) === "solid" ? 1 : WEAK_WEIGHT }];
+    const tree = buildTree(favoriteLines(favorite, family));
+    return (["w", "b"] as const).flatMap((color): DrillItem[] => {
+      const own: OpeningFavorite = { ...favorite, color };
+      const id = favoriteId(own);
+      if (seen.has(id)) return [];
+      seen.add(id);
+      return [{ kind: "opening", id, color, favorite: own, tree, weight: studyStatus(study, id, now) === "solid" ? 1 : WEAK_WEIGHT }];
+    });
   });
-  const traps = TRAPS.filter((trap) => favorites.traps.includes(trap.id)).map((trap): DrillItem => {
-    const entry = progress[trap.id];
-    const known = Boolean(entry && (entry.lastClean ?? entry.clean > 0));
-    const tree = buildTree(trapLines(trap).map(({ line }) => ({ eco: "", name: trap.id, moves: line })));
-    return { kind: "trap", id: trap.id, color: trap.side, trap, tree, weight: known ? 1 : WEAK_WEIGHT };
-  });
+  const traps = TRAPS.filter((trap) => favorites.traps.includes(trap.id)).map((trap) => trapItem(trap, progress));
   return [...openings, ...traps];
+}
+
+const trapItem = (trap: Trap, progress: TrapProgress, boost = 1): TrapItem => {
+  const entry = progress[trap.id];
+  const known = Boolean(entry && (entry.lastClean ?? entry.clean > 0));
+  const tree = buildTree(trapLines(trap).map(({ line }) => ({ eco: "", name: trap.id, moves: line })));
+  return { kind: "trap", id: trap.id, color: trap.side, trap, tree, weight: (known ? 1 : WEAK_WEIGHT) * boost };
+};
+
+/** Weight of a hearted trap in the mixed series of traps, relative to the others. */
+const HEARTED_BOOST = 3;
+
+/** The mixed series of traps: every trap, either side, the hearted ones and those not yet mastered coming up more often. */
+export function trapDrillItems(favorites: Favorites, progress: TrapProgress): TrapItem[] {
+  return TRAPS.map((trap) => trapItem(trap, progress, favorites.traps.includes(trap.id) ? HEARTED_BOOST : 1));
+}
+
+/** What the series is made of: how many items for each colour. */
+export function drillSummary(items: readonly DrillItem[]): { white: number; black: number } {
+  return { white: items.filter((item) => item.color === "w").length, black: items.filter((item) => item.color === "b").length };
 }
 
 /** A round on `item` that goes on from the moves already played (`sans`). */
@@ -69,10 +110,16 @@ export function startRound(item: DrillItem, rng: Rng = Math.random, sans: readon
   return { item, line: chosen.line, parade: chosen.parade };
 }
 
-/** Next round: weighted draw, not the same item twice in a row when there are others. */
+/**
+ * Next round: the colour is drawn first, evenly among those the favourites cover, then an item of that colour by weight;
+ * not the same item twice in a row when there are others.
+ */
 export function drawRound(items: readonly DrillItem[], previousId: string | null, rng: Rng = Math.random): DrillRound {
   const others = items.filter((item) => item.id !== previousId);
-  return startRound(pick(others.length ? others : items, (item) => item.weight, rng), rng);
+  const pool = others.length ? others : items;
+  const colors = [...new Set(pool.map((item) => item.color))];
+  const color = colors[Math.min(colors.length - 1, Math.floor(rng() * colors.length))];
+  return startRound(pick(pool.filter((item) => item.color === color), (item) => item.weight, rng), rng);
 }
 
 /** The trap has been sprung: only its own move wins from here. */

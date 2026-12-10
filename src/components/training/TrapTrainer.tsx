@@ -43,14 +43,20 @@ const camp = (side: "w" | "b") => (side === "w" ? L("Blancs", "White") : L("Noir
 
 /** Opening traps: we discover the line, then replay White's moves from memory (Black replies on its own). `stage`: location of the shared board. */
 
-export default function TrapTrainer({ stage = null, busy = false, onBack, onOpenPosition, onRunChange }: { stage?: HTMLElement | null; busy?: boolean; onBack?: (back: { label: string; go: () => void } | null) => void; onOpenPosition?: (fen: string, flipped: boolean) => void; onRunChange?: (running: boolean) => void }) {
+export default function TrapTrainer({ stage = null, busy = false, autoStart = false, onStarted, onBack, onOpenPosition, onRunChange }: { stage?: HTMLElement | null; busy?: boolean; /** The hub asks for a mixed series of traps to start straight away; `onStarted` says the request was taken. */ autoStart?: boolean; onStarted?: () => void; onBack?: (back: { label: string; go: () => void } | null) => void; onOpenPosition?: (fen: string, flipped: boolean) => void; onRunChange?: (running: boolean) => void }) {
   const settings = useSettings();
   const pieces = useMemo(() => boardPiecesForTheme(settings.pieceTheme), [settings.pieceTheme]);
   const [progress, setProgress] = useState(loadTrapProgress);
   const [favorites, setFavorites] = useState(loadFavorites);
   const [listSide, setListSide] = useState<"w" | "b">("w");
   const [session, setSession] = useState<Session | null>(null);
-  const [drilling, setDrilling] = useState(false);
+  const [drilling, setDrilling] = useState<false | "mine" | "traps">(false);
+  useEffect(() => {
+    if (!autoStart) return;
+    onStarted?.();
+    setSession(null);
+    setDrilling("traps");
+  }, [autoStart, onStarted]);
   const [message, setMessage] = useState<string | null>(null);
   const { annotatedSquares, toggleSquareAnnotation, clearAnnotations } = useSquareAnnotations();
   const { playBoardSound } = useBoardSound(true, 1.0);
@@ -85,7 +91,7 @@ export default function TrapTrainer({ stage = null, busy = false, onBack, onOpen
 
   useEffect(() => { clearAnnotations(); }, [shownFen, clearAnnotations]);
 
-  const running = Boolean(session) || drilling;
+  const running = Boolean(session) || Boolean(drilling);
   useEffect(() => { onRunChange?.(running); return () => onRunChange?.(false); }, [running, onRunChange]);
 
   // Phone: the back arrow is in the bottom bar (Training tab), not in the screen.
@@ -188,7 +194,7 @@ export default function TrapTrainer({ stage = null, busy = false, onBack, onOpen
     </>
   );
 
-  if (drilling) return <MyTraining stage={stage} backLabel={L("Pièges", "Traps")} onBack={onBack} onExit={() => { setDrilling(false); setProgress(loadTrapProgress()); }} />;
+  if (drilling) return <MyTraining stage={stage} scope={drilling} backLabel={L("Pièges", "Traps")} onBack={onBack} onExit={() => { setDrilling(false); setProgress(loadTrapProgress()); }} />;
 
   if (session) {
     const { trap, view } = session;
@@ -348,7 +354,7 @@ export default function TrapTrainer({ stage = null, busy = false, onBack, onOpen
         <article><span>{L("Pièges", "Traps")}</span><strong>{TRAPS.length}</strong></article>
         <article><span>{L("Sus sans faute", "Known without error")}</span><strong>{learned}</strong></article>
       </div>
-      <DrillEntry favorites={favorites} busy={busy} onStart={() => setDrilling(true)} />
+      <DrillEntry favorites={favorites} busy={busy} onStart={() => setDrilling("mine")} />
       <InspectorTabs
         label={L("Camp des pièges", "Side of the traps")}
         value={listSide}

@@ -333,6 +333,19 @@ body.arrow-dragging [data-piece][style*="grabbing"] { opacity: 0 !important; }
 .theme-group-body { display:grid; gap:10px; padding:0 12px 12px; }
 .theme-group-idea { margin:0; color:var(--app-muted); font-size: var(--fs-m); }
 .theme-group-body .training-queue { margin-top:0; }
+/* An opening and the folded traps set from it make one block; the list shows where it ends. */
+.opening-group { border:1px solid var(--app-border); border-radius:var(--app-radius-md); background:var(--app-surface-2); }
+.opening-group > .training-queue-item { border:0; background:none; }
+.opening-group > .linked-traps.is-nested { border:0; border-top:1px solid var(--app-border); border-radius:0 0 var(--app-radius-md) var(--app-radius-md); background:none; }
+.linked-traps > .theme-group-head { align-items:center; justify-content:flex-start; gap:8px; }
+.linked-traps > .theme-group-head .theme-group-titles { display:flex; align-items:baseline; gap:10px; flex-wrap:wrap; }
+.linked-traps > .theme-group-head strong { font-size: var(--fs-s); line-height:1.4; }
+.linked-traps > .theme-group-head .theme-group-titles span { font-size: var(--fs-s); }
+/* Under the opening's row: only the bottom corners follow the block's outline (none once unfolded). */
+.opening-group > .linked-traps.is-nested > .theme-group-head { border-radius:0 0 var(--app-radius-md) var(--app-radius-md); }
+.opening-group > .linked-traps.is-nested.is-open > .theme-group-head { border-radius:0; }
+.linked-traps > .theme-group-head > svg { flex:none; color:var(--c-mut); }
+.linked-traps .theme-group-body { margin:0 12px 12px 20px; padding:0 0 0 10px; border-left:2px solid var(--app-border-strong); }
 .theme-group { transition:border-color .15s, background .15s; }
 .theme-group:hover { border-color:var(--app-border-strong); }
 .theme-group-head { border-radius:var(--app-radius-md); transition:background .15s; }
@@ -988,8 +1001,9 @@ body.arrow-dragging [data-piece][style*="grabbing"] { opacity: 0 !important; }
 /* Specificity: the drawer usually hides the title and puts the close button on the right (06-import-settings-position.css). */
 .settings-overlay .settings-dialog-heading.settings-licenses-heading { align-items: center; justify-content: flex-start; }
 .settings-overlay .settings-dialog-heading.settings-licenses-heading h2 { position: static; width: auto; height: auto; flex: 1; margin: 0; overflow: visible; clip-path: none; white-space: normal; font-size: var(--fs-xl); }
-.settings-overlay .settings-licenses-heading .close-button { margin-left: auto; }
-.settings-overlay .back-bar { padding: 0; margin-left: -6px; }
+.settings-overlay .settings-licenses-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
+/* The back button is the same round button as the close one (see .back-bar-button); in the drawer it sits flush left. */
+.settings-overlay .back-bar { height: auto; min-height: 0; padding: 0; margin-left: 0; }
 .settings-overlay .settings-licenses { margin: 12px 0 0; font-size: var(--fs-m); line-height: 1.5; }
 .settings-overlay .settings-licenses p { margin: 0 0 12px; opacity: .85; }
 .settings-overlay .settings-licenses dl { margin: 0 0 12px; display: grid; gap: 10px; }
@@ -1109,7 +1123,7 @@ body.arrow-dragging [data-piece][style*="grabbing"] { opacity: 0 !important; }
 /* Settings (drawer, see below). */
 /* The title repeats the active tab and the dialog's name: hidden on screen, kept for screen readers. */
 .settings-overlay .settings-dialog-heading h2 { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-.settings-overlay .settings-dialog-heading { justify-content: flex-end; }
+.settings-overlay .settings-dialog-heading:not(.settings-licenses-heading) { justify-content: flex-end; margin-bottom: 8px; } /* breathing room between the close button and the first group */
 .settings-overlay .game-settings-panel > p { margin: 4px 0 8px; }
 .settings-grid { display: grid; grid-template-columns: 1fr; align-items: start; row-gap: 14px; }
 .settings-group-title { margin: 0 0 8px; font-size: var(--fs-l); letter-spacing: .04em; }
@@ -1152,7 +1166,8 @@ body.arrow-dragging [data-piece][style*="grabbing"] { opacity: 0 !important; }
 .settings-grid { row-gap: 4px; }
 details.settings-column > summary { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: var(--tap-l); border-bottom: 1px solid var(--app-border); cursor: pointer; list-style: none; }
 details.settings-column > summary::-webkit-details-marker { display: none; }
-details.settings-column > summary::after { content: ""; flex: none; width: 8px; height: 8px; margin-right: 4px; border-right: 2px solid var(--c-mut); border-bottom: 2px solid var(--c-mut); transform: rotate(45deg); transition: transform .15s ease; }
+/* margin-right 12 px: the chevron's centre is 16 px from the edge, on the axis of the drawer's close button (32 px pastille on desktop, see the touch rule below). */
+details.settings-column > summary::after { content: ""; flex: none; width: 8px; height: 8px; margin-right: 12px; border-right: 2px solid var(--c-mut); border-bottom: 2px solid var(--c-mut); transform: rotate(45deg); transition: transform .15s ease; }
 details.settings-column[open] > summary::after { transform: rotate(-135deg); }
 details.settings-column > summary .settings-group-title { margin: 0; }
 details.settings-column > summary:focus-visible { outline: 2px solid var(--c-acc); outline-offset: 2px; }
@@ -2028,6 +2043,8 @@ details.settings-column[open]::details-content { block-size: auto; }
   .review-layout.highlights-mode { --board-reserve: 376px; --col-w: min(100vw, var(--col-max), calc(100dvh - var(--board-reserve) - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px))); /* --edge: margin of the column's elements (8 px if the board takes the screen's full width, 0 otherwise: everything aligns on the board's edges). */ --edge: clamp(0px, calc(8px - (100vw - var(--col-w)) * 1000), 8px); }
   .review-layout.highlights-mode .review-live-workspace { width: min(100%, var(--col-max), calc(100dvh - var(--board-reserve) - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px))); margin-inline: auto; overflow: clip; overflow-clip-margin: 28px; }
   .review-layout.highlights-mode .review-player-details { padding-inline: 3px; margin-inline: -3px; }
+  /* The back button sits on the left edge of the board's column (same width formula as the workspace above), not on the screen's: a tablet centres its column. */
+  .app-shell:has(.review-layout) .app-view:is([data-tab="results"], [data-tab="training"]) .back-bar:not(.settings-overlay *) { padding-left: max(10px, calc((100% - min(100%, var(--col-max), calc(100dvh - var(--board-reserve, 376px) - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px)))) / 2)); }
   /* Captured pieces: pieces overlapped at 15 px can no longer be counted. One piece per type, larger, followed by its count (“♟×5”). */
   /* Captured pieces are never cropped: it is the name that gives way (ellipsis), not the material. */
   .review-layout.highlights-mode .review-player-material { flex: 0 0 auto; max-width: none; }
@@ -2049,6 +2066,7 @@ details.settings-column[open]::details-content { block-size: auto; }
   @media (max-height: 500px) and (orientation: landscape) {
     .review-layout.highlights-mode { --col-w: min(100vw, 400px); --edge: 8px; }
     .review-layout.highlights-mode .review-live-workspace { width: min(100%, 400px); }
+    .app-shell:has(.review-layout) .app-view:is([data-tab="results"], [data-tab="training"]) .back-bar:not(.settings-overlay *) { padding-left: max(10px, calc((100% - min(100%, 400px)) / 2)); }
     /* Review and Position are fixed screens (height of the viewport, nothing scrolls): here the column takes its natural height and the layout scrolls. */
     .app-shell:has(.review-layout) .review-layout.highlights-mode { overflow-y: auto; }
     .app-shell:has(.review-layout) .review-layout.highlights-mode .game-review-highlights { height: auto; overflow: visible; }
@@ -2167,8 +2185,17 @@ button.step-button:not(#_):disabled { opacity: .35; cursor: not-allowed; }
   :is(.primary-button, .secondary-button, .danger-button, .file-button) { min-height: var(--tap-l); }
 }
 @media (pointer: coarse), (max-width: 900px) {
-  :is(.inspector-tabs button, .theme-group-body button, .library-open, .search-field-input, .select-field, .library-menu-trigger, .position-loaded-close, .close-button, .library-import-button, .library-month button, .chesscom-fetch input, .position-icon-button) { min-height: var(--tap-l); }
-  :is(.library-open.is-open, .library-import-button, .position-icon-button, .library-menu-trigger, .position-loaded-close, .close-button) { min-width: 44px; }
+  :is(.inspector-tabs button, .theme-group-body button, .library-open, .search-field-input, .select-field, .library-menu-trigger, .position-loaded-close, .close-button, .back-bar-button, .library-import-button, .library-month button, .chesscom-fetch input, .position-icon-button) { min-height: var(--tap-l); }
+  :is(.library-open.is-open, .library-import-button, .position-icon-button, .library-menu-trigger, .position-loaded-close, .close-button, .back-bar-button) { min-width: 44px; }
+  /* The 44 px round button replaces the 36 px text one in a bar that keeps its old height (the button overflows it by 2 px): no shift of what lies below. */
+  .back-bar { align-items: flex-start; height: calc(6px + var(--tap-s)); padding-top: 0; }
+  /* Touch screens: back and close are a bare chevron / cross (the 44 px hit area stays), the round pastille is for the desktop where it floats over the board. */
+  :is(.back-bar-button, .close-button) { border-color: transparent; background: transparent; }
+  :is(.back-bar-button, .close-button):active { background: var(--app-surface-2); }
+  .back-bar-button { margin-left: -10px; }
+  /* In the settings drawer the bare cross lines up with the accordion chevrons below it (their centre is 16 px from the edge), not with its own 44 px box. */
+  .settings-overlay .close-button { margin-right: -6px; }
+  .settings-overlay .back-bar .back-bar-button { margin-left: -6px; }
 }
 @media (max-width: 900px) {
   .training-focus-sessions { gap: 8px; }
@@ -2487,16 +2514,13 @@ button.step-button:not(#_):disabled { opacity: .35; cursor: not-allowed; }
     background: linear-gradient(color-mix(in srgb, var(--plate-1) 70%, var(--plate-2)), color-mix(in srgb, var(--plate-1) 48%, var(--plate-2)) 50%, color-mix(in srgb, var(--plate-1) 10%, var(--plate-2)));
   }
 }
-/* Touch screens: 44 px targets for the controls the audit found smaller (settings fields and chips, text links, folds).
-   The back button sits in fixed-height bars, so its hit area grows with an invisible overlay instead of its box. */
+/* Touch screens: 44 px targets for the controls the audit found smaller (settings fields and chips, text links, folds). */
 @media (pointer: coarse) {
   .app-theme-chip, .choice-chips .app-theme-chip { min-height: var(--tap-l); }
   .choice-chips .app-theme-chip { min-width: var(--tap-l); }
   :is(.settings-grid, .settings-overlay) .review-setting-row input:is([type="text"], [type="time"]) { min-height: var(--tap-l); }
   :is(.library-sample-link, .pgn-toggle) { display: inline-flex; align-items: center; min-height: var(--tap-l); }
   .summary-fold > summary { display: flex; align-items: center; min-height: var(--tap-l); }
-  .back-bar-button { position: relative; }
-  .back-bar-button::before { content: ""; position: absolute; inset: -8px -4px; }
 }
 /* Move strip (Review, Position): 44 px buttons on a touch screen. Not in the training sessions, whose coach slot is computed from the strip's height. */
 @media (pointer: coarse) {

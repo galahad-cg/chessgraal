@@ -42,12 +42,12 @@
  .app-view { flex:1 1 auto; min-height:0; }
 }
 /* Back from a sub-screen: thin bar at the top of the content; the screen below takes the remaining height. */
-.back-bar { flex:0 0 auto; display:flex; align-items:center; padding:6px 10px 0; }
+.back-bar { flex:0 0 auto; display:flex; align-items:center; min-height: calc(6px + var(--tap-s)); padding:6px 10px 0; }
 .back-bar.is-covered { visibility:hidden; }
-.back-bar-button { display:inline-flex; align-items:center; gap:2px; max-width:100%; min-height: var(--tap-s); padding:0 12px 0 6px; border:0; border-radius: var(--app-radius-md); background:transparent; color:var(--c-text2); font-size:var(--fs-s); font-weight:650; cursor:pointer; }
-.back-bar-button span { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
-.back-bar-button svg { flex:0 0 auto; color:var(--c-mut); }
-@media (hover: hover) { .back-bar-button:hover { background:var(--c-surf2); color:var(--c-text); } }
+/* Same round button as the close cross (.close-button): chevron only, the label stays the accessible name and the tooltip. */
+.back-bar-button { display:inline-flex; align-items:center; justify-content:center; flex:none; width:32px; height:32px; min-height:0; padding:0; border:1px solid var(--app-border); border-radius:50%; background:var(--app-surface-2); color:var(--app-text); cursor:pointer; }
+.back-bar-button span { display:none; }
+@media (hover: hover) { .back-bar-button:hover { background:var(--app-surface-raised); } }
 /* The guided tour uses the right rail instead of creating a long section below the board. */
 .app-view { position:relative; }
 /* Old rule of iteration 13 (horizontal tab bar): it overrode the 48px navigation in the Review view. */
@@ -72,8 +72,7 @@
 /* Desktop: the back button floats in the empty margin above the gauge (icon only) instead of cropping 42 px of height from the board. */
 @media (min-width: 901px) and (pointer: fine), (pointer: coarse) and (min-width: 1000px) and (min-aspect-ratio: 6/5) {
   /* Board screens (Review, Training): the bar floats so the board keeps its height; the board size leaves the player's name below it. The Review is mounted behind the other tabs, hence the tab test. */
-  .app-shell:has(.review-layout) .app-view:is([data-tab="results"], [data-tab="training"]) .back-bar { position:absolute; top:0; left:8px; z-index:5; padding:0; }
-  .app-shell:has(.review-layout) .app-view:is([data-tab="results"], [data-tab="training"]) .back-bar-button { min-height: 26px; padding:0 4px; }
+  .app-shell:has(.review-layout) .app-view:is([data-tab="results"], [data-tab="training"]) .back-bar:not(.settings-overlay *) { position:absolute; top:6px; left:12px; z-index:5; min-height:0; padding:0; }
 }
 /* =========================================================
    ITERATION 23 — Evaluation bar and comparative Review (White / Black, per phase)

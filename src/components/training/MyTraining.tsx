@@ -14,6 +14,7 @@ import { useMoveInput } from "../../hooks/useMoveInput";
 import { useSquareAnnotations } from "../../hooks/useSquareAnnotations";
 import { BASE_BOARD_OPTIONS, boardIsMeasurable } from "../../lib/boardTheme";
 import { soundKindForMove } from "../../lib/boardSound";
+import { isTypingTarget } from "../../lib/keyboard";
 import { matedKingSquare } from "../../lib/exerciseSequence";
 import { VerdictBadge } from "../review/BoardOverlays";
 import { boardPiecesForTheme } from "../../lib/boardPieces";
@@ -27,7 +28,7 @@ import { openingIdea } from "../../lib/openingIdeas";
 import { buildFamilies, loadOpeningLines, loadOpeningStudy, nameAt, recordOpeningStudy, type BookFamily } from "../../lib/openingBook";
 import { loadTrapProgress, recordTrapResult } from "../../lib/traps";
 import { paradeNote, trapText } from "../../lib/trapsEn";
-import { DRILL_ROUNDS, acceptedMoves, drawRound, drillItems, isSprung, opponentMove, retarget, roundOver, type DrillItem, type DrillRound } from "../../lib/drill";
+import { DRILL_ROUNDS, acceptedMoves, drawRound, drillItems, drillSummary, isSprung, opponentMove, retarget, roundOver, trapDrillItems, type DrillItem, type DrillRound } from "../../lib/drill";
 
 /** Delay before the opponent's reply, to let the move just played be seen. */
 const REPLY_DELAY_MS = 650;
@@ -41,9 +42,12 @@ type Play = {
 };
 type Result = { name: string; color: "w" | "b"; errors: number };
 
+/** `mine`: the favourite openings and traps; `traps`: a mixed series of all the traps. */
+export type Scope = "mine" | "traps";
+
 /** Draws round `number` from the favourites as they stand now: what was just missed weighs more. */
-function newRound(families: readonly BookFamily[], number: number, previousId: string | null): Play | null {
-  const items = drillItems(loadFavorites(), families, loadOpeningStudy(), loadTrapProgress(), Date.now());
+function newRound(families: readonly BookFamily[], number: number, previousId: string | null, scope: Scope): Play | null {
+  const items = scope === "traps" ? trapDrillItems(loadFavorites(), loadTrapProgress()) : drillItems(loadFavorites(), families, loadOpeningStudy(), loadTrapProgress(), Date.now());
   if (!items.length) return null;
   return { items, round: drawRound(items, previousId), number, sans: [], errors: 0, hints: 0, shown: false, hint: 0, message: null, recorded: false };
 }
@@ -54,6 +58,13 @@ const roundName = ({ round, sans }: Play) => (round.item.kind === "trap" ? trapT
 /** Entry to the series, at the top of the Openings and Traps lists. */
 export function DrillEntry({ favorites, busy, onStart }: { favorites: Favorites; busy: boolean; onStart: () => void }) {
   const count = favorites.openings.length + favorites.traps.length;
+  const [families, setFamilies] = useState<BookFamily[]>([]);
+  useEffect(() => {
+    let cancelled = false;
+    void loadOpeningLines().then((lines) => { if (!cancelled) setFamilies(buildFamilies(lines)); }).catch(() => undefined);
+    return () => { cancelled = true; };
+  }, []);
+  const summary = useMemo(() => drillSummary(drillItems(favorites, families, loadOpeningStudy(), loadTrapProgress(), Date.now())), [favorites, families]);
   if (!count) return <p className="training-footnote">{L("Touche le cœur d’une ouverture ou d’un piège pour composer ton entraînement.", "Tap the heart of an opening or a trap to build your training.")}</p>;
   return (
     <div className="training-queue">
@@ -61,6 +72,7 @@ export function DrillEntry({ favorites, busy, onStart }: { favorites: Favorites;
         <div>
           <strong>{L("Mon entraînement", "My training")}</strong>
           <span>{L(`${count} favori(s) · série de ${DRILL_ROUNDS}, sans annoncer ce que tu affrontes`, `${count} favourite(s) · a series of ${DRILL_ROUNDS}, without saying what you are facing`)}</span>
+          <span>{L(`Blancs : ${summary.white} · Noirs : ${summary.black}`, `White: ${summary.white} · Black: ${summary.black}`)}</span>
         </div>
         <button type="button" className="primary-button" disabled={busy} onClick={onStart}><Play size={16} aria-hidden="true" />{L("Lancer", "Start")}</button>
       </article>
@@ -69,8 +81,8 @@ export function DrillEntry({ favorites, busy, onStart }: { favorites: Favorites;
 }
 
 /** “My training”: a series of positions from the favourite openings and traps, mixed. `stage`: location of the shared board. */
-export default function MyTraining({ stage = null, backLabel, onExit, onBack }: {
-  stage?: HTMLElement | null; backLabel: string; onExit: () => void;
+export default function MyTraining({ stage = null, backLabel, onExit, onBack, scope = "mine" }: {
+  stage?: HTMLElement | null; backLabel: string; onExit: () => void; scope?: Scope;
   onBack?: (back: { label: string; go: () => void } | null) => void;
 }) {
   const settings = useSettings();
@@ -87,7 +99,7 @@ export default function MyTraining({ stage = null, backLabel, onExit, onBack }: 
     void loadOpeningLines().then((lines) => buildFamilies(lines)).catch(() => []).then((built) => {
       if (cancelled) return;
       setFamilies(built);
-      setPlay(newRound(built, 1, null));
+      setPlay(newRound(built, 1, null, scope));
     });
     return () => { cancelled = true; };
   }, []);
@@ -108,6 +120,30 @@ export default function MyTraining({ stage = null, backLabel, onExit, onBack }: 
   const finished = Boolean(play && roundOver(play.round, play.sans));
   const userToMove = fen.split(" ")[1] === color;
   const userTurn = Boolean(play && !summary && !finished && userToMove);
+
+  // Once the round is over, the moves can be browsed again (strip, ‹ ›, ← →) to understand what was played.
+  const [browse, setBrowse] = useState<number | null>(null);
+  const view = finished ? Math.min(browse ?? steps.length, steps.length) : steps.length;
+  const shownFen = fens[view];
+  useEffect(() => { setBrowse(null); }, [play?.round, play?.number]);
+  const stepRef = useRef<(delta: number) => void>(() => {});
+  stepRef.current = (delta) => {
+    const target = Math.min(steps.length, Math.max(0, view + delta));
+    if (target === view) return;
+    playBoardSound(delta > 0 ? soundKindForMove(steps[view].san) : "move");
+    setBrowse(target);
+  };
+  useEffect(() => {
+    if (!finished || summary) return;
+    const onKey = (event: KeyboardEvent) => {
+      if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey || isTypingTarget(event)) return;
+      if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
+      event.preventDefault();
+      stepRef.current(event.key === "ArrowLeft" ? -1 : 1);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [finished, summary]);
 
   // The opponent's reply.
   useEffect(() => {
@@ -170,13 +206,13 @@ export default function MyTraining({ stage = null, backLabel, onExit, onBack }: 
 
   const input = useMoveInput({ fen, enabled: userTurn, onMove: move });
 
-  const last = steps.length ? lastMoveFromFen(fen, steps[steps.length - 1].uci) : null;
-  let squareStyles = mergeSquareStyles(lastMoveSquareStyles(last), checkSquareStyles(fen));
+  const last = view > 0 ? lastMoveFromFen(shownFen, steps[view - 1].uci) : null;
+  let squareStyles = mergeSquareStyles(lastMoveSquareStyles(last), checkSquareStyles(shownFen));
   if (play && expected && play.hint >= 1) squareStyles = mergeSquareStyles(squareStyles, hintStyle(expected.from));
   if (play && expected && play.hint >= 2) squareStyles = mergeSquareStyles(squareStyles, hintStyle(expected.to));
   squareStyles = mergeSquareStyles(squareStyles, interactionSquareStyles(annotatedSquares, input.selectedSquare, input.legalTargets, input.captureTargets));
 
-  const matedKing = useMemo(() => matedKingSquare(fen), [fen]);
+  const matedKing = useMemo(() => matedKingSquare(shownFen), [shownFen]);
   const orientation = color === "b" ? "black" : "white";
 
   const board = (
@@ -185,7 +221,7 @@ export default function MyTraining({ stage = null, backLabel, onExit, onBack }: 
         options={{
           ...BASE_BOARD_OPTIONS, id: "drill",
           pieces,
-          position: fen,
+          position: shownFen,
           boardOrientation: orientation,
           allowDragging: userTurn,
           showAnimations: boardIsMeasurable("drill"),
@@ -221,7 +257,7 @@ export default function MyTraining({ stage = null, backLabel, onExit, onBack }: 
           ))}
         </div>
         <div className="calc-choices">
-          <button type="button" className="primary-button" onClick={() => { if (!families) return; setResults([]); setSummary(false); setPlay(newRound(families, 1, null)); }}><RotateCcw size={16} aria-hidden="true" />{L("Relancer", "Start again")}</button>
+          <button type="button" className="primary-button" onClick={() => { if (!families) return; setResults([]); setSummary(false); setPlay(newRound(families, 1, null, scope)); }}><RotateCcw size={16} aria-hidden="true" />{L("Relancer", "Start again")}</button>
         </div>
       </div>
     );
@@ -261,7 +297,7 @@ export default function MyTraining({ stage = null, backLabel, onExit, onBack }: 
   const lastRound = play.number >= DRILL_ROUNDS;
   const next = () => {
     if (lastRound || !families) { setSummary(true); return; }
-    setPlay(newRound(families, play.number + 1, play.round.item.id));
+    setPlay(newRound(families, play.number + 1, play.round.item.id, scope));
   };
 
   return (
@@ -269,7 +305,7 @@ export default function MyTraining({ stage = null, backLabel, onExit, onBack }: 
       {stage && createPortal(board, stage)}
       <div className="training-card-heading trap-heading">
         <div>
-          <h3>{L("Mon entraînement", "My training")}</h3>
+          <h3>{scope === "traps" ? L("Série de pièges", "Mixed traps") : L("Mon entraînement", "My training")}</h3>
           <p>{L(`Manche ${play.number} sur ${DRILL_ROUNDS} · tu joues les `, `Round ${play.number} of ${DRILL_ROUNDS} · you play `)}{camp(color)}</p>
         </div>
       </div>
@@ -277,7 +313,12 @@ export default function MyTraining({ stage = null, backLabel, onExit, onBack }: 
       <div className="trap-practice">
         <p className="calc-hint">{finished ? L("Manche terminée", "Round over") : userTurn ? L(`Coup ${Math.floor(play.sans.length / 2) + 1} : à toi`, `Move ${Math.floor(play.sans.length / 2) + 1}: your turn`) : L("L’adversaire joue…", "Your opponent is playing…")}</p>
         <div className="trap-practice-bar">
-          <MoveStripBar label={L("Coups joués", "Moves played")} items={lineStripItems(steps.map((step) => step.san), { view: steps.length, onSelect: () => {} })} />
+          <MoveStripBar
+            label={L("Coups joués", "Moves played")}
+            items={lineStripItems(steps.map((step) => step.san), { view, onSelect: (target) => { if (finished) setBrowse(target); } })}
+            previous={finished ? { disabled: view === 0, onStep: () => stepRef.current(-1), repeat: () => stepRef.current(-1) } : undefined}
+            next={finished ? { disabled: view === steps.length, onStep: () => stepRef.current(1), repeat: () => stepRef.current(1) } : undefined}
+          />
         </div>
         <div className="calc-choices" ref={actionsRef}>
           {!finished && (

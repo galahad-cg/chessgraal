@@ -66,7 +66,7 @@
   --shadow-rgb: 38 37 34;
   --c-acc2: #a87d00;
   --c-coach: #66645d;
-  --board-light: #e0dfc6; --board-dark: #758d5d; --lm-w: #e6e18a; --lm-b: #d8d078; --arrow-w: #4d66c0; --arrow-b: #4860b6; --arrow-cue: #4b8fbd; --arrow-choice: #4b8fbd; --lm-fill: 45%; --lm-thick: 0px; --lm-edge-light: transparent; --lm-edge-dark: transparent;
+  --board-light: #e0dfc6; --board-dark: #758d5d; --lm-w: #dcd896; --lm-b: #d0cb8c; --arrow-w: #4d66c0; --arrow-b: #4860b6; --arrow-cue: #4b8fbd; --arrow-choice: #4b8fbd; --lm-fill: 34%; --lm-thick: 0px; --lm-edge-light: transparent; --lm-edge-dark: transparent;
   /* Black pieces: those of dark Brocéliande. */
   --pc-outline: #0b0d0a; --pc-outline-w: 2.4;
   --pc-w-fill: #c9c7c0; --pc-w-rim: #f1f0ec; --pc-w-shine: #efeeec; --pc-w-shade: #b5b3ad; --pc-w-detail: #f7f7f6;
@@ -81,7 +81,7 @@
   --c-text: #f3f2ee; --c-text2: #cbc9c3; --c-mut: #aeaca6; --c-mut2: #aaa8a2;
   --c-acc: #7ba557; --c-acc-hover: #8eb86a; --c-acc-text: #a8c88b; --c-acc-soft: #2f3829; --c-acc-soft2: #282f23; --c-acc-line: #5b7d41; --c-on-acc: #14190d;
   --c-acc2: #e2bb52; color-scheme: dark;
-  --board-light: #e0dfc6; --board-dark: #758d5d; --lm-w: #e6e18a; --lm-b: #d8d078; --arrow-w: #4d66c0; --arrow-b: #4860b6; --arrow-cue: #4b8fbd; --arrow-choice: #4b8fbd; --lm-fill: 45%; --lm-thick: 0px; --lm-edge-light: transparent; --lm-edge-dark: transparent;
+  --board-light: #e0dfc6; --board-dark: #758d5d; --lm-w: #dcd896; --lm-b: #d0cb8c; --arrow-w: #4d66c0; --arrow-b: #4860b6; --arrow-cue: #4b8fbd; --arrow-choice: #4b8fbd; --lm-fill: 34%; --lm-thick: 0px; --lm-edge-light: transparent; --lm-edge-dark: transparent;
   --c-coach: #bfbdb7;
   /* Pieces: neutral grey-white whites, charcoal blacks with discreet sage highlights; marked dark outline to stand out on the cream and green squares. */
   --pc-outline: #0b0d0a; --pc-outline-w: 2.4;

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { Chess } from "chess.js";
-import { DRILL_MAX_PLIES, acceptedMoves, drawRound, drillItems, opponentMove, retarget, roundOver, startRound, type DrillItem } from "../lib/drill";
+import { DRILL_MAX_PLIES, acceptedMoves, drawRound, drillItems, drillSummary, linkedTraps, opponentMove, retarget, roundOver, startRound, trapDrillItems, type DrillItem } from "../lib/drill";
 import { buildFamilies } from "../lib/openingBook";
 import { TRAPS } from "../lib/traps";
 
@@ -16,6 +16,44 @@ const byId = (list: DrillItem[], part: string) => list.find((item) => item.id.in
 const trap = TRAPS.find((candidate) => candidate.parades?.length && candidate.side === "w")!;
 
 describe("drill", () => {
+  it("trains a favourite opening with both colours, and only the traps that were hearted", () => {
+    const book = buildFamilies([line("Italian Game", "e4 e5 Nf3 Nc6 Bc4 Bc5")]);
+    const hearted = { openings: [{ color: "w" as const, family: "Italian Game", variation: null }], traps: ["blackburne"] };
+    const list = drillItems(hearted, book, {}, {}, 0);
+    expect(list.map((item) => `${item.id}:${item.color}`).sort()).toEqual(["b|Italian Game|*:b", "blackburne:b", "w|Italian Game|*:w"].sort());
+    expect(drillSummary(list)).toEqual({ white: 1, black: 2 });
+  });
+
+  it("lists the traps set from an opening, for either side", () => {
+    const fegatello = TRAPS.find((candidate) => candidate.id === "fegatello")!;
+    const blackburne = TRAPS.find((candidate) => candidate.id === "blackburne")!;
+    const book = buildFamilies([
+      line("Italian Game", fegatello.moves.slice(0, fegatello.mistakePly).join(" ")),
+      line("Italian Game", blackburne.moves.slice(0, blackburne.mistakePly).join(" ")),
+      line("Sicilian Defense", "e4 c5 Nf3 d6"),
+    ]);
+    expect(linkedTraps(book.find((family) => family.id === "Italian Game")!.lines).map((linked) => `${linked.id}:${linked.side}`).sort()).toEqual(["blackburne:b", "fegatello:w"]);
+    expect(linkedTraps(book.find((family) => family.id === "Sicilian Defense")!.lines)).toEqual([]);
+  });
+
+  it("makes a mixed series of all the traps, either side, the hearted ones weighing more", () => {
+    const items = trapDrillItems({ openings: [], traps: ["legal"] }, {});
+    expect(items).toHaveLength(TRAPS.length);
+    expect(new Set(items.map((item) => item.color))).toEqual(new Set(["w", "b"]));
+    const weight = (id: string) => items.find((item) => item.id === id)!.weight;
+    expect(weight("legal")).toBeGreaterThan(weight("fegatello"));
+  });
+
+  it("draws the colour first, so that a single trap does not make one colour rare", () => {
+    const white = TRAPS.filter((candidate) => candidate.side === "w").slice(0, 3);
+    const black = TRAPS.find((candidate) => candidate.side === "b")!;
+    const list = items([], [...white.map((candidate) => candidate.id), black.id]);
+    let blackRounds = 0;
+    for (let draw = 0; draw < 100; draw += 1) if (drawRound(list, null, () => (draw + 0.5) / 100).item.color === "b") blackRounds += 1;
+    expect(blackRounds).toBeGreaterThanOrEqual(45);
+    expect(blackRounds).toBeLessThanOrEqual(55);
+  });
+
   it("accepts the moves of every favourite reaching the position, and follows the one chosen", () => {
     const list = items(["Italian Game", "Scotch Game"], []);
     const round = startRound(byId(list, "Italian"));
