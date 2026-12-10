@@ -72,8 +72,8 @@
 /* Desktop: the back button floats in the empty margin above the gauge (icon only) instead of cropping 42 px of height from the board. */
 @media (min-width: 901px) and (pointer: fine), (pointer: coarse) and (min-width: 1000px) and (min-aspect-ratio: 6/5) {
   /* Board screens (Review, Training): the bar floats so the board keeps its height; the board size leaves the player's name below it. The Review is mounted behind the other tabs, hence the tab test. */
-  .app-shell:has(.review-layout) .app-view:is([data-tab="results"], [data-tab="training"]) .back-bar { position:absolute; top:0; left:8px; z-index:5; padding:0; }
-  .app-shell:has(.review-layout) .app-view:is([data-tab="results"], [data-tab="training"]) .back-bar-button { min-height: 26px; padding:0 4px; }
+  .app-shell:has(.review-layout) .app-view:is([data-tab="results"], [data-tab="training"]) .back-bar:not(.settings-overlay *) { position:absolute; top:0; left:8px; z-index:5; padding:0; }
+  .app-shell:has(.review-layout) .app-view:is([data-tab="results"], [data-tab="training"]) .back-bar:not(.settings-overlay *) .back-bar-button { min-height: 26px; padding:0 4px; }
 }
 /* =========================================================
    ITERATION 23 — Evaluation bar and comparative Review (White / Black, per phase)
