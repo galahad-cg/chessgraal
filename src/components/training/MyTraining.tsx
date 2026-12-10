@@ -71,7 +71,7 @@ export function DrillEntry({ favorites, busy, onStart }: { favorites: Favorites;
       <article className="training-queue-item is-selected">
         <div>
           <strong>{L("Mes favoris", "My favourites")}</strong>
-          <span>{L(`${count} favori(s) · série de ${DRILL_ROUNDS}, sans annoncer ce que tu affrontes`, `${count} favourite(s) · a series of ${DRILL_ROUNDS}, without saying what you are facing`)}</span>
+          <span>{L(`${count} favori(s) : ${favorites.openings.length} ouverture(s), ${favorites.traps.length} piège(s) · série de ${DRILL_ROUNDS}, sans annoncer ce que tu affrontes`, `${count} favourite(s): ${favorites.openings.length} opening(s), ${favorites.traps.length} trap(s) · a series of ${DRILL_ROUNDS}, without saying what you are facing`)}</span>
           <span>{L(`Blancs : ${summary.white} · Noirs : ${summary.black}`, `White: ${summary.white} · Black: ${summary.black}`)}</span>
         </div>
         <button type="button" className="primary-button" disabled={busy} onClick={onStart}><Play size={16} aria-hidden="true" />{L("Lancer", "Start")}</button>
