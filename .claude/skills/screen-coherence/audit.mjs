@@ -197,6 +197,8 @@ async function run(label, viewport) {
   await page.addStyleTag({ content: NO_SCROLLBAR });
   await page.setViewportSize(VIEWPORTS.desktop);
   await tryClick(page.getByRole("button", { name: "Entraînement" }));
+  // A reload reopens the Training tab that was shown (Workshops here): go back to “Mon jeu”, where the exercise button lives.
+  await tryClick(page.getByRole("tab", { name: "Mon jeu" }));
   // The session opened above is unfinished: the home screen may offer to resume it instead.
   await tryClick(page.getByRole("button", { name: /^(Mes erreurs|Reprendre) ·/ }));
   await tryClick(page.locator(".exercise-actions button").filter({ hasText: "?" }));

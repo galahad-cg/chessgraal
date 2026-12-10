@@ -25,4 +25,4 @@ The driver imports `legall.pgn` (a 7-move game), analyses it (Stockfish WASM, du
 - Training stays at 0 exercises until the "Mes parties" selector is set to a player name from the PGN (here "Adv").
 - The file field does not exist before clicking "Importer"; the PGN is pasted into the `textarea`.
 - A PGN with an illegal move gives "Aucune partie PGN valide trouvée" with no other error: validate the PGN with chess.js.
-- Moves are played with the mouse. For Black the board is flipped; the driver's coordinates assume a 1280×900 window (87.5 px squares from x=161, y=100). Another size or another side to move: recompute.
+- Moves are played with the mouse. For Black the board is flipped; the driver reads the board rectangle from the page, so any window size works; `--white` when the player has White. Before the hints it answers “?” and draws one arrow (step 2 “Valider”), unless `--no-prelude`, `--trace` or `--validate` is given.

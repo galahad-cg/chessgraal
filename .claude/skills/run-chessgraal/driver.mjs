@@ -72,9 +72,22 @@ if (process.argv.includes("--sleep")) { // 5 clicks on the avatar: Galahad falls
   await browser.close(); process.exit(0);
 }
 
-// Preliminary question “Que ferait l’adversaire ?”: an answer unlocks the hints and the board
-const prelude = page.getByRole("button", { name: "Autre réponse" });
-if (await prelude.count()) { await prelude.click(); await page.waitForTimeout(1500); }
+// Preliminary questions: step 1 “Choisis une réponse” (A, B, C or “?”), then step 2 “Trace les flèches” (right-drag, then “Valider”). Hints and the board unlock after them.
+// The driver answers “?” and draws one arrow so that the rest of the flow works; --trace / --validate / --answer below take over when given (--no-prelude: leave the exercise untouched).
+const squareCentre = async (sq) => { const b = await page.locator(`[data-square="${sq}"]`).boundingBox(); return b && { x: b.x + b.width / 2, y: b.y + b.height / 2 }; };
+const drawArrow = async (from, to) => {
+  const a = await squareCentre(from), z = await squareCentre(to);
+  await page.mouse.move(a.x, a.y); await page.mouse.down({ button: "right" }); await page.mouse.move(z.x, z.y, { steps: 5 }); await page.mouse.up({ button: "right" });
+  await page.waitForTimeout(300);
+};
+if (!process.argv.includes("--no-prelude")) {
+  const unknown = page.locator(".exercise-actions button").filter({ hasText: "?" });
+  if (await unknown.count()) { await unknown.click(); await page.waitForTimeout(1500); }
+  if (!arg("trace", "") && !process.argv.includes("--validate")) {
+    const validate = page.getByRole("button", { name: /^Valider/ });
+    if (await validate.count()) { await drawArrow("d6", "e5"); await validate.click(); await page.waitForTimeout(2500); }
+  }
+}
 // --no-hints: no hint (hint 2 names the theme and removes “Pourquoi ça marche ?”)
 for (let i = 1; i <= (process.argv.includes("--no-hints") ? 0 : 2); i++) { // the 3rd click on “Indice” gives the solution (see --solution)
   await page.getByRole("button", { name: /Indice/ }).click();
@@ -101,11 +114,16 @@ if (process.argv.includes("--solution")) {
 if (arg("resize", "")) { const [w, h] = arg("resize", "").split("x").map(Number); await page.setViewportSize({ width: w, height: h }); await page.waitForTimeout(800); }
 // --pre B: answers (key press) the question asked before playing, e.g. “Vois-tu un signal tactique ?”.
 if (arg("pre", "")) { await page.keyboard.press(arg("pre", "").toLowerCase()); await page.waitForTimeout(1500); }
-// Flipped board (Black at the bottom): files h→a from left to right, ranks 1→8 from top to bottom; 87.5 px squares from (161,100).
+// Flipped board (Black at the bottom): files h→a from left to right, ranks 1→8 from top to bottom. The board rectangle is read from the page (it depends on the window size).
 const white = process.argv.includes("--white"); // the player being worked on has White: board not flipped
+const geo = await page.evaluate(() => {
+  const r = [...document.querySelectorAll("[data-square]")].map((e) => e.getBoundingClientRect());
+  const x = Math.min(...r.map((b) => b.x)), y = Math.min(...r.map((b) => b.y));
+  return { x, y, s: (Math.max(...r.map((b) => b.right)) - x) / 8 };
+});
 const at = (sq) => {
   const file = sq.charCodeAt(0) - 97, rank = Number(sq[1]) - 1;
-  return { x: 161 + ((white ? file : 7 - file) + 0.5) * 87.5, y: 100 + ((white ? 7 - rank : rank) + 0.5) * 87.5 };
+  return { x: geo.x + ((white ? file : 7 - file) + 0.5) * geo.s, y: geo.y + ((white ? 7 - rank : rank) + 0.5) * geo.s };
 };
 if (play) {
   const from = at(play.slice(0, 2));
