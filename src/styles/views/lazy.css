@@ -2649,3 +2649,9 @@ button.step-button:not(#_):disabled { opacity: .35; cursor: not-allowed; }
 }
 
 .inspector-session-slot { display: contents; }
+/* Favourites card: the mixed series button is for the phone (the workshop hub is on screen on a large display); the note replaces it there. */
+.training-queue-item .drill-mobile-only { display: none; }
+@media (max-width: 900px), (pointer: coarse) and ((max-width: 999.98px) or (not (min-aspect-ratio: 6/5))) {
+  .training-queue-item .drill-mobile-only { display: inline-flex; }
+  .training-queue-item .drill-desktop-note { display: none; }
+}
