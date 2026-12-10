@@ -2188,6 +2188,10 @@ button.step-button:not(#_):disabled { opacity: .35; cursor: not-allowed; }
   :is(.library-open.is-open, .library-import-button, .position-icon-button, .library-menu-trigger, .position-loaded-close, .close-button, .back-bar-button) { min-width: 44px; }
   /* The 44 px round button replaces the 36 px text one in a bar that keeps its old height (the button overflows it by 2 px): no shift of what lies below. */
   .back-bar { align-items: flex-start; height: calc(6px + var(--tap-s)); padding-top: 0; }
+  /* Touch screens: back and close are a bare chevron / cross (the 44 px hit area stays), the round pastille is for the desktop where it floats over the board. */
+  :is(.back-bar-button, .close-button) { border-color: transparent; background: transparent; }
+  :is(.back-bar-button, .close-button):active { background: var(--app-surface-2); }
+  .back-bar-button { margin-left: -10px; }
 }
 @media (max-width: 900px) {
   .training-focus-sessions { gap: 8px; }
