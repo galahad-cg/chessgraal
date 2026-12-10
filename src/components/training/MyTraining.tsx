@@ -1,5 +1,6 @@
-import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
+import { useContext, useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import { createPortal } from "react-dom";
+import { SessionStrip, SessionStripSlot } from "./SessionStrip";
 import { Chess } from "chess.js";
 import { ArrowRight, Play, RotateCcw, Shuffle } from "lucide-react";
 import { Chessboard } from "react-chessboard";
@@ -98,6 +99,7 @@ export default function MyTraining({ stage = null, backLabel, onExit, onBack, sc
   onBack?: (back: { label: string; go: () => void } | null) => void;
 }) {
   const settings = useSettings();
+  const stripSlot = useContext(SessionStripSlot);
   const pieces = useMemo(() => boardPiecesForTheme(settings.pieceTheme), [settings.pieceTheme]);
   const [families, setFamilies] = useState<BookFamily[] | null>(null);
   const [play, setPlay] = useState<Play | null>(null);
@@ -315,10 +317,11 @@ export default function MyTraining({ stage = null, backLabel, onExit, onBack, sc
   return (
     <div className="theme-exercises calc-session trap-session drill-session">
       {stage && createPortal(board, stage)}
+      {stripSlot && createPortal(<SessionStrip wording={L("Manche ", "Round ")} now={play.number} total={DRILL_ROUNDS} />, stripSlot)}
       <div className="training-card-heading trap-heading">
         <div>
           <h3>{scope === "traps" ? L("Série de pièges", "Mixed traps") : scope === "mine-openings" ? L("Mes favoris · ouvertures", "My favourites · openings") : scope === "mine-traps" ? L("Mes favoris · pièges", "My favourites · traps") : L("Mes favoris", "My favourites")}</h3>
-          <p>{L(`Manche ${play.number} sur ${DRILL_ROUNDS} · tu joues les `, `Round ${play.number} of ${DRILL_ROUNDS} · you play `)}{camp(color)}</p>
+          <p>{L("Tu joues les ", "You play ")}{camp(color)}</p>
         </div>
       </div>
       <CoachSays white={color === "w"} text={coach.text} tone={coach.tone} mood={coach.mood} />

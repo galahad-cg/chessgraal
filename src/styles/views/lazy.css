@@ -1673,8 +1673,11 @@ details.settings-column[open]::details-content { block-size: auto; }
   .exercise-panel-workspace .trap-session .calc-choices { justify-content: flex-end; }
   .exercise-panel-workspace .trap-session .trap-heading p { margin: 0; min-width: 0; overflow: hidden; font-size: var(--fs-s); text-overflow: ellipsis; white-space: nowrap; }
   /* During an exercise: no tabs (Queue, Themes…), they stay on the first page; only “1/10” sits above Galahad's head. */
-  .exercise-panel-workspace:not(.training-home) .inspector-tabs, .exercise-panel-workspace:not(.training-home) .training-inspector > [role="tablist"] { display: none; }
+  .exercise-panel-workspace:not(.training-home) .inspector-tabs, .exercise-panel-workspace:not(.training-home) .training-inspector > [role="tablist"], .exercise-panel-workspace .training-inspector:has(.drill-session) :is(.inspector-tabs, [role="tablist"]) { display: none; }
   .exercise-panel-workspace .review-live-workspace { position: relative; }
+  /* Drill session (favourites): the heading keeps the left of the band, the counter takes the right. */
+  .exercise-panel-workspace .training-inspector:has(.drill-session) .inspector-session { left: 52%; }
+  .exercise-panel-workspace .calc-session.drill-session > .trap-heading { padding-right: calc(48% + var(--coach-pad)); }
   /* Progress badge: exercise number in bold, total discreet, and a thin gauge below. */
   /* It sits in the 32 px band above the board that the coach area already reserves (48 px bottom padding): where the Review shows the player name and captured pieces. */
   .exercise-panel-workspace .inspector-session { position: absolute; z-index: 1; left: var(--edge, 8px); right: var(--edge, 8px); top: calc(var(--coach-slot) - 32px); height: 32px; display: flex; flex-direction: row; align-items: center; gap: 12px; width: auto; margin: 0; padding: 0; border: 0; background: none; pointer-events: none; }
@@ -1686,10 +1689,11 @@ details.settings-column[open]::details-content { block-size: auto; }
   .training-center { padding-inline: 0; }
   /* Galahad is at the top, as in Review and Position: the (hidden) tab bar's 49 px stay empty, so his head and bubble keep the same X and Y whatever the screen.
      The “Exercise N/M” count and its gauge sit in that band, not clickable. */
-  .exercise-panel-workspace:not(.training-home) .training-inspector::before { content: ""; flex: 0 0 49px; }
+  .exercise-panel-workspace:not(.training-home) .training-inspector::before, .exercise-panel-workspace .training-inspector:has(.drill-session)::before { content: ""; flex: 0 0 49px; }
+  .exercise-panel-workspace .training-inspector:has(.drill-session) :is(.inspector-tabs, [role="tablist"]) { display: none; }
   /* No scrollbar gutter in the exercise panel (it still scrolls): it would take 10 px on the right and make the bubble narrower than in Review and Position. */
   .exercise-panel-workspace:not(.training-home) .training-inspector-content { scrollbar-gutter: auto; scrollbar-width: none; }
-  .exercise-panel-workspace:not(.training-home) .training-inspector .inspector-session { position: absolute; z-index: 1; top: 0; left: 14px; right: 14px; height: 49px; display: flex; flex-direction: row; align-items: center; gap: 12px; width: auto; margin: 0; pointer-events: none; }
+  .exercise-panel-workspace:not(.training-home) .training-inspector .inspector-session, .exercise-panel-workspace .training-inspector:has(.drill-session) .inspector-session { position: absolute; z-index: 1; top: 0; left: 14px; right: 14px; height: 49px; display: flex; flex-direction: row; align-items: center; gap: 12px; width: auto; margin: 0; pointer-events: none; }
 }
 /* “Exercise N/M · Level X” pill and its gauge on one row, same look on phone and computer. */
 .exercise-panel-workspace .training-inspector .inspector-session > div:first-child { flex: 0 1 auto; min-width: 0; }
@@ -2645,3 +2649,5 @@ button.step-button:not(#_):disabled { opacity: .35; cursor: not-allowed; }
   .app-shell .candidate-fold { min-height: var(--tap-l); }
   .app-shell :is(.game-review-layout, .position-moves, .exercise-panel-workspace) button:is([aria-keyshortcuts="ArrowLeft"], [aria-keyshortcuts="ArrowRight"]) { height: var(--tap-l); }
 }
+
+.inspector-session-slot { display: contents; }

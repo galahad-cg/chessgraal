@@ -62,6 +62,7 @@ import { clearPausedSession, clearPausedWorkshop, loadPausedSession, loadPausedW
 import { SESSION_STORAGE_KEY, readSessions, sessionEnd, type SessionRecord } from "./trainingSessions";
 import { rememberReminderWeakness, resyncTrainingReminder } from "../../lib/trainingReminder";
 import { SegmentedControl } from "../SegmentedControl";
+import { SessionStrip, SessionStripSlot } from "./SessionStrip";
 
 const WEEKLY_GOAL = 50;
 const FOCUS_ICON: Record<string, typeof Crown> = { endgame: Crown, opening: BookOpen };
@@ -112,6 +113,7 @@ function TrainingCenter({ active = true, sessionRequest = null, onOpenGame, onBa
   const [lastAtelier, setLastAtelier] = useState<AtelierId>(() => { const saved = readSavedTab(); return isAtelier(saved) ? saved : "puzzles"; });
   /** Location, in the large zone on the left, where the Traps workshop places its board. */
   const [calcStage, setCalcStage] = useState<HTMLElement | null>(null);
+  const [stripSlot, setStripSlot] = useState<HTMLElement | null>(null);
   const [lastBilan, setLastBilan] = useState<BilanId>(() => { const saved = readSavedTab(); return isBilan(saved) ? saved : "progress"; });
   useEffect(() => {
     // An exercise needs the move it was opened from: it is not restored.
@@ -564,11 +566,9 @@ function TrainingCenter({ active = true, sessionRequest = null, onOpenGame, onBa
       {!activeMove && sessionActive && shownTab !== "puzzles" && shownTab !== "finales" && shownTab !== "traps" && shownTab !== "openings" && <div className="training-toolbar">
         <button className="secondary-button" type="button" onClick={quitSession}><X size={16} aria-hidden="true" />{t("training.quit")}</button>
       </div>}
-      {sessionActive && <div className="inspector-session" aria-live="polite">
-        <div><strong><span className="session-wording">{L("Exercice ", "Exercise ")}</span><b className="session-now">{sessionOffset + sessionIndex + 1}</b><span className="session-total">/{sessionOffset + sessionItems.length}</span>{sessionMove && <span className="session-wording">{sessionMove.puzzle ? ` · ${L("Problème", "Puzzle")} ${sessionMove.puzzle.rating}` : sessionMove.endgame ? ` · ${L("Finale", "Endgame")} ${ENDGAME_GOAL_LABELS[sessionMove.endgame.goal].toLowerCase()}` : sessionMove.repertoire ? ` · ${L("Répertoire", "Repertoire")}` : ` · ${L("Niveau", "Level")} ${difficultyOf({ classification: sessionMove.classification, cpLoss: sessionMove.cpLoss, missedMate: sessionMove.tacticalMotifs?.some((motif) => motif.type === "missed-mate") })}`}</span>}</strong></div>
-        <div className="training-session-progress"><i style={{ width: `${((sessionOffset + sessionIndex + 1) / (sessionOffset + sessionItems.length)) * 100}%` }} /></div>
-      </div>}
-      <div className="inspector-tab-content training-inspector-content" role="tabpanel">{tabContent}</div>
+      {sessionActive && <SessionStrip wording={L("Exercice ", "Exercise ")} now={sessionOffset + sessionIndex + 1} total={sessionOffset + sessionItems.length} extra={sessionMove && <span className="session-wording">{sessionMove.puzzle ? ` · ${L("Problème", "Puzzle")} ${sessionMove.puzzle.rating}` : sessionMove.endgame ? ` · ${L("Finale", "Endgame")} ${ENDGAME_GOAL_LABELS[sessionMove.endgame.goal].toLowerCase()}` : sessionMove.repertoire ? ` · ${L("Répertoire", "Repertoire")}` : ` · ${L("Niveau", "Level")} ${difficultyOf({ classification: sessionMove.classification, cpLoss: sessionMove.cpLoss, missedMate: sessionMove.tacticalMotifs?.some((motif) => motif.type === "missed-mate") })}`}</span>} />}
+      <div className="inspector-session-slot" ref={setStripSlot} />
+      <div className="inspector-tab-content training-inspector-content" role="tabpanel"><SessionStripSlot.Provider value={stripSlot}>{tabContent}</SessionStripSlot.Provider></div>
     </aside>;
   }
 
