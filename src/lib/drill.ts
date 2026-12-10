@@ -79,9 +79,14 @@ export function drillItems(favorites: Favorites, families: readonly BookFamily[]
   return [...openings, ...traps];
 }
 
-const trapItem = (trap: Trap, progress: TrapProgress, boost = 1): TrapItem => {
+/** The trap was played flawlessly last time (or at least once, for older entries). */
+const trapKnown = (trap: Trap, progress: TrapProgress): boolean => {
   const entry = progress[trap.id];
-  const known = Boolean(entry && (entry.lastClean ?? entry.clean > 0));
+  return Boolean(entry && (entry.lastClean ?? entry.clean > 0));
+};
+
+const trapItem = (trap: Trap, progress: TrapProgress, boost = 1): TrapItem => {
+  const known = trapKnown(trap, progress);
   const tree = buildTree(trapLines(trap).map(({ line }) => ({ eco: "", name: trap.id, moves: line })));
   return { kind: "trap", id: trap.id, color: trap.side, trap, tree, weight: (known ? 1 : WEAK_WEIGHT) * boost };
 };
@@ -92,6 +97,14 @@ const HEARTED_BOOST = 3;
 /** The mixed series of traps: every trap, either side, the hearted ones and those not yet mastered coming up more often. */
 export function trapDrillItems(favorites: Favorites, progress: TrapProgress): TrapItem[] {
   return TRAPS.map((trap) => trapItem(trap, progress, favorites.traps.includes(trap.id) ? HEARTED_BOOST : 1));
+}
+
+/** How many favourites are worth a review: an opening (either side) that is new or due, a trap not yet played flawlessly. Needs no opening book. */
+export function favoritesToReview(favorites: Favorites, study: OpeningStudy, progress: TrapProgress, now: number): number {
+  const openings = favorites.openings.filter((favorite) =>
+    (["w", "b"] as const).some((color) => studyStatus(study, favoriteId({ ...favorite, color }), now) !== "solid")).length;
+  const traps = TRAPS.filter((trap) => favorites.traps.includes(trap.id) && !trapKnown(trap, progress)).length;
+  return openings + traps;
 }
 
 /** What the series is made of: how many items for each colour. */

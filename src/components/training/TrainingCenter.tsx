@@ -27,7 +27,9 @@ import { useDailyPuzzle } from "./useDailyPuzzle";
 import EndgameTrainer from "./EndgameTrainer";
 import TrapTrainer from "./TrapTrainer";
 import OpeningLearner from "./OpeningLearner";
-import { DRILL_ROUNDS } from "../../lib/drill";
+import { DRILL_ROUNDS, favoritesToReview } from "../../lib/drill";
+import { loadOpeningStudy } from "../../lib/openingBook";
+import { loadTrapProgress } from "../../lib/traps";
 import { loadFavorites } from "../../lib/favorites";
 import RepertoireTrainer from "./RepertoireTrainer";
 import { loadRepertoireState, pickRepertoire, repertoireToMove } from "../../lib/repertoire";
@@ -662,10 +664,12 @@ function TrainingCenter({ active = true, sessionRequest = null, onOpenGame, onBa
   /** “Ateliers” hub: a mixed session of problems or endgames, the problem of the day, the timer, the openings and the traps. The same buttons on every workshop tab (the central card never changes from one tab to the next). */
   /** “My favourites” (the favourite openings and traps): launched from the hub, offered only when there are favourites. */
   function myTrainingButton() {
-    const { openings, traps } = loadFavorites();
-    if (openings.length + traps.length === 0) return null;
-    return <button type="button" className="secondary-button" title={L("Série d’entraînement sur tes ouvertures et pièges favoris", "Training series on your favourite openings and traps")} aria-label={L("Mes favoris", "My favourites")}
-      onClick={() => { selectTab("openings"); setAutoStart("openings"); }}><BookOpen size={16} aria-hidden="true" />{L("Mes favoris", "My favourites")} · {DRILL_ROUNDS}</button>;
+    const favorites = loadFavorites();
+    if (favorites.openings.length + favorites.traps.length === 0) return null;
+    const due = favoritesToReview(favorites, loadOpeningStudy(), loadTrapProgress(), Date.now());
+    const title = L(`Série de ${DRILL_ROUNDS} manches sur tes ouvertures et pièges favoris · ${due ? `${due} à revoir` : "tout est su"}`, `Series of ${DRILL_ROUNDS} rounds on your favourite openings and traps · ${due ? `${due} to review` : "all known"}`);
+    return <button type="button" className="secondary-button" title={title} aria-label={L("Mes favoris", "My favourites")}
+      onClick={() => { selectTab("openings"); setAutoStart("openings"); }}><BookOpen size={16} aria-hidden="true" />{L("Mes favoris", "My favourites")}{due > 0 && ` · ${due}`}</button>;
   }
   function trapsButton() {
     return <button type="button" className="secondary-button" title={L("Série mixte de pièges d’ouverture, à déjouer ou à tendre", "Mixed series of opening traps, to avoid or to set")} aria-label={L("Pièges d’ouverture", "Opening traps")}

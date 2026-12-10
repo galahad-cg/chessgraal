@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { Chess } from "chess.js";
-import { DRILL_MAX_PLIES, acceptedMoves, drawRound, drillItems, drillSummary, linkedTraps, opponentMove, retarget, roundOver, startRound, trapDrillItems, type DrillItem } from "../lib/drill";
-import { buildFamilies } from "../lib/openingBook";
+import { DRILL_MAX_PLIES, acceptedMoves, drawRound, drillItems, drillSummary, favoritesToReview, linkedTraps, opponentMove, retarget, roundOver, startRound, trapDrillItems, type DrillItem } from "../lib/drill";
+import { buildFamilies, type OpeningStudy } from "../lib/openingBook";
 import { TRAPS } from "../lib/traps";
 
 const line = (name: string, moves: string) => ({ eco: "C50", name, moves: moves.split(" ") });
@@ -16,6 +16,15 @@ const byId = (list: DrillItem[], part: string) => list.find((item) => item.id.in
 const trap = TRAPS.find((candidate) => candidate.parades?.length && candidate.side === "w")!;
 
 describe("drill", () => {
+  it("counts the favourites worth a review: new or due openings (either side), traps not yet played flawlessly", () => {
+    const favorites = { openings: [{ color: "w" as const, family: "Italian Game", variation: null }, { color: "w" as const, family: "Scotch Game", variation: null }], traps: ["blackburne", "legal"] };
+    expect(favoritesToReview(favorites, {}, {}, 0)).toBe(4);
+    const solid = { streak: 3, attempts: 3, intervalDays: 8, dueAt: new Date(10 * 86400000).toISOString() } as OpeningStudy[string];
+    const study: OpeningStudy = { "w|Italian Game|*": solid, "b|Italian Game|*": solid };
+    const progress = { blackburne: { clean: 1, played: 1, last: "", lastClean: true } };
+    expect(favoritesToReview(favorites, study, progress, 0)).toBe(2);
+    expect(favoritesToReview({ openings: [], traps: [] }, {}, {}, 0)).toBe(0);
+  });
   it("trains a favourite opening with both colours, and only the traps that were hearted", () => {
     const book = buildFamilies([line("Italian Game", "e4 e5 Nf3 Nc6 Bc4 Bc5")]);
     const hearted = { openings: [{ color: "w" as const, family: "Italian Game", variation: null }], traps: ["blackburne"] };
