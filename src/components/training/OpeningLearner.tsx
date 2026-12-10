@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import { createPortal } from "react-dom";
 import { Chess } from "chess.js";
-import { FastForward, Flag, Play, RotateCcw } from "lucide-react";
+import { ChevronDown, ChevronRight, FastForward, Flag, Play, RotateCcw } from "lucide-react";
 import { Chessboard } from "react-chessboard";
 import { MoveStripBar, lineStripItems } from "../MoveStrip";
 import CoachSays from "./CoachSays";
@@ -111,6 +111,7 @@ export default function OpeningLearner({ stage = null, busy = false, focus = nul
   const [selected, setSelected] = useState<{ family: BookFamily; variation: string | null } | null>(null);
   const [session, setSession] = useState<Session | null>(null);
   const [drilling, setDrilling] = useState<false | Scope>(false);
+  const [dueOpen, setDueOpen] = useState(false);
   const { annotatedSquares, toggleSquareAnnotation, clearAnnotations } = useSquareAnnotations();
   const { playBoardSound } = useBoardSound(true, 1.0);
   const lease = useRef<EngineLease | null>(null);
@@ -456,7 +457,7 @@ export default function OpeningLearner({ stage = null, busy = false, focus = nul
   const shown: { family: BookFamily; favorite: OpeningFavorite | null }[] = [...hearted, ...others.map((family) => ({ family, favorite: null }))].slice(0, 60);
   const toggle = (favorite: OpeningFavorite) => setFavorites(toggleOpeningFavorite(favorite));
   const toggleTrap = (id: string) => setFavorites(toggleTrapFavorite(id));
-  const dueList = dueStudies(study, now).slice(0, 3).flatMap((id) => {
+  const dueList = dueStudies(study, now).flatMap((id) => {
     const [side, familyId, variation] = id.split("|");
     const family = all.find((candidate) => candidate.id === familyId);
     return family && (side === "w" || side === "b") ? [{ id, family, side: side as Color, variation: variation === "*" ? null : variation }] : [];
@@ -483,15 +484,29 @@ export default function OpeningLearner({ stage = null, busy = false, focus = nul
       {/* The search stays right under the counters: its place does not depend on how many favourites or reviews there are. */}
       {!selected && <SearchField value={search} onChange={setSearch} label={L("Chercher une ouverture", "Search an opening")} placeholder={L("Chercher parmi toutes les ouvertures…", "Search among all openings…")} clearLabel={L("Effacer la recherche", "Clear the search")} />}
       {!selected && !query && <DrillEntry favorites={favorites} kind="openings" busy={busy} onStart={setDrilling} />}
+      {/* Reviews due: one folded line however many there are, so the list below never gets pushed down. */}
       {!selected && !query && dueList.length > 0 && (
-        <div className="training-queue">
-          {dueList.map((entry) => (
-            <article key={entry.id} className="training-queue-item is-selected">
-              <div><strong>{openingName(entry.family.id)} · {camp(entry.side)}</strong><span>{L("À revoir aujourd'hui", "Due for review")} · {variationLabel(entry.variation)}</span></div>
-              <button type="button" className="secondary-button" disabled={busy} onClick={() => begin(entry.family, entry.variation, entry.side)}><Play size={16} aria-hidden="true" />{L("Revoir", "Review")}</button>
-            </article>
-          ))}
-        </div>
+        <section className={`theme-group linked-traps${dueOpen ? " is-open" : ""}`}>
+          <button type="button" className="theme-group-head" aria-expanded={dueOpen} onClick={() => setDueOpen(!dueOpen)}>
+            {dueOpen ? <ChevronDown size={16} aria-hidden="true" /> : <ChevronRight size={16} aria-hidden="true" />}
+            <span className="theme-group-titles">
+              <strong>{L("À revoir aujourd'hui", "Due for review")}</strong>
+              <span>{dueList.length}</span>
+            </span>
+          </button>
+          {dueOpen && (
+            <div className="theme-group-body">
+              <div className="training-queue">
+                {dueList.map((entry) => (
+                  <article key={entry.id} className="training-queue-item">
+                    <div><strong>{openingName(entry.family.id)} · {camp(entry.side)}</strong><span>{variationLabel(entry.variation)}</span></div>
+                    <button type="button" className="secondary-button" disabled={busy} onClick={() => begin(entry.family, entry.variation, entry.side)}><Play size={16} aria-hidden="true" />{L("Revoir", "Review")}</button>
+                  </article>
+                ))}
+              </div>
+            </div>
+          )}
+        </section>
       )}
       {selected ? (
         <div className="training-queue">
