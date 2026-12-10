@@ -103,7 +103,7 @@ export default function EndgameTrainer({ busy, onStart, resume }: Props) {
                       <span>{L(`${family.drills.length} positions · ${mastered} acquise(s)`, `${family.drills.length} positions · ${mastered} mastered`)}</span>
                     </span>
                   </button>
-                  <button type="button" className="secondary-button" disabled={busy} title={`${L("Séance aléatoire", "Random session")} · ${family.label.toLowerCase()}`} onClick={() => start(family.id)}><Shuffle size={16} aria-hidden="true" />{L("Séance aléatoire", "Random session")}</button>
+                  <button type="button" className="secondary-button" disabled={busy} title={`${L("Séance aléatoire", "Random session")} · ${family.label.toLowerCase()}`} onClick={() => start(family.id)}><Shuffle size={16} aria-hidden="true" />{L("Aléatoire", "Random")}</button>
                 </div>
                 {expanded && (
                   <div className="theme-group-body">
