@@ -1002,7 +1002,12 @@ body.arrow-dragging [data-piece][style*="grabbing"] { opacity: 0 !important; }
 .settings-overlay .settings-dialog-heading.settings-licenses-heading { align-items: center; justify-content: flex-start; }
 .settings-overlay .settings-dialog-heading.settings-licenses-heading h2 { position: static; width: auto; height: auto; flex: 1; margin: 0; overflow: visible; clip-path: none; white-space: normal; font-size: var(--fs-xl); }
 .settings-overlay .settings-licenses-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
-.settings-overlay .back-bar { padding: 0; margin-left: -6px; }
+/* Back and close are the same round button (the shared .close-button look), the back one showing only its chevron (its label stays the accessible name). */
+.settings-overlay .back-bar { padding: 0; margin-left: 0; }
+.settings-overlay .back-bar-button { justify-content: center; width: 32px; height: 32px; min-height: 0; padding: 0; gap: 0; border: 1px solid var(--app-border); border-radius: 50%; background: var(--app-surface-2); color: var(--app-text); }
+.settings-overlay .back-bar-button span { display: none; }
+.settings-overlay .back-bar-button svg { color: inherit; }
+@media (hover: hover) { .settings-overlay .back-bar-button:hover { background: var(--app-surface-raised); color: var(--app-text); } }
 .settings-overlay .settings-licenses { margin: 12px 0 0; font-size: var(--fs-m); line-height: 1.5; }
 .settings-overlay .settings-licenses p { margin: 0 0 12px; opacity: .85; }
 .settings-overlay .settings-licenses dl { margin: 0 0 12px; display: grid; gap: 10px; }
@@ -2180,8 +2185,8 @@ button.step-button:not(#_):disabled { opacity: .35; cursor: not-allowed; }
   :is(.primary-button, .secondary-button, .danger-button, .file-button) { min-height: var(--tap-l); }
 }
 @media (pointer: coarse), (max-width: 900px) {
-  :is(.inspector-tabs button, .theme-group-body button, .library-open, .search-field-input, .select-field, .library-menu-trigger, .position-loaded-close, .close-button, .library-import-button, .library-month button, .chesscom-fetch input, .position-icon-button) { min-height: var(--tap-l); }
-  :is(.library-open.is-open, .library-import-button, .position-icon-button, .library-menu-trigger, .position-loaded-close, .close-button) { min-width: 44px; }
+  :is(.inspector-tabs button, .theme-group-body button, .library-open, .search-field-input, .select-field, .library-menu-trigger, .position-loaded-close, .close-button, .settings-overlay .back-bar-button, .library-import-button, .library-month button, .chesscom-fetch input, .position-icon-button) { min-height: var(--tap-l); }
+  :is(.library-open.is-open, .library-import-button, .position-icon-button, .library-menu-trigger, .position-loaded-close, .close-button, .settings-overlay .back-bar-button) { min-width: 44px; }
 }
 @media (max-width: 900px) {
   .training-focus-sessions { gap: 8px; }
