@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import { createPortal } from "react-dom";
 import { Chess } from "chess.js";
-import { ArrowRight, Play, RotateCcw } from "lucide-react";
+import { ArrowRight, Play, RotateCcw, Shuffle } from "lucide-react";
 import { Chessboard } from "react-chessboard";
 import { MoveStripBar, lineStripItems } from "../MoveStrip";
 import CoachSays from "./CoachSays";
@@ -42,12 +42,18 @@ type Play = {
 };
 type Result = { name: string; color: "w" | "b"; errors: number };
 
-/** `mine`: the favourite openings and traps; `traps`: a mixed series of all the traps. */
-export type Scope = "mine" | "traps";
+/** `mine`: the favourite openings and traps; `mine-openings` / `mine-traps`: only the favourites of that kind; `traps`: a mixed series of all the traps. */
+export type Scope = "mine" | "mine-openings" | "mine-traps" | "traps";
+
+/** The favourites a series draws from. */
+const scopedFavorites = (scope: Scope): Favorites => {
+  const favorites = loadFavorites();
+  return scope === "mine-openings" ? { ...favorites, traps: [] } : scope === "mine-traps" ? { ...favorites, openings: [] } : favorites;
+};
 
 /** Draws round `number` from the favourites as they stand now: what was just missed weighs more. */
 function newRound(families: readonly BookFamily[], number: number, previousId: string | null, scope: Scope): Play | null {
-  const items = scope === "traps" ? trapDrillItems(loadFavorites(), loadTrapProgress()) : drillItems(loadFavorites(), families, loadOpeningStudy(), loadTrapProgress(), Date.now());
+  const items = scope === "traps" ? trapDrillItems(loadFavorites(), loadTrapProgress()) : drillItems(scopedFavorites(scope), families, loadOpeningStudy(), loadTrapProgress(), Date.now());
   if (!items.length) return null;
   return { items, round: drawRound(items, previousId), number, sans: [], errors: 0, hints: 0, shown: false, hint: 0, message: null, recorded: false };
 }
@@ -55,26 +61,32 @@ function newRound(families: readonly BookFamily[], number: number, previousId: s
 /** What the round was, told once it is over. */
 const roundName = ({ round, sans }: Play) => (round.item.kind === "trap" ? trapText(round.item.trap).name : openingName(nameAt(round.item.tree, sans) ?? round.item.favorite.family));
 
-/** Entry to the series, at the top of the Openings and Traps lists. */
-export function DrillEntry({ favorites, busy, onStart }: { favorites: Favorites; busy: boolean; onStart: () => void }) {
+/** Entry to the series, at the top of the Openings and Traps lists: “Start” plays the favourites of this tab, “Mix everything” both kinds. */
+export function DrillEntry({ favorites, kind, busy, onStart }: { favorites: Favorites; kind: "openings" | "traps"; busy: boolean; onStart: (scope: Scope) => void }) {
   const count = favorites.openings.length + favorites.traps.length;
+  const own = favorites[kind].length;
+  const other = count - own;
+  const ownScope: Scope = kind === "openings" ? "mine-openings" : "mine-traps";
   const [families, setFamilies] = useState<BookFamily[]>([]);
   useEffect(() => {
     let cancelled = false;
     void loadOpeningLines().then((lines) => { if (!cancelled) setFamilies(buildFamilies(lines)); }).catch(() => undefined);
     return () => { cancelled = true; };
   }, []);
-  const summary = useMemo(() => drillSummary(drillItems(favorites, families, loadOpeningStudy(), loadTrapProgress(), Date.now())), [favorites, families]);
+  const summary = useMemo(() => drillSummary(drillItems(own ? { ...favorites, [kind === "openings" ? "traps" : "openings"]: [] } : favorites, families, loadOpeningStudy(), loadTrapProgress(), Date.now())), [favorites, families, kind, own]);
   if (!count) return <p className="training-footnote">{L("Touche le cœur d’une ouverture ou d’un piège pour composer ton entraînement.", "Tap the heart of an opening or a trap to build your training.")}</p>;
   return (
     <div className="training-queue">
-      <article className="training-queue-item is-selected">
-        <div>
+      <article className="training-queue-item is-selected" style={{ flexWrap: "wrap" }}>
+        <div style={{ flex: "1 1 220px" }}>
           <strong>{L("Mes favoris", "My favourites")}</strong>
-          <span>{L(`${count} favori(s) : ${favorites.openings.length} ouverture(s), ${favorites.traps.length} piège(s) · série de ${DRILL_ROUNDS}, sans annoncer ce que tu affrontes`, `${count} favourite(s): ${favorites.openings.length} opening(s), ${favorites.traps.length} trap(s) · a series of ${DRILL_ROUNDS}, without saying what you are facing`)}</span>
+          <span>{[favorites.openings.length > 0 && L(`${favorites.openings.length} ouverture(s)`, `${favorites.openings.length} opening(s)`), favorites.traps.length > 0 && L(`${favorites.traps.length} piège(s)`, `${favorites.traps.length} trap(s)`)].filter(Boolean).join(" · ")}{L(` · série de ${DRILL_ROUNDS}, sans annoncer ce que tu affrontes`, ` · a series of ${DRILL_ROUNDS}, without saying what you are facing`)}</span>
           <span>{L(`Blancs : ${summary.white} · Noirs : ${summary.black}`, `White: ${summary.white} · Black: ${summary.black}`)}</span>
         </div>
-        <button type="button" className="primary-button" disabled={busy} onClick={onStart}><Play size={16} aria-hidden="true" />{L("Lancer", "Start")}</button>
+        <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+          {own > 0 && <button type="button" className="primary-button" disabled={busy} onClick={() => onStart(ownScope)}><Play size={16} aria-hidden="true" />{L("Lancer", "Start")}</button>}
+          {other > 0 && <button type="button" className={own > 0 ? "secondary-button" : "primary-button"} disabled={busy} onClick={() => onStart("mine")}><Shuffle size={16} aria-hidden="true" />{L("Tout mélanger", "Mix everything")}</button>}
+        </div>
       </article>
     </div>
   );
@@ -305,7 +317,7 @@ export default function MyTraining({ stage = null, backLabel, onExit, onBack, sc
       {stage && createPortal(board, stage)}
       <div className="training-card-heading trap-heading">
         <div>
-          <h3>{scope === "traps" ? L("Série de pièges", "Mixed traps") : L("Mes favoris", "My favourites")}</h3>
+          <h3>{scope === "traps" ? L("Série de pièges", "Mixed traps") : scope === "mine-openings" ? L("Mes favoris · ouvertures", "My favourites · openings") : scope === "mine-traps" ? L("Mes favoris · pièges", "My favourites · traps") : L("Mes favoris", "My favourites")}</h3>
           <p>{L(`Manche ${play.number} sur ${DRILL_ROUNDS} · tu joues les `, `Round ${play.number} of ${DRILL_ROUNDS} · you play `)}{camp(color)}</p>
         </div>
       </div>

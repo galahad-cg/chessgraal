@@ -39,7 +39,7 @@ import { SegmentedControl } from "../SegmentedControl";
 import FavoriteButton from "./FavoriteButton";
 import LinkedTraps from "./LinkedTraps";
 import { favoriteLines, linkedTraps, openingToReview } from "../../lib/drill";
-import MyTraining, { DrillEntry } from "./MyTraining";
+import MyTraining, { DrillEntry, type Scope } from "./MyTraining";
 import { favoriteId, loadFavorites, toggleOpeningFavorite, toggleTrapFavorite, type OpeningFavorite } from "../../lib/favorites";
 
 type Color = "w" | "b";
@@ -110,7 +110,7 @@ export default function OpeningLearner({ stage = null, busy = false, focus = nul
   const [search, setSearch] = useState("");
   const [selected, setSelected] = useState<{ family: BookFamily; variation: string | null } | null>(null);
   const [session, setSession] = useState<Session | null>(null);
-  const [drilling, setDrilling] = useState(false);
+  const [drilling, setDrilling] = useState<false | Scope>(false);
   const { annotatedSquares, toggleSquareAnnotation, clearAnnotations } = useSquareAnnotations();
   const { playBoardSound } = useBoardSound(true, 1.0);
   const lease = useRef<EngineLease | null>(null);
@@ -129,7 +129,7 @@ export default function OpeningLearner({ stage = null, busy = false, focus = nul
     onStarted?.();
     setSession(null);
     setSelected(null);
-    setDrilling(true);
+    setDrilling("mine");
   }, [autoStart, onStarted]);
 
   const handledFocus = useRef(0);
@@ -170,7 +170,7 @@ export default function OpeningLearner({ stage = null, busy = false, focus = nul
   // Session or selection card: the “‹ Ouvertures” bar leaves it.
   const inSubScreen = inSession || Boolean(selected);
 
-  const running = Boolean(session) || drilling;
+  const running = Boolean(session) || Boolean(drilling);
   useEffect(() => { onRunChange?.(running); return () => onRunChange?.(false); }, [running, onRunChange]);
   useEffect(() => { clearAnnotations(); }, [shownFen, clearAnnotations]);
 
@@ -366,7 +366,7 @@ export default function OpeningLearner({ stage = null, busy = false, focus = nul
     </>
   );
 
-  if (drilling) return <MyTraining stage={stage} backLabel={L("Ouvertures", "Openings")} onBack={onBack} onExit={() => { setDrilling(false); setStudy(loadOpeningStudy()); }} />;
+  if (drilling) return <MyTraining stage={stage} scope={drilling} backLabel={L("Ouvertures", "Openings")} onBack={onBack} onExit={() => { setDrilling(false); setStudy(loadOpeningStudy()); }} />;
 
   if (session && tree) {
     const { family } = session;
@@ -479,7 +479,7 @@ export default function OpeningLearner({ stage = null, busy = false, focus = nul
         <article><span>{L("Ouvertures connues", "Openings in the base")}</span><strong>{families ? all.length : "…"}</strong></article>
         <article><span>{L("Déjà travaillées", "Already studied")}</span><strong>{studied}</strong></article>
       </div>
-      {!selected && <DrillEntry favorites={favorites} busy={busy} onStart={() => setDrilling(true)} />}
+      {!selected && <DrillEntry favorites={favorites} kind="openings" busy={busy} onStart={setDrilling} />}
       {dueList.length > 0 && (
         <div className="training-queue">
           {dueList.map((entry) => (

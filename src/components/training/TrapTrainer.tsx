@@ -27,7 +27,7 @@ import { frenchSan } from "../../lib/reviewFormat";
 import { withPieceReturn } from "../../lib/pieceReturn";
 import ChoiceChips from "../ChoiceChips";
 import FavoriteButton from "./FavoriteButton";
-import MyTraining, { DrillEntry } from "./MyTraining";
+import MyTraining, { DrillEntry, type Scope } from "./MyTraining";
 import { loadFavorites, toggleTrapFavorite } from "../../lib/favorites";
 
 type Mode = "learn" | "practice";
@@ -51,7 +51,7 @@ export default function TrapTrainer({ stage = null, busy = false, autoStart = fa
   const [favorites, setFavorites] = useState(loadFavorites);
   const [listSide, setListSide] = useState<"w" | "b">("w");
   const [session, setSession] = useState<Session | null>(null);
-  const [drilling, setDrilling] = useState<false | "mine" | "traps">(false);
+  const [drilling, setDrilling] = useState<false | Scope>(false);
   useEffect(() => {
     if (!autoStart) return;
     onStarted?.();
@@ -358,7 +358,7 @@ export default function TrapTrainer({ stage = null, busy = false, autoStart = fa
         <article><span>{L("Pièges", "Traps")}</span><strong>{TRAPS.length}</strong></article>
         <article><span>{L("Sus sans faute", "Known without error")}</span><strong>{learned}</strong></article>
       </div>
-      <DrillEntry favorites={favorites} busy={busy} onStart={() => setDrilling("mine")} />
+      <DrillEntry favorites={favorites} kind="traps" busy={busy} onStart={setDrilling} />
       <InspectorTabs
         label={L("Camp des pièges", "Side of the traps")}
         value={listSide}
