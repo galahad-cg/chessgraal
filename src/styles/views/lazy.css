@@ -1118,6 +1118,8 @@ body.arrow-dragging [data-piece][style*="grabbing"] { opacity: 0 !important; }
 /* Problems panel (narrow): the daily puzzle and the timer share the row. */
 .theme-exercises > .training-focus-sessions { margin: 6px 0 0; max-width: none; }
 .theme-exercises > .training-focus-sessions > button { flex-basis: calc((100% - 10px) / 2); }
+/* Two buttons (Problem of the day, Time trial) share the row like the 2-column grids of the other panels, instead of shrinking to their text. */
+.theme-exercises > .training-focus-sessions:has(> :nth-child(2):last-child) > button { flex: 1 1 0; min-width: 0; }
 /* A lone button (the Time trial when the daily puzzle is the main action) keeps its natural width instead of a third of the container. */
 .training-focus-sessions > button:only-child { flex: 0 0 auto; min-width: 150px; }
 /* Settings (drawer, see below). */
