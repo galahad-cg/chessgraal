@@ -2178,8 +2178,10 @@ button.step-button:not(#_):disabled { opacity: .35; cursor: not-allowed; }
   border-color: transparent;
   background: color-mix(in srgb, var(--c-acc) 24%, var(--c-surf));
 }
-/* Also the Review / Choose / Openings-and-traps buttons of the queue cards, which were 1.05:1 against their card. Placed on the home card (--c-surf background): an 8 % tint blended into it; we start from --c-surf3 and outline with an accent hairline (90 % accent: at least 3:1 against the card in the five themes, WCAG 1.4.11). */
-:is(.training-focus-sessions, .training-home-actions, .training-queue-item) .secondary-button { border: 1px solid color-mix(in srgb, var(--c-acc) 90%, var(--c-surf)); background: color-mix(in srgb, var(--c-acc) 14%, var(--c-surf3)); font-weight: 700; }
+:root { --btn-outline-acc: 80%; }
+:root[data-app-scheme="light"] { --btn-outline-acc: 85%; }
+/* Also the Review / Choose / Openings-and-traps buttons of the queue cards, which were 1.05:1 against their card. Placed on the home card (--c-surf background): an 8 % tint blended into it; we start from --c-surf3 and outline with an accent hairline (80 % accent on dark themes, 85 % on light ones: the lowest mix that keeps at least 3:1 against the card in the five themes, WCAG 1.4.11). */
+:is(.training-focus-sessions, .training-home-actions, .training-queue-item) .secondary-button { border: 1px solid color-mix(in srgb, var(--c-acc) var(--btn-outline-acc), var(--c-surf)); background: color-mix(in srgb, var(--c-acc) 14%, var(--c-surf3)); font-weight: 700; }
 :is(.training-focus-sessions, .training-home-actions, .training-queue-item) .secondary-button:hover:not(:disabled) { border-color: var(--c-acc); background: color-mix(in srgb, var(--c-acc) 26%, var(--c-surf3)); }
 :is(.primary-button, .secondary-button, .danger-button, .file-button, .text-button):focus-visible { outline: 2px solid var(--c-acc); outline-offset: 2px; }
 :is(.primary-button, .secondary-button, .danger-button, .file-button):disabled { opacity: .45; cursor: not-allowed; box-shadow: none; }
