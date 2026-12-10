@@ -1123,7 +1123,7 @@ body.arrow-dragging [data-piece][style*="grabbing"] { opacity: 0 !important; }
 /* Settings (drawer, see below). */
 /* The title repeats the active tab and the dialog's name: hidden on screen, kept for screen readers. */
 .settings-overlay .settings-dialog-heading h2 { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-.settings-overlay .settings-dialog-heading { justify-content: flex-end; }
+.settings-overlay .settings-dialog-heading:not(.settings-licenses-heading) { justify-content: flex-end; margin-bottom: 8px; } /* breathing room between the close button and the first group */
 .settings-overlay .game-settings-panel > p { margin: 4px 0 8px; }
 .settings-grid { display: grid; grid-template-columns: 1fr; align-items: start; row-gap: 14px; }
 .settings-group-title { margin: 0 0 8px; font-size: var(--fs-l); letter-spacing: .04em; }
