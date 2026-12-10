@@ -27,7 +27,7 @@ import { openingIdea } from "../../lib/openingIdeas";
 import { buildFamilies, loadOpeningLines, loadOpeningStudy, nameAt, recordOpeningStudy, type BookFamily } from "../../lib/openingBook";
 import { loadTrapProgress, recordTrapResult } from "../../lib/traps";
 import { paradeNote, trapText } from "../../lib/trapsEn";
-import { DRILL_ROUNDS, acceptedMoves, drawRound, drillItems, drillSummary, isSprung, opponentMove, retarget, roundOver, type DrillItem, type DrillRound } from "../../lib/drill";
+import { DRILL_ROUNDS, acceptedMoves, drawRound, drillItems, drillSummary, isSprung, opponentMove, retarget, roundOver, trapDrillItems, type DrillItem, type DrillRound } from "../../lib/drill";
 
 /** Delay before the opponent's reply, to let the move just played be seen. */
 const REPLY_DELAY_MS = 650;
@@ -41,9 +41,12 @@ type Play = {
 };
 type Result = { name: string; color: "w" | "b"; errors: number };
 
+/** `mine`: the favourite openings and traps; `traps`: a mixed series of all the traps. */
+export type Scope = "mine" | "traps";
+
 /** Draws round `number` from the favourites as they stand now: what was just missed weighs more. */
-function newRound(families: readonly BookFamily[], number: number, previousId: string | null): Play | null {
-  const items = drillItems(loadFavorites(), families, loadOpeningStudy(), loadTrapProgress(), Date.now());
+function newRound(families: readonly BookFamily[], number: number, previousId: string | null, scope: Scope): Play | null {
+  const items = scope === "traps" ? trapDrillItems(loadFavorites(), loadTrapProgress()) : drillItems(loadFavorites(), families, loadOpeningStudy(), loadTrapProgress(), Date.now());
   if (!items.length) return null;
   return { items, round: drawRound(items, previousId), number, sans: [], errors: 0, hints: 0, shown: false, hint: 0, message: null, recorded: false };
 }
@@ -77,8 +80,8 @@ export function DrillEntry({ favorites, busy, onStart }: { favorites: Favorites;
 }
 
 /** “My training”: a series of positions from the favourite openings and traps, mixed. `stage`: location of the shared board. */
-export default function MyTraining({ stage = null, backLabel, onExit, onBack }: {
-  stage?: HTMLElement | null; backLabel: string; onExit: () => void;
+export default function MyTraining({ stage = null, backLabel, onExit, onBack, scope = "mine" }: {
+  stage?: HTMLElement | null; backLabel: string; onExit: () => void; scope?: Scope;
   onBack?: (back: { label: string; go: () => void } | null) => void;
 }) {
   const settings = useSettings();
@@ -95,7 +98,7 @@ export default function MyTraining({ stage = null, backLabel, onExit, onBack }: 
     void loadOpeningLines().then((lines) => buildFamilies(lines)).catch(() => []).then((built) => {
       if (cancelled) return;
       setFamilies(built);
-      setPlay(newRound(built, 1, null));
+      setPlay(newRound(built, 1, null, scope));
     });
     return () => { cancelled = true; };
   }, []);
@@ -229,7 +232,7 @@ export default function MyTraining({ stage = null, backLabel, onExit, onBack }: 
           ))}
         </div>
         <div className="calc-choices">
-          <button type="button" className="primary-button" onClick={() => { if (!families) return; setResults([]); setSummary(false); setPlay(newRound(families, 1, null)); }}><RotateCcw size={16} aria-hidden="true" />{L("Relancer", "Start again")}</button>
+          <button type="button" className="primary-button" onClick={() => { if (!families) return; setResults([]); setSummary(false); setPlay(newRound(families, 1, null, scope)); }}><RotateCcw size={16} aria-hidden="true" />{L("Relancer", "Start again")}</button>
         </div>
       </div>
     );
@@ -269,7 +272,7 @@ export default function MyTraining({ stage = null, backLabel, onExit, onBack }: 
   const lastRound = play.number >= DRILL_ROUNDS;
   const next = () => {
     if (lastRound || !families) { setSummary(true); return; }
-    setPlay(newRound(families, play.number + 1, play.round.item.id));
+    setPlay(newRound(families, play.number + 1, play.round.item.id, scope));
   };
 
   return (
@@ -277,7 +280,7 @@ export default function MyTraining({ stage = null, backLabel, onExit, onBack }: 
       {stage && createPortal(board, stage)}
       <div className="training-card-heading trap-heading">
         <div>
-          <h3>{L("Mon entraînement", "My training")}</h3>
+          <h3>{scope === "traps" ? L("Série de pièges", "Mixed traps") : L("Mon entraînement", "My training")}</h3>
           <p>{L(`Manche ${play.number} sur ${DRILL_ROUNDS} · tu joues les `, `Round ${play.number} of ${DRILL_ROUNDS} · you play `)}{camp(color)}</p>
         </div>
       </div>

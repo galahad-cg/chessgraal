@@ -75,13 +75,23 @@ export function drillItems(favorites: Favorites, families: readonly BookFamily[]
       return [{ kind: "opening", id, color, favorite: own, tree, weight: studyStatus(study, id, now) === "solid" ? 1 : WEAK_WEIGHT }];
     });
   });
-  const traps = TRAPS.filter((trap) => favorites.traps.includes(trap.id)).map((trap): DrillItem => {
-    const entry = progress[trap.id];
-    const known = Boolean(entry && (entry.lastClean ?? entry.clean > 0));
-    const tree = buildTree(trapLines(trap).map(({ line }) => ({ eco: "", name: trap.id, moves: line })));
-    return { kind: "trap", id: trap.id, color: trap.side, trap, tree, weight: known ? 1 : WEAK_WEIGHT };
-  });
+  const traps = TRAPS.filter((trap) => favorites.traps.includes(trap.id)).map((trap) => trapItem(trap, progress));
   return [...openings, ...traps];
+}
+
+const trapItem = (trap: Trap, progress: TrapProgress, boost = 1): TrapItem => {
+  const entry = progress[trap.id];
+  const known = Boolean(entry && (entry.lastClean ?? entry.clean > 0));
+  const tree = buildTree(trapLines(trap).map(({ line }) => ({ eco: "", name: trap.id, moves: line })));
+  return { kind: "trap", id: trap.id, color: trap.side, trap, tree, weight: (known ? 1 : WEAK_WEIGHT) * boost };
+};
+
+/** Weight of a hearted trap in the mixed series of traps, relative to the others. */
+const HEARTED_BOOST = 3;
+
+/** The mixed series of traps: every trap, either side, the hearted ones and those not yet mastered coming up more often. */
+export function trapDrillItems(favorites: Favorites, progress: TrapProgress): TrapItem[] {
+  return TRAPS.map((trap) => trapItem(trap, progress, favorites.traps.includes(trap.id) ? HEARTED_BOOST : 1));
 }
 
 /** What the series is made of: how many items for each colour. */

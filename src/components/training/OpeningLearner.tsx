@@ -94,8 +94,10 @@ function replay(sans: readonly string[]): Replay {
  * on both sides (the opponent varies), then Stockfish takes over for a few moves and Galahad concludes on the evaluation.
  * `focus`: opening coming from the Diagnosis (French or English name of the family), which preselects family and side.
  */
-export default function OpeningLearner({ stage = null, busy = false, focus = null, onBack, onRunChange }: {
+export default function OpeningLearner({ stage = null, busy = false, focus = null, autoStart = false, onStarted, onBack, onRunChange }: {
   stage?: HTMLElement | null; busy?: boolean; focus?: { opening: string; color: Color; at: number } | null;
+  /** The hub asks for “My training” to start straight away; `onStarted` says the request was taken. */
+  autoStart?: boolean; onStarted?: () => void;
   onBack?: (back: { label: string; go: () => void } | null) => void;
   onRunChange?: (running: boolean) => void;
 }) {
@@ -122,6 +124,14 @@ export default function OpeningLearner({ stage = null, busy = false, focus = nul
   useEffect(() => () => { lease.current?.release(); lease.current = null; }, []);
 
   // Arrival from the Diagnosis: the family and the side are preselected, it only remains to start.
+  useEffect(() => {
+    if (!autoStart) return;
+    onStarted?.();
+    setSession(null);
+    setSelected(null);
+    setDrilling(true);
+  }, [autoStart, onStarted]);
+
   const handledFocus = useRef(0);
   useEffect(() => {
     if (!focus || !families || handledFocus.current === focus.at) return;

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { Chess } from "chess.js";
-import { DRILL_MAX_PLIES, acceptedMoves, drawRound, drillItems, drillSummary, linkedTraps, opponentMove, retarget, roundOver, startRound, type DrillItem } from "../lib/drill";
+import { DRILL_MAX_PLIES, acceptedMoves, drawRound, drillItems, drillSummary, linkedTraps, opponentMove, retarget, roundOver, startRound, trapDrillItems, type DrillItem } from "../lib/drill";
 import { buildFamilies } from "../lib/openingBook";
 import { TRAPS } from "../lib/traps";
 
@@ -34,6 +34,14 @@ describe("drill", () => {
     ]);
     expect(linkedTraps(book.find((family) => family.id === "Italian Game")!.lines).map((linked) => `${linked.id}:${linked.side}`).sort()).toEqual(["blackburne:b", "fegatello:w"]);
     expect(linkedTraps(book.find((family) => family.id === "Sicilian Defense")!.lines)).toEqual([]);
+  });
+
+  it("makes a mixed series of all the traps, either side, the hearted ones weighing more", () => {
+    const items = trapDrillItems({ openings: [], traps: ["legal"] }, {});
+    expect(items).toHaveLength(TRAPS.length);
+    expect(new Set(items.map((item) => item.color))).toEqual(new Set(["w", "b"]));
+    const weight = (id: string) => items.find((item) => item.id === id)!.weight;
+    expect(weight("legal")).toBeGreaterThan(weight("fegatello"));
   });
 
   it("draws the colour first, so that a single trap does not make one colour rare", () => {
