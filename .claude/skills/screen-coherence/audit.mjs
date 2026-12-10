@@ -29,6 +29,8 @@ const ANCHORS = {
   // ‹ › that step through moves: always at the same place, whatever the screen.
   prevArrow: '.review-live-inspector button[aria-keyshortcuts="ArrowLeft"], button[aria-label="Coup précédent"], button.step-button[aria-keyshortcuts="ArrowLeft"]',
   nextArrow: '.review-live-inspector button[aria-keyshortcuts="ArrowRight"], button[aria-label="Coup suivant"], button.step-button[aria-keyshortcuts="ArrowRight"]',
+  // Round chevron pastille that goes back (Review, Position, Exercise, workshops, import…): same size and place on every screen that has one.
+  backBtn: ".back-bar-button",
   sessionCount: ".inspector-session",
   inspector: ".review-live-inspector, .training-inspector",
   tabs: ".inspector-tabs, [role=tablist]",
@@ -46,6 +48,7 @@ const LOOKS = {
   segment: ".segmented button:not(.is-active):not(:disabled)",
   primaryButton: ".primary-button",
   secondaryButton: ".secondary-button:not(.answer-choice, .exercise-return):not(.training-focus-sessions *)", // answers, ↩ and the home card's buttons are their own variants
+  backButton: ".back-bar-button",
   returnArrow: ".strip-return, .line-nav-return, .exercise-return", // ↩ (back to the game or the exercise): accented, and the same everywhere
 };
 
@@ -239,7 +242,7 @@ async function run(label, viewport) {
 }
 
 const CORE = ["review", "position", "exercise"];
-const FRAME = ["board", "evalBar", "inspector", "prevArrow", "nextArrow", "avatar"];
+const FRAME = ["board", "evalBar", "inspector", "prevArrow", "nextArrow", "avatar", "backBtn"];
 let drift = 0;
 for (const [label, viewport] of Object.entries(VIEWPORTS)) {
   if (only && only !== label) continue;
