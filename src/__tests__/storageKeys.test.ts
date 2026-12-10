@@ -8,6 +8,7 @@ const NOT_BACKED_UP: Record<string, string> = {
   "chessgraal-candidate-lines-v1": "cache des variantes du Bilan, se reconstruit",
   "chessgraal-analysis-running-v1": "analyse en cours à reprendre après un rechargement, transitoire",
   "chessgraal-review-gesture-hint-v1": "aide gestuelle déjà vue, sans valeur",
+  "chessgraal-training-tab": "onglet de l'Entraînement affiché en dernier, préférence d'affichage sans valeur",
   "chessgraal-variants-open-v1": "variantes Stockfish dépliées ou non, préférence d'affichage sans valeur",
   "chessgraal-native-voice-v1": "voix choisie sur ce téléphone : ses identifiants changent d'un appareil à l'autre",
   "chessgraal-voice-engine-v1": "ancien moteur de voix, effacé au lancement",
