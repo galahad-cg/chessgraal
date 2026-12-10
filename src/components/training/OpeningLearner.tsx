@@ -479,8 +479,10 @@ export default function OpeningLearner({ stage = null, busy = false, focus = nul
         <article><span>{L("Ouvertures connues", "Openings in the base")}</span><strong>{families ? all.length : "…"}</strong></article>
         <article><span>{L("Déjà travaillées", "Already studied")}</span><strong>{studied}</strong></article>
       </div>
-      {!selected && <DrillEntry favorites={favorites} kind="openings" busy={busy} onStart={setDrilling} />}
-      {dueList.length > 0 && (
+      {/* The search stays right under the counters: its place does not depend on how many favourites or reviews there are. */}
+      {!selected && <SearchField value={search} onChange={setSearch} label={L("Chercher une ouverture", "Search an opening")} placeholder={L("Chercher parmi toutes les ouvertures…", "Search among all openings…")} clearLabel={L("Effacer la recherche", "Clear the search")} />}
+      {!selected && !query && <DrillEntry favorites={favorites} kind="openings" busy={busy} onStart={setDrilling} />}
+      {dueList.length > 0 && (selected || !query) && (
         <div className="training-queue">
           {dueList.map((entry) => (
             <article key={entry.id} className="training-queue-item is-selected">
@@ -529,7 +531,6 @@ export default function OpeningLearner({ stage = null, busy = false, focus = nul
         </div>
       ) : (
         <>
-          <SearchField value={search} onChange={setSearch} label={L("Chercher une ouverture", "Search an opening")} placeholder={L("Chercher parmi toutes les ouvertures…", "Search among all openings…")} clearLabel={L("Effacer la recherche", "Clear the search")} />
           {!families && <p className="training-footnote" role="status">{L("Chargement des ouvertures…", "Loading the openings…")}</p>}
           <div className="training-queue">
             {shown.map(({ family, favorite }) => {
