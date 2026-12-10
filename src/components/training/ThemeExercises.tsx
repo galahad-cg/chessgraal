@@ -74,7 +74,7 @@ export default function ThemeExercises({ items, levelOf, busy, onStart, onOpen, 
                     return { value, label: t("thx.levelOne", { level: value }), count, disabled: !count };
                   }),
                 ]} />
-                <button type="button" className="primary-button" disabled={busy || !shown.length} title={t("thx.sessionTitle", { label: label.toLowerCase(), count: Math.min(SESSION_SIZE, shown.length) })} onClick={() => onStart(shown.map((entry) => entry.item))}>
+                <button type="button" className="secondary-button" disabled={busy || !shown.length} title={t("thx.sessionTitle", { label: label.toLowerCase(), count: Math.min(SESSION_SIZE, shown.length) })} onClick={() => onStart(shown.map((entry) => entry.item))}>
                   <Play size={16} aria-hidden="true" />{t("thx.session", { count: Math.min(SESSION_SIZE, shown.length) })}
                 </button>
                 <div className="training-queue">
