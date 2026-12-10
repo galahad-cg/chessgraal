@@ -695,10 +695,10 @@ function TrainingCenter({ active = true, sessionRequest = null, onOpenGame, onBa
       <div className="training-focus-sessions">
         {puzzlePaused && dailyButton()}
         {rushButton()}
-        {!endgamePaused && <button type="button" className="secondary-button" title={L("Séance mixte de finales fondamentales", "Mixed session of fundamental endgames")} disabled={!endgameBank || sessionActive}
-          onClick={() => launch(endgameMoves(), "endgame")}><Crown size={16} aria-hidden="true" />{L("Finales", "Endgames")} · {ENDGAME_SESSION_SIZE}</button>}
         {!favoritesFirst && myTrainingButton()}
         {trapsButton()}
+        {!endgamePaused && <button type="button" className="secondary-button" title={L("Séance mixte de finales fondamentales", "Mixed session of fundamental endgames")} disabled={!endgameBank || sessionActive}
+          onClick={() => launch(endgameMoves(), "endgame")}><Crown size={16} aria-hidden="true" />{L("Finales", "Endgames")} · {ENDGAME_SESSION_SIZE}</button>}
       </div>
     </>;
   }
