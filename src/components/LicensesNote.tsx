@@ -21,10 +21,12 @@ export default function LicensesNote({ onBack, onClose, closeLabel }: { onBack: 
   useEffect(() => { if (heading.current?.parentElement) heading.current.parentElement.scrollTop = 0; }, []);
   return (
     <>
-      <BackBar label={L("Réglages", "Settings")} onBack={onBack} />
-      <div ref={heading} className="settings-dialog-heading settings-licenses-heading">
-        <h2>{L("Licences et crédits", "Licences and credits")}</h2>
+      <div ref={heading} className="settings-licenses-top">
+        <BackBar label={L("Réglages", "Settings")} onBack={onBack} />
         <CloseButton label={closeLabel} onClick={onClose} />
+      </div>
+      <div className="settings-dialog-heading settings-licenses-heading">
+        <h2>{L("Licences et crédits", "Licences and credits")}</h2>
       </div>
       <div className="settings-licenses">
         <p>{L(
