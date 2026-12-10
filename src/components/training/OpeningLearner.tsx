@@ -38,7 +38,7 @@ import SelectField from "../SelectField";
 import { SegmentedControl } from "../SegmentedControl";
 import FavoriteButton from "./FavoriteButton";
 import LinkedTraps from "./LinkedTraps";
-import { favoriteLines, linkedTraps } from "../../lib/drill";
+import { favoriteLines, linkedTraps, openingToReview } from "../../lib/drill";
 import MyTraining, { DrillEntry } from "./MyTraining";
 import { favoriteId, loadFavorites, toggleOpeningFavorite, toggleTrapFavorite, type OpeningFavorite } from "../../lib/favorites";
 
@@ -444,12 +444,13 @@ export default function OpeningLearner({ stage = null, busy = false, focus = nul
   const query = plain(search.trim());
   const all = families ?? [];
   const matches = (family: BookFamily) => plain(family.id).includes(query) || plain(openingName(family.id)).includes(query);
-  // The favourites come first, each with its side and variation; their family is not listed a second time.
+  // The favourites come first (those worth a review before the others, each group alphabetical), each with its side and variation; their family is not listed a second time.
   const byName = (a: BookFamily, b: BookFamily) => openingName(a.id).localeCompare(openingName(b.id), undefined, { sensitivity: "base" });
   const hearted = favorites.openings.flatMap((favorite) => {
     const family = all.find((candidate) => candidate.id === favorite.family);
     return family && (!query || matches(family)) ? [{ family, favorite }] : [];
-  }).sort((a, b) => byName(a.family, b.family) || a.favorite.color.localeCompare(b.favorite.color) * -1);
+  }).sort((a, b) => Number(openingToReview(b.favorite, study, now)) - Number(openingToReview(a.favorite, study, now))
+    || byName(a.family, b.family) || a.favorite.color.localeCompare(b.favorite.color) * -1);
   const others = (query ? all.filter(matches) : all.filter((family) => FEATURED.has(family.id)))
     .filter((family) => !favorites.openings.some((favorite) => favorite.family === family.id));
   const shown: { family: BookFamily; favorite: OpeningFavorite | null }[] = [...hearted, ...others.map((family) => ({ family, favorite: null }))].slice(0, 60);

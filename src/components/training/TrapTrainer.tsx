@@ -21,6 +21,7 @@ import { isTypingTarget } from "../../lib/keyboard";
 import { L } from "../../lib/hints/core";
 import { givenMove } from "../../lib/hints/moveIdea";
 import { paradeNote, trapText } from "../../lib/trapsEn";
+import { trapToReview } from "../../lib/drill";
 import { TRAPS, linePositions, lineSteps, loadTrapProgress, numberedMove, paradeLine, recordTrapResult, userMoveCount, userParity, variantLine, type Trap, type TrapVariant } from "../../lib/traps";
 import { frenchSan } from "../../lib/reviewFormat";
 import { withPieceReturn } from "../../lib/pieceReturn";
@@ -343,6 +344,9 @@ export default function TrapTrainer({ stage = null, busy = false, autoStart = fa
   }
 
   const learned = TRAPS.filter((trap) => progress[trap.id]?.clean).length;
+  // Hearted traps first: those worth a review, then the others, each group alphabetical; the rest keeps the book's order.
+  const favoriteRank = (trap: Trap) => favorites.traps.includes(trap.id) ? (trapToReview(trap, progress) ? 0 : 1) : 2;
+  const byFavorite = (a: Trap, b: Trap) => favoriteRank(a) - favoriteRank(b) || (favoriteRank(a) < 2 ? trapText(a).name.localeCompare(trapText(b).name, undefined, { sensitivity: "base" }) : 0);
   return (
     <div className="theme-exercises">
       {stage && createPortal(board, stage)}
@@ -362,8 +366,8 @@ export default function TrapTrainer({ stage = null, busy = false, autoStart = fa
         tabs={(["w", "b"] as const).map((side) => ({ id: side, label: `${camp(side)} · ${TRAPS.filter((trap) => trap.side === side).length}` }))}
       />
       <div className="training-queue">
-        {/* The favourites come first. */}
-        {TRAPS.filter((trap) => trap.side === listSide).sort((a, b) => Number(favorites.traps.includes(b.id)) - Number(favorites.traps.includes(a.id))).map((trap) => {
+        {/* The favourites come first, those worth a review before the others, each group alphabetical. */}
+        {TRAPS.filter((trap) => trap.side === listSide).sort(byFavorite).map((trap) => {
           const entry = progress[trap.id];
           return (
             <article key={trap.id} className="training-queue-item">

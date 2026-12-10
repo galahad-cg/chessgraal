@@ -101,11 +101,17 @@ export function trapDrillItems(favorites: Favorites, progress: TrapProgress): Tr
 
 /** How many favourites are worth a review: an opening (either side) that is new or due, a trap not yet played flawlessly. Needs no opening book. */
 export function favoritesToReview(favorites: Favorites, study: OpeningStudy, progress: TrapProgress, now: number): number {
-  const openings = favorites.openings.filter((favorite) =>
-    (["w", "b"] as const).some((color) => studyStatus(study, favoriteId({ ...favorite, color }), now) !== "solid")).length;
-  const traps = TRAPS.filter((trap) => favorites.traps.includes(trap.id) && !trapKnown(trap, progress)).length;
+  const openings = favorites.openings.filter((favorite) => openingToReview(favorite, study, now)).length;
+  const traps = TRAPS.filter((trap) => favorites.traps.includes(trap.id) && trapToReview(trap, progress)).length;
   return openings + traps;
 }
+
+/** A favourite opening is worth a review when it is new or due for either side. */
+export const openingToReview = (favorite: OpeningFavorite, study: OpeningStudy, now: number): boolean =>
+  (["w", "b"] as const).some((color) => studyStatus(study, favoriteId({ ...favorite, color }), now) !== "solid");
+
+/** A trap is worth a review until it has been played flawlessly. */
+export const trapToReview = (trap: Trap, progress: TrapProgress): boolean => !trapKnown(trap, progress);
 
 /** What the series is made of: how many items for each colour. */
 export function drillSummary(items: readonly DrillItem[]): { white: number; black: number } {
