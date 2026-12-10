@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState, type ReactNode } from "react";
+import { useSessionState } from "../../hooks/useSessionState";
 import { ChevronDown, ChevronRight, Play, Shuffle } from "lucide-react";
 import { Loader } from "../Loader";
 import { L } from "../../lib/hints/core";
@@ -53,7 +54,7 @@ export default function EndgameTrainer({ busy, onStart, resume }: Props) {
     [drills],
   );
 
-  const [open, setOpen] = useState<Set<EndgameFamily>>(() => new Set());
+  const [open, setOpen] = useSessionState<Set<EndgameFamily>>("endgame-families-open", new Set());
   const toggle = (id: EndgameFamily) => setOpen((current) => { const next = new Set(current); if (!next.delete(id)) next.add(id); return next; });
 
   function start(family: EndgameFamily | null) {

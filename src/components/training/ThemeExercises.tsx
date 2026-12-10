@@ -1,4 +1,5 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
+import { useSessionState } from "../../hooks/useSessionState";
 import { ChevronDown, ChevronRight, Play } from "lucide-react";
 import type { Difficulty } from "../../lib/adaptive";
 import { TACTIC_THEMES, exerciseThemes, type TacticThemeId } from "../../lib/tacticThemes";
@@ -32,7 +33,9 @@ const labelOf = (id: TacticThemeId) => TACTIC_THEMES.find((theme) => theme.id ==
 /** Exercises from your games sorted by tactical theme of their solution, to play one by one or in a session, by level. */
 export default function ThemeExercises({ items, levelOf, busy, onStart, onOpen, initialTheme = null }: Props) {
   const { t } = useI18n();
-  const [open, setOpen] = useState<GroupId | null>(initialTheme);
+  const [open, setOpen] = useSessionState<GroupId | null>("theme-exercises-open", initialTheme);
+  // A theme chosen from Progress opens even if another one was left open.
+  useEffect(() => { if (initialTheme) setOpen(initialTheme); }, [initialTheme, setOpen]);
   const [level, setLevel] = useState<Difficulty | null>(null);
   /** Lines displayed in the open theme: there may be hundreds, they are unrolled in batches. */
   const [limit, setLimit] = useState(PAGE);

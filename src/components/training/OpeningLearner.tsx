@@ -523,7 +523,7 @@ export default function OpeningLearner({ stage = null, busy = false, focus = nul
               />
             </div>
           </article>
-          <LinkedTraps traps={linkedTraps(selected.variation === null ? selected.family.lines : selected.family.variations.find((variation) => variation.id === selected.variation)?.lines ?? selected.family.lines)} hearted={favorites.traps} onToggle={toggleTrap} defaultOpen />
+          <LinkedTraps traps={linkedTraps(selected.variation === null ? selected.family.lines : selected.family.variations.find((variation) => variation.id === selected.variation)?.lines ?? selected.family.lines)} hearted={favorites.traps} onToggle={toggleTrap} defaultOpen memoryKey={`traps-open:${selected.family.id}:${selected.variation ?? ""}`} />
         </div>
       ) : (
         <>
@@ -546,7 +546,7 @@ export default function OpeningLearner({ stage = null, busy = false, focus = nul
                       : <button type="button" className="tertiary-button" disabled={busy} onClick={() => { setListColor(mine.color); setSelected({ family, variation: mine.variation }); }}><Play size={16} aria-hidden="true" />{L("Jouer", "Play")}</button>}
                   </div>
                 </article>
-                {favorite && <LinkedTraps traps={linkedTraps(favoriteLines(favorite, family))} hearted={favorites.traps} onToggle={toggleTrap} nested />}
+                {favorite && <LinkedTraps traps={linkedTraps(favoriteLines(favorite, family))} hearted={favorites.traps} onToggle={toggleTrap} nested memoryKey={`traps-open:${favoriteId(favorite)}`} />}
                 </div>
               );
             })}
