@@ -71,6 +71,16 @@ function hasTheme(themesByKey: Map<string, WeaknessId[]>, item: PracticeItem, id
 
 /** Stays mounted when the tab is hidden: the session and the exercise in progress are kept. */
 /** `onOpenGame`: opens the analysis of a game (point of the accuracy curve). */
+/** Tab shown, kept for the life of the browser tab so that a reload does not go back to “Mon jeu”. */
+const TAB_KEY = "chessgraal-training-tab";
+const SAVED_TABS: readonly InspectorTab[] = ["themes", "puzzles", "finales", "repertoire", "openings", "traps", "progress", "diagnostic"];
+function readSavedTab(): InspectorTab {
+  try {
+    const saved = sessionStorage.getItem(TAB_KEY);
+    return SAVED_TABS.find((tab) => tab === saved) ?? "progress";
+  } catch { return "progress"; }
+}
+
 function TrainingCenter({ active = true, sessionRequest = null, onOpenGame, onBackChange, onImport, onOpenPosition }: { active?: boolean; sessionRequest?: { at: number; focus: "weakness" | "any" } | null; onOpenGame?: (gameId: string, ply?: number) => void; onBackChange?: (back: { label: string; go: () => void } | null) => void; onImport?: () => void; onOpenPosition?: (fen: string, flipped: boolean) => void }) {
   const [stats, setStats] = useState<PracticeStats>(readStats);
   const [sessions, setSessions] = useState<SessionRecord[]>(readSessions);
@@ -95,12 +105,16 @@ function TrainingCenter({ active = true, sessionRequest = null, onOpenGame, onBa
   const [followedPlayer, setFollowedPlayer] = useState(getDefaultPlayer);
   const [adaptive, setAdaptive] = useState(loadAdaptive);
   const centerRef = useRef<HTMLElement | null>(null);
-  // We arrive on “Mon jeu” (first tab); the Workshops stay one click away.
-  const [inspectorTab, setInspectorTab] = useState<InspectorTab>("progress");
-  const [lastAtelier, setLastAtelier] = useState<AtelierId>("puzzles");
+  // We arrive on “Mon jeu” (first tab); the Workshops stay one click away. A reload of the page comes back to the tab it was on.
+  const [inspectorTab, setInspectorTab] = useState<InspectorTab>(readSavedTab);
+  const [lastAtelier, setLastAtelier] = useState<AtelierId>(() => { const saved = readSavedTab(); return isAtelier(saved) ? saved : "puzzles"; });
   /** Location, in the large zone on the left, where the Traps workshop places its board. */
   const [calcStage, setCalcStage] = useState<HTMLElement | null>(null);
-  const [lastBilan, setLastBilan] = useState<BilanId>("progress");
+  const [lastBilan, setLastBilan] = useState<BilanId>(() => { const saved = readSavedTab(); return isBilan(saved) ? saved : "progress"; });
+  useEffect(() => {
+    // An exercise needs the move it was opened from: it is not restored.
+    if (inspectorTab !== "exercise") try { sessionStorage.setItem(TAB_KEY, inspectorTab); } catch { /* The tab is only not remembered. */ }
+  }, [inspectorTab]);
   function selectTab(tab: InspectorTab) {
     if (isAtelier(tab)) setLastAtelier(tab);
     if (isBilan(tab)) setLastBilan(tab);
