@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { Chess } from "chess.js";
-import { DRILL_MAX_PLIES, acceptedMoves, drawRound, drillItems, opponentMove, retarget, roundOver, startRound, type DrillItem } from "../lib/drill";
+import { DRILL_MAX_PLIES, acceptedMoves, drawRound, drillItems, drillSummary, opponentMove, retarget, roundOver, startRound, type DrillItem } from "../lib/drill";
 import { buildFamilies } from "../lib/openingBook";
 import { TRAPS } from "../lib/traps";
 
@@ -26,6 +26,16 @@ describe("drill", () => {
     ]);
     const list = drillItems({ openings: [{ color: "w", family: "Italian Game", variation: null }], traps: [] }, book, {}, {}, 0);
     expect(list.map((item) => `${item.id}:${item.color}`).sort()).toEqual(["b|Italian Game|*:b", "blackburne:b", "fegatello:w", "w|Italian Game|*:w"].sort());
+  });
+
+  it("sums up the series by colour and lists the traps that came with an opening", () => {
+    const fegatello = TRAPS.find((candidate) => candidate.id === "fegatello")!;
+    const book = buildFamilies([line("Italian Game", fegatello.moves.slice(0, fegatello.mistakePly).join(" "))]);
+    const favorites = { openings: [{ color: "w" as const, family: "Italian Game", variation: null }], traps: [trap.id] };
+    const summary = drillSummary(drillItems(favorites, book, {}, {}, 0), favorites);
+    expect(summary.white).toBe(trap.side === "w" ? 3 : 2);
+    expect(summary.black).toBe(trap.side === "b" ? 2 : 1);
+    expect(summary.addedTraps.map((added) => added.id)).toEqual(["fegatello"].filter((id) => id !== trap.id));
   });
 
   it("draws the colour first, so that a single trap does not make one colour rare", () => {

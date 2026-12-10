@@ -72,6 +72,15 @@ export function drillItems(favorites: Favorites, families: readonly BookFamily[]
   return [...openings, ...traps];
 }
 
+/** What the series is made of: how many items for each colour, and the traps that came with an opening rather than from a heart. */
+export function drillSummary(items: readonly DrillItem[], favorites: Favorites): { white: number; black: number; addedTraps: Trap[] } {
+  return {
+    white: items.filter((item) => item.color === "w").length,
+    black: items.filter((item) => item.color === "b").length,
+    addedTraps: items.flatMap((item) => (item.kind === "trap" && !favorites.traps.includes(item.id) ? [item.trap] : [])),
+  };
+}
+
 /** A round on `item` that goes on from the moves already played (`sans`). */
 export function startRound(item: DrillItem, rng: Rng = Math.random, sans: readonly string[] = []): DrillRound {
   if (item.kind === "opening") return { item, line: null, parade: null };
