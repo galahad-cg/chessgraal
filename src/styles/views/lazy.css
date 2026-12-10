@@ -853,7 +853,7 @@ body.arrow-dragging [data-piece][style*="grabbing"] { opacity: 0 !important; }
 .puzzle-modes .training-queue-item > svg { flex-shrink:0; color:var(--c-acc-text); }
 .timed-clock { font-variant-numeric:tabular-nums; }
 .timed-clock.is-short { color:var(--c-bad-text); }
-.training-queue-item.is-selected { border-color:var(--app-green-border); background:var(--app-green-soft); }
+.training-queue-item.is-selected { border-color:color-mix(in srgb, var(--app-green-border) 55%, var(--app-border)); background:var(--app-green-soft); }
 .training-queue-item button { flex:none; padding:7px 9px; font-size: var(--fs-s); }
 /* Heart and main action of a list row (openings, traps). */
 .training-queue-actions { display:flex; flex:none; align-items:stretch; gap:6px; }
