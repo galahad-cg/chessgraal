@@ -2042,6 +2042,8 @@ details.settings-column[open]::details-content { block-size: auto; }
   .review-layout.highlights-mode { --board-reserve: 376px; --col-w: min(100vw, var(--col-max), calc(100dvh - var(--board-reserve) - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px))); /* --edge: margin of the column's elements (8 px if the board takes the screen's full width, 0 otherwise: everything aligns on the board's edges). */ --edge: clamp(0px, calc(8px - (100vw - var(--col-w)) * 1000), 8px); }
   .review-layout.highlights-mode .review-live-workspace { width: min(100%, var(--col-max), calc(100dvh - var(--board-reserve) - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px))); margin-inline: auto; overflow: clip; overflow-clip-margin: 28px; }
   .review-layout.highlights-mode .review-player-details { padding-inline: 3px; margin-inline: -3px; }
+  /* The back button sits on the left edge of the board's column (same width formula as the workspace above), not on the screen's: a tablet centres its column. */
+  .app-shell:has(.review-layout) .app-view:is([data-tab="results"], [data-tab="training"]) .back-bar:not(.settings-overlay *) { padding-left: max(10px, calc((100% - min(100%, var(--col-max), calc(100dvh - var(--board-reserve, 376px) - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px)))) / 2)); }
   /* Captured pieces: pieces overlapped at 15 px can no longer be counted. One piece per type, larger, followed by its count (“♟×5”). */
   /* Captured pieces are never cropped: it is the name that gives way (ellipsis), not the material. */
   .review-layout.highlights-mode .review-player-material { flex: 0 0 auto; max-width: none; }
@@ -2063,6 +2065,7 @@ details.settings-column[open]::details-content { block-size: auto; }
   @media (max-height: 500px) and (orientation: landscape) {
     .review-layout.highlights-mode { --col-w: min(100vw, 400px); --edge: 8px; }
     .review-layout.highlights-mode .review-live-workspace { width: min(100%, 400px); }
+    .app-shell:has(.review-layout) .app-view:is([data-tab="results"], [data-tab="training"]) .back-bar:not(.settings-overlay *) { padding-left: max(10px, calc((100% - min(100%, 400px)) / 2)); }
     /* Review and Position are fixed screens (height of the viewport, nothing scrolls): here the column takes its natural height and the layout scrolls. */
     .app-shell:has(.review-layout) .review-layout.highlights-mode { overflow-y: auto; }
     .app-shell:has(.review-layout) .review-layout.highlights-mode .game-review-highlights { height: auto; overflow: visible; }
