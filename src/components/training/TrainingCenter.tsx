@@ -663,12 +663,13 @@ function TrainingCenter({ active = true, sessionRequest = null, onOpenGame, onBa
   const endgameMoves = () => endgameBank ? pickEndgames(endgameBank, loadEndgameState(), { family: null }).flatMap((drill) => endgameToMove(drill) ?? []) : [];
   /** “Ateliers” hub: a mixed session of problems or endgames, the problem of the day, the timer, the openings and the traps. The same buttons on every workshop tab (the central card never changes from one tab to the next). */
   /** “My favourites” (the favourite openings and traps): launched from the hub, offered only when there are favourites. */
-  function myTrainingButton() {
+  const hasFavorites = () => { const favorites = loadFavorites(); return favorites.openings.length + favorites.traps.length > 0; };
+  function myTrainingButton(primary = false) {
     const favorites = loadFavorites();
     if (favorites.openings.length + favorites.traps.length === 0) return null;
     const due = favoritesToReview(favorites, loadOpeningStudy(), loadTrapProgress(), Date.now());
     const title = L(`Série de ${DRILL_ROUNDS} manches sur tes ouvertures et pièges favoris · ${due ? `${due} à revoir` : "tout est su"}`, `Series of ${DRILL_ROUNDS} rounds on your favourite openings and traps · ${due ? `${due} to review` : "all known"}`);
-    return <button type="button" className="secondary-button" title={title} aria-label={L("Mes favoris", "My favourites")}
+    return <button type="button" className={primary ? "primary-button" : "secondary-button"} title={title} aria-label={L("Mes favoris", "My favourites")}
       onClick={() => { selectTab("openings"); setAutoStart("openings"); }}><BookOpen size={16} aria-hidden="true" />{L("Mes favoris", "My favourites")}{due > 0 && ` · ${due}`}</button>;
   }
   function trapsButton() {
@@ -679,12 +680,15 @@ function TrainingCenter({ active = true, sessionRequest = null, onOpenGame, onBa
     const launch = (moves: ReviewMove[], kind: "puzzle" | "endgame") => { if (moves.length) launchBankSession(moves, kind); };
     const puzzlePaused = !sessionActive && leftIn("puzzle") > 0;
     const endgamePaused = !sessionActive && leftIn("endgame") > 0;
+    // With favourites (and nothing to resume), they are the main action and the puzzles move to second place.
+    const favoritesFirst = !puzzlePaused && !endgamePaused && hasFavorites();
     return <>
       {resumeRow("puzzle", L("Reprendre les problèmes", "Resume puzzles"))}
       {resumeRow("endgame", L("Reprendre les finales", "Resume endgames"), puzzlePaused ? "secondary-button" : "primary-button")}
       {/* As in My game, resuming replaces the launch of the same session. */}
       {!puzzlePaused && <div className="training-home-actions">
-        <button type="button" className={endgamePaused ? "secondary-button" : "primary-button"} title={L("Séance mixte de problèmes tactiques", "Mixed session of tactical puzzles")} disabled={!puzzleBank || sessionActive}
+        {favoritesFirst && myTrainingButton(true)}
+        <button type="button" className={endgamePaused || favoritesFirst ? "secondary-button" : "primary-button"} title={L("Séance mixte de problèmes tactiques", "Mixed session of tactical puzzles")} disabled={!puzzleBank || sessionActive}
           onClick={() => launch(puzzleMoves(), "puzzle")}><PuzzleIcon size={16} aria-hidden="true" />{L("Problèmes", "Puzzles")} · {PUZZLE_SESSION_SIZE}</button>
         {dailyButton()}
       </div>}
@@ -693,7 +697,7 @@ function TrainingCenter({ active = true, sessionRequest = null, onOpenGame, onBa
         {rushButton()}
         {!endgamePaused && <button type="button" className="secondary-button" title={L("Séance mixte de finales fondamentales", "Mixed session of fundamental endgames")} disabled={!endgameBank || sessionActive}
           onClick={() => launch(endgameMoves(), "endgame")}><Crown size={16} aria-hidden="true" />{L("Finales", "Endgames")} · {ENDGAME_SESSION_SIZE}</button>}
-        {myTrainingButton()}
+        {!favoritesFirst && myTrainingButton()}
         {trapsButton()}
       </div>
     </>;
