@@ -90,7 +90,7 @@ export default function ThemeExercises({ items, levelOf, busy, onStart, onOpen, 
                       </article>
                     );
                   })}
-                  {shown.length > limit && <button type="button" className="secondary-button training-queue-more" onClick={() => setLimit((count) => count + PAGE)}><ChevronDown size={16} aria-hidden="true" />{t("thx.more", { count: shown.length - limit })}</button>
+                  {shown.length > limit && <button type="button" className="tertiary-button training-queue-more" onClick={() => setLimit((count) => count + PAGE)}><ChevronDown size={16} aria-hidden="true" />{t("thx.more", { count: shown.length - limit })}</button>
 }
                 </div>
               </div>

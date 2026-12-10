@@ -35,7 +35,7 @@ function OpeningList({ title, stats, training, onLearn }: { title: string; stats
               <button type="button" className="secondary-button flaw-train" title={t("stat.trainTitle", { count: Math.min(training.positions, 10) })} onClick={training.onTrain}><Dumbbell size={16} aria-hidden="true" />{t("stat.train", { count: Math.min(training.positions, 10) })}</button>
             )}
             {onLearn && (stat.toWork || trainHere) && (
-              <button type="button" className="secondary-button flaw-train" title={L("Rejouer la théorie de cette ouverture contre Stockfish, Galahad commente", "Play this opening's theory against Stockfish, with Galahad's comments")} onClick={() => onLearn(stat)}><BookOpen size={16} aria-hidden="true" />{L("Travailler cette ouverture", "Work on this opening")}</button>
+              <button type="button" className="tertiary-button flaw-train" title={L("Rejouer la théorie de cette ouverture contre Stockfish, Galahad commente", "Play this opening's theory against Stockfish, with Galahad's comments")} onClick={() => onLearn(stat)}><BookOpen size={16} aria-hidden="true" />{L("Travailler cette ouverture", "Work on this opening")}</button>
             )}
           </article>
         );

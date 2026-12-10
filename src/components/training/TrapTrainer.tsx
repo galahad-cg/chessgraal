@@ -230,7 +230,7 @@ export default function TrapTrainer({ stage = null, busy = false, autoStart = fa
     const discoverySpeech = chosen.note ?? (session.switched ? lead : discoveryText);
     // Free exploration: the displayed position opens in the Position view (any move, Stockfish lines, editing).
     const exploreButton = onOpenPosition && (
-      <button type="button" className="secondary-button" title={L("Ouvrir cette position dans l’onglet Position : jouer d’autres coups, voir les lignes de Stockfish", "Open this position in the Position tab: play other moves, see Stockfish lines")} onClick={() => onOpenPosition(shownFen, trap.side === "b")}><Compass size={16} aria-hidden="true" />{L("Explorer", "Explore")}</button>
+      <button type="button" className="tertiary-button" title={L("Ouvrir cette position dans l’onglet Position : jouer d’autres coups, voir les lignes de Stockfish", "Open this position in the Position tab: play other moves, see Stockfish lines")} onClick={() => onOpenPosition(shownFen, trap.side === "b")}><Compass size={16} aria-hidden="true" />{L("Explorer", "Explore")}</button>
     );
     // One step along the line; reread at every render, so up to date when a held press repeats it continuously (as in the Review).
     stepRef.current = (delta) => {

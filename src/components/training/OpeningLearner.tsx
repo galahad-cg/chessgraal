@@ -430,7 +430,7 @@ export default function OpeningLearner({ stage = null, busy = false, focus = nul
                 onClick={() => setSession({ ...session, hint: Math.min(2, session.hint + 1) as 1 | 2, errors: session.errors + (session.hint === 1 ? 1 : 0) })}
               />
             )}
-            {!finished && !inBook && <button type="button" className="secondary-button" title={L("Arrêter ici et connaître le verdict de Stockfish", "Stop here and get Stockfish's verdict")} onClick={() => setSession({ ...session, ended: true, view: null })}><Flag size={16} aria-hidden="true" />{L("Terminer", "Finish")}</button>}
+            {!finished && !inBook && <button type="button" className="tertiary-button" title={L("Arrêter ici et connaître le verdict de Stockfish", "Stop here and get Stockfish's verdict")} onClick={() => setSession({ ...session, ended: true, view: null })}><Flag size={16} aria-hidden="true" />{L("Terminer", "Finish")}</button>}
             {finished && <button type="button" className="primary-button" onClick={() => begin(family, session.variation, color)}><RotateCcw size={16} aria-hidden="true" />{L("Rejouer", "Play again")}</button>}
             {finished && !over && <button type="button" className="secondary-button" onClick={() => setSession({ ...session, ended: false, view: null, extra: Math.max(session.extra, freePlayed - FREE_PLIES + 1) + FREE_PLIES })}><FastForward size={16} aria-hidden="true" />{L("Continuer", "Keep playing")}</button>}
           </div>
