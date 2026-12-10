@@ -61,7 +61,7 @@ function newRound(families: readonly BookFamily[], number: number, previousId: s
 /** What the round was, told once it is over. */
 const roundName = ({ round, sans }: Play) => (round.item.kind === "trap" ? trapText(round.item.trap).name : openingName(nameAt(round.item.tree, sans) ?? round.item.favorite.family));
 
-/** Entry to the series, at the top of the Openings and Traps lists: “Start” plays the favourites of this tab, “Mix everything” both kinds. */
+/** Entry to the series, at the top of the Openings and Traps lists: the first button plays the favourites of this tab, “Openings and traps” both kinds. */
 export function DrillEntry({ favorites, kind, busy, onStart }: { favorites: Favorites; kind: "openings" | "traps"; busy: boolean; onStart: (scope: Scope) => void }) {
   const count = favorites.openings.length + favorites.traps.length;
   const own = favorites[kind].length;
@@ -84,8 +84,8 @@ export function DrillEntry({ favorites, kind, busy, onStart }: { favorites: Favo
           <span>{L(`Blancs : ${summary.white} · Noirs : ${summary.black}`, `White: ${summary.white} · Black: ${summary.black}`)}</span>
         </div>
         <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
-          {own > 0 && <button type="button" className="primary-button" disabled={busy} onClick={() => onStart(ownScope)}><Play size={16} aria-hidden="true" />{L("Lancer", "Start")}</button>}
-          {other > 0 && <button type="button" className={own > 0 ? "secondary-button" : "primary-button"} disabled={busy} onClick={() => onStart("mine")}><Shuffle size={16} aria-hidden="true" />{L("Tout mélanger", "Mix everything")}</button>}
+          {own > 0 && <button type="button" className="primary-button" disabled={busy} onClick={() => onStart(ownScope)}><Play size={16} aria-hidden="true" />{kind === "openings" ? L("Ouvertures", "Openings") : L("Pièges", "Traps")}</button>}
+          {other > 0 && <button type="button" className={own > 0 ? "secondary-button" : "primary-button"} disabled={busy} onClick={() => onStart("mine")}><Shuffle size={16} aria-hidden="true" />{L("Ouvertures et pièges", "Openings and traps")}</button>}
         </div>
       </article>
     </div>
