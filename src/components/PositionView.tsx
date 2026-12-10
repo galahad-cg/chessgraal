@@ -5,6 +5,7 @@ import { soundKindForMove, type BoardSoundKind } from "../lib/boardSound";
 import { matedKingSquare } from "../lib/exerciseSequence";
 import { ARROW_COLORS, checkSquareStyles, interactionSquareStyles, mergeSquareStyles, threatSquareStyles } from "../lib/lastMove";
 import { nextLineArrow } from "../lib/lineArrow";
+import { useLineEndMoves } from "../hooks/useLineEndMoves";
 import type { PromotionPiece } from "../lib/promotion";
 import { X, Eraser, Undo2, FlipVertical2, RotateCcw, Save, Trash2, Crown, Menu } from "lucide-react";
 import { Chessboard, ChessboardProvider, SparePiece, type ChessboardOptions } from "react-chessboard";
@@ -165,6 +166,11 @@ export default function PositionView({ depth, playBoardSound }: PositionViewProp
   // Side to move at the start of the variations: its arrows have its colour (ARROW_COLORS, as in the Review), the opponent's replies have the other.
   const rootSide = (fen ?? START_FEN).split(" ")[1] === "b" ? "b" : "w";
   const lineArrow = inVariant ? nextLineArrow(candidates.selectedLine?.pv, candidates.ply, rootSide) : null;
+  // End of the open variation: nothing follows in it, so the engine's best move from that position is shown (played by hand, it carries on the game).
+  const lineEndFen = inVariant && candidates.selectedLine && candidates.ply >= candidates.selectedLine.pv.length ? candidates.lineFen : null;
+  // As many arrows as the “Lignes Stockfish” setting asks for, like the position's own arrows.
+  const lineEndMoves = useLineEndMoves(lineEndFen, depth, bestLines);
+  const lineEndSide = lineEndFen?.split(" ")[1] === "b" ? "b" : "w";
   const possibleCastling = availableCastling(current.board);
 
   // The piece dragged from the palette must be the size of a board square: the board is measured for the CSS.
@@ -444,6 +450,7 @@ export default function PositionView({ depth, playBoardSound }: PositionViewProp
               <Chessboard />
               {rootArrows.length > 0 && <BestMovesArrows orientation={orientation} highlightedRank={candidates.hovered} color={ARROW_COLORS[rootSide]} arrows={rootArrows} />}
               {lineArrow && <BestMovesArrows orientation={orientation} highlightedRank={null} color={ARROW_COLORS[lineArrow.side]} arrows={[{ uci: lineArrow.uci, rank: 0 }]} />}
+              {lineEndMoves.length > 0 && <BestMovesArrows orientation={orientation} highlightedRank={null} color={ARROW_COLORS[lineEndSide]} arrows={lineEndMoves.map((uci, rank) => ({ uci, rank }))} />}
               {coachInfo?.moveUci && rootArrows.length === 0 && !inVariant &&<BestMovesArrows orientation={orientation} highlightedRank={null} color={ARROW_COLORS[rootSide]} arrows={[{ uci: coachInfo.moveUci, rank: 0 }]} />}
               {!matedKing && coachInfo?.verdict && coachInfo.verdictUci && <VerdictBadge square={coachInfo.verdictUci.slice(2, 4)} orientation={orientation} classification={coachInfo.verdict} />}
               {matedKing && <VerdictBadge square={matedKing} orientation={orientation} classification="checkmate" />}
