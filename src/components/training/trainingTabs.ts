@@ -8,8 +8,8 @@ export type InspectorTab = "exercise" | "themes" | "puzzles" | "finales" | "repe
 export const ATELIERS = [
   { id: "puzzles", label: "Problèmes" },
   { id: "openings", label: "Ouvertures" },
-  { id: "finales", label: "Finales" },
   { id: "traps", label: "Pièges" },
+  { id: "finales", label: "Finales" },
 ] as const;
 export type AtelierId = (typeof ATELIERS)[number]["id"];
 export const isAtelier = (tab: string): tab is AtelierId => ATELIERS.some((atelier) => atelier.id === tab);
