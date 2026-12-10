@@ -875,6 +875,11 @@ body.arrow-dragging [data-piece][style*="grabbing"] { opacity: 0 !important; }
 .theme-group-row { display:flex; align-items:center; gap:8px; padding-right:10px; }
 .theme-group-row > .theme-group-head { flex:1 1 0; width:auto; min-width:0; align-items:center; justify-content:flex-start; gap:8px; }
 .theme-group-row > .theme-group-head > svg { flex:none; color:var(--c-mut); }
+/* The hover covers the whole row (title and random button), not just the title: no rounded edge in the middle of the card. */
+.theme-group-row { border-radius:var(--app-radius-md); transition:background .15s; }
+.theme-group-row:has(> .theme-group-head:hover) { background:var(--app-surface-raised); }
+.theme-group-row > .theme-group-head:hover { background:none; }
+.theme-group.is-open > .theme-group-row { border-bottom-left-radius:0; border-bottom-right-radius:0; }
 .theme-group-titles { display:grid; gap:2px; min-width:0; }
 .theme-group-titles strong { color:var(--c-text); font-size: var(--fs-m); }
 .theme-group-head .theme-group-titles { color:inherit; font-size:inherit; }
