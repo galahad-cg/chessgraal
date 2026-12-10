@@ -350,6 +350,8 @@ body.arrow-dragging [data-piece][style*="grabbing"] { opacity: 0 !important; }
 .theme-group:hover { border-color:var(--app-border-strong); }
 .theme-group-head { border-radius:var(--app-radius-md); transition:background .15s; }
 .theme-group-head:hover { background:var(--app-surface-raised); }
+/* Open theme: the header sits on top of its body, so its hover background keeps square bottom corners. */
+.theme-group.is-open:not(.is-nested) > .theme-group-head, .theme-group.is-open:not(.is-nested) > .theme-group-row > .theme-group-head { border-bottom-left-radius:0; border-bottom-right-radius:0; }
 .theme-group-head:hover strong { color:var(--c-strong); }
 .theme-group-head:focus-visible { outline:2px solid var(--app-green-border); outline-offset:-2px; }
 .training-bar { height:8px; background:var(--app-surface-2); border-radius: var(--radius-pill); overflow:hidden; }
@@ -1095,6 +1097,8 @@ body.arrow-dragging [data-piece][style*="grabbing"] { opacity: 0 !important; }
 .opening-name { display: grid; gap: 2px; min-width: 0; }
 .opening-name strong { font-size: var(--fs-sm); }
 .opening-name span, .opening-errors { font-size: var(--fs-s); color: var(--app-muted); }
+/* A group card that holds row cards (motifs, flaws, endgames, openings of the stats) keeps an inner padding like the other cards, so the rows never touch its border. */
+.opening-group:has(> .opening-row) { padding: 12px; }
 .opening-score { display: flex; align-items: center; gap: 8px; }
 .opening-score .training-bar { flex: 1; }
 .opening-score strong { font-size: var(--fs-s); min-width: 34px; text-align: right; }
