@@ -2,7 +2,7 @@ import { useContext, useEffect, useMemo, useRef, useState, type CSSProperties } 
 import { createPortal } from "react-dom";
 import { SessionStrip, SessionStripSlot } from "./SessionStrip";
 import { Chess } from "chess.js";
-import { ArrowRight, Play, RotateCcw, Shuffle } from "lucide-react";
+import { ArrowRight, Play, RotateCcw, BookOpen } from "lucide-react";
 import { Chessboard } from "react-chessboard";
 import { MoveStripBar, lineStripItems } from "../MoveStrip";
 import CoachSays from "./CoachSays";
@@ -84,9 +84,9 @@ export function DrillEntry({ favorites, kind, busy, onStart }: { favorites: Favo
           <span>{L(`Blancs : ${summary.white} · Noirs : ${summary.black}`, `White: ${summary.white} · Black: ${summary.black}`)}</span>
         </div>
         <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
-          {own > 0 && <button type="button" className="primary-button" disabled={busy} onClick={() => onStart(ownScope)}><Play size={16} aria-hidden="true" />{kind === "openings" ? L("Ouvertures", "Openings") : L("Pièges", "Traps")}</button>}
           {/* On a phone the workshop hub is not on screen: the mixed series stays reachable from the card. */}
-          <button type="button" className={`drill-mobile-only ${own > 0 ? "secondary-button" : "primary-button"}`} disabled={busy} onClick={() => onStart("mine")}><Shuffle size={16} aria-hidden="true" />{L("Mes favoris", "My favourites")}</button>
+          <button type="button" className="drill-mobile-only primary-button" disabled={busy} onClick={() => onStart("mine")}><BookOpen size={16} aria-hidden="true" />{L("Mes favoris", "My favourites")}</button>
+          {own > 0 && <button type="button" className="secondary-button" disabled={busy} onClick={() => onStart(ownScope)}><Play size={16} aria-hidden="true" />{kind === "openings" ? L("Ouvertures", "Openings") : L("Pièges", "Traps")}</button>}
         </div>
         {!own && <p className="training-footnote drill-desktop-note" style={{ flex: "1 1 100%" }}>{kind === "openings" ? L("Aucune ouverture en favori : touche le cœur d’une ouverture pour la retrouver ici. Tes pièges favoris se lancent depuis “Mes favoris”.", "No favourite opening yet: tap an opening’s heart to find it here. Your favourite traps start from “My favourites”.") : L("Aucun piège en favori : touche le cœur d’un piège pour le retrouver ici. Tes ouvertures favorites se lancent depuis “Mes favoris”.", "No favourite trap yet: tap a trap’s heart to find it here. Your favourite openings start from “My favourites”.")}</p>}
       </article>
