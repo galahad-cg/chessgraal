@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { ChevronDown, Play } from "lucide-react";
+import { ChevronDown, ChevronRight, Play } from "lucide-react";
 import type { Difficulty } from "../../lib/adaptive";
 import { TACTIC_THEMES, exerciseThemes, type TacticThemeId } from "../../lib/tacticThemes";
 import type { PracticeItem } from "../../lib/trainingQueue";
@@ -60,7 +60,8 @@ export default function ThemeExercises({ items, levelOf, busy, onStart, onOpen, 
         const shown = entries.filter((entry) => level === null || entry.level === level);
         return (
           <section key={id} className={`theme-group${expanded ? " is-open" : ""}`}>
-            <button type="button" className="theme-group-head" aria-expanded={expanded} onClick={() => { setOpen(expanded ? null : id); setLevel(null); setLimit(PAGE); }}>
+            <button type="button" className="theme-group-head has-chevron" aria-expanded={expanded} onClick={() => { setOpen(expanded ? null : id); setLevel(null); setLimit(PAGE); }}>
+              {expanded ? <ChevronDown size={16} aria-hidden="true" /> : <ChevronRight size={16} aria-hidden="true" />}
               <strong>{label}</strong>
               <span>{t("thx.count", { count: entries.length })}</span>
             </button>
