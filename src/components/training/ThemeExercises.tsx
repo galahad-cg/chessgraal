@@ -86,7 +86,7 @@ export default function ThemeExercises({ items, levelOf, busy, onStart, onOpen, 
                           <strong>{item.gameLabel ? `${item.gameLabel} · ` : ""}{move.moveNumber}{move.color === "w" ? "." : "…"}</strong>
                           <span>{t("thx.itemLine", { level: itemLevel, status: statusOf(item) })}{others.length ? t("thx.also", { themes: others.join(", ").toLowerCase() }) : ""}</span>
                         </div>
-                        <button type="button" className="secondary-button" onClick={() => onOpen(move)}><Play size={16} aria-hidden="true" />{t("thx.play")}</button>
+                        <button type="button" className="tertiary-button" onClick={() => onOpen(move)}><Play size={16} aria-hidden="true" />{t("thx.play")}</button>
                       </article>
                     );
                   })}

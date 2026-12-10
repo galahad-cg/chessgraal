@@ -31,7 +31,7 @@ export default function ConfirmDialog({ title, children, confirmLabel, onConfirm
         <h3 id="confirm-title">{title}</h3>
         <div className="confirm-body">{children}</div>
         <div className="confirm-actions">
-          <button type="button" className="secondary-button" autoFocus onClick={onCancel}><X size={16} aria-hidden="true" />{t("common.cancel")}</button>
+          <button type="button" className="tertiary-button" autoFocus onClick={onCancel}><X size={16} aria-hidden="true" />{t("common.cancel")}</button>
           <button type="button" className="danger-button" onClick={onConfirm}>{confirmLabel}</button>
         </div>
       </div>

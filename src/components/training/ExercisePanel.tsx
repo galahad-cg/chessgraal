@@ -340,7 +340,7 @@ export default function ExercisePanel({
             {inMateSequence && <h3>{move.puzzle || move.repertoire ? L("Trouve la suite", "Find the follow-up") : L("Séquence de mat forcé", "Forced mate sequence")}</h3>}
           </div>
           {!autoAdvance && (
-            <button type="button" className="secondary-button" onClick={onClose}><X size={16} aria-hidden="true" />{L("Fermer", "Close")}</button>
+            <button type="button" className="tertiary-button" onClick={onClose}><X size={16} aria-hidden="true" />{L("Fermer", "Close")}</button>
           )}
         </div>
       )}

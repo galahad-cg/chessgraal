@@ -48,7 +48,7 @@ export default function MoveNote({ gameId, ply, label, startEditing = false, onD
           }}
         />
         <div className="move-note-actions">
-          <button type="button" className="secondary-button" onClick={cancel}><X size={16} aria-hidden="true" />{L("Annuler", "Cancel")}</button>
+          <button type="button" className="tertiary-button" onClick={cancel}><X size={16} aria-hidden="true" />{L("Annuler", "Cancel")}</button>
           <button type="button" className="primary-button" onClick={save}><Check size={16} aria-hidden="true" />{L("Enregistrer", "Save")}</button>
         </div>
       </div>

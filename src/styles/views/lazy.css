@@ -1105,7 +1105,7 @@ body.arrow-dragging [data-piece][style*="grabbing"] { opacity: 0 !important; }
 .training-home-actions + .training-home-actions { margin-top: 10px; }
 /* Resume in a workshop panel: full width like the “Mixed session” button it replaces, abandon under it. */
 .training-resume-panel > .training-home-actions { flex-direction: column; align-items: stretch; }
-.training-resume-panel > .training-home-actions > .text-button { align-self: center; }
+.training-resume-panel > .training-home-actions > .tertiary-button { align-self: center; }
 .training-home-actions > button { flex: 0 1 auto; min-width: 150px; }
 :is(.training-home-actions, .training-focus-sessions) > button { display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
 :is(.training-home-actions, .training-focus-sessions) > button > svg { flex: none; }
@@ -1996,8 +1996,8 @@ details.settings-column[open]::details-content { block-size: auto; }
   box-shadow: 0 1px 0 color-mix(in srgb, white 6%, transparent) inset, 0 6px 12px -10px rgb(0 0 0 / .7);
 }
 .file-button.secondary:hover { background: linear-gradient(180deg, color-mix(in srgb, var(--c-surf2) 90%, white), var(--c-surf2)); }
-:is(.primary-button, .secondary-button, .danger-button, .library-open, .library-import-button, .file-button) { transition: transform var(--dur-fast) var(--ease-out), background-color var(--dur-base) ease, border-color var(--dur-base) ease, box-shadow var(--dur-base) ease; }
-:is(.primary-button, .secondary-button, .danger-button, .library-open, .library-import-button, .file-button):active:not(:disabled) { transform: scale(.97); }
+:is(.primary-button, .secondary-button, .tertiary-button, .danger-button, .library-open, .library-import-button, .file-button) { transition: transform var(--dur-fast) var(--ease-out), background-color var(--dur-base) ease, border-color var(--dur-base) ease, box-shadow var(--dur-base) ease; }
+:is(.primary-button, .secondary-button, .tertiary-button, .danger-button, .library-open, .library-import-button, .file-button):active:not(:disabled) { transform: scale(.97); }
 :is(.live-move-cell, .opening-score, .opening-stats, .library-stat, .library-accuracy, .line-nav-counter, .motif-stats, .flaw-stats, .inspector-stat-pair) { font-variant-numeric: tabular-nums; }
 
 @media (prefers-reduced-motion: reduce) {
@@ -2183,10 +2183,10 @@ button.step-button:not(#_):disabled { opacity: .35; cursor: not-allowed; }
   border-color: transparent;
   background: color-mix(in srgb, var(--c-acc) 24%, var(--c-surf));
 }
-:is(.primary-button, .secondary-button, .danger-button, .file-button, .text-button):focus-visible { outline: 2px solid var(--c-acc); outline-offset: 2px; }
-:is(.primary-button, .secondary-button, .danger-button, .file-button):disabled { opacity: .45; cursor: not-allowed; box-shadow: none; }
+:is(.primary-button, .secondary-button, .tertiary-button, .danger-button, .file-button):focus-visible { outline: 2px solid var(--c-acc); outline-offset: 2px; }
+:is(.primary-button, .secondary-button, .tertiary-button, .danger-button, .file-button):disabled { opacity: .45; cursor: not-allowed; box-shadow: none; }
 @media (pointer: coarse) {
-  :is(.primary-button, .secondary-button, .danger-button, .file-button) { min-height: var(--tap-l); }
+  :is(.primary-button, .secondary-button, .tertiary-button, .danger-button, .file-button) { min-height: var(--tap-l); }
 }
 @media (pointer: coarse), (max-width: 900px) {
   :is(.inspector-tabs button, .theme-group-body button, .library-open, .search-field-input, .select-field, .library-menu-trigger, .position-loaded-close, .close-button, .back-bar-button, .library-import-button, .library-month button, .chesscom-fetch input, .position-icon-button) { min-height: var(--tap-l); }
@@ -2215,11 +2215,7 @@ button.step-button:not(#_):disabled { opacity: .35; cursor: not-allowed; }
   /* “Your accuracy”: text aligned with the cards' text (their frame is at 14 px, their content at 29 px). */
   .training-progress-panel .accuracy-trend { padding-inline: 15px; }
 }
-/* Tertiary action: text only, no frame or background (hierarchy: solid > tint > text). */
-.text-button { min-height: var(--tap-l); padding: 0 12px; border: 0; border-radius: var(--app-radius-md); background: transparent; color: var(--c-mut); font-size: var(--fs-s); font-weight: 700; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
-.text-button:hover:not(:disabled) { color: var(--c-text); background: color-mix(in srgb, var(--c-acc) 10%, transparent); }
-.text-button:focus-visible { outline: 2px solid var(--c-acc); outline-offset: 2px; }
-:where(.primary-button, .secondary-button, .danger-button, .file-button):has(> svg) { display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
+:where(.primary-button, .secondary-button, .tertiary-button, .danger-button, .file-button):has(> svg) { display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
 /* Phone: no running text under 12 px in the training panel (design critique). */
 @media (max-width: 900px) {
   .training-inspector-content .training-empty p,

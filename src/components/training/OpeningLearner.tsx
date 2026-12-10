@@ -542,8 +542,8 @@ export default function OpeningLearner({ stage = null, busy = false, focus = nul
                   <div className="training-queue-actions">
                     <FavoriteButton on={Boolean(favorite)} name={openingName(family.id)} onToggle={() => toggle(mine)} />
                     {due
-                      ? <button type="button" className="secondary-button" disabled={busy} onClick={() => begin(due.family, due.variation, due.side)}><RotateCcw size={16} aria-hidden="true" />{L("Revoir", "Review")}</button>
-                      : <button type="button" className="secondary-button" disabled={busy} onClick={() => { setListColor(mine.color); setSelected({ family, variation: mine.variation }); }}><Play size={16} aria-hidden="true" />{L("Jouer", "Play")}</button>}
+                      ? <button type="button" className="tertiary-button" disabled={busy} onClick={() => begin(due.family, due.variation, due.side)}><RotateCcw size={16} aria-hidden="true" />{L("Revoir", "Review")}</button>
+                      : <button type="button" className="tertiary-button" disabled={busy} onClick={() => { setListColor(mine.color); setSelected({ family, variation: mine.variation }); }}><Play size={16} aria-hidden="true" />{L("Jouer", "Play")}</button>}
                   </div>
                 </article>
                 {favorite && <LinkedTraps traps={linkedTraps(favoriteLines(favorite, family))} hearted={favorites.traps} onToggle={toggleTrap} nested />}

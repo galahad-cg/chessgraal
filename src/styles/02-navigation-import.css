@@ -108,6 +108,7 @@
 
 .primary-button,
 .secondary-button,
+.tertiary-button,
 .danger-button {
   display: inline-flex;
   min-height: var(--tap-m);

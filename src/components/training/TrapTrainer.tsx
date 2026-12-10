@@ -300,7 +300,7 @@ export default function TrapTrainer({ stage = null, busy = false, autoStart = fa
             </div>
             <div className="calc-choices" ref={actionsRef}>
               {/* The lines stay one tap away; the back bar already leads to the trap list. */}
-              <button type="button" className="secondary-button" title={L("Revoir la ligne", "Review the line")} onClick={() => begin(trap, "learn")}><Eye size={16} aria-hidden="true" />{L("Revoir", "Review")}</button>
+              <button type="button" className="tertiary-button" title={L("Revoir la ligne", "Review the line")} onClick={() => begin(trap, "learn")}><Eye size={16} aria-hidden="true" />{L("Revoir", "Review")}</button>
               <HintButton
                 given={session.hint}
                 total={2}
@@ -333,7 +333,7 @@ export default function TrapTrainer({ stage = null, busy = false, autoStart = fa
             </div>
             <div className="calc-choices">
               <button type="button" className="primary-button" onClick={() => begin(trap, "practice")}><RotateCcw size={16} aria-hidden="true" />{L("Rejouer", "Play again")}</button>
-              <button type="button" className="secondary-button" title={L("Revoir la ligne", "Review the line")} onClick={() => begin(trap, "learn")}><Eye size={16} aria-hidden="true" />{L("Revoir", "Review")}</button>
+              <button type="button" className="tertiary-button" title={L("Revoir la ligne", "Review the line")} onClick={() => begin(trap, "learn")}><Eye size={16} aria-hidden="true" />{L("Revoir", "Review")}</button>
               {exploreButton}
             </div>
             </div>
@@ -377,7 +377,7 @@ export default function TrapTrainer({ stage = null, busy = false, autoStart = fa
               </div>
               <div className="training-queue-actions">
                 <FavoriteButton on={favorites.traps.includes(trap.id)} name={trapText(trap).name} onToggle={() => setFavorites(toggleTrapFavorite(trap.id))} />
-                <button type="button" className="secondary-button" disabled={busy} onClick={() => begin(trap, "learn")}><Play size={16} aria-hidden="true" />{L("Jouer", "Play")}</button>
+                <button type="button" className="tertiary-button" disabled={busy} onClick={() => begin(trap, "learn")}><Play size={16} aria-hidden="true" />{L("Jouer", "Play")}</button>
               </div>
             </article>
           );

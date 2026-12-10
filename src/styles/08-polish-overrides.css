@@ -64,8 +64,8 @@
 .danger-button:hover:not(:disabled) {
   background: linear-gradient(180deg, color-mix(in srgb, var(--c-danger-bg-hover) 90%, white), var(--c-danger-bg-hover));
 }
-:is(.primary-button, .secondary-button, .danger-button, .library-open, .library-import-button, .file-button) { transition: transform var(--dur-fast) var(--ease-out), background-color var(--dur-base) ease, border-color var(--dur-base) ease, box-shadow var(--dur-base) ease; }
-:is(.primary-button, .secondary-button, .danger-button, .library-open, .library-import-button, .file-button):active:not(:disabled) { transform: scale(.97); }
+:is(.primary-button, .secondary-button, .tertiary-button, .danger-button, .library-open, .library-import-button, .file-button) { transition: transform var(--dur-fast) var(--ease-out), background-color var(--dur-base) ease, border-color var(--dur-base) ease, box-shadow var(--dur-base) ease; }
+:is(.primary-button, .secondary-button, .tertiary-button, .danger-button, .library-open, .library-import-button, .file-button):active:not(:disabled) { transform: scale(.97); }
 /* Typography: tighter headings (Inter is designed for body text, its large sizes benefit from being tightened); fixed-width digits where they align. */
 :is(h1, h2, h3) { letter-spacing: -.015em; }
 :is(.live-move-cell, .opening-score, .opening-stats, .library-stat, .library-accuracy, .line-nav-counter, .motif-stats, .flaw-stats, .inspector-stat-pair) { font-variant-numeric: tabular-nums; }
@@ -92,8 +92,8 @@
 
 @media (prefers-reduced-motion: reduce) {
   .app-view > *, :is(.library-card, .theme-trend, .opening-row) { animation: none; }
-  :is(.primary-button, .secondary-button, .danger-button, .library-open, .library-import-button) { transition: none; }
-  :is(.primary-button, .secondary-button, .danger-button, .library-open, .library-import-button):active:not(:disabled) { transform: none; }
+  :is(.primary-button, .secondary-button, .tertiary-button, .danger-button, .library-open, .library-import-button) { transition: none; }
+  :is(.primary-button, .secondary-button, .tertiary-button, .danger-button, .library-open, .library-import-button):active:not(:disabled) { transform: none; }
 }
 
 @keyframes session-gauge-fill { from { stroke-dashoffset: 213.63; } }
@@ -143,11 +143,23 @@
   border-color: transparent;
   background: color-mix(in srgb, var(--c-acc) 26%, var(--c-surf3));
 }
-:is(.primary-button, .secondary-button, .danger-button, .file-button, .text-button):focus-visible { outline: 2px solid var(--c-acc); outline-offset: 2px; }
-:is(.primary-button, .secondary-button, .danger-button, .file-button):disabled { opacity: .45; cursor: not-allowed; box-shadow: none; }
+/* Tertiary: text only, no frame or background; hierarchy solid (one per screen) > tint (secondary) > text. Replaces the former .text-button. */
+.tertiary-button {
+  border-color: transparent;
+  background: transparent;
+  color: var(--c-mut);
+  font-weight: 600;
+  box-shadow: none;
+}
+.tertiary-button:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--c-text) 8%, transparent);
+  color: var(--c-text);
+}
+:is(.primary-button, .secondary-button, .tertiary-button, .danger-button, .file-button):focus-visible { outline: 2px solid var(--c-acc); outline-offset: 2px; }
+:is(.primary-button, .secondary-button, .tertiary-button, .danger-button, .file-button):disabled { opacity: .45; cursor: not-allowed; box-shadow: none; }
 /* Touch screen: target of at least 44 px for buttons that have no more specific dense setting. */
 @media (pointer: coarse) {
-  :is(.primary-button, .secondary-button, .danger-button, .file-button) { min-height: var(--tap-l); }
+  :is(.primary-button, .secondary-button, .tertiary-button, .danger-button, .file-button) { min-height: var(--tap-l); }
 }
 /* 44 px touch targets (WCAG 2.5.5) on a touch or narrow screen; desktop density does not change. */
 @media (pointer: coarse), (max-width: 900px) {
@@ -160,7 +172,7 @@
   :is(.training-home-actions, .training-focus-sessions) > button { min-height: var(--tap-l); }
 }
 /* Primary/secondary buttons with an icon: icon + label centred, at their natural width (:where = zero specificity, any context rule keeps control). */
-:where(.primary-button, .secondary-button, .danger-button, .file-button):has(> svg) { display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
+:where(.primary-button, .secondary-button, .tertiary-button, .danger-button, .file-button):has(> svg) { display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
 /* Very small screens (iPhone SE, 320 px wide or 568 px tall): no label must be truncated (“Training”, “Off-game”). */
 @media (max-width: 340px), (max-height: 600px) {
   .app-tab { font-size: 10px; letter-spacing: -0.01em; }
