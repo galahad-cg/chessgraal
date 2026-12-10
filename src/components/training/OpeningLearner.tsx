@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import { createPortal } from "react-dom";
 import { Chess } from "chess.js";
-import { ChevronDown, ChevronRight, FastForward, Flag, Play, RotateCcw } from "lucide-react";
+import { FastForward, Flag, Play, RotateCcw } from "lucide-react";
 import { Chessboard } from "react-chessboard";
 import { MoveStripBar, lineStripItems } from "../MoveStrip";
 import CoachSays from "./CoachSays";
@@ -111,7 +111,6 @@ export default function OpeningLearner({ stage = null, busy = false, focus = nul
   const [selected, setSelected] = useState<{ family: BookFamily; variation: string | null } | null>(null);
   const [session, setSession] = useState<Session | null>(null);
   const [drilling, setDrilling] = useState<false | Scope>(false);
-  const [dueOpen, setDueOpen] = useState(false);
   const { annotatedSquares, toggleSquareAnnotation, clearAnnotations } = useSquareAnnotations();
   const { playBoardSound } = useBoardSound(true, 1.0);
   const lease = useRef<EngineLease | null>(null);
@@ -452,16 +451,21 @@ export default function OpeningLearner({ stage = null, busy = false, focus = nul
     return family && (!query || matches(family)) ? [{ family, favorite }] : [];
   }).sort((a, b) => Number(openingToReview(b.favorite, study, now)) - Number(openingToReview(a.favorite, study, now))
     || byName(a.family, b.family) || a.favorite.color.localeCompare(b.favorite.color) * -1);
-  const others = (query ? all.filter(matches) : all.filter((family) => FEATURED.has(family.id)))
-    .filter((family) => !favorites.openings.some((favorite) => favorite.family === family.id));
-  const shown: { family: BookFamily; favorite: OpeningFavorite | null }[] = [...hearted, ...others.map((family) => ({ family, favorite: null }))].slice(0, 60);
-  const toggle = (favorite: OpeningFavorite) => setFavorites(toggleOpeningFavorite(favorite));
-  const toggleTrap = (id: string) => setFavorites(toggleTrapFavorite(id));
+  // Reviews due (most overdue first): they are not a block of their own, the opening's row says “Review” instead of “Choose”.
   const dueList = dueStudies(study, now).flatMap((id) => {
     const [side, familyId, variation] = id.split("|");
     const family = all.find((candidate) => candidate.id === familyId);
     return family && (side === "w" || side === "b") ? [{ id, family, side: side as Color, variation: variation === "*" ? null : variation }] : [];
-  }).sort((a, b) => byName(a.family, b.family) || b.side.localeCompare(a.side));
+  });
+  const dueFor = (family: BookFamily, favorite: OpeningFavorite | null) =>
+    dueList.find((entry) => entry.family.id === family.id && (!favorite || entry.variation === favorite.variation)) ?? dueList.find((entry) => entry.family.id === family.id) ?? null;
+  // Families with a review due come first, even outside the featured ones.
+  const others = (query ? all.filter(matches) : all.filter((family) => FEATURED.has(family.id) || dueFor(family, null)))
+    .sort((a, b) => Number(Boolean(dueFor(b, null))) - Number(Boolean(dueFor(a, null))))
+    .filter((family) => !favorites.openings.some((favorite) => favorite.family === family.id));
+  const shown: { family: BookFamily; favorite: OpeningFavorite | null }[] = [...hearted, ...others.map((family) => ({ family, favorite: null }))].slice(0, 60);
+  const toggle = (favorite: OpeningFavorite) => setFavorites(toggleOpeningFavorite(favorite));
+  const toggleTrap = (id: string) => setFavorites(toggleTrapFavorite(id));
   // The list is the same for both sides: the study state indicates, per side already worked, whether it is known or to be reviewed.
   const statusText = (family: BookFamily) => (["w", "b"] as const).map((side) => {
     const status = studyStatus(study, studyId(side, family.id, null), now);
@@ -484,30 +488,6 @@ export default function OpeningLearner({ stage = null, busy = false, focus = nul
       {/* The search stays right under the counters: its place does not depend on how many favourites or reviews there are. */}
       {!selected && <SearchField value={search} onChange={setSearch} label={L("Chercher une ouverture", "Search an opening")} placeholder={L("Chercher parmi toutes les ouvertures…", "Search among all openings…")} clearLabel={L("Effacer la recherche", "Clear the search")} />}
       {!selected && !query && <DrillEntry favorites={favorites} kind="openings" busy={busy} onStart={setDrilling} />}
-      {/* Reviews due: one folded line however many there are, so the list below never gets pushed down. */}
-      {!selected && !query && dueList.length > 0 && (
-        <section className={`theme-group linked-traps${dueOpen ? " is-open" : ""}`}>
-          <button type="button" className="theme-group-head" aria-expanded={dueOpen} onClick={() => setDueOpen(!dueOpen)}>
-            {dueOpen ? <ChevronDown size={16} aria-hidden="true" /> : <ChevronRight size={16} aria-hidden="true" />}
-            <span className="theme-group-titles">
-              <strong>{L("À revoir aujourd'hui", "Due for review")}</strong>
-              <span>{dueList.length}</span>
-            </span>
-          </button>
-          {dueOpen && (
-            <div className="theme-group-body">
-              <div className="training-queue">
-                {dueList.map((entry) => (
-                  <article key={entry.id} className="training-queue-item">
-                    <div><strong>{openingName(entry.family.id)} · {camp(entry.side)}</strong><span>{variationLabel(entry.variation)}</span></div>
-                    <button type="button" className="secondary-button" disabled={busy} onClick={() => begin(entry.family, entry.variation, entry.side)}><Play size={16} aria-hidden="true" />{L("Revoir", "Review")}</button>
-                  </article>
-                ))}
-              </div>
-            </div>
-          )}
-        </section>
-      )}
       {selected ? (
         <div className="training-queue">
           <article className="training-queue-item is-selected" style={{ flexWrap: "wrap" }}>
@@ -551,6 +531,7 @@ export default function OpeningLearner({ stage = null, busy = false, focus = nul
           <div className="training-queue">
             {shown.map(({ family, favorite }) => {
               const mine: OpeningFavorite = favorite ?? { color: familySide(family), family: family.id, variation: null };
+              const due = dueFor(family, favorite);
               return (
                 <div key={favorite ? favoriteId(favorite) : family.id} className="opening-group">
                 <article className="training-queue-item">
@@ -560,7 +541,9 @@ export default function OpeningLearner({ stage = null, busy = false, focus = nul
                   </div>
                   <div className="training-queue-actions">
                     <FavoriteButton on={Boolean(favorite)} name={openingName(family.id)} onToggle={() => toggle(mine)} />
-                    <button type="button" className="secondary-button" disabled={busy} onClick={() => { setListColor(mine.color); setSelected({ family, variation: mine.variation }); }}><Play size={16} aria-hidden="true" />{L("Choisir", "Choose")}</button>
+                    {due
+                      ? <button type="button" className="secondary-button" disabled={busy} onClick={() => begin(due.family, due.variation, due.side)}><Play size={16} aria-hidden="true" />{L("Revoir", "Review")}</button>
+                      : <button type="button" className="secondary-button" disabled={busy} onClick={() => { setListColor(mine.color); setSelected({ family, variation: mine.variation }); }}><Play size={16} aria-hidden="true" />{L("Choisir", "Choose")}</button>}
                   </div>
                 </article>
                 {favorite && <LinkedTraps traps={linkedTraps(favoriteLines(favorite, family))} hearted={favorites.traps} onToggle={toggleTrap} nested />}
