@@ -1,25 +1,47 @@
+import { useState } from "react";
+import { ChevronDown, ChevronRight } from "lucide-react";
 import FavoriteButton from "./FavoriteButton";
 import { L } from "../../lib/hints/core";
 import { trapText } from "../../lib/trapsEn";
 import type { Trap } from "../../lib/traps";
 
-/** The traps set from an opening's lines, for either side, each with its heart: a heart puts it in “My training”. */
-export default function LinkedTraps({ traps, hearted, onToggle }: { traps: readonly Trap[]; hearted: readonly string[]; onToggle: (id: string) => void }) {
+/**
+ * The traps set from an opening's lines, for either side, each with its heart (a heart puts it in “My training”).
+ * Folded unless `defaultOpen`; `nested`: drawn inside the opening's own block, under its row.
+ */
+export default function LinkedTraps({ traps, hearted, onToggle, defaultOpen = false, nested = false }: {
+  traps: readonly Trap[]; hearted: readonly string[]; onToggle: (id: string) => void; defaultOpen?: boolean; nested?: boolean;
+}) {
+  const [open, setOpen] = useState(defaultOpen);
   if (!traps.length) return null;
+  const chosen = traps.filter((trap) => hearted.includes(trap.id)).length;
   return (
-    <div className="training-queue linked-traps">
-      <p className="training-footnote">{L("Pièges de cette ouverture : un cœur les ajoute à Mon entraînement.", "Traps from this opening: a heart adds them to My training.")}</p>
-      {traps.map((trap) => (
-        <article key={trap.id} className="training-queue-item">
-          <div>
-            <strong>{trapText(trap).name}</strong>
-            <span>{trap.side === "w" ? L("Blancs", "White") : L("Noirs", "Black")}</span>
+    <section className={`theme-group linked-traps${open ? " is-open" : ""}${nested ? " is-nested" : ""}`}>
+      <button type="button" className="theme-group-head" aria-expanded={open} onClick={() => setOpen(!open)}>
+        {open ? <ChevronDown size={16} aria-hidden="true" /> : <ChevronRight size={16} aria-hidden="true" />}
+        <span className="theme-group-titles">
+          <strong>{L("Pièges de cette ouverture", "Traps from this opening")}</strong>
+          <span>{chosen > 0 ? L(`${traps.length} · ${chosen} en favori`, `${traps.length} · ${chosen} in favourites`) : traps.length}</span>
+        </span>
+      </button>
+      {open && (
+        <div className="theme-group-body">
+          <p className="theme-group-idea">{L("Un cœur ajoute le piège à Mon entraînement.", "A heart adds the trap to My training.")}</p>
+          <div className="training-queue">
+            {traps.map((trap) => (
+              <article key={trap.id} className="training-queue-item">
+                <div>
+                  <strong>{trapText(trap).name}</strong>
+                  <span>{trap.side === "w" ? L("Blancs", "White") : L("Noirs", "Black")}</span>
+                </div>
+                <div className="training-queue-actions">
+                  <FavoriteButton on={hearted.includes(trap.id)} name={trapText(trap).name} onToggle={() => onToggle(trap.id)} />
+                </div>
+              </article>
+            ))}
           </div>
-          <div className="training-queue-actions">
-            <FavoriteButton on={hearted.includes(trap.id)} name={trapText(trap).name} onToggle={() => onToggle(trap.id)} />
-          </div>
-        </article>
-      ))}
-    </div>
+        </div>
+      )}
+    </section>
   );
 }

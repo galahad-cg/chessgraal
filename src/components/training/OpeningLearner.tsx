@@ -1,4 +1,4 @@
-import { Fragment, useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
+import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import { createPortal } from "react-dom";
 import { Chess } from "chess.js";
 import { FastForward, Flag, Play, RotateCcw } from "lucide-react";
@@ -513,7 +513,7 @@ export default function OpeningLearner({ stage = null, busy = false, focus = nul
               />
             </div>
           </article>
-          <LinkedTraps traps={linkedTraps(selected.variation === null ? selected.family.lines : selected.family.variations.find((variation) => variation.id === selected.variation)?.lines ?? selected.family.lines)} hearted={favorites.traps} onToggle={toggleTrap} />
+          <LinkedTraps traps={linkedTraps(selected.variation === null ? selected.family.lines : selected.family.variations.find((variation) => variation.id === selected.variation)?.lines ?? selected.family.lines)} hearted={favorites.traps} onToggle={toggleTrap} defaultOpen />
         </div>
       ) : (
         <>
@@ -523,7 +523,7 @@ export default function OpeningLearner({ stage = null, busy = false, focus = nul
             {shown.map(({ family, favorite }) => {
               const mine: OpeningFavorite = favorite ?? { color: familySide(family), family: family.id, variation: null };
               return (
-                <Fragment key={favorite ? favoriteId(favorite) : family.id}>
+                <div key={favorite ? favoriteId(favorite) : family.id} className="opening-group">
                 <article className="training-queue-item">
                   <div>
                     <strong>{openingName(family.id)}</strong>
@@ -534,8 +534,8 @@ export default function OpeningLearner({ stage = null, busy = false, focus = nul
                     <button type="button" className="secondary-button" disabled={busy} onClick={() => { setListColor(mine.color); setSelected({ family, variation: mine.variation }); }}><Play size={16} aria-hidden="true" />{L("Choisir", "Choose")}</button>
                   </div>
                 </article>
-                {favorite && <LinkedTraps traps={linkedTraps(favoriteLines(favorite, family))} hearted={favorites.traps} onToggle={toggleTrap} />}
-                </Fragment>
+                {favorite && <LinkedTraps traps={linkedTraps(favoriteLines(favorite, family))} hearted={favorites.traps} onToggle={toggleTrap} nested />}
+                </div>
               );
             })}
             {families && !shown.length && <p className="training-footnote">{L("Aucune ouverture de ce nom.", "No opening with that name.")}</p>}
