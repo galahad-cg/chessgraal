@@ -2195,7 +2195,7 @@ button.step-button:not(#_):disabled { opacity: .35; cursor: not-allowed; }
   .back-bar-button { margin-left: -10px; }
   /* In the settings drawer the bare cross lines up with the accordion chevrons below it (their centre is 16 px from the edge), not with its own 44 px box. */
   .settings-overlay .close-button { margin-right: -6px; }
-  .settings-overlay .back-bar .back-bar-button { margin-left: -16px; }
+  .settings-overlay .back-bar .back-bar-button { margin-left: -6px; }
 }
 @media (max-width: 900px) {
   .training-focus-sessions { gap: 8px; }
