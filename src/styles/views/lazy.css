@@ -1001,7 +1001,7 @@ body.arrow-dragging [data-piece][style*="grabbing"] { opacity: 0 !important; }
 /* Specificity: the drawer usually hides the title and puts the close button on the right (06-import-settings-position.css). */
 .settings-overlay .settings-dialog-heading.settings-licenses-heading { align-items: center; justify-content: flex-start; }
 .settings-overlay .settings-dialog-heading.settings-licenses-heading h2 { position: static; width: auto; height: auto; flex: 1; margin: 0; overflow: visible; clip-path: none; white-space: normal; font-size: var(--fs-xl); }
-.settings-overlay .settings-licenses-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.settings-overlay .settings-licenses-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
 /* Back and close are the same round button (the shared .close-button look), the back one showing only its chevron (its label stays the accessible name). */
 .settings-overlay .back-bar { padding: 0; margin-left: 0; }
 .settings-overlay .back-bar-button { justify-content: center; width: 32px; height: 32px; min-height: 0; padding: 0; gap: 0; border: 1px solid var(--app-border); border-radius: 50%; background: var(--app-surface-2); color: var(--app-text); }
