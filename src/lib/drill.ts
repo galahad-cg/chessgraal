@@ -1,5 +1,5 @@
 /**
- * “My training”: a series drawn from the favourite openings and traps, without saying what is being played. The opponent
+ * “My favourites”: a series drawn from the favourite openings and traps, without saying what is being played. The opponent
  * follows an opening's theory, or makes the mistake that opens a trap, or parries it. Pure logic.
  */
 import { favoriteId, type Favorites, type OpeningFavorite } from "./favorites";

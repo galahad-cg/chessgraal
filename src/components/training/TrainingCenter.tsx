@@ -227,7 +227,7 @@ function TrainingCenter({ active = true, sessionRequest = null, onOpenGame, onBa
   /** Time trial in progress: the Problems tab takes the board, like the traps. */
   const [timedRun, setTimedRun] = useState(false);
   useEffect(() => { if (inspectorTab !== "puzzles") setTimedRun(false); }, [inspectorTab]);
-  /** An opening, a trap or a “My training” series is being played: it takes the board, the home card otherwise. */
+  /** An opening, a trap or a “My favourites” series is being played: it takes the board, the home card otherwise. */
   const [learningRun, setLearningRun] = useState(false);
   /** The hub's Openings / Traps buttons start a series straight away: the workshop takes the request when it opens. */
   const [autoStart, setAutoStart] = useState<"openings" | "traps" | null>(null);
@@ -660,12 +660,12 @@ function TrainingCenter({ active = true, sessionRequest = null, onOpenGame, onBa
   const puzzleMoves = (bank = puzzleBank) => bank ? pickPuzzles(bank, loadPuzzleState(), { missed: missedSignals(loadThreatReading().log) }).flatMap((puzzle) => puzzleToMove(puzzle) ?? []) : [];
   const endgameMoves = () => endgameBank ? pickEndgames(endgameBank, loadEndgameState(), { family: null }).flatMap((drill) => endgameToMove(drill) ?? []) : [];
   /** “Ateliers” hub: a mixed session of problems or endgames, the problem of the day, the timer, the openings and the traps. The same buttons on every workshop tab (the central card never changes from one tab to the next). */
-  /** “My training” (the favourite openings and traps): launched from the hub, offered only when there are favourites. */
+  /** “My favourites” (the favourite openings and traps): launched from the hub, offered only when there are favourites. */
   function myTrainingButton() {
     const { openings, traps } = loadFavorites();
     if (openings.length + traps.length === 0) return null;
-    return <button type="button" className="secondary-button" title={L("Série d’entraînement sur tes ouvertures et pièges favoris", "Training series on your favourite openings and traps")} aria-label={L("Mon entraînement", "My training")}
-      onClick={() => { selectTab("openings"); setAutoStart("openings"); }}><BookOpen size={16} aria-hidden="true" />{L("Mon entraînement", "My training")} · {DRILL_ROUNDS}</button>;
+    return <button type="button" className="secondary-button" title={L("Série d’entraînement sur tes ouvertures et pièges favoris", "Training series on your favourite openings and traps")} aria-label={L("Mes favoris", "My favourites")}
+      onClick={() => { selectTab("openings"); setAutoStart("openings"); }}><BookOpen size={16} aria-hidden="true" />{L("Mes favoris", "My favourites")} · {DRILL_ROUNDS}</button>;
   }
   function trapsButton() {
     return <button type="button" className="secondary-button" title={L("Série mixte de pièges d’ouverture, à déjouer ou à tendre", "Mixed series of opening traps, to avoid or to set")} aria-label={L("Pièges d’ouverture", "Opening traps")}

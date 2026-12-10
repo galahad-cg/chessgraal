@@ -1,6 +1,6 @@
 /**
  * Openings and traps the user has marked with a heart. They are listed first in their workshop and make up
- * “My training” (see drill.ts).
+ * “My favourites” (see drill.ts).
  */
 import { studyId } from "./openingBook";
 import { readStoredJson } from "./storageSafety";

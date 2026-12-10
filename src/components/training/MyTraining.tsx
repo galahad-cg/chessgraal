@@ -70,7 +70,7 @@ export function DrillEntry({ favorites, busy, onStart }: { favorites: Favorites;
     <div className="training-queue">
       <article className="training-queue-item is-selected">
         <div>
-          <strong>{L("Mon entraînement", "My training")}</strong>
+          <strong>{L("Mes favoris", "My favourites")}</strong>
           <span>{L(`${count} favori(s) · série de ${DRILL_ROUNDS}, sans annoncer ce que tu affrontes`, `${count} favourite(s) · a series of ${DRILL_ROUNDS}, without saying what you are facing`)}</span>
           <span>{L(`Blancs : ${summary.white} · Noirs : ${summary.black}`, `White: ${summary.white} · Black: ${summary.black}`)}</span>
         </div>
@@ -80,7 +80,7 @@ export function DrillEntry({ favorites, busy, onStart }: { favorites: Favorites;
   );
 }
 
-/** “My training”: a series of positions from the favourite openings and traps, mixed. `stage`: location of the shared board. */
+/** “My favourites”: a series of positions from the favourite openings and traps, mixed. `stage`: location of the shared board. */
 export default function MyTraining({ stage = null, backLabel, onExit, onBack, scope = "mine" }: {
   stage?: HTMLElement | null; backLabel: string; onExit: () => void; scope?: Scope;
   onBack?: (back: { label: string; go: () => void } | null) => void;
@@ -305,7 +305,7 @@ export default function MyTraining({ stage = null, backLabel, onExit, onBack, sc
       {stage && createPortal(board, stage)}
       <div className="training-card-heading trap-heading">
         <div>
-          <h3>{scope === "traps" ? L("Série de pièges", "Mixed traps") : L("Mon entraînement", "My training")}</h3>
+          <h3>{scope === "traps" ? L("Série de pièges", "Mixed traps") : L("Mes favoris", "My favourites")}</h3>
           <p>{L(`Manche ${play.number} sur ${DRILL_ROUNDS} · tu joues les `, `Round ${play.number} of ${DRILL_ROUNDS} · you play `)}{camp(color)}</p>
         </div>
       </div>
