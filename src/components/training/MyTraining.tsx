@@ -60,7 +60,7 @@ export function DrillEntry({ favorites, busy, onStart }: { favorites: Favorites;
     void loadOpeningLines().then((lines) => { if (!cancelled) setFamilies(buildFamilies(lines)); }).catch(() => undefined);
     return () => { cancelled = true; };
   }, []);
-  const summary = useMemo(() => drillSummary(drillItems(favorites, families, loadOpeningStudy(), loadTrapProgress(), Date.now()), favorites), [favorites, families]);
+  const summary = useMemo(() => drillSummary(drillItems(favorites, families, loadOpeningStudy(), loadTrapProgress(), Date.now())), [favorites, families]);
   if (!count) return <p className="training-footnote">{L("Touche le cœur d’une ouverture ou d’un piège pour composer ton entraînement.", "Tap the heart of an opening or a trap to build your training.")}</p>;
   return (
     <div className="training-queue">
@@ -68,7 +68,7 @@ export function DrillEntry({ favorites, busy, onStart }: { favorites: Favorites;
         <div>
           <strong>{L("Mon entraînement", "My training")}</strong>
           <span>{L(`${count} favori(s) · série de ${DRILL_ROUNDS}, sans annoncer ce que tu affrontes`, `${count} favourite(s) · a series of ${DRILL_ROUNDS}, without saying what you are facing`)}</span>
-          <span>{L(`Blancs : ${summary.white} · Noirs : ${summary.black}`, `White: ${summary.white} · Black: ${summary.black}`)}{summary.addedTraps.length > 0 && L(` · pièges de tes ouvertures : ${summary.addedTraps.map((added) => trapText(added).name).join(", ")}`, ` · traps from your openings: ${summary.addedTraps.map((added) => trapText(added).name).join(", ")}`)}</span>
+          <span>{L(`Blancs : ${summary.white} · Noirs : ${summary.black}`, `White: ${summary.white} · Black: ${summary.black}`)}</span>
         </div>
         <button type="button" className="primary-button" disabled={busy} onClick={onStart}><Play size={16} aria-hidden="true" />{L("Lancer", "Start")}</button>
       </article>

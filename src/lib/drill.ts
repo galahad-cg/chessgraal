@@ -3,7 +3,7 @@
  * follows an opening's theory, or makes the mistake that opens a trap, or parries it. Pure logic.
  */
 import { favoriteId, type Favorites, type OpeningFavorite } from "./favorites";
-import { buildTree, nodeAt, studyStatus, type BookFamily, type BookNode, type OpeningStudy } from "./openingBook";
+import { buildTree, nodeAt, studyStatus, type BookFamily, type BookLine, type BookNode, type OpeningStudy } from "./openingBook";
 import { TRAPS, paradeLine, variantLine, type Trap, type TrapParade, type TrapProgress } from "./traps";
 
 export const DRILL_ROUNDS = 5;
@@ -40,20 +40,33 @@ const pick = <T,>(list: readonly T[], weightOf: (entry: T) => number, rng: Rng):
   return list[list.length - 1];
 };
 
-/** The trap is set from this opening: the moves before the opponent's mistake are all in its lines. */
-const belongsTo = (trap: Trap, tree: BookNode) => Boolean(nodeAt(tree, trap.moves.slice(0, trap.mistakePly)));
+/** Shortest stretch of a trap's line that the opening must share with it. */
+const LINK_PLIES = 5;
 
-/**
- * The favourites as playable items; an opening unknown to the book or a trap that no longer exists is skipped.
- * A favourite opening is trained with both colours, and the traps set from its lines come with it.
- */
+/** The trap is set from this opening: the book follows its line up to the opponent's mistake, or at least for its first moves (the book is shorter than some traps). */
+function belongsTo(trap: Trap, tree: BookNode): boolean {
+  let shared = 0;
+  while (shared < trap.moves.length && nodeAt(tree, trap.moves.slice(0, shared + 1))) shared += 1;
+  return shared >= Math.min(trap.mistakePly, LINK_PLIES);
+}
+
+/** The lines of a favourite opening: its variation when it names one, else the whole family. */
+export const favoriteLines = (favorite: OpeningFavorite, family: BookFamily) =>
+  favorite.variation === null ? family.lines : family.variations.find((variation) => variation.id === favorite.variation)?.lines ?? family.lines;
+
+/** The traps set from these lines (for either side), to offer as favourites next to the opening. */
+export function linkedTraps(lines: readonly BookLine[]): Trap[] {
+  const tree = buildTree(lines);
+  return TRAPS.filter((trap) => belongsTo(trap, tree));
+}
+
+/** The favourites as playable items; an opening unknown to the book or a trap that no longer exists is skipped. A favourite opening is trained with both colours. */
 export function drillItems(favorites: Favorites, families: readonly BookFamily[], study: OpeningStudy, progress: TrapProgress, now: number): DrillItem[] {
   const seen = new Set<string>();
   const openings = favorites.openings.flatMap((favorite): DrillItem[] => {
     const family = families.find((candidate) => candidate.id === favorite.family);
     if (!family) return [];
-    const lines = favorite.variation === null ? family.lines : family.variations.find((variation) => variation.id === favorite.variation)?.lines ?? family.lines;
-    const tree = buildTree(lines);
+    const tree = buildTree(favoriteLines(favorite, family));
     return (["w", "b"] as const).flatMap((color): DrillItem[] => {
       const own: OpeningFavorite = { ...favorite, color };
       const id = favoriteId(own);
@@ -62,8 +75,7 @@ export function drillItems(favorites: Favorites, families: readonly BookFamily[]
       return [{ kind: "opening", id, color, favorite: own, tree, weight: studyStatus(study, id, now) === "solid" ? 1 : WEAK_WEIGHT }];
     });
   });
-  const trees = openings.map((item) => item.tree);
-  const traps = TRAPS.filter((trap) => favorites.traps.includes(trap.id) || trees.some((tree) => belongsTo(trap, tree))).map((trap): DrillItem => {
+  const traps = TRAPS.filter((trap) => favorites.traps.includes(trap.id)).map((trap): DrillItem => {
     const entry = progress[trap.id];
     const known = Boolean(entry && (entry.lastClean ?? entry.clean > 0));
     const tree = buildTree(trapLines(trap).map(({ line }) => ({ eco: "", name: trap.id, moves: line })));
@@ -72,13 +84,9 @@ export function drillItems(favorites: Favorites, families: readonly BookFamily[]
   return [...openings, ...traps];
 }
 
-/** What the series is made of: how many items for each colour, and the traps that came with an opening rather than from a heart. */
-export function drillSummary(items: readonly DrillItem[], favorites: Favorites): { white: number; black: number; addedTraps: Trap[] } {
-  return {
-    white: items.filter((item) => item.color === "w").length,
-    black: items.filter((item) => item.color === "b").length,
-    addedTraps: items.flatMap((item) => (item.kind === "trap" && !favorites.traps.includes(item.id) ? [item.trap] : [])),
-  };
+/** What the series is made of: how many items for each colour. */
+export function drillSummary(items: readonly DrillItem[]): { white: number; black: number } {
+  return { white: items.filter((item) => item.color === "w").length, black: items.filter((item) => item.color === "b").length };
 }
 
 /** A round on `item` that goes on from the moves already played (`sans`). */

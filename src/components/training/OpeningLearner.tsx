@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
+import { Fragment, useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import { createPortal } from "react-dom";
 import { Chess } from "chess.js";
 import { FastForward, Flag, Play, RotateCcw } from "lucide-react";
@@ -37,8 +37,10 @@ import SearchField from "../SearchField";
 import SelectField from "../SelectField";
 import { SegmentedControl } from "../SegmentedControl";
 import FavoriteButton from "./FavoriteButton";
+import LinkedTraps from "./LinkedTraps";
+import { favoriteLines, linkedTraps } from "../../lib/drill";
 import MyTraining, { DrillEntry } from "./MyTraining";
-import { favoriteId, loadFavorites, toggleOpeningFavorite, type OpeningFavorite } from "../../lib/favorites";
+import { favoriteId, loadFavorites, toggleOpeningFavorite, toggleTrapFavorite, type OpeningFavorite } from "../../lib/favorites";
 
 type Color = "w" | "b";
 /** `sans`: the moves played since the start; `bookEnd`: number of half-moves at the end of theory (null while still in the book). */
@@ -441,6 +443,7 @@ export default function OpeningLearner({ stage = null, busy = false, focus = nul
     .filter((family) => !favorites.openings.some((favorite) => favorite.family === family.id));
   const shown: { family: BookFamily; favorite: OpeningFavorite | null }[] = [...hearted, ...others.map((family) => ({ family, favorite: null }))].slice(0, 60);
   const toggle = (favorite: OpeningFavorite) => setFavorites(toggleOpeningFavorite(favorite));
+  const toggleTrap = (id: string) => setFavorites(toggleTrapFavorite(id));
   const dueList = dueStudies(study, now).slice(0, 3).flatMap((id) => {
     const [side, familyId, variation] = id.split("|");
     const family = all.find((candidate) => candidate.id === familyId);
@@ -510,6 +513,7 @@ export default function OpeningLearner({ stage = null, busy = false, focus = nul
               />
             </div>
           </article>
+          <LinkedTraps traps={linkedTraps(selected.variation === null ? selected.family.lines : selected.family.variations.find((variation) => variation.id === selected.variation)?.lines ?? selected.family.lines)} hearted={favorites.traps} onToggle={toggleTrap} />
         </div>
       ) : (
         <>
@@ -519,7 +523,8 @@ export default function OpeningLearner({ stage = null, busy = false, focus = nul
             {shown.map(({ family, favorite }) => {
               const mine: OpeningFavorite = favorite ?? { color: familySide(family), family: family.id, variation: null };
               return (
-                <article key={favorite ? favoriteId(favorite) : family.id} className="training-queue-item">
+                <Fragment key={favorite ? favoriteId(favorite) : family.id}>
+                <article className="training-queue-item">
                   <div>
                     <strong>{openingName(family.id)}</strong>
                     <span>{favorite ? `${camp(favorite.color)} · ${variationLabel(favorite.variation)}` : `${family.lines.length} ${L("lignes", "lines")}`}{statusText(family)}</span>
@@ -529,6 +534,8 @@ export default function OpeningLearner({ stage = null, busy = false, focus = nul
                     <button type="button" className="secondary-button" disabled={busy} onClick={() => { setListColor(mine.color); setSelected({ family, variation: mine.variation }); }}><Play size={16} aria-hidden="true" />{L("Choisir", "Choose")}</button>
                   </div>
                 </article>
+                {favorite && <LinkedTraps traps={linkedTraps(favoriteLines(favorite, family))} hearted={favorites.traps} onToggle={toggleTrap} />}
+                </Fragment>
               );
             })}
             {families && !shown.length && <p className="training-footnote">{L("Aucune ouverture de ce nom.", "No opening with that name.")}</p>}
