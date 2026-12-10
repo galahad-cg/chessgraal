@@ -855,6 +855,7 @@ body.arrow-dragging [data-piece][style*="grabbing"] { opacity: 0 !important; }
 .timed-clock.is-short { color:var(--c-bad-text); }
 .training-queue-item.is-selected { border-color:color-mix(in srgb, var(--app-green-border) 55%, var(--app-border)); background:var(--app-green-soft); }
 .training-queue-item button { flex:none; padding:7px 9px; font-size: var(--fs-s); }
+.training-queue-item .segmented button { padding: 4px; font-size: var(--fs-sm); }
 /* Heart and main action of a list row (openings, traps). */
 .training-queue-actions { display:flex; flex:none; align-items:stretch; gap:6px; }
 .favorite-button[aria-pressed="true"] svg { color:var(--c-acc-text); fill:currentColor; }
@@ -2182,9 +2183,6 @@ button.step-button:not(#_):disabled { opacity: .35; cursor: not-allowed; }
   border-color: transparent;
   background: color-mix(in srgb, var(--c-acc) 24%, var(--c-surf));
 }
-/* Also the Review / Choose / Openings-and-traps buttons of the queue cards, which were 1.05:1 against their card. Placed on the home card (--c-surf background): an 8 % tint blended into it; we start from --c-surf3 and tint with the accent. No outline: the label (about 8:1) identifies the button, as for every other secondary button. */
-:is(.training-focus-sessions, .training-home-actions, .training-queue-item, .theme-group-row) .secondary-button { background: color-mix(in srgb, var(--c-acc) 14%, var(--c-surf3)); font-weight: 700; }
-:is(.training-focus-sessions, .training-home-actions, .training-queue-item, .theme-group-row) .secondary-button:hover:not(:disabled) { background: color-mix(in srgb, var(--c-acc) 26%, var(--c-surf3)); }
 :is(.primary-button, .secondary-button, .danger-button, .file-button, .text-button):focus-visible { outline: 2px solid var(--c-acc); outline-offset: 2px; }
 :is(.primary-button, .secondary-button, .danger-button, .file-button):disabled { opacity: .45; cursor: not-allowed; box-shadow: none; }
 @media (pointer: coarse) {

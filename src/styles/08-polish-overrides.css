@@ -131,15 +131,17 @@
 @media (max-width: 900px), (pointer: coarse) and ((max-width: 999.98px) or (not (min-aspect-ratio: 6/5))) { .training-center { scrollbar-gutter: stable; } }
 /* Button hierarchy, everywhere: solid (main action, only one per screen) > tint (secondary) > text (tertiary); “danger” stays apart.
    Dense contexts (exercise, board, position) keep their own size further down in 05–07. */
+/* One look for every secondary button: tinted from --c-surf3 (a tint over --c-surf was 1.05:1 against a card), label in the accent-free text colour, no outline. */
 .secondary-button {
   border-color: transparent;
-  background: color-mix(in srgb, var(--c-acc) 14%, var(--c-surf));
+  background: color-mix(in srgb, var(--c-acc) 14%, var(--c-surf3));
   color: var(--c-text);
+  font-weight: 700;
   box-shadow: none;
 }
 .secondary-button:hover:not(:disabled) {
   border-color: transparent;
-  background: color-mix(in srgb, var(--c-acc) 24%, var(--c-surf));
+  background: color-mix(in srgb, var(--c-acc) 26%, var(--c-surf3));
 }
 :is(.primary-button, .secondary-button, .danger-button, .file-button, .text-button):focus-visible { outline: 2px solid var(--c-acc); outline-offset: 2px; }
 :is(.primary-button, .secondary-button, .danger-button, .file-button):disabled { opacity: .45; cursor: not-allowed; box-shadow: none; }
