@@ -226,7 +226,7 @@ export default function ExerciseActions({
           )}
           {/* The way forward (primary) comes first, in every workshop; carrying on outside the statistics is a secondary exit, last. */}
           {finished && !exploring && !answering && !quizOpen && (
-            <button type="button" className="secondary-button" disabled={lineIndex !== null}title={L("Poursuivre la partie contre Stockfish, hors statistiques (C)", "Carry on playing against Stockfish, outside the statistics (C)")} aria-keyshortcuts="C" onClick={onContinue}>
+            <button type="button" className="tertiary-button" disabled={lineIndex !== null}title={L("Poursuivre la partie contre Stockfish, hors statistiques (C)", "Carry on playing against Stockfish, outside the statistics (C)")} aria-keyshortcuts="C" onClick={onContinue}>
               <ActionIcon name="play" />
               {L("Continuer", "Carry on")}
               <KeyCap>C</KeyCap>

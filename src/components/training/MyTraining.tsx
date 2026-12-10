@@ -1,7 +1,8 @@
-import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
+import { useContext, useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import { createPortal } from "react-dom";
+import { SessionStrip, SessionStripSlot } from "./SessionStrip";
 import { Chess } from "chess.js";
-import { ArrowRight, Play, RotateCcw } from "lucide-react";
+import { ArrowRight, Play, RotateCcw, BookOpen } from "lucide-react";
 import { Chessboard } from "react-chessboard";
 import { MoveStripBar, lineStripItems } from "../MoveStrip";
 import CoachSays from "./CoachSays";
@@ -42,12 +43,18 @@ type Play = {
 };
 type Result = { name: string; color: "w" | "b"; errors: number };
 
-/** `mine`: the favourite openings and traps; `traps`: a mixed series of all the traps. */
-export type Scope = "mine" | "traps";
+/** `mine`: the favourite openings and traps; `mine-openings` / `mine-traps`: only the favourites of that kind; `traps`: a mixed series of all the traps. */
+export type Scope = "mine" | "mine-openings" | "mine-traps" | "traps";
+
+/** The favourites a series draws from. */
+const scopedFavorites = (scope: Scope): Favorites => {
+  const favorites = loadFavorites();
+  return scope === "mine-openings" ? { ...favorites, traps: [] } : scope === "mine-traps" ? { ...favorites, openings: [] } : favorites;
+};
 
 /** Draws round `number` from the favourites as they stand now: what was just missed weighs more. */
 function newRound(families: readonly BookFamily[], number: number, previousId: string | null, scope: Scope): Play | null {
-  const items = scope === "traps" ? trapDrillItems(loadFavorites(), loadTrapProgress()) : drillItems(loadFavorites(), families, loadOpeningStudy(), loadTrapProgress(), Date.now());
+  const items = scope === "traps" ? trapDrillItems(loadFavorites(), loadTrapProgress()) : drillItems(scopedFavorites(scope), families, loadOpeningStudy(), loadTrapProgress(), Date.now());
   if (!items.length) return null;
   return { items, round: drawRound(items, previousId), number, sans: [], errors: 0, hints: 0, shown: false, hint: 0, message: null, recorded: false };
 }
@@ -55,26 +62,33 @@ function newRound(families: readonly BookFamily[], number: number, previousId: s
 /** What the round was, told once it is over. */
 const roundName = ({ round, sans }: Play) => (round.item.kind === "trap" ? trapText(round.item.trap).name : openingName(nameAt(round.item.tree, sans) ?? round.item.favorite.family));
 
-/** Entry to the series, at the top of the Openings and Traps lists. */
-export function DrillEntry({ favorites, busy, onStart }: { favorites: Favorites; busy: boolean; onStart: () => void }) {
+/** Entry to the series, at the top of the Openings and Traps lists: the first button plays the favourites of this tab, “Openings and traps” both kinds. */
+export function DrillEntry({ favorites, kind, busy, onStart }: { favorites: Favorites; kind: "openings" | "traps"; busy: boolean; onStart: (scope: Scope) => void }) {
   const count = favorites.openings.length + favorites.traps.length;
+  const own = favorites[kind].length;
+  const ownScope: Scope = kind === "openings" ? "mine-openings" : "mine-traps";
   const [families, setFamilies] = useState<BookFamily[]>([]);
   useEffect(() => {
     let cancelled = false;
     void loadOpeningLines().then((lines) => { if (!cancelled) setFamilies(buildFamilies(lines)); }).catch(() => undefined);
     return () => { cancelled = true; };
   }, []);
-  const summary = useMemo(() => drillSummary(drillItems(favorites, families, loadOpeningStudy(), loadTrapProgress(), Date.now())), [favorites, families]);
+  const summary = useMemo(() => drillSummary(drillItems(own ? { ...favorites, [kind === "openings" ? "traps" : "openings"]: [] } : favorites, families, loadOpeningStudy(), loadTrapProgress(), Date.now())), [favorites, families, kind, own]);
   if (!count) return <p className="training-footnote">{L("Touche le cœur d’une ouverture ou d’un piège pour composer ton entraînement.", "Tap the heart of an opening or a trap to build your training.")}</p>;
   return (
     <div className="training-queue">
-      <article className="training-queue-item is-selected">
-        <div>
+      <article className="training-queue-item is-selected" style={{ flexWrap: "wrap" }}>
+        <div style={{ flex: "1 1 220px" }}>
           <strong>{L("Mes favoris", "My favourites")}</strong>
-          <span>{L(`${count} favori(s) · série de ${DRILL_ROUNDS}, sans annoncer ce que tu affrontes`, `${count} favourite(s) · a series of ${DRILL_ROUNDS}, without saying what you are facing`)}</span>
+          <span>{[favorites.openings.length > 0 && L(`${favorites.openings.length} ouverture(s)`, `${favorites.openings.length} opening(s)`), favorites.traps.length > 0 && L(`${favorites.traps.length} piège(s)`, `${favorites.traps.length} trap(s)`)].filter(Boolean).join(" · ")}{L(` · série de ${DRILL_ROUNDS}, sans annoncer ce que tu affrontes`, ` · a series of ${DRILL_ROUNDS}, without saying what you are facing`)}</span>
           <span>{L(`Blancs : ${summary.white} · Noirs : ${summary.black}`, `White: ${summary.white} · Black: ${summary.black}`)}</span>
         </div>
-        <button type="button" className="primary-button" disabled={busy} onClick={onStart}><Play size={16} aria-hidden="true" />{L("Lancer", "Start")}</button>
+        <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+          {/* On a phone the workshop hub is not on screen: the mixed series stays reachable from the card. */}
+          <button type="button" className="drill-mobile-only primary-button" disabled={busy} onClick={() => onStart("mine")}><BookOpen size={16} aria-hidden="true" />{L("Mes favoris", "My favourites")}</button>
+          {own > 0 && <button type="button" className="secondary-button" disabled={busy} onClick={() => onStart(ownScope)}><Play size={16} aria-hidden="true" />{kind === "openings" ? L("Ouvertures", "Openings") : L("Pièges", "Traps")}</button>}
+        </div>
+        {!own && <p className="training-footnote drill-desktop-note" style={{ flex: "1 1 100%" }}>{kind === "openings" ? L("Aucune ouverture en favori : touche le cœur d’une ouverture pour la retrouver ici. Tes pièges favoris se lancent depuis “Mes favoris”.", "No favourite opening yet: tap an opening’s heart to find it here. Your favourite traps start from “My favourites”.") : L("Aucun piège en favori : touche le cœur d’un piège pour le retrouver ici. Tes ouvertures favorites se lancent depuis “Mes favoris”.", "No favourite trap yet: tap a trap’s heart to find it here. Your favourite openings start from “My favourites”.")}</p>}
       </article>
     </div>
   );
@@ -86,6 +100,7 @@ export default function MyTraining({ stage = null, backLabel, onExit, onBack, sc
   onBack?: (back: { label: string; go: () => void } | null) => void;
 }) {
   const settings = useSettings();
+  const stripSlot = useContext(SessionStripSlot);
   const pieces = useMemo(() => boardPiecesForTheme(settings.pieceTheme), [settings.pieceTheme]);
   const [families, setFamilies] = useState<BookFamily[] | null>(null);
   const [play, setPlay] = useState<Play | null>(null);
@@ -303,10 +318,11 @@ export default function MyTraining({ stage = null, backLabel, onExit, onBack, sc
   return (
     <div className="theme-exercises calc-session trap-session drill-session">
       {stage && createPortal(board, stage)}
+      {stripSlot && createPortal(<SessionStrip wording={L("Manche ", "Round ")} now={play.number} total={DRILL_ROUNDS} />, stripSlot)}
       <div className="training-card-heading trap-heading">
         <div>
-          <h3>{scope === "traps" ? L("Série de pièges", "Mixed traps") : L("Mes favoris", "My favourites")}</h3>
-          <p>{L(`Manche ${play.number} sur ${DRILL_ROUNDS} · tu joues les `, `Round ${play.number} of ${DRILL_ROUNDS} · you play `)}{camp(color)}</p>
+          <h3>{scope === "traps" ? L("Série de pièges", "Mixed traps") : scope === "mine-openings" ? L("Mes favoris · ouvertures", "My favourites · openings") : scope === "mine-traps" ? L("Mes favoris · pièges", "My favourites · traps") : L("Mes favoris", "My favourites")}</h3>
+          <p>{L("Tu joues les ", "You play ")}{camp(color)}</p>
         </div>
       </div>
       <CoachSays white={color === "w"} text={coach.text} tone={coach.tone} mood={coach.mood} />

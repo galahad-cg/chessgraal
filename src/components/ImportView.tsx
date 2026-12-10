@@ -190,7 +190,7 @@ export default function ImportView({
 
           <section className="chesscom-fetch">
             <h3>{t("import.sampleTitle")}</h3>
-            <button type="button" className="secondary-button" title={t("import.loadSample")} disabled={busy} onClick={addSample}>
+            <button type="button" className="tertiary-button" title={t("import.loadSample")} disabled={busy} onClick={addSample}>
               <FileText size={16} aria-hidden="true" />{t("import.sampleShort")}
             </button>
           </section>

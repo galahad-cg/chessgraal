@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useSessionState } from "../../hooks/useSessionState";
 import { ChevronDown, ChevronRight } from "lucide-react";
 import FavoriteButton from "./FavoriteButton";
 import { L } from "../../lib/hints/core";
@@ -9,10 +9,12 @@ import type { Trap } from "../../lib/traps";
  * The traps set from an opening's lines, for either side, each with its heart (a heart puts it in “My favourites”).
  * Folded unless `defaultOpen`; `nested`: drawn inside the opening's own block, under its row.
  */
-export default function LinkedTraps({ traps, hearted, onToggle, defaultOpen = false, nested = false }: {
+export default function LinkedTraps({ traps, hearted, onToggle, defaultOpen = false, nested = false, memoryKey = null }: {
   traps: readonly Trap[]; hearted: readonly string[]; onToggle: (id: string) => void; defaultOpen?: boolean; nested?: boolean;
+  /** Identifies this list so it stays unfolded or folded when the user leaves the screen and comes back. */
+  memoryKey?: string | null;
 }) {
-  const [open, setOpen] = useState(defaultOpen);
+  const [open, setOpen] = useSessionState(memoryKey, defaultOpen);
   if (!traps.length) return null;
   const chosen = traps.filter((trap) => hearted.includes(trap.id)).length;
   return (

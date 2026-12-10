@@ -350,6 +350,8 @@ body.arrow-dragging [data-piece][style*="grabbing"] { opacity: 0 !important; }
 .theme-group:hover { border-color:var(--app-border-strong); }
 .theme-group-head { border-radius:var(--app-radius-md); transition:background .15s; }
 .theme-group-head:hover { background:var(--app-surface-raised); }
+/* Open theme: the header sits on top of its body, so its hover background keeps square bottom corners. */
+.theme-group.is-open:not(.is-nested) > .theme-group-head, .theme-group.is-open:not(.is-nested) > .theme-group-row > .theme-group-head { border-bottom-left-radius:0; border-bottom-right-radius:0; }
 .theme-group-head:hover strong { color:var(--c-strong); }
 .theme-group-head:focus-visible { outline:2px solid var(--app-green-border); outline-offset:-2px; }
 .training-bar { height:8px; background:var(--app-surface-2); border-radius: var(--radius-pill); overflow:hidden; }
@@ -853,8 +855,9 @@ body.arrow-dragging [data-piece][style*="grabbing"] { opacity: 0 !important; }
 .puzzle-modes .training-queue-item > svg { flex-shrink:0; color:var(--c-acc-text); }
 .timed-clock { font-variant-numeric:tabular-nums; }
 .timed-clock.is-short { color:var(--c-bad-text); }
-.training-queue-item.is-selected { border-color:var(--app-green-border); background:var(--app-green-soft); }
+.training-queue-item.is-selected { border-color:color-mix(in srgb, var(--app-green-border) 55%, var(--app-border)); background:var(--app-green-soft); }
 .training-queue-item button { flex:none; padding:7px 9px; font-size: var(--fs-s); }
+.training-queue-item .segmented button { padding: 4px; font-size: var(--fs-sm); }
 /* Heart and main action of a list row (openings, traps). */
 .training-queue-actions { display:flex; flex:none; align-items:stretch; gap:6px; }
 .favorite-button[aria-pressed="true"] svg { color:var(--c-acc-text); fill:currentColor; }
@@ -872,9 +875,18 @@ body.arrow-dragging [data-piece][style*="grabbing"] { opacity: 0 !important; }
 .theme-group-row { display:flex; align-items:center; gap:8px; padding-right:10px; }
 .theme-group-row > .theme-group-head { flex:1 1 0; width:auto; min-width:0; align-items:center; justify-content:flex-start; gap:8px; }
 .theme-group-row > .theme-group-head > svg { flex:none; color:var(--c-mut); }
+/* The hover covers the whole row (title and random button), not just the title: no rounded edge in the middle of the card. */
+.theme-group-row { border-radius:var(--app-radius-md); transition:background .15s; }
+.theme-group-row:has(> .theme-group-head:hover) { background:var(--app-surface-raised); }
+.theme-group-row > .theme-group-head:hover { background:none; }
+.theme-group.is-open > .theme-group-row { border-bottom-left-radius:0; border-bottom-right-radius:0; }
 .theme-group-titles { display:grid; gap:2px; min-width:0; }
 .theme-group-titles strong { color:var(--c-text); font-size: var(--fs-m); }
 .theme-group-head .theme-group-titles { color:inherit; font-size:inherit; }
+/* Theme list: the chevron comes first like on the endgame families and the linked traps, the count stays on the right. */
+.theme-group-head.has-chevron { align-items:center; gap:8px; }
+.theme-group-head.has-chevron > svg { flex:none; color:var(--c-mut); }
+.theme-group-head.has-chevron > span { margin-left:auto; }
 .theme-group-row > :is(.primary-button, .secondary-button) { flex:none; padding:6px 10px; font-size: var(--fs-s); }
 .theme-exercises > section > :is(.primary-button, .secondary-button) { justify-self:end; margin-top:2px; padding:8px 12px; font-size: var(--fs-s); }
 .calc-stage-slot { width:100%; height:100%; }
@@ -1090,6 +1102,8 @@ body.arrow-dragging [data-piece][style*="grabbing"] { opacity: 0 !important; }
 .opening-name { display: grid; gap: 2px; min-width: 0; }
 .opening-name strong { font-size: var(--fs-sm); }
 .opening-name span, .opening-errors { font-size: var(--fs-s); color: var(--app-muted); }
+/* A group card that holds row cards (motifs, flaws, endgames, openings of the stats) keeps an inner padding like the other cards, so the rows never touch its border. */
+.opening-group:has(> .opening-row) { padding: 12px; }
 .opening-score { display: flex; align-items: center; gap: 8px; }
 .opening-score .training-bar { flex: 1; }
 .opening-score strong { font-size: var(--fs-s); min-width: 34px; text-align: right; }
@@ -1104,7 +1118,7 @@ body.arrow-dragging [data-piece][style*="grabbing"] { opacity: 0 !important; }
 .training-home-actions + .training-home-actions { margin-top: 10px; }
 /* Resume in a workshop panel: full width like the “Mixed session” button it replaces, abandon under it. */
 .training-resume-panel > .training-home-actions { flex-direction: column; align-items: stretch; }
-.training-resume-panel > .training-home-actions > .text-button { align-self: center; }
+.training-resume-panel > .training-home-actions > .tertiary-button { align-self: center; }
 .training-home-actions > button { flex: 0 1 auto; min-width: 150px; }
 :is(.training-home-actions, .training-focus-sessions) > button { display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
 :is(.training-home-actions, .training-focus-sessions) > button > svg { flex: none; }
@@ -1118,6 +1132,8 @@ body.arrow-dragging [data-piece][style*="grabbing"] { opacity: 0 !important; }
 /* Problems panel (narrow): the daily puzzle and the timer share the row. */
 .theme-exercises > .training-focus-sessions { margin: 6px 0 0; max-width: none; }
 .theme-exercises > .training-focus-sessions > button { flex-basis: calc((100% - 10px) / 2); }
+/* Two buttons (Problem of the day, Time trial) share the row like the 2-column grids of the other panels, instead of shrinking to their text. */
+.theme-exercises > .training-focus-sessions:has(> :nth-child(2):last-child) > button { flex: 1 1 0; min-width: 0; }
 /* A lone button (the Time trial when the daily puzzle is the main action) keeps its natural width instead of a third of the container. */
 .training-focus-sessions > button:only-child { flex: 0 0 auto; min-width: 150px; }
 /* Settings (drawer, see below). */
@@ -1671,8 +1687,11 @@ details.settings-column[open]::details-content { block-size: auto; }
   .exercise-panel-workspace .trap-session .calc-choices { justify-content: flex-end; }
   .exercise-panel-workspace .trap-session .trap-heading p { margin: 0; min-width: 0; overflow: hidden; font-size: var(--fs-s); text-overflow: ellipsis; white-space: nowrap; }
   /* During an exercise: no tabs (Queue, Themes…), they stay on the first page; only “1/10” sits above Galahad's head. */
-  .exercise-panel-workspace:not(.training-home) .inspector-tabs, .exercise-panel-workspace:not(.training-home) .training-inspector > [role="tablist"] { display: none; }
+  .exercise-panel-workspace:not(.training-home) .inspector-tabs, .exercise-panel-workspace:not(.training-home) .training-inspector > [role="tablist"], .exercise-panel-workspace .training-inspector:has(.drill-session) :is(.inspector-tabs, [role="tablist"]) { display: none; }
   .exercise-panel-workspace .review-live-workspace { position: relative; }
+  /* Drill session (favourites): the heading keeps the left of the band, the counter takes the right. */
+  .exercise-panel-workspace .training-inspector:has(.drill-session) .inspector-session { left: 52%; }
+  .exercise-panel-workspace .calc-session.drill-session > .trap-heading { padding-right: calc(48% + var(--coach-pad)); }
   /* Progress badge: exercise number in bold, total discreet, and a thin gauge below. */
   /* It sits in the 32 px band above the board that the coach area already reserves (48 px bottom padding): where the Review shows the player name and captured pieces. */
   .exercise-panel-workspace .inspector-session { position: absolute; z-index: 1; left: var(--edge, 8px); right: var(--edge, 8px); top: calc(var(--coach-slot) - 32px); height: 32px; display: flex; flex-direction: row; align-items: center; gap: 12px; width: auto; margin: 0; padding: 0; border: 0; background: none; pointer-events: none; }
@@ -1684,10 +1703,11 @@ details.settings-column[open]::details-content { block-size: auto; }
   .training-center { padding-inline: 0; }
   /* Galahad is at the top, as in Review and Position: the (hidden) tab bar's 49 px stay empty, so his head and bubble keep the same X and Y whatever the screen.
      The “Exercise N/M” count and its gauge sit in that band, not clickable. */
-  .exercise-panel-workspace:not(.training-home) .training-inspector::before { content: ""; flex: 0 0 49px; }
+  .exercise-panel-workspace:not(.training-home) .training-inspector::before, .exercise-panel-workspace .training-inspector:has(.drill-session)::before { content: ""; flex: 0 0 49px; }
+  .exercise-panel-workspace .training-inspector:has(.drill-session) :is(.inspector-tabs, [role="tablist"]) { display: none; }
   /* No scrollbar gutter in the exercise panel (it still scrolls): it would take 10 px on the right and make the bubble narrower than in Review and Position. */
   .exercise-panel-workspace:not(.training-home) .training-inspector-content { scrollbar-gutter: auto; scrollbar-width: none; }
-  .exercise-panel-workspace:not(.training-home) .training-inspector .inspector-session { position: absolute; z-index: 1; top: 0; left: 14px; right: 14px; height: 49px; display: flex; flex-direction: row; align-items: center; gap: 12px; width: auto; margin: 0; pointer-events: none; }
+  .exercise-panel-workspace:not(.training-home) .training-inspector .inspector-session, .exercise-panel-workspace .training-inspector:has(.drill-session) .inspector-session { position: absolute; z-index: 1; top: 0; left: 14px; right: 14px; height: 49px; display: flex; flex-direction: row; align-items: center; gap: 12px; width: auto; margin: 0; pointer-events: none; }
 }
 /* “Exercise N/M · Level X” pill and its gauge on one row, same look on phone and computer. */
 .exercise-panel-workspace .training-inspector .inspector-session > div:first-child { flex: 0 1 auto; min-width: 0; }
@@ -1989,8 +2009,8 @@ details.settings-column[open]::details-content { block-size: auto; }
   box-shadow: 0 1px 0 color-mix(in srgb, white 6%, transparent) inset, 0 6px 12px -10px rgb(0 0 0 / .7);
 }
 .file-button.secondary:hover { background: linear-gradient(180deg, color-mix(in srgb, var(--c-surf2) 90%, white), var(--c-surf2)); }
-:is(.primary-button, .secondary-button, .danger-button, .library-open, .library-import-button, .file-button) { transition: transform var(--dur-fast) var(--ease-out), background-color var(--dur-base) ease, border-color var(--dur-base) ease, box-shadow var(--dur-base) ease; }
-:is(.primary-button, .secondary-button, .danger-button, .library-open, .library-import-button, .file-button):active:not(:disabled) { transform: scale(.97); }
+:is(.primary-button, .secondary-button, .tertiary-button, .danger-button, .library-open, .library-import-button, .file-button) { transition: transform var(--dur-fast) var(--ease-out), background-color var(--dur-base) ease, border-color var(--dur-base) ease, box-shadow var(--dur-base) ease; }
+:is(.primary-button, .secondary-button, .tertiary-button, .danger-button, .library-open, .library-import-button, .file-button):active:not(:disabled) { transform: scale(.97); }
 :is(.live-move-cell, .opening-score, .opening-stats, .library-stat, .library-accuracy, .line-nav-counter, .motif-stats, .flaw-stats, .inspector-stat-pair) { font-variant-numeric: tabular-nums; }
 
 @media (prefers-reduced-motion: reduce) {
@@ -2077,8 +2097,8 @@ details.settings-column[open]::details-content { block-size: auto; }
   /* Full-width tab background and hairline (like the bottom navigation); only the active underline stays in the column. Height = that of the tab bar (45 px). */
   .exercise-panel-workspace.training-home { position: relative; }
   .exercise-panel-workspace.training-home::before { content: ""; position: absolute; top: 0; left: 0; right: 0; height: 45px; box-sizing: border-box; border-bottom: 1px solid var(--app-border); background: var(--app-surface); pointer-events: none; }
-  /* In a session (trap, puzzle) the tabs are replaced by the “‹ Back” header: no tab band, no hairline across Galahad. */
-  .exercise-panel-workspace.training-home:has(.trap-session, .calc-session)::before { display: none; }
+  /* In a session (trap, puzzle) or once an item is chosen (is-focused) the tabs are replaced by the “‹ Back” header: no tab band, no hairline across Galahad nor behind the heading. */
+  .exercise-panel-workspace.training-home:has(.trap-session, .calc-session, .training-inspector.is-focused)::before { display: none; }
   /* Common top of the board (Training, Review, Position): the board does not move from one tab to another. It is bounded by the Review, the most demanding:
      under the board, the move strip + navigation (screen < 810 px) or, on a tall screen, also the variations and the engine line (131 px, “review-spare”). */
   .review-layout.highlights-mode { --board-top: clamp(140px, calc(100dvh - 100vw - 235px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px)), 200px); }
@@ -2176,13 +2196,10 @@ button.step-button:not(#_):disabled { opacity: .35; cursor: not-allowed; }
   border-color: transparent;
   background: color-mix(in srgb, var(--c-acc) 24%, var(--c-surf));
 }
-/* Placed on the home card (--c-surf background): an 8 % tint blended into it; we start from --c-surf3 and outline with an accent hairline, in the five themes. */
-:is(.training-focus-sessions, .training-home-actions + .training-home-actions) .secondary-button { border: 1px solid color-mix(in srgb, var(--c-acc) 42%, var(--c-surf)); background: color-mix(in srgb, var(--c-acc) 14%, var(--c-surf3)); font-weight: 700; }
-:is(.training-focus-sessions, .training-home-actions + .training-home-actions) .secondary-button:hover:not(:disabled) { border-color: var(--c-acc); background: color-mix(in srgb, var(--c-acc) 26%, var(--c-surf3)); }
-:is(.primary-button, .secondary-button, .danger-button, .file-button, .text-button):focus-visible { outline: 2px solid var(--c-acc); outline-offset: 2px; }
-:is(.primary-button, .secondary-button, .danger-button, .file-button):disabled { opacity: .45; cursor: not-allowed; box-shadow: none; }
+:is(.primary-button, .secondary-button, .tertiary-button, .danger-button, .file-button):focus-visible { outline: 2px solid var(--c-acc); outline-offset: 2px; }
+:is(.primary-button, .secondary-button, .tertiary-button, .danger-button, .file-button):disabled { opacity: .45; cursor: not-allowed; box-shadow: none; }
 @media (pointer: coarse) {
-  :is(.primary-button, .secondary-button, .danger-button, .file-button) { min-height: var(--tap-l); }
+  :is(.primary-button, .secondary-button, .tertiary-button, .danger-button, .file-button) { min-height: var(--tap-l); }
 }
 @media (pointer: coarse), (max-width: 900px) {
   :is(.inspector-tabs button, .theme-group-body button, .library-open, .search-field-input, .select-field, .library-menu-trigger, .position-loaded-close, .close-button, .back-bar-button, .library-import-button, .library-month button, .chesscom-fetch input, .position-icon-button) { min-height: var(--tap-l); }
@@ -2211,11 +2228,7 @@ button.step-button:not(#_):disabled { opacity: .35; cursor: not-allowed; }
   /* “Your accuracy”: text aligned with the cards' text (their frame is at 14 px, their content at 29 px). */
   .training-progress-panel .accuracy-trend { padding-inline: 15px; }
 }
-/* Tertiary action: text only, no frame or background (hierarchy: solid > tint > text). */
-.text-button { min-height: var(--tap-l); padding: 0 12px; border: 0; border-radius: var(--app-radius-md); background: transparent; color: var(--c-mut); font-size: var(--fs-s); font-weight: 700; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
-.text-button:hover:not(:disabled) { color: var(--c-text); background: color-mix(in srgb, var(--c-acc) 10%, transparent); }
-.text-button:focus-visible { outline: 2px solid var(--c-acc); outline-offset: 2px; }
-:where(.primary-button, .secondary-button, .danger-button, .file-button):has(> svg) { display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
+:where(.primary-button, .secondary-button, .tertiary-button, .danger-button, .file-button):has(> svg) { display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
 /* Phone: no running text under 12 px in the training panel (design critique). */
 @media (max-width: 900px) {
   .training-inspector-content .training-empty p,
@@ -2642,4 +2655,12 @@ button.step-button:not(#_):disabled { opacity: .35; cursor: not-allowed; }
   .app-shell .inspector-tabs button { min-height: var(--tap-xl); }
   .app-shell .candidate-fold { min-height: var(--tap-l); }
   .app-shell :is(.game-review-layout, .position-moves, .exercise-panel-workspace) button:is([aria-keyshortcuts="ArrowLeft"], [aria-keyshortcuts="ArrowRight"]) { height: var(--tap-l); }
+}
+
+.inspector-session-slot { display: contents; }
+/* Favourites card: the mixed series button is for the phone (the workshop hub is on screen on a large display); the note replaces it there. */
+.training-queue-item .drill-mobile-only { display: none; }
+@media (max-width: 900px), (pointer: coarse) and ((max-width: 999.98px) or (not (min-aspect-ratio: 6/5))) {
+  .training-queue-item .drill-mobile-only { display: inline-flex; }
+  .training-queue-item .drill-desktop-note { display: none; }
 }

@@ -1,5 +1,6 @@
-import { useMemo, useState } from "react";
-import { ChevronDown, Play } from "lucide-react";
+import { useEffect, useMemo, useState } from "react";
+import { useSessionState } from "../../hooks/useSessionState";
+import { ChevronDown, ChevronRight, Play } from "lucide-react";
 import type { Difficulty } from "../../lib/adaptive";
 import { TACTIC_THEMES, exerciseThemes, type TacticThemeId } from "../../lib/tacticThemes";
 import type { PracticeItem } from "../../lib/trainingQueue";
@@ -32,7 +33,9 @@ const labelOf = (id: TacticThemeId) => TACTIC_THEMES.find((theme) => theme.id ==
 /** Exercises from your games sorted by tactical theme of their solution, to play one by one or in a session, by level. */
 export default function ThemeExercises({ items, levelOf, busy, onStart, onOpen, initialTheme = null }: Props) {
   const { t } = useI18n();
-  const [open, setOpen] = useState<GroupId | null>(initialTheme);
+  const [open, setOpen] = useSessionState<GroupId | null>("theme-exercises-open", initialTheme);
+  // A theme chosen from Progress opens even if another one was left open.
+  useEffect(() => { if (initialTheme) setOpen(initialTheme); }, [initialTheme, setOpen]);
   const [level, setLevel] = useState<Difficulty | null>(null);
   /** Lines displayed in the open theme: there may be hundreds, they are unrolled in batches. */
   const [limit, setLimit] = useState(PAGE);
@@ -60,7 +63,8 @@ export default function ThemeExercises({ items, levelOf, busy, onStart, onOpen, 
         const shown = entries.filter((entry) => level === null || entry.level === level);
         return (
           <section key={id} className={`theme-group${expanded ? " is-open" : ""}`}>
-            <button type="button" className="theme-group-head" aria-expanded={expanded} onClick={() => { setOpen(expanded ? null : id); setLevel(null); setLimit(PAGE); }}>
+            <button type="button" className="theme-group-head has-chevron" aria-expanded={expanded} onClick={() => { setOpen(expanded ? null : id); setLevel(null); setLimit(PAGE); }}>
+              {expanded ? <ChevronDown size={16} aria-hidden="true" /> : <ChevronRight size={16} aria-hidden="true" />}
               <strong>{label}</strong>
               <span>{t("thx.count", { count: entries.length })}</span>
             </button>
@@ -74,7 +78,7 @@ export default function ThemeExercises({ items, levelOf, busy, onStart, onOpen, 
                     return { value, label: t("thx.levelOne", { level: value }), count, disabled: !count };
                   }),
                 ]} />
-                <button type="button" className="primary-button" disabled={busy || !shown.length} title={t("thx.sessionTitle", { label: label.toLowerCase(), count: Math.min(SESSION_SIZE, shown.length) })} onClick={() => onStart(shown.map((entry) => entry.item))}>
+                <button type="button" className="secondary-button" disabled={busy || !shown.length} title={t("thx.sessionTitle", { label: label.toLowerCase(), count: Math.min(SESSION_SIZE, shown.length) })} onClick={() => onStart(shown.map((entry) => entry.item))}>
                   <Play size={16} aria-hidden="true" />{t("thx.session", { count: Math.min(SESSION_SIZE, shown.length) })}
                 </button>
                 <div className="training-queue">
@@ -86,11 +90,11 @@ export default function ThemeExercises({ items, levelOf, busy, onStart, onOpen, 
                           <strong>{item.gameLabel ? `${item.gameLabel} · ` : ""}{move.moveNumber}{move.color === "w" ? "." : "…"}</strong>
                           <span>{t("thx.itemLine", { level: itemLevel, status: statusOf(item) })}{others.length ? t("thx.also", { themes: others.join(", ").toLowerCase() }) : ""}</span>
                         </div>
-                        <button type="button" className="secondary-button" onClick={() => onOpen(move)}><Play size={16} aria-hidden="true" />{t("thx.play")}</button>
+                        <button type="button" className="tertiary-button" onClick={() => onOpen(move)}><Play size={16} aria-hidden="true" />{t("thx.play")}</button>
                       </article>
                     );
                   })}
-                  {shown.length > limit && <button type="button" className="secondary-button training-queue-more" onClick={() => setLimit((count) => count + PAGE)}><ChevronDown size={16} aria-hidden="true" />{t("thx.more", { count: shown.length - limit })}</button>
+                  {shown.length > limit && <button type="button" className="tertiary-button training-queue-more" onClick={() => setLimit((count) => count + PAGE)}><ChevronDown size={16} aria-hidden="true" />{t("thx.more", { count: shown.length - limit })}</button>
 }
                 </div>
               </div>

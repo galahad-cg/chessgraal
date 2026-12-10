@@ -435,7 +435,7 @@ export default function LibraryPanel({
             {onImport && <button type="button" className="primary-button" title={t("library.importMineTitle")} onClick={onImport}><FileUp size={16} aria-hidden="true" />{t("library.importMine")}</button>}
             {onTrySample && <>
               <small>{t("library.sampleHint")}</small>
-              <button type="button" className="secondary-button" title={t("library.trySampleTitle")} onClick={onTrySample}><Play size={16} aria-hidden="true" />{t("library.trySample")}</button>
+              <button type="button" className="tertiary-button" title={t("library.trySampleTitle")} onClick={onTrySample}><Play size={16} aria-hidden="true" />{t("library.trySample")}</button>
             </>}
           </div>
         ) : filteredGames.length === 0 ? (

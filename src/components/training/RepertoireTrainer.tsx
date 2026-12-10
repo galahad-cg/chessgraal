@@ -77,7 +77,7 @@ export default function RepertoireTrainer({ lines, busy, onStart, withSession = 
                         <strong>{group.opening ?? t("rep.others")}</strong>
                         <span>{t("rep.groupLine", { positions: group.lines.length, solid: groupSummary.solid, due: groupSummary.due })}</span>
                       </div>
-                      <button type="button" className="secondary-button" disabled={busy} onClick={() => start({ color: color.id, opening: group.opening })}><Play size={16} aria-hidden="true" />{t("rep.sessionShort")}</button>
+                      <button type="button" className="tertiary-button" disabled={busy} onClick={() => start({ color: color.id, opening: group.opening })}><Play size={16} aria-hidden="true" />{t("rep.sessionShort")}</button>
                     </article>
                   );
                 })}

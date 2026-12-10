@@ -32,7 +32,7 @@ export default class ErrorBoundary extends Component<{ children: ReactNode }, St
         <p>{L("L’affichage s’est arrêté. Tes données sont intactes. Recharge l’application ; si l’erreur revient, copie le détail ci-dessous.", "The display stopped. Your data is safe. Reload the app; if the error comes back, copy the details below.")}</p>
         <div className="error-boundary-actions">
           <button type="button" className="primary-button" onClick={() => window.location.reload()}><RotateCw size={16} aria-hidden="true" />{L("Recharger", "Reload")}</button>
-          <button type="button" className="secondary-button" title={L("Copier le détail", "Copy the details")} onClick={() => { void navigator.clipboard?.writeText(detail).catch(() => undefined); }}><Copy size={16} aria-hidden="true" />{L("Copier", "Copy")}</button>
+          <button type="button" className="tertiary-button" title={L("Copier le détail", "Copy the details")} onClick={() => { void navigator.clipboard?.writeText(detail).catch(() => undefined); }}><Copy size={16} aria-hidden="true" />{L("Copier", "Copy")}</button>
         </div>
         {/* In development, the detail is shown outright; in production (site, APK), it stays folded: “Copier” is enough to report it. */}
         {import.meta.env.DEV ? <pre>{detail}</pre> : (

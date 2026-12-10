@@ -27,7 +27,9 @@ import { useDailyPuzzle } from "./useDailyPuzzle";
 import EndgameTrainer from "./EndgameTrainer";
 import TrapTrainer from "./TrapTrainer";
 import OpeningLearner from "./OpeningLearner";
-import { DRILL_ROUNDS } from "../../lib/drill";
+import { DRILL_ROUNDS, favoritesToReview } from "../../lib/drill";
+import { loadOpeningStudy } from "../../lib/openingBook";
+import { loadTrapProgress } from "../../lib/traps";
 import { loadFavorites } from "../../lib/favorites";
 import RepertoireTrainer from "./RepertoireTrainer";
 import { loadRepertoireState, pickRepertoire, repertoireToMove } from "../../lib/repertoire";
@@ -60,6 +62,7 @@ import { clearPausedSession, clearPausedWorkshop, loadPausedSession, loadPausedW
 import { SESSION_STORAGE_KEY, readSessions, sessionEnd, type SessionRecord } from "./trainingSessions";
 import { rememberReminderWeakness, resyncTrainingReminder } from "../../lib/trainingReminder";
 import { SegmentedControl } from "../SegmentedControl";
+import { SessionStrip, SessionStripSlot } from "./SessionStrip";
 
 const WEEKLY_GOAL = 50;
 const FOCUS_ICON: Record<string, typeof Crown> = { endgame: Crown, opening: BookOpen };
@@ -110,6 +113,7 @@ function TrainingCenter({ active = true, sessionRequest = null, onOpenGame, onBa
   const [lastAtelier, setLastAtelier] = useState<AtelierId>(() => { const saved = readSavedTab(); return isAtelier(saved) ? saved : "puzzles"; });
   /** Location, in the large zone on the left, where the Traps workshop places its board. */
   const [calcStage, setCalcStage] = useState<HTMLElement | null>(null);
+  const [stripSlot, setStripSlot] = useState<HTMLElement | null>(null);
   const [lastBilan, setLastBilan] = useState<BilanId>(() => { const saved = readSavedTab(); return isBilan(saved) ? saved : "progress"; });
   useEffect(() => {
     // An exercise needs the move it was opened from: it is not restored.
@@ -560,13 +564,11 @@ function TrainingCenter({ active = true, sessionRequest = null, onOpenGame, onBa
         { id: lastAtelier, label: t("training.tabWorkshops") },
       ]} />}
       {!activeMove && sessionActive && shownTab !== "puzzles" && shownTab !== "finales" && shownTab !== "traps" && shownTab !== "openings" && <div className="training-toolbar">
-        <button className="secondary-button" type="button" onClick={quitSession}><X size={16} aria-hidden="true" />{t("training.quit")}</button>
+        <button className="tertiary-button" type="button" onClick={quitSession}><X size={16} aria-hidden="true" />{t("training.quit")}</button>
       </div>}
-      {sessionActive && <div className="inspector-session" aria-live="polite">
-        <div><strong><span className="session-wording">{L("Exercice ", "Exercise ")}</span><b className="session-now">{sessionOffset + sessionIndex + 1}</b><span className="session-total">/{sessionOffset + sessionItems.length}</span>{sessionMove && <span className="session-wording">{sessionMove.puzzle ? ` · ${L("Problème", "Puzzle")} ${sessionMove.puzzle.rating}` : sessionMove.endgame ? ` · ${L("Finale", "Endgame")} ${ENDGAME_GOAL_LABELS[sessionMove.endgame.goal].toLowerCase()}` : sessionMove.repertoire ? ` · ${L("Répertoire", "Repertoire")}` : ` · ${L("Niveau", "Level")} ${difficultyOf({ classification: sessionMove.classification, cpLoss: sessionMove.cpLoss, missedMate: sessionMove.tacticalMotifs?.some((motif) => motif.type === "missed-mate") })}`}</span>}</strong></div>
-        <div className="training-session-progress"><i style={{ width: `${((sessionOffset + sessionIndex + 1) / (sessionOffset + sessionItems.length)) * 100}%` }} /></div>
-      </div>}
-      <div className="inspector-tab-content training-inspector-content" role="tabpanel">{tabContent}</div>
+      {sessionActive && <SessionStrip wording={L("Exercice ", "Exercise ")} now={sessionOffset + sessionIndex + 1} total={sessionOffset + sessionItems.length} extra={sessionMove && <span className="session-wording">{sessionMove.puzzle ? ` · ${L("Problème", "Puzzle")} ${sessionMove.puzzle.rating}` : sessionMove.endgame ? ` · ${L("Finale", "Endgame")} ${ENDGAME_GOAL_LABELS[sessionMove.endgame.goal].toLowerCase()}` : sessionMove.repertoire ? ` · ${L("Répertoire", "Repertoire")}` : ` · ${L("Niveau", "Level")} ${difficultyOf({ classification: sessionMove.classification, cpLoss: sessionMove.cpLoss, missedMate: sessionMove.tacticalMotifs?.some((motif) => motif.type === "missed-mate") })}`}</span>} />}
+      <div className="inspector-session-slot" ref={setStripSlot} />
+      <div className="inspector-tab-content training-inspector-content" role="tabpanel"><SessionStripSlot.Provider value={stripSlot}>{tabContent}</SessionStripSlot.Provider></div>
     </aside>;
   }
 
@@ -610,7 +612,7 @@ function TrainingCenter({ active = true, sessionRequest = null, onOpenGame, onBa
     const done = session.offset ?? 0;
     return <div className="training-home-actions">
       <button type="button" className={className} title={`${L("Reprendre la session", "Resume the session")} · ${leftIn(slot)} ${L("position(s) restante(s)", "position(s) left")}`} onClick={slot === "games" ? resumeSession : () => resumeWorkshop(slot)}><Play size={16} aria-hidden="true" />{label} · {done + session.index + 1}/{done + total}</button>
-      <button type="button" className="text-button" onClick={() => setConfirmAbandon(slot)}>{t("training.abandon")}</button>
+      <button type="button" className="tertiary-button" onClick={() => setConfirmAbandon(slot)}>{t("training.abandon")}</button>
     </div>;
   }
   /** What takes the place of “Mixed session” in a workshop’s panel. A large screen launches and resumes from the central card: nothing here, to avoid doubles. */
@@ -661,11 +663,14 @@ function TrainingCenter({ active = true, sessionRequest = null, onOpenGame, onBa
   const endgameMoves = () => endgameBank ? pickEndgames(endgameBank, loadEndgameState(), { family: null }).flatMap((drill) => endgameToMove(drill) ?? []) : [];
   /** “Ateliers” hub: a mixed session of problems or endgames, the problem of the day, the timer, the openings and the traps. The same buttons on every workshop tab (the central card never changes from one tab to the next). */
   /** “My favourites” (the favourite openings and traps): launched from the hub, offered only when there are favourites. */
+  const hasFavorites = () => { const favorites = loadFavorites(); return favorites.openings.length + favorites.traps.length > 0; };
   function myTrainingButton() {
-    const { openings, traps } = loadFavorites();
-    if (openings.length + traps.length === 0) return null;
-    return <button type="button" className="secondary-button" title={L("Série d’entraînement sur tes ouvertures et pièges favoris", "Training series on your favourite openings and traps")} aria-label={L("Mes favoris", "My favourites")}
-      onClick={() => { selectTab("openings"); setAutoStart("openings"); }}><BookOpen size={16} aria-hidden="true" />{L("Mes favoris", "My favourites")} · {DRILL_ROUNDS}</button>;
+    const favorites = loadFavorites();
+    if (favorites.openings.length + favorites.traps.length === 0) return null;
+    const due = favoritesToReview(favorites, loadOpeningStudy(), loadTrapProgress(), Date.now());
+    const title = L(`Série de ${DRILL_ROUNDS} manches sur tes ouvertures et pièges favoris · ${due ? `${due} à revoir` : "tout est su"}`, `Series of ${DRILL_ROUNDS} rounds on your favourite openings and traps · ${due ? `${due} to review` : "all known"}`);
+    return <button type="button" className="secondary-button" title={title} aria-label={L("Mes favoris", "My favourites")}
+      onClick={() => { selectTab("openings"); setAutoStart("openings"); }}><BookOpen size={16} aria-hidden="true" />{L("Mes favoris", "My favourites")}{due > 0 && ` · ${due}`}</button>;
   }
   function trapsButton() {
     return <button type="button" className="secondary-button" title={L("Série mixte de pièges d’ouverture, à déjouer ou à tendre", "Mixed series of opening traps, to avoid or to set")} aria-label={L("Pièges d’ouverture", "Opening traps")}
@@ -675,6 +680,8 @@ function TrainingCenter({ active = true, sessionRequest = null, onOpenGame, onBa
     const launch = (moves: ReviewMove[], kind: "puzzle" | "endgame") => { if (moves.length) launchBankSession(moves, kind); };
     const puzzlePaused = !sessionActive && leftIn("puzzle") > 0;
     const endgamePaused = !sessionActive && leftIn("endgame") > 0;
+    // With favourites (and nothing to resume), they sit next to the puzzles, which stay the main action.
+    const favoritesFirst = !puzzlePaused && !endgamePaused && hasFavorites();
     return <>
       {resumeRow("puzzle", L("Reprendre les problèmes", "Resume puzzles"))}
       {resumeRow("endgame", L("Reprendre les finales", "Resume endgames"), puzzlePaused ? "secondary-button" : "primary-button")}
@@ -682,15 +689,16 @@ function TrainingCenter({ active = true, sessionRequest = null, onOpenGame, onBa
       {!puzzlePaused && <div className="training-home-actions">
         <button type="button" className={endgamePaused ? "secondary-button" : "primary-button"} title={L("Séance mixte de problèmes tactiques", "Mixed session of tactical puzzles")} disabled={!puzzleBank || sessionActive}
           onClick={() => launch(puzzleMoves(), "puzzle")}><PuzzleIcon size={16} aria-hidden="true" />{L("Problèmes", "Puzzles")} · {PUZZLE_SESSION_SIZE}</button>
+        {favoritesFirst && myTrainingButton()}
         {dailyButton()}
       </div>}
       <div className="training-focus-sessions">
         {puzzlePaused && dailyButton()}
         {rushButton()}
+        {!favoritesFirst && myTrainingButton()}
+        {trapsButton()}
         {!endgamePaused && <button type="button" className="secondary-button" title={L("Séance mixte de finales fondamentales", "Mixed session of fundamental endgames")} disabled={!endgameBank || sessionActive}
           onClick={() => launch(endgameMoves(), "endgame")}><Crown size={16} aria-hidden="true" />{L("Finales", "Endgames")} · {ENDGAME_SESSION_SIZE}</button>}
-        {myTrainingButton()}
-        {trapsButton()}
       </div>
     </>;
   }

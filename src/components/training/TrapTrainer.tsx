@@ -21,12 +21,13 @@ import { isTypingTarget } from "../../lib/keyboard";
 import { L } from "../../lib/hints/core";
 import { givenMove } from "../../lib/hints/moveIdea";
 import { paradeNote, trapText } from "../../lib/trapsEn";
+import { trapToReview } from "../../lib/drill";
 import { TRAPS, linePositions, lineSteps, loadTrapProgress, numberedMove, paradeLine, recordTrapResult, userMoveCount, userParity, variantLine, type Trap, type TrapVariant } from "../../lib/traps";
 import { frenchSan } from "../../lib/reviewFormat";
 import { withPieceReturn } from "../../lib/pieceReturn";
 import ChoiceChips from "../ChoiceChips";
 import FavoriteButton from "./FavoriteButton";
-import MyTraining, { DrillEntry } from "./MyTraining";
+import MyTraining, { DrillEntry, type Scope } from "./MyTraining";
 import { loadFavorites, toggleTrapFavorite } from "../../lib/favorites";
 
 type Mode = "learn" | "practice";
@@ -50,7 +51,7 @@ export default function TrapTrainer({ stage = null, busy = false, autoStart = fa
   const [favorites, setFavorites] = useState(loadFavorites);
   const [listSide, setListSide] = useState<"w" | "b">("w");
   const [session, setSession] = useState<Session | null>(null);
-  const [drilling, setDrilling] = useState<false | "mine" | "traps">(false);
+  const [drilling, setDrilling] = useState<false | Scope>(false);
   useEffect(() => {
     if (!autoStart) return;
     onStarted?.();
@@ -229,7 +230,7 @@ export default function TrapTrainer({ stage = null, busy = false, autoStart = fa
     const discoverySpeech = chosen.note ?? (session.switched ? lead : discoveryText);
     // Free exploration: the displayed position opens in the Position view (any move, Stockfish lines, editing).
     const exploreButton = onOpenPosition && (
-      <button type="button" className="secondary-button" title={L("Ouvrir cette position dans l’onglet Position : jouer d’autres coups, voir les lignes de Stockfish", "Open this position in the Position tab: play other moves, see Stockfish lines")} onClick={() => onOpenPosition(shownFen, trap.side === "b")}><Compass size={16} aria-hidden="true" />{L("Explorer", "Explore")}</button>
+      <button type="button" className="tertiary-button" title={L("Ouvrir cette position dans l’onglet Position : jouer d’autres coups, voir les lignes de Stockfish", "Open this position in the Position tab: play other moves, see Stockfish lines")} onClick={() => onOpenPosition(shownFen, trap.side === "b")}><Compass size={16} aria-hidden="true" />{L("Explorer", "Explore")}</button>
     );
     // One step along the line; reread at every render, so up to date when a held press repeats it continuously (as in the Review).
     stepRef.current = (delta) => {
@@ -299,7 +300,7 @@ export default function TrapTrainer({ stage = null, busy = false, autoStart = fa
             </div>
             <div className="calc-choices" ref={actionsRef}>
               {/* The lines stay one tap away; the back bar already leads to the trap list. */}
-              <button type="button" className="secondary-button" title={L("Revoir la ligne", "Review the line")} onClick={() => begin(trap, "learn")}><Eye size={16} aria-hidden="true" />{L("Revoir", "Review")}</button>
+              <button type="button" className="tertiary-button" title={L("Revoir la ligne", "Review the line")} onClick={() => begin(trap, "learn")}><Eye size={16} aria-hidden="true" />{L("Revoir", "Review")}</button>
               <HintButton
                 given={session.hint}
                 total={2}
@@ -332,7 +333,7 @@ export default function TrapTrainer({ stage = null, busy = false, autoStart = fa
             </div>
             <div className="calc-choices">
               <button type="button" className="primary-button" onClick={() => begin(trap, "practice")}><RotateCcw size={16} aria-hidden="true" />{L("Rejouer", "Play again")}</button>
-              <button type="button" className="secondary-button" title={L("Revoir la ligne", "Review the line")} onClick={() => begin(trap, "learn")}><Eye size={16} aria-hidden="true" />{L("Revoir", "Review")}</button>
+              <button type="button" className="tertiary-button" title={L("Revoir la ligne", "Review the line")} onClick={() => begin(trap, "learn")}><Eye size={16} aria-hidden="true" />{L("Revoir", "Review")}</button>
               {exploreButton}
             </div>
             </div>
@@ -343,6 +344,9 @@ export default function TrapTrainer({ stage = null, busy = false, autoStart = fa
   }
 
   const learned = TRAPS.filter((trap) => progress[trap.id]?.clean).length;
+  // Hearted traps first: those worth a review, then the others, each group alphabetical; the rest keeps the book's order.
+  const favoriteRank = (trap: Trap) => favorites.traps.includes(trap.id) ? (trapToReview(trap, progress) ? 0 : 1) : 2;
+  const byFavorite = (a: Trap, b: Trap) => favoriteRank(a) - favoriteRank(b) || (favoriteRank(a) < 2 ? trapText(a).name.localeCompare(trapText(b).name, undefined, { sensitivity: "base" }) : 0);
   return (
     <div className="theme-exercises">
       {stage && createPortal(board, stage)}
@@ -354,7 +358,7 @@ export default function TrapTrainer({ stage = null, busy = false, autoStart = fa
         <article><span>{L("Pièges", "Traps")}</span><strong>{TRAPS.length}</strong></article>
         <article><span>{L("Sus sans faute", "Known without error")}</span><strong>{learned}</strong></article>
       </div>
-      <DrillEntry favorites={favorites} busy={busy} onStart={() => setDrilling("mine")} />
+      <DrillEntry favorites={favorites} kind="traps" busy={busy} onStart={setDrilling} />
       <InspectorTabs
         label={L("Camp des pièges", "Side of the traps")}
         value={listSide}
@@ -362,8 +366,8 @@ export default function TrapTrainer({ stage = null, busy = false, autoStart = fa
         tabs={(["w", "b"] as const).map((side) => ({ id: side, label: `${camp(side)} · ${TRAPS.filter((trap) => trap.side === side).length}` }))}
       />
       <div className="training-queue">
-        {/* The favourites come first. */}
-        {TRAPS.filter((trap) => trap.side === listSide).sort((a, b) => Number(favorites.traps.includes(b.id)) - Number(favorites.traps.includes(a.id))).map((trap) => {
+        {/* The favourites come first, those worth a review before the others, each group alphabetical. */}
+        {TRAPS.filter((trap) => trap.side === listSide).sort(byFavorite).map((trap) => {
           const entry = progress[trap.id];
           return (
             <article key={trap.id} className="training-queue-item">
@@ -373,7 +377,7 @@ export default function TrapTrainer({ stage = null, busy = false, autoStart = fa
               </div>
               <div className="training-queue-actions">
                 <FavoriteButton on={favorites.traps.includes(trap.id)} name={trapText(trap).name} onToggle={() => setFavorites(toggleTrapFavorite(trap.id))} />
-                <button type="button" className="secondary-button" disabled={busy} onClick={() => begin(trap, "learn")}><Play size={16} aria-hidden="true" />{L("Jouer", "Play")}</button>
+                <button type="button" className="tertiary-button" disabled={busy} onClick={() => begin(trap, "learn")}><Play size={16} aria-hidden="true" />{L("Jouer", "Play")}</button>
               </div>
             </article>
           );

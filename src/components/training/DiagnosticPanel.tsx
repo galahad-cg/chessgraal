@@ -117,7 +117,7 @@ export default function DiagnosticPanel({ diagnosis, busy, openingCost = null, t
               <p className="dx-rule"><strong>{t("dx.remember")}</strong> {priority.rule}</p>
               {renderExamples(priority, 1)}
               {onTrain && trainCount > 0 && (
-                <button type="button" className="primary-button dx-train" disabled={busy} onClick={() => onTrain(priority.id)}>
+                <button type="button" className="secondary-button dx-train" disabled={busy} onClick={() => onTrain(priority.id)}>
                   <Dumbbell size={16} aria-hidden="true" />{L("S’entraîner", "Train")} · {Math.min(trainCount, 10)}
                 </button>
               )}

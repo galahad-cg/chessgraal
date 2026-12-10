@@ -21,7 +21,7 @@ export default function BackupReminder({ hasData }: { hasData: boolean }) {
       </p>
       <span>
         <button type="button" className="secondary-button" title={t("backup.nowTitle")} onClick={() => { void downloadBackup().then(() => setDue(false)).catch(() => undefined); }}><Download size={16} aria-hidden="true" />{t("backup.now")}</button>{" "}
-        <button type="button" className="secondary-button" onClick={() => { snoozeBackupReminder(); setDue(false); }}><Clock size={16} aria-hidden="true" />{t("backup.later")}</button>
+        <button type="button" className="tertiary-button" onClick={() => { snoozeBackupReminder(); setDue(false); }}><Clock size={16} aria-hidden="true" />{t("backup.later")}</button>
       </span>
     </aside>
   );

@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState, type ReactNode } from "react";
+import { useSessionState } from "../../hooks/useSessionState";
 import { ChevronDown, ChevronRight, Play, Shuffle } from "lucide-react";
 import { Loader } from "../Loader";
 import { L } from "../../lib/hints/core";
@@ -53,7 +54,7 @@ export default function EndgameTrainer({ busy, onStart, resume }: Props) {
     [drills],
   );
 
-  const [open, setOpen] = useState<Set<EndgameFamily>>(() => new Set());
+  const [open, setOpen] = useSessionState<Set<EndgameFamily>>("endgame-families-open", new Set());
   const toggle = (id: EndgameFamily) => setOpen((current) => { const next = new Set(current); if (!next.delete(id)) next.add(id); return next; });
 
   function start(family: EndgameFamily | null) {
@@ -103,7 +104,7 @@ export default function EndgameTrainer({ busy, onStart, resume }: Props) {
                       <span>{L(`${family.drills.length} positions · ${mastered} acquise(s)`, `${family.drills.length} positions · ${mastered} mastered`)}</span>
                     </span>
                   </button>
-                  <button type="button" className="secondary-button" disabled={busy} title={`${L("Séance aléatoire", "Random session")} · ${family.label.toLowerCase()}`} onClick={() => start(family.id)}><Shuffle size={16} aria-hidden="true" />{L("Séance aléatoire", "Random session")}</button>
+                  <button type="button" className="tertiary-button" disabled={busy} title={`${L("Séance aléatoire", "Random session")} · ${family.label.toLowerCase()}`} onClick={() => start(family.id)}><Shuffle size={16} aria-hidden="true" />{L("Aléatoire", "Random")}</button>
                 </div>
                 {expanded && (
                   <div className="theme-group-body">
@@ -115,7 +116,7 @@ export default function EndgameTrainer({ busy, onStart, resume }: Props) {
                             <strong>{drill.title}</strong>
                             <span>{ENDGAME_GOAL_LABELS[drill.goal]} · {L("niveau", "level")} {drill.level} · {STATUS_LABELS[endgameStatus(state, drill.id, now)]}</span>
                           </div>
-                          <button type="button" className="secondary-button" disabled={busy} onClick={() => startDrill(drill)}><Play size={16} aria-hidden="true" />{L("Jouer", "Play")}</button>
+                          <button type="button" className="tertiary-button" disabled={busy} onClick={() => startDrill(drill)}><Play size={16} aria-hidden="true" />{L("Jouer", "Play")}</button>
                         </article>
                       ))}
                     </div>
