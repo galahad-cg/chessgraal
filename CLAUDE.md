@@ -55,4 +55,5 @@ Several threads work on this repository at once: any task that modifies files ru
 
 ## Reliability reminders
 - Stockfish scores are from the point of view of the side to move; convert before comparing. Mate ≠ centipawns.
+- A new `chessgraal-…` localStorage key goes into `BACKUP_KEYS` (`src/lib/backup.ts`) or into `NOT_BACKED_UP` (`src/__tests__/storageKeys.test.ts`): run that test, CI fails otherwise.
 - Preserve existing localStorage keys. Never claim a test/build passed without having run it.
