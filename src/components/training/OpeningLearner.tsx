@@ -435,10 +435,11 @@ export default function OpeningLearner({ stage = null, busy = false, focus = nul
   const all = families ?? [];
   const matches = (family: BookFamily) => plain(family.id).includes(query) || plain(openingName(family.id)).includes(query);
   // The favourites come first, each with its side and variation; their family is not listed a second time.
+  const byName = (a: BookFamily, b: BookFamily) => openingName(a.id).localeCompare(openingName(b.id), undefined, { sensitivity: "base" });
   const hearted = favorites.openings.flatMap((favorite) => {
     const family = all.find((candidate) => candidate.id === favorite.family);
     return family && (!query || matches(family)) ? [{ family, favorite }] : [];
-  });
+  }).sort((a, b) => byName(a.family, b.family) || a.favorite.color.localeCompare(b.favorite.color) * -1);
   const others = (query ? all.filter(matches) : all.filter((family) => FEATURED.has(family.id)))
     .filter((family) => !favorites.openings.some((favorite) => favorite.family === family.id));
   const shown: { family: BookFamily; favorite: OpeningFavorite | null }[] = [...hearted, ...others.map((family) => ({ family, favorite: null }))].slice(0, 60);
@@ -448,7 +449,7 @@ export default function OpeningLearner({ stage = null, busy = false, focus = nul
     const [side, familyId, variation] = id.split("|");
     const family = all.find((candidate) => candidate.id === familyId);
     return family && (side === "w" || side === "b") ? [{ id, family, side: side as Color, variation: variation === "*" ? null : variation }] : [];
-  });
+  }).sort((a, b) => byName(a.family, b.family) || b.side.localeCompare(a.side));
   // The list is the same for both sides: the study state indicates, per side already worked, whether it is known or to be reviewed.
   const statusText = (family: BookFamily) => (["w", "b"] as const).map((side) => {
     const status = studyStatus(study, studyId(side, family.id, null), now);
