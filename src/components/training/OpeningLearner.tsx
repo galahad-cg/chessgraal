@@ -475,14 +475,15 @@ export default function OpeningLearner({ stage = null, busy = false, focus = nul
         <h3>{L("Apprendre une ouverture", "Learn an opening")}</h3>
         <p>{L("Joue la théorie d'une ouverture avec les Blancs ou les Noirs : l'adversaire répond, Galahad commente, puis Stockfish prend le relais.", "Play the theory of an opening as White or Black: your opponent answers, Galahad comments, then Stockfish takes over.")}</p>
       </div></div>
-      <div className="training-progress-metrics">
+      {/* Once an opening is chosen, only its card remains: no counters nor favourites/reviews above it to wonder about. */}
+      {!selected && <div className="training-progress-metrics">
         <article><span>{L("Ouvertures connues", "Openings in the base")}</span><strong>{families ? all.length : "…"}</strong></article>
         <article><span>{L("Déjà travaillées", "Already studied")}</span><strong>{studied}</strong></article>
-      </div>
+      </div>}
       {/* The search stays right under the counters: its place does not depend on how many favourites or reviews there are. */}
       {!selected && <SearchField value={search} onChange={setSearch} label={L("Chercher une ouverture", "Search an opening")} placeholder={L("Chercher parmi toutes les ouvertures…", "Search among all openings…")} clearLabel={L("Effacer la recherche", "Clear the search")} />}
       {!selected && !query && <DrillEntry favorites={favorites} kind="openings" busy={busy} onStart={setDrilling} />}
-      {dueList.length > 0 && (selected || !query) && (
+      {!selected && !query && dueList.length > 0 && (
         <div className="training-queue">
           {dueList.map((entry) => (
             <article key={entry.id} className="training-queue-item is-selected">
