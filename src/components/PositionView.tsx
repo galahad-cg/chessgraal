@@ -28,7 +28,7 @@ import { useModeSlide } from "../hooks/useModeSlide";
 import KeyCap from "./KeyCap";
 import PopupMenu from "./PopupMenu";
 import { usePositionKeys, type JumpSteps } from "./usePositionKeys";
-import { usePositionHistory } from "./usePositionHistory";
+import { positionsBeforeLeaving, usePositionHistory } from "./usePositionHistory";
 
 /** Mac: ⌥ (Option) and ⌘ (Command); elsewhere Alt and Ctrl. Ctrl + click acts as right click there, hence ⌘ in the tip. */
 const IS_MAC = typeof navigator !== "undefined" && /Mac|iPhone|iPad/i.test(navigator.platform);
@@ -207,7 +207,8 @@ export default function PositionView({ depth, playBoardSound }: PositionViewProp
       }
       // Otherwise we leave the variation and the game continues from the position played.
       exitLine();
-      setHistory((past) => [...past, fen ?? baseFen]);
+      // The moves followed in an open variation stay in the line played: stepping back goes through them.
+      setHistory((past) => [...past, ...positionsBeforeLeaving(fen ?? baseFen, candidates.lineFens, ply)]);
       setLastPlayed({ fenBefore: baseFen, fenAfter: chess.fen(), uci });
       setText(chess.fen());
       playBoardSound(soundKindForMove(move.san, Boolean(move.captured)));
