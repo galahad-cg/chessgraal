@@ -3,7 +3,7 @@ import { CoachAvatarFor, type CoachMood, type CoachTone } from "../training/Exer
 import type { CoachStyle } from "../../lib/reviewSettings";
 
 /** Viewing page (development only, `?galahad`): all of Galahad's animations, replayable, with the real components and the real CSS. */
-type Entry = { id: string; title: string; when: string; what: string; tone: CoachTone; mood: CoachMood; life?: "won" | "mated" | "critical"; startled?: boolean; asleep?: boolean; think?: string };
+type Entry = { id: string; title: string; when: string; what: string; tone: CoachTone; mood: CoachMood; life?: "won" | "mated" | "critical"; startled?: boolean; asleep?: boolean };
 
 const ENTRIES: Entry[] = [
   { id: "neutral", title: "Au repos", when: "Position sans réaction particulière.", what: "Œil qui regarde ailleurs et cligne à intervalles aléatoires ; anneau gradué qui tourne.", tone: "neutral", mood: "neutral" },
@@ -12,11 +12,7 @@ const ENTRIES: Entry[] = [
   { id: "doubtful", title: "Sceptique", when: "Imprécision.", what: "Œil plissé et incliné ; il baisse un peu la tête et serre l’œil comme pour jauger le coup, puis se redresse.", tone: "warning", mood: "doubtful" },
   { id: "angry", title: "Agacé", when: "Erreur.", what: "Sourcil froncé ; un petit mouvement de tête sec, deux fois (un “tss”), l’œil qui se serre.", tone: "warning", mood: "angry" },
   { id: "furious", title: "Furieux", when: "Gaffe.", what: "Œil furieux et recul de la tête, halo rouge, petites volutes de fumée qui sortent du museau.", tone: "danger", mood: "furious" },
-  { id: "thinking", title: "Réfléchit", when: "Pendant qu'il écrit ou analyse.", what: "Son œil lève les yeux (en haut à gauche), sans autre animation ; les trois points de saisie s’animent dans la bulle.", tone: "neutral", mood: "thinking" },
-  { id: "think-ring", title: "Réfléchit E : anneau", when: "Prototype.", what: "L’œil ne bouge pas ; l’anneau gravé devient un arc unique qui tourne vite autour du plateau, comme un indicateur de chargement.", tone: "neutral", mood: "thinking", think: "ring" },
-  { id: "think-nod", title: "Réfléchit F : hochement", when: "Prototype.", what: "L’œil ne bouge pas ; la tête hoche lentement deux fois, puis se repose.", tone: "neutral", mood: "thinking", think: "nod" },
-  { id: "think-dots", title: "Réfléchit G : points de pensée", when: "Prototype.", what: "L’œil ne bouge pas ; trois points de taille croissante s’allument l’un après l’autre au-dessus de la tête, comme une bulle de pensée.", tone: "neutral", mood: "thinking", think: "dots" },
-  { id: "think-murmur", title: "Réfléchit H : marmonne", when: "Prototype.", what: "L’œil ne bouge pas ; le museau bouge par petits mouvements irréguliers, comme s’il marmonnait, avec un léger balancement de la tête.", tone: "neutral", mood: "thinking", think: "murmur" },
+  { id: "thinking", title: "Réfléchit", when: "Pendant qu'il écrit ou analyse.", what: "L’œil ne bouge pas ; trois points de taille croissante s’allument l’un après l’autre au-dessus de la tête, comme une bulle de pensée ; les trois points de saisie s’animent dans la bulle.", tone: "neutral", mood: "thinking" },
   { id: "hint", title: "Indice", when: "Il donne un indice.", what: "Iris ambré, pupille un peu plus grande.", tone: "neutral", mood: "hint" },
   { id: "sleeping", title: "Endormi", when: "Après plusieurs clics sur son avatar.", what: "Tête qui s'affaisse, œil fermé, “z Z Z” qui montent.", tone: "neutral", mood: "sleeping", asleep: true },
   { id: "startled", title: "Réveil en sursaut", when: "Tu joues un coup pendant qu'il dort.", what: "La tête se redresse d'un coup, l'œil grand ouvert.", tone: "neutral", mood: "neutral", startled: true },
@@ -31,10 +27,10 @@ function Card({ entry, style, white, run }: { entry: Entry; style: CoachStyle; w
   return (
     <div className="gg-card">
       <div className={`coach-message ${entry.asleep ? "asleep" : entry.tone}`} data-mood={entry.mood} data-style={style} data-robot={robot ? "" : undefined} style={{ "--coach-size": "96px", animation: "none" } as CSSProperties}>
-        <span key={`${run}-${own}`} className="coach-avatar" data-mood={entry.mood} data-style={style} data-robot={robot ? "" : undefined} data-white={white && style === "cyber" ? "" : undefined} data-think={entry.think} data-startled={entry.startled ? "" : undefined}data-winning={entry.life === "won" ? "" : undefined} data-life={entry.life}>
+        <span key={`${run}-${own}`} className="coach-avatar" data-mood={entry.mood} data-style={style} data-robot={robot ? "" : undefined} data-white={white && style === "cyber" ? "" : undefined} data-startled={entry.startled ? "" : undefined}data-winning={entry.life === "won" ? "" : undefined} data-life={entry.life}>
           <CoachAvatarFor style={style} white={white} />
           {entry.asleep && <span className="coach-zzz"><i>z</i><i>Z</i><i>Z</i></span>}
-          {entry.think === "dots" && <span className="coach-think"><i /><i /><i /></span>}
+          {entry.mood === "thinking" && <span className="coach-think"><i /><i /><i /></span>}
         </span>
       </div>
       <div className="gg-text">
