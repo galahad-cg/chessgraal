@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { Chess } from "chess.js";
 import { DRILL_MAX_PLIES, acceptedMoves, drawRound, drillItems, drillSummary, favoritesToReview, linkedTraps, opponentMove, retarget, roundOver, startRound, trapDrillItems, type DrillItem } from "../lib/drill";
-import { buildFamilies, type OpeningStudy } from "../lib/openingBook";
+import { buildFamilies, nodeAt, withCollections, type OpeningStudy } from "../lib/openingBook";
 import { TRAPS } from "../lib/traps";
 
 const line = (name: string, moves: string) => ({ eco: "C50", name, moves: moves.split(" ") });
@@ -110,5 +110,33 @@ describe("drill", () => {
         expect(sans.length).toBeLessThanOrEqual(Math.max(DRILL_MAX_PLIES, round.line?.length ?? 0));
       }
     }
+  });
+});
+
+describe("Replies to 1.e4", () => {
+  const book = withCollections(buildFamilies([
+    ...Array.from({ length: 6 }, (_, index) => line("Sicilian Defense", `e4 c5 Nf3 d6 d4 cxd4 Nxd4 Nf6 Nc3 a${index}`)),
+    line("Italian Game", "e4 e5 Nf3 Nc6 Bc4 Bc5"),
+    line("French Defense", "e4 e6 d4 d5"),
+    line("Queen's Gambit Declined", "d4 d5 c4 e6"),
+  ]));
+  const collection = book.find((family) => family.collection)!;
+  const drill = drillItems({ openings: [{ color: "w", family: collection.id, variation: null }], traps: [] }, book, {}, {}, 0);
+
+  it("is made of the defences to 1.e4 found in the book, first in the list, and plays White only", () => {
+    expect(book[0]).toBe(collection);
+    expect(collection.variations.map((variation) => variation.id)).toEqual(["Italian Game", "Sicilian Defense", "French Defense"]);
+    expect(drill.map((item) => item.color)).toEqual(["w"]);
+  });
+  it("draws the first reply evenly, whatever the number of lines behind each defence, and never the previous one again", () => {
+    const round = startRound(drill[0]);
+    const seen = new Set<string>();
+    for (let step = 0; step < 30; step += 1) seen.add(opponentMove(round, ["e4"], () => step / 30)!);
+    expect([...seen].sort()).toEqual(["c5", "e5", "e6"]);
+    for (let step = 0; step < 30; step += 1) expect(opponentMove(round, ["e4"], () => step / 30, "c5")).not.toBe("c5");
+  });
+  it("does not even the replies out further in the line", () => {
+    expect(nodeAt(drill[0].tree, ["e4"])?.uniform).toBe(true);
+    expect(nodeAt(drill[0].tree, ["e4", "c5"])?.uniform).toBeUndefined();
   });
 });

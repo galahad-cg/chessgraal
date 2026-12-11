@@ -88,6 +88,7 @@ export function theoryExitNote({ name, continuations }: OpeningMatch, byPlayer: 
 /** Usual French names of the opening families (part before “:” of the Lichess name); the others are built word by word. */
 const FRENCH_FAMILIES: Record<string, string> = {
   "Sicilian Defense": "Défense sicilienne",
+  "Replies to 1.e4": "Réponses à 1.e4",
   "Ruy Lopez": "Partie espagnole (Ruy Lopez)",
   "French Defense": "Défense française",
   "Queen's Gambit Declined": "Gambit dame refusé",
@@ -172,7 +173,7 @@ export function frenchOpeningName(name: string): string {
 
 /** A variation alone (picker of the openings workshop), in the active language. */
 export function variationName(segment: string): string {
-  return getActiveLanguage() === "fr" ? capitalized(frenchSegment(segment)) : britishSpelling(segment);
+  return getActiveLanguage() === "fr" ? capitalized(FRENCH_FAMILIES[segment] ?? frenchSegment(segment)) : britishSpelling(segment);
 }
 
 const ENGLISH_FAMILIES = new Map(Object.entries(FRENCH_FAMILIES).map(([english, french]) => [french, english]));

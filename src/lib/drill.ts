@@ -3,7 +3,7 @@
  * follows an opening's theory, or makes the mistake that opens a trap, or parries it. Pure logic.
  */
 import { favoriteId, type Favorites, type OpeningFavorite } from "./favorites";
-import { buildTree, nodeAt, studyStatus, type BookFamily, type BookLine, type BookNode, type OpeningStudy } from "./openingBook";
+import { buildTree, nodeAt, replyChoices, studyStatus, treeFor, type BookFamily, type BookLine, type BookNode, type OpeningStudy } from "./openingBook";
 import { TRAPS, paradeLine, variantLine, type Trap, type TrapParade, type TrapProgress } from "./traps";
 
 export const DRILL_ROUNDS = 5;
@@ -66,8 +66,8 @@ export function drillItems(favorites: Favorites, families: readonly BookFamily[]
   const openings = favorites.openings.flatMap((favorite): DrillItem[] => {
     const family = families.find((candidate) => candidate.id === favorite.family);
     if (!family) return [];
-    const tree = buildTree(favoriteLines(favorite, family));
-    return (["w", "b"] as const).flatMap((color): DrillItem[] => {
+    const tree = treeFor(family, favoriteLines(favorite, family));
+    return (family.collection ? ["w"] as const : ["w", "b"] as const).flatMap((color): DrillItem[] => {
       const own: OpeningFavorite = { ...favorite, color };
       const id = favoriteId(own);
       if (seen.has(id)) return [];
@@ -169,10 +169,12 @@ export function retarget(items: readonly DrillItem[], round: DrillRound, sans: r
   return candidates.length ? startRound(pick(candidates, (item) => item.weight, rng), rng, sans) : round;
 }
 
-export function opponentMove(round: DrillRound, sans: readonly string[], rng: Rng = Math.random): string | null {
+/** `avoid`: the reply of the previous round, not drawn again where the replies are drawn evenly (the collection of defences to 1.e4). */
+export function opponentMove(round: DrillRound, sans: readonly string[], rng: Rng = Math.random, avoid: string | null = null): string | null {
   if (round.line) return round.line[sans.length] ?? null;
-  const replies = nodeAt(round.item.tree, sans)?.children.slice(0, MAIN_REPLIES) ?? [];
-  return replies.length ? pick(replies, (child) => child.weight, rng).san : null;
+  const node = nodeAt(round.item.tree, sans);
+  const replies = node ? replyChoices(node, MAIN_REPLIES, avoid) : [];
+  return replies.length ? pick(replies, (child) => (node?.uniform ? 1 : child.weight), rng).san : null;
 }
 
 export function roundOver(round: DrillRound, sans: readonly string[]): boolean {

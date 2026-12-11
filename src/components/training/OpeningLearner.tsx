@@ -26,7 +26,7 @@ import { givenMove, opponentThreat } from "../../lib/hints/moveIdea";
 import { englishFamilyName, openingName, variationName } from "../../lib/openings";
 import { FEATURED_FAMILIES, openingIdea, positionVerdict } from "../../lib/openingIdeas";
 import {
-  buildFamilies, buildTree, dueStudies, familySide, findFamily, loadOpeningLines, loadOpeningStudy, mainMove, nameAt, nodeAt, pickReply, recordOpeningStudy, studyId, studyStatus,
+  buildFamilies, dueStudies, familySide, findFamily, loadOpeningLines, loadOpeningStudy, mainMove, nameAt, nodeAt, pickReply, recordOpeningStudy, studyId, studyStatus, treeFor, withCollections,
   type BookFamily, type BookNode,
 } from "../../lib/openingBook";
 import type { EngineEval } from "../../lib/types";
@@ -113,11 +113,13 @@ export default function OpeningLearner({ stage = null, busy = false, focus = nul
   const { annotatedSquares, toggleSquareAnnotation, clearAnnotations } = useSquareAnnotations();
   const { playBoardSound } = useBoardSound(true, 1.0);
   const lease = useRef<EngineLease | null>(null);
+  // The defence drawn last time in a collection (“Replies to 1.e4”): not drawn twice in a row.
+  const lastDefense = useRef<string | null>(null);
   const judging = useRef(0);
 
   useEffect(() => {
     let cancelled = false;
-    void loadOpeningLines().then((lines) => { if (!cancelled) setFamilies(buildFamilies(lines)); }).catch(() => { if (!cancelled) setFamilies([]); });
+    void loadOpeningLines().then((lines) => { if (!cancelled) setFamilies(withCollections(buildFamilies(lines))); }).catch(() => { if (!cancelled) setFamilies([]); });
     return () => { cancelled = true; };
   }, []);
   useEffect(() => () => { lease.current?.release(); lease.current = null; }, []);
@@ -145,7 +147,7 @@ export default function OpeningLearner({ stage = null, busy = false, focus = nul
   const tree = useMemo(() => {
     if (!session) return null;
     const lines = session.variation === null ? session.family.lines : session.family.variations.find((variation) => variation.id === session.variation)?.lines ?? session.family.lines;
-    return buildTree(lines);
+    return treeFor(session.family, lines);
   }, [session?.family, session?.variation]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const sans = session?.sans;
@@ -226,8 +228,9 @@ export default function OpeningLearner({ stage = null, busy = false, focus = nul
     if (!current?.children.length) return;
     const length = session.sans.length;
     const timer = window.setTimeout(() => {
-      const reply = pickReply(current);
+      const reply = pickReply(current, Math.random, lastDefense.current);
       if (!reply) return;
+      if (current.uniform) lastDefense.current = reply.san;
       playBoardSound(soundKindForMove(reply.san));
       setSession((state) => (state && state.sans.length === length ? { ...state, sans: [...state.sans, reply.san], message: null, reveal: null } : state));
     }, REPLY_DELAY_MS);
@@ -460,8 +463,8 @@ allowDragging: userTurn,
   const dueFor = (family: BookFamily, favorite: OpeningFavorite | null) =>
     dueList.find((entry) => entry.family.id === family.id && (!favorite || entry.variation === favorite.variation)) ?? dueList.find((entry) => entry.family.id === family.id) ?? null;
   // Families with a review due come first, even outside the featured ones.
-  const others = (query ? all.filter(matches) : all.filter((family) => FEATURED.has(family.id) || dueFor(family, null)))
-    .sort((a, b) => Number(Boolean(dueFor(b, null))) - Number(Boolean(dueFor(a, null))))
+  const others = (query ? all.filter(matches) : all.filter((family) => FEATURED.has(family.id) || family.collection || dueFor(family, null)))
+    .sort((a, b) => Number(Boolean(b.collection)) - Number(Boolean(a.collection)) || Number(Boolean(dueFor(b, null))) - Number(Boolean(dueFor(a, null))))
     .filter((family) => !favorites.openings.some((favorite) => favorite.family === family.id));
   const shown: { family: BookFamily; favorite: OpeningFavorite | null }[] = [...hearted, ...others.map((family) => ({ family, favorite: null }))].slice(0, 60);
   const toggle = (favorite: OpeningFavorite) => setFavorites(toggleOpeningFavorite(favorite));
@@ -482,7 +485,7 @@ allowDragging: userTurn,
       </div></div>
       {/* Once an opening is chosen, only its card remains: no counters nor favourites/reviews above it to wonder about. */}
       {!selected && <div className="training-progress-metrics">
-        <article><span>{L("Ouvertures connues", "Openings in the base")}</span><strong>{families ? all.length : "…"}</strong></article>
+        <article><span>{L("Ouvertures connues", "Openings in the base")}</span><strong>{families ? all.filter((family) => !family.collection).length : "…"}</strong></article>
         <article><span>{L("Déjà travaillées", "Already studied")}</span><strong>{studied}</strong></article>
       </div>}
       {/* The search stays right under the counters: its place does not depend on how many favourites or reviews there are. */}
@@ -493,14 +496,14 @@ allowDragging: userTurn,
           <article className="training-queue-item is-selected" style={{ flexWrap: "wrap" }}>
             <div style={{ flex: "1 1 220px" }}>
               <strong>{openingName(selected.family.id)} · {camp(listColor)}</strong>
-              <span>{openingIdea(selected.family.id) ?? L(`${selected.family.lines.length} lignes dans la base : Galahad annonce le nom, le coup attendu et l'évaluation de Stockfish.`, `${selected.family.lines.length} lines in the base: Galahad gives the name, the expected move and Stockfish's evaluation.`)}</span>
+              <span>{selected.family.collection ? L("Tu joues 1.e4 : l'adversaire choisit une défense au hasard (jamais la même deux fois de suite) et Galahad ne l'annonce pas avant son premier coup. Choisis une variante pour t'entraîner contre une seule défense.", "You play 1.e4: the opponent picks a defence at random (never the same twice in a row) and Galahad does not announce it before the first reply. Pick a variation to train against a single defence.") : openingIdea(selected.family.id) ?? L(`${selected.family.lines.length} lignes dans la base : Galahad annonce le nom, le coup attendu et l'évaluation de Stockfish.`, `${selected.family.lines.length} lines in the base: Galahad gives the name, the expected move and Stockfish's evaluation.`)}</span>
             </div>
-            <div style={{ display: "grid", gap: 4, flex: "1 1 100%" }}>
+            {!selected.family.collection && <div style={{ display: "grid", gap: 4, flex: "1 1 100%" }}>
               <span>{L("Ton camp", "Your side")}</span>
               <div style={{ justifySelf: "start" }}>
                 <SegmentedControl label={L("Ton camp", "Your side")} value={listColor} onChange={setListColor} options={(["w", "b"] as const).map((side) => ({ value: side, label: camp(side) }))} />
               </div>
-            </div>
+            </div>}
             <label style={{ display: "grid", gap: 4, flex: "1 1 100%" }}>
               <span>{L("Variante", "Variation")}</span>
               <SelectField
@@ -537,7 +540,7 @@ allowDragging: userTurn,
                 <article className="training-queue-item">
                   <div>
                     <strong>{openingName(family.id)}</strong>
-                    <span>{favorite ? `${camp(favorite.color)} · ${variationLabel(favorite.variation)}` : `${family.lines.length} ${L("lignes", "lines")}`}{statusText(family)}</span>
+                    <span>{favorite ? `${camp(favorite.color)} · ${variationLabel(favorite.variation)}` : family.collection ? L(`tu joues 1.e4 · ${family.variations.length} défenses au hasard`, `you play 1.e4 · ${family.variations.length} defences at random`) : `${family.lines.length} ${L("lignes", "lines")}`}{statusText(family)}</span>
                   </div>
                   <div className="training-queue-actions">
                     <FavoriteButton on={Boolean(favorite)} name={openingName(family.id)} onToggle={() => toggle(mine)} />

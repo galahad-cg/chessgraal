@@ -27,7 +27,7 @@ import { givenMove } from "../../lib/hints/moveIdea";
 import { loadFavorites, type Favorites } from "../../lib/favorites";
 import { openingName } from "../../lib/openings";
 import { openingIdea } from "../../lib/openingIdeas";
-import { buildFamilies, loadOpeningLines, loadOpeningStudy, nameAt, recordOpeningStudy, type BookFamily } from "../../lib/openingBook";
+import { buildFamilies, loadOpeningLines, loadOpeningStudy, nameAt, nodeAt, recordOpeningStudy, withCollections, type BookFamily } from "../../lib/openingBook";
 import { loadTrapProgress, recordTrapResult } from "../../lib/traps";
 import { paradeNote, trapText } from "../../lib/trapsEn";
 import { DRILL_ROUNDS, acceptedMoves, drawRound, drillItems, drillSummary, isSprung, opponentMove, retarget, roundOver, trapDrillItems, type DrillItem, type DrillRound } from "../../lib/drill";
@@ -70,7 +70,7 @@ export function DrillEntry({ favorites, kind, busy, onStart }: { favorites: Favo
   const [families, setFamilies] = useState<BookFamily[]>([]);
   useEffect(() => {
     let cancelled = false;
-    void loadOpeningLines().then((lines) => { if (!cancelled) setFamilies(buildFamilies(lines)); }).catch(() => undefined);
+    void loadOpeningLines().then((lines) => { if (!cancelled) setFamilies(withCollections(buildFamilies(lines))); }).catch(() => undefined);
     return () => { cancelled = true; };
   }, []);
   const summary = useMemo(() => drillSummary(drillItems(own ? { ...favorites, [kind === "openings" ? "traps" : "openings"]: [] } : favorites, families, loadOpeningStudy(), loadTrapProgress(), Date.now())), [favorites, families, kind, own]);
@@ -111,7 +111,7 @@ export default function MyTraining({ stage = null, backLabel, onExit, onBack, sc
 
   useEffect(() => {
     let cancelled = false;
-    void loadOpeningLines().then((lines) => buildFamilies(lines)).catch(() => []).then((built) => {
+    void loadOpeningLines().then((lines) => withCollections(buildFamilies(lines))).catch(() => []).then((built) => {
       if (cancelled) return;
       setFamilies(built);
       setPlay(newRound(built, 1, null, scope));
@@ -142,6 +142,8 @@ export default function MyTraining({ stage = null, backLabel, onExit, onBack, sc
   const shownFen = fens[view];
   useEffect(() => { setBrowse(null); }, [play?.round, play?.number]);
   const stepRef = useRef<(delta: number) => void>(() => {});
+  // The defence drawn last round when the favourite is the collection “Replies to 1.e4”: not drawn twice in a row.
+  const lastDefense = useRef<string | null>(null);
   stepRef.current = (delta) => {
     const target = Math.min(steps.length, Math.max(0, view + delta));
     if (target === view) return;
@@ -165,7 +167,8 @@ export default function MyTraining({ stage = null, backLabel, onExit, onBack, sc
     if (!play || summary || finished || userToMove) return;
     const length = play.sans.length;
     const timer = window.setTimeout(() => {
-      const reply = opponentMove(play.round, play.sans);
+      const reply = opponentMove(play.round, play.sans, Math.random, lastDefense.current);
+      if (reply && play.round.item.kind === "opening" && nodeAt(play.round.item.tree, play.sans)?.uniform) lastDefense.current = reply;
       if (!reply) return;
       playBoardSound(soundKindForMove(reply));
       setPlay((state) => (state && state.sans.length === length ? { ...state, sans: [...state.sans, reply], message: null } : state));
