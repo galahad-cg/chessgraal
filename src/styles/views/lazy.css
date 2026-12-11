@@ -2631,6 +2631,8 @@ button.step-button:not(#_):disabled { opacity: .35; cursor: not-allowed; }
   .exercise-panel-workspace .calc-session.trap-session > .trap-heading p { max-width: 100%; line-height: 1.2; }
   /* Favourites: the name and the side (already the board's orientation and the bottom label) are not worth a band: Galahad takes it back, his bubble no longer cuts off the end-of-round text. */
   .exercise-panel-workspace .calc-session.drill-session > .trap-heading { display: none; }
+  /* The player banner above the board (36 px) replaces the 32 px band, so the board sits where the other screens have it (42 px + --board-top). */
+  .exercise-panel-workspace .review-live-workspace:has(.drill-session) .coach-chat { flex-basis: calc(var(--board-top) - 36px); max-height: calc(var(--board-top) - 36px); }
 }
 /* Timed puzzle on a phone: its counters hold in one row under the board, so that Galahad and the board stay where the other workshops have them. */
 @media (max-width: 900px), (pointer: coarse) and ((max-width: 999.98px) or (not (min-aspect-ratio: 6/5))) {
