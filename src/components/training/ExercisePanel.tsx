@@ -22,6 +22,7 @@ import { useSquareAnnotations } from "../../hooks/useSquareAnnotations";
 import { useMoveInput } from "../../hooks/useMoveInput";
 import { useActionShortcuts } from "../../hooks/useActionShortcuts";
 import { ReviewPlayerProfile } from "../board/ReviewPlayerProfile";
+import { plainCoachText } from "../../lib/coachText";
 import { CoachBubble, foldPoint, MoreLines, TermOpenContext, TypedText, type CoachAvatarAction } from "./ExerciseFeedback";
 import BoardWorkspace from "../review/BoardWorkspace";
 import ExerciseActions from "./ExerciseActions";
@@ -409,12 +410,12 @@ hintLevel={hintLevel}
           {foldedBody.folded && (
             <MoreLines id={bubble.key}>
               {foldedBody.folded.body && <TypedText className="coach-engine" text={foldedBody.folded.body} />}
-              {foldedBody.folded.engine && <p className="coach-engine">{foldedBody.folded.engine}</p>}
+              {foldedBody.folded.engine && <p className="coach-engine">{plainCoachText(foldedBody.folded.engine)}</p>}
             </MoreLines>
           )}
-          {!foldedBody.folded && engineLine && <p className="coach-engine">{engineLine[1]}</p>}
+          {!foldedBody.folded && engineLine && <p className="coach-engine">{plainCoachText(engineLine[1])}</p>}
           {bubble.note && (
-            <p className="coach-lesson">{bubble.note}</p>
+            <p className="coach-lesson">{plainCoachText(bubble.note)}</p>
           )}
         </CoachBubble>
         </LifeReactionContext.Provider>

@@ -153,7 +153,7 @@ describe("explainRejectedMove", () => {
 
   it("avec les scores, une capture en infériorité défensive tient en une phrase puis le score", () => {
     const text = replyExplanation("rnb1k2r/ppp1ppbp/6p1/4P3/6B1/2N5/PPP2PPP/R1B1K1NR b KQkq - 0 1", "c8g4", undefined, { playedCp: -131, bestCp: 62 });
-    expect(text?.split("\n")).toEqual([expect.stringMatching(/^Bxg4 : le fou tombe\. /), expect.stringMatching(/(?:Avec le meilleur coup, ta position pouvait être|Le meilleur coup donnait une position|Le meilleur coup laissait ta position) un peu meilleure ; (?:ici|là), elle bascule et devient moins bonne\.$/)]);
+    expect(text?.split("\n")).toEqual([expect.stringMatching(/^Bxg4 : le fou tombe\. /), expect.stringMatching(/(?:Avec le meilleur coup, ta position pouvait être|Le meilleur coup donnait une position|Le meilleur coup laissait ta position) un peu meilleure. (?:Ici|Là), elle bascule et devient moins bonne\.$/)]);
   });
 
   it("avec les scores, une pièce défendue mais moins qu'attaquée tombe faute de défenseurs", () => {
@@ -167,12 +167,12 @@ describe("explainRejectedMove", () => {
     expect(lines).toHaveLength(3);
     expect(lines[0]).toBe("Il répond c6.");
     expect(lines[1]).toMatch(/^Ton pion e5 reste attaqué/);
-    expect(lines[2]).toMatch(/(?:Avec le meilleur coup, ta position pouvait être|Le meilleur coup donnait une position|Le meilleur coup laissait ta position) un peu meilleure ; (?:ici|là), elle devient un peu moins bonne\.$/);
+    expect(lines[2]).toMatch(/(?:Avec le meilleur coup, ta position pouvait être|Le meilleur coup donnait une position|Le meilleur coup laissait ta position) un peu meilleure. (?:Ici|Là), elle devient un peu moins bonne\.$/);
   });
 
   it("avec les scores, une menace prolonge le coup dans la même phrase", () => {
     const text = replyExplanation("r4rk1/5ppp/8/8/4Q3/8/5PPP/6K1 b - - 0 1", "a8e8", undefined, { playedCp: -88, bestCp: 62 });
-    expect(text?.split("\n")).toEqual([expect.stringMatching(/^Il joue Rae8 et (menace|vise|s’en prend à) ta dame e4\.$/), expect.stringMatching(/(?:Avec le meilleur coup, ta position pouvait être|Le meilleur coup donnait une position|Le meilleur coup laissait ta position) un peu meilleure ; (?:ici|là), elle devient un peu moins bonne\.$/)]);
+    expect(text?.split("\n")).toEqual([expect.stringMatching(/^Il joue Rae8 et (menace|vise|s’en prend à) ta dame e4\.$/), expect.stringMatching(/(?:Avec le meilleur coup, ta position pouvait être|Le meilleur coup donnait une position|Le meilleur coup laissait ta position) un peu meilleure. (?:Ici|Là), elle devient un peu moins bonne\.$/)]);
   });
 
   it("ne cite pas de clouage quand la dame qui cloue peut être reprise par un cavalier", () => {

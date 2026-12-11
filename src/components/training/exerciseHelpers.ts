@@ -123,7 +123,7 @@ export const OPPONENT_QUESTION_LINES = [
 const QUESTION_LINE_GAP = 5;
 let recentQuestionLines: string[] = [];
 
-/** Last line of a refusal message: “Avec le meilleur coup, ta position pouvait être égale ; ici, elle devient moins bonne.” (or its English equivalent), displayed separately. */
+/** Last line of a refusal message: “Avec le meilleur coup, ta position pouvait être égale. Ici, elle devient moins bonne.” (or its English equivalent), displayed separately. */
 export const ENGINE_SCORE_LINE = new RegExp(`\\n((?:${SCORE_SENTENCE_START})[^\\n]*\\.)$`);
 
 export function nextQuestionLine(): string {

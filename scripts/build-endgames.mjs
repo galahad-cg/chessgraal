@@ -22,7 +22,7 @@ const DRILLS = [
   // Pawn endgames: win (White to move)
   { id: "pions-case-cle-6e", family: "pions", goal: "win", level: 1, fen: "3k4/8/8/3P1K2/8/8/8/8 w - - 0 1", title: "Atteindre la 6e rangée", idea: "Le roi qui atteint la 6e rangée, devant ou à côté de son pion, gagne : il occupe une case clé." },
   { id: "pions-case-cle-e6", family: "pions", goal: "win", level: 1, fen: "4k3/8/5K2/3P4/8/8/8/8 w - - 0 1", title: "Prendre la case clé", idea: "Roi en 6e rangée, devant ou à côté du pion : les cases clés assurent la promotion." },
-  { id: "pions-opposition-6e", family: "pions", goal: "win", level: 2, fen: "3k4/8/8/2K1P3/8/8/8/8 w - - 0 1", title: "Roi devant, avec l'opposition", idea: "Le roi se place devant son pion en prenant l'opposition ; le roi adverse doit céder le passage." },
+  { id: "pions-opposition-6e", family: "pions", goal: "win", level: 2, fen: "3k4/8/8/2K1P3/8/8/8/8 w - - 0 1", title: "Roi devant, avec l'opposition", idea: "Le roi se place devant son pion en prenant l'opposition. Le roi adverse doit céder le passage." },
   { id: "pions-preceder", family: "pions", goal: "win", level: 2, fen: "8/8/5k2/8/3KP3/8/8/8 w - - 0 1", title: "Précéder son pion", idea: "Le roi passe devant le pion et gagne l'opposition : le pion suit ensuite sans risque." },
   { id: "pions-6e-pat", family: "pions", goal: "win", level: 3, fen: "3k4/8/4P3/5K2/8/8/8/8 w - - 0 1", title: "Pion en 6e : attention au pat", idea: "Avec le pion en 6e rangée, place le roi sans laisser le roi adverse sans coup légal (pat)." },
   // Pawn endgames: hold the draw (Black to move)

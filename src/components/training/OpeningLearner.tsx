@@ -393,7 +393,7 @@ allowDragging: userTurn,
     } else if (!inBook) {
       coach = { text: L(`Tu connais la ligne : ${openingName(current)}. Maintenant, joue librement : Stockfish te répond.`, `You know the line: ${openingName(current)}. Now play freely: Stockfish answers.`) };
     } else if (!session.sans.length) {
-      coach = { text: L(`${openingName(family.id)}, avec les ${camp(color)} : ${idea ?? "joue les coups de la théorie, l'adversaire répond seul et ne joue pas toujours la même chose."}`, `${openingName(family.id)}, as ${camp(color)}: ${idea ?? "play the book moves; your opponent answers on their own and does not always play the same thing."}`) };
+      coach = { text: L(`${openingName(family.id)}, avec les ${camp(color)} : ${idea ?? "joue les coups de la théorie, l'adversaire répond seul et ne joue pas toujours la même chose."}`, `${openingName(family.id)}, as ${camp(color)}: ${idea ?? "play the book moves. Your opponent answers on their own and does not always play the same thing."}`) };
     } else {
       coach = { text: L(`Théorie : ${openingName(current)}. Joue le coup suivant de la ligne.`, `Theory: ${openingName(current)}. Play the next move of the line.`) };
     }
@@ -554,7 +554,7 @@ allowDragging: userTurn,
               );
             })}
             {families && !shown.length && <p className="training-footnote">{L("Aucune ouverture de ce nom.", "No opening with that name.")}</p>}
-            {!query && families && <p className="training-footnote">{L("Les grandes ouvertures sont listées ; cherche un nom pour accéder aux autres.", "The main openings are listed; search a name to reach the others.")}</p>}
+            {!query && families && <p className="training-footnote">{L("Les grandes ouvertures sont listées. Cherche un nom pour accéder aux autres.", "The main openings are listed. Search a name to reach the others.")}</p>}
           </div>
         </>
       )}

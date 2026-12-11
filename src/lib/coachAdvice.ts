@@ -65,7 +65,7 @@ const TEXTS: Record<AdviceId, () => string[]> = {
     L("Avant-poste : un cavalier avancé, soutenu par un pion, gêne l’adversaire sans qu’un pion puisse le déloger.", "Outpost: an advanced knight, backed by a pawn, cramps the opponent and no pawn can dislodge it."),
   ],
   "rim-knight": () => [
-    L("Un cavalier au bord ne contrôle que 2 à 4 cases ; vers le centre, il peut en contrôler jusqu’à 8.", "A knight on the rim controls only 2 to 4 squares; towards the centre it can control up to 8."),
+    L("Un cavalier au bord ne contrôle que 2 à 4 cases. Vers le centre, il peut en contrôler jusqu’à 8.", "A knight on the rim controls only 2 to 4 squares. Towards the centre it can control up to 8."),
     L("Un cavalier au bord voit peu de cases : le ramener vers le centre l’active.", "A knight on the rim sees few squares: bringing it towards the centre activates it."),
   ],
   "king-active": () => [

@@ -205,7 +205,7 @@ export default function TrapTrainer({ stage = null, busy = false, autoStart = fa
     // Not when the faulty move was played at another turn (same moves in another order).
     const faultReplaced = !session.line.some((san, ply) => ply % 2 === trap.mistakePly % 2 && san === mistakeSan);
     const faultText = session.varied && faultReplaced
-      ? L(`Normalement l’adversaire joue ${mistakeSan}? ; ici il a varié (${playedSan}), mais le piège marchait quand même.`, `Normally your opponent plays ${mistakeSan}?; here they varied (${playedSan}), but the trap still worked.`)
+      ? L(`Normalement l’adversaire joue ${mistakeSan}?, mais ici il a varié (${playedSan}) et le piège marchait quand même.`, `Normally your opponent plays ${mistakeSan}?, but here they varied (${playedSan}) and the trap still worked.`)
       : `${session.varied ? L(`L’adversaire a varié (${session.varied}), mais le piège marchait quand même. `, `Your opponent varied (${session.varied}), but the trap still worked. `) : ""}${L(`Le coup fautif de l’adversaire était ${mistakeSan}?.`, `Your opponent’s faulty move was ${mistakeSan}?.`)}`;
     const total = session.line.length;
     // Discovery: the usual line, the other replies that do not save the opponent, and the parades (replies that avoid the trap).

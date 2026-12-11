@@ -121,7 +121,7 @@ export const TRAPS: readonly Trap[] = [
     defence: "4…d6! : le cavalier e5 est chassé et les Noirs reprennent e4.",
     parades: [
       { reply: "d6", then: ["Nf3", "d5", "Bd3", "Be7"], note: "4…d6! chasse le cavalier e5. Après 5.Cf3 d5, les Noirs ont rétabli le centre sans exposer leur roi." },
-      { reply: "d5", then: ["Bd3", "Nd7", "Nxd7", "Bxd7"], note: "4…d5 soutient le cavalier e4 et ouvre la diagonale du fou c8 ; l’échange des cavaliers soulage les Noirs." },
+      { reply: "d5", then: ["Bd3", "Nd7", "Nxd7", "Bxd7"], note: "4…d5 soutient le cavalier e4 et ouvre la diagonale du fou c8. L’échange des cavaliers soulage les Noirs." },
     ],
   },
   {
@@ -133,7 +133,7 @@ export const TRAPS: readonly Trap[] = [
     mistakePly: 17,
     variants: [{ ply: 29, reply: "Kd8", then: ["Qb8+", "Ke7", "Qe8#"] }],
     idea: "Après 9…b5?, Morphy ouvre les lignes par des sacrifices : clouage sur la colonne d, puis sacrifice de la dame pour un mat avec la tour et le fou.",
-    defence: "9…Na6 : sortir le cavalier b8 au lieu de jouer 9…b5? ; les Noirs sont déjà en difficulté.",
+    defence: "9…Na6 : sortir le cavalier b8 au lieu de jouer 9…b5? Les Noirs sont déjà en difficulté.",
     parades: [
       { reply: "Na6", then: ["Bxf6", "gxf6", "Bxa6", "bxa6"], note: "9…Ca6 sort le cavalier enclavé. Les Noirs restent en retard de développement, mais la combinaison de Morphy n’a plus lieu." },
     ],
@@ -224,8 +224,8 @@ export const TRAPS: readonly Trap[] = [
     moves: ["d4", "Nf6", "c4", "e5", "dxe5", "Ng4", "Bf4", "Nc6", "Nf3", "Bb4+", "Nbd2", "Qe7", "a3", "Ngxe5", "axb4", "Nd3#"],
     mistakePly: 14,
     variants: [{ ply: 10, reply: "Nfd2" }, { ply: 14, reply: "Bg3" }, { ply: 14, reply: "Bg5" }],
-    idea: "Le cavalier e5 menace Nd3 ; si les Blancs prennent le fou b4, Nd3 est mat : le roi n’a plus de case.",
-    defence: "8.e3 : le fou f1 contrôle d3 ; ne pas prendre le fou b4.",
+    idea: "Le cavalier e5 menace Nd3. Si les Blancs prennent le fou b4, Nd3 est mat : le roi n’a plus de case.",
+    defence: "8.e3 : le fou f1 contrôle d3. Ne pas prendre le fou b4.",
     parades: [
       { reply: "e3", then: ["Nxf3+", "gxf3", "Bxd2+", "Qxd2"], note: "8.e3 : le fou f1 contrôle d3, donc plus de mat en d3. Les échanges qui suivent sont sans danger." },
       { reply: "Bxe5", then: ["Nxe5", "Nxe5", "Bxd2+", "Qxd2", "Qxe5"], note: "8.Fxe5 supprime le cavalier qui menace Cd3 : après les échanges sur e5 et d2, le jeu est égal." },
@@ -248,7 +248,7 @@ export const TRAPS: readonly Trap[] = [
     idea: "Le cavalier d4 et la dame g5 visent g2 et e4 : si les Blancs prennent les pions, le roi blanc est mat par un cavalier.",
     defence: "4.Nxd4 exd4 5.O-O : échanger le cavalier au lieu de prendre e5.",
     parades: [
-      { reply: "Nxd4", then: ["exd4", "O-O", "Nf6"], note: "4.Cxd4 exd4 5.O-O : en échangeant le cavalier d4, on supprime la menace …Cxf3+ ; les Blancs gardent un léger avantage." },
+      { reply: "Nxd4", then: ["exd4", "O-O", "Nf6"], note: "4.Cxd4 exd4 5.O-O : en échangeant le cavalier d4, on supprime la menace …Cxf3+. Les Blancs gardent un léger avantage." },
       { reply: "O-O", then: ["Nxf3+", "Qxf3", "Qf6"], note: "4.O-O met d’abord le roi à l’abri. Après 4…Cxf3+ 5.Dxf3, il n’y a plus de piège sur g2." },
     ],
   },
@@ -314,7 +314,7 @@ export const TRAPS: readonly Trap[] = [
     moves: ["d4", "d5", "c4", "dxc4", "e3", "b5", "a4", "c6", "axb5", "cxb5", "Qf3", "a6", "Qxa8"],
     mistakePly: 9,
     idea: "Après ...cxb5, la dame f3 attaque la tour a8 par la diagonale ouverte : Noir ne peut ni la défendre ni la protéger, et Qxa8 gagne une tour.",
-    defence: "ne pas jouer 3...b5? : préférer 3...e6 ou 3...Nf6 ; et après a4 c6 axb5, ne pas reprendre cxb5.",
+    defence: "ne pas jouer 3...b5? : préférer 3...e6 ou 3...Nf6. Et après a4 c6 axb5, ne pas reprendre cxb5.",
     parades: [
       { reply: "Nf6", then: ["Bxc4", "e6", "Nf3", "Bb7"], note: "Au lieu de reprendre en b5, 5…Cf6 développe un cavalier : le pion c6 reste en place et ferme la diagonale entre la dame blanche et la tour a8." },
       { reply: "e6", then: ["Bxc4", "Nf6", "Nf3", "Be7"], note: "5…e6 prépare …Cf6 et …Fe7 sans reprendre en b5 : le pion c6 protège la tour a8." },
@@ -340,7 +340,7 @@ export const TRAPS: readonly Trap[] = [
     side: "b",
     moves: ["e4", "e5", "d4", "exd4", "Nf3", "c5", "Bb5", "Qa5+", "c3", "Qxb5"],
     mistakePly: 6,
-    idea: "Après ...c5, la diagonale a5–e1 est ouverte : 4.Fb5? attire le fou sur b5, où Da5+ attaque à la fois le roi et le fou ; le fou tombe.",
+    idea: "Après ...c5, la diagonale a5–e1 est ouverte : 4.Fb5? attire le fou sur b5, où Da5+ attaque à la fois le roi et le fou. Le fou tombe.",
     defence: "4.Fc4 (ou 4.c3) : ne pas sortir le fou en b5 tant que la dame noire peut venir en a5 avec échec.",
     parades: [
       { reply: "Bc4", then: ["Nf6", "O-O", "Nc6", "Re1"], note: "4.Fc4 : le fou n’est plus exposé à la fourchette …Da5+, puisqu’il n’est pas en b5." },

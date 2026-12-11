@@ -29,7 +29,7 @@ export default class ErrorBoundary extends Component<{ children: ReactNode }, St
     return (
       <div className="error-boundary" role="alert">
         <h1>{L("Une erreur est survenue", "Something went wrong")}</h1>
-        <p>{L("L’affichage s’est arrêté. Tes données sont intactes. Recharge l’application ; si l’erreur revient, copie le détail ci-dessous.", "The display stopped. Your data is safe. Reload the app; if the error comes back, copy the details below.")}</p>
+        <p>{L("L’affichage s’est arrêté. Tes données sont intactes. Recharge l’application. Si l’erreur revient, copie le détail ci-dessous.", "The display stopped. Your data is safe. Reload the app. If the error comes back, copy the details below.")}</p>
         <div className="error-boundary-actions">
           <button type="button" className="primary-button" onClick={() => window.location.reload()}><RotateCw size={16} aria-hidden="true" />{L("Recharger", "Reload")}</button>
           <button type="button" className="tertiary-button" title={L("Copier le détail", "Copy the details")} onClick={() => { void navigator.clipboard?.writeText(detail).catch(() => undefined); }}><Copy size={16} aria-hidden="true" />{L("Copier", "Copy")}</button>

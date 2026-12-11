@@ -59,7 +59,7 @@ describe("turningPoint : le coup qui a changé la partie", () => {
     setActiveLanguage("fr");
     const fr = turningPointText(moves, "w")!;
     expect(fr).toMatch(/^Le tournant de ta partie : 15\. Cxd5, au lieu de 15\. De2\./);
-    expect(fr).toMatch(/Avec le meilleur coup, ta position pouvait être égale ; ici, elle bascule et devient perdue\./);
+    expect(fr).toMatch(/Avec le meilleur coup, ta position pouvait être égale. Ici, elle bascule et devient perdue\./);
     setActiveLanguage("en");
     const en = turningPointText(moves, "w")!;
     expect(en).toMatch(/^The turning point of your game: 15\. Nxd5, instead of 15\. Qe2\./);

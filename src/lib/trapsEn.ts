@@ -52,13 +52,13 @@ const TRAPS_EN: Record<string, { name: string; idea: string; defence: string; pa
     defence: "4…d6!: the e5 knight is driven away and Black recaptures on e4.",
     parades: {
       "d6": "4…d6! drives the e5 knight away. After 5.Nf3 d5 Black has restored the centre without exposing the king.",
-      "d5": "4…d5 supports the e4 knight and opens the c8 bishop’s diagonal; the exchange of knights relieves Black.",
+      "d5": "4…d5 supports the e4 knight and opens the c8 bishop’s diagonal. The exchange of knights relieves Black.",
     },
   },
   opera: {
     name: "The Opera Game (Morphy)",
     idea: "After 9…b5?, Morphy opens the lines with sacrifices: a pin on the d-file, then a queen sacrifice for a mate with the rook and the bishop.",
-    defence: "9…Na6: bring out the b8 knight instead of playing 9…b5?; Black is already in trouble.",
+    defence: "9…Na6: bring out the b8 knight instead of playing 9…b5? Black is already in trouble.",
     parades: {
       "Na6": "9…Na6 brings out the hemmed-in knight. Black is still behind in development, but Morphy’s combination no longer happens.",
     },
@@ -109,8 +109,8 @@ const TRAPS_EN: Record<string, { name: string; idea: string; defence: string; pa
   },
   halosar: {
     name: "Halosar trap (Budapest Gambit)",
-    idea: "The e5 knight threatens Nd3; if White takes the b4 bishop, Nd3 is mate: the king has no square left.",
-    defence: "8.e3: the f1 bishop controls d3; do not take the b4 bishop.",
+    idea: "The e5 knight threatens Nd3. If White takes the b4 bishop, Nd3 is mate: the king has no square left.",
+    defence: "8.e3: the f1 bishop controls d3. Do not take the b4 bishop.",
     parades: {
       "e3": "8.e3: the f1 bishop controls d3, so there is no mate on d3. The exchanges that follow are safe.",
       "Bxe5": "8.Bxe5 removes the knight that threatens Nd3: after the exchanges on e5 and d2 the game is equal.",
@@ -121,7 +121,7 @@ const TRAPS_EN: Record<string, { name: string; idea: string; defence: string; pa
     idea: "The d4 knight and the g5 queen aim at g2 and e4: if White takes the pawns, the white king is mated by a knight.",
     defence: "4.Nxd4 exd4 5.O-O: exchange the knight instead of taking on e5.",
     parades: {
-      "Nxd4": "4.Nxd4 exd4 5.O-O: exchanging the d4 knight removes the …Nxf3+ threat; White keeps a slight edge.",
+      "Nxd4": "4.Nxd4 exd4 5.O-O: exchanging the d4 knight removes the …Nxf3+ threat. White keeps a slight edge.",
       "O-O": "4.O-O puts the king safe first. After 4…Nxf3+ 5.Qxf3 there is no trap on g2 any more.",
     },
   },
@@ -161,7 +161,7 @@ const TRAPS_EN: Record<string, { name: string; idea: string; defence: string; pa
   "gambit-dame-accepte": {
     name: "Queen’s Gambit Accepted trap",
     idea: "After …cxb5, the f3 queen attacks the a8 rook along the open diagonal: Black can neither defend nor protect it, and Qxa8 wins a rook.",
-    defence: "Do not play 3…b5?: prefer 3…e6 or 3…Nf6; and after a4 c6 axb5, do not recapture cxb5.",
+    defence: "Do not play 3…b5?: prefer 3…e6 or 3…Nf6. And after a4 c6 axb5, do not recapture cxb5.",
     parades: {
       "Nf6": "Instead of recapturing on b5, 5…Nf6 develops a knight: the c6 pawn stays put and closes the diagonal between the white queen and the a8 rook.",
       "e6": "5…e6 prepares …Nf6 and …Be7 without recapturing on b5: the c6 pawn shields the a8 rook.",
@@ -177,7 +177,7 @@ const TRAPS_EN: Record<string, { name: string; idea: string; defence: string; pa
   },
   "jeu-du-centre-fourchette": {
     name: "Centre Game trap (Qa5+ fork)",
-    idea: "After …c5, the a5–e1 diagonal is open: 4.Bb5? lures the bishop to b5, where Qa5+ attacks both the king and the bishop; the bishop falls.",
+    idea: "After …c5, the a5–e1 diagonal is open: 4.Bb5? lures the bishop to b5, where Qa5+ attacks both the king and the bishop. The bishop falls.",
     defence: "4.Bc4 (or 4.c3): do not develop the bishop to b5 while the black queen can come to a5 with check.",
     parades: {
       "Bc4": "4.Bc4: the bishop is no longer exposed to the …Qa5+ fork, as it is not on b5.",
