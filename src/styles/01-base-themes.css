@@ -19,7 +19,7 @@
   --c-text: #f5efe9; --c-text2: #cdc2b8; --c-mut: #a89b8f; --c-mut2: #a69989;
   --c-acc: #d98a4e; --c-acc-hover: #e8a06a; --c-acc-text: #f0bd94; --c-acc-soft: #3d2a1c; --c-acc-soft2: #2d2016; --c-acc-line: #a35f2c; --c-on-acc: #1f130b;
   --c-acc2: #e8c35a; color-scheme: dark;
-  --board-light: #f0e0c4; --board-dark: #a9744f; --lm-w: #2f9e6a; --lm-b: #2a9462; --arrow-w: #2f9e6a; --arrow-b: #2a9462; --arrow-cue: #2f9e6a; --arrow-choice: #2f9e6a; --lm-fill: 60%; --lm-thick: 0px; --lm-edge-light: transparent; --lm-edge-dark: transparent;
+  --board-light: #f0e0c4; --board-dark: #a9744f; --lm-w: #e6c35a; --lm-b: #e6c35a; --arrow-w: #2f9e6a; --arrow-b: #2a9462; --arrow-cue: #2f9e6a; --arrow-choice: #2f9e6a; --lm-fill: 42%; --lm-thick: 0px; --lm-edge-light: transparent; --lm-edge-dark: transparent;
   --c-coach: #c4b8ab;
   /* Pieces: ivory white, like the white favicon, coffee-brown black; marked dark outline to stand out on the sand board. The black pieces of the other themes keep their own hue but are as dark as these. */
   --pc-outline: #0d0907; --pc-outline-w: 2.4;
@@ -48,7 +48,7 @@
   --shadow-rgb: 92 58 24;
   --c-acc2: #a87a0c;
   --c-coach: #6b5d50;
-  --board-light: #f0e0c4; --board-dark: #a9744f; --lm-w: #2f9e6a; --lm-b: #2a9462; --arrow-w: #2f9e6a; --arrow-b: #2a9462; --arrow-cue: #2f9e6a; --arrow-choice: #2f9e6a; --lm-fill: 60%; --lm-thick: 0px; --lm-edge-light: transparent; --lm-edge-dark: transparent;
+  --board-light: #f0e0c4; --board-dark: #a9744f; --lm-w: #e6c35a; --lm-b: #e6c35a; --arrow-w: #2f9e6a; --arrow-b: #2a9462; --arrow-cue: #2f9e6a; --arrow-choice: #2f9e6a; --lm-fill: 42%; --lm-thick: 0px; --lm-edge-light: transparent; --lm-edge-dark: transparent;
   /* Black pieces (and Galahad's black knight): those of dark Sienne. */
   --pc-outline: #0d0907; --pc-outline-w: 2.4;
   --pc-w-fill: #d9cbb6; --pc-w-rim: #f6eee2; --pc-w-shine: #f4efe9; --pc-w-shade: #c3b7a4; --pc-w-detail: #f9f7f4;
@@ -66,7 +66,7 @@
   --shadow-rgb: 38 37 34;
   --c-acc2: #a87d00;
   --c-coach: #66645d;
-  --board-light: #e0dfc6; --board-dark: #758d5d; --lm-w: #dcd896; --lm-b: #d0cb8c; --arrow-w: #4d66c0; --arrow-b: #4860b6; --arrow-cue: #4b8fbd; --arrow-choice: #4b8fbd; --lm-fill: 34%; --lm-thick: 0px; --lm-edge-light: transparent; --lm-edge-dark: transparent;
+  --board-light: #e0dfc6; --board-dark: #758d5d; --lm-w: #e6c35a; --lm-b: #e6c35a; --arrow-w: #4d66c0; --arrow-b: #4860b6; --arrow-cue: #4b8fbd; --arrow-choice: #4b8fbd; --lm-fill: 42%; --lm-thick: 0px; --lm-edge-light: transparent; --lm-edge-dark: transparent;
   /* Black pieces: those of dark Brocéliande. */
   --pc-outline: #0b0d0a; --pc-outline-w: 2.4;
   --pc-w-fill: #c9c7c0; --pc-w-rim: #f1f0ec; --pc-w-shine: #efeeec; --pc-w-shade: #b5b3ad; --pc-w-detail: #f7f7f6;
@@ -81,7 +81,7 @@
   --c-text: #f3f2ee; --c-text2: #cbc9c3; --c-mut: #aeaca6; --c-mut2: #aaa8a2;
   --c-acc: #7ba557; --c-acc-hover: #8eb86a; --c-acc-text: #a8c88b; --c-acc-soft: #2f3829; --c-acc-soft2: #282f23; --c-acc-line: #5b7d41; --c-on-acc: #14190d;
   --c-acc2: #e2bb52; color-scheme: dark;
-  --board-light: #e0dfc6; --board-dark: #758d5d; --lm-w: #dcd896; --lm-b: #d0cb8c; --arrow-w: #4d66c0; --arrow-b: #4860b6; --arrow-cue: #4b8fbd; --arrow-choice: #4b8fbd; --lm-fill: 34%; --lm-thick: 0px; --lm-edge-light: transparent; --lm-edge-dark: transparent;
+  --board-light: #e0dfc6; --board-dark: #758d5d; --lm-w: #e6c35a; --lm-b: #e6c35a; --arrow-w: #4d66c0; --arrow-b: #4860b6; --arrow-cue: #4b8fbd; --arrow-choice: #4b8fbd; --lm-fill: 42%; --lm-thick: 0px; --lm-edge-light: transparent; --lm-edge-dark: transparent;
   --c-coach: #bfbdb7;
   /* Pieces: neutral grey-white whites, charcoal blacks with discreet sage highlights; marked dark outline to stand out on the cream and green squares. */
   --pc-outline: #0b0d0a; --pc-outline-w: 2.4;
