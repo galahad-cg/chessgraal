@@ -36,7 +36,6 @@ export default function LinkedTraps({ traps, hearted, onToggle, onToggleAll, def
       </div>
       {open && (
         <div className="theme-group-body">
-          <p className="theme-group-idea">{L("Une étoile ajoute le piège à Mes favoris.", "A star adds the trap to My favourites.")}</p>
           <div className="training-queue">
             {traps.map((trap) => (
               <article key={trap.id} className="training-queue-item">
