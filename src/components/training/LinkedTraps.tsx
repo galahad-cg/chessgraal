@@ -33,7 +33,7 @@ export default function LinkedTraps({ traps, hearted, onToggle, onToggleAll, def
         <div className="theme-group-body">
           <div className="theme-group-idea-row">
             <p className="theme-group-idea">{L("Une étoile ajoute le piège à Mes favoris.", "A star adds the trap to My favourites.")}</p>
-            {onToggleAll && traps.length > 1 && <button type="button" className="tertiary-button" onClick={() => onToggleAll(traps.map((trap) => trap.id), !all)}><Star size={16} aria-hidden="true" />{all ? L("Tout retirer", "Remove all") : L("Tout mettre en favori", "Star all")}</button>}
+            {onToggleAll && traps.length > 1 && <button type="button" className="tertiary-button" onClick={() => onToggleAll(traps.map((trap) => trap.id), !all)}>{all ? L("Tout retirer", "Remove all") : L("Tout mettre en favori", "Star all")}<Star size={16} aria-hidden="true" /></button>}
           </div>
           <div className="training-queue">
             {traps.map((trap) => (
