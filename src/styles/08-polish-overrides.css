@@ -1,3 +1,4 @@
+@import "./media.css";
 /* ── Surface relief (modernisation): same treatment as the Games cards; removing this block gives the flat look ── */
 :is(
   .highlights-mode .review-live-inspector,
@@ -111,7 +112,7 @@
    The board exceeds neither the screen's height nor --col-max in width (beyond that, it no longer widens: otherwise the page scrolls).
    Training, Review and Position have the SAME board: when changing tabs, it does not move. Its size follows the most demanding screen, the Review
    (coach, player names, move strip, variations + navigation). On a tall screen (≥ 810 px), the Review also shows the variations (131 px) under the board. */
-@media (max-width: 900px), (pointer: coarse) and ((max-width: 999.98px) or (not (min-aspect-ratio: 6/5))) {
+@media (--phone) {
   /* The navigation bar stays full width, but its buttons align on the board's column. */
   .app-sidebar { padding-inline: max(6px, calc((100% - var(--col-max)) / 2)); border-right: 0; }
 }
@@ -127,7 +128,7 @@
 .coach-message:not(.plain) .coach-bubble { min-height: var(--tap-xl); align-content: safe center !important; }
 /* Previous / next buttons (variation bar, Review controls, move strip): background and frame drawn from the theme's text, to stay sharp on each theme (frame ≥ 3:1 on the panel, icon ≥ 6:1 on the button). At the end of the file: comes after the .highlights-mode and .move-strip-bar settings. */
 :root { --nav-bg: color-mix(in srgb, var(--c-text) 16%, var(--c-surf)); --nav-bg-hover: color-mix(in srgb, var(--c-text) 24%, var(--c-surf)); --nav-border: color-mix(in srgb, var(--c-text) 45%, var(--c-surf)); }
-@media (max-width: 900px), (pointer: coarse) and ((max-width: 999.98px) or (not (min-aspect-ratio: 6/5))) { .training-center { scrollbar-gutter: stable; } }
+@media (--phone) { .training-center { scrollbar-gutter: stable; } }
 /* Button hierarchy, everywhere: solid (main action, only one per screen) > tint (secondary) > text (tertiary); “danger” stays apart.
    Dense contexts (exercise, board, position) keep their own size further down in 05–07. */
 /* One look for every secondary button: tinted from --c-surf3 (a tint over --c-surf was 1.05:1 against a card), label in the accent-free text colour, no outline. */
@@ -245,13 +246,13 @@
 /* Light theme: asleep, the avatar darkens less (blue veil and filter attenuated) so that the Zzz stay legible. */
 :root[data-app-scheme="light"] .coach-avatar[data-mood="sleeping"] > svg { filter: brightness(.88) saturate(.6) sepia(.1); }
 /* Desktop: Galahad's head is at the top and the bubble at the bottom of the row; the tail therefore aims at the middle of the head when the bubble is tall, and drops towards the bottom of the bubble when it is short (to stay on the right edge, outside the corner's rounding). */
-@media (min-width: 901px) and (pointer: fine), (pointer: coarse) and (min-width: 1000px) and (min-aspect-ratio: 6/5) {
+@media (--desktop) {
   :is(.review-layout .review-live-inspector .coach-chat, .exercise-inspector-body > .coach-chat, .trap-session > .coach-chat) .coach-message:not(.plain) > .coach-tail { align-self: stretch; height: auto; --tail-d: calc(var(--coach-size) / 2 - 18px); --tail-top: calc(var(--coach-size) / 2 - var(--tail-s) / 2 + clamp(0px, calc(var(--coach-size) + var(--tail-d) - 100%), var(--tail-d))); }
   :is(.review-layout .review-live-inspector .coach-chat, .exercise-inspector-body > .coach-chat, .trap-session > .coach-chat) .coach-message:not(.plain) > .coach-tail::before { bottom: auto; top: var(--tail-top); }
   :is(.review-layout .review-live-inspector .coach-chat, .exercise-inspector-body > .coach-chat, .trap-session > .coach-chat) .coach-message:not(.plain) > .coach-tail::after { bottom: auto; margin: 0; top: calc(var(--tail-top) + 1.4px); }
 }
 /* The tail's background follows the plate's gradient along the bubble's left edge (light at the top, darker at the bottom), at the height where it sits: the tail covers the whole height of the row and shows only its triangle (clip-path). */
-@media (min-width: 901px) and (pointer: fine), (pointer: coarse) and (min-width: 1000px) and (min-aspect-ratio: 6/5) {
+@media (--desktop) {
   :is(.review-layout .review-live-inspector .coach-chat, .exercise-inspector-body > .coach-chat, .trap-session > .coach-chat) .coach-message:not(.plain):not(.asleep) > .coach-tail::after {
     top: 0; height: 100%; margin: 0;
     --tail-y: calc(var(--tail-top) + 1.4px); --tail-h: calc(var(--tail-s) - 3.4px);

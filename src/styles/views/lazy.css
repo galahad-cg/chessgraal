@@ -1,3 +1,4 @@
+@import "../media.css";
 /* Rules of the views loaded on demand (training, review, position, settings, import): loaded with their code, not at startup. Split from the global stylesheets; original cascade order kept. */
 
 /* from 01-base-themes.css */
@@ -156,7 +157,7 @@
 
 /* Responsive */
 
-@media (max-width: 960px), (pointer: coarse) and ((max-width: 999.98px) or (not (min-aspect-ratio: 6/5))) {
+@media (max-width: 960px), (--phone-touch) {
   
   .import-toolbar {
     flex-direction: column;
@@ -172,7 +173,7 @@
   
   }
 
-@media (max-width: 560px), (pointer: coarse) and ((max-width: 999.98px) or (not (min-aspect-ratio: 6/5))) {
+@media (max-width: 560px), (--phone-touch) {
 
   .import-view {
     padding: 18px 12px 24px;
@@ -250,7 +251,7 @@
   background: var(--c-acc);
 }.classification-dot.brilliant { background: var(--cls-brilliant); }.classification-dot.great { background: var(--cls-great); }.classification-dot.best { background: var(--cls-best); }.classification-dot.excellent { background: var(--cls-excellent); }.classification-dot.good { background: var(--cls-good); }.classification-dot.book { background: var(--cls-book); }.classification-dot.inaccuracy { background: var(--cls-inaccuracy); }.classification-dot.miss { background: var(--cls-miss); }.classification-dot.mistake { background: var(--cls-mistake); }.classification-dot.blunder { background: var(--cls-blunder); }/* Badge with icon in the move list */.classification-dot.badge { display:inline-flex; align-items:center; justify-content:center; width:18px; height:18px; padding:0; overflow:hidden; color:var(--cls-ink); font-family:"Segoe UI",system-ui,sans-serif; font-size: var(--fs-xs); font-weight:800; line-height:1; letter-spacing:0; text-indent:0; }/* Coach */
 
-@media (max-width: 650px), (pointer: coarse) and ((max-width: 999.98px) or (not (min-aspect-ratio: 6/5))) {
+@media (max-width: 650px), (--phone-touch) {
   .review-layout {
     gap: 10px;
     padding: 12px 9px 16px;
@@ -287,9 +288,9 @@
 body.arrow-dragging, body.arrow-dragging * { cursor: crosshair !important; }
 
 body.arrow-dragging [data-piece][style*="grabbing"] { opacity: 0 !important; }
-@media (max-width: 640px), (pointer: coarse) and ((max-width: 999.98px) or (not (min-aspect-ratio: 6/5))) { .exercise-panel { padding: 12px; } }
+@media (max-width: 640px), (--phone-touch) { .exercise-panel { padding: 12px; } }
 /* Focus analysis V2: real analysis navigation, filter and clickable curve */
-@media (min-width: 901px) and (pointer: fine), (pointer: coarse) and (min-width: 1000px) and (min-aspect-ratio: 6/5) {
+@media (--desktop) {
  .app-shell:has(.review-layout) .review-layout { gap:8px; padding:8px 12px 10px; }
    }
 /* Iteration 3 — MultiPV engine and exploration on the main board */
@@ -306,7 +307,7 @@ body.arrow-dragging [data-piece][style*="grabbing"] { opacity: 0 !important; }
 .candidate-score { color:var(--c-acc-text); font-variant-numeric:tabular-nums; }
 .candidate-item > small { color:var(--c-mut); }
 .candidate-error { color:var(--c-bad-text); font-size: var(--fs-s); }
-@media (max-width: 700px), (pointer: coarse) and ((max-width: 999.98px) or (not (min-aspect-ratio: 6/5))) { .candidate-item { grid-template-columns:24px minmax(0,1fr) auto; } .candidate-item > small { display:none; } }
+@media (max-width: 700px), (--phone-touch) { .candidate-item { grid-template-columns:24px minmax(0,1fr) auto; } .candidate-item > small { display:none; } }
 .training-card-heading { display:flex; justify-content:space-between; align-items:flex-start; gap:14px; }
 .training-empty { padding:28px 12px; text-align:center; border:1px dashed var(--app-border); border-radius:var(--app-radius-md); margin-top:16px; }
 .training-empty p { margin:8px auto 0; }
@@ -367,14 +368,14 @@ body.arrow-dragging [data-piece][style*="grabbing"] { opacity: 0 !important; }
 .training-bar { height:8px; background:var(--app-surface-2); border-radius: var(--radius-pill); overflow:hidden; }
 .training-bar i { display:block; height:100%; background:var(--app-green); border-radius: var(--radius-pill); }
 .training-footnote { border-top:1px solid var(--app-border); padding-top:12px; font-size: var(--fs-sm); }
-@media (max-width:800px), (pointer: coarse) and ((max-width: 999.98px) or (not (min-aspect-ratio: 6/5))) { .training-card-heading { flex-direction:column; } }
+@media (max-width: 800px), (--phone-touch) { .training-card-heading { flex-direction:column; } }
 /* Iteration 9 — structured training sessions */
 .training-session-progress { min-width:220px; display:grid; grid-template-columns:1fr auto; gap:10px; align-items:center; }
 .training-session-progress > div { height:9px; border-radius: var(--radius-pill); overflow:hidden; background:var(--app-surface-2); }
 .training-session-progress i { display:block; height:100%; background:var(--app-green); transition:width .2s ease; }
 .training-session-progress span { color:var(--app-green-text); font-variant-numeric:tabular-nums; }
 .training-session-progress button { grid-column:1 / -1; justify-self:end; }
-@media (max-width:800px), (pointer: coarse) and ((max-width: 999.98px) or (not (min-aspect-ratio: 6/5))) { .training-session-progress { min-width:0; } }
+@media (max-width: 800px), (--phone-touch) { .training-session-progress { min-width:0; } }
 /* Iteration 10 — progress tracking and session history */
 .training-progress-card { display:grid; grid-template-columns:minmax(0,1fr) 190px; gap:24px; align-items:center; padding:20px 22px; margin:0 0 18px; border:1px solid var(--app-border); border-radius:var(--app-radius-lg); background:var(--app-surface); }
 .training-goal-track { height:10px; overflow:hidden; background:var(--app-surface-2); border-radius: var(--radius-pill); }
@@ -383,9 +384,9 @@ body.arrow-dragging [data-piece][style*="grabbing"] { opacity: 0 !important; }
 .training-streak-icon { color:var(--app-green-text); font-size:1.35rem; }
 .training-streak strong { margin-top:4px; font-size: var(--fs-3xl); }
 .training-streak > span:last-child { margin-top:3px; color:var(--app-muted); font-size: var(--fs-sm); }
-@media (max-width:800px), (pointer: coarse) and ((max-width: 999.98px) or (not (min-aspect-ratio: 6/5))) { .training-progress-card { grid-template-columns:1fr; } .training-streak { min-height:0; padding-top:16px; border-left:0; border-top:1px solid var(--app-border); } }
+@media (max-width: 800px), (--phone-touch) { .training-progress-card { grid-template-columns:1fr; } .training-streak { min-height:0; padding-top:16px; border-left:0; border-top:1px solid var(--app-border); } }
 /* Iteration 11 — the board and the analysis become the entry point. */
-@media (min-width: 901px) and (pointer: fine), (pointer: coarse) and (min-width: 1000px) and (min-aspect-ratio: 6/5) {
+@media (--desktop) {
   .app-shell:has(.review-layout) .review-layout {
     display: flex;
     flex-direction: column;
@@ -393,7 +394,7 @@ body.arrow-dragging [data-piece][style*="grabbing"] { opacity: 0 !important; }
   }
                       }
 
-@media (max-width: 900px), (pointer: coarse) and ((max-width: 999.98px) or (not (min-aspect-ratio: 6/5))) {
+@media (--phone) {
   .app-shell:has(.review-layout) .review-layout { display: flex; flex-direction: column; }
                 }
 
@@ -402,7 +403,7 @@ body.arrow-dragging [data-piece][style*="grabbing"] { opacity: 0 !important; }
    The play area comes before the secondary summaries; these
    remain accessible lower down the page.
    ========================================================= */
-@media (min-width: 901px) and (pointer: fine), (pointer: coarse) and (min-width: 1000px) and (min-aspect-ratio: 6/5) {
+@media (--desktop) {
   .app-shell:has(.review-layout) .review-layout {
     display: flex;
     flex-direction: column;
@@ -415,10 +416,10 @@ body.arrow-dragging [data-piece][style*="grabbing"] { opacity: 0 !important; }
   }
                                                                 }
 
-@media (max-width: 900px), (pointer: coarse) and ((max-width: 999.98px) or (not (min-aspect-ratio: 6/5))) {
+@media (--phone) {
   .app-shell:has(.review-layout) .review-layout { overflow-y: auto; }
           }
-@media (min-width: 901px) and (pointer: fine), (pointer: coarse) and (min-width: 1000px) and (min-aspect-ratio: 6/5) {
+@media (--desktop) {
   .app-shell:has(.review-layout) { height: 100dvh; min-height: 0; overflow: hidden; }
   .app-shell:has(.review-layout) .app-tabs { flex: 0 0 48px; min-height: var(--tap-xl); }
   .app-shell:has(.review-layout) .app-view { min-height: 0; overflow: hidden; }
@@ -435,7 +436,7 @@ body.arrow-dragging [data-piece][style*="grabbing"] { opacity: 0 !important; }
                                                                           .app-shell:has(.review-layout) .candidate-explorer { margin-top: 0; padding-top: 8px; }
   .app-shell:has(.review-layout) .candidate-item { padding: 7px; }
           }
-@media (max-width: 900px), (pointer: coarse) and ((max-width: 999.98px) or (not (min-aspect-ratio: 6/5))) {
+@media (--phone) {
   .app-shell:has(.review-layout) .review-layout { overflow-y: auto; }
                 }
 /* Iteration 14 — Game Review inspired highlights-first experience */
@@ -460,7 +461,7 @@ body.arrow-dragging [data-piece][style*="grabbing"] { opacity: 0 !important; }
 .chart-zoom-reset { padding:3px 10px; border:1px solid var(--c-line); border-radius: var(--radius-pill); background:transparent; color:var(--c-text); font:inherit; cursor:pointer; }
 .chart-zoom-reset:hover, .chart-zoom-reset:focus-visible { background:var(--c-surf2, var(--c-surf)); }
 
-@media (max-width:560px), (pointer: coarse) and ((max-width: 999.98px) or (not (min-aspect-ratio: 6/5))) {
+@media (max-width: 560px), (--phone-touch) {
  .game-review-highlights { gap:12px; }
           }
 
@@ -486,7 +487,7 @@ body.arrow-dragging [data-piece][style*="grabbing"] { opacity: 0 !important; }
 
 .review-piece-theme-row .select-field{flex:0 0 min(210px,42%)}
 
-@media (max-width:480px), (pointer: coarse) and ((max-width: 999.98px) or (not (min-aspect-ratio: 6/5))) {.review-settings-dialog{padding:18px}}
+@media (max-width: 480px), (--phone-touch) {.review-settings-dialog{padding:18px}}
 
 /* Iteration 16 — redesigned summary: synchronised board + inspector */
 
@@ -596,8 +597,8 @@ body.arrow-dragging [data-piece][style*="grabbing"] { opacity: 0 !important; }
 .review-live-inspector{padding:18px;display:flex;flex-direction:column;gap:14px}
 .live-inspector-heading{display:flex;align-items:center;justify-content:space-between;gap:14px;padding-bottom:13px;border-bottom:1px solid color-mix(in srgb, var(--c-text) 8%, transparent)}
 .live-inspector-heading h3{font-size: var(--fs-2xl);letter-spacing:-.4px;margin:5px 0 0;color:var(--c-text)}
-@media (max-width:1000px), (pointer: coarse) and ((max-width: 999.98px) or (not (min-aspect-ratio: 6/5))) {.review-live-workspace{grid-template-columns:minmax(0,1fr)}.review-live-board{width:min(100%,620px)}.review-live-inspector{display:grid;grid-template-columns:1fr 1fr;align-items:start}.live-inspector-heading{grid-column:1/-1}}
-@media (max-width:650px), (pointer: coarse) and ((max-width: 999.98px) or (not (min-aspect-ratio: 6/5))) {.review-live-inspector{display:flex;padding:13px}.review-live-controls{grid-template-columns:32px minmax(0,1fr) 32px;gap:4px}.review-live-controls button{height:32px}.review-live-controls > span{font-size: var(--fs-s)}}
+@media (max-width: 1000px), (--phone-touch) {.review-live-workspace{grid-template-columns:minmax(0,1fr)}.review-live-board{width:min(100%,620px)}.review-live-inspector{display:grid;grid-template-columns:1fr 1fr;align-items:start}.live-inspector-heading{grid-column:1/-1}}
+@media (max-width: 650px), (--phone-touch) {.review-live-inspector{display:flex;padding:13px}.review-live-controls{grid-template-columns:32px minmax(0,1fr) 32px;gap:4px}.review-live-controls button{height:32px}.review-live-controls > span{font-size: var(--fs-s)}}
 /* Iteration 17 — immediate board, move markers and playing comfort */
 .review-layout.highlights-mode { overflow-y:auto; }
 .highlights-mode > .game-review-highlights { gap:12px; padding-top:0; }
@@ -623,7 +624,7 @@ body.arrow-dragging [data-piece][style*="grabbing"] { opacity: 0 !important; }
 .best-arrow-shape { opacity:.82; }
 .best-moves-arrows g { transition:opacity .15s ease; }
 .review-live-board [data-square] { transition:background-color .12s ease; }
-@media (max-width:1000px), (pointer: coarse) and ((max-width: 999.98px) or (not (min-aspect-ratio: 6/5))) {
+@media (max-width: 1000px), (--phone-touch) {
  .highlights-mode .review-live-workspace { grid-template-columns:minmax(0,1fr); }
  .highlights-mode .review-live-board { width:min(100%, min(68vh, 620px)); }
  .highlights-mode .review-live-inspector { display:flex; }
@@ -631,7 +632,7 @@ body.arrow-dragging [data-piece][style*="grabbing"] { opacity: 0 !important; }
 @media (max-height:900px) and (min-width:1001px) and (pointer: fine), (max-height:900px) and (min-width:1001px) and (pointer: coarse) and (min-aspect-ratio: 6/5) {
    .highlights-mode .review-live-board { width:min(100%, var(--board-size, calc(100dvh - 104px)), 900px); }
    }
-@media (max-width:650px), (pointer: coarse) and ((max-width: 999.98px) or (not (min-aspect-ratio: 6/5))) {
+@media (max-width: 650px), (--phone-touch) {
  .highlights-mode .review-live-board { width:min(100%, calc(100vw - 52px)); }
 }
 
@@ -678,11 +679,11 @@ body.arrow-dragging [data-piece][style*="grabbing"] { opacity: 0 !important; }
 .inspector-summary-tab .highlight-chart-wrap { margin-top:14px; padding:8px; border:1px solid var(--c-line); border-radius: var(--app-radius-md); background:var(--c-bg); }
 .inspector-summary-tab .highlight-chart { width:100%; height:auto; min-height:140px; overflow:visible; }
 .inspector-summary-tab .chart-axis-labels { font-size: var(--fs-xs); }
-@media (max-width:1050px), (pointer: coarse) and ((max-width: 999.98px) or (not (min-aspect-ratio: 6/5))) {
+@media (max-width: 1050px), (--phone-touch) {
  .highlights-mode .review-live-workspace { grid-template-columns:minmax(300px,1fr) minmax(280px,.9fr); gap:12px; }
  .highlights-mode .review-live-board { width:min(100%, calc(100dvh - 230px)); }
  }
-@media (max-width: 900px), (pointer: coarse) and ((max-width: 999.98px) or (not (min-aspect-ratio: 6/5))) {
+@media (--phone) {
  .review-layout.highlights-mode { padding:8px; overflow-y:auto; }
     .highlights-mode .game-review-highlights { overflow:visible; }
  .highlights-mode .review-live-workspace { display:flex; flex-direction:column; overflow:visible; }
@@ -697,7 +698,7 @@ body.arrow-dragging [data-piece][style*="grabbing"] { opacity: 0 !important; }
 .app-shell:has(.review-layout) .review-layout.highlights-mode .review-live-workspace { display:grid; flex:1 1 auto; grid-template-columns:minmax(360px,min(57vw,760px)) minmax(300px,1fr); min-height:0; overflow:hidden; }
 .app-shell:has(.review-layout) .review-layout.highlights-mode .review-live-inspector { display:flex; flex-direction:column; min-height:0; overflow:hidden; }
 .app-shell:has(.review-layout) .review-layout.highlights-mode .review-live-board-panel { min-height:0; overflow:hidden; }
-@media (max-width: 900px), (pointer: coarse) and ((max-width: 999.98px) or (not (min-aspect-ratio: 6/5))) {
+@media (--phone) {
  .app-shell:has(.review-layout) .review-layout.highlights-mode { overflow-y:auto; }
  .app-shell:has(.review-layout) .review-layout.highlights-mode .game-review-highlights { overflow:visible; }
  .app-shell:has(.review-layout) .review-layout.highlights-mode .review-live-workspace { display:flex; flex-direction:column; overflow:visible; }
@@ -709,8 +710,8 @@ body.arrow-dragging [data-piece][style*="grabbing"] { opacity: 0 !important; }
 .highlights-mode .review-live-controls { flex:0 0 auto; }
 /* Keeps a margin for the two player headers, the controls and their spacing. */
 .highlights-mode .review-live-board { flex:0 0 auto; width:min(100%, calc(100dvh - 204px), 760px); max-width:100%; aspect-ratio:1; margin:6px 0; }
-@media (min-width: 901px) and (pointer: fine), (pointer: coarse) and (min-width: 1000px) and (min-aspect-ratio: 6/5) { .app-shell:has(.review-layout) .app-tabs { flex:0 0 auto; min-height:0; } }
-@media (max-width: 900px), (pointer: coarse) and ((max-width: 999.98px) or (not (min-aspect-ratio: 6/5))) {
+@media (--desktop) { .app-shell:has(.review-layout) .app-tabs { flex:0 0 auto; min-height:0; } }
+@media (--phone) {
         .highlights-mode .review-live-board-panel { overflow-y:visible; }
   .highlights-mode .review-live-board { flex:0 0 auto; width:min(100%, calc(100vw - 34px)); }
 }
@@ -718,7 +719,7 @@ body.arrow-dragging [data-piece][style*="grabbing"] { opacity: 0 !important; }
 .app-shell:has(.review-layout) { background:var(--app-bg-fx), var(--app-bg); }
 .app-shell:has(.review-layout) .app-view { background:transparent; }
 /* Centres the board and its gauge in the available space while keeping a vertical margin. */
-@media (min-width: 901px) and (pointer: fine), (pointer: coarse) and (min-width: 1000px) and (min-aspect-ratio: 6/5) {
+@media (--desktop) {
   .app-shell:has(.review-layout) .review-layout.highlights-mode .review-live-workspace {
     --board-size:min(900px, max(280px, calc(100dvh - 112px)));
     /* The board takes the room the inspector leaves it (372 to 460 px); the evaluation bar follows its real width (container units). */
@@ -795,7 +796,7 @@ body.arrow-dragging [data-piece][style*="grabbing"] { opacity: 0 !important; }
 .inspector-muted { color:var(--c-text2); }
 .live-inspector-heading { border-bottom-color:var(--c-line); }
 .inspector-stat-pair article { border:0; border-radius: var(--app-radius-sm); background:var(--c-surf2); }
-@media (max-width: 900px), (pointer: coarse) and ((max-width: 999.98px) or (not (min-aspect-ratio: 6/5))) { .live-movelist { max-height:190px; } }
+@media (--phone) { .live-movelist { max-height:190px; } }
 /* A single sharp gradient (white | black) on the bar, clipped only once by its rounding: no more black layer under the white, hence no dark pixel in the corners. The white share comes from --eval-share (set on the bar). */
 .review-eval-bar { position:relative; align-self:center; width:30px; height:var(--board-size, 560px); margin:0; overflow:hidden; border-radius: var(--app-radius-xs); background:linear-gradient(to top, var(--eval-white) var(--eval-share), var(--eval-black, var(--c-line)) 0); transition:--eval-share .25s ease; }
 .review-eval-bar.flipped { background:linear-gradient(to bottom, var(--eval-white) var(--eval-share), var(--eval-black, var(--c-line)) 0); }
@@ -810,7 +811,7 @@ body.arrow-dragging [data-piece][style*="grabbing"] { opacity: 0 !important; }
 .review-eval-label.black-side { top:4px; color:#fff; }
 .review-eval-bar.flipped .review-eval-label.white-side { top:4px; bottom:auto; }
 .review-eval-bar.flipped .review-eval-label.black-side { top:auto; bottom:4px; }
-@media (max-width:900px), (pointer: coarse) and ((max-width: 999.98px) or (not (min-aspect-ratio: 6/5))) { .review-eval-bar { display:none; } }
+@media (--phone) { .review-eval-bar { display:none; } }
 .summary-table { width:100%; margin:16px 0 4px; border-collapse:collapse; font-size: var(--fs-sm); }
 .summary-table caption { padding:0 0 8px; color:var(--c-strong); font-size: var(--fs-m); font-weight:800; text-align:left; }
 .summary-table thead th { padding:6px 8px; border-bottom:1px solid var(--c-line); color:var(--c-mut); font-size: var(--fs-s); font-weight:700; text-align:right; }
@@ -927,7 +928,7 @@ body.arrow-dragging [data-piece][style*="grabbing"] { opacity: 0 !important; }
 /* Training home card (no board): an evaluation bar would have nothing to measure. */
 .review-live-workspace:has(.training-board-empty[data-idle="true"]) .review-eval-bar { visibility:hidden; }
 /* Mobile: the list of traps comes before the board, which appears only once a trap is chosen. */
-@media (max-width: 900px), (pointer: coarse) and ((max-width: 999.98px) or (not (min-aspect-ratio: 6/5))) {
+@media (--phone) {
   .review-live-workspace:has(.calc-stage-slot[data-idle="true"], .training-board-empty[data-idle="true"]) .review-eval-bar { display:none; }
   /* The board is collapsed (height 0) and not display:none: react-chessboard throws “Square width not found” if it mounts without a measurable width. */
   .review-live-workspace:has(.calc-stage-slot[data-idle="true"], .training-board-empty[data-idle="true"]) .review-live-board-panel { height:0 !important; min-height:0 !important; flex:0 0 0 !important; margin:0 !important; padding:0 !important; border:0 !important; overflow:hidden; visibility:hidden; }
@@ -970,10 +971,10 @@ body.arrow-dragging [data-piece][style*="grabbing"] { opacity: 0 !important; }
 .game-settings-panel .review-setting-row { border-color:var(--app-border); }
 .game-settings-panel .review-setting-row small { color:var(--app-muted); }
 .game-settings-panel .review-setting-row input { accent-color:var(--app-green); }
-@media (max-width:1000px), (pointer: coarse) and ((max-width: 999.98px) or (not (min-aspect-ratio: 6/5))) {
+@media (max-width: 1000px), (--phone-touch) {
  .training-workspace { grid-template-columns:minmax(300px,1.2fr) minmax(280px,.8fr); gap:12px; }
  }
-@media (max-width: 900px), (pointer: coarse) and ((max-width: 999.98px) or (not (min-aspect-ratio: 6/5))) {
+@media (--phone) {
  .game-settings-view { padding:16px; }
  .training-workspace { display:flex; flex:0 0 auto; flex-direction:column; overflow:visible; }
  .exercise-panel-workspace { display:flex; flex-direction:column; overflow:visible; }
@@ -1071,7 +1072,7 @@ body.arrow-dragging [data-piece][style*="grabbing"] { opacity: 0 !important; }
 
 /* from 06-import-settings-position.css */
 /* Import a game: a single view, without scrolling on a large screen */.import-view { display: flex; flex-direction: column; height: 100%; min-height: 0; padding: 18px 28px 22px; }.import-toolbar { align-items: center; justify-content: flex-start; margin-bottom: 14px; padding-bottom: 12px; }.import-feedback { margin: 0 !important; max-width: none !important; font-size: var(--fs-s) !important; color: var(--app-muted); }.import-feedback.is-error { color: var(--c-bad-text); }/* After a fetch or the sample: result sentence plus the obvious next step (go and see the games). */.import-done { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; width: 100%; max-width: 820px; margin: 0 auto 12px; padding: 6px 8px 6px 14px; border: 1px solid var(--c-acc); border-radius: var(--app-radius-lg); background: color-mix(in srgb, var(--c-acc) 10%, var(--app-surface)); }.import-done p { flex: 1 1 240px; margin: 0; font-size: var(--fs-s); font-weight: 600; }.import-done .primary-button { flex: none; min-height: 0; padding: 6px 12px; font-size: var(--fs-s); }/* One centred column: the site form first (it is what almost everybody uses), file and sample side by side, the PGN area folded. */.import-grid { display: grid; grid-template-columns: minmax(0, 820px); justify-content: center; align-content: start; gap: 16px; flex: 1; min-height: 0; overflow-y: auto; }.import-sources { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; min-height: 0; }.import-site { grid-column: 1 / -1; }.site-fields { display: grid; grid-template-columns: 150px minmax(0, 1fr) 150px 150px; gap: 12px; }.import-sources .chesscom-fetch.import-site > .primary-button { align-self: flex-end; }.pgn-toggle { display: flex; align-items: center; gap: 8px; width: 100%; padding: 0; border: 0; background: none; color: var(--c-text); font: inherit; font-size: var(--fs-sm); font-weight: 750; text-align: left; cursor: pointer; }.pgn-toggle:disabled { cursor: default; }.pgn-toggle-chevron { margin-left: auto; opacity: .6; transition: transform .15s; }.pgn-toggle[aria-expanded="true"] .pgn-toggle-chevron { transform: rotate(180deg); }.import-sources .chesscom-fetch { flex-direction: column; align-items: stretch; flex-wrap: nowrap; gap: 10px; padding: 14px; }.date-range { display: contents; }.date-range label { min-width: 0; }.import-sources .chesscom-fetch h3 { margin: 0; font-size: var(--fs-sm); font-weight: 750; }/* Import buttons: never full width, left-aligned under their title */.import-sources .chesscom-fetch > :is(button, .file-button) { align-self: flex-start; width: auto; }/* `.chesscom-fetch label` (field grid) must not apply to the file button: otherwise the icon goes above the text. */.chesscom-fetch label.file-button { display: inline-flex; gap: 6px; font-size: var(--fs-s); opacity: 1; }/* Import cards: the same soft shadow everywhere (the old black shadow of .pgn-editor looked dirty in a light theme) and dropdowns in the style of the fields. */.import-sources .chesscom-fetch, .pgn-editor { box-shadow: 0 1px 2px color-mix(in srgb, var(--c-text) 7%, transparent), 0 8px 24px color-mix(in srgb, var(--c-text) 6%, transparent); }.chesscom-fetch input:focus { border-color: var(--c-acc); }.pgn-textarea { box-shadow: none; }.pgn-editor { min-height: 0; padding: 16px; }.import-view .pgn-textarea { flex: none; min-height: 150px; margin-top: 12px; resize: vertical; }.pgn-editor-footer { justify-content: flex-end; margin-top: 12px; }.pgn-editor-footer { flex-wrap: wrap; }.import-progress { flex: 1 1 100%; min-width: 0; max-width: 100%; color: var(--app-muted); font-size: var(--fs-s); }.import-progress span { display: block; overflow-wrap: break-word; }.import-progress progress { display: block; width: 100%; height: 6px; margin-top: 6px; overflow: hidden; border: 0; border-radius: var(--app-radius-xs); appearance: none; background: color-mix(in srgb, var(--c-text) 8%, transparent); }.import-progress progress::-webkit-progress-bar { background: color-mix(in srgb, var(--c-text) 8%, transparent); }.import-progress progress::-webkit-progress-value { background: var(--c-acc-text, #8ea2ff); transition: width .2s; }.import-progress progress::-moz-progress-bar { background: var(--c-acc-text, #8ea2ff); }
-@media (max-width: 960px), (pointer: coarse) and ((max-width: 999.98px) or (not (min-aspect-ratio: 6/5))) {
+@media (max-width: 960px), (--phone-touch) {
   .import-view { height: auto; padding: 14px 12px 20px; }
   /* A scrolling column: the grid no longer compresses to the screen's height, otherwise the PGN editor covers the source buttons. */
   .import-grid { grid-template-columns: minmax(0, 1fr); flex: none; overflow: visible; }
@@ -1281,7 +1282,7 @@ details.settings-column[open]::details-content { block-size: auto; }
 .position-field.floating input:focus { border-color: var(--app-green-border); }
 @media (prefers-reduced-motion: reduce) { .position-field.floating > span { transition: none; } }
 /* Computer: the form sits on the panel (relief gradient, slightly lighter than the page background): the label takes up its top tint. */
-@media (min-width: 901px) and (pointer: fine), (pointer: coarse) and (min-width: 1000px) and (min-aspect-ratio: 6/5) {
+@media (--desktop) {
   .position-field.floating { --field-panel: color-mix(in srgb, var(--c-surf) 93.5%, white); }
 }
 /* Marker of the current ply: no width change (no line jump), inner margin so as not to be cropped by overflow:hidden. */
@@ -1302,7 +1303,7 @@ details.settings-column[open]::details-content { block-size: auto; }
 /* Move actually played: badge of its verdict next to its SAN in the list of variations. */
 .candidate-move { display: inline-flex; align-items: center; gap: 6px; min-width: 0; }
 /* Desktop: the badge comes before the move, at the card's left edge, so all those of the variations are vertically aligned whatever the SAN's length. */
-@media (min-width: 901px) and (pointer: fine), (pointer: coarse) and (min-width: 1000px) and (min-aspect-ratio: 6/5) { .candidate-move > .candidate-played { order: -1; } }
+@media (--desktop) { .candidate-move > .candidate-played { order: -1; } }
 .candidate-played { display: inline-grid; place-items: center; flex: none; width: 18px; height: 18px; border-radius: 50%; background: var(--played, var(--c-mut2)); color: var(--cls-ink); }
 /* Line worse than the move played: indicative, greyed out, not openable. */
 .candidate-item.is-weak { opacity: .45; filter: grayscale(1); cursor: default; }
@@ -1326,10 +1327,10 @@ details.settings-column[open]::details-content { block-size: auto; }
 .coach-delta { display: inline-block; margin-left: 6px; padding: 0 5px; border-radius: var(--app-radius-sm); font-size: var(--fs-xs); font-weight: 700; line-height: 16px; letter-spacing: -.02em; white-space: nowrap; vertical-align: 1px; text-shadow: none; color: var(--c-text2); background: color-mix(in srgb, var(--c-text) 12%, transparent); }
 .position-coach .coach-bubble .coach-opening::before { content: ""; display: inline-block; width: 13px; height: 13px; margin-right: 6px; vertical-align: -2px; background: currentColor; -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2 4h6a4 4 0 0 1 4 4v13a3 3 0 0 0-3-3H2z'/%3E%3Cpath d='M22 4h-6a4 4 0 0 0-4 4v13a3 3 0 0 1 3-3h7z'/%3E%3C/svg%3E") center / contain no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2 4h6a4 4 0 0 1 4 4v13a3 3 0 0 0-3-3H2z'/%3E%3Cpath d='M22 4h-6a4 4 0 0 0-4 4v13a3 3 0 0 1 3-3h7z'/%3E%3C/svg%3E") center / contain no-repeat; }
 /* When the text overflows, the buttons (“See the best move”) stay stuck at the bottom of the bubble instead of being cut off. */
-@media (min-width: 901px) and (pointer: fine), (pointer: coarse) and (min-width: 1000px) and (min-aspect-ratio: 6/5) { .inspector-coach-tab:has(.position-coach) .live-movelist { max-height: clamp(110px, calc(100vh - 666px), 238px); flex-shrink: 1; min-height: 110px; } }
+@media (--desktop) { .inspector-coach-tab:has(.position-coach) .live-movelist { max-height: clamp(110px, calc(100vh - 666px), 238px); flex-shrink: 1; min-height: 110px; } }
 /* Computer: Galahad (the verdict) first, then the moves; the Stockfish lines are collapsed behind their title. On mobile, they keep their page. */
 .candidate-fold { display: none; }
-@media (min-width: 901px) and (pointer: fine), (pointer: coarse) and (min-width: 1000px) and (min-aspect-ratio: 6/5) {
+@media (--desktop) {
   .inspector-coach-tab > .coach-chat.position-coach { order: -1; margin-top: 0; position: static; padding: 0 0 18px; background: none; }
   .review-live-inspector .candidate-fold { display: flex; align-items: center; gap: 6px; width: 100%; padding: 4px 0; border: 0; background: none; color: var(--c-text2); font-size: var(--fs-s); font-weight: 700; cursor: pointer; }
   .review-live-inspector .candidate-fold:hover:not(:disabled) { color: var(--c-text); }
@@ -1370,7 +1371,7 @@ details.settings-column[open]::details-content { block-size: auto; }
   .inspector-coach-tab:not(:has(.candidate-explorer:not(.is-folded))) .live-movelist { max-height: clamp(110px, calc(100vh - 470px), 420px); }
 }
 /* Under the board or in a narrow panel, the lines take several rows: Galahad stays after them, he does not float over them. */
-@media (max-width: 900px), (pointer: coarse) and ((max-width: 999.98px) or (not (min-aspect-ratio: 6/5))) { .coach-chat.position-coach { position: static; background: none; } }
+@media (--phone) { .coach-chat.position-coach { position: static; background: none; } }
 .choice-chips.language-chips .app-theme-chip { display: inline-flex; flex-direction: column; align-items: center; gap: 3px; min-width: 44px; padding: 6px 8px; font-size: .72rem; letter-spacing: .04em; }
 .choice-chips.piece-chips .app-theme-chip { display: inline-flex; align-items: center; gap: 0; min-width: 0; padding: 3px 6px; border-radius: var(--app-radius-lg); }
 .choice-chips.piece-chips .piece-preview { display: block; width: 36px; height: 36px; }
@@ -1396,7 +1397,7 @@ details.settings-column[open]::details-content { block-size: auto; }
 }
 
 /* from 07-mobile.css */
-@media (max-width: 900px), (pointer: coarse) and ((max-width: 999.98px) or (not (min-aspect-ratio: 6/5))) {
+@media (--phone) {
   .highlights-mode .review-live-workspace { --coach-size: 48px; }
   /* Here the avatar is housed in the bubble's corner: no tail. */
   .highlights-mode .position-coach .coach-tail { display: none; }
@@ -1576,14 +1577,14 @@ details.settings-column[open]::details-content { block-size: auto; }
 @media (pointer: coarse), (max-width: 900px) {
   .key-cap, .key-hint, .key-hint-setting { display: none !important; }
 }
-@media (max-width: 900px) and (min-height: 640px), (pointer: coarse) and ((max-width: 999.98px) or (not (min-aspect-ratio: 6/5))) and (min-height: 640px) {
+@media (--phone) and (min-height: 640px) {
   .game-review-layout .position-coach .coach-tail { display: block; }
   .game-review-layout .position-coach .coach-message:not(.plain) { --coach-gap: 12px; display: flex; align-items: flex-end; padding: 4px 2px 6px; margin-bottom: -2px; overflow: visible; }
   .game-review-layout .position-coach .coach-message:not(.plain) .coach-avatar { position: relative; inset: auto; flex: 0 0 auto; width: 68px; height: 68px; }
   .game-review-layout .position-coach .coach-message:not(.plain) .coach-bubble { flex: 1 1 0; min-width: 0; max-width: none; max-height: 100%; }
   .game-review-layout .position-coach .coach-message:not(.plain) .coach-step-body { margin-left: 0; padding-left: 0; }
 }
-@media (max-width: 900px), (pointer: coarse) and ((max-width: 999.98px) or (not (min-aspect-ratio: 6/5))) {
+@media (--phone) {
   /* The tab content shows the app background like the Games and Position tabs, not a full-width surface sheet. */
   .training-center:not(.is-exercising) .training-inspector { border-radius: 0; background: transparent; }
   .training-center .exercise-panel-workspace.review-layout { padding: 0; }
@@ -1705,7 +1706,7 @@ details.settings-column[open]::details-content { block-size: auto; }
   .exercise-panel-workspace .inspector-session { position: fixed; z-index: 4; left: auto; right: calc((100vw - var(--col-w, 100vw)) / 2 + var(--edge, 8px)); top: 6px; height: 32px; display: flex; flex-direction: row; align-items: center; gap: 12px; width: auto; margin: 0; padding: 0; border: 0; background: none; pointer-events: none; }
 }
 /* “1/10” badge above Galahad's head, phone as computer. */
-@media (min-width: 901px) and (pointer: fine), (pointer: coarse) and (min-width: 1000px) and (min-aspect-ratio: 6/5) {
+@media (--desktop) {
   .exercise-panel-workspace .training-inspector { position: relative; }
   /* Same box as the Review and Position panels (same left and right edges): no Training screen sits 13 px further in. */
   .training-center { padding-inline: 0; }
@@ -1726,12 +1727,12 @@ details.settings-column[open]::details-content { block-size: auto; }
 .exercise-panel-workspace .inspector-session strong { display: flex; align-items: baseline; justify-content: center; gap: 1px; padding: 2px 0 3px; border: 1px solid var(--c-acc-line, rgba(110, 160, 255, .45)); border-radius: var(--radius-pill); background: var(--c-acc-soft, rgba(110, 160, 255, .16)); box-shadow: 0 2px 8px rgba(0, 0, 0, .35); font-variant-numeric: tabular-nums; line-height: 1; }
 /* Desktop: the other controls share the rest of the row equally. */
 .training-inspector-content .exercise-actions button:not(.exercise-back, .step-button) { flex: 1 1 auto; }
-@media (min-width: 901px) and (pointer: fine), (pointer: coarse) and (min-width: 1000px) and (min-aspect-ratio: 6/5) {
+@media (--desktop) {
   .training-inspector-content .exercise-actions:not(.is-finished) { flex-wrap: nowrap; }
   .training-inspector-content .exercise-actions:not(.is-finished) button:not(.exercise-back, .step-button) { flex: 1 1 0; min-width: 0; padding-inline: 8px; }}
 /* Desktop, finished exercise: three clear levels on a single row, lower than before.
    “Retry” discreet (no frame), “Continue the game” outlined, “Next” solid. The hint, useless here, disappears. */
-@media (min-width: 901px) and (pointer: fine), (pointer: coarse) and (min-width: 1000px) and (min-aspect-ratio: 6/5) {
+@media (--desktop) {
   .exercise-panel-workspace .training-inspector-content .exercise-actions.is-finished { flex-wrap: wrap; gap: 6px; }
   .exercise-panel-workspace .training-inspector-content .exercise-actions.is-finished > button { flex: 0 1 auto; min-height: var(--tap-m); padding: 4px 10px; font-size: var(--fs-s); }
   .exercise-panel-workspace .training-inspector-content .exercise-actions.is-finished > button:disabled { display: none; }
@@ -1747,13 +1748,13 @@ details.settings-column[open]::details-content { block-size: auto; }
 .exercise-panel-workspace .inspector-session .training-session-progress i { display: block; height: 100%; border-radius: 2px; background: var(--c-acc, var(--c-acc-text, #8ab4ff)); }
 /* Computer: same compact bubble as on phone — no “Galahad Coach” line (the avatar is enough), the move's title
    rises onto the button's line (“See the best move”), placed to its right. */
-@media (min-width: 901px) and (pointer: fine), (pointer: coarse) and (min-width: 1000px) and (min-aspect-ratio: 6/5) {
+@media (--desktop) {
   .game-review-layout .position-coach .coach-message:not(.plain) .coach-bubble { display: flex; flex-wrap: wrap; align-items: center; align-content: flex-start; column-gap: 6px; padding: 9px 12px 10px; }
   .game-review-layout .position-coach .coach-message:not(.plain) .coach-bubble > * { order: 2; flex: 0 1 100%; }
   .game-review-layout .position-coach .coach-engine, .game-review-layout .position-coach .coach-note-extra { font-size: var(--fs-s); line-height: 1.4; }
 }
 /* Small phone: the bubble has no room for the compared score, already read on the evaluation bar. */
-@media (max-width: 900px) and (min-height: 640px) and (max-height: 760px), (pointer: coarse) and ((max-width: 999.98px) or (not (min-aspect-ratio: 6/5))) and (min-height: 640px) and (max-height: 760px) {
+@media (--phone) and (min-height: 640px) and (max-height: 760px) {
   .game-review-layout .position-coach .coach-score { display: none; }
   .game-review-layout .position-coach .coach-message:not(.plain) { padding-block: 1px 3px; }
   .game-review-layout .position-coach .coach-message:not(.plain) .coach-bubble { padding: 4px 11px 5px; }
@@ -1785,13 +1786,13 @@ details.settings-column[open]::details-content { block-size: auto; }
 /* Full width of the column (capped at --col-max by the padding of .review-intro). */
 .review-intro > .primary-button { justify-self: stretch; min-height: 52px; font-size: var(--fs-xl); gap: 8px; position: sticky; bottom: -16px; z-index: 2; box-shadow: 0 -10px 14px var(--app-bg, #16161e); }
 /* Position, phone: the catalogue is a page of its own — the board leaves at once, no folding; it closes when a position is chosen. */
-@media (max-width: 900px), (pointer: coarse) and ((max-width: 999.98px) or (not (min-aspect-ratio: 6/5))) {
+@media (--phone) {
   .position-layout .review-live-board-panel { max-height: calc(100vw + 116px); overflow: hidden; }
   .position-layout.catalogue-open .review-live-board-panel { max-height: 0; padding-block: 0; opacity: 0; border-width: 0; pointer-events: none; }
 }
 /* Position · Exploration on mobile: same layout as the Review (game-review-layout class set by PositionView) —
    fixed screen, Galahad to the left of his bubble above the board, then moves, actions, variations in a strip and tabs. */
-@media (max-width: 900px), (pointer: coarse) and ((max-width: 999.98px) or (not (min-aspect-ratio: 6/5))) {
+@media (--phone) {
   .position-layout.game-review-layout .review-live-workspace { gap: 0; }
   /* Galahad's row stops where the Edit board begins (--pos-board-top); the surplus screen falls under the tabs. */
   .app-shell:has(.review-layout) .review-layout.position-layout.game-review-layout .review-live-workspace:not(:has(.analysis-off)) { grid-template-rows: auto minmax(0, calc(var(--pos-board-top) - var(--pos-tabs-h) - 16px)) auto auto auto auto auto; align-content: start; }
@@ -1814,13 +1815,13 @@ details.settings-column[open]::details-content { block-size: auto; }
   .position-layout .inspector-coach-tab > .position-actions .secondary-button { justify-content: center; gap: 5px; min-height: var(--tap-m); padding: 6px 4px; font-size: var(--fs-s); text-align: center; }
 }
 /* Small screens (≈ 360×740): variations without a detailed line; the opening's name and the line played stay displayed. */
-@media (max-width: 900px) and (max-height: 800px), (pointer: coarse) and ((max-width: 999.98px) or (not (min-aspect-ratio: 6/5))) and (max-height: 800px) {
+@media (--phone) and (max-height: 800px) {
   .position-layout .inspector-coach-tab .candidate-item { min-height: var(--tap-m); padding-block: 5px; }
   .position-layout .inspector-coach-tab .candidate-main small { display: none; }
   .position-layout .inspector-coach-tab > .position-actions .secondary-button { min-height: var(--tap-s); }
 }
 /* Same layout as the Review, on all phones: Galahad then board, the arrows stuck at the bottom near the thumb and the three variations, centred and compact, in the free space above. */
-@media (max-width: 900px), (pointer: coarse) and ((max-width: 999.98px) or (not (min-aspect-ratio: 6/5))) {
+@media (--phone) {
   .app-shell:has(.review-layout) .review-layout.position-layout.game-review-layout:not(.slot-pages) .review-live-workspace:not(:has(.analysis-off)) { grid-template-rows: auto minmax(0, calc(var(--pos-board-top) - var(--pos-tabs-h) - 16px)) auto minmax(0, 1fr) auto auto auto; align-content: stretch; }
   .position-layout.game-review-layout:not(.slot-pages) .inspector-coach-tab > .position-moves { grid-row: 5; }
   .position-layout.game-review-layout:not(.slot-pages) .inspector-coach-tab > .position-actions { grid-row: 6; }
@@ -1845,14 +1846,14 @@ details.settings-column[open]::details-content { block-size: auto; }
   :is(.position-layout, .review-spare).game-review-layout .candidate-explorer .candidate-list.is-compact .candidate-move { gap: 3px; }
 }
 /* Short screen (≈ 375×667): the space under the board is counted to the pixel; the badges squeeze together there to keep a real gap from the board. */
-@media (max-width: 900px) and (max-height: 700px), (pointer: coarse) and ((max-width: 999.98px) or (not (min-aspect-ratio: 6/5))) and (max-height: 700px) {
+@media (--phone) and (max-height: 700px) {
   .position-layout.game-review-layout:not(.slot-pages) .inspector-coach-tab > .candidate-explorer { margin-bottom: 6px; }
   .position-layout.game-review-layout:not(.slot-pages) .inspector-coach-tab .candidate-item { min-height: 34px; }
   .position-layout.game-review-layout:not(.slot-pages) .inspector-coach-tab > .position-moves > .review-live-controls { padding-bottom: 4px; }
 }
 @media (max-width: 380px) { .position-layout .inspector-coach-tab > .position-actions .secondary-button svg { display: none; } }
 /* Position editor on phone: compact action bar (icon above the label), larger tools, hint hidden. */
-@media (max-width: 900px), (pointer: coarse) and ((max-width: 999.98px) or (not (min-aspect-ratio: 6/5))) {
+@media (--phone) {
   .position-editor .position-tool-hint { display: none; }
   .position-palette { gap: 5px; }
   .position-palette .position-tool { border-radius: var(--app-radius-md); }
@@ -1867,7 +1868,7 @@ details.settings-column[open]::details-content { block-size: auto; }
 .position-move:hover { background: color-mix(in srgb, var(--c-text) 10%, transparent); }
 .position-move[aria-current="true"] { background: color-mix(in srgb, var(--c-text) 18%, transparent); box-shadow: inset 0 0 0 1px var(--c-acc); }
 .position-move[data-future="true"] { opacity: .5; }
-@media (max-width: 900px), (pointer: coarse) and ((max-width: 999.98px) or (not (min-aspect-ratio: 6/5))) {
+@media (--phone) {
   .position-layout .inspector-coach-tab > .position-moves { order: 2; margin-top: 6px; padding: 0 2px; }
   .position-layout .inspector-coach-tab .position-move-list { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; white-space: nowrap; }
   .position-layout .inspector-coach-tab .position-move-list::-webkit-scrollbar { display: none; }
@@ -1878,7 +1879,7 @@ details.settings-column[open]::details-content { block-size: auto; }
   .position-layout .inspector-coach-tab > .position-actions.position-play-actions .secondary-button > span { display: none; }
   .position-layout .position-play-actions .position-icon-button { width: 44px; height: 100%; min-height: var(--tap-l); }
 }
-@media (max-width: 900px) and (max-height: 800px), (pointer: coarse) and ((max-width: 999.98px) or (not (min-aspect-ratio: 6/5))) and (max-height: 800px) {
+@media (--phone) and (max-height: 800px) {
   .position-layout .inspector-coach-tab > .position-actions.position-play-actions .secondary-button, .position-layout .position-play-actions .position-icon-button { min-height: var(--tap-m); }
 }
 /* Switches of the exploration menu (Stockfish analysis, Galahad): same template as the menu's actions. */
@@ -1886,7 +1887,7 @@ details.settings-column[open]::details-content { block-size: auto; }
 /* Open variation: ‹ Back to position n/total › then the menu. */
 /* Position on phone: horizontal evaluation bar, stuck above the board (like the Review's “At the very top” setting).
    Always present (“—” without analysis) so that the tabs do not move from one tab to another. */
-@media (max-width: 900px), (pointer: coarse) and ((max-width: 999.98px) or (not (min-aspect-ratio: 6/5))) {
+@media (--phone) {
   .position-layout:not(.game-review-layout) .review-live-workspace { gap: 0; }
   /* Notice of the loaded position (Edit): a real card detached from the board, sharp title, muted subtitle. */
   .position-layout:not(.game-review-layout) .position-loaded { margin: 14px 12px 6px; padding: 10px 52px 10px 14px; gap: 3px; border: 1px solid var(--app-green-border); border-radius: var(--app-radius-lg); background: var(--app-green-soft); }
@@ -1926,7 +1927,7 @@ details.settings-column[open]::details-content { block-size: auto; }
   .review-layout.position-layout.catalogue-open .review-live-workspace { padding-top: var(--pos-tabs-h); }
 }
 /* Editor on phone: fixed-height palette and reduced gutter so that everything fits without scrolling. */
-@media (max-width: 900px), (pointer: coarse) and ((max-width: 999.98px) or (not (min-aspect-ratio: 6/5))) {
+@media (--phone) {
   .position-editor { gap: 6px; }
   .inspector-tab-content.position-editor { padding-top: 8px; padding-bottom: 8px; }
   .position-palette { gap: 4px; }
@@ -1935,20 +1936,20 @@ details.settings-column[open]::details-content { block-size: auto; }
   .position-palette .position-tool > div { height: 100% !important; width: auto !important; aspect-ratio: 1; margin: 0 auto; }
 }
 /* Very short screens (iPhone SE…): pieces a bit lower so that the editor fits without scrolling. */
-@media (max-width: 900px) and (max-height: 640px), (pointer: coarse) and ((max-width: 999.98px) or (not (min-aspect-ratio: 6/5))) and (max-height: 640px) {
+@media (--phone) and (max-height: 640px) {
   .review-layout.position-layout { --pos-tool-h: 36px; }
 }
 /* No evaluation bar in Edit (the position is not analysed), on phone as on computer: its waiting place disappears. */
 .review-layout.position-layout:not(.game-review-layout) .review-live-workspace > .review-eval-bar { display: none; }
 /* Computer: the bar's column stays empty, but the board and the panel settle after it (otherwise the board is squashed into its 30 px) — they do not move from one tab to another. */
-@media (min-width: 901px) and (pointer: fine), (pointer: coarse) and (min-width: 1000px) and (min-aspect-ratio: 6/5) {
+@media (--desktop) {
   .review-layout.position-layout:not(.game-review-layout) .review-live-workspace:not([data-no-eval-bar]) > .review-live-board-panel { grid-column: 2; }
   .review-layout.position-layout:not(.game-review-layout) .review-live-workspace:not([data-no-eval-bar]) > .review-live-inspector { grid-column: 3; }
   /* The panel keeps its full height, but the scrolling area stops 16 px higher: the content does not touch the panel's bottom. */
   .app-shell:has(.review-layout) .review-layout.position-layout .review-live-inspector > .inspector-tab-content { margin-bottom: 16px; }
 }
 /* Edit on phone: the pieces, the eraser and the menu sit above the board (the board is at order -1). */
-@media (max-width: 900px), (pointer: coarse) and ((max-width: 999.98px) or (not (min-aspect-ratio: 6/5))) {
+@media (--phone) {
   .app-shell:has(.review-layout) .review-layout.position-layout:not(.game-review-layout) .review-live-inspector:has(> .position-editor), .position-layout:not(.game-review-layout) .position-editor { display: contents; }
   .review-layout.position-layout:not(.game-review-layout) .review-live-workspace { padding-top: var(--pos-tabs-h); }
   .position-layout:not(.game-review-layout) .position-editor > :not(.position-palette) { margin-inline: 14px; }
@@ -2055,7 +2056,7 @@ details.settings-column[open]::details-content { block-size: auto; }
 /* Training statistics bars: they fill up on appearing */
 .training-bar i { transform-origin: left; animation: accuracy-fill .9s cubic-bezier(.2, .7, .2, 1) .1s backwards; }
 @media (prefers-reduced-motion: reduce) { .training-bar i { animation: none; } }
-@media (max-width: 900px), (pointer: coarse) and ((max-width: 999.98px) or (not (min-aspect-ratio: 6/5))) {
+@media (--phone) {
   /* 376 px = everything the Review puts off the board at its minimum height: “‹ Summary” line 42, eval bar 24, Galahad 84, two players 64, variations 48, arrows 54, bottom bar 57 (minus 1). */
   .review-layout.highlights-mode { --board-reserve: 376px; --col-w: min(100vw, var(--col-max), calc(100dvh - var(--board-reserve) - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px))); /* --edge: margin of the column's elements (8 px if the board takes the screen's full width, 0 otherwise: everything aligns on the board's edges). */ --edge: clamp(0px, calc(8px - (100vw - var(--col-w)) * 1000), 8px); }
   .review-layout.highlights-mode .review-live-workspace { width: min(100%, var(--col-max), calc(100dvh - var(--board-reserve) - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px))); margin-inline: auto; overflow: clip; overflow-clip-margin: 28px; }
@@ -2161,7 +2162,7 @@ button.step-button:not(#_):disabled { opacity: .35; cursor: not-allowed; }
 .position-moves .review-live-controls.move-strip-bar { order: 0; position: static; margin: 0; padding: 8px var(--edge, 10px) 14px; border-top: 0; background: none; box-shadow: none; }
 .position-moves > .position-opening { padding: 2px 12px 0; }
 /* Computer: the opening name lines up with the arrows above it and the moves below it (no side padding). */
-@media (min-width: 901px) and (pointer: fine), (pointer: coarse) and (min-width: 1000px) and (min-aspect-ratio: 6/5) { .position-moves > .position-opening { padding-left: 0; padding-right: 0; } }
+@media (--desktop) { .position-moves > .position-opening { padding-left: 0; padding-right: 0; } }
 .position-moves .review-live-controls.move-strip-bar .position-icon-button { width: 44px; height: 40px; min-height: var(--tap-m); border-radius: var(--app-radius-md); }
 /* Open variation (mobile Review): “back to the game” button before the arrows. */
 .review-live-controls.move-strip-bar.has-leading { grid-template-columns: 44px 60px minmax(0, 1fr) 60px; }
@@ -2171,10 +2172,10 @@ button.step-button:not(#_):disabled { opacity: .35; cursor: not-allowed; }
 .review-voice-row select { flex: 1 1 auto; }
 .review-eval-bar.is-reserved { visibility: hidden; }
 /* “Evaluation bar” setting unticked: the bar is not rendered, its place (30 px column on computer, 16 px or top strip on phone) disappears with it. */
-@media (min-width: 901px) and (pointer: fine), (pointer: coarse) and (min-width: 1000px) and (min-aspect-ratio: 6/5) {
+@media (--desktop) {
   .app-shell:has(.review-layout) .review-layout.highlights-mode .review-live-workspace[data-no-eval-bar] { grid-template-columns: minmax(280px, min(60vw, var(--board-size), calc(100% - 394px))) clamp(372px, calc(100% - var(--board-size) - 22px), 460px); }
 }
-@media (max-width: 900px), (pointer: coarse) and ((max-width: 999.98px) or (not (min-aspect-ratio: 6/5))) {
+@media (--phone) {
   .app-shell:has(.review-layout) .review-layout.game-review-layout .review-live-workspace[data-no-eval-bar] { padding-top: 0; grid-template-columns: minmax(0, 1fr); }
   .app-shell:has(.review-layout) .review-layout.game-review-layout .review-live-workspace[data-no-eval-bar] > .review-live-board-panel { grid-column: 1 / -1; }
   .review-layout.position-layout .review-live-workspace[data-no-eval-bar] { padding-top: var(--pos-tabs-h); }
@@ -2188,7 +2189,7 @@ button.step-button:not(#_):disabled { opacity: .35; cursor: not-allowed; }
 /* Sub-navigation (Review: Progress/Diagnostic/…, Off-game: Problems/Endgames/Traps): full-width segmented control, to stop looking like filter tags. */
 /* Scrolling: the bar reserves its place (no shift when changing view). On mobile it is the training page that scrolls, on a large screen the inspector's content. */
 .training-inspector-content { scrollbar-gutter: stable; }
-@media (max-width: 900px), (pointer: coarse) and ((max-width: 999.98px) or (not (min-aspect-ratio: 6/5))) { .training-inspector-content { scrollbar-gutter: auto; } }
+@media (--phone) { .training-inspector-content { scrollbar-gutter: auto; } }
 .training-inspector-content .training-details { margin-top: 10px; }
 .file-button.secondary {
   border-color: transparent;
@@ -2244,23 +2245,23 @@ button.step-button:not(#_):disabled { opacity: .35; cursor: not-allowed; }
 }
 @media (max-width: 340px) { .inspector-tabs button { font-size: 10.5px; } }
 /* Mobile: Review, Position and Training look alike. */
-@media (max-width: 900px), (pointer: coarse) and ((max-width: 999.98px) or (not (min-aspect-ratio: 6/5))) {
+@media (--phone) {
   /* Previous / next buttons: no dark strip behind (same background as under the answer buttons of Training). */
   .game-review-layout .review-live-controls { border-top: 0; background: none; box-shadow: none; }
   /* Position: the move strip takes the place, the arrows keep 60 px as in the Review, the menu closes the row. */
   .game-review-layout .review-live-controls.move-strip-bar.has-trailing:not(.has-leading) { grid-template-columns: minmax(0, 1fr) 60px 60px 44px; }
 }
 /* Position: Galahad's row is bounded by --pos-board-top (under the tabs and the eval bar); his avatar does not exceed this place, otherwise it goes under the eval bar. */
-@media (max-width: 900px) and (min-height: 640px), (pointer: coarse) and ((max-width: 999.98px) or (not (min-aspect-ratio: 6/5))) and (min-height: 640px) {
+@media (--phone) and (min-height: 640px) {
   .position-layout .position-coach .coach-message:not(.plain) .coach-avatar { width: min(68px, calc(var(--pos-board-top) - var(--pos-tabs-h) - 38px)); height: min(68px, calc(var(--pos-board-top) - var(--pos-tabs-h) - 38px)); }
 }
 /* Screens under 700 px tall: Galahad a bit smaller to fit under the eval bar (Position, Review) without being cropped. */
-@media (max-width: 900px) and (min-height: 640px) and (max-height: 700px), (pointer: coarse) and ((max-width: 999.98px) or (not (min-aspect-ratio: 6/5))) and (min-height: 640px) and (max-height: 700px) {
+@media (--phone) and (min-height: 640px) and (max-height: 700px) {
   .game-review-layout .position-coach .coach-message:not(.plain) .coach-avatar,
   .exercise-panel-workspace .coach-message:not(.plain) .coach-avatar { width: 56px; height: 56px; }
 }
 /* Mobile Position: the arrow bar sits at the bottom of the screen, at the height of the Review's (same margins, same buttons). */
-@media (max-width: 900px), (pointer: coarse) and ((max-width: 999.98px) or (not (min-aspect-ratio: 6/5))) {
+@media (--phone) {
   .app-shell:has(.review-layout) .review-layout.position-layout.game-review-layout.slot-pages .review-live-workspace:not(:has(.analysis-off)) { grid-template-rows: auto minmax(0, calc(var(--pos-board-top) - var(--pos-tabs-h) - 16px)) auto minmax(0, 1fr) auto auto auto; align-content: stretch; }
   .position-layout.game-review-layout.slot-pages .inspector-coach-tab > .position-moves { align-self: end; }
   .position-layout.game-review-layout .position-moves .review-live-controls.move-strip-bar { padding: 4px var(--edge, 10px) 10px; }
@@ -2273,7 +2274,7 @@ button.step-button:not(#_):disabled { opacity: .35; cursor: not-allowed; }
   .app-shell .review-layout.game-review-layout.review-spare.review-tab-coup .candidate-head { display: flex; flex-direction: column; align-items: center; gap: 0; }
 }
 /* Mobile Position: the ☰ menu opens the bar, to the left of the move strip; the arrows stay on the right, in the same columns as in the Review. */
-@media (max-width: 900px), (pointer: coarse) and ((max-width: 999.98px) or (not (min-aspect-ratio: 6/5))) {
+@media (--phone) {
   .game-review-layout .review-live-controls.move-strip-bar > .position-menu { order: -2; }
 }
 /* Very small phone (320 px): Position's three variations in narrow columns, as in the Review. */
@@ -2319,7 +2320,7 @@ button.step-button:not(#_):disabled { opacity: .35; cursor: not-allowed; }
 }
 .training-inspector-content .exercise-actions .exercise-answers > button:hover:not(:disabled) { border-color: var(--app-accent, var(--c-accent, currentColor)); }
 .exercise-actions .answer-text { display: inline-flex; flex-direction: column; align-items: center; gap: 6px; min-width: 0; }
-@media (max-width: 900px), (pointer: coarse) and ((max-width: 999.98px) or (not (min-aspect-ratio: 6/5))) {
+@media (--phone) {
   .exercise-panel-workspace .exercise-actions .exercise-answers { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; }
   .exercise-panel-workspace .exercise-actions .exercise-answers > button { flex-direction: row; justify-content: space-between; min-height: 34px; padding: 5px 10px; font-size: var(--fs-sm); text-align: left; }
   .exercise-panel-workspace .exercise-actions .exercise-answers .answer-text { flex-direction: row; gap: 8px; }
@@ -2355,7 +2356,7 @@ button.step-button:not(#_):disabled { opacity: .35; cursor: not-allowed; }
   .import-sources .chesscom-fetch h3 { font-size: var(--fs-l); }
 }
 /* Mobile Games, tall screen (≥ 800 px): the board row takes its real height so that the variations go under the bottom player, Small screens (iPhone SE) keep the compact layout. */
-@media (max-width: 900px) and (min-height: 800px), (pointer: coarse) and ((max-width: 999.98px) or (not (min-aspect-ratio: 6/5))) and (min-height: 800px) {
+@media (--phone) and (min-height: 800px) {
   .app-shell:has(.review-layout) .review-layout.game-review-layout.review-tab-coup .review-live-workspace:not([data-eval-bar="top"]) { grid-template-rows: auto minmax(0, calc(var(--board-top) - 32px)) max-content minmax(auto, 1fr) auto auto auto auto; }
   .app-shell:has(.review-layout) .review-layout.game-review-layout.review-tab-coup .review-live-workspace[data-eval-bar="top"] { grid-template-rows: auto minmax(0, calc(var(--board-top) - 56px)) max-content minmax(auto, 1fr) auto auto auto auto; }
   .app-shell:has(.review-layout) .review-layout.game-review-layout.review-spare.review-tab-coup .review-live-workspace:not([data-eval-bar="top"]) { grid-template-rows: auto minmax(0, calc(var(--board-top) - 32px)) max-content minmax(104px, 1fr) auto auto auto auto; }
@@ -2380,11 +2381,11 @@ button.step-button:not(#_):disabled { opacity: .35; cursor: not-allowed; }
 .review-live-player > .position-palette .position-tool > svg { height: 100%; width: auto; margin: 0 auto; }
 .review-live-player > .position-palette .position-tool > div { height: 100% !important; width: auto !important; aspect-ratio: 1; margin: 0 auto; }
 .review-live-player > .position-palette .position-icon-button { height: 100%; min-width: 0; min-height: 0; width: 100%; }
-@media (min-width: 901px) and (pointer: fine), (pointer: coarse) and (min-width: 1000px) and (min-aspect-ratio: 6/5) {
+@media (--desktop) {
   /* Same board size in the three tabs (Exploration, Edit, Catalogue): the room of the two rows of pieces is reserved. */
   .app-shell:has(.review-layout) .review-layout.position-layout .review-live-workspace { --board-size: min(900px, max(280px, calc(100dvh - 112px))); }
 }
-@media (max-width: 900px), (pointer: coarse) and ((max-width: 999.98px) or (not (min-aspect-ratio: 6/5))) {
+@media (--phone) {
   .position-layout .review-live-player:has(> .position-palette) { display: flex; width: 100%; padding: 0; margin: 0; }
 
   /* The board keeps its top common to all tabs: the top row takes the place the palette took. */
@@ -2399,7 +2400,7 @@ button.step-button:not(#_):disabled { opacity: .35; cursor: not-allowed; }
 .review-live-player > .position-palette .position-tool[aria-pressed="true"], .review-live-player > .position-palette > .position-icon-button[aria-pressed="true"] { background: color-mix(in srgb, var(--board-light) 38%, transparent); box-shadow: none; }
 .review-live-player.review-live-player:has(> .position-palette) { margin: 0; }
 /* Mobile: the board goes edge to edge, the bars take up the desktop card's outer rounding, and the pieces to place stay smaller than those of the board. */
-@media (max-width: 900px), (pointer: coarse) and ((max-width: 999.98px) or (not (min-aspect-ratio: 6/5))) {
+@media (--phone) {
   .position-layout .review-live-player:not(.bottom-player):has(> .position-palette) { border-radius: var(--app-radius-lg) var(--app-radius-lg) 0 0; }
   .position-layout .review-live-player.bottom-player:has(> .position-palette) { border-radius: 0 0 var(--app-radius-lg) var(--app-radius-lg); }
   .review-live-player > .position-palette .position-tool > svg { height: 36px; }
@@ -2407,7 +2408,7 @@ button.step-button:not(#_):disabled { opacity: .35; cursor: not-allowed; }
   .review-live-player > .position-palette .position-tool { display: grid; place-items: center; }
 }
 /* Desktop: the previous / next arrows are side by side (as on phone), on the left; the counter or the current move comes after, the menu closes the row. Less mouse travel. */
-@media (min-width: 901px) and (pointer: fine), (pointer: coarse) and (min-width: 1000px) and (min-aspect-ratio: 6/5) {
+@media (--desktop) {
   .line-nav { grid-template-columns: 52px 52px minmax(0, 1fr) 44px; }
   .line-nav.has-extra { grid-template-columns: 52px 52px minmax(0, 1fr) auto 44px; }
   .line-nav.no-return { grid-template-columns: 52px 52px minmax(0, 1fr); }
@@ -2433,18 +2434,18 @@ button.step-button:not(#_):disabled { opacity: .35; cursor: not-allowed; }
   .exercise-panel-workspace :is(.exercise-actions > .move-strip-bar, .trap-session .move-strip-bar) > .review-move-strip { order: 3; }
 }
 /* Desktop: the 5 Stockfish lines always fit in the panel. Each line's continuation is on a single row (… if it overflows); that of the open line scrolls to show the current ply (CandidateExplorer). */
-@media (min-width: 901px) and (pointer: fine), (pointer: coarse) and (min-width: 1000px) and (min-aspect-ratio: 6/5) {
+@media (--desktop) {
   .review-live-inspector .candidate-item .candidate-main > small { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 }
 /* Low desktop: the variations come before the move list (which can go down to ~2 lines, it scrolls). */
-@media (min-width: 901px) and (pointer: fine) and (max-height: 860px), (pointer: coarse) and (min-width: 1000px) and (min-aspect-ratio: 6/5) and (max-height: 860px) {
+@media (--desktop) and (max-height: 860px) {
   .review-layout:not(.position-layout) .review-live-inspector > .inspector-coach-tab > .live-movelist { min-height: 64px; }
 }
-@media (min-width: 901px) and (pointer: fine) and (max-height: 740px), (pointer: coarse) and (min-width: 1000px) and (min-aspect-ratio: 6/5) and (max-height: 740px) {
+@media (--desktop) and (max-height: 740px) {
   .review-layout:not(.position-layout) .review-live-inspector > .inspector-coach-tab > .coach-chat.position-coach { height: 100px; }
 }
 /* The open line scrolls: no native ellipsis (it would truncate before the current ply); “…” at the cut edges, absent at the end of the line. */
-@media (min-width: 901px) and (pointer: fine), (pointer: coarse) and (min-width: 1000px) and (min-aspect-ratio: 6/5) {
+@media (--desktop) {
   .review-live-inspector .candidate-item.active .candidate-main { position: relative; }
   .review-live-inspector .candidate-item.active .candidate-main > small { text-overflow: clip; }
   .review-live-inspector .candidate-item.active .candidate-main[data-cut]::before,
@@ -2456,14 +2457,14 @@ button.step-button:not(#_):disabled { opacity: .35; cursor: not-allowed; }
   .review-live-inspector .candidate-item.active .candidate-main[data-cut~="l"][data-cut~="r"] > small { -webkit-mask-image: linear-gradient(to right, transparent 0, transparent 8px, #000 20px, #000 calc(100% - 20px), transparent calc(100% - 8px)); mask-image: linear-gradient(to right, transparent 0, transparent 8px, #000 20px, #000 calc(100% - 20px), transparent calc(100% - 8px)); }
 }
 /* Desktop: a long note does not push the Stockfish lines out of the panel; it is truncated to a few lines (the full text opens with “Edit”). */
-@media (min-width: 901px) and (pointer: fine), (pointer: coarse) and (min-width: 1000px) and (min-aspect-ratio: 6/5) {
+@media (--desktop) {
   .review-live-inspector > .inspector-coach-tab > .move-note p:not(.move-note-error) { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; line-clamp: 3; overflow: hidden; }
 }
-@media (min-width: 901px) and (pointer: fine) and (max-height: 860px), (pointer: coarse) and (min-width: 1000px) and (min-aspect-ratio: 6/5) and (max-height: 860px) {
+@media (--desktop) and (max-height: 860px) {
   .review-live-inspector > .inspector-coach-tab > .move-note p:not(.move-note-error) { -webkit-line-clamp: 2; line-clamp: 2; }
 }
 /* Low screen: the saved note fits on one line (icon · truncated text · “Edit”), to leave room for the 5 lines. */
-@media (min-width: 901px) and (pointer: fine) and (max-height: 860px), (pointer: coarse) and (min-width: 1000px) and (min-aspect-ratio: 6/5) and (max-height: 860px) {
+@media (--desktop) and (max-height: 860px) {
   .review-live-inspector > .inspector-coach-tab > .move-note { display: flex; align-items: center; gap: 8px; margin-top: 4px; padding: 3px 8px; }
   .review-live-inspector > .inspector-coach-tab > .move-note > .move-note-label { flex: none; gap: 0; font-size: 0; }
   .review-live-inspector > .inspector-coach-tab > .move-note p:not(.move-note-error) { flex: 1 1 0; min-width: 0; -webkit-line-clamp: 1; line-clamp: 1; }
@@ -2471,7 +2472,7 @@ button.step-button:not(#_):disabled { opacity: .35; cursor: not-allowed; }
 }
 /* Desktop, Summary tab: adding a note must not make the scrollbar appear. The curve is no longer stretched to a 140 px minimum (its drawing is 4:1, the rest was just empty space)
    and the note fits on one line ((icon) text truncated to 2 lines, Edit on the right). */
-@media (min-width: 901px) and (pointer: fine), (pointer: coarse) and (min-width: 1000px) and (min-aspect-ratio: 6/5) {
+@media (--desktop) {
   .inspector-summary-tab .highlight-chart { min-height: 0; }
   .inspector-summary-tab > .move-note:not(.is-editing) { display: flex; align-items: center; gap: 8px; margin-top: 8px; padding: 5px 8px; }
   .inspector-summary-tab > .move-note > .move-note-label { flex: none; gap: 0; font-size: 0; }
@@ -2521,12 +2522,12 @@ button.step-button:not(#_):disabled { opacity: .35; cursor: not-allowed; }
   .training-inspector-content .exercise-actions .exercise-answers > button.answer-choice { min-height: var(--tap-l, 44px); }
   .exercise-actions .exercise-answers .answer-choice .answer-text { padding-block: 5px; }
 }
-@media (min-width: 901px) and (pointer: fine), (pointer: coarse) and (min-width: 1000px) and (min-aspect-ratio: 6/5) {
+@media (--desktop) {
   :is(.review-layout .review-live-inspector .coach-chat, .exercise-inspector-body > .coach-chat, .trap-session > .coach-chat) .coach-message:not(.plain) > .coach-tail { align-self: stretch; height: auto; --tail-d: calc(var(--coach-size) / 2 - 18px); --tail-top: calc(var(--coach-size) / 2 - var(--tail-s) / 2 + clamp(0px, calc(var(--coach-size) + var(--tail-d) - 100%), var(--tail-d))); }
   :is(.review-layout .review-live-inspector .coach-chat, .exercise-inspector-body > .coach-chat, .trap-session > .coach-chat) .coach-message:not(.plain) > .coach-tail::before { bottom: auto; top: var(--tail-top); }
   :is(.review-layout .review-live-inspector .coach-chat, .exercise-inspector-body > .coach-chat, .trap-session > .coach-chat) .coach-message:not(.plain) > .coach-tail::after { bottom: auto; margin: 0; top: calc(var(--tail-top) + 1.4px); }
 }
-@media (min-width: 901px) and (pointer: fine), (pointer: coarse) and (min-width: 1000px) and (min-aspect-ratio: 6/5) {
+@media (--desktop) {
   :is(.review-layout .review-live-inspector .coach-chat, .exercise-inspector-body > .coach-chat, .trap-session > .coach-chat) .coach-message:not(.plain):not(.asleep) > .coach-tail::after {
     top: 0; height: 100%; margin: 0;
     --tail-y: calc(var(--tail-top) + 1.4px); --tail-h: calc(var(--tail-s) - 3.4px);
@@ -2551,11 +2552,11 @@ button.step-button:not(#_):disabled { opacity: .35; cursor: not-allowed; }
 /* Eraser active: pressing and sliding over the board erases (no scrolling or text selection during the gesture). */
 .position-erasing [data-square] { touch-action: none; user-select: none; -webkit-user-select: none; }
 
-@media (pointer: coarse) and ((max-width: 999.98px) or (not (min-aspect-ratio: 6/5))) {
+@media (--phone-touch) {
   .exercise-panel-workspace .review-live-workspace:has(.trap-session) .coach-chat { min-height: 96px; }
 }
 /* Opening learner (touch): its practice row is taller than a trap's, so Galahad may shrink further. */
-@media (pointer: coarse) and ((max-width: 999.98px) or (not (min-aspect-ratio: 6/5))) {
+@media (--phone-touch) {
   .exercise-panel-workspace .review-live-workspace:has(.trap-session.opening-session) .coach-chat { min-height: 54px; }
 }
 /* Edit: eraser and menu leave the rows of pieces. Computer: a bar at the top of the panel (eraser left, menu right), like Exploration's arrows and menu. */
@@ -2565,12 +2566,12 @@ button.step-button:not(#_):disabled { opacity: .35; cursor: not-allowed; }
 .position-edit-bar .position-menu { display: grid; }
 .position-edit-bar .position-menu .position-icon-button { width: 44px; height: 40px; min-height: var(--tap-m); border-radius: var(--app-radius-md); }
 /* Phone: the same bottom bar as Exploration (menu left, the tool on the right at the “next” arrow's place), the strip between them stays empty. */
-@media (max-width: 900px), (pointer: coarse) and ((max-width: 999.98px) or (not (min-aspect-ratio: 6/5))) {
+@media (--phone) {
   .position-edit-moves .review-live-controls.move-strip-bar.has-leading.has-trailing { grid-template-columns: 44px minmax(0, 1fr) 60px 60px; }
   .position-edit-moves .review-move-strip { visibility: hidden; }
   .position-edit-moves .review-live-controls.move-strip-bar :is(.position-eraser, .position-undo) { width: 100%; }
 }
-@media (max-width: 900px), (pointer: coarse) and ((max-width: 999.98px) or (not (min-aspect-ratio: 6/5))) {
+@media (--phone) {
   /* Stuck to the bottom of the screen, edge to edge, where Exploration has its arrows. */
   .position-layout:not(.game-review-layout) .position-editor > .position-edit-moves { margin: auto 0 0; padding: 0; }
 }
@@ -2598,28 +2599,28 @@ button.step-button:not(#_):disabled { opacity: .35; cursor: not-allowed; }
 }
 
 /* Exercise and trap move strips: same look as the Review and Position bars (no dark card, no top line, the strip and the arrows sit on the page; the exercise's bar lines up with the board). */
-@media (max-width: 900px), (pointer: coarse) and ((max-width: 999.98px) or (not (min-aspect-ratio: 6/5))) {
+@media (--phone) {
   .exercise-panel-workspace .review-live-controls.move-strip-bar { border-top: 0; background: none; box-shadow: none; padding: 4px var(--edge, 8px) 10px; }
   .exercise-panel-workspace .exercise-actions > .move-strip-bar { margin-inline: calc(-1 * var(--edge, 8px)); }
   .exercise-panel-workspace .calc-session > .move-strip-bar { padding-inline: 10px; }
 }
 /* Very short screens: the board, the heading and the bar no longer fit under the coach: the heading (also shown on the trap list) gives way. */
-@media (max-height: 600px) and (max-width: 900px), (max-height: 600px) and (pointer: coarse) and ((max-width: 999.98px) or (not (min-aspect-ratio: 6/5))) {
+@media (max-height: 600px) and (--phone) {
   .exercise-panel-workspace .trap-session .trap-heading { display: none; }
 }
 /* Below ~620 px nothing more can be squeezed (board, bar, chips and buttons already take 480 px): the column scrolls instead of hiding what is under the bottom tabs. */
-@media (max-height: 620px) and (max-width: 900px), (max-height: 620px) and (pointer: coarse) and ((max-width: 999.98px) or (not (min-aspect-ratio: 6/5))) {
+@media (max-height: 620px) and (--phone) {
   .exercise-panel-workspace .review-live-workspace:has(.trap-session) { overflow-y: auto; scrollbar-width: none; }
 }
 /* Trap discovery on a 640 px-tall phone: bar + “Practise” button were ~35 px too low, under the bottom tabs. Heading out, Galahad and the bar's bottom padding give a little. */
-@media (max-height: 700px) and (max-width: 900px), (max-height: 700px) and (pointer: coarse) and ((max-width: 999.98px) or (not (min-aspect-ratio: 6/5))) {
+@media (max-height: 700px) and (--phone) {
   /* The variation chips add a row: the band reserved under Galahad for the Review's banner (48 → 16 px) goes back to his bubble, the board does not move. */
   .exercise-panel-workspace .review-live-workspace:has(.trap-session > .calc-choices) .coach-chat { min-height: 80px; padding-bottom: 16px; }
   .exercise-panel-workspace .trap-session:has(> .calc-choices) > .trap-heading { display: none; }
   .exercise-panel-workspace .trap-session .trap-line-chips { margin-top: 4px; }
 }
 /* Trap and opening sessions: the name and goal sit in the band above the board (the Review banner place), which frees a row under it. Galahad = --board-top minus that band (32 px) and the player banner (36 px), so the board sits at 42 px + --board-top like on the other screens. Below 700 px that band belongs to Galahad. */
-@media (min-height: 701px) and (max-width: 900px), (min-height: 701px) and (pointer: coarse) and ((max-width: 999.98px) or (not (min-aspect-ratio: 6/5))) {
+@media (min-height: 701px) and (--phone) {
   .exercise-panel-workspace .review-live-workspace:has(.trap-session) .coach-chat { order: -4; flex-basis: calc(var(--board-top) - 68px); max-height: calc(var(--board-top) - 68px); padding-bottom: 16px; }
   .exercise-panel-workspace .calc-session.trap-session > .trap-heading { order: -3; box-sizing: border-box; flex: 0 0 32px; min-width: 0; margin: 0; padding: 0 var(--coach-pad); }
   /* Two short lines: side by side, the goal was cut off on a 393 px screen. */
@@ -2639,14 +2640,14 @@ button.step-button:not(#_):disabled { opacity: .35; cursor: not-allowed; }
   .exercise-panel-workspace .review-live-workspace:has(.drill-session) .coach-chat { flex-basis: calc(var(--board-top) - 36px); max-height: calc(var(--board-top) - 36px); }
 }
 /* Timed puzzle on a phone: its counters hold in one row under the board, so that Galahad and the board stay where the other workshops have them. */
-@media (max-width: 900px), (pointer: coarse) and ((max-width: 999.98px) or (not (min-aspect-ratio: 6/5))) {
+@media (--phone) {
   .exercise-panel-workspace .timed-session > .training-progress-metrics { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 6px; }
   .exercise-panel-workspace .timed-session > .training-progress-metrics article { padding: 5px 8px; }
   .exercise-panel-workspace .timed-session > .training-progress-metrics strong { margin-top: 0; font-size: var(--fs-l); }
 }
 /* Phone: the Review has the player's banner (32 px) between Galahad and the board. Position and Exercise keep that band empty,
    so his head and bubble stay at the same height (and the board at the same place) from one screen to the other. */
-@media (max-width: 900px), (pointer: coarse) and ((max-width: 999.98px) or (not (min-aspect-ratio: 6/5))) {
+@media (--phone) {
   .review-layout.position-layout.game-review-layout .coach-chat.position-coach { padding-bottom: 44px; }
   /* Trap discovery has two more rows than practice under the board: the strip gives up its padding so that Galahad keeps his full height (the board stays put on “Practise”). */
   .exercise-panel-workspace .trap-session:has(> .calc-choices) > .move-strip-bar { padding-block: 0; }
@@ -2662,34 +2663,34 @@ button.step-button:not(#_):disabled { opacity: .35; cursor: not-allowed; }
   .exercise-panel-workspace .exercise-actions:has(> .move-strip-bar) { margin-top: auto; margin-bottom: 0; }
 }
 /* Short phone, trap discovery (two rows between the board and the move bar): 40 px buttons and tighter gaps, so that Galahad and the board do not move. */
-@media (pointer: coarse) and ((max-width: 999.98px) or (not (min-aspect-ratio: 6/5))) and (max-height: 800px) {
+@media (--phone-touch) and (max-height: 800px) {
   .exercise-panel-workspace .trap-session:has(> .move-strip-bar:not(.no-steps)) > .trap-line-chips { margin-top: 2px; }
   .exercise-panel-workspace .trap-session:has(> .move-strip-bar:not(.no-steps)) > .calc-choices { margin-block: 4px; }
   .exercise-panel-workspace .calc-session.trap-session:has(> .move-strip-bar:not(.no-steps)) > .calc-choices button { min-height: var(--tap-m); }
 }
 
 /* Short phone, favourites session: the buttons (Hint, Next) share the move bar's row, the “Move n: your turn” line gives way, so the column no longer scrolls under the bottom tabs. */
-@media (max-height: 840px) and (max-width: 900px), (max-height: 840px) and (pointer: coarse) and ((max-width: 999.98px) or (not (min-aspect-ratio: 6/5))) {
+@media (max-height: 840px) and (--phone) {
   .exercise-panel-workspace .drill-session .trap-practice > .calc-hint { display: none; }
   .exercise-panel-workspace .drill-session .trap-practice > .trap-practice-bar { grid-area: 1 / 1; min-width: 0; }
   .exercise-panel-workspace .calc-session.drill-session > .trap-practice { align-content: end; }
   .exercise-panel-workspace .drill-session .trap-practice > .calc-choices { margin-right: var(--edge, 8px); }
 }
 /* Short phone, trap / timed-puzzle sessions: a few pixels of padding and gaps under the board give way, so Galahad keeps his height and the board stays at 42 px + --board-top like on the other screens. */
-@media (max-height: 840px) and (max-width: 900px), (max-height: 840px) and (pointer: coarse) and ((max-width: 999.98px) or (not (min-aspect-ratio: 6/5))) {
+@media (max-height: 840px) and (--phone) {
   .exercise-panel-workspace .trap-session .trap-practice { row-gap: 2px; }
   .exercise-panel-workspace .trap-session .trap-practice-bar .review-live-controls.move-strip-bar { padding-block: 0 2px; }
   .exercise-panel-workspace .timed-session > :not(.coach-chat):not(.trap-heading) { margin-top: 3px; }
 }
 /* Trap discovery has two more rows under the board (variation chips, buttons): about 20 px of gaps and height go there (the arrows stay at the Review's place) so that Galahad keeps his height and the board stays where the other screens have it. */
-@media (max-height: 900px) and (max-width: 900px), (max-height: 900px) and (pointer: coarse) and ((max-width: 999.98px) or (not (min-aspect-ratio: 6/5))) {
+@media (max-height: 900px) and (--phone) {
   .exercise-panel-workspace .trap-session:has(> .move-strip-bar:not(.no-steps)) > .calc-choices { margin-block: 1px; }
   .exercise-panel-workspace .calc-session.trap-session:has(> .move-strip-bar:not(.no-steps)) > .calc-choices button { min-height: var(--tap-s); }
   .exercise-panel-workspace .trap-session:has(> .move-strip-bar:not(.no-steps)) > .trap-line-chips { margin-top: 2px; }
   .exercise-panel-workspace .trap-session:has(> .move-strip-bar:not(.no-steps)) > .trap-line-chips .app-theme-chip { min-height: 30px; }
 }
 /* Tablet held in landscape: the desktop view with touch targets. The tabs keep their desktop height (what is under them is placed from it) and every ‹ › takes 44 px. */
-@media (pointer: coarse) and (min-width: 1000px) and (min-aspect-ratio: 6/5) {
+@media (--tablet-landscape) {
   .app-shell .inspector-tabs button { min-height: var(--tap-xl); }
   .app-shell .candidate-fold { min-height: var(--tap-l); }
   .app-shell :is(.game-review-layout, .position-moves, .exercise-panel-workspace) button:is([aria-keyshortcuts="ArrowLeft"], [aria-keyshortcuts="ArrowRight"]) { height: var(--tap-l); }
@@ -2698,7 +2699,7 @@ button.step-button:not(#_):disabled { opacity: .35; cursor: not-allowed; }
 .inspector-session-slot { display: contents; }
 /* Favourites card: the mixed series button is for the phone (the workshop hub is on screen on a large display); the note replaces it there. */
 .training-queue-item .drill-mobile-only { display: none; }
-@media (max-width: 900px), (pointer: coarse) and ((max-width: 999.98px) or (not (min-aspect-ratio: 6/5))) {
+@media (--phone) {
   .training-queue-item .drill-mobile-only { display: inline-flex; }
   .training-queue-item .drill-desktop-note { display: none; }
 }

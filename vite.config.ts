@@ -1,6 +1,5 @@
 import { defineConfig, type Connect, type Plugin } from 'vite';
 import react from '@vitejs/plugin-react';
-
 // Origin isolation: without it, Galahad's voice is synthesised on a single thread, hence much slower.
 // Not `server.headers`: Vite forgets them on its 304s, and the browser then refuses the Stockfish worker it kept in cache without these headers.
 const isolate: Connect.NextHandleFunction = (_request, response, next) => {
@@ -18,6 +17,8 @@ export default defineConfig({
   plugins: [react(), crossOriginIsolation],
   server: { port: 5173 },
   worker: { format: "es" },
+  // Lightning CSS reads the named media queries of src/styles/media.css (`@media (--phone)`), written once instead of in every file.
+  css: { transformer: "lightningcss", lightningcss: { drafts: { customMedia: true } } },
   build: {
     rollupOptions: {
       // Two entry pages sharing the same application: the root (English) and the static French page /fr/ (what French searches land on).
