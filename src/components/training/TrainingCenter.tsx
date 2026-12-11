@@ -1,5 +1,5 @@
 import "../../styles/views/lazy.css";
-import { memo, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { Fragment, memo, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { ReactNode } from "react";
 import { BookMarked, BookOpen, Crown, Download, Play, Puzzle as PuzzleIcon, RotateCcw, Target, X } from "lucide-react";
 import type { ReviewMove } from "../../lib/types";
@@ -597,40 +597,52 @@ function TrainingCenter({ active = true, sessionRequest = null, onOpenGame, onBa
     return actions;
   }
   /** Problem of the day and Time trial: in the “Ateliers” hub, and on a phone in the Problems panel. */
-  const dailyButton = () => <DailyPuzzleButton daily={dailyPuzzle} busy={sessionActive} onLaunch={(move) => launchBankSession([move], "puzzle", true)} />;
+  const dailyButton = (primary = false) => <DailyPuzzleButton primary={primary} daily={dailyPuzzle} busy={sessionActive} onLaunch={(move) => launchBankSession([move], "puzzle", true)} />;
   const rushButton = () => <PuzzleRushButton busy={sessionActive} onStart={() => { selectTab("puzzles"); setTimedRun(true); }} />;
   const dailyRushButtons = () => <>{dailyButton()}{rushButton()}</>;
   const puzzleMoves = (bank = puzzleBank) => bank ? pickPuzzles(bank, loadPuzzleState(), { missed: missedSignals(loadThreatReading().log) }).flatMap((puzzle) => puzzleToMove(puzzle) ?? []) : [];
   const endgameMoves = () => endgameBank ? pickEndgames(endgameBank, loadEndgameState(), { family: null }).flatMap((drill) => endgameToMove(drill) ?? []) : [];
-  /** “Ateliers” hub: a mixed session of problems or endgames, the problem of the day, the timer, the openings and the traps. The same buttons on every workshop tab (the central card never changes from one tab to the next). */
   /** “My favourites” (the favourite openings and traps): launched from the hub, offered only when there are favourites. */
   const hasFavorites = () => { const favorites = loadFavorites(); return favorites.openings.length + favorites.traps.length > 0; };
-  const myTrainingButton = () => <FavoritesButton onStart={() => { selectTab("openings"); setAutoStart("openings"); }} />;
-  const trapsButton = () => <TrapsButton onStart={() => { selectTab("traps"); setAutoStart("traps"); }} />;
+  const myTrainingButton = (primary = false) => <FavoritesButton primary={primary} onStart={() => { selectTab("openings"); setAutoStart("openings"); }} />;
+  const trapsButton = (primary = false) => <TrapsButton primary={primary} onStart={() => { selectTab("traps"); setAutoStart("traps"); }} />;
+  /**
+   * “Ateliers” hub, central card: it follows the workshop tab. The tab's own launch is the only primary button (full width, on top);
+   * the launches that belong to another tab are left to that tab's own primary button. Shared by every tab: the problem of the day;
+   * the favourites (openings and traps) on the two tabs they cover. Without favourites, the problem of the day is primary on “Ouvertures”.
+   */
   function atelierActions() {
     const launch = (moves: ReviewMove[], kind: "puzzle" | "endgame") => { if (moves.length) launchBankSession(moves, kind); };
-    const puzzlePaused = !sessionActive && leftIn("puzzle") > 0;
-    const endgamePaused = !sessionActive && leftIn("endgame") > 0;
-    // With favourites (and nothing to resume), they sit next to the puzzles, which stay the main action.
-    const favoritesFirst = !puzzlePaused && !endgamePaused && hasFavorites();
+    const tab: AtelierId = isAtelier(inspectorTab) ? inspectorTab : lastAtelier;
+    const favorites = hasFavorites();
+    let main: ReactNode = null;
+    let others: ReactNode[] = [];
+    if (tab === "puzzles") {
+      main = leftIn("puzzle") > 0 && !sessionActive ? resumeRow("puzzle", L("Reprendre les problèmes", "Resume puzzles"))
+        : <div className="training-home-actions is-main">
+          <button type="button" className="primary-button" title={L("Séance mixte de problèmes tactiques", "Mixed session of tactical puzzles")} disabled={!puzzleBank || sessionActive}
+            onClick={() => launch(puzzleMoves(), "puzzle")}><PuzzleIcon size={16} aria-hidden="true" />{L("Problèmes", "Puzzles")} · {PUZZLE_SESSION_SIZE}</button>
+        </div>;
+      others = [rushButton(), dailyButton()];
+    } else if (tab === "finales") {
+      main = leftIn("endgame") > 0 && !sessionActive ? resumeRow("endgame", L("Reprendre les finales", "Resume endgames"))
+        : <div className="training-home-actions is-main">
+          <button type="button" className="primary-button" title={L("Séance mixte de finales fondamentales", "Mixed session of fundamental endgames")} disabled={!endgameBank || sessionActive}
+            onClick={() => launch(endgameMoves(), "endgame")}><Crown size={16} aria-hidden="true" />{L("Finales", "Endgames")} · {ENDGAME_SESSION_SIZE}</button>
+        </div>;
+      others = [dailyButton()];
+    } else if (tab === "traps") {
+      main = <div className="training-home-actions is-main">{trapsButton(true)}</div>;
+      others = [myTrainingButton(), dailyButton()];
+    } else if (favorites) {
+      main = <div className="training-home-actions is-main">{myTrainingButton(true)}</div>;
+      others = [dailyButton()];
+    } else {
+      main = <div className="training-home-actions is-main">{dailyButton(true)}</div>;
+    }
     return <>
-      {resumeRow("puzzle", L("Reprendre les problèmes", "Resume puzzles"))}
-      {resumeRow("endgame", L("Reprendre les finales", "Resume endgames"), puzzlePaused ? "secondary-button" : "primary-button")}
-      {/* As in My game, resuming replaces the launch of the same session. */}
-      {!puzzlePaused && <div className="training-home-actions">
-        <button type="button" className={endgamePaused ? "secondary-button" : "primary-button"} title={L("Séance mixte de problèmes tactiques", "Mixed session of tactical puzzles")} disabled={!puzzleBank || sessionActive}
-          onClick={() => launch(puzzleMoves(), "puzzle")}><PuzzleIcon size={16} aria-hidden="true" />{L("Problèmes", "Puzzles")} · {PUZZLE_SESSION_SIZE}</button>
-        {favoritesFirst && myTrainingButton()}
-        {dailyButton()}
-      </div>}
-      <div className="training-focus-sessions">
-        {puzzlePaused && dailyButton()}
-        {rushButton()}
-        {!favoritesFirst && myTrainingButton()}
-        {trapsButton()}
-        {!endgamePaused && <button type="button" className="secondary-button" title={L("Séance mixte de finales fondamentales", "Mixed session of fundamental endgames")} disabled={!endgameBank || sessionActive}
-          onClick={() => launch(endgameMoves(), "endgame")}><Crown size={16} aria-hidden="true" />{L("Finales", "Endgames")} · {ENDGAME_SESSION_SIZE}</button>}
-      </div>
+      {main}
+      {others.length > 0 && <div className="training-focus-sessions">{others.map((button, index) => <Fragment key={index}>{button}</Fragment>)}</div>}
     </>;
   }
   const habitRows = sessionFinished ? sessionHabits(loadThreatReading().log, Date.parse(sessionFinished.startedAt)) : [];

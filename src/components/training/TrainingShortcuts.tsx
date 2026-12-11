@@ -9,11 +9,14 @@ import type { useDailyPuzzle } from "./useDailyPuzzle";
 
 /** Shortcut buttons of the training homes: in the “Ateliers” hub, and on a phone in the Problems panel or the first steps. */
 
+/** Class of a shortcut: the main button of the screen it sits on is `primary`, the others stay secondary. */
+const shortcutClass = (primary?: boolean) => (primary ? "primary-button" : "secondary-button");
+
 /** Problem of the day. */
-export function DailyPuzzleButton({ daily, busy, onLaunch }: { daily: ReturnType<typeof useDailyPuzzle>; busy: boolean; onLaunch: (move: ReviewMove) => void }) {
+export function DailyPuzzleButton({ daily, busy, onLaunch, primary }: { daily: ReturnType<typeof useDailyPuzzle>; busy: boolean; onLaunch: (move: ReviewMove) => void; primary?: boolean }) {
   const title = L("Problème du jour", "Daily puzzle") + " · " + (daily.status === "solved" ? L("réussi aujourd’hui", "solved today") : daily.status === "failed" ? L("raté aujourd’hui, il reviendra en révision", "missed today, it will come back for review") : daily.rating ? L(`classement ${daily.rating}`, `rating ${daily.rating}`) : "…")
     + (daily.streak > 0 ? ` · ${L(`série de ${daily.streak} jour${daily.streak > 1 ? "s" : ""}`, `${daily.streak}-day streak`)}` : "");
-  return <button type="button" className="secondary-button" title={title} aria-label={L("Problème du jour", "Daily puzzle")} disabled={!daily.move || busy}
+  return <button type="button" className={shortcutClass(primary)} title={title} aria-label={L("Problème du jour", "Daily puzzle")} disabled={!daily.move || busy}
     onClick={() => daily.move && onLaunch(daily.move)}>
     {daily.status === "solved" ? <CircleCheck size={16} aria-hidden="true" /> : <CalendarDays size={16} aria-hidden="true" />}{L("Problème du jour", "Daily puzzle")}
   </button>;
@@ -28,17 +31,17 @@ export function PuzzleRushButton({ busy, onStart }: { busy: boolean; onStart: ()
 }
 
 /** “My favourites”: a series on the favourite openings and traps, offered only when there are favourites. */
-export function FavoritesButton({ onStart }: { onStart: () => void }) {
+export function FavoritesButton({ onStart, primary }: { onStart: () => void; primary?: boolean }) {
   const favorites = loadFavorites();
   if (favorites.openings.length + favorites.traps.length === 0) return null;
   const due = favoritesToReview(favorites, loadOpeningStudy(), loadTrapProgress(), Date.now());
   const title = L(`Série de ${DRILL_ROUNDS} manches sur tes ouvertures et pièges favoris · ${due ? `${due} à revoir` : "tout est su"}`, `Series of ${DRILL_ROUNDS} rounds on your favourite openings and traps · ${due ? `${due} to review` : "all known"}`);
-  return <button type="button" className="secondary-button" title={title} aria-label={L("Mes favoris", "My favourites")}
+  return <button type="button" className={shortcutClass(primary)} title={title} aria-label={L("Mes favoris", "My favourites")}
     onClick={onStart}><Star size={16} aria-hidden="true" />{L("Mes favoris", "My favourites")}{due > 0 && ` · ${due}`}</button>;
 }
 
 /** Mixed series of opening traps. */
-export function TrapsButton({ onStart }: { onStart: () => void }) {
-  return <button type="button" className="secondary-button" title={L("Série mixte de pièges d’ouverture, à déjouer ou à tendre", "Mixed series of opening traps, to avoid or to set")} aria-label={L("Pièges d’ouverture", "Opening traps")}
+export function TrapsButton({ onStart, primary }: { onStart: () => void; primary?: boolean }) {
+  return <button type="button" className={shortcutClass(primary)} title={L("Série mixte de pièges d’ouverture, à déjouer ou à tendre", "Mixed series of opening traps, to avoid or to set")} aria-label={L("Pièges d’ouverture", "Opening traps")}
     onClick={onStart}><Flame size={16} aria-hidden="true" />{L("Pièges", "Traps")} · {DRILL_ROUNDS}</button>;
 }
