@@ -53,7 +53,7 @@ export default function TrapTrainer({ stage = null, busy = false, autoStart = fa
   const [listSide, setListSide] = useState<"w" | "b">("w");
   const [session, setSession] = useState<Session | null>(null);
   const [drilling, setDrilling] = useState<false | Scope>(false);
-  // The list keeps its order while hearts are given or removed (see useSettledFavorites).
+  // The list keeps its order while stars are given or removed (see useSettledFavorites).
   const listed = useSettledFavorites(favorites, `${listSide}|${drilling ? 1 : 0}|${session ? 1 : 0}`);
   useEffect(() => {
     if (!autoStart) return;

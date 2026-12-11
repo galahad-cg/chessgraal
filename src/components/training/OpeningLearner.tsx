@@ -118,7 +118,7 @@ export default function OpeningLearner({ stage = null, busy = false, focus = nul
   const chooseVary = (next: boolean) => { setVary(next); saveOpeningVary(next); };
   const [session, setSession] = useState<Session | null>(null);
   const [drilling, setDrilling] = useState<false | Scope>(false);
-  // The list keeps its order while hearts are given or removed (see useSettledFavorites).
+  // The list keeps its order while stars are given or removed (see useSettledFavorites).
   const listed = useSettledFavorites(favorites, `${search}|${selected?.family.id ?? ""}|${drilling ? 1 : 0}|${session ? 1 : 0}`);
   const { annotatedSquares, toggleSquareAnnotation, clearAnnotations } = useSquareAnnotations();
   const { playBoardSound } = useBoardSound(true, 1.0);
@@ -543,7 +543,7 @@ allowDragging: userTurn,
             </label>
             <div className="calc-choices" style={{ flex: "1 1 100%" }}>
               <button type="button" className="primary-button" disabled={busy} onClick={() => begin(selected.family, selected.variation, listColor)}><Play size={16} aria-hidden="true" />{L("Jouer", "Play")}</button>
-              {/* The heart keeps the side and the variation chosen above. */}
+              {/* The star keeps the side and the variation chosen above. */}
               <FavoriteButton
                 on={favorites.openings.some((favorite) => favoriteId(favorite) === favoriteId({ color: listColor, family: selected.family.id, variation: selected.variation }))}
                 name={openingName(selected.family.id)}
@@ -558,7 +558,7 @@ allowDragging: userTurn,
           {!families && <p className="training-footnote" role="status">{L("Chargement des ouvertures…", "Loading the openings…")}</p>}
           <div className="training-queue">
             {shown.map(({ family, favorite: listedFavorite }) => {
-              // The row keeps its place; its heart follows the favourites as they are now.
+              // The row keeps its place; its star follows the favourites as they are now.
               const favorite = (listedFavorite ? favorites.openings.find((candidate) => favoriteId(candidate) === favoriteId(listedFavorite)) : favorites.openings.find((candidate) => candidate.family === family.id)) ?? null;
               const shownFavorite = favorite ?? listedFavorite;
               const mine: OpeningFavorite = shownFavorite ?? { color: familySide(family), family: family.id, variation: null };
