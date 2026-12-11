@@ -25,6 +25,26 @@ export function describeThreats(chess: Chess, square: Square, attackerColor: "w"
   return describeThreatFindings(chess, square, attackerColor, marks).map((item) => item.text);
 }
 
+/**
+ * A pawn pinned to its king is only worth announcing if the pin pays: the pawn itself falls (more attackers than defenders),
+ * it could take a piece but cannot any more, or it was guarding a piece that the pinner's side now attacks. Otherwise the pin is incidental (a queen on the diagonal of an f7 pawn defended twice).
+ */
+function pinnedPawnPays(chess: Chess, pawn: Square, victimColor: "w" | "b"): boolean {
+  const attackerColor = victimColor === "w" ? "b" : "w";
+  if (chess.attackers(pawn, attackerColor).length > chess.attackers(pawn, victimColor).length) return true;
+  const rank = Number(pawn[1]) + (victimColor === "w" ? 1 : -1);
+  return [-1, 1].some((side) => {
+    const file = String.fromCharCode(pawn.charCodeAt(0) + side);
+    if (file < "a" || file > "h") return false;
+    const guarded = `${file}${rank}` as Square;
+    const piece = chess.get(guarded);
+    if (piece && piece.color === attackerColor && piece.type !== "k") return true;
+    if (!piece || piece.color !== victimColor || piece.type === "k" || piece.type === "p") return false;
+    const cheapest = cheapestRecapture(chess, guarded, attackerColor);
+    return cheapest !== null && (!isDefended(chess, guarded, victimColor, pawn) || PIECE_VALUES[piece.type] > cheapest);
+  });
+}
+
 /** “, cloué par la tour b6” (“, pinned by the rook b6”) if the piece on `square` can no longer move without exposing its king, which explains why the threat is serious. A piece sliding along the pin line, on the other hand, can still take the pinner. */
 export function pinNote(chess: Chess, square: Square, color: "w" | "b", attacker: Square): string {
   const piece = chess.get(square);
@@ -118,6 +138,7 @@ export function describeThreatFindings(chess: Chess, square: Square, attackerCol
       // The front piece no longer defends the one behind once moved aside.
       const behindDefended = () => isDefended(chess, behind.square, victimColor, front.square);
       const lineMark = () => marks?.push({ square: front.square, from: square, kind: "pin" }, { square: behind.square, from: front.square, kind: "anchor" });
+      if (front.type === "p" && behind.type === "k" && !pinnedPawnPays(chess, front.square, victimColor)) continue;
       if (front.type !== "k" && behind.type === "k") {
         lineMark();
         phrases.push(finding("tactic", L(`${describePiece(front.type, front.square)} est cloué${feminine(front.type)} contre ton roi`, `${describePiece(front.type, front.square)} is pinned to your king`), frontValue + 2));

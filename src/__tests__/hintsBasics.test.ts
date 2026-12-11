@@ -92,6 +92,13 @@ describe("missedThemeText", () => {
     expect(missedThemeText("4k2r/8/8/8/8/8/8/R3K3 w - - 0 1", "a1a8")).toBe("Tu rates une enfilade sur son roi et sa tour h8.");
   });
 
+  it("ne parle pas d'un pion cloué que la dame ne gagne pas, mais garde celui qu'elle gagne", () => {
+    // Qd5 defends the rook and hits a8; f7 is pinned to the king but twice defended and guarding nothing.
+    expect(missedThemeText("r4rk1/pQ3p2/3P3p/1N4p1/6q1/1P6/P5P1/3R2K1 w - - 0 1", "b7d5") ?? "").not.toContain("clouage");
+    // Here the pinned f7 pawn falls: the queen and the rook attack it, only the king defends it.
+    expect(missedThemeText("6k1/5p2/8/8/8/8/8/3Q1RK1 w - - 0 1", "d1d5")).toBe("Tu rates un clouage de son pion f7.");
+  });
+
   it("se tait quand le coup n'a pas de thème", () => {
     expect(missedThemeText("4k3/8/8/8/8/8/P7/4K3 w - - 0 1", "a2a3")).toBeNull();
   });
