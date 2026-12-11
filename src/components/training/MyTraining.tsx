@@ -1,4 +1,4 @@
-import { useContext, useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
+import { useContext, useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { SessionStrip, SessionStripSlot } from "./SessionStrip";
 import { Chess } from "chess.js";
@@ -19,7 +19,7 @@ import { isTypingTarget } from "../../lib/keyboard";
 import { matedKingSquare } from "../../lib/exerciseSequence";
 import { VerdictBadge } from "../review/BoardOverlays";
 import { boardPiecesForTheme } from "../../lib/boardPieces";
-import { checkSquareStyles, interactionSquareStyles, lastMoveFromFen, lastMoveSquareStyles, mergeSquareStyles } from "../../lib/lastMove";
+import { checkSquareStyles, interactionSquareStyles, lastMoveFromFen, lastMoveSquareStyles, mergeSquareStyles, moveHintSquareStyles } from "../../lib/lastMove";
 import { withPieceReturn } from "../../lib/pieceReturn";
 import { L } from "../../lib/hints/core";
 import { givenMove } from "../../lib/hints/moveIdea";
@@ -33,7 +33,6 @@ import { DRILL_ROUNDS, acceptedMoves, drawRound, drillItems, drillSummary, isSpr
 
 /** Delay before the opponent's reply, to let the move just played be seen. */
 const REPLY_DELAY_MS = 650;
-const hintStyle = (square: string): Record<string, CSSProperties> => ({ [square]: { boxShadow: "inset 0 0 0 5px #f59e0b", backgroundColor: "rgba(245,158,11,.4)" } });
 const camp = (side: "w" | "b") => (side === "w" ? L("Blancs", "White") : L("Noirs", "Black"));
 
 /** `errors`: wrong moves and hints; `shown`: the move itself was given at least once. */
@@ -223,8 +222,8 @@ export default function MyTraining({ stage = null, backLabel, onExit, onBack, sc
 
   const last = view > 0 ? lastMoveFromFen(shownFen, steps[view - 1].uci) : null;
   let squareStyles = mergeSquareStyles(lastMoveSquareStyles(last), checkSquareStyles(shownFen));
-  if (play && expected && play.hint >= 1) squareStyles = mergeSquareStyles(squareStyles, hintStyle(expected.from));
-  if (play && expected && play.hint >= 2) squareStyles = mergeSquareStyles(squareStyles, hintStyle(expected.to));
+  if (play && expected && play.hint >= 1) squareStyles = mergeSquareStyles(squareStyles, moveHintSquareStyles(expected.from));
+  if (play && expected && play.hint >= 2) squareStyles = mergeSquareStyles(squareStyles, moveHintSquareStyles(expected.to));
   squareStyles = mergeSquareStyles(squareStyles, interactionSquareStyles(annotatedSquares, input.selectedSquare, input.legalTargets, input.captureTargets));
 
   const matedKing = useMemo(() => matedKingSquare(shownFen), [shownFen]);
@@ -327,7 +326,7 @@ export default function MyTraining({ stage = null, backLabel, onExit, onBack, sc
       </div>
       <CoachSays white={color === "w"} text={coach.text} tone={coach.tone} mood={coach.mood} />
       <div className="trap-practice">
-        <p className="calc-hint">{finished ? L("Manche terminée", "Round over") : userTurn ? L(`Coup ${Math.floor(play.sans.length / 2) + 1} : à toi`, `Move ${Math.floor(play.sans.length / 2) + 1}: your turn`) : L("L’adversaire joue…", "Your opponent is playing…")}</p>
+        <p className="calc-hint">{finished ? null : userTurn ? L(`Coup ${Math.floor(play.sans.length / 2) + 1} : à toi`, `Move ${Math.floor(play.sans.length / 2) + 1}: your turn`) : L("L’adversaire joue…", "Your opponent is playing…")}</p>
         <div className="trap-practice-bar">
           <MoveStripBar
             label={L("Coups joués", "Moves played")}

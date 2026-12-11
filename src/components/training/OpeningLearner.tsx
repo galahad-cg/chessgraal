@@ -17,7 +17,7 @@ import { VerdictBadge } from "../review/BoardOverlays";
 import { useReferenceEval } from "../PositionCoach";
 import { whitePovScore } from "../../lib/reviewFormat";
 import { boardPiecesForTheme } from "../../lib/boardPieces";
-import { checkSquareStyles, interactionSquareStyles, lastMoveFromFen, lastMoveSquareStyles, mergeSquareStyles } from "../../lib/lastMove";
+import { checkSquareStyles, interactionSquareStyles, lastMoveFromFen, lastMoveSquareStyles, mergeSquareStyles, moveHintSquareStyles } from "../../lib/lastMove";
 import { acquireEngine, type EngineLease } from "../../lib/enginePool";
 import { cacheEvaluation, getCachedEvaluation } from "../../lib/evaluationCache";
 import { formatNumber } from "../../i18n";
@@ -62,7 +62,6 @@ const EVAL_DEPTH = 12;
 const FEATURED = new Set(FEATURED_FAMILIES);
 
 const camp = (side: Color) => (side === "w" ? L("Blancs", "White") : L("Noirs", "Black"));
-const hintStyle = (square: string): Record<string, CSSProperties> => ({ [square]: { boxShadow: "inset 0 0 0 5px #f59e0b", backgroundColor: "rgba(245,158,11,.4)" } });
 const plain = (text: string) => text.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
 const variationLabel = (id: string | null) => (id === null ? L("Toutes les variantes", "All variations") : id === "" ? L("Ligne de base", "Base line") : variationName(id));
 
@@ -328,8 +327,8 @@ export default function OpeningLearner({ stage = null, busy = false, focus = nul
   if (session) {
     const last = view > 0 ? lastMoveFromFen(shownFen, steps[view - 1].uci) : null;
     squareStyles = mergeSquareStyles(lastMoveSquareStyles(last), checkSquareStyles(shownFen));
-    if (bookStep && session.reveal) squareStyles = mergeSquareStyles(mergeSquareStyles(squareStyles, hintStyle(bookStep.from)), hintStyle(bookStep.to));
-    else if (bookStep && session.hint >= 1) squareStyles = mergeSquareStyles(squareStyles, hintStyle(bookStep.from));
+    if (bookStep && session.reveal) squareStyles = mergeSquareStyles(mergeSquareStyles(squareStyles, moveHintSquareStyles(bookStep.from)), moveHintSquareStyles(bookStep.to));
+    else if (bookStep && session.hint >= 1) squareStyles = mergeSquareStyles(squareStyles, moveHintSquareStyles(bookStep.from));
     squareStyles = mergeSquareStyles(squareStyles, interactionSquareStyles(annotatedSquares, input.selectedSquare, input.legalTargets, input.captureTargets));
   } else {
     squareStyles = interactionSquareStyles(annotatedSquares, null, []);

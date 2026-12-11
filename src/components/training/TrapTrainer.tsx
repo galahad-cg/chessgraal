@@ -16,7 +16,7 @@ import { soundKindForMove } from "../../lib/boardSound";
 import { matedKingSquare } from "../../lib/exerciseSequence";
 import { VerdictBadge } from "../review/BoardOverlays";
 import { boardPiecesForTheme } from "../../lib/boardPieces";
-import { checkSquareStyles, interactionSquareStyles, lastMoveFromFen, lastMoveSquareStyles, mergeSquareStyles } from "../../lib/lastMove";
+import { checkSquareStyles, interactionSquareStyles, lastMoveFromFen, lastMoveSquareStyles, mergeSquareStyles, moveHintSquareStyles } from "../../lib/lastMove";
 import { isTypingTarget } from "../../lib/keyboard";
 import { L } from "../../lib/hints/core";
 import { givenMove } from "../../lib/hints/moveIdea";
@@ -37,7 +37,6 @@ type Session = { trap: Trap; mode: Mode; line: string[]; varied: string | null; 
 const START_FEN = "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1";
 /** Delay before Black's reply, to let the move just played be seen. */
 const REPLY_DELAY_MS = 650;
-const hintStyle = (square: string): Record<string, CSSProperties> => ({ [square]: { boxShadow: "inset 0 0 0 5px #f59e0b", backgroundColor: "rgba(245,158,11,.4)" } });
 const goalLabel = (trap: Trap) => (trap.goal === "mat" ? L(`Mat en ${userMoveCount(trap)} coups`, `Mate in ${userMoveCount(trap)} moves`) : trap.goal === "dame" ? L("Gain de la dame", "Win the queen") : L("Gain d’une pièce", "Win a piece"));
 const goalWon = (trap: Trap) => (trap.goal === "mat" ? L("Échec et mat !", "Checkmate!") : trap.goal === "dame" ? L("Dame gagnée !", "Queen won!") : L("Pièce gagnée !", "Piece won!"));
 const camp = (side: "w" | "b") => (side === "w" ? L("Blancs", "White") : L("Noirs", "Black"));
@@ -164,7 +163,7 @@ export default function TrapTrainer({ stage = null, busy = false, autoStart = fa
   if (session) {
     const last = shownIndex > 0 ? lastMoveFromFen(shownFen, steps[shownIndex - 1]?.uci) : null;
     squareStyles = mergeSquareStyles(lastMoveSquareStyles(last), checkSquareStyles(shownFen));
-    if (expected && session.hint >= 1) squareStyles = mergeSquareStyles(squareStyles, hintStyle(expected.from));
+    if (expected && session.hint >= 1) squareStyles = mergeSquareStyles(squareStyles, moveHintSquareStyles(expected.from));
     squareStyles = mergeSquareStyles(squareStyles, interactionSquareStyles(annotatedSquares, input.selectedSquare, input.legalTargets, input.captureTargets));
   } else {
     squareStyles = interactionSquareStyles(annotatedSquares, null, []);

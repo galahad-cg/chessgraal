@@ -211,10 +211,12 @@ export default function ExerciseActions({
               <KeyCap>C</KeyCap>
             </button>
           )}
-          {(finished || solved) && autoAdvance && !answering && !quizOpen && (
-            <button type="button" className="primary-button" title={finishesSession ? L("Terminer et voir le bilan (Entrée)", "Finish and see the summary (Enter)") : L("Exercice suivant (Entrée)", "Next exercise (Enter)")} aria-keyshortcuts="Enter" onClick={onClose} autoFocus>
-              <ActionIcon name="next" />
-              {finishesSession ? L("Terminer", "Finish") : L("Suivant", "Next")}
+          {/* Right thumb: the way forward (primary) comes last, in every workshop; carrying on outside the statistics is a tertiary exit, first. */}
+          {finished && !exploring && !answering && !quizOpen && (
+            <button type="button" className="tertiary-button" disabled={lineIndex !== null}title={L("Poursuivre la partie contre Stockfish, hors statistiques (C)", "Carry on playing against Stockfish, outside the statistics (C)")} aria-keyshortcuts="C" onClick={onContinue}>
+              <ActionIcon name="play" />
+              {L("Continuer", "Carry on")}
+              <KeyCap>C</KeyCap>
             </button>
           )}
           {(finished || solved) && onNextSameTheme && !answering && !quizOpen && (
@@ -224,12 +226,10 @@ export default function ExerciseActions({
               <KeyCap>T</KeyCap>
             </button>
           )}
-          {/* The way forward (primary) comes first, in every workshop; carrying on outside the statistics is a secondary exit, last. */}
-          {finished && !exploring && !answering && !quizOpen && (
-            <button type="button" className="tertiary-button" disabled={lineIndex !== null}title={L("Poursuivre la partie contre Stockfish, hors statistiques (C)", "Carry on playing against Stockfish, outside the statistics (C)")} aria-keyshortcuts="C" onClick={onContinue}>
-              <ActionIcon name="play" />
-              {L("Continuer", "Carry on")}
-              <KeyCap>C</KeyCap>
+          {(finished || solved) && autoAdvance && !answering && !quizOpen && (
+            <button type="button" className="primary-button" title={finishesSession ? L("Terminer et voir le bilan (Entrée)", "Finish and see the summary (Enter)") : L("Exercice suivant (Entrée)", "Next exercise (Enter)")} aria-keyshortcuts="Enter" onClick={onClose} autoFocus>
+              <ActionIcon name="next" />
+              {finishesSession ? L("Terminer", "Finish") : L("Suivant", "Next")}
             </button>
           )}
           {modeAction && (

@@ -113,6 +113,24 @@ export function threatSquareStyles(marks: readonly { square: string; kind?: stri
   return styles;
 }
 
+/**
+ * Squares of the move to play (hints of the openings, traps and favourites workshops): the last move’s outline, same layers and thickness,
+ * in amber, so that both kinds of frame on a board look alike. Not faded by the “Highlight last move” setting.
+ */
+export function moveHintSquareStyles(square: string): Record<string, CSSProperties> {
+  const color = "#f59e0b";
+  return {
+    [square]: {
+      boxShadow: [
+        `inset 0 0 0 ${EDGE_WIDTH_PX}px ${EDGE_LIGHT}`,
+        `inset 0 0 0 ${EDGE_WIDTH_PX * 2}px ${EDGE_DARK}`,
+        `inset 0 0 0 calc(${EDGE_WIDTH_PX * 2}px + var(--lm-thick, ${OUTLINE_WIDTH_PX}px)) ${color}`,
+      ].join(", "),
+      backgroundColor: "rgba(245,158,11,.4)",
+    },
+  };
+}
+
 /** Hint 3: the square of the piece to play, circled in blue. */
 export function hintSquareStyles(square: string): Record<string, CSSProperties> {
   return { [square]: { boxShadow: "inset 0 0 0 3px rgba(70, 150, 255, .95)", background: "rgba(70, 150, 255, .18)" } };

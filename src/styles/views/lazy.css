@@ -1632,10 +1632,9 @@ details.settings-column[open]::details-content { block-size: auto; }
   .exercise-panel-workspace .exercise-actions > button { min-height: var(--tap-xs); padding: 5px 10px; font-size: var(--fs-s); }
   .exercise-panel-workspace .exercise-actions .key-cap { display: none; }
   .exercise-panel-workspace .exercise-actions.is-finished > button:disabled { display: none; }
-  /* Mate sequence (‹ Training, Hint, Retry, Conclude): a single row, no icons. */
+  /* Mate sequence (‹ Training, Hint, Retry, Conclude): a single row; the icons stay, only the padding gives. */
   .exercise-panel-workspace .exercise-actions:not(.is-finished):has(> button[title^="Conclure"]) { flex-wrap: nowrap; }
   .exercise-panel-workspace .exercise-actions:not(.is-finished):has(> button[title^="Conclure"]) button:not(.exercise-back) { flex: 1 1 0; min-width: 0; padding-inline: 4px; }
-  .exercise-panel-workspace .exercise-actions:not(.is-finished):has(> button[title^="Conclure"]) .action-icon { display: none; }
   /* Finished exercise: all the buttons (Retry, Continue, Next…) on a single row, with icon, columns at the labels' width. Full labels (line break rather than “…”).
      Selectors stronger than `.training-inspector-content .exercise-actions button` (nowrap, flex) of the other sheets. */
   .exercise-panel-workspace .exercise-actions.is-finished { display: grid; grid-auto-flow: column; grid-auto-columns: auto; gap: 6px; }
@@ -1678,8 +1677,8 @@ details.settings-column[open]::details-content { block-size: auto; }
   .exercise-panel-workspace .calc-session > .trap-practice { margin-inline: 0; }
   /* Problems and endgames: no name block on a phone (no height to spare under the board; Galahad and the “1/10” badge already say it). */
   .exercise-inspector-body > .session-identity { display: none; }
-  .exercise-panel-workspace .trap-session .trap-practice > .calc-hint { grid-area: 1 / 1; margin: 0 0 0 10px; }
-  .exercise-panel-workspace .trap-session .trap-practice > .calc-choices { grid-area: 1 / 2; margin: 0 10px 0 0; }
+  .exercise-panel-workspace .trap-session .trap-practice > .calc-hint { grid-area: 1 / 1; margin: 0 0 0 var(--edge, 8px); }
+  .exercise-panel-workspace .trap-session .trap-practice > .calc-choices { grid-area: 1 / 2; margin: 0 var(--edge, 8px) 0 0; }
   .exercise-panel-workspace .trap-session .trap-practice > .trap-practice-bar { grid-area: 2 / 1 / 3 / 3; margin: 0; }
   /* Edge-to-edge move bar; the way back is the “Back” / “Cancel” button under the bar. */
   .exercise-panel-workspace .calc-session > .move-strip-bar { margin-inline: 0; }
