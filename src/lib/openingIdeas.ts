@@ -35,11 +35,51 @@ const IDEAS: Record<string, [fr: string, en: string]> = {
 
 /** The family's idea (Lichess name) in the active language, or null if it is not written. */
 /**
+ * What the side that gives the pawn gets for it, by opening name (Lichess spelling, first match wins) and the colour that plays the gambit.
+ * Only the well-known gambits are written: the others fall back to the general sentence.
+ */
+const GAMBIT_RETURNS: { name: RegExp; giver: "w" | "b"; fr: string; en: string }[] = [
+  { name: /Evans Gambit/, giver: "w", fr: "Avec c3 et d4, tu gagnes du temps contre le fou noir et tu bâtis un grand centre, avec des lignes ouvertes vers le roi adverse.", en: "With c3 and d4 you gain time against the black bishop and build a big centre, with open lines towards the enemy king." },
+  { name: /Danish Gambit/, giver: "w", fr: "Pour un ou deux pions, tu obtiens deux fous sur des diagonales ouvertes qui visent f7 et g7, et un développement très rapide.", en: "For a pawn or two you get two bishops on open diagonals aiming at f7 and g7, and very quick development." },
+  { name: /Smith-Morra/, giver: "w", fr: "Tu as la colonne c ouverte pour tes tours, un développement rapide et une pression durable sur les cases d6 et f7.", en: "You have the c-file for your rooks, quick development and lasting pressure on d6 and f7." },
+  { name: /G[öo]ring Gambit|Scotch Gambit/, giver: "w", fr: "Le centre s'ouvre, tes pièces sortent avec tempo et le fou c4 vise f7.", en: "The centre opens, your pieces come out with tempo and the bishop on c4 aims at f7." },
+  { name: /Muzio/, giver: "w", fr: "Tu sacrifies une pièce pour une attaque rapide sur la colonne f, contre un roi noir resté au centre.", en: "You give a piece for a quick attack on the f-file against a black king still in the centre." },
+  { name: /King's Gambit/, giver: "w", fr: "Tu veux éliminer le pion e5 pour bâtir un grand centre avec d4, et la colonne f ouverte sert ta tour. Le prix à payer : un roi un peu moins protégé.", en: "You want to remove the e5 pawn to build a big centre with d4, and the open f-file serves your rook. The price is a slightly less protected king." },
+  { name: /Vienna (Gambit|Game)/, giver: "w", fr: "Avec f4, tu ouvres la colonne f et tu t'appuies sur le cavalier c3 pour viser le centre.", en: "With f4 you open the f-file and rely on the knight on c3 to hit the centre." },
+  { name: /Blackmar-Diemer/, giver: "w", fr: "Tu obtiens la colonne f ouverte, un développement rapide et des attaques contre le roi adverse avec le fou c4 et le cavalier g5.", en: "You get the open f-file, quick development and attacks on the enemy king with the bishop on c4 and the knight on g5." },
+  { name: /Sicilian Defense: Wing Gambit/, giver: "w", fr: "Le pion b détourne le pion c5 : tu gagnes un grand centre avec d4 et la colonne a pour ta tour.", en: "The b-pawn deflects the c5 pawn: you win a big centre with d4 and the a-file for your rook." },
+  { name: /Halloween Gambit/, giver: "w", fr: "Tu sacrifies un cavalier pour un centre fort avec e4 et d4 et de l'initiative. Les Noirs qui connaissent la réponse gardent pourtant l'avantage.", en: "You give a knight for a strong centre with e4 and d4 and the initiative. Black, if they know the answer, still keep the advantage." },
+  { name: /Fried Liver/, giver: "w", fr: "Après Cxf7 et Fxf7+, le roi noir est tiré au centre et tu l'attaques avec tes pièces développées.", en: "After Nxf7 and Bxf7+ the black king is pulled to the centre and you attack it with your developed pieces." },
+  { name: /Jerome Gambit/, giver: "w", fr: "Tu sacrifies deux pièces pour tirer le roi noir au centre. Ce gambit est surtout une arme de surprise.", en: "You give two pieces to drag the black king to the centre. This gambit is mostly a surprise weapon." },
+  { name: /Haag Gambit/, giver: "w", fr: "Avec c3 et d4, tu ouvres le centre contre un roi noir qui n'a pas encore roqué, avec une avance de développement.", en: "With c3 and d4 you open the centre against a black king that has not castled yet, with a lead in development." },
+  { name: /Dinic Gambit/, giver: "w", fr: "Tu cherches un développement rapide et une attaque sur e4 et f7 contre un adversaire pris au dépourvu. Ce gambit est peu solide si les Noirs se défendent bien.", en: "You look for quick development and an attack on e4 and f7 against an unprepared opponent. This gambit is not very sound if Black defends well." },
+  { name: /^Benko Gambit/, giver: "b", fr: "Tu ouvres les colonnes a et b pour tes tours et ton fou g7 pèse sur la grande diagonale : cette compensation dure jusqu'en finale.", en: "You open the a- and b-files for your rooks and your g7 bishop presses on the long diagonal: this compensation lasts into the endgame." },
+  { name: /Budapest Gambit/, giver: "b", fr: "Tu te développes vite et tu pèses sur le pion e5, que tu reprends souvent avec ...Cg4 et ...Cxe5.", en: "You develop quickly and press on the e5 pawn, which you often win back with ...Ng4 and ...Nxe5." },
+  { name: /Albin Countergambit/, giver: "b", fr: "Ton pion d4 gêne le développement blanc et reste un pion avancé dangereux, soutenu par ...Fe6 et ...Cge7.", en: "Your d4 pawn cramps White's development and stays a dangerous advanced pawn, backed by ...Be6 and ...Nge7." },
+  { name: /Latvian Gambit/, giver: "b", fr: "Tu mises sur l'initiative et le jeu tactique, mais ton propre roi est aussi exposé.", en: "You rely on the initiative and tactical play, but your own king is exposed too." },
+  { name: /Englund Gambit/, giver: "b", fr: "Tu comptes sur des pièges rapides. Si les Blancs les évitent, ce gambit donne peu de compensation.", en: "You count on quick traps. If White avoids them, this gambit gives little compensation." },
+  { name: /Elephant Gambit/, giver: "b", fr: "Tu ouvres le centre avec ...d5 pour te développer vite, mais ce gambit est peu sûr.", en: "You open the centre with ...d5 to develop quickly, but this gambit is not very safe." },
+  { name: /Stafford Gambit/, giver: "b", fr: "Tu te développes très vite et tu comptes sur des pièges avec ...Fc5, ...Dh4 et ...Cxe4. Bien préparés, les Blancs gardent pourtant l'avantage.", en: "You develop very quickly and count on traps with ...Bc5, ...Qh4 and ...Nxe4. Well prepared, White still keeps the advantage." },
+  { name: /Portuguese Gambit/, giver: "b", fr: "Tu te développes vite avec ...Cf6 et ...Fg4, et tu récupères souvent le pion d5 ensuite.", en: "You develop quickly with ...Nf6 and ...Bg4, and often win the d5 pawn back afterwards." },
+  { name: /Marshall Attack/, giver: "b", fr: "Tu donnes le pion pour une attaque durable sur le roi blanc, avec des pièces très actives.", en: "You give the pawn for a lasting attack on the white king, with very active pieces." },
+  { name: /Two Knights Defense, Polerio/, giver: "b", fr: "Tu gagnes du temps en attaquant le fou c4 avec ...Ca5, puis ...c6 et ...e4 te donnent un développement rapide et de l'initiative.", en: "You gain time by attacking the c4 bishop with ...Na5, then ...c6 and ...e4 give you quick development and the initiative." },
+  { name: /Traxler/, giver: "b", fr: "Tu contre-attaques f2 et le roi blanc, qui reste au centre : la position est très tranchante.", en: "You counterattack f2 and the white king, which stays in the centre: the position is very sharp." },
+];
+
+/** What the gambit gives in return: written for the well-known gambits, general otherwise. */
+function gambitReturn(name: string, color: "w" | "b"): string {
+  const known = GAMBIT_RETURNS.find((g) => g.giver === color && g.name.test(name));
+  if (known) return L(known.fr, known.en);
+  return L("En échange, tu gagnes du temps de développement et l'initiative.", "In return you gain development time and the initiative.");
+}
+
+/**
  * At the end of a line learned by heart, a player who is down material has not blundered: the line is a gambit.
  * Said once the round is over, so that the missing pawn is not taken for a mistake. Empty when material is level or better,
  * or when the line stops on a capture (a recapture may be pending: the imbalance is not a sacrifice).
+ * `name` is the opening's Lichess name: a well-known gambit says what it gives in return.
  */
-export function gambitNote(fen: string, color: "w" | "b", lastSan = ""): string {
+export function gambitNote(fen: string, color: "w" | "b", lastSan = "", name = ""): string {
   if (lastSan.includes("x")) return "";
   let balance: number;
   let outcome: number;
@@ -51,13 +91,14 @@ export function gambitNote(fen: string, color: "w" | "b", lastSan = ""): string 
     outcome = chess.turn() === other ? -captureValue(chess, -Infinity, Infinity, 6) : balance;
   } catch { return ""; }
   if (outcome > -1) return "";
+  const back = gambitReturn(name, color);
   if (balance > -1) return L(
-    "Ce dernier coup laisse un pion en prise exprès : c'est le prix de cette ligne, un gambit. En échange, tu gagnes du temps de développement et l'initiative. Ce n'est pas une erreur de ta part.",
-    "That last move leaves a pawn en prise on purpose: that is the price of this line, a gambit. In return you gain development time and the initiative. It is not a mistake on your part.",
+    `Ce dernier coup laisse un pion en prise exprès : c'est le prix de cette ligne, un gambit. ${back} Ce n'est pas une erreur de ta part.`,
+    `That last move leaves a pawn hanging on purpose: that is the price of this line, a gambit. ${back} It is not a mistake on your part.`,
   );
   return L(
-    "Tu as donné du matériel exprès : c'est le prix de cette ligne, un gambit. En échange, tu gagnes du temps de développement et l'initiative. L'adversaire peut garder son avantage s'il se défend bien : ce n'est pas une erreur de ta part.",
-    "You gave up material on purpose: that is the price of this line, a gambit. In return you gain development time and the initiative. Your opponent may keep the extra material if they defend well: it is not a mistake on your part.");
+    `Tu as donné du matériel exprès : c'est le prix de cette ligne, un gambit. ${back} L'adversaire peut garder son avantage s'il se défend bien : ce n'est pas une erreur de ta part.`,
+    `You gave up material on purpose: that is the price of this line, a gambit. ${back} Your opponent may keep the extra material if they defend well: it is not a mistake on your part.`);
 }
 
 /** Material balance for the side to move once the captures are played out (quiescence: standing pat is allowed). */

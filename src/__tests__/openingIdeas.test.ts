@@ -33,6 +33,12 @@ describe("note de gambit en fin de ligne", () => {
     expect(gambitNote(haag, "w", "d4")).toMatch(/en prise/);
     expect(gambitNote(haag, "b", "d4")).toBe("");
   });
+  it("dit ce que rapporte un gambit connu, et seulement à celui qui le joue", () => {
+    expect(gambitNote(haag, "w", "d4", "Sicilian Defense: Moscow Variation, Haag Gambit")).toMatch(/roqué/);
+    expect(gambitNote(haag, "w", "d4", "Italian Game: Evans Gambit")).toMatch(/grand centre/);
+    expect(gambitNote(haag, "w", "d4", "Benko Gambit")).toMatch(/développement et l'initiative/);
+    expect(gambitNote(haag, "w", "d4", "Nom inconnu")).toMatch(/développement et l'initiative/);
+  });
   it("se tait quand le pion en prise est défendu", () => {
     expect(gambitNote("rnbqkbnr/pppp1ppp/8/4p3/4P3/5N2/PPPP1PPP/RNBQKB1R b KQkq - 1 2", "w", "Nf3")).toBe("");
   });

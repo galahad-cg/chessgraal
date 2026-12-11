@@ -300,7 +300,7 @@ allowDragging: userTurn,
       : L(`${play.errors} erreur(s) ou indice(s) : ${item.kind === "trap" ? "il" : "elle"} reviendra plus souvent.`, `${play.errors} mistake(s) or hint(s): it will come back more often.`);
     const name = roundName(play);
     const text = item.kind === "opening"
-      ? `${L(`C’était : ${name}.`, `That was: ${name}.`)} ${outcome} ${openingIdea(item.favorite.family) ?? ""} ${gambitNote(fens[steps.length], color, steps[steps.length - 1]?.san)}`
+      ? `${L(`C’était : ${name}.`, `That was: ${name}.`)} ${outcome} ${openingIdea(item.favorite.family) ?? ""} ${gambitNote(fens[steps.length], color, steps[steps.length - 1]?.san, item.kind === "opening" ? nameAt(item.tree, play.sans) ?? item.favorite.family : "")}`
       : parade
         ? `${L(`C’était : ${name}, mais l’adversaire a paré avec ${parade.reply}.`, `That was: ${name}, but your opponent defended with ${parade.reply}.`)} ${outcome} ${paradeNote(item.trap, parade.reply)}`
         : `${L(`C’était : ${name}. Le coup fautif de l’adversaire : ${item.trap.moves[item.trap.mistakePly]}?.`, `That was: ${name}. Your opponent’s faulty move: ${item.trap.moves[item.trap.mistakePly]}?.`)} ${outcome}`;
