@@ -29,6 +29,7 @@ import { frenchSan } from "../../lib/reviewFormat";
 import { START_FEN } from "../../lib/fenEditor";
 import { withPieceReturn } from "../../lib/pieceReturn";
 import ChoiceChips from "../ChoiceChips";
+import SearchField from "../SearchField";
 import FavoriteButton from "./FavoriteButton";
 import { useSettledFavorites } from "../../hooks/useSettledFavorites";
 import MyTraining, { DrillEntry, type Scope } from "./MyTraining";
@@ -42,6 +43,7 @@ type Session = { trap: Trap; mode: Mode; line: string[]; varied: string | null; 
 const REPLY_DELAY_MS = 650;
 const goalLabel = (trap: Trap) => (trap.goal === "mat" ? L(`Mat en ${userMoveCount(trap)} coups`, `Mate in ${userMoveCount(trap)} moves`) : trap.goal === "dame" ? L("Gain de la dame", "Win the queen") : L("Gain d’une pièce", "Win a piece"));
 const goalWon = (trap: Trap) => (trap.goal === "mat" ? L("Échec et mat !", "Checkmate!") : trap.goal === "dame" ? L("Dame gagnée !", "Queen won!") : L("Pièce gagnée !", "Piece won!"));
+const plain = (text: string) => text.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
 const camp = (side: "w" | "b") => (side === "w" ? L("Blancs", "White") : L("Noirs", "Black"));
 
 /** Opening traps: we discover the line, then replay White's moves from memory (Black replies on its own). `stage`: location of the shared board. */
@@ -52,10 +54,11 @@ export default function TrapTrainer({ stage = null, busy = false, autoStart = fa
   const [progress, setProgress] = useState(loadTrapProgress);
   const [favorites, setFavorites] = useState(loadFavorites);
   const [listSide, setListSide] = useState<"w" | "b">("w");
+  const [search, setSearch] = useState("");
   const [session, setSession] = useState<Session | null>(null);
   const [drilling, setDrilling] = useState<false | Scope>(false);
   // The list keeps its order while stars are given or removed (see useSettledFavorites).
-  const listed = useSettledFavorites(favorites, `${listSide}|${drilling ? 1 : 0}|${session ? 1 : 0}`);
+  const listed = useSettledFavorites(favorites, `${listSide}|${search}|${drilling ? 1 : 0}|${session ? 1 : 0}`);
   useEffect(() => {
     if (!autoStart) return;
     onStarted?.();
@@ -356,6 +359,9 @@ export default function TrapTrainer({ stage = null, busy = false, autoStart = fa
   // Hearted traps first: those worth a review, then the others, each group alphabetical; the rest keeps the book's order.
   const favoriteRank = (trap: Trap) => listed.traps.includes(trap.id) ? (trapToReview(trap, progress) ? 0 : 1) : 2;
   const byFavorite = (a: Trap, b: Trap) => favoriteRank(a) - favoriteRank(b) || (favoriteRank(a) < 2 ? trapText(a).name.localeCompare(trapText(b).name, undefined, { sensitivity: "base" }) : 0);
+  // A search looks through both sides (the side tabs are hidden meanwhile): the name or the first moves.
+  const query = plain(search.trim());
+  const shown = (query ? TRAPS.filter((trap) => plain(trapText(trap).name).includes(query) || plain(trap.id).includes(query)) : TRAPS.filter((trap) => trap.side === listSide)).sort(byFavorite);
   return (
     <div className="theme-exercises">
       <DrillStage stage={stage} board={board} fen={shownFen} orientation={orientation} />
@@ -367,16 +373,17 @@ export default function TrapTrainer({ stage = null, busy = false, autoStart = fa
         <article><span>{L("Pièges", "Traps")}</span><strong>{TRAPS.length}</strong></article>
         <article><span>{L("Sus sans faute", "Known without error")}</span><strong>{learned}</strong></article>
       </div>
-      <DrillEntry favorites={favorites} kind="traps" busy={busy} onStart={setDrilling} />
-      <InspectorTabs
+      <SearchField className="opening-search" value={search} onChange={setSearch} label={L("Chercher un piège", "Search a trap")} placeholder={L("Chercher un piège…", "Search a trap…")} clearLabel={L("Effacer la recherche", "Clear the search")} />
+      {!query && <DrillEntry favorites={favorites} kind="traps" busy={busy} onStart={setDrilling} />}
+      {!query && <InspectorTabs
         label={L("Camp des pièges", "Side of the traps")}
         value={listSide}
         onChange={setListSide}
         tabs={(["w", "b"] as const).map((side) => ({ id: side, label: `${camp(side)} · ${TRAPS.filter((trap) => trap.side === side).length}` }))}
-      />
+      />}
       <div className="training-queue">
         {/* The favourites come first, those worth a review before the others, each group alphabetical. */}
-        {TRAPS.filter((trap) => trap.side === listSide).sort(byFavorite).map((trap) => {
+        {shown.map((trap) => {
           const entry = progress[trap.id];
           return (
             <article key={trap.id} className="training-queue-item">
@@ -390,6 +397,7 @@ export default function TrapTrainer({ stage = null, busy = false, autoStart = fa
             </article>
           );
         })}
+        {query && !shown.length && <p className="training-footnote">{L("Aucun piège de ce nom.", "No trap with that name.")}</p>}
       </div>
 
     </div>
