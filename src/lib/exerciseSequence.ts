@@ -1,4 +1,4 @@
-import { Chess, type Move } from "chess.js";
+import { Chess, type Move, type Square } from "chess.js";
 import type { EngineEval } from "./types";
 
 export type OpponentReply = {
@@ -7,24 +7,22 @@ export type OpponentReply = {
   captured?: boolean;
 };
 
-/**
- * Breaks down a UCI string (e.g. "e2e4", "e7e8q") into its from, to, promotion components.
- */
-export function parseUci(uci: string): { from: string; to: string; promotion?: string } {
-  return {
-    from: uci.slice(0, 2),
-    to: uci.slice(2, 4),
-    promotion: uci.slice(4, 5) || undefined,
-  };
+export type UciParts = { from: Square; to: Square; promotion?: string };
+
+/** Breaks down a UCI string (e.g. "e2e4", "e7e8q") into its from, to, promotion components; null if it is not a UCI move. */
+export function parseUci(uci: string): UciParts | null {
+  const match = /^([a-h][1-8])([a-h][1-8])([qrbn])?$/.exec(uci);
+  return match ? { from: match[1] as Square, to: match[2] as Square, promotion: match[3] } : null;
 }
 
 /**
- * Applies a UCI move on a Chess instance without throwing an exception.
+ * Applies a UCI move on a Chess instance without throwing an exception (a pawn reaching the last rank without a promotion letter becomes a queen).
  */
 export function applyUci(chess: Chess, uci: string): Move | null {
+  const parts = parseUci(uci);
+  if (!parts) return null;
   try {
-    const { from, to, promotion } = parseUci(uci);
-    return chess.move({ from, to, promotion: promotion ?? "q" });
+    return chess.move({ ...parts, promotion: parts.promotion ?? "q" });
   } catch {
     return null;
   }

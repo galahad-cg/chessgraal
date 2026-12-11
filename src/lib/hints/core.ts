@@ -1,6 +1,8 @@
 /** Constants, piece names and small utilities shared by the other hint files. */
 import { Chess, type Move, type Square } from "chess.js";
-import { applyUci } from "../exerciseSequence";
+import { applyUci, parseUci } from "../exerciseSequence";
+
+export { parseUci };
 import { legalCaptureSquares, legalCapturesOn } from "../legalMoves";
 import { getActiveLanguage } from "../../i18n";
 
@@ -60,13 +62,6 @@ export type MaterialComparison = { text: string; played: number };
 export type ReplyContext = { playedTo?: string; material?: MaterialComparison | null; lineAhead?: string[]; before?: { fen: string; uci: string; bestUci?: string } };
 
 export const SQUARES = Array.from("abcdefgh").flatMap((file) => Array.from("12345678").map((rank) => `${file}${rank}` as Square));
-
-type UciParts = { from: Square; to: Square; promotion?: string };
-
-export function parseUci(uci: string): UciParts | null {
-  const match = /^([a-h][1-8])([a-h][1-8])([qrbn])?$/.exec(uci);
-  return match ? { from: match[1] as Square, to: match[2] as Square, promotion: match[3] } : null;
-}
 
 /** Random wording among several: the hints do not always repeat the same sentence. */
 /** Like `pick` without a position: free draw among the phrasings of the intention that have not been said recently. */
