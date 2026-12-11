@@ -607,9 +607,9 @@ function TrainingCenter({ active = true, sessionRequest = null, onOpenGame, onBa
   const myTrainingButton = (primary = false) => <FavoritesButton primary={primary} onStart={() => { selectTab("openings"); setAutoStart("openings"); }} />;
   const trapsButton = (primary = false) => <TrapsButton primary={primary} onStart={() => { selectTab("traps"); setAutoStart("traps"); }} />;
   /**
-   * “Ateliers” hub, central card: it follows the workshop tab. The tab's own launch is the only primary button (full width, on top);
-   * the launches that belong to another tab are left to that tab's own primary button. Shared by every tab: the problem of the day;
-   * the favourites (openings and traps) on the two tabs they cover. Without favourites, the problem of the day is primary on “Ouvertures”.
+   * “Ateliers” hub, central card: it follows the workshop tab. The tab's own launch is the only primary button (centred, on top);
+   * the launches that belong to another tab are left to that tab's own primary button. Shared by every tab: the problem of the day and the
+   * time trial (attached to no tab); the favourites (openings and traps) on the two tabs they cover. Without favourites, the problem of the day is primary on “Ouvertures”.
    */
   function atelierActions() {
     const launch = (moves: ReviewMove[], kind: "puzzle" | "endgame") => { if (moves.length) launchBankSession(moves, kind); };
@@ -630,15 +630,16 @@ function TrainingCenter({ active = true, sessionRequest = null, onOpenGame, onBa
           <button type="button" className="primary-button" title={L("Séance mixte de finales fondamentales", "Mixed session of fundamental endgames")} disabled={!endgameBank || sessionActive}
             onClick={() => launch(endgameMoves(), "endgame")}><Crown size={16} aria-hidden="true" />{L("Finales", "Endgames")} · {ENDGAME_SESSION_SIZE}</button>
         </div>;
-      others = [dailyButton()];
+      others = [rushButton(), dailyButton()];
     } else if (tab === "traps") {
       main = <div className="training-home-actions is-main">{trapsButton(true)}</div>;
-      others = [myTrainingButton(), dailyButton()];
+      others = [myTrainingButton(), rushButton(), dailyButton()];
     } else if (favorites) {
       main = <div className="training-home-actions is-main">{myTrainingButton(true)}</div>;
-      others = [dailyButton()];
+      others = [rushButton(), dailyButton()];
     } else {
       main = <div className="training-home-actions is-main">{dailyButton(true)}</div>;
+      others = [rushButton()];
     }
     return <>
       {main}
