@@ -78,25 +78,25 @@
 .coach-avatar[data-mood="sleeping"] .coach-robot-blink { transform: none !important; }
 /* He is thinking: the eye looks up (to the upper left), with no other animation. */
 .coach-avatar[data-robot][data-mood="thinking"] .coach-knight-eye { transform: translate(-1.3px, -1.7px); }
-/* PROTOTYPES of the thinking animation (gallery `?galahad`, `data-think` on the avatar): to be replaced by the one that is kept. */
-/* A, scan: the narrowed eye glides left and right, like a sensor sweeping the board. */
-.coach-avatar[data-robot][data-mood="thinking"][data-think="scan"] .coach-knight-eye { animation: think-scan 2.6s ease-in-out infinite; }
-@keyframes think-scan { 0%, 12% { transform: translate(-1.8px, -.4px) scaleY(.7); } 50%, 62% { transform: translate(.9px, -.4px) scaleY(.7); } 100% { transform: translate(-1.8px, -.4px) scaleY(.7); } }
-/* B, hmm: the head tilts, the eye looks up, wanders to the other side, blinks slowly, then comes back. */
-.coach-avatar[data-robot][data-mood="thinking"][data-think="hmm"] .coach-knight { animation: think-hmm-head 4.2s ease-in-out infinite; }
-.coach-avatar[data-robot][data-mood="thinking"][data-think="hmm"] .coach-knight-eye { animation: think-hmm-eye 4.2s ease-in-out infinite; }
-@keyframes think-hmm-head { 0%, 100% { rotate: 0deg; translate: 0 0; } 18%, 55% { rotate: -5deg; translate: 0 -.5px; } 75% { rotate: 2deg; translate: 0 0; } }
-@keyframes think-hmm-eye { 0%, 100% { transform: translate(0, 0) scaleY(1); } 18%, 40% { transform: translate(-1.4px, -1.6px) scaleY(.85); } 50% { transform: translate(-.2px, -1.6px) scaleY(.1); } 58%, 72% { transform: translate(.6px, -1.5px) scaleY(.85); } }
-/* C, calculation: the eye hops from one point to another like a gaze going through variations, each hop with a quick squeeze. */
-.coach-avatar[data-robot][data-mood="thinking"][data-think="calc"] .coach-knight-eye { animation: think-calc 3s steps(1, end) infinite; }
-@keyframes think-calc { 0% { transform: translate(-1.6px, -1.4px) scaleY(.8); } 16% { transform: translate(.2px, -1.8px) scaleY(.8); } 33% { transform: translate(-.9px, .2px) scaleY(.8); } 50% { transform: translate(.8px, -.5px) scaleY(.8); } 66% { transform: translate(-1.7px, -.2px) scaleY(.8); } 83% { transform: translate(-.2px, -1.2px) scaleY(.8); } }
-.coach-avatar[data-robot][data-mood="thinking"][data-think="calc"] .coach-robot-blink { animation: think-calc-squeeze 3s linear infinite; }
-@keyframes think-calc-squeeze { 0%, 14.5%, 31.5%, 48.5%, 64.5%, 81.5%, 100% { transform: scale(1, 1); } 16%, 33%, 50%, 66%, 83% { transform: scale(1, .15); } }
-/* D, glow: the eye stays raised and breathes (swells and shines), the head slowly bobs, nothing else. */
-.coach-avatar[data-robot][data-mood="thinking"][data-think="glow"] .coach-knight-eye { transform: translate(-1.3px, -1.6px); animation: think-glow 1.8s ease-in-out infinite; }
-.coach-avatar[data-robot][data-mood="thinking"][data-think="glow"] .coach-knight { animation: think-glow-head 3.6s ease-in-out infinite; }
-@keyframes think-glow { 0%, 100% { transform: translate(-1.3px, -1.6px) scale(1); filter: brightness(1); } 50% { transform: translate(-1.3px, -1.6px) scale(1.18, 1.3); filter: brightness(1.5) drop-shadow(0 0 1.4px var(--iris)); } }
-@keyframes think-glow-head { 0%, 100% { translate: 0 0; rotate: 0deg; } 50% { translate: 0 -.6px; rotate: -1.5deg; } }
+/* PROTOTYPES of the thinking animation (gallery `?galahad`, `data-think` on the avatar): the eye stays where it is; to be replaced by the one that is kept. */
+.coach-avatar[data-robot][data-mood="thinking"][data-think] .coach-knight-eye { transform: none; }
+/* E, ring: the engraved ring becomes a single arc that turns quickly around the plate, like a loading indicator. */
+.coach-avatar[data-robot][data-mood="thinking"][data-think="ring"] .coach-ring { stroke-dasharray: 24 64; stroke-linecap: round; animation-duration: 1.5s; }
+/* F, nod: the head nods slowly twice, then rests. */
+.coach-avatar[data-robot][data-mood="thinking"][data-think="nod"] .coach-knight { animation: think-nod 3.6s ease-in-out infinite; }
+@keyframes think-nod { 0%, 62%, 100% { rotate: 0deg; translate: 0 0; } 12%, 36% { rotate: 5deg; translate: 0 .9px; } 24%, 48% { rotate: -1deg; translate: 0 -.2px; } }
+/* G, thought dots: three dots of growing size light up one after the other above the head, like a thought bubble. */
+.coach-think { position: absolute; z-index: 1; top: -9px; right: 4%; width: 28px; height: 22px; pointer-events: none; }
+.coach-think i { position: absolute; border-radius: 50%; background: var(--coach-tint, var(--iris)); box-shadow: 0 0 0 1px rgb(0 0 0 / .35); opacity: .15; animation: think-dot 2.4s ease-in-out infinite; }
+.coach-think i:nth-child(1) { left: 0; bottom: 0; width: 4px; height: 4px; }
+.coach-think i:nth-child(2) { left: 8px; bottom: 6px; width: 6px; height: 6px; animation-delay: .3s; }
+.coach-think i:nth-child(3) { left: 17px; bottom: 11px; width: 9px; height: 9px; animation-delay: .6s; }
+@keyframes think-dot { 0%, 100% { opacity: .15; transform: scale(.8); } 25%, 60% { opacity: 1; transform: scale(1); } 85% { opacity: .15; transform: scale(.8); } }
+/* H, murmur: the muzzle moves in small irregular movements, as if he were mumbling to himself, with a very slight bob of the head. */
+.coach-avatar[data-robot][data-mood="thinking"][data-think="murmur"] .coach-mouth { stroke-width: .4px; animation: think-murmur 1.9s ease-in-out infinite; }
+.coach-avatar[data-robot][data-mood="thinking"][data-think="murmur"] .coach-knight { animation: think-murmur-head 1.9s ease-in-out infinite; }
+@keyframes think-murmur { 0%, 100% { transform: scaleY(.14); } 10% { transform: scaleY(.8); } 20% { transform: scaleY(.2); } 32% { transform: scaleY(.6); } 42% { transform: scaleY(.14); } 66% { transform: scaleY(.14); } 74% { transform: scaleY(.9); } 86% { transform: scaleY(.25); } }
+@keyframes think-murmur-head { 0%, 100% { translate: 0 0; } 10%, 32%, 74% { translate: 0 .35px; } 20%, 42%, 86% { translate: 0 0; } }
 .coach-avatar[data-robot][data-mood="happy"] .coach-knight-eye { transform: scaleY(1.15); }
 .coach-avatar[data-robot][data-mood="doubtful"] .coach-knight-eye { transform: rotate(5deg) scaleY(.7); }
 .coach-avatar[data-robot][data-mood="angry"] .coach-knight-eye { transform: rotate(-8deg) scaleY(.75); }
