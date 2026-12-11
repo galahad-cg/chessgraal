@@ -1138,9 +1138,8 @@ body.arrow-dragging [data-piece][style*="grabbing"] { opacity: 0 !important; }
 .training-home-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
 /* Workshops with a paused session: the resume row stands apart from the launches under it. */
 .training-home-actions + .training-home-actions { margin-top: 10px; }
-/* Main launch of a workshop tab: full width, on its own row, as wide as the grid of secondary launches under it. */
-.training-home-actions.is-main { width: 100%; max-width: 560px; margin-inline: auto; }
-.training-home-actions.is-main > button { flex: 1 1 100%; }
+/* Main launch of a workshop tab: on its own row, centred, a little wider than a plain button. */
+.training-home-actions.is-main > button { flex: 0 1 auto; min-width: 240px; }
 /* Resume in a workshop panel: full width like the “Mixed session” button it replaces, abandon under it. */
 .training-resume-panel > .training-home-actions { flex-direction: column; align-items: stretch; }
 .training-resume-panel > .training-home-actions > .tertiary-button { align-self: center; }
