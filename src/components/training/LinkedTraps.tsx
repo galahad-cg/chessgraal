@@ -1,12 +1,12 @@
 import { useSessionState } from "../../hooks/useSessionState";
-import { ChevronDown, ChevronRight, Star } from "lucide-react";
+import { ChevronDown, ChevronRight } from "lucide-react";
 import FavoriteButton from "./FavoriteButton";
 import { L } from "../../lib/hints/core";
 import { trapText } from "../../lib/trapsEn";
 import type { Trap } from "../../lib/traps";
 
 /**
- * The traps set from an opening's lines, for either side, each with its star (a star puts it in “My favourites”).
+ * The traps set from an opening's lines, for either side, each with its flame (a flame puts it in “My favourites”).
  * Folded unless `defaultOpen`; `nested`: drawn inside the opening's own block, under its row.
  */
 export default function LinkedTraps({ traps, hearted, onToggle, onToggleAll, defaultOpen = false, nested = false, memoryKey = null, varied = false }: {
@@ -31,10 +31,12 @@ export default function LinkedTraps({ traps, hearted, onToggle, onToggleAll, def
       </button>
       {open && (
         <div className="theme-group-body">
-          <div className="theme-group-idea-row">
-            <p className="theme-group-idea">{L("Une étoile ajoute le piège à Mes favoris.", "A star adds the trap to My favourites.")}</p>
-            {onToggleAll && traps.length > 1 && <button type="button" className="tertiary-button" onClick={() => onToggleAll(traps.map((trap) => trap.id), !all)}>{all ? L("Tout retirer", "Remove all") : L("Tout mettre en favori", "Star all")}<Star size={16} aria-hidden="true" /></button>}
-          </div>
+          <p className="theme-group-idea">{L("Une flamme ajoute le piège à Mes favoris.", "A flame adds the trap to My favourites.")}</p>
+          {/* Like a “select all” above a column: the same flame as the rows', right above theirs. */}
+          {onToggleAll && traps.length > 1 && <div className="linked-traps-all">
+            <span>{all ? L("Tout retirer des favoris", "Remove all from favourites") : L("Tout mettre en favori", "Star all")}</span>
+            <FavoriteButton trap on={all} name={L("tous les pièges de la liste", "all the traps in the list")} onToggle={() => onToggleAll(traps.map((trap) => trap.id), !all)} />
+          </div>}
           <div className="training-queue">
             {traps.map((trap) => (
               <article key={trap.id} className="training-queue-item">
@@ -43,7 +45,7 @@ export default function LinkedTraps({ traps, hearted, onToggle, onToggleAll, def
                   <span>{trap.side === "w" ? L("Blancs", "White") : L("Noirs", "Black")}</span>
                 </div>
                 <div className="training-queue-actions">
-                  <FavoriteButton on={hearted.includes(trap.id)} name={trapText(trap).name} onToggle={() => onToggle(trap.id)} />
+                  <FavoriteButton trap on={hearted.includes(trap.id)} name={trapText(trap).name} onToggle={() => onToggle(trap.id)} />
                 </div>
               </article>
             ))}
