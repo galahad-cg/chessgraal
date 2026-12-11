@@ -7,6 +7,7 @@ import { MoveStripBar, lineStripItems } from "../MoveStrip";
 import CoachSays from "./CoachSays";
 import { isTypingTarget } from "../../lib/keyboard";
 import { useSettings } from "../../hooks/useSettings";
+import { useSettledFavorites } from "../../hooks/useSettledFavorites";
 import { useBoardSound } from "../../hooks/useBoardSound";
 import { useMoveInput } from "../../hooks/useMoveInput";
 import { useSquareAnnotations } from "../../hooks/useSquareAnnotations";
@@ -117,6 +118,8 @@ export default function OpeningLearner({ stage = null, busy = false, focus = nul
   const chooseVary = (next: boolean) => { setVary(next); saveOpeningVary(next); };
   const [session, setSession] = useState<Session | null>(null);
   const [drilling, setDrilling] = useState<false | Scope>(false);
+  // The list keeps its order while hearts are given or removed (see useSettledFavorites).
+  const listed = useSettledFavorites(favorites, `${search}|${selected?.family.id ?? ""}|${drilling ? 1 : 0}|${session ? 1 : 0}`);
   const { annotatedSquares, toggleSquareAnnotation, clearAnnotations } = useSquareAnnotations();
   const { playBoardSound } = useBoardSound(true, 1.0);
   const lease = useRef<EngineLease | null>(null);
@@ -469,7 +472,7 @@ allowDragging: userTurn,
   const matches = (family: BookFamily) => plain(family.id).includes(query) || plain(openingName(family.id)).includes(query);
   // The favourites come first (those worth a review before the others, each group alphabetical), each with its side and variation; their family is not listed a second time.
   const byName = (a: BookFamily, b: BookFamily) => openingName(a.id).localeCompare(openingName(b.id), undefined, { sensitivity: "base" });
-  const hearted = favorites.openings.flatMap((favorite) => {
+  const hearted = listed.openings.flatMap((favorite) => {
     const family = all.find((candidate) => candidate.id === favorite.family);
     return family && (!query || matches(family)) ? [{ family, favorite }] : [];
   }).sort((a, b) => Number(openingToReview(b.favorite, study, now)) - Number(openingToReview(a.favorite, study, now))
@@ -486,7 +489,7 @@ allowDragging: userTurn,
   const others = (query ? all.filter(matches) : all.filter((family) => FEATURED.has(family.id) || dueFor(family, null)))
     .sort((a, b) => Number(Boolean(dueFor(b, null))) - Number(Boolean(dueFor(a, null))))
     // The collections of defences are not openings: they have their own block above the list (a hearted one stays among the favourites).
-    .filter((family) => !family.collection && !favorites.openings.some((favorite) => favorite.family === family.id));
+    .filter((family) => !family.collection && !listed.openings.some((favorite) => favorite.family === family.id));
   const shown: { family: BookFamily; favorite: OpeningFavorite | null }[] = [...hearted, ...others.map((family) => ({ family, favorite: null }))].slice(0, 60);
   const toggle = (favorite: OpeningFavorite) => setFavorites(toggleOpeningFavorite(favorite));
   const toggleTrap = (id: string) => setFavorites(toggleTrapFavorite(id));
@@ -554,15 +557,18 @@ allowDragging: userTurn,
         <>
           {!families && <p className="training-footnote" role="status">{L("Chargement des ouvertures…", "Loading the openings…")}</p>}
           <div className="training-queue">
-            {shown.map(({ family, favorite }) => {
-              const mine: OpeningFavorite = favorite ?? { color: familySide(family), family: family.id, variation: null };
-              const due = dueFor(family, favorite);
+            {shown.map(({ family, favorite: listedFavorite }) => {
+              // The row keeps its place; its heart follows the favourites as they are now.
+              const favorite = (listedFavorite ? favorites.openings.find((candidate) => favoriteId(candidate) === favoriteId(listedFavorite)) : favorites.openings.find((candidate) => candidate.family === family.id)) ?? null;
+              const shownFavorite = favorite ?? listedFavorite;
+              const mine: OpeningFavorite = shownFavorite ?? { color: familySide(family), family: family.id, variation: null };
+              const due = dueFor(family, shownFavorite);
               return (
-                <div key={favorite ? favoriteId(favorite) : family.id} className="opening-group">
+                <div key={listedFavorite ? favoriteId(listedFavorite) : family.id} className="opening-group">
                 <article className="training-queue-item">
                   <div>
                     <strong>{openingName(family.id)}</strong>
-                    <span>{favorite ? `${camp(favorite.color)} · ${variationLabel(favorite.variation)}` : family.collection ? L(`tu joues 1.${family.collection} · ${family.variations.length} défenses au hasard`, `you play 1.${family.collection} · ${family.variations.length} defences at random`) : `${family.lines.length} ${L("lignes", "lines")}`}{statusText(family)}</span>
+                    <span>{shownFavorite ? `${camp(shownFavorite.color)} · ${variationLabel(shownFavorite.variation)}` : family.collection ? L(`tu joues 1.${family.collection} · ${family.variations.length} défenses au hasard`, `you play 1.${family.collection} · ${family.variations.length} defences at random`) : `${family.lines.length} ${L("lignes", "lines")}`}{statusText(family)}</span>
                   </div>
                   <div className="training-queue-actions">
                     <FavoriteButton on={Boolean(favorite)} name={openingName(family.id)} onToggle={() => toggle(mine)} />

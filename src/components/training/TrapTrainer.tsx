@@ -28,6 +28,7 @@ import { frenchSan } from "../../lib/reviewFormat";
 import { withPieceReturn } from "../../lib/pieceReturn";
 import ChoiceChips from "../ChoiceChips";
 import FavoriteButton from "./FavoriteButton";
+import { useSettledFavorites } from "../../hooks/useSettledFavorites";
 import MyTraining, { DrillEntry, type Scope } from "./MyTraining";
 import { loadFavorites, toggleTrapFavorite } from "../../lib/favorites";
 
@@ -52,6 +53,8 @@ export default function TrapTrainer({ stage = null, busy = false, autoStart = fa
   const [listSide, setListSide] = useState<"w" | "b">("w");
   const [session, setSession] = useState<Session | null>(null);
   const [drilling, setDrilling] = useState<false | Scope>(false);
+  // The list keeps its order while hearts are given or removed (see useSettledFavorites).
+  const listed = useSettledFavorites(favorites, `${listSide}|${drilling ? 1 : 0}|${session ? 1 : 0}`);
   useEffect(() => {
     if (!autoStart) return;
     onStarted?.();
@@ -350,7 +353,7 @@ export default function TrapTrainer({ stage = null, busy = false, autoStart = fa
 
   const learned = TRAPS.filter((trap) => progress[trap.id]?.clean).length;
   // Hearted traps first: those worth a review, then the others, each group alphabetical; the rest keeps the book's order.
-  const favoriteRank = (trap: Trap) => favorites.traps.includes(trap.id) ? (trapToReview(trap, progress) ? 0 : 1) : 2;
+  const favoriteRank = (trap: Trap) => listed.traps.includes(trap.id) ? (trapToReview(trap, progress) ? 0 : 1) : 2;
   const byFavorite = (a: Trap, b: Trap) => favoriteRank(a) - favoriteRank(b) || (favoriteRank(a) < 2 ? trapText(a).name.localeCompare(trapText(b).name, undefined, { sensitivity: "base" }) : 0);
   return (
     <div className="theme-exercises">
