@@ -1614,7 +1614,7 @@ details.settings-column[open]::details-content { block-size: auto; }
   .exercise-panel-workspace .review-live-board { width: 100%; margin: 0; border-radius: 0; }
   /* Same board (--pos-board-top) and same avatar → board gap (16 px) as in Position: Galahad does not jump from one tab to the other. */
   .exercise-panel-workspace { --coach-pad: calc(var(--edge, 8px) * .75 + 2px); } /* same Galahad inset as Review/Position (8 px when the board is full width, 2 px when it is narrower than the screen) */
-  .exercise-panel-workspace .coach-chat { order: -3; box-sizing: border-box; height: var(--coach-slot); margin: 0; padding: 6px var(--coach-pad) 16px; justify-content: flex-end; overflow: clip; overflow-clip-margin: 24px; }
+  .exercise-panel-workspace .coach-chat { order: -3; box-sizing: border-box; height: var(--coach-slot); margin: 0; padding: 6px var(--coach-pad) 12px; /* 12 px: the slot is 4 px shorter than the Review's (36 vs 32 px band), the avatar stays at the Review's height */ justify-content: flex-end; overflow: clip; overflow-clip-margin: 24px; }
   .exercise-panel-workspace .coach-message:not(.plain) { --coach-gap: 12px; display: flex; flex: 1 1 0; align-items: flex-end; min-height: 0; overflow: visible; }
   .exercise-panel-workspace .coach-message:not(.plain) .coach-avatar { position: relative; flex: 0 0 auto; width: 68px; height: 68px; }
   .exercise-panel-workspace .coach-message:not(.plain) .coach-bubble { flex: 1 1 0; min-width: 0; max-width: none; max-height: 100%; overflow-y: auto; padding: 9px 12px 10px; scrollbar-width: thin; }
@@ -2629,6 +2629,14 @@ button.step-button:not(#_):disabled { opacity: .35; cursor: not-allowed; }
   .exercise-panel-workspace .calc-session.trap-session > .trap-heading p { max-width: 100%; line-height: 1.2; }
   /* Favourites: the name and the side (already the board's orientation and the bottom label) are not worth a band: Galahad takes it back, his bubble no longer cuts off the end-of-round text. */
   .exercise-panel-workspace .calc-session.drill-session > .trap-heading { display: none; }
+  /* Short phone (--board-top at its 140 px floor): the 96 px minimum pushed the board 24 px below the Review's. Galahad keeps his exact slot, his avatar
+     sits 4 px above the name band and a long bubble may rise into the empty right half of the “‹” row (overflow-clip-margin). Like under 740 px, the top
+     evaluation bar has no room left beside him (it crossed his head in the timed puzzle). */
+  @media (max-height: 840px) {
+    .exercise-panel-workspace .review-live-workspace:has(.trap-session:not(.opening-session, .drill-session)) > .review-eval-bar { display: none; }
+    .exercise-panel-workspace .review-live-workspace:has(.trap-session:not(.opening-session, .drill-session)) .coach-chat { min-height: calc(var(--board-top) - 68px); padding-bottom: 4px; }
+    .exercise-panel-workspace .review-live-workspace:has(.trap-session:not(.opening-session, .drill-session)) .coach-message:not(.plain) .coach-bubble { max-height: calc(100% + 24px); }
+  }
   /* The player banner above the board (36 px) replaces the 32 px band, so the board sits where the other screens have it (42 px + --board-top). */
   .exercise-panel-workspace .review-live-workspace:has(.drill-session) .coach-chat { flex-basis: calc(var(--board-top) - 36px); max-height: calc(var(--board-top) - 36px); }
 }
