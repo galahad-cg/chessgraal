@@ -422,7 +422,7 @@ export default function PositionCoach({ info, coachStyle, white, thinking = fals
   return (
     <div className="coach-chat position-coach" role="log" aria-live="polite" aria-label={tr("position.coachLog")}>
       {playedText !== null && (
-        <CoachBubble key="coach" silent={mute} pondering={thinking && !reaction} tone={tone} verdict={reaction ? undefined : badge ?? verdict} avatarStyle={coachStyle} white={white} mood={reaction?.mood} speech={speaks && !mute && playedText && !isMateText(playedText) ? playedText : undefined} lateSpeech={speaks && !mute && !isMateText(playedText) ? playedTail : undefined} avatarAction={mute ? undefined : avatarAction} remember>
+        <CoachBubble key="coach" silent={mute} tone={tone} verdict={reaction ? undefined : badge ?? verdict} avatarStyle={coachStyle} white={white} mood={reaction?.mood} speech={speaks && !mute && playedText && !isMateText(playedText) ? playedText : undefined} lateSpeech={speaks && !mute && !isMateText(playedText) ? playedTail : undefined} avatarAction={mute ? undefined : avatarAction} remember>
           <TypedLines lead={opening} lines={[playedText, ...tablebaseText, ...(followUp ? [followUp] : []), ...bestLines]} note={motif} delta={delta} />
         </CoachBubble>
       )}

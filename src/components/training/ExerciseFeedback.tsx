@@ -499,7 +499,7 @@ export type CoachAvatarAction = {
 /** Size of the last bubble that held text: a bubble without text (resting dots) keeps it, so the layout does not jump from one move to the next. */
 let lastTextBubbleSize: { width: number; height: number } | null = null;
 
-export function CoachBubble({ bare = false, keepSize = false, silent = false, tone = "neutral", verdict, typing = false, asleep: sleeping = false, avatarStyle = "merlin", white = false, mood, speech, lateSpeech, avatarAction, remember = false, pondering = false, children }: { /** Avatar alone, no bubble at all (nothing to say yet). */ bare?: boolean; /** The bubble without text (dots) keeps the size of the last bubble that had some. */ keepSize?: boolean; /** Galahad is thinking (thought bubble) while his text stays displayed. */ pondering?: boolean; tone?: CoachTone; verdict?: string | null; typing?: boolean; asleep?: boolean; avatarStyle?: CoachStyle; white?: boolean; mood?: CoachMood; /** Galahad reacts without a word: the bubble stays, with resting dots in place of the text. */ silent?: boolean; speech?: string; lateSpeech?: string; avatarAction?: CoachAvatarAction; remember?: boolean; children?: ReactNode }) {
+export function CoachBubble({ bare = false, keepSize = false, silent = false, tone = "neutral", verdict, typing = false, asleep: sleeping = false, avatarStyle = "merlin", white = false, mood, speech, lateSpeech, avatarAction, remember = false, children }: { /** Avatar alone, no bubble at all (nothing to say yet). */ bare?: boolean; /** The bubble without text (dots) keeps the size of the last bubble that had some. */ keepSize?: boolean; tone?: CoachTone; verdict?: string | null; typing?: boolean; asleep?: boolean; avatarStyle?: CoachStyle; white?: boolean; mood?: CoachMood; /** Galahad reacts without a word: the bubble stays, with resting dots in place of the text. */ silent?: boolean; speech?: string; lateSpeech?: string; avatarAction?: CoachAvatarAction; remember?: boolean; children?: ReactNode }) {
   const { coachVoice } = useSettings();
   const bubbleRef = useRef<HTMLDivElement>(null);
   const holdsSize = silent || bare || (keepSize && typing);
@@ -620,7 +620,7 @@ export function CoachBubble({ bare = false, keepSize = false, silent = false, to
     return () => { window.removeEventListener("resize", place); window.removeEventListener("scroll", place, true); message?.removeEventListener("animationend", place); observer?.disconnect(); };
   }, [hintShown]);
   // Expression of the eye: deduced from the move's class (inaccuracy → sceptical, mistake → annoyed, blunder → furious, as in the exercise), otherwise from the tone (success → delighted); imposed if `mood` is given; asleep takes precedence over everything.
-  const expression: CoachMood = asleep ? "sleeping" : typing || pondering ? "thinking" : mood ?? moodForVerdict(verdict, tone);
+  const expression: CoachMood = asleep ? "sleeping" : typing ? "thinking" : mood ?? moodForVerdict(verdict, tone);
   // Mate or victory: Galahad first reads his bubble; the animation starts only a moment after the end of writing.
   const [writing, setWriting] = useState(0);
   const reportWriting = useCallback((delta: number) => setWriting((n) => n + delta), []);
