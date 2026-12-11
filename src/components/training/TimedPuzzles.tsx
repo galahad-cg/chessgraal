@@ -10,7 +10,7 @@ import { useSettings } from "../../hooks/useSettings";
 import { useBoardSound } from "../../hooks/useBoardSound";
 import { useMoveInput } from "../../hooks/useMoveInput";
 import { useSquareAnnotations } from "../../hooks/useSquareAnnotations";
-import { BASE_BOARD_OPTIONS, boardIsMeasurable } from "../../lib/boardTheme";
+import { BASE_BOARD_OPTIONS, boardIsMeasurable, canDragSideToMove } from "../../lib/boardTheme";
 import { boardPiecesForTheme } from "../../lib/boardPieces";
 import { soundKindForMove } from "../../lib/boardSound";
 import { matedKingSquare } from "../../lib/exerciseSequence";
@@ -196,7 +196,8 @@ export default function TimedPuzzles({ puzzles, rating, best, stage, onBack, onE
           pieces,
           position: fen,
           boardOrientation: orientation,
-          allowDragging: userTurn,
+allowDragging: userTurn,
+          canDragPiece: canDragSideToMove(fen),
           showAnimations: boardIsMeasurable("puzzle"),
           squareStyles,
           onPieceDrag: ({ square }) => { clearAnnotations(); if (square) input.showLegalMoves(square); },

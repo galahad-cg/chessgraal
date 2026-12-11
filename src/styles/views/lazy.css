@@ -1623,9 +1623,10 @@ details.settings-column[open]::details-content { block-size: auto; }
     .exercise-panel-workspace .coach-engine, .exercise-panel-workspace .coach-note-extra { font-size: var(--fs-s); line-height: 1.3; margin-top: 2px; padding-top: 2px; }
   }
   .exercise-panel-workspace .live-inspector-heading { margin: 8px 8px 0; }
-  /* The controls are inset by 8 px from the board (like the title above): stuck to the screen's edges, they were hard to touch. */
+  /* The controls are inset like the player strips and the title (--edge: 8 px when the board takes the screen's width, 0 when it is narrower): stuck to the screen's edges, they were hard to touch; inside a narrower board, they would not line up with it. */
   /* 2 px below: the panel clips what overflows it, and the buttons' relief is a 2 px shadow under them. */
-  .exercise-panel-workspace .exercise-actions { margin: 8px 8px 2px; }
+  .exercise-panel-workspace .exercise-actions { margin: 8px var(--edge, 8px) 2px; }
+  .exercise-panel-workspace .review-live-player { padding-inline: var(--edge, 8px); box-sizing: border-box; }
   /* Tightened controls (no keyboard shortcut); the finished exercise keeps Retry and the “Next” buttons, on two rows at most — Galahad's row gives up space. */
   .exercise-panel-workspace .exercise-actions { gap: 6px; }
   .exercise-panel-workspace .exercise-actions > button { min-height: var(--tap-xs); padding: 5px 10px; font-size: var(--fs-s); }
@@ -2596,7 +2597,7 @@ button.step-button:not(#_):disabled { opacity: .35; cursor: not-allowed; }
 /* Exercise and trap move strips: same look as the Review and Position bars (no dark card, no top line, the strip and the arrows sit on the page; the exercise's bar lines up with the board). */
 @media (max-width: 900px), (pointer: coarse) and ((max-width: 999.98px) or (not (min-aspect-ratio: 6/5))) {
   .exercise-panel-workspace .review-live-controls.move-strip-bar { border-top: 0; background: none; box-shadow: none; padding: 4px var(--edge, 8px) 10px; }
-  .exercise-panel-workspace .exercise-actions > .move-strip-bar { margin-inline: -8px; }
+  .exercise-panel-workspace .exercise-actions > .move-strip-bar { margin-inline: calc(-1 * var(--edge, 8px)); }
   .exercise-panel-workspace .calc-session > .move-strip-bar { padding-inline: 10px; }
 }
 /* Very short screens: the board, the heading and the bar no longer fit under the coach: the heading (also shown on the trap list) gives way. */

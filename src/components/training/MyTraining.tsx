@@ -14,7 +14,7 @@ import { useBoardSound } from "../../hooks/useBoardSound";
 import { useIdleStage } from "../../hooks/useIdleStage";
 import { useMoveInput } from "../../hooks/useMoveInput";
 import { useSquareAnnotations } from "../../hooks/useSquareAnnotations";
-import { BASE_BOARD_OPTIONS, boardIsMeasurable } from "../../lib/boardTheme";
+import { BASE_BOARD_OPTIONS, boardIsMeasurable, canDragSideToMove } from "../../lib/boardTheme";
 import { soundKindForMove } from "../../lib/boardSound";
 import { isTypingTarget } from "../../lib/keyboard";
 import { matedKingSquare } from "../../lib/exerciseSequence";
@@ -238,7 +238,8 @@ export default function MyTraining({ stage = null, backLabel, onExit, onBack, sc
           pieces,
           position: shownFen,
           boardOrientation: orientation,
-          allowDragging: userTurn,
+allowDragging: userTurn,
+          canDragPiece: canDragSideToMove(shownFen),
           showAnimations: boardIsMeasurable("drill"),
           squareStyles,
           onPieceDrag: ({ square }) => { clearAnnotations(); if (square) input.showLegalMoves(square); },

@@ -10,7 +10,7 @@ import { useSettings } from "../../hooks/useSettings";
 import { useBoardSound } from "../../hooks/useBoardSound";
 import { useMoveInput } from "../../hooks/useMoveInput";
 import { useSquareAnnotations } from "../../hooks/useSquareAnnotations";
-import { BASE_BOARD_OPTIONS, boardIsMeasurable } from "../../lib/boardTheme";
+import { BASE_BOARD_OPTIONS, boardIsMeasurable, canDragSideToMove } from "../../lib/boardTheme";
 import { soundKindForMove } from "../../lib/boardSound";
 import { matedKingSquare } from "../../lib/exerciseSequence";
 import { VerdictBadge } from "../review/BoardOverlays";
@@ -351,7 +351,8 @@ export default function OpeningLearner({ stage = null, busy = false, focus = nul
           pieces,
           position: shownFen,
           boardOrientation: orientation,
-          allowDragging: userTurn,
+allowDragging: userTurn,
+          canDragPiece: canDragSideToMove(shownFen),
           showAnimations: boardIsMeasurable("opening"),
           squareStyles,
           onPieceDrag: ({ square }) => { clearAnnotations(); if (square) input.showLegalMoves(square); },

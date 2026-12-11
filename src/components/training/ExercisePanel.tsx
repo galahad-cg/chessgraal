@@ -15,7 +15,7 @@ import { L } from "../../lib/hints/core";
 import { useIsMobile, useTouchGestures } from "../../lib/mobile";
 import type { ReactNode } from "react";
 import { Chessboard } from "react-chessboard";
-import { BASE_BOARD_OPTIONS, boardIsMeasurable } from "../../lib/boardTheme";
+import { BASE_BOARD_OPTIONS, boardIsMeasurable, canDragSideToMove } from "../../lib/boardTheme";
 import { useSettings } from "../../hooks/useSettings";
 import { hintSquareStyles, interactionSquareStyles, lastMoveFromFen, lastMoveSquareStyles, mergeSquareStyles } from "../../lib/lastMove";
 import { useSquareAnnotations } from "../../hooks/useSquareAnnotations";
@@ -492,7 +492,7 @@ hintLevel={hintLevel}
               allowDragging: (inputEnabled || predicting !== null) && !cue && !termShown && !(arrowsOnly && !touch),
               allowDrawingArrows: !arrowsOnly,
               // Opponent question: only his pieces can be dragged (to draw the arrow), yours do not move.
-              canDragPiece: ({ square }) => !asksQuestion || (square !== null && isAskPiece(square)),
+              canDragPiece: asksQuestion ? ({ square }) => square !== null && isAskPiece(square) : canDragSideToMove(fen),
               allowDragOffBoard: false,
               showAnimations: boardIsMeasurable("exercise"),
               squareStyles: termShown ? lastMoveSquareStyles(lastMoveFromFen(termShown.fen, termShown.uci)) : cue ? {} : predictInput.selectedSquare ? mergeSquareStyles(hintedSquareStyles, interactionSquareStyles([], predictInput.selectedSquare, predictInput.legalTargets, predictInput.captureTargets)) : askInput.selectedSquare ? mergeSquareStyles(hintedSquareStyles, interactionSquareStyles([], askInput.selectedSquare, askTargets, askInput.captureTargets)) : candidates.input.selectedSquare ? mergeSquareStyles(hintedSquareStyles, interactionSquareStyles([], candidates.input.selectedSquare, candidates.input.legalTargets, candidates.input.captureTargets)) : hintedSquareStyles,

@@ -1,5 +1,4 @@
 import type { ReactNode } from "react";
-import KeyCap from "../KeyCap";
 import { ActionIcon } from "./ExerciseFeedback";
 import { L } from "../../lib/hints/core";
 
@@ -23,7 +22,6 @@ export default function HintButton({ given, total, solution = false, disabled, t
       <ActionIcon name={solution ? "solution" : "hint"} />
       {`${L("Indice", "Hint")} ${given}/${total}`}
       {suffix}
-      <KeyCap>I</KeyCap>
     </button>
   );
 }

@@ -54,6 +54,9 @@ export function boardIsMeasurable(id: BoardId): boolean {
  */
 export type BoardId = "review" | "position" | "exercise" | "trap" | "opening" | "puzzle" | "drill";
 
+/** `canDragPiece` of the training boards: only the pieces of the side to move can be picked up (the opponent's cannot, as on any chess site). */
+export const canDragSideToMove = (fen: string) => ({ piece }: { piece: { pieceType: string } }): boolean => piece.pieceType[0] === (fen.split(" ")[1] ?? "w");
+
 /** Options common to all the application's boards (Review, Position, exercises). */
 export const BASE_BOARD_OPTIONS = {
   ...BOARD_THEME,
