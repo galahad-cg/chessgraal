@@ -1,5 +1,6 @@
 /** The general idea of the major openings, told by Galahad when learning. The other families have only their name, the expected move and the engine's evaluation. */
-import { L } from "./hints/core";
+import { Chess } from "chess.js";
+import { L, materialOf } from "./hints/core";
 
 const IDEAS: Record<string, [fr: string, en: string]> = {
   "Italian Game": ["Les Blancs visent f7, le point faible des Noirs, avec le fou en c4, et préparent c3 et d4 pour prendre le centre.", "White eyes f7, Black's weak point, with the bishop on c4, and prepares c3 and d4 to take the centre."],
@@ -33,6 +34,24 @@ const IDEAS: Record<string, [fr: string, en: string]> = {
 };
 
 /** The family's idea (Lichess name) in the active language, or null if it is not written. */
+/**
+ * At the end of a line learned by heart, a player who is down material has not blundered: the line is a gambit.
+ * Said once the round is over, so that the missing pawn is not taken for a mistake. Empty when material is level or better,
+ * or when the line stops on a capture (a recapture may be pending: the imbalance is not a sacrifice).
+ */
+export function gambitNote(fen: string, color: "w" | "b", lastSan = ""): string {
+  if (lastSan.includes("x")) return "";
+  let balance: number;
+  try {
+    const chess = new Chess(fen);
+    balance = materialOf(chess, color) - materialOf(chess, color === "w" ? "b" : "w");
+  } catch { return ""; }
+  if (balance > -1) return "";
+  return L(
+    "Tu as donné du matériel exprès : c'est le prix de cette ligne, un gambit. En échange, tu gagnes du temps de développement et l'initiative. L'adversaire peut garder son avantage s'il se défend bien : ce n'est pas une erreur de ta part.",
+    "You gave up material on purpose: that is the price of this line, a gambit. In return you gain development time and the initiative. Your opponent may keep the extra material if they defend well: it is not a mistake on your part.");
+}
+
 export function openingIdea(family: string): string | null {
   const idea = IDEAS[family];
   return idea ? L(idea[0], idea[1]) : null;

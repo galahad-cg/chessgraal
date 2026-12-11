@@ -26,7 +26,7 @@ import { L } from "../../lib/hints/core";
 import { givenMove } from "../../lib/hints/moveIdea";
 import { loadFavorites, type Favorites } from "../../lib/favorites";
 import { openingName } from "../../lib/openings";
-import { openingIdea } from "../../lib/openingIdeas";
+import { gambitNote, openingIdea } from "../../lib/openingIdeas";
 import { buildFamilies, loadOpeningLines, loadOpeningStudy, nameAt, nodeAt, recordOpeningStudy, withCollections, type BookFamily } from "../../lib/openingBook";
 import { loadTrapProgress, recordTrapResult } from "../../lib/traps";
 import { paradeNote, trapText } from "../../lib/trapsEn";
@@ -300,7 +300,7 @@ allowDragging: userTurn,
       : L(`${play.errors} erreur(s) ou indice(s) : ${item.kind === "trap" ? "il" : "elle"} reviendra plus souvent.`, `${play.errors} mistake(s) or hint(s): it will come back more often.`);
     const name = roundName(play);
     const text = item.kind === "opening"
-      ? `${L(`C’était : ${name}.`, `That was: ${name}.`)} ${outcome} ${openingIdea(item.favorite.family) ?? ""}`
+      ? `${L(`C’était : ${name}.`, `That was: ${name}.`)} ${outcome} ${openingIdea(item.favorite.family) ?? ""} ${gambitNote(fens[steps.length], color, steps[steps.length - 1]?.san)}`
       : parade
         ? `${L(`C’était : ${name}, mais l’adversaire a paré avec ${parade.reply}.`, `That was: ${name}, but your opponent defended with ${parade.reply}.`)} ${outcome} ${paradeNote(item.trap, parade.reply)}`
         : `${L(`C’était : ${name}. Le coup fautif de l’adversaire : ${item.trap.moves[item.trap.mistakePly]}?.`, `That was: ${name}. Your opponent’s faulty move: ${item.trap.moves[item.trap.mistakePly]}?.`)} ${outcome}`;
