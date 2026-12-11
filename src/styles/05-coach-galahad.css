@@ -47,10 +47,8 @@
 :root { --sleep: color-mix(in srgb, var(--c-acc) 38%, #8d9199); }
 .coach-message.asleep { --coach-tint: var(--sleep); }
 .coach-avatar > svg { transition: filter 2.4s ease; }
-/* Falling asleep: no `hue-rotate` (animated, it made the avatar go through yellow then green before blue); the night blue is a veil that fades in. */
+/* Falling asleep: no `hue-rotate` (animated, it made the avatar go through yellow then green before blue), and no veil over the plate either: the bubble and the avatar share the same frame, only the knight dims. */
 .coach-avatar[data-mood="sleeping"] > svg { filter: brightness(.7) saturate(.5) sepia(.15); }
-.coach-avatar::after { content: ""; position: absolute; inset: 0; border-radius: 50%; background: color-mix(in srgb, color-mix(in srgb, var(--sleep) 60%, #000) 40%, transparent); opacity: 0; pointer-events: none; transition: opacity 2.4s ease; }
-.coach-avatar[data-mood="sleeping"]::after { opacity: 1; }
 .coach-avatar[data-mood="sleeping"] .coach-lid-top { transform: translateY(1.8px); }
 .coach-avatar[data-mood="sleeping"] .coach-lid-bottom { transform: translateY(-2.4px); }
 .coach-avatar[data-mood="sleeping"] .coach-ring { animation-duration: 90s; }
