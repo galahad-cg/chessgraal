@@ -465,9 +465,10 @@ allowDragging: userTurn,
   const dueFor = (family: BookFamily, favorite: OpeningFavorite | null) =>
     dueList.find((entry) => entry.family.id === family.id && (!favorite || entry.variation === favorite.variation)) ?? dueList.find((entry) => entry.family.id === family.id) ?? null;
   // Families with a review due come first, even outside the featured ones.
-  const others = (query ? all.filter(matches) : all.filter((family) => FEATURED.has(family.id) || family.collection || dueFor(family, null)))
-    .sort((a, b) => Number(Boolean(b.collection)) - Number(Boolean(a.collection)) || Number(Boolean(dueFor(b, null))) - Number(Boolean(dueFor(a, null))))
-    .filter((family) => !favorites.openings.some((favorite) => favorite.family === family.id));
+  const others = (query ? all.filter(matches) : all.filter((family) => FEATURED.has(family.id) || dueFor(family, null)))
+    .sort((a, b) => Number(Boolean(dueFor(b, null))) - Number(Boolean(dueFor(a, null))))
+    // The collections of defences are not openings: they have their own block above the list (a hearted one stays among the favourites).
+    .filter((family) => !family.collection && !favorites.openings.some((favorite) => favorite.family === family.id));
   const shown: { family: BookFamily; favorite: OpeningFavorite | null }[] = [...hearted, ...others.map((family) => ({ family, favorite: null }))].slice(0, 60);
   const toggle = (favorite: OpeningFavorite) => setFavorites(toggleOpeningFavorite(favorite));
   const toggleTrap = (id: string) => setFavorites(toggleTrapFavorite(id));
@@ -493,6 +494,21 @@ allowDragging: userTurn,
       {/* The search stays right under the counters: its place does not depend on how many favourites or reviews there are. */}
       {!selected && <SearchField value={search} onChange={setSearch} label={L("Chercher une ouverture", "Search an opening")} placeholder={L("Chercher parmi toutes les ouvertures…", "Search among all openings…")} clearLabel={L("Effacer la recherche", "Clear the search")} />}
       {!selected && !query && <DrillEntry favorites={favorites} kind="openings" busy={busy} onStart={setDrilling} />}
+      {!selected && !query && all.some((family) => family.collection) && (
+        <div className="training-queue">
+          <article className="training-queue-item" style={{ flexWrap: "wrap" }}>
+            <div style={{ flex: "1 1 220px" }}>
+              <strong>{L("Contre une défense au hasard", "Against a random defence")}</strong>
+              <span>{L("Tu joues le premier coup des Blancs : l'adversaire choisit sa défense.", "You play White's first move: the opponent picks the defence.")}</span>
+            </div>
+            <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+              {all.filter((family) => family.collection).map((family) => (
+                <button key={family.id} type="button" className="secondary-button" disabled={busy} onClick={() => { setListColor("w"); setSelected({ family, variation: null }); }}><Play size={16} aria-hidden="true" />1.{family.collection}</button>
+              ))}
+            </div>
+          </article>
+        </div>
+      )}
       {selected ? (
         <div className="training-queue">
           <article className="training-queue-item is-selected" style={{ flexWrap: "wrap" }}>
