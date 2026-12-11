@@ -140,3 +140,28 @@ describe("Replies to 1.e4", () => {
     expect(nodeAt(drill[0].tree, ["e4", "c5"])?.uniform).toBeUndefined();
   });
 });
+
+describe("Replies to 1.d4", () => {
+  const book = withCollections(buildFamilies([
+    line("Queen's Gambit Declined", "d4 d5 c4 e6"),
+    line("Queen's Gambit Declined", "d4 Nf6 c4 e6"),
+    line("King's Indian Defense", "d4 Nf6 c4 g6"),
+    line("Dutch Defense", "d4 f5 g3 Nf6"),
+    line("Italian Game", "e4 e5 Nf3 Nc6 Bc4 Bc5"),
+    line("French Defense", "e4 e6 d4 d5"),
+  ]));
+  const collection = book.find((family) => family.collection === "d4")!;
+
+  it("keeps, for each defence, the lines that start with its own first reply, and leaves the 1.e4 collection alone", () => {
+    expect(collection.variations.map((variation) => [variation.id, variation.lines.length])).toEqual([["Queen's Gambit Declined", 1], ["King's Indian Defense", 1], ["Dutch Defense", 1]]);
+    expect(collection.variations[0].lines[0].moves[1]).toBe("d5");
+    expect(book.filter((family) => family.collection).map((family) => family.collection)).toEqual(["e4", "d4"]);
+  });
+  it("draws the first reply evenly among the defences", () => {
+    const drill = drillItems({ openings: [{ color: "w" as const, family: collection.id, variation: null }], traps: [] }, book, {}, {}, 0);
+    expect(drill.map((item) => item.color)).toEqual(["w"]);
+    const seen = new Set<string>();
+    for (let step = 0; step < 30; step += 1) seen.add(opponentMove(startRound(drill[0]), ["d4"], () => step / 30)!);
+    expect([...seen].sort()).toEqual(["Nf6", "d5", "f5"]);
+  });
+});

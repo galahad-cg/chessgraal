@@ -142,7 +142,7 @@ export default function MyTraining({ stage = null, backLabel, onExit, onBack, sc
   const shownFen = fens[view];
   useEffect(() => { setBrowse(null); }, [play?.round, play?.number]);
   const stepRef = useRef<(delta: number) => void>(() => {});
-  // The defence drawn last round when the favourite is the collection “Replies to 1.e4”: not drawn twice in a row.
+  // The defence drawn last round when the favourite is a collection (“Replies to 1.e4”, “Replies to 1.d4”): not drawn twice in a row.
   const lastDefense = useRef<string | null>(null);
   stepRef.current = (delta) => {
     const target = Math.min(steps.length, Math.max(0, view + delta));

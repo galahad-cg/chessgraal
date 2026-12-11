@@ -27,22 +27,34 @@ export const familyOf = (name: string): string => name.split(": ")[0];
 export const variationOf = (name: string): string => (name.split(": ")[1] ?? "").split(", ")[0];
 
 export type BookVariation = { id: string; lines: BookLine[] };
-/** `collection`: not an opening of the database but a set of them (“Replies to 1.e4”), played from White only. */
-export type BookFamily = { id: string; lines: BookLine[]; variations: BookVariation[]; collection?: true };
+/** `collection`: not an opening of the database but a set of them (“Replies to 1.e4”, “Replies to 1.d4”), played from White only; holds the move White opens with. */
+export type BookFamily = { id: string; lines: BookLine[]; variations: BookVariation[]; collection?: "e4" | "d4" };
 
-/** The collection of the defences to 1.e4: the user plays 1.e4, the opponent draws one of these families, evenly. */
 export const REPLIES_TO_E4 = "Replies to 1.e4";
-export const E4_DEFENSES: readonly string[] = ["Italian Game", "Sicilian Defense", "French Defense", "Caro-Kann Defense", "Scandinavian Defense"];
+export const REPLIES_TO_D4 = "Replies to 1.d4";
+/**
+ * The collections of the defences to White's first move: the user plays it, the opponent draws one of these families, evenly.
+ * `reply`: the defence's first move, where its family also holds lines with another one (the Queen's Gambit Declined with 1…Nf6).
+ * Each defence answers 1.d4 differently: the first reply is what is drawn, so two defences never share it.
+ */
+const COLLECTIONS: readonly { id: string; move: "e4" | "d4"; defenses: readonly { family: string; reply?: string }[] }[] = [
+  { id: REPLIES_TO_E4, move: "e4", defenses: ["Italian Game", "Sicilian Defense", "French Defense", "Caro-Kann Defense", "Scandinavian Defense"].map((family) => ({ family })) },
+  { id: REPLIES_TO_D4, move: "d4", defenses: [
+    { family: "Queen's Gambit Declined", reply: "d5" }, { family: "King's Indian Defense", reply: "Nf6" }, { family: "Dutch Defense", reply: "f5" },
+    { family: "Benoni Defense", reply: "c5" }, { family: "Englund Gambit", reply: "e5" },
+  ] },
+];
 
 /** The families of the database plus the collections made from them (each defence is a variation of its collection). */
 export function withCollections(families: readonly BookFamily[]): BookFamily[] {
-  const variations = E4_DEFENSES.flatMap((id) => {
-    const family = families.find((candidate) => candidate.id === id);
-    const lines = family?.lines.filter((line) => line.moves[0] === "e4") ?? [];
-    return lines.length ? [{ id, lines }] : [];
+  const collections = COLLECTIONS.flatMap(({ id, move, defenses }): BookFamily[] => {
+    const variations = defenses.flatMap(({ family, reply }) => {
+      const lines = families.find((candidate) => candidate.id === family)?.lines.filter((line) => line.moves[0] === move && (!reply || line.moves[1] === reply)) ?? [];
+      return lines.length ? [{ id: family, lines }] : [];
+    });
+    return variations.length < 2 ? [] : [{ id, lines: variations.flatMap((variation) => variation.lines), variations, collection: move }];
   });
-  if (variations.length < 2) return [...families];
-  return [{ id: REPLIES_TO_E4, lines: variations.flatMap((variation) => variation.lines), variations, collection: true }, ...families];
+  return [...collections, ...families];
 }
 
 /** Families sorted from the most populated (hence the most studied) to the least; variations likewise. */

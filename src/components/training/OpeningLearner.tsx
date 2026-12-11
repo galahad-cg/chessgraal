@@ -113,7 +113,7 @@ export default function OpeningLearner({ stage = null, busy = false, focus = nul
   const { annotatedSquares, toggleSquareAnnotation, clearAnnotations } = useSquareAnnotations();
   const { playBoardSound } = useBoardSound(true, 1.0);
   const lease = useRef<EngineLease | null>(null);
-  // The defence drawn last time in a collection (“Replies to 1.e4”): not drawn twice in a row.
+  // The defence drawn last time in a collection (“Replies to 1.e4”, “Replies to 1.d4”): not drawn twice in a row.
   const lastDefense = useRef<string | null>(null);
   const judging = useRef(0);
 
@@ -496,7 +496,7 @@ allowDragging: userTurn,
           <article className="training-queue-item is-selected" style={{ flexWrap: "wrap" }}>
             <div style={{ flex: "1 1 220px" }}>
               <strong>{openingName(selected.family.id)} · {camp(listColor)}</strong>
-              <span>{selected.family.collection ? L("Tu joues 1.e4 : l'adversaire choisit une défense au hasard (jamais la même deux fois de suite) et Galahad ne l'annonce pas avant son premier coup. Choisis une variante pour t'entraîner contre une seule défense.", "You play 1.e4: the opponent picks a defence at random (never the same twice in a row) and Galahad does not announce it before the first reply. Pick a variation to train against a single defence.") : openingIdea(selected.family.id) ?? L(`${selected.family.lines.length} lignes dans la base : Galahad annonce le nom, le coup attendu et l'évaluation de Stockfish.`, `${selected.family.lines.length} lines in the base: Galahad gives the name, the expected move and Stockfish's evaluation.`)}</span>
+              <span>{selected.family.collection ? L(`Tu joues 1.${selected.family.collection} : l'adversaire choisit une défense au hasard (jamais la même deux fois de suite) et Galahad ne l'annonce pas avant son premier coup. Choisis une variante pour t'entraîner contre une seule défense.`, `You play 1.${selected.family.collection}: the opponent picks a defence at random (never the same twice in a row) and Galahad does not announce it before the first reply. Pick a variation to train against a single defence.`) : openingIdea(selected.family.id) ?? L(`${selected.family.lines.length} lignes dans la base : Galahad annonce le nom, le coup attendu et l'évaluation de Stockfish.`, `${selected.family.lines.length} lines in the base: Galahad gives the name, the expected move and Stockfish's evaluation.`)}</span>
             </div>
             {!selected.family.collection && <div style={{ display: "grid", gap: 4, flex: "1 1 100%" }}>
               <span>{L("Ton camp", "Your side")}</span>
@@ -540,7 +540,7 @@ allowDragging: userTurn,
                 <article className="training-queue-item">
                   <div>
                     <strong>{openingName(family.id)}</strong>
-                    <span>{favorite ? `${camp(favorite.color)} · ${variationLabel(favorite.variation)}` : family.collection ? L(`tu joues 1.e4 · ${family.variations.length} défenses au hasard`, `you play 1.e4 · ${family.variations.length} defences at random`) : `${family.lines.length} ${L("lignes", "lines")}`}{statusText(family)}</span>
+                    <span>{favorite ? `${camp(favorite.color)} · ${variationLabel(favorite.variation)}` : family.collection ? L(`tu joues 1.${family.collection} · ${family.variations.length} défenses au hasard`, `you play 1.${family.collection} · ${family.variations.length} defences at random`) : `${family.lines.length} ${L("lignes", "lines")}`}{statusText(family)}</span>
                   </div>
                   <div className="training-queue-actions">
                     <FavoriteButton on={Boolean(favorite)} name={openingName(family.id)} onToggle={() => toggle(mine)} />

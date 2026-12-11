@@ -89,6 +89,7 @@ export function theoryExitNote({ name, continuations }: OpeningMatch, byPlayer: 
 const FRENCH_FAMILIES: Record<string, string> = {
   "Sicilian Defense": "Défense sicilienne",
   "Replies to 1.e4": "Réponses à 1.e4",
+  "Replies to 1.d4": "Réponses à 1.d4",
   "Ruy Lopez": "Partie espagnole (Ruy Lopez)",
   "French Defense": "Défense française",
   "Queen's Gambit Declined": "Gambit dame refusé",
