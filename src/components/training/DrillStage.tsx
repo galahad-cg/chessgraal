@@ -9,7 +9,7 @@ export const DrillPlayerSlots = createContext<{ top: HTMLElement | null; bottom:
 
 /**
  * A drill's board in the shared board slot (`stage`), plus the same “White / Black” banners with the captured pieces
- * as on an exercise, Review or Position board: the pieces are deduced from the position shown.
+ * as on an exercise, Review or Position board: the pieces are deduced from the position shown. Without a board in the stage (the workshop home, before any drill), no banner either.
  */
 export function DrillStage({ stage, board, fen, orientation }: { stage: HTMLElement | null; board: ReactNode; fen: string; orientation: "white" | "black" }) {
   const slots = useContext(DrillPlayerSlots);
@@ -19,7 +19,7 @@ export function DrillStage({ stage, board, fen, orientation }: { stage: HTMLElem
   const banner = (color: "w" | "b") => <ReviewPlayerProfile name={color === "w" ? tr("position.sideWhite") : tr("position.sideBlack")} color={color} captured={captured} />;
   return <>
     {stage && createPortal(board, stage)}
-    {slots.top && createPortal(banner(topColor), slots.top)}
-    {slots.bottom && createPortal(banner(bottomColor), slots.bottom)}
+    {stage && slots.top && createPortal(banner(topColor), slots.top)}
+    {stage && slots.bottom && createPortal(banner(bottomColor), slots.bottom)}
   </>;
 }
