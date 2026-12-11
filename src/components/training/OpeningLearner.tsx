@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
-import { createPortal } from "react-dom";
+import { DrillStage } from "./DrillStage";
 import { Chess } from "chess.js";
 import { FastForward, Flag, Play, RotateCcw } from "lucide-react";
 import { Chessboard } from "react-chessboard";
@@ -399,7 +399,7 @@ export default function OpeningLearner({ stage = null, busy = false, focus = nul
       : finished ? "" : userTurn ? (inBook ? L(`Coup ${Math.floor(session.sans.length / 2) + 1} : joue la théorie`, `Move ${Math.floor(session.sans.length / 2) + 1}: play the book`) : L("À toi de jouer", "Your move")) : L("L'adversaire joue…", "Your opponent is playing…");
     return (
       <div className="theme-exercises calc-session trap-session opening-session">
-        {stage && createPortal(board, stage)}
+        <DrillStage stage={stage} board={board} fen={shownFen} orientation={orientation} />
         <div className="training-card-heading trap-heading">
           <div>
             <h3>{openingName(family.id)}</h3>
@@ -474,7 +474,7 @@ export default function OpeningLearner({ stage = null, busy = false, focus = nul
 
   return (
     <div className="theme-exercises">
-      {stage && createPortal(board, stage)}
+      <DrillStage stage={stage} board={board} fen={shownFen} orientation={orientation} />
       <div className="training-card-heading"><div>
         <h3>{L("Apprendre une ouverture", "Learn an opening")}</h3>
         <p>{L("Joue la théorie d'une ouverture avec les Blancs ou les Noirs : l'adversaire répond, Galahad commente, puis Stockfish prend le relais.", "Play the theory of an opening as White or Black: your opponent answers, Galahad comments, then Stockfish takes over.")}</p>

@@ -63,6 +63,7 @@ import { SESSION_STORAGE_KEY, readSessions, sessionEnd, type SessionRecord } fro
 import { rememberReminderWeakness, resyncTrainingReminder } from "../../lib/trainingReminder";
 import { SegmentedControl } from "../SegmentedControl";
 import { SessionStrip, SessionStripSlot } from "./SessionStrip";
+import { DrillPlayerSlots } from "./DrillStage";
 
 const WEEKLY_GOAL = 50;
 const FOCUS_ICON: Record<string, typeof Crown> = { endgame: Crown, opening: BookOpen };
@@ -114,6 +115,10 @@ function TrainingCenter({ active = true, sessionRequest = null, onOpenGame, onBa
   /** Location, in the large zone on the left, where the Traps workshop places its board. */
   const [calcStage, setCalcStage] = useState<HTMLElement | null>(null);
   const [stripSlot, setStripSlot] = useState<HTMLElement | null>(null);
+  // Banner slots above and below the workshops board (drills portal their “White / Black” banners and captured pieces into them).
+  const [topPlayerSlot, setTopPlayerSlot] = useState<HTMLElement | null>(null);
+  const [bottomPlayerSlot, setBottomPlayerSlot] = useState<HTMLElement | null>(null);
+  const playerSlots = useMemo(() => ({ top: topPlayerSlot, bottom: bottomPlayerSlot }), [topPlayerSlot, bottomPlayerSlot]);
   const [lastBilan, setLastBilan] = useState<BilanId>(() => { const saved = readSavedTab(); return isBilan(saved) ? saved : "progress"; });
   useEffect(() => {
     // An exercise needs the move it was opened from: it is not restored.
@@ -568,7 +573,7 @@ function TrainingCenter({ active = true, sessionRequest = null, onOpenGame, onBa
       </div>}
       {sessionActive && <SessionStrip wording={L("Exercice ", "Exercise ")} now={sessionOffset + sessionIndex + 1} total={sessionOffset + sessionItems.length} extra={sessionMove && <span className="session-wording">{sessionMove.puzzle ? ` · ${L("Problème", "Puzzle")} ${sessionMove.puzzle.rating}` : sessionMove.endgame ? ` · ${L("Finale", "Endgame")} ${ENDGAME_GOAL_LABELS[sessionMove.endgame.goal].toLowerCase()}` : sessionMove.repertoire ? ` · ${L("Répertoire", "Repertoire")}` : ` · ${L("Niveau", "Level")} ${difficultyOf({ classification: sessionMove.classification, cpLoss: sessionMove.cpLoss, missedMate: sessionMove.tacticalMotifs?.some((motif) => motif.type === "missed-mate") })}`}</span>} />}
       <div className="inspector-session-slot" ref={setStripSlot} />
-      <div className="inspector-tab-content training-inspector-content" role="tabpanel"><SessionStripSlot.Provider value={stripSlot}>{tabContent}</SessionStripSlot.Provider></div>
+      <div className="inspector-tab-content training-inspector-content" role="tabpanel"><SessionStripSlot.Provider value={stripSlot}><DrillPlayerSlots.Provider value={playerSlots}>{tabContent}</DrillPlayerSlots.Provider></SessionStripSlot.Provider></div>
     </aside>;
   }
 
@@ -745,6 +750,8 @@ function TrainingCenter({ active = true, sessionRequest = null, onOpenGame, onBa
               orientation="white"
               noEvalBar={learning}
               masked
+              top={<div className="drill-player-slot" ref={setTopPlayerSlot} />}
+              bottom={<div className="drill-player-slot" ref={setBottomPlayerSlot} />}
               panelLabel={inspectorTab === "traps" ? L("Plateau des pièges d’ouverture", "Opening traps board") : learning ? L("Plateau d’apprentissage des ouvertures", "Opening learning board") : L("Plateau d’entraînement", "Training board")}
               board={(learning && learningRun) || (inspectorTab === "puzzles" && timedRun)
                 ? <div className="calc-stage-slot" ref={setCalcStage} />

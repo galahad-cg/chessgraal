@@ -1,4 +1,5 @@
 import { useContext, useEffect, useMemo, useRef, useState } from "react";
+import { DrillStage } from "./DrillStage";
 import { createPortal } from "react-dom";
 import { SessionStrip, SessionStripSlot } from "./SessionStrip";
 import { Chess } from "chess.js";
@@ -255,7 +256,7 @@ export default function MyTraining({ stage = null, backLabel, onExit, onBack, sc
     const clean = results.filter((result) => result.errors === 0).length;
     return (
       <div className="theme-exercises">
-        {stage && createPortal(board, stage)}
+        <DrillStage stage={stage} board={board} fen={shownFen} orientation={orientation} />
         <div className="training-card-heading"><div>
           <h3>{L("Série terminée", "Series over")}</h3>
           <p>{L(`${clean} sans faute sur ${results.length}.`, `${clean} flawless out of ${results.length}.`)}</p>
@@ -280,7 +281,7 @@ export default function MyTraining({ stage = null, backLabel, onExit, onBack, sc
   if (!play) {
     return (
       <div className="theme-exercises">
-        {stage && createPortal(board, stage)}
+        <DrillStage stage={stage} board={board} fen={shownFen} orientation={orientation} />
         <p className="training-footnote" role="status">{families ? L("Aucun favori jouable.", "No playable favourite.") : L("Préparation de ta série…", "Preparing your series…")}</p>
       </div>
     );
@@ -316,7 +317,7 @@ export default function MyTraining({ stage = null, backLabel, onExit, onBack, sc
 
   return (
     <div className="theme-exercises calc-session trap-session drill-session">
-      {stage && createPortal(board, stage)}
+      <DrillStage stage={stage} board={board} fen={shownFen} orientation={orientation} />
       {stripSlot && createPortal(<SessionStrip wording={L("Manche ", "Round ")} now={play.number} total={DRILL_ROUNDS} />, stripSlot)}
       <div className="training-card-heading trap-heading">
         <div>

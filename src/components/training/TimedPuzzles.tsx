@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
-import { createPortal } from "react-dom";
+import { DrillStage } from "./DrillStage";
 import { Chess } from "chess.js";
 import { Flag, RotateCcw } from "lucide-react";
 import { Chessboard } from "react-chessboard";
@@ -237,7 +237,7 @@ export default function TimedPuzzles({ puzzles, rating, best, stage, onBack, onE
     const why = reason === "time" ? L("Temps écoulé.", "Time is up.") : reason === "errors" ? L(`${TIMED_MAX_ERRORS} erreurs : partie terminée.`, `${TIMED_MAX_ERRORS} mistakes: run over.`) : reason === "empty" ? L("Plus de problème dans la banque.", "No more puzzles in the bank.") : L("Partie abandonnée.", "Run abandoned.");
     return (
       <div className={frame}>
-        {stage && createPortal(board, stage)}
+        <DrillStage stage={stage} board={board} fen={fen} orientation={orientation} />
         {heading}
         <CoachSays
           text={`${why} ${L(`${run.score} problème${run.score > 1 ? "s" : ""} résolu${run.score > 1 ? "s" : ""}.`, `${run.score} puzzle${run.score > 1 ? "s" : ""} solved.`)}${isRecord ? L(" Nouveau record !", " New record!") : ""}`}
@@ -260,7 +260,7 @@ export default function TimedPuzzles({ puzzles, rating, best, stage, onBack, onE
   const side = run.move.color === "w" ? L("Les Blancs", "White") : L("Les Noirs", "Black");
   return (
     <div className={frame}>
-      {stage && createPortal(board, stage)}
+      <DrillStage stage={stage} board={board} fen={fen} orientation={orientation} />
       {heading}
       {/* Not read aloud: the next problem arrives before the voice would finish. */}
       <CoachSays

@@ -1429,7 +1429,6 @@ details.settings-column[open]::details-content { block-size: auto; }
   .game-review-layout .review-live-workspace > *, .game-review-layout .review-live-inspector > *, .game-review-layout .inspector-coach-tab > *, .game-review-layout .review-live-workspace::before { flex: 0 0 100%; min-width: 0; }
   .game-review-layout .inspector-coach-tab > :not(.position-coach) { flex-basis: calc(100% - 28px); }
   .game-review-layout .coach-chat.position-coach { flex: 0 0 100%; }
-  .exercise-panel-workspace .review-live-player { display: none; }
   /* Review: the two players (name, rating, material, clock) stay on a compact line above and below the board. */
   .game-review-layout .review-live-player { flex: 0 0 32px; min-height: var(--tap-xs); padding: 0 var(--edge, 8px); margin: 0; }
   .game-review-layout .review-live-player:not(.bottom-player), .game-review-layout .review-live-player.bottom-player { margin: 0; }
@@ -1911,7 +1910,7 @@ details.settings-column[open]::details-content { block-size: auto; }
   .position-layout:not(.game-review-layout) .review-live-workspace .review-eval-bar.flipped .review-eval-label.white-side { left: auto; right: 0; text-align: right; top: 0; bottom: 0; }
   .position-layout:not(.game-review-layout) .review-live-workspace .review-eval-bar.flipped .review-eval-label.black-side { right: auto; left: 0; text-align: left; top: 0; bottom: 0; }
   /* No margin above the tabs: it would show the panel's light background as a strip. */
-  /* The “Black / White” banners (no clock or rating here) are useless on a phone: the room goes back to the board and Galahad. */
+  /* The “Black / White” banners (no clock or rating here) are useless on a phone Position screen, which has no room for them: it goes back to the board and Galahad. */
   .position-layout .review-live-player { display: none; }
   .position-layout.catalogue-open .review-live-workspace > .review-eval-bar { display: none; }
   .review-layout.position-layout.catalogue-open .review-live-workspace { padding-top: var(--pos-tabs-h); }
@@ -2107,7 +2106,10 @@ details.settings-column[open]::details-content { block-size: auto; }
   }
   /* Training and Review set their board 42 px under --board-top (“‹ Session” / “‹ Summary” line above): Position does the same so that the board does not jump from one screen to another. */
   .review-layout.position-layout { --pos-board-top: calc(var(--board-top) + 42px); }
-  .exercise-panel-workspace.review-layout.highlights-mode .review-live-workspace { --coach-slot: var(--board-top); }
+  /* The exercise has one more row than the Review (session pill, 32 px + 4 px gap): Galahad gives it up so that the board starts at the same top as in the Review. */
+  .exercise-panel-workspace.review-layout.highlights-mode .review-live-workspace { --coach-slot: max(104px, calc(var(--board-top) - 36px)); }
+  /* The “Exercise N/M” pill already says where the session stands: the thin gauge beside it is dropped on a phone. */
+  .exercise-panel-workspace .inspector-session .training-session-progress { display: none; }
   /* Review: Galahad's place (84 to 144 px) gives up what is needed so that the board starts at this same top (eval bar 24 px and player name 32 px above). */
   .app-shell:has(.review-layout) .review-layout.game-review-layout.review-tab-coup .review-live-workspace:not([data-eval-bar="top"]) { grid-template-rows: auto minmax(0, calc(var(--board-top) - 32px)) auto minmax(auto, 1fr) auto auto auto auto; }
   .app-shell:has(.review-layout) .review-layout.game-review-layout.review-tab-coup .review-live-workspace[data-eval-bar="top"] { grid-template-rows: auto minmax(0, calc(var(--board-top) - 56px)) auto minmax(auto, 1fr) auto auto auto auto; }
@@ -2366,6 +2368,7 @@ button.step-button:not(#_):disabled { opacity: .35; cursor: not-allowed; }
 }
 :root[data-app-scheme="light"] .position-tag-badge { color: color-mix(in srgb, var(--app-green) 62%, #000); }
 /* Edit: the pieces are placed around the board (Black above, White below, swapped when it is flipped), in the usual places of the player names. */
+.drill-player-slot { display: contents; }
 .review-live-player:has(> .position-palette) { flex: 0 0 auto; min-height: 0; width: min(100%, var(--board-size, 100%)); }
 .review-live-player > .position-palette { width: 100%; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 0; }
 .review-live-player > .position-palette .position-tool { aspect-ratio: auto; height: 44px; padding: 1px; }

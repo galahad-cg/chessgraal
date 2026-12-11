@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
-import { createPortal } from "react-dom";
+import { DrillStage } from "./DrillStage";
 import { Compass, Eye, Play, RotateCcw } from "lucide-react";
 import { Chessboard } from "react-chessboard";
 import InspectorTabs from "../InspectorTabs";
@@ -240,7 +240,7 @@ export default function TrapTrainer({ stage = null, busy = false, autoStart = fa
     };
     return (
       <div className="theme-exercises calc-session trap-session">
-        {stage && createPortal(board, stage)}
+        <DrillStage stage={stage} board={board} fen={shownFen} orientation={orientation} />
         <div className="training-card-heading trap-heading">
           <div>
             <h3>{trapText(trap).name}</h3>
@@ -348,7 +348,7 @@ export default function TrapTrainer({ stage = null, busy = false, autoStart = fa
   const byFavorite = (a: Trap, b: Trap) => favoriteRank(a) - favoriteRank(b) || (favoriteRank(a) < 2 ? trapText(a).name.localeCompare(trapText(b).name, undefined, { sensitivity: "base" }) : 0);
   return (
     <div className="theme-exercises">
-      {stage && createPortal(board, stage)}
+      <DrillStage stage={stage} board={board} fen={shownFen} orientation={orientation} />
       <div className="training-card-heading"><div>
         <h3>{L("Pièges d’ouverture", "Opening traps")}</h3>
         <p>{L("Des lignes courtes où l’adversaire se fait mater (ou perd sa dame) s’il se trompe. Apprends à les jouer, et à les éviter.", "Short lines where your opponent gets mated (or loses their queen) if they go wrong. Learn to play them, and to avoid them.")}</p>
