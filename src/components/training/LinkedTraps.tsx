@@ -28,7 +28,8 @@ export default function LinkedTraps({ traps, hearted, onToggle, onToggleAll, def
           {open ? <ChevronDown size={16} aria-hidden="true" /> : <ChevronRight size={16} aria-hidden="true" />}
           <span className="theme-group-titles">
             <strong>{varied ? L("Pièges de l'ouverture et de ses variantes", "Traps from the opening and its variations") : L("Pièges de cette ouverture", "Traps from this opening")}</strong>
-            <span>{chosen > 0 ? L(`${traps.length} · ${chosen} en favori`, `${traps.length} · ${chosen} in favourites`) : traps.length}</span>
+            {/* Always “starred/total”: the header keeps its height when the stars change. */}
+            <span title={L(`${chosen} en favori sur ${traps.length}`, `${chosen} of ${traps.length} in favourites`)}>{chosen}/{traps.length}</span>
           </span>
         </button>
         {onToggleAll && traps.length > 1 && <FavoriteButton on={all} name={L("tous les pièges de la liste", "all the traps in the list")} onToggle={() => onToggleAll(traps.map((trap) => trap.id), !all)} />}
