@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import { BACKUP_KEYS } from "../lib/backup";
-import { THREAT_READING_KEY, loadThreatReading, missedSignals, recordThreatAnswer,threatAdvice, threatTrend, sessionHabits, sessionHabitsComment, weakestAnswer } from "../lib/threatReading";
+import { THREAT_READING_KEY, loadThreatReading, missedSignals, recordThreatAnswer, sessionHabits, sessionHabitsComment, weakestAnswer } from "../lib/threatReading";
 
 describe("threatReading", () => {
   beforeEach(() => localStorage.clear());
@@ -45,28 +45,11 @@ describe("threatReading", () => {
     expect(missed()).toEqual([]);
   });
 
-  const answers = (...runs: [number, boolean][]) => runs.flatMap(([count, correct]) => Array.from({ length: count }, (_, at) => ({ kind: "calm" as const, correct, at })));
-
-  it("n'annonce pas d'évolution avant 20 réponses", () => {
-    expect(threatTrend(answers([19, true]))).toBeNull();
-  });
-
-  it("compare deux fenêtres égales, de 20 réponses au plus", () => {
-    expect(threatTrend(answers([10, false], [10, true]))).toMatchObject({ window: 10, previous: 0, recent: 100, direction: "better", series: [0, 100] });
-    // 30 answers: windows of 15. 50 answers: the 10 oldest leave the windows of 20.
-    expect(threatTrend(answers([15, true], [15, false]))).toMatchObject({ window: 15, previous: 100, recent: 0, direction: "worse" });
-    expect(threatTrend(answers([10, false], [40, true]))).toMatchObject({ window: 20, previous: 100, recent: 100, direction: "stable" });
-  });
-
-  it("reste stable sous 10 points d'écart", () => {
-    expect(threatTrend(answers([9, true], [11, false], [10, true], [10, false]))?.direction).toBe("stable");
-  });
-
-  it("ne conseille rien avant 5 réponses, puis vise le type le moins bien lu", () => {
+  it("ne vise rien avant 5 réponses, puis le type le moins bien lu", () => {
     const reading = { mate: { right: 0, total: 4 }, capture: { right: 3, total: 5 }, calm: { right: 1, total: 5 } };
-    expect(threatAdvice(reading)).toContain("menaces qui n’existent pas");
-    expect(threatAdvice({ ...reading, calm: { right: 5, total: 5 } })).toContain("prises gagnantes");
-    expect(threatAdvice({ ...reading, capture: { right: 4, total: 5 }, calm: { right: 5, total: 5 } })).toBeNull();
+    expect(weakestAnswer(reading)).toBe("calm");
+    expect(weakestAnswer({ ...reading, calm: { right: 5, total: 5 } })).toBe("capture");
+    expect(weakestAnswer({ ...reading, capture: { right: 4, total: 5 }, calm: { right: 5, total: 5 } })).toBeNull();
   });
 
   it("compte aussi les autres questions sous la même clé, et conseille sur la plus faible", () => {
@@ -78,9 +61,8 @@ describe("threatReading", () => {
     expect(reading.log.map((answer) => answer.kind)).toEqual(["weakness", "refutation", "why"]);
     const tally = (right: number) => ({ right, total: 5 });
     const habits = { mate: tally(5), capture: tally(5), calm: tally(5), weakness: tally(4), refutation: tally(1), why: tally(3) };
-    expect(threatAdvice(habits)).toContain("Sa réponse à ton coup");
-    expect(threatAdvice({ ...habits, refutation: tally(5) })).toContain("nommer le motif");
     expect(weakestAnswer(habits)).toBe("refutation");
+    expect(weakestAnswer({ ...habits, refutation: tally(5) })).toBe("why");
     expect(weakestAnswer({ mate: tally(5), capture: tally(4), calm: tally(5) })).toBeNull();
   });
 

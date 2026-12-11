@@ -1,10 +1,11 @@
 import { useEffect, useState } from "react";
+import { prefersReducedMotion } from "../lib/mobile";
 
 const DURATION_MS = 900;
 const easeOut = (t: number) => 1 - (1 - t) ** 3;
 
 function animationsAllowed() {
-  return typeof window !== "undefined" && typeof window.matchMedia === "function" && typeof window.requestAnimationFrame === "function" && !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  return typeof window !== "undefined" && typeof window.matchMedia === "function" && typeof window.requestAnimationFrame === "function" && !prefersReducedMotion();
 }
 
 /** Number that counts from 0 up to its value (same pace as the gauges). When animation is impossible or unwanted, shows the final value directly. */

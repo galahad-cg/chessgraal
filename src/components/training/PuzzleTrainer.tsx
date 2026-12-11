@@ -1,5 +1,7 @@
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { Shuffle } from "lucide-react";
+import QueueRowOpen from "./QueueRowOpen";
+import SearchField from "../SearchField";
 import { Loader } from "../Loader";
 import TimedPuzzles from "./TimedPuzzles";
 import { L } from "../../lib/hints/core";
@@ -25,12 +27,14 @@ type Props = {
   resume?: ReactNode;
 };
 
+const plain = (text: string) => text.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
 const labelOf = (id: TacticThemeId) => TACTIC_THEMES.find((theme) => theme.id === id)?.label ?? id;
 
 /** Offline bank of tactical problems: a personal rating, sessions mixing reviews and new problems, by theme of your choice. */
 export default function PuzzleTrainer({ busy, onStart, stage = null, onBack, timed, onTimedChange, shortcuts, resume }: Props) {
   const [puzzles, setPuzzles] = useState<Puzzle[] | null>(null);
   const [failed, setFailed] = useState(false);
+  const [search, setSearch] = useState("");
   const [state, setState] = useState(loadPuzzleState);
   // The tab stays mounted during the session: the tracking is read again at the end, otherwise the next session draws the same problems again.
   useEffect(() => { if (!busy) setState(loadPuzzleState()); }, [busy]);
@@ -61,6 +65,9 @@ export default function PuzzleTrainer({ busy, onStart, stage = null, onBack, tim
     if (moves.length) onStart(moves);
   }
 
+  const query = plain(search.trim());
+  const themes = TACTIC_THEMES.filter((theme) => counts.has(theme.id) && (!query || plain(theme.label).includes(query) || plain(theme.idea).includes(query)));
+
   if (timed && puzzles) {
     return <TimedPuzzles puzzles={puzzles} rating={state.rating} best={timedBest} stage={stage} onBack={onBack} onExit={() => onTimedChange(false)} />;
   }
@@ -77,30 +84,32 @@ export default function PuzzleTrainer({ busy, onStart, stage = null, onBack, tim
         <article><span>{L("Joués", "Played")}</span><strong>{state.log.length}</strong></article>
         <article><span>{L("À revoir", "To review")}</span><strong>{due}</strong></article>
       </div>
+      {puzzles && <SearchField className="opening-search" value={search} onChange={setSearch} label={L("Chercher un thème", "Search a theme")} placeholder={L("Chercher un thème…", "Search a theme…")} clearLabel={L("Effacer la recherche", "Clear the search")} />}
       {failed && <div className="training-empty"><p>{L("La banque de problèmes n’a pas pu être chargée. Recharge la page.", "The puzzle bank could not be loaded. Reload the page.")}</p></div>}
       {!failed && !puzzles && <Loader />}
       {puzzles && (
         <>
-          {resume || <button type="button" className="primary-button" disabled={busy} title={L("Séance mixte de problèmes", "Mixed puzzle session")} onClick={() => start(null)}>
+          {!query && resume}
+          {!query && !resume && <button type="button" className="primary-button" disabled={busy} title={L("Séance mixte de problèmes", "Mixed puzzle session")} onClick={() => start(null)}>
             <Shuffle size={16} aria-hidden="true" />{L("Séance mixte", "Mixed session")} · {PUZZLE_SESSION_SIZE}
           </button>}
-          {shortcuts && <div className="training-focus-sessions">{shortcuts}</div>}
-          {weakest && weakest.rate < 0.6 && (
+          {!query && shortcuts && <div className="training-focus-sessions">{shortcuts}</div>}
+          {!query && weakest && weakest.rate < 0.6 && (
             <p className="training-footnote">{L("Point faible : ", "Weakness: ")}{labelOf(weakest.theme).toLowerCase()} ({Math.round(weakest.rate * 100)} % {L(`réussis du premier coup sur ${weakest.played}`, `solved first time out of ${weakest.played}`)}).</p>
           )}
           <div className="training-queue">
-            {TACTIC_THEMES.filter((theme) => counts.has(theme.id)).map(({ id, label, idea }) => {
+            {themes.map(({ id, label, idea }) => {
               const result = results.get(id);
               return (
                 <article key={id} className="training-queue-item">
-                  <div>
+                  <QueueRowOpen label={`${L("Séance aléatoire", "Random session")} · ${label}`} disabled={busy} onClick={() => start(id)}>
                     <strong>{label}</strong>
                     <span>{idea}{result ? ` · ${Math.round(result.rate * 100)} % ${L(`réussis sur ${result.played}`, `solved out of ${result.played}`)}` : ""}</span>
-                  </div>
-                  <button type="button" className="tertiary-button" disabled={busy} title={`${L("Séance aléatoire", "Random session")} · ${label}`} onClick={() => start(id)}><Shuffle size={16} aria-hidden="true" />{L("Aléatoire", "Random")}</button>
+                  </QueueRowOpen>
                 </article>
               );
             })}
+            {query && !themes.length && <p className="training-footnote">{L("Aucun thème de ce nom.", "No theme with that name.")}</p>}
           </div>
         </>
       )}

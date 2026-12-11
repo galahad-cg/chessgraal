@@ -35,6 +35,8 @@ export function splitPgnGames(content: string): string[] {
     try {
       const chess = new Chess();
       chess.loadPgn(chunk);
+      // The import keys the normalised text next: remember it now rather than replay the game a second time.
+      rememberGameKey(normalizePgn(chunk), keyOf(chunk, chess));
       validGames.push(chunk);
     } catch {
       // Ignores invalid PGN games.
@@ -79,19 +81,38 @@ function gameKey(pgn: string): string {
   try {
     const chess = new Chess();
     chess.loadPgn(pgn);
-    const players = `${getHeader(pgn, "White", "")}|${getHeader(pgn, "Black", "")}`.toLowerCase();
-    key = `${players}|${chess.history().join(" ")}`;
+    key = keyOf(pgn, chess);
   } catch {
     key = pgn.trim();
   }
-  if (gameKeys.size >= MAX_GAME_KEYS) gameKeys.clear();
-  gameKeys.set(pgn, key);
+  rememberGameKey(pgn, key);
   return key;
+}
+
+function keyOf(pgn: string, chess: Chess): string {
+  const players = `${getHeader(pgn, "White", "")}|${getHeader(pgn, "Black", "")}`.toLowerCase();
+  return `${players}|${chess.history().join(" ")}`;
+}
+
+function rememberGameKey(pgn: string, key: string): void {
+  if (gameKeys.size >= pruneGameKeysAt) pruneGameKeys();
+  gameKeys.set(pgn, key);
+}
+
+/**
+ * Drops the keys of games no longer in the library (deleted, or imports that were not kept). The library's own keys stay:
+ * clearing them all made a library past the limit replay every game at each search. The next pass waits until the map has doubled.
+ */
+function pruneGameKeys(): void {
+  const kept = new Set(libraryCache?.games.map((game) => game.pgn));
+  for (const pgn of gameKeys.keys()) if (!kept.has(pgn)) gameKeys.delete(pgn);
+  pruneGameKeysAt = Math.max(MIN_PRUNE_AT, gameKeys.size * 2);
 }
 
 /** Keys already computed (replaying each PGN of the library at every search is costly). */
 const gameKeys = new Map<string, string>();
-const MAX_GAME_KEYS = 5000;
+const MIN_PRUNE_AT = 5000;
+let pruneGameKeysAt = MIN_PRUNE_AT;
 
 /** Library game matching this PGN, whatever its formatting. */
 export function findLibraryGame(pgn: string): LibraryGame | undefined {
@@ -109,7 +130,8 @@ export function loadLibrary(): LibraryGame[] {
     try { raw = localStorage.getItem(KEY); } catch { raw = null; }
     if (raw !== null && libraryCache?.raw === raw) return [...libraryCache.games];
 
-    const parsed = readStoredJson(KEY, []);
+    // null fallback: a corrupt text must not be cached as an empty library (pruneOrphanAnalyses relies on it).
+    const parsed = readStoredJson(KEY, null);
 
     if (!Array.isArray(parsed)) return [];
 
@@ -133,9 +155,11 @@ export function loadLibrary(): LibraryGame[] {
  */
 export function pruneOrphanAnalyses(): void {
   try {
+    const games = loadLibrary();
+    // loadLibrary caches only a stored list it could read: anything else means unreadable.
     const raw = localStorage.getItem(KEY);
-    if (raw !== null && !Array.isArray(JSON.parse(raw))) return;
-    const ids = new Set(loadLibrary().map((game) => game.id));
+    if (raw !== null && libraryCache?.raw !== raw) return;
+    const ids = new Set(games.map((game) => game.id));
     const orphans = loadAnalyses().filter((analysis) => !ids.has(analysis.gameId)).map((analysis) => analysis.gameId);
     if (orphans.length > 0) removeAnalyses(orphans);
   } catch {
@@ -144,7 +168,11 @@ export function pruneOrphanAnalyses(): void {
 }
 
 export function saveLibrary(items: LibraryGame[]): void {
-  localStorage.setItem(KEY, JSON.stringify(items));
+  const raw = JSON.stringify(items);
+  localStorage.setItem(KEY, raw);
+  // The next loadLibrary (App reloads after every change) then skips the full re-parse.
+  // Copies: the callers keep the objects they passed (and the added games returned to them).
+  libraryCache = { raw, games: items.map((game) => ({ ...game })) };
 }
 
 export function clearAllData(): void {
@@ -227,7 +255,6 @@ export function removeLibraryDuplicates(hasAnalysis: (gameId: string) => boolean
   return removed.size;
 }
 
-/** Removes the chosen games from the library. Returns the number of games removed. */
 /** Puts back removed games (undoing a deletion); ignores those already present. */
 export function restoreLibraryGames(games: LibraryGame[]): void {
   const current = loadLibrary();
@@ -236,6 +263,7 @@ export function restoreLibraryGames(games: LibraryGame[]): void {
   if (back.length > 0) saveLibrary([...back, ...current]);
 }
 
+/** Removes the chosen games from the library. Returns the number of games removed. */
 export function removeLibraryGames(ids: string[]): number {
   const drop = new Set(ids);
   const games = loadLibrary();

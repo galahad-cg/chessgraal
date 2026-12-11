@@ -78,21 +78,23 @@ export function evaluateMoveClassification(
   const cpLoss = keptMate ? 0 : Math.max(0, Math.min(5000, rawLoss));
   const classification = keptMate ?? classifyMove(expectedLoss, isBest);
 
-  let bestSan: string | undefined;
-  if (bestUci) {
-    try {
-      bestSan = uciToSan(fenBefore, bestUci);
-    } catch {
-      bestSan = undefined;
-    }
-  }
+  // bestSan costs a chess.js construction while most callers (render, review passes) read only the classification: computed on first read.
+  let bestSan: string | undefined | null = null;
 
   return {
     classification,
     cpLoss,
     expectedLoss,
     bestUci,
-    bestSan,
+    get bestSan() {
+      if (bestSan === null) {
+        bestSan = undefined;
+        if (bestUci) {
+          try { bestSan = uciToSan(fenBefore, bestUci); } catch { bestSan = undefined; }
+        }
+      }
+      return bestSan;
+    },
   };
 }
 

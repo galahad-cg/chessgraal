@@ -76,6 +76,19 @@ export function lastMoveSquareStyles(lastMove: LastMove | null, verdict?: string
 
 /** King of the side to move in check: red halo that pulses once then stays fixed as long as the check lasts (`check-glow` animation of styles/, cut by prefers-reduced-motion). Unreadable position: nothing. */
 export function checkSquareStyles(fen: string): Record<string, CSSProperties> {
+  // Called in render by every board (some re-render 4 times a second): remember the last positions rather than rebuild a Chess each time.
+  const known = checkStyles.get(fen);
+  if (known) return known;
+  const styles = computeCheckStyles(fen);
+  if (checkStyles.size >= MAX_CHECK_STYLES) checkStyles.delete(checkStyles.keys().next().value!);
+  checkStyles.set(fen, styles);
+  return styles;
+}
+
+const checkStyles = new Map<string, Record<string, CSSProperties>>();
+const MAX_CHECK_STYLES = 16;
+
+function computeCheckStyles(fen: string): Record<string, CSSProperties> {
   try {
     const chess = new Chess(fen);
     if (!chess.inCheck()) return {};

@@ -80,12 +80,6 @@ export const WEAKNESS_META = Object.fromEntries(
 ) as Record<WeaknessId, WeaknessMeta>;
 
 export const WEAKNESS_ORDER: WeaknessId[] = ["safety", "missed-mate", "calculation", "conversion", "opening", "endgame"];
-const WEAKNESS_IDS = new Set<string>(WEAKNESS_ORDER);
-
-export function isWeaknessId(value: unknown): value is WeaknessId {
-  return typeof value === "string" && WEAKNESS_IDS.has(value);
-}
-
 /** Does the move belong to the category? (a single mistake may fall under several categories). */
 export function matchesWeakness(id: WeaknessId, playerMove: PlayerMove): boolean {
   const { move, phase } = playerMove;

@@ -1,3 +1,4 @@
+@import "./media.css";
 /* Redesigned review space: side navigation + central board + inspector on the right */.app-shell {
   display: grid;
   grid-template-columns: 84px minmax(0, 1fr);
@@ -27,7 +28,7 @@
 .sidebar-footer { display:flex; align-items:center; justify-content:center; align-self:stretch; margin-top:12px; padding:14px 0 2px; border-top:1px solid var(--app-border); }
 .sidebar-footer span { color:var(--c-mut2); font-size: var(--fs-s); font-weight:500; letter-spacing:.02em; }
 .app-view { grid-column:2; grid-row:1; width:100%; min-width:0; min-height:0; overflow:hidden; }
-@media (max-width: 900px), (pointer: coarse) and ((max-width: 999.98px) or (not (min-aspect-ratio: 6/5))) {
+@media (--phone) {
  .app-shell { display:flex; flex-direction:column; box-sizing:border-box; padding-top:env(safe-area-inset-top, 0px); }
  /* Navigation bar at the bottom, tabs spread over the full width with their name. */
  .app-sidebar { order:2; flex:0 0 auto; flex-direction:row; align-items:stretch; gap:0; min-height:0; padding:8px 6px calc(4px + env(safe-area-inset-bottom)); border-right:0; border-top:1px solid var(--c-surf2); }
@@ -51,8 +52,8 @@
 /* The guided tour uses the right rail instead of creating a long section below the board. */
 .app-view { position:relative; }
 /* Old rule of iteration 13 (horizontal tab bar): it overrode the 48px navigation in the Review view. */
-@media (min-width: 901px) and (pointer: fine), (pointer: coarse) and (min-width: 1000px) and (min-aspect-ratio: 6/5) { .app-shell:has(.review-layout) .app-tabs { flex:0 0 auto; min-height:0; } }
-@media (max-height:600px) and (min-width: 901px) and (pointer: fine), (max-height:600px) and (pointer: coarse) and (min-width: 1000px) and (min-aspect-ratio: 6/5) { .sidebar-footer { display:none; } }
+@media (--desktop) { .app-shell:has(.review-layout) .app-tabs { flex:0 0 auto; min-height:0; } }
+@media (max-height: 600px) and (--desktop) { .sidebar-footer { display:none; } }
 /* =========================================================
    ITERATION 22 — Chess.com-style theme (Review view) + neutral side bar
    Palette : fond var(--c-bg), panneaux var(--c-surf) / var(--c-surf2), lignes var(--c-line), vert var(--c-acc).
@@ -70,7 +71,7 @@
 .app-shell:has(.review-layout) { background:var(--app-bg-fx), var(--app-bg); }
 .app-shell:has(.review-layout) .app-view { background:transparent; }
 /* Desktop: the back button floats in the empty margin above the gauge (icon only) instead of cropping 42 px of height from the board. */
-@media (min-width: 901px) and (pointer: fine), (pointer: coarse) and (min-width: 1000px) and (min-aspect-ratio: 6/5) {
+@media (--desktop) {
   /* Board screens (Review, Training): the bar floats so the board keeps its height; the board size leaves the player's name below it. The Review is mounted behind the other tabs, hence the tab test. */
   .app-shell:has(.review-layout) .app-view:is([data-tab="results"], [data-tab="training"]) .back-bar:not(.settings-overlay *) { position:absolute; top:6px; left:12px; z-index:5; min-height:0; padding:0; }
 }
@@ -92,7 +93,7 @@
 .training-session-result { padding:18px 14px; border:1px solid var(--app-green-border); border-radius:var(--app-radius-md); background:var(--app-green-soft); }
 .training-session-result h3 { margin:8px 0; color:var(--c-text); }
 .training-session-result p { margin:0; color:var(--c-text2); font-size: var(--fs-s); line-height:1.55; }
-@media (max-width: 900px), (pointer: coarse) and ((max-width: 999.98px) or (not (min-aspect-ratio: 6/5))) {
+@media (--phone) {
  .training-center { height:100%; padding:0; overflow-y:auto; }
  }
 /* Training page placeholder: it is mounted by TrainingSkeleton only after a delay (a fast load never shows it) and fades in, then keeps the layout of the real page. */
@@ -129,7 +130,7 @@
 .skeleton-line { width:92%; height:12px; }
 .skeleton-line-short { width:68%; }
 /* Desktop: same grid as the real page (gauge, board, panel), centred horizontally and vertically; the board follows the same size rules. */
-@media (min-width: 901px) and (pointer: fine), (pointer: coarse) and (min-width: 1000px) and (min-aspect-ratio: 6/5) {
+@media (--desktop) {
  .skeleton-grid { --board-size:min(900px, max(280px, calc(100dvh - 112px))); display:grid; grid-template-columns:30px minmax(280px, min(60vw, var(--board-size), calc(100% - 446px))) clamp(372px, calc(100% - var(--board-size) - 74px), 460px); justify-content:center; align-items:center; gap:22px; container-type:inline-size; }
  /* The training home shows no evaluation bar, but its column stays reserved: the gauge is invisible so the board keeps the real page's position. */
  .skeleton-gauge { visibility:hidden; width:30px; height:max(280px, min(60vw, var(--board-size), calc(100cqw - 446px))); border-radius: var(--app-radius-xs); }
@@ -138,7 +139,7 @@
  .position-skeleton .skeleton-gauge { visibility:visible; }
 }
 /* Phone and tablet portrait (same breakpoint as the real page): the coach's row on top (a few lines), then the edge-to-edge board. */
-@media (max-width: 900px), (pointer: coarse) and ((max-width: 999.98px) or (not (min-aspect-ratio: 6/5))) {
+@media (--phone) {
  .skeleton-grid { padding-inline:0; }
  /* The phone home has no board: tabs, sub-tabs, start buttons, figures and goals fill the page, as in the real one. */
  .skeleton-gauge, .skeleton-board { display:none; }

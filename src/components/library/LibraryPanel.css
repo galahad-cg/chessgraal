@@ -1,3 +1,4 @@
+@import "../../styles/media.css";
 /* Games: a list of rows, like the rest of the app. Stat tiles, segmented filters, one row per game; colour is reserved for the result, the accent and what is analysed. */
 .library-panel {
   --lib-win: var(--cls-best);
@@ -232,7 +233,7 @@
 .library-reset { margin-top: 10px; min-height: var(--tap-xs); padding: 0 12px; border: 1px solid var(--c-line); border-radius: var(--app-radius-md); background: none; color: var(--c-text2); font: inherit; font-size: var(--fs-s); font-weight: 700; cursor: pointer; }
 .library-reset:hover { border-color: var(--c-acc-line); color: var(--c-text); }
 
-@media (max-width: 1000px), (pointer: coarse) and ((max-width: 999.98px) or (not (min-aspect-ratio: 6/5))) {
+@media (max-width: 1000px), (--phone-touch) {
   .library-panel { padding: 18px 18px 0; }
 }
 
@@ -244,7 +245,7 @@
   .library-open { grid-column: 5; }
 }
 
-@media (max-width: 560px), (pointer: coarse) and ((max-width: 999.98px) or (not (min-aspect-ratio: 6/5))) {
+@media (max-width: 560px), (--phone-touch) {
   /* Phone: the whole page scrolls (the header and filters go off the top) to leave room for the games; cards on two rows. */
   .library-panel { display: block; padding: 0 12px; overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; }
   .library-header { gap: 8px; padding: 10px 0; }

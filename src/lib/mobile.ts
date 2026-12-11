@@ -1,8 +1,8 @@
 import { useCallback, useSyncExternalStore } from "react";
 
-/** Phone view (same query as the styles): narrow screen, or touch screen other than a tablet held in landscape. The Review fits on the screen, the variations have their own page.
+/** Phone view (the styles' `--phone`, src/styles/media.css, which a test keeps equal): narrow screen, or touch screen other than a tablet held in landscape. The Review fits on the screen, the variations have their own page.
  * A shape rather than `orientation`: an on-screen keyboard that shortens a tablet held upright must not switch it to the desktop view. */
-const MOBILE_QUERY = "(max-width: 900px), (pointer: coarse) and ((max-width: 999.98px) or (not (min-aspect-ratio: 6/5)))";
+export const MOBILE_QUERY = "(max-width: 900px), (pointer: coarse) and ((max-width: 999.98px) or (not (min-aspect-ratio: 6/5)))";
 
 /** Finger or narrow screen: what depends on the gestures and the missing keyboard rather than on the layout, which a landscape tablet takes from the desktop. */
 const TOUCH_QUERY = "(pointer: coarse), (max-width: 900px)";
@@ -28,6 +28,11 @@ function mediaList(query: string): MediaQueryList | null {
   let list = lists.get(query);
   if (!list) lists.set(query, (list = match.call(window, query)));
   return list;
+}
+
+/** “Reduce motion” asked by the system: animations are skipped (false where matchMedia does not exist). */
+export function prefersReducedMotion(): boolean {
+  return typeof window !== "undefined" && (mediaList("(prefers-reduced-motion: reduce)")?.matches ?? false);
 }
 
 export function useIsMobile(): boolean {

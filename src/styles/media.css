@@ -1,0 +1,12 @@
+/* The layout's named media queries, written once: a CSS file that uses them starts with `@import` of this file (Lightning CSS, vite.config.ts, replaces each name by its query at build time).
+   Tap target sizes alone stay `(pointer: coarse)`, so that a tablet held in landscape keeps them. */
+
+/* A touch screen that is not a tablet held in landscape: a phone, or a tablet held upright. */
+@custom-media --phone-touch (pointer: coarse) and ((max-width: 999.98px) or (not (min-aspect-ratio: 6/5)));
+/* A tablet held in landscape: the desktop layout, with a finger. */
+@custom-media --tablet-landscape (pointer: coarse) and (min-width: 1000px) and (min-aspect-ratio: 6/5);
+
+/* The phone layout: a narrow window, or a touch screen that is not a landscape tablet. */
+@custom-media --phone (max-width: 900px), (--phone-touch);
+/* The desktop layout: a wide window with a mouse, or a landscape tablet. */
+@custom-media --desktop (min-width: 901px) and (pointer: fine), (--tablet-landscape);

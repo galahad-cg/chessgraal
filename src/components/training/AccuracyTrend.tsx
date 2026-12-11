@@ -25,10 +25,12 @@ const worstText = (move: WorstMove) => `${move.moveNumber}${move.color === "w" ?
 export default function AccuracyTrend({ trend, onOpen }: { trend: Trend | null; onOpen?: (gameId: string, ply?: number) => void }) {
   const { t } = useI18n();
   const [active, setActive] = useState<number | null>(null);
+  // Same card and eyebrow title as the other Progress sections (daily goal, weak point).
+  const title = <span className="review-eyebrow">{t("acc.title").toLocaleUpperCase()}</span>;
   if (!trend) {
     return (
-      <section className="accuracy-trend">
-        <h3>{t("acc.title")}</h3>
+      <section className="training-progress-card accuracy-trend">
+        {title}
         <p className="inspector-muted">{t("acc.empty")}</p>
       </section>
     );
@@ -40,8 +42,8 @@ export default function AccuracyTrend({ trend, onOpen }: { trend: Trend | null; 
   const shown = active === null ? null : points[active];
   const half = 50 / Math.max(1, points.length - 1);
   return (
-    <section className={`accuracy-trend is-${direction}`}>
-      <h3>{t("acc.title")}</h3>
+    <section className={`training-progress-card accuracy-trend is-${direction}`}>
+      {title}
       <div className="accuracy-trend-head">
         <p><strong>{percent(recent)}</strong> {t("acc.summary", { n: windowSize, previous: percent(previous) })}</p>
         <span className="theme-trend-badge">{t(DIRECTION_TEXT[direction])}</span>

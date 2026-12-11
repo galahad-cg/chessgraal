@@ -1,3 +1,4 @@
+@import "./media.css";
 /* A distinct colour per classification (dots, badges of the analysis and the board) */
 :root {
   --cls-brilliant: #7dcfff; --cls-great: #7aa2f7; --cls-best: #9ece6a; --cls-excellent: #c3e88d; --cls-good: #9aa5ce; --cls-book: #c8a27a;
@@ -13,12 +14,12 @@
 .training-themes { display:grid; gap:12px; margin:18px 0; }
 .training-theme { display:grid; grid-template-columns:minmax(90px,1fr) 2fr 30px; gap:10px; align-items:center; font-size:.86rem; }
 .training-theme strong { text-align:right; font-variant-numeric:tabular-nums; }
-@media (max-width:800px), (pointer: coarse) and ((max-width: 999.98px) or (not (min-aspect-ratio: 6/5))) { .training-center { padding:14px; } }
+@media (max-width: 800px), (--phone-touch) { .training-center { padding:14px; } }
 /* =========================================================
    ITERATION 13 — REBUILT GAME REVIEW
    Dense workspace: board + analysis, summary out of the main flow.
    ========================================================= */
-@media (min-width: 901px) and (pointer: fine), (pointer: coarse) and (min-width: 1000px) and (min-aspect-ratio: 6/5) {
+@media (--desktop) {
   .app-shell:has(.review-layout) { height: 100dvh; min-height: 0; overflow: hidden; }
   .app-shell:has(.review-layout) .app-tabs { flex: 0 0 48px; min-height: var(--tap-xl); }
   .app-shell:has(.review-layout) .app-view { min-height: 0; overflow: hidden; }

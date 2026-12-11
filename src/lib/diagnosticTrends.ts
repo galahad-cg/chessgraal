@@ -3,9 +3,8 @@ import type { ReviewMove } from "./types";
 import { accuracyFromExpectedLosses, moveExpectedLoss } from "./accuracy";
 import { PHASE_LABELS, PHASE_ORDER } from "./phases";
 import { average, round1 } from "./numbers";
-import type { PhaseStat, PlayerGameSample, Trend, WeaknessId, WindowStats } from "./diagnosticTypes";
+import type { PhaseStat, PlayerGameSample, Trend, WindowStats } from "./diagnosticTypes";
 import { gameMetrics, isError } from "./diagnosticMoves";
-import { WEAKNESS_ORDER, countWeakness } from "./diagnosticWeaknesses";
 
 /* ------------------------------------------------------------------ phases */
 
@@ -109,37 +108,3 @@ export function computeAccuracyTrend(samples: PlayerGameSample[]): AccuracyTrend
   };
 }
 
-export type ThemeTrend = {
-  id: WeaknessId;
-  /** Occurrences per game, from the oldest to the most recent (last 20 games). */
-  series: number[];
-  recent: number;
-  previous: number;
-  direction: "better" | "stable" | "worse";
-};
-
-/** Variation threshold (occurrences per game) from which we talk about improvement or deterioration. */
-export const THEME_TREND_DELTA = 0.25;
-
-/**
- * Evolution of each mistake category: average per game over the latest games compared with the previous ones.
- * Needs at least 6 analysed games. Same reservations as `computeTrend` (time control and opponents ignored).
- */
-export function computeThemeTrends(samples: PlayerGameSample[]): ThemeTrend[] | null {
-  if (samples.length < 6) return null;
-  const ordered = [...samples].sort((first, second) => first.timestamp - second.timestamp);
-  const windowSize = Math.min(5, Math.floor(ordered.length / 2));
-  const mean = (list: PlayerGameSample[], id: WeaknessId) => (list.length ? list.reduce((sum, sample) => sum + countWeakness(id, sample), 0) / list.length : 0);
-  return WEAKNESS_ORDER.map((id) => {
-    const recent = mean(ordered.slice(-windowSize), id);
-    const previous = mean(ordered.slice(-2 * windowSize, -windowSize), id);
-    const delta = recent - previous;
-    return {
-      id,
-      series: ordered.slice(-20).map((sample) => countWeakness(id, sample)),
-      recent,
-      previous,
-      direction: delta <= -THEME_TREND_DELTA ? "better" : delta >= THEME_TREND_DELTA ? "worse" : "stable",
-    } satisfies ThemeTrend;
-  });
-}

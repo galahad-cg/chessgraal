@@ -1,4 +1,5 @@
 import { createContext, Fragment, useCallback, useContext, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent, type ReactNode } from "react";
+import { prefersReducedMotion } from "../../lib/mobile";
 import { FRESH_MS, LifeReactionContext } from "../review/GalahadReactions";
 import { MATE_CLAC_MS } from "../../lib/boardSound";
 import { createPortal } from "react-dom";
@@ -179,7 +180,7 @@ function RobotFrame({ children }: { children: (shapeClip: string) => ReactNode }
 function RobotEye({ children, range = 0.9, symmetric = false, roaming = true }: { children: ReactNode; range?: number; symmetric?: boolean; roaming?: boolean }) {
   const [gaze, setGaze] = useState({ x: 0, y: 0 });
   useEffect(() => {
-    if (!roaming || (typeof window.matchMedia === "function" && window.matchMedia("(prefers-reduced-motion: reduce)").matches)) return;
+    if (!roaming || prefersReducedMotion()) return;
     let timer = 0;
     const look = () => {
       const x = Math.random() < 0.25 ? 0 : symmetric ? Math.random() * 2 - 1 : -Math.random();
@@ -191,7 +192,7 @@ function RobotEye({ children, range = 0.9, symmetric = false, roaming = true }: 
   }, []);
   const [blink, setBlink] = useState(false);
   useEffect(() => {
-    if (typeof window.matchMedia === "function" && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (prefersReducedMotion()) return;
     const timers: number[] = [];
     const close = (delay: number, then?: () => void) => {
       timers.push(window.setTimeout(() => {
@@ -341,7 +342,7 @@ export function TypedText({ text: raw, className, delay = 0, after }: { text: st
   useLayoutEffect(() => {
     const skipped = seenSkips.current !== skips;
     seenSkips.current = skips;
-    const instant = !textTyping || skipped || (remember && readTexts.has(text)) || (typeof window.matchMedia === "function" && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+    const instant = !textTyping || skipped || (remember && readTexts.has(text)) || prefersReducedMotion();
     if (instant) { setBegun(text); setCount(text.length); return; }
     setCount(0);
     if (waiting) return;
@@ -451,7 +452,7 @@ function useTalkingMotion(active: boolean) {
   useEffect(() => {
     const element = avatar.current;
     const style = element?.style;
-    if (!active || !style || window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return;
+    if (!active || !style || prefersReducedMotion()) return;
     let frame = 0;
     let energy = 0;
     let mouth = 0;

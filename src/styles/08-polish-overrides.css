@@ -1,46 +1,19 @@
-/* ── Surface relief (modernisation): same treatment as the Games cards; removing this block gives the flat look ── */
-:is(
-  .highlights-mode .review-live-inspector,
-  .exercise-panel-workspace .exercise-inspector-content
-) {
-  border-color: transparent;
-  background:
-    linear-gradient(180deg, color-mix(in srgb, var(--c-surf) 92%, white), var(--c-surf)) padding-box,
-    linear-gradient(145deg, var(--c-line2), var(--c-line) 55%, var(--c-line2)) border-box;
-  box-shadow: var(--shadow-card);
-}
-/* Light themes: no dark gradient hairline (designed for the dark background); soft line, the tinted shadow comes from --shadow-card. */
-:root[data-app-scheme="light"] :where(
-  .highlights-mode .review-live-inspector,
-  .exercise-panel-workspace .exercise-inspector-content,
-  .position-card,
-  .game-settings-panel
-) {
-  background: linear-gradient(var(--c-surf), var(--c-surf)) padding-box, linear-gradient(var(--c-line), var(--c-line)) border-box;
-}
-:is(.theme-trend, .opening-row):is(:hover, :focus-visible) { border-color: var(--c-acc-line); background: var(--c-surf2); }
-/* ── Relief: Position (catalogue cards, ☰ menu) and Settings; removing this block gives the flat look ── */
-:is(.position-card, .game-settings-panel) {
-  border-color: transparent;
-  background:
-    linear-gradient(180deg, color-mix(in srgb, var(--c-surf) 92%, white), var(--c-surf)) padding-box,
-    linear-gradient(145deg, var(--c-line2), var(--c-line) 55%, var(--c-line2)) border-box;
-  box-shadow: var(--shadow-card);
-}
+@import "./media.css";
+/* The cards' surface relief (Review and exercise panels, Position cards, Settings panel) lives only in views/lazy.css: those screens load it, and it comes after their base rules. */
 /* ── Motion (modernisation): view-opening fade, staggered card appearance, buttons ── */
 @keyframes view-in { from { opacity: 0; } }
 @keyframes card-in { from { opacity: 0; } }
 .app-view > :is(section, div, main):not([hidden]),
 .app-view > [style*="display: contents"] > :is(section, div, main) { animation: view-in .3s cubic-bezier(.2, .7, .2, 1); }
-:is(.library-card, .theme-trend, .opening-row) { animation: card-in .32s cubic-bezier(.2, .7, .2, 1) backwards; }
-:is(.library-card, .theme-trend, .opening-row):nth-child(2) { animation-delay: 30ms; }
-:is(.library-card, .theme-trend, .opening-row):nth-child(3) { animation-delay: 60ms; }
-:is(.library-card, .theme-trend, .opening-row):nth-child(4) { animation-delay: 90ms; }
-:is(.library-card, .theme-trend, .opening-row):nth-child(5) { animation-delay: 120ms; }
-:is(.library-card, .theme-trend, .opening-row):nth-child(6) { animation-delay: 150ms; }
-:is(.library-card, .theme-trend, .opening-row):nth-child(7) { animation-delay: 180ms; }
-:is(.library-card, .theme-trend, .opening-row):nth-child(8) { animation-delay: 210ms; }
-:is(.library-card, .theme-trend, .opening-row):nth-child(n+9) { animation-delay: 240ms; }
+:is(.library-card, .opening-row) { animation: card-in .32s cubic-bezier(.2, .7, .2, 1) backwards; }
+:is(.library-card, .opening-row):nth-child(2) { animation-delay: 30ms; }
+:is(.library-card, .opening-row):nth-child(3) { animation-delay: 60ms; }
+:is(.library-card, .opening-row):nth-child(4) { animation-delay: 90ms; }
+:is(.library-card, .opening-row):nth-child(5) { animation-delay: 120ms; }
+:is(.library-card, .opening-row):nth-child(6) { animation-delay: 150ms; }
+:is(.library-card, .opening-row):nth-child(7) { animation-delay: 180ms; }
+:is(.library-card, .opening-row):nth-child(8) { animation-delay: 210ms; }
+:is(.library-card, .opening-row):nth-child(n+9) { animation-delay: 240ms; }
 /* Gradient that never lightens above the accent colour: the text (--c-on-acc) keeps ≥ 4.5:1 (WCAG 1.4.3). */
 .primary-button {
   color: var(--c-on-acc);
@@ -91,7 +64,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .app-view > *, :is(.library-card, .theme-trend, .opening-row) { animation: none; }
+  .app-view > *, :is(.library-card, .opening-row) { animation: none; }
   :is(.primary-button, .secondary-button, .tertiary-button, .danger-button, .library-open, .library-import-button) { transition: none; }
   :is(.primary-button, .secondary-button, .tertiary-button, .danger-button, .library-open, .library-import-button):active:not(:disabled) { transform: none; }
 }
@@ -112,7 +85,7 @@
    The board exceeds neither the screen's height nor --col-max in width (beyond that, it no longer widens: otherwise the page scrolls).
    Training, Review and Position have the SAME board: when changing tabs, it does not move. Its size follows the most demanding screen, the Review
    (coach, player names, move strip, variations + navigation). On a tall screen (≥ 810 px), the Review also shows the variations (131 px) under the board. */
-@media (max-width: 900px), (pointer: coarse) and ((max-width: 999.98px) or (not (min-aspect-ratio: 6/5))) {
+@media (--phone) {
   /* The navigation bar stays full width, but its buttons align on the board's column. */
   .app-sidebar { padding-inline: max(6px, calc((100% - var(--col-max)) / 2)); border-right: 0; }
 }
@@ -128,7 +101,7 @@
 .coach-message:not(.plain) .coach-bubble { min-height: var(--tap-xl); align-content: safe center !important; }
 /* Previous / next buttons (variation bar, Review controls, move strip): background and frame drawn from the theme's text, to stay sharp on each theme (frame ≥ 3:1 on the panel, icon ≥ 6:1 on the button). At the end of the file: comes after the .highlights-mode and .move-strip-bar settings. */
 :root { --nav-bg: color-mix(in srgb, var(--c-text) 16%, var(--c-surf)); --nav-bg-hover: color-mix(in srgb, var(--c-text) 24%, var(--c-surf)); --nav-border: color-mix(in srgb, var(--c-text) 45%, var(--c-surf)); }
-@media (max-width: 900px), (pointer: coarse) and ((max-width: 999.98px) or (not (min-aspect-ratio: 6/5))) { .training-center { scrollbar-gutter: stable; } }
+@media (--phone) { .training-center { scrollbar-gutter: stable; } }
 /* Button hierarchy, everywhere: solid (main action, only one per screen) > tint (secondary) > text (tertiary); “danger” stays apart.
    Dense contexts (exercise, board, position) keep their own size further down in 05–07. */
 /* One look for every secondary button: tinted from --c-surf3 (a tint over --c-surf was 1.05:1 against a card), label in the accent-free text colour, no outline. */
@@ -246,13 +219,13 @@
 /* Light theme: asleep, the avatar darkens less (blue veil and filter attenuated) so that the Zzz stay legible. */
 :root[data-app-scheme="light"] .coach-avatar[data-mood="sleeping"] > svg { filter: brightness(.88) saturate(.6) sepia(.1); }
 /* Desktop: Galahad's head is at the top and the bubble at the bottom of the row; the tail therefore aims at the middle of the head when the bubble is tall, and drops towards the bottom of the bubble when it is short (to stay on the right edge, outside the corner's rounding). */
-@media (min-width: 901px) and (pointer: fine), (pointer: coarse) and (min-width: 1000px) and (min-aspect-ratio: 6/5) {
+@media (--desktop) {
   :is(.review-layout .review-live-inspector .coach-chat, .exercise-inspector-body > .coach-chat, .trap-session > .coach-chat) .coach-message:not(.plain) > .coach-tail { align-self: stretch; height: auto; --tail-d: calc(var(--coach-size) / 2 - 18px); --tail-top: calc(var(--coach-size) / 2 - var(--tail-s) / 2 + clamp(0px, calc(var(--coach-size) + var(--tail-d) - 100%), var(--tail-d))); }
   :is(.review-layout .review-live-inspector .coach-chat, .exercise-inspector-body > .coach-chat, .trap-session > .coach-chat) .coach-message:not(.plain) > .coach-tail::before { bottom: auto; top: var(--tail-top); }
   :is(.review-layout .review-live-inspector .coach-chat, .exercise-inspector-body > .coach-chat, .trap-session > .coach-chat) .coach-message:not(.plain) > .coach-tail::after { bottom: auto; margin: 0; top: calc(var(--tail-top) + 1.4px); }
 }
 /* The tail's background follows the plate's gradient along the bubble's left edge (light at the top, darker at the bottom), at the height where it sits: the tail covers the whole height of the row and shows only its triangle (clip-path). */
-@media (min-width: 901px) and (pointer: fine), (pointer: coarse) and (min-width: 1000px) and (min-aspect-ratio: 6/5) {
+@media (--desktop) {
   :is(.review-layout .review-live-inspector .coach-chat, .exercise-inspector-body > .coach-chat, .trap-session > .coach-chat) .coach-message:not(.plain):not(.asleep) > .coach-tail::after {
     top: 0; height: 100%; margin: 0;
     --tail-y: calc(var(--tail-top) + 1.4px); --tail-h: calc(var(--tail-s) - 3.4px);

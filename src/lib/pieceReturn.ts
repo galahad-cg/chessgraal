@@ -3,11 +3,13 @@
  * refused, the return to the origin square is replayed chess.com-style: a clone of the piece slides to its square
  * while the real piece stays hidden. To be called synchronously in `onPieceDrop`, while the overlay exists.
  */
+import { prefersReducedMotion } from "./mobile";
+
 const RETURN_MS = 100;
 
 export function animatePieceReturn(sourceSquare: string): void {
   if (typeof document === "undefined" || typeof Element.prototype.animate !== "function") return;
-  if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return;
+  if (prefersReducedMotion()) return;
   const dragged = document.querySelector<HTMLElement>('[data-piece][style*="grabbing"]');
   // The square on screen: other boards stay mounted, hidden, with the same square names (their width is 0).
   const square = Array.from(document.querySelectorAll<HTMLElement>(`[data-square="${sourceSquare}"]`)).find((node) => node.getBoundingClientRect().width > 0);

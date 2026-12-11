@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react"
 import { DrillStage } from "./DrillStage";
 import { Chess } from "chess.js";
 import { FastForward, Flag, Play, RotateCcw } from "lucide-react";
+import QueueRowOpen from "./QueueRowOpen";
 import { Chessboard } from "react-chessboard";
 import { MoveStripBar, lineStripItems } from "../MoveStrip";
 import CoachSays from "./CoachSays";
@@ -98,10 +99,10 @@ function replay(sans: readonly string[]): Replay {
  * on both sides (the opponent varies), then Stockfish takes over for a few moves and Galahad concludes on the evaluation.
  * `focus`: opening coming from the Diagnosis (French or English name of the family), which preselects family and side.
  */
-export default function OpeningLearner({ stage = null, busy = false, focus = null, autoStart = false, onStarted, onBack, onRunChange }: {
+export default function OpeningLearner({ stage = null, busy = false, focus = null, autoStart = null, onStarted, onBack, onRunChange }: {
   stage?: HTMLElement | null; busy?: boolean; focus?: { opening: string; color: Color; at: number } | null;
   /** The hub asks for “My favourites” to start straight away; `onStarted` says the request was taken. */
-  autoStart?: boolean; onStarted?: () => void;
+  autoStart?: Scope | null; onStarted?: () => void;
   onBack?: (back: { label: string; go: () => void } | null) => void;
   onRunChange?: (running: boolean) => void;
 }) {
@@ -140,7 +141,7 @@ export default function OpeningLearner({ stage = null, busy = false, focus = nul
     onStarted?.();
     setSession(null);
     setSelected(null);
-    setDrilling("mine");
+    setDrilling(autoStart);
   }, [autoStart, onStarted]);
 
   const handledFocus = useRef(0);
@@ -567,15 +568,13 @@ allowDragging: userTurn,
               return (
                 <div key={listedFavorite ? favoriteId(listedFavorite) : family.id} className="opening-group">
                 <article className="training-queue-item">
-                  <div>
+                  {/* The whole row plays: a review when one is due, otherwise the opening's page. */}
+                  <QueueRowOpen label={`${due ? L("Revoir", "Review") : L("Jouer", "Play")} · ${openingName(family.id)}`} disabled={busy} onClick={due ? () => begin(due.family, due.variation, due.side) : () => { setListColor(mine.color); setSelected({ family, variation: mine.variation }); }}>
                     <strong>{openingName(family.id)}</strong>
                     <span>{shownFavorite ? `${camp(shownFavorite.color)} · ${variationLabel(shownFavorite.variation)}` : family.collection ? L(`tu joues 1.${family.collection} · ${family.variations.length} défenses au hasard`, `you play 1.${family.collection} · ${family.variations.length} defences at random`) : `${family.lines.length} ${L("lignes", "lines")}`}{statusText(family)}</span>
-                  </div>
+                  </QueueRowOpen>
                   <div className="training-queue-actions">
                     <FavoriteButton on={Boolean(favorite)} name={openingName(family.id)} onToggle={() => toggle(mine)} />
-                    {due
-                      ? <button type="button" className="tertiary-button" disabled={busy} onClick={() => begin(due.family, due.variation, due.side)}><RotateCcw size={16} aria-hidden="true" />{L("Revoir", "Review")}</button>
-                      : <button type="button" className="tertiary-button" disabled={busy} onClick={() => { setListColor(mine.color); setSelected({ family, variation: mine.variation }); }}><Play size={16} aria-hidden="true" />{L("Jouer", "Play")}</button>}
                   </div>
                 </article>
                 {favorite && <LinkedTraps varied={vary && !family.collection} traps={reachableTraps(favoriteLines(favorite, family), otherLines, vary && !family.collection)} hearted={favorites.traps} onToggle={toggleTrap} onToggleAll={toggleAllTraps} nested memoryKey={`traps-open:${favoriteId(favorite)}`} />}

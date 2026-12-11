@@ -1,5 +1,4 @@
 import { useCoachBubble } from "./useCoachBubble";
-import { LifeReactionContext } from "../review/GalahadReactions";
 import { GestureHint } from "../review/ReviewInspectorParts";
 import { loadSeenTips, markTipSeen } from "../../lib/gestureTips";
 import { useExerciseSubmit } from "./useExerciseSubmit";
@@ -7,9 +6,7 @@ import { useExerciseBoardView } from "./useExerciseBoardView";
 import { useExerciseControls } from "./useExerciseControls";
 import { useExerciseState } from "./useExerciseState";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Check, X } from "lucide-react";
-import { useReferenceEval } from "../PositionCoach";
-import { whitePovScore } from "../../lib/reviewFormat";
+import { Check } from "lucide-react";
 import { useMateReaction } from "../../hooks/useMateReaction";
 import { L } from "../../lib/hints/core";
 import { useIsMobile, useTouchGestures } from "../../lib/mobile";
@@ -22,8 +19,11 @@ import { useSquareAnnotations } from "../../hooks/useSquareAnnotations";
 import { useMoveInput } from "../../hooks/useMoveInput";
 import { useActionShortcuts } from "../../hooks/useActionShortcuts";
 import { ReviewPlayerProfile } from "../board/ReviewPlayerProfile";
-import { plainCoachText } from "../../lib/coachText";
-import { CoachBubble, foldPoint, MoreLines, TermOpenContext, TypedText, type CoachAvatarAction } from "./ExerciseFeedback";
+import { type CoachAvatarAction } from "./ExerciseFeedback";
+import ExerciseCoachChat from "./ExerciseCoachChat";
+import ExerciseHeading from "./ExerciseHeading";
+import { answerButtons } from "./exerciseAnswers";
+import { useFollowedEval } from "./useFollowedEval";
 import BoardWorkspace from "../review/BoardWorkspace";
 import ExerciseActions from "./ExerciseActions";
 import { useExploreMode } from "./useExploreMode";
@@ -35,10 +35,10 @@ import { difficultyOf, positionKeyOf, type AttemptOutcome, type HintLevel } from
 import { recordAdaptiveAttempt } from "../../lib/adaptiveStore";
 import { loadMateFadeStart, mateFadeMessage } from "../../lib/mateFade";
 import { puzzleLevel, recordPuzzleAttempt, type PuzzleState } from "../../lib/puzzles";
-import { ENDGAME_FAMILIES, ENDGAME_GOAL_LABELS, recordEndgameAttempt } from "../../lib/endgames";
+import { recordEndgameAttempt } from "../../lib/endgames";
 import { recordRepertoireAttempt } from "../../lib/repertoire";
 import { useLineCue } from "./useLineCue";
-import { ANSWER_KEYS, lineWalkthrough, lineWinsMaterial, type OpponentChoice } from "../../lib/hints";
+import { lineWalkthrough, lineWinsMaterial, type OpponentChoice } from "../../lib/hints";
 import { soundKindForMove } from "../../lib/boardSound";
 import { useBoardSound } from "../../hooks/useBoardSound";
 import "./ExerciseAdaptive.css";
@@ -46,10 +46,8 @@ import { withPieceReturn } from "../../lib/pieceReturn";
 import { useDragArrow } from "../../hooks/useDragArrow";
 import { useBackToClose } from "../../hooks/useBackToClose";
 import { useStuckPieceGuard } from "../../lib/useStuckPieceGuard";
-import { spokenLines } from "../../lib/speech";
 import { type ExerciseContext } from "./exerciseHelpers";
-import { alignCoachWithBoard, useCoachAsleep } from "./useCoachChat";
-import { opponentTurn, yourTurn } from "./exerciseConstants";
+import { useCoachAsleep } from "./useCoachChat";
 import { useLinePunishments } from "./useLinePunishments";
 import { useOpponentQuestion } from "./useOpponentQuestion";
 import { useRefutationQuiz } from "./useRefutationQuiz";
@@ -61,9 +59,6 @@ import { useSolutionLine } from "./useSolutionLine";
 import { useOpponentReply } from "./useOpponentReply";
 
 export type { ExerciseContext };
-
-/** Bubble that announces the mate (“Échec et mat (Dd8#) !”): the mate sound is heard, Galahad does not also read it. */
-const MATE_ANNOUNCEMENT = /^(Échec et mat|Checkmate)( \([^)]*\))? ?!?$/i;
 
 export default function ExercisePanel({
   move,
@@ -264,45 +259,12 @@ export default function ExercisePanel({
   const bottomRating = ratingOf(move.color);
 
   const { bubble, coachMood, engineLine, stepHead, bubbleBody, setHintSpeech } = useCoachBubble({ move, context, fen, message, checking, finished, showSolution, exploring, exploreVerdicts, exploreView, wrong, verdict, tentative, hintLevel, currentStepFen, stepExpectedUci, inMateSequence, stepIndex, mateMovesRemaining, lessonTip, asksQuestion, questionLine, retried, lineIndex, lineSteps, quizAsk: asksRefutation ? quizQuestion : why.asking ? why.question : asksSignal ? signalLine : candidates.asking ? candidates.ask : null, quizStatus: !asksRefutation && !why.asking && !asksSignal ? candidates.asking ? candidates.status : null : null, quizPrefix: quizPrefix ?? why.prefix, quizRule });
-  // Line budget: the end of the bubble (rest of the text, score, lesson) waits behind “Voir plus”.
-  const foldedBody = (() => {
-    const bodyLines = bubbleBody.split("\n");
-    // The lesson (“À retenir”, tip) always stays visible: it is what we want remembered.
-    const blocks = [...bodyLines, ...(engineLine ? [engineLine[1]] : [])];
-    const cut = foldPoint(blocks);
-    if (cut >= blocks.length) return { visible: bubbleBody, folded: null };
-    const nBody = bodyLines.length;
-    return {
-      visible: bodyLines.slice(0, cut).join("\n"),
-      folded: {
-        body: bodyLines.slice(cut).join("\n"),
-        engine: engineLine && cut <= nBody ? engineLine[1] : "",
-      },
-    };
-  })();
   // Galahad shows what he explains: the variation is played for the length of the sentence, without touching the exercise.
   const cueStep = lineIndex !== null && predicting === null && settings.showArrows ? lineSteps?.[lineIndex] : undefined;
   const cue = useLineCue(cueStep && (punishments[cueStep.fen]?.cues ?? cueStep.cues), bubbleBody, settings.coachVoice);
   const asleep = useCoachAsleep(bubble.key, checking);
-  // Answers are not placed in the bubble but in the action bar (under Galahad on desktop, under the board on phone), in one of two forms.
-  // A letter on its dot when the board shows what each one stands for (arrow or tinted square, same colour); “?” is the other one.
-  const letterAnswers = (choices: OpponentChoice[], onAnswer: (choice: OpponentChoice) => void) => choices.map((choice, index) => {
-    const shown = Boolean(choice.uci || choice.square);
-    return {
-      key: ANSWER_KEYS[index],
-      keyLabel: shown ? undefined : "?",
-      label: choice.text,
-      onClick: () => { setHoveredPick(null); onAnswer(choice); },
-      onHover: shown ? (on: boolean) => setHoveredPick(on ? index : null) : undefined,
-    };
-  });
-  // Written in full when the board shows nothing (tactical theme, or arrows turned off).
-  const writtenAnswers = (choices: OpponentChoice[], onAnswer: (choice: OpponentChoice) => void) => choices.map((choice, index) => ({
-    key: ANSWER_KEYS[index],
-    label: choice.text,
-    text: true,
-    onClick: () => { setHoveredPick(null); onAnswer(choice); },
-  }));
+  const letterAnswers = (choices: OpponentChoice[], onAnswer: (choice: OpponentChoice) => void) => answerButtons(choices, onAnswer, "letters", setHoveredPick);
+  const writtenAnswers = (choices: OpponentChoice[], onAnswer: (choice: OpponentChoice) => void) => answerButtons(choices, onAnswer, "written", setHoveredPick);
   const boardAnswers = settings.showArrows ? letterAnswers : writtenAnswers;
   const quizAnswers = asksRefutation && quiz ? boardAnswers(quiz.choices, answerQuiz)
     : asksSignal && signal ? writtenAnswers(signal.choices, answerSignal)
@@ -330,31 +292,7 @@ export default function ExercisePanel({
 
   const inspectorContent = (
     <div className="exercise-inspector-body">
-      {(inMateSequence || !autoAdvance) && (
-        <div className="live-inspector-heading">
-          <div>
-            <span className="review-eyebrow">{move.repertoire ? L("RÉPERTOIRE", "REPERTOIRE") : inMateSequence ? (move.puzzle ? L("PROBLÈME", "PUZZLE") : L("MAT FORCÉ", "FORCED MATE")) : move.puzzle ? `${L("PROBLÈME", "PUZZLE")} ${move.puzzle.rating}` : move.endgame ? `${L("FINALE", "ENDGAME")} · ${ENDGAME_GOAL_LABELS[move.endgame.goal].toUpperCase()}` : `${L("NIVEAU", "LEVEL")} ${difficulty}`}</span>
-            {inMateSequence && <h3>{move.puzzle || move.repertoire ? L("Trouve la suite", "Find the follow-up") : L("Séquence de mat forcé", "Forced mate sequence")}</h3>}
-          </div>
-          {!autoAdvance && (
-            <button type="button" className="tertiary-button" onClick={onClose}><X size={16} aria-hidden="true" />{L("Fermer", "Close")}</button>
-          )}
-        </div>
-      )}
-      {/* Problem and endgame sessions: same anatomy as the opening and trap panels (Galahad, then name, then state, then the actions). The title never gives away the motif or the idea. */}
-      {autoAdvance && !inMateSequence && (move.puzzle || move.endgame) && (
-        <div className="theme-exercises session-identity">
-          {/* Empty slot of the move strip (openings and traps have one): the name and the buttons then sit at the same height in the four workshops. */}
-          <div className="trap-practice-bar" aria-hidden="true" />
-          <div className="training-card-heading trap-heading">
-            <div>
-              <h3>{move.puzzle ? L("Problème tactique", "Tactical puzzle") : (ENDGAME_FAMILIES.find((family) => family.id === move.endgame!.family)?.label ?? L("Finale", "Endgame"))}</h3>
-              <p>{move.puzzle ? `${move.puzzle.rating} · ` : `${L("objectif : ", "goal: ")}${move.endgame!.goal === "win" ? L("gagner", "win") : L("annuler", "draw")} · `}{L("tu joues les ", "you play ")}{move.color === "w" ? L("Blancs", "White") : L("Noirs", "Black")}</p>
-            </div>
-          </div>
-          {!(finished || solved) && <p className="calc-hint">{L("À toi de jouer", "Your move")}</p>}
-        </div>
-      )}
+      <ExerciseHeading move={move} difficulty={difficulty} inMateSequence={inMateSequence} autoAdvance={autoAdvance} done={finished || solved} onClose={onClose} />
       <ExerciseActions
         containerRef={actionsRef}
         mobile={mobile}
@@ -367,7 +305,7 @@ export default function ExercisePanel({
         candidatesOpen={candidates.asking}
         step={question || signal ? (asksQuestion || asksSignal ? 1 : candidates.available ? (candidates.asking ? 2 : candidates.answered && !finished && !solved && !wrong && !showSolution ? 3 : null) : (question ? questionAnswered : signalAnswered) && !finished && !solved && !wrong && !showSolution ? 2 : null) : null}
         withArrows={candidates.available}
-hintLevel={hintLevel}
+        hintLevel={hintLevel}
         hintWait={hintWait}
         showSolution={showSolution}
         wrong={wrong}
@@ -397,40 +335,12 @@ hintLevel={hintLevel}
         modeAction={candidates.asking ? { label: L("Valider", "Confirm"), icon: <Check size={16} aria-hidden="true" />, onClick: candidates.finish, disabled: !candidates.canFinish } : null}
       />
 
-      {/* A single bubble at a time: it is replaced (and re-animated) at every new coach message. */}
-      <div className="coach-chat" ref={alignCoachWithBoard} role="log" aria-live="polite" aria-label={L("Messages du coach", "Coach messages")}>
-        <TermOpenContext.Provider value={onTermOpen}>
-        <LifeReactionContext.Provider value={mateReaction}>
-        <CoachBubble key={bubble.key} mood={coachMood} tone={bubble.tone} verdict={bubble.verdict} typing={checking} asleep={asleep} avatarStyle={settings.coachStyle} white={move.color === "w"} avatarAction={avatarAction} speech={bubble.text === opponentTurn() || bubble.text === yourTurn() || MATE_ANNOUNCEMENT.test(bubble.text) ? undefined : spokenLines(stepHead, bubbleBody)}>
-          {foldedBody.visible && <TypedText className={stepHead ? "coach-step-body" : undefined} text={foldedBody.visible} />}
-          {foldedBody.folded && (
-            <MoreLines id={bubble.key}>
-              {foldedBody.folded.body && <TypedText className="coach-engine" text={foldedBody.folded.body} />}
-              {foldedBody.folded.engine && <p className="coach-engine">{plainCoachText(foldedBody.folded.engine)}</p>}
-            </MoreLines>
-          )}
-          {!foldedBody.folded && engineLine && <p className="coach-engine">{plainCoachText(engineLine[1])}</p>}
-          {bubble.note && (
-            <p className="coach-lesson">{plainCoachText(bubble.note)}</p>
-          )}
-        </CoachBubble>
-        </LifeReactionContext.Provider>
-        </TermOpenContext.Provider>
-      </div>
-
+      <ExerciseCoachChat bubble={bubble} mood={coachMood} engineLine={engineLine} stepHead={stepHead} bubbleBody={bubbleBody} typing={checking} asleep={asleep} avatarStyle={settings.coachStyle} white={move.color === "w"} avatarAction={avatarAction} onTermOpen={onTermOpen} mateReaction={mateReaction} />
     </div>
   );
 
   const revealed = (finished || Boolean(wrong)) && attemptScore !== null;
-  // Variation browsed: the bar follows the displayed position (Stockfish, shared cache), instead of staying on the score of the move played.
-  const followsBoard = revealed && lineIndex !== null;
-  const followedMate = followsBoard ? matedKing : null;
-  const followedEval = useReferenceEval(followsBoard && !followedMate ? fen : null, 12);
-  const followedFresh = followedMate ? whitePovScore(-100000, fen) : followedEval ? whitePovScore(followedEval.scoreCp, fen) : undefined;
-  const followedLast = useRef<number | undefined>(undefined);
-  if (!followsBoard) followedLast.current = undefined;
-  else if (followedFresh !== undefined) followedLast.current = followedFresh;
-  const shownScore = followsBoard ? (followedFresh ?? followedLast.current ?? attemptScore ?? undefined) : attemptScore ?? undefined;
+  const shownScore = useFollowedEval({ revealed, browsing: lineIndex !== null, mated: Boolean(matedKing), fen, attemptScore });
 
   // react-chessboard keeps the first `onPieceDrag` (hook dependencies: the position alone): we go through a ref to see the current state.
   pieceDragRef.current = (square: string | null) => {

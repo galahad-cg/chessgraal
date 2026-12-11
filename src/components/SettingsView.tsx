@@ -24,7 +24,7 @@ import { isLanguage, LANGUAGE_OPTIONS } from "../i18n";
 import { L } from "../lib/hints/core";
 import { Flag } from "./LanguageChoice";
 import SelectField from "./SelectField";
-import { useIsMobile } from "../lib/mobile";
+import { prefersReducedMotion, useIsMobile } from "../lib/mobile";
 
 /** Expanded group of the settings, remembered from one opening to the next. */
 const OPEN_SECTION_KEY = "chessgraal.settingsSection";
@@ -163,7 +163,7 @@ export default function SettingsView({
   const drawer = useRef<HTMLElement>(null);
   useFocusTrap(drawer, true);
   const close = () => {
-    const slide = !window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+    const slide = !prefersReducedMotion();
     if (slide) setClosing(true);
     else onClose();
   };
