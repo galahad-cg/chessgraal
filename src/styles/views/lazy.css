@@ -1069,9 +1069,10 @@ body.arrow-dragging [data-piece][style*="grabbing"] { opacity: 0 !important; }
   .pgn-editor-footer { flex-direction: row; align-items: center; justify-content: center; }
 }
 .confirm-dialog { width: min(440px, 100%); padding: 22px; border: 1px solid var(--app-border); border-radius: var(--app-radius-lg); background: var(--app-surface-2); color: var(--app-text); box-shadow: 0 24px 60px rgba(0, 0, 0, .5); }
-.accuracy-trend h3 { margin: 18px 0 10px; }
-.accuracy-trend-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 12px; }
-.accuracy-trend-head p { margin: 0; font-size: var(--fs-sm); color: var(--app-muted); }
+.accuracy-trend-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 12px; margin-top: 7px; }
+/* The card's paragraph rule (7 px margins, small text) does not apply to the chart's own lines. */
+.accuracy-trend .accuracy-trend-head p { margin: 0; font-size: var(--fs-sm); color: var(--app-muted); }
+.accuracy-trend > p:last-child { margin-bottom: 0; }
 .accuracy-trend-head strong { font-size: var(--fs-xl); color: var(--app-text); }
 .accuracy-trend.is-better .theme-trend-badge { color: var(--c-good-text); }
 .accuracy-trend.is-worse .theme-trend-badge { color: var(--c-bad-text); }
@@ -2224,8 +2225,6 @@ button.step-button:not(#_):disabled { opacity: .35; cursor: not-allowed; }
   .training-home-compact .training-home-actions > button { flex: 0 0 auto; width: 100%; min-width: 0; }
   .training-home-compact .training-focus-sessions { width: 100%; }
   .training-home-compact .training-focus-sessions > button { flex-grow: 1; min-width: 0; }
-  /* “Your accuracy”: text aligned with the cards' text (their frame is at 14 px, their content at 29 px). */
-  .training-progress-panel .accuracy-trend { padding-inline: 15px; }
 }
 :where(.primary-button, .secondary-button, .tertiary-button, .danger-button, .file-button):has(> svg) { display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
 /* Phone: no running text under 12 px in the training panel (design critique). */
