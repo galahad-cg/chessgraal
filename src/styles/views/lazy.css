@@ -1687,12 +1687,9 @@ details.settings-column[open]::details-content { block-size: auto; }
   /* During an exercise: no tabs (Queue, Themes…), they stay on the first page; only “1/10” sits above Galahad's head. */
   .exercise-panel-workspace:not(.training-home) .inspector-tabs, .exercise-panel-workspace:not(.training-home) .training-inspector > [role="tablist"], .exercise-panel-workspace .training-inspector:has(.drill-session) :is(.inspector-tabs, [role="tablist"]) { display: none; }
   .exercise-panel-workspace .review-live-workspace { position: relative; }
-  /* Drill session (favourites): the heading keeps the left of the band, the counter takes the right. */
-  .exercise-panel-workspace .training-inspector:has(.drill-session) .inspector-session { left: 52%; }
-  .exercise-panel-workspace .calc-session.drill-session > .trap-heading { padding-right: calc(48% + var(--coach-pad)); }
   /* Progress badge: exercise number in bold, total discreet, and a thin gauge below. */
-  /* It sits in the 32 px band above the board that the coach area already reserves (48 px bottom padding): where the Review shows the player name and captured pieces. */
-  .exercise-panel-workspace .inspector-session { position: absolute; z-index: 1; left: var(--edge, 8px); right: var(--edge, 8px); top: calc(var(--coach-slot) - 32px); height: 32px; display: flex; flex-direction: row; align-items: center; gap: 12px; width: auto; margin: 0; padding: 0; border: 0; background: none; pointer-events: none; }
+  /* It sits in the top band, on the right of the back button (fixed: that band is outside the scrolling panel), so Galahad keeps the whole height of his area. */
+  .exercise-panel-workspace .inspector-session { position: fixed; z-index: 4; left: auto; right: calc((100vw - var(--col-w, 100vw)) / 2 + var(--edge, 8px)); top: 6px; height: 32px; display: flex; flex-direction: row; align-items: center; gap: 12px; width: auto; margin: 0; padding: 0; border: 0; background: none; pointer-events: none; }
 }
 /* “1/10” badge above Galahad's head, phone as computer. */
 @media (min-width: 901px) and (pointer: fine), (pointer: coarse) and (min-width: 1000px) and (min-aspect-ratio: 6/5) {
@@ -2104,9 +2101,13 @@ details.settings-column[open]::details-content { block-size: auto; }
   @media (pointer: coarse) and (min-width: 700px) and (orientation: portrait) {
     .review-layout.highlights-mode { --board-reserve: 390px; --board-top: clamp(140px, calc(100dvh - var(--col-w) - 250px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px)), 200px); }
   }
+  /* Short phone (iPhone SE: 667 px): the drills (move strip, hint row, heading) and the timed puzzle need 28 px more under the board than the Review; all the boards give them up together, so none moves or changes size from one screen to the other. */
+  @media (max-height: 700px) and (max-width: 700px) {
+    .review-layout.highlights-mode { --board-reserve: 404px; }
+  }
   /* Training and Review set their board 42 px under --board-top (“‹ Session” / “‹ Summary” line above): Position does the same so that the board does not jump from one screen to another. */
   .review-layout.position-layout { --pos-board-top: calc(var(--board-top) + 42px); }
-  /* The exercise has one more row than the Review (session pill, 32 px + 4 px gap): Galahad gives it up so that the board starts at the same top as in the Review. */
+  /* The exercise has one more row than the Review (player strip, 28 px + 8 px gap): Galahad gives it up so that the board starts at the same top as in the Review. */
   .exercise-panel-workspace.review-layout.highlights-mode .review-live-workspace { --coach-slot: max(104px, calc(var(--board-top) - 36px)); }
   /* The “Exercise N/M” pill already says where the session stands: the thin gauge beside it is dropped on a phone. */
   .exercise-panel-workspace .inspector-session .training-session-progress { display: none; }
@@ -2631,7 +2632,6 @@ button.step-button:not(#_):disabled { opacity: .35; cursor: not-allowed; }
    so his head and bubble stay at the same height (and the board at the same place) from one screen to the other. */
 @media (max-width: 900px), (pointer: coarse) and ((max-width: 999.98px) or (not (min-aspect-ratio: 6/5))) {
   .review-layout.position-layout.game-review-layout .coach-chat.position-coach { padding-bottom: 44px; }
-  .exercise-panel-workspace .coach-chat, .exercise-panel-workspace .calc-session .coach-chat { padding-bottom: 48px; }
   /* Trap discovery has two more rows than practice under the board: the strip gives up its padding so that Galahad keeps his full height (the board stays put on “Practise”). */
   .exercise-panel-workspace .trap-session:has(> .calc-choices) > .move-strip-bar { padding-block: 0; }
   /* ‹ › at the Review place: discovery ends with the move bar (chips and buttons above it), free play ends with the arrows (↩ and “Suivant” before them). */
