@@ -83,6 +83,21 @@
 .coach-think i:nth-child(2) { left: 8px; bottom: 6px; width: 6px; height: 6px; animation-delay: .3s; }
 .coach-think i:nth-child(3) { left: 17px; bottom: 11px; width: 9px; height: 9px; animation-delay: .6s; }
 @keyframes think-dot { 0%, 100% { opacity: .15; transform: scale(.8); } 25%, 60% { opacity: 1; transform: scale(1); } 85% { opacity: .15; transform: scale(.8); } }
+/* PROTOTYPES of the thinking animation, all inside the avatar's frame (gallery `?galahad`, `data-think`): to be replaced by the one that is kept. */
+/* I, orbit: the engraved ring becomes three beads that orbit, surging (slow, fast, slow). */
+.coach-avatar[data-robot][data-mood="thinking"][data-think="orbit"] .coach-ring { stroke-dasharray: 0 29.32 !important; stroke-linecap: round; stroke-width: 3.2 !important; stroke-opacity: .75 !important; animation: coach-spin 2.4s cubic-bezier(.6, 0, .4, 1) infinite; }
+.coach-avatar[data-robot][data-mood="thinking"][data-think="orbit"] .coach-ring + .coach-ring { stroke: var(--iris) !important; stroke-width: 2 !important; stroke-opacity: 1 !important; }
+/* J, sonar: two circular waves leave the eye one after the other and fade out before the edge of the plate. */
+@property --sonar { syntax: "<number>"; inherits: false; initial-value: 0; }
+.coach-avatar[data-robot][data-mood="thinking"][data-think="sonar"]::before, .coach-avatar[data-robot][data-mood="thinking"][data-think="sonar"]::after { content: ""; position: absolute; inset: 0; z-index: 1; border-radius: 50%; pointer-events: none; --r: calc(var(--coach-size) * var(--sonar)); background: radial-gradient(circle at 43% 43%, transparent calc(var(--r) - 2px), var(--iris) calc(var(--r) - 1px), var(--iris) var(--r), transparent calc(var(--r) + 1px)); animation: think-sonar 2.4s ease-out infinite; }
+.coach-avatar[data-robot][data-mood="thinking"][data-think="sonar"]::after { animation-delay: 1.2s; }
+@keyframes think-sonar { 0% { --sonar: .02; opacity: .9; } 100% { --sonar: .8; opacity: 0; } }
+/* K, shimmer: a soft band of light sweeps over the knight again and again, like a loading shimmer. */
+.coach-avatar[data-robot][data-mood="thinking"][data-think="shimmer"] .coach-knight-glint { animation: think-shimmer 1.9s ease-in-out infinite; }
+@keyframes think-shimmer { 0% { opacity: 0; translate: 0 0; } 15% { opacity: .5; } 55% { opacity: .5; } 70%, 100% { opacity: 0; translate: 30px 0; } }
+/* L, comet: a luminous arc with a fading tail runs along the ring. */
+.coach-avatar[data-robot][data-mood="thinking"][data-think="comet"] .coach-ring { opacity: .3; animation: none; }
+.coach-avatar[data-robot][data-mood="thinking"][data-think="comet"]::after { content: ""; position: absolute; inset: 5%; z-index: 1; border-radius: 50%; pointer-events: none; background: conic-gradient(from 0deg, transparent 0 30%, color-mix(in srgb, var(--iris) 35%, transparent) 70%, var(--iris) 99%, transparent 100%); -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 4.5px), #000 calc(100% - 4.2px) calc(100% - .8px), transparent calc(100% - .5px)); mask: radial-gradient(farthest-side, transparent calc(100% - 4.5px), #000 calc(100% - 4.2px) calc(100% - .8px), transparent calc(100% - .5px)); animation: coach-spin 1.5s linear infinite; }
 .coach-avatar[data-robot][data-mood="happy"] .coach-knight-eye { transform: scaleY(1.15); }
 .coach-avatar[data-robot][data-mood="doubtful"] .coach-knight-eye { transform: rotate(5deg) scaleY(.7); }
 .coach-avatar[data-robot][data-mood="angry"] .coach-knight-eye { transform: rotate(-8deg) scaleY(.75); }
