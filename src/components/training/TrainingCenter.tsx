@@ -1,7 +1,7 @@
 import "../../styles/views/lazy.css";
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { ReactNode } from "react";
-import { BookMarked, BookOpen, CalendarDays, CircleCheck, Crown, Download, Dumbbell, Play, Puzzle as PuzzleIcon, RotateCcw, Swords, Target, Timer, X } from "lucide-react";
+import { BookMarked, BookOpen, CalendarDays, CircleCheck, Crown, Download, Dumbbell, Play, Puzzle as PuzzleIcon, RotateCcw, Star, Swords, Target, Timer, X } from "lucide-react";
 import type { ReviewMove } from "../../lib/types";
 import ExercisePanel, { type ExerciseContext } from "./ExercisePanel";
 import { getCapturedPieces } from "../../lib/captured";
@@ -675,7 +675,7 @@ function TrainingCenter({ active = true, sessionRequest = null, onOpenGame, onBa
     const due = favoritesToReview(favorites, loadOpeningStudy(), loadTrapProgress(), Date.now());
     const title = L(`Série de ${DRILL_ROUNDS} manches sur tes ouvertures et pièges favoris · ${due ? `${due} à revoir` : "tout est su"}`, `Series of ${DRILL_ROUNDS} rounds on your favourite openings and traps · ${due ? `${due} to review` : "all known"}`);
     return <button type="button" className="secondary-button" title={title} aria-label={L("Mes favoris", "My favourites")}
-      onClick={() => { selectTab("openings"); setAutoStart("openings"); }}><BookOpen size={16} aria-hidden="true" />{L("Mes favoris", "My favourites")}{due > 0 && ` · ${due}`}</button>;
+      onClick={() => { selectTab("openings"); setAutoStart("openings"); }}><Star size={16} aria-hidden="true" />{L("Mes favoris", "My favourites")}{due > 0 && ` · ${due}`}</button>;
   }
   function trapsButton() {
     return <button type="button" className="secondary-button" title={L("Série mixte de pièges d’ouverture, à déjouer ou à tendre", "Mixed series of opening traps, to avoid or to set")} aria-label={L("Pièges d’ouverture", "Opening traps")}

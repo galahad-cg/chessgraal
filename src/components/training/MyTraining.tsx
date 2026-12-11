@@ -4,7 +4,7 @@ import OpponentVary from "./OpponentVary";
 import { createPortal } from "react-dom";
 import { SessionStrip, SessionStripSlot } from "./SessionStrip";
 import { Chess } from "chess.js";
-import { ArrowRight, Play, RotateCcw, BookOpen } from "lucide-react";
+import { ArrowRight, Play, RotateCcw, Star } from "lucide-react";
 import { Chessboard } from "react-chessboard";
 import { MoveStripBar, lineStripItems } from "../MoveStrip";
 import CoachSays from "./CoachSays";
@@ -88,7 +88,7 @@ export function DrillEntry({ favorites, kind, busy, onStart, vary = false, onVar
         </div>
         <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
           {/* On a phone the workshop hub is not on screen: the mixed series stays reachable from the card. */}
-          <button type="button" className="drill-mobile-only primary-button" disabled={busy} onClick={() => onStart("mine")}><BookOpen size={16} aria-hidden="true" />{L("Mes favoris", "My favourites")}</button>
+          <button type="button" className="drill-mobile-only primary-button" disabled={busy} onClick={() => onStart("mine")}><Star size={16} aria-hidden="true" />{L("Mes favoris", "My favourites")}</button>
           {own > 0 && <button type="button" className="secondary-button" disabled={busy} onClick={() => onStart(ownScope)}><Play size={16} aria-hidden="true" />{kind === "openings" ? L("Ouvertures", "Openings") : L("Pièges", "Traps")}</button>}
         </div>
         {kind === "openings" && own > 0 && onVary && <OpponentVary value={vary} onChange={onVary} />}
