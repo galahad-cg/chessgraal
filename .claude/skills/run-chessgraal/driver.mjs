@@ -85,7 +85,8 @@ if (!process.argv.includes("--no-prelude")) {
   if (await unknown.count()) { await unknown.click(); await page.waitForTimeout(1500); }
   if (!arg("trace", "") && !process.argv.includes("--validate")) {
     const validate = page.getByRole("button", { name: /^Valider/ });
-    if (await validate.count()) { await drawArrow("d6", "e5"); await validate.click(); await page.waitForTimeout(2500); }
+    // The arrow must be a legal move of the side to move (else “Valider” stays disabled): the --play move when given, d6e5 (legall.pgn) otherwise.
+    if (await validate.count()) { await drawArrow(...(play ? [play.slice(0, 2), play.slice(2, 4)] : ["d6", "e5"])); await validate.click(); await page.waitForTimeout(2500); }
   }
 }
 // --no-hints: no hint (hint 2 names the theme and removes “Pourquoi ça marche ?”)
@@ -169,7 +170,10 @@ if (arg("then", "")) {
 }
 // --line 2: opens the line (recommended or refutation), advances by N half-moves (→), captures ligne.png and reads the bubble.
 if (arg("line", "")) {
-  await page.getByRole("button", { name: /^Voir la ligne/ }).first().click();
+  // The exercise order is random: when this exercise has no line to open yet, say so instead of hanging for 30 s.
+  const lineButton = page.getByRole("button", { name: /^Voir la ligne/ }).first();
+  if (!(await lineButton.waitFor({ timeout: 5000 }).then(() => true, () => false))) { console.log("--line: no “Voir la ligne” button in this exercise (random order): run the driver again. Buttons: " + (await page.locator("button:visible").allInnerTexts()).filter(Boolean).join(" | ")); await browser.close(); process.exit(1); }
+  await lineButton.click();
   await page.waitForTimeout(800);
   for (let i = 0; i < Number(arg("line", "0")); i++) { await page.keyboard.press("ArrowRight"); await page.waitForTimeout(700); }
   await page.screenshot({ path: join(out, "ligne.png") });
