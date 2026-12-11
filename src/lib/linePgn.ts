@@ -21,3 +21,21 @@ export function linePgn(fens: readonly string[]): string {
     return "";
   }
 }
+
+/** What was pasted in “Paste a line”: a PGN (its main line, as successive positions), a FEN (a position, not a line) or nothing usable. */
+export type PastedLine = { kind: "line"; fens: string[] } | { kind: "fen" } | { kind: "invalid" };
+
+export function parsePastedLine(raw: string): PastedLine {
+  const text = raw.trim();
+  if (!text) return { kind: "invalid" };
+  try { new Chess(text); return { kind: "fen" }; } catch { /* not a FEN: maybe a PGN */ }
+  try {
+    const chess = new Chess();
+    chess.loadPgn(text);
+    const moves = chess.history({ verbose: true });
+    if (moves.length === 0) return { kind: "invalid" };
+    return { kind: "line", fens: [moves[0].before, ...moves.map((move) => move.after)] };
+  } catch {
+    return { kind: "invalid" };
+  }
+}
