@@ -78,6 +78,25 @@
 .coach-avatar[data-mood="sleeping"] .coach-robot-blink { transform: none !important; }
 /* He is thinking: the eye looks up (to the upper left), with no other animation. */
 .coach-avatar[data-robot][data-mood="thinking"] .coach-knight-eye { transform: translate(-1.3px, -1.7px); }
+/* PROTOTYPES of the thinking animation (gallery `?galahad`, `data-think` on the avatar): to be replaced by the one that is kept. */
+/* A, scan: the narrowed eye glides left and right, like a sensor sweeping the board. */
+.coach-avatar[data-robot][data-mood="thinking"][data-think="scan"] .coach-knight-eye { animation: think-scan 2.6s ease-in-out infinite; }
+@keyframes think-scan { 0%, 12% { transform: translate(-1.8px, -.4px) scaleY(.7); } 50%, 62% { transform: translate(.9px, -.4px) scaleY(.7); } 100% { transform: translate(-1.8px, -.4px) scaleY(.7); } }
+/* B, hmm: the head tilts, the eye looks up, wanders to the other side, blinks slowly, then comes back. */
+.coach-avatar[data-robot][data-mood="thinking"][data-think="hmm"] .coach-knight { animation: think-hmm-head 4.2s ease-in-out infinite; }
+.coach-avatar[data-robot][data-mood="thinking"][data-think="hmm"] .coach-knight-eye { animation: think-hmm-eye 4.2s ease-in-out infinite; }
+@keyframes think-hmm-head { 0%, 100% { rotate: 0deg; translate: 0 0; } 18%, 55% { rotate: -5deg; translate: 0 -.5px; } 75% { rotate: 2deg; translate: 0 0; } }
+@keyframes think-hmm-eye { 0%, 100% { transform: translate(0, 0) scaleY(1); } 18%, 40% { transform: translate(-1.4px, -1.6px) scaleY(.85); } 50% { transform: translate(-.2px, -1.6px) scaleY(.1); } 58%, 72% { transform: translate(.6px, -1.5px) scaleY(.85); } }
+/* C, calculation: the eye hops from one point to another like a gaze going through variations, each hop with a quick squeeze. */
+.coach-avatar[data-robot][data-mood="thinking"][data-think="calc"] .coach-knight-eye { animation: think-calc 3s steps(1, end) infinite; }
+@keyframes think-calc { 0% { transform: translate(-1.6px, -1.4px) scaleY(.8); } 16% { transform: translate(.2px, -1.8px) scaleY(.8); } 33% { transform: translate(-.9px, .2px) scaleY(.8); } 50% { transform: translate(.8px, -.5px) scaleY(.8); } 66% { transform: translate(-1.7px, -.2px) scaleY(.8); } 83% { transform: translate(-.2px, -1.2px) scaleY(.8); } }
+.coach-avatar[data-robot][data-mood="thinking"][data-think="calc"] .coach-robot-blink { animation: think-calc-squeeze 3s linear infinite; }
+@keyframes think-calc-squeeze { 0%, 14.5%, 31.5%, 48.5%, 64.5%, 81.5%, 100% { transform: scale(1, 1); } 16%, 33%, 50%, 66%, 83% { transform: scale(1, .15); } }
+/* D, glow: the eye stays raised and breathes (swells and shines), the head slowly bobs, nothing else. */
+.coach-avatar[data-robot][data-mood="thinking"][data-think="glow"] .coach-knight-eye { transform: translate(-1.3px, -1.6px); animation: think-glow 1.8s ease-in-out infinite; }
+.coach-avatar[data-robot][data-mood="thinking"][data-think="glow"] .coach-knight { animation: think-glow-head 3.6s ease-in-out infinite; }
+@keyframes think-glow { 0%, 100% { transform: translate(-1.3px, -1.6px) scale(1); filter: brightness(1); } 50% { transform: translate(-1.3px, -1.6px) scale(1.18, 1.3); filter: brightness(1.5) drop-shadow(0 0 1.4px var(--iris)); } }
+@keyframes think-glow-head { 0%, 100% { translate: 0 0; rotate: 0deg; } 50% { translate: 0 -.6px; rotate: -1.5deg; } }
 .coach-avatar[data-robot][data-mood="happy"] .coach-knight-eye { transform: scaleY(1.15); }
 .coach-avatar[data-robot][data-mood="doubtful"] .coach-knight-eye { transform: rotate(5deg) scaleY(.7); }
 .coach-avatar[data-robot][data-mood="angry"] .coach-knight-eye { transform: rotate(-8deg) scaleY(.75); }
