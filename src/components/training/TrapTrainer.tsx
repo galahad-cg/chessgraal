@@ -13,6 +13,7 @@ import { useMoveInput } from "../../hooks/useMoveInput";
 import { useSquareAnnotations } from "../../hooks/useSquareAnnotations";
 import { BASE_BOARD_OPTIONS, boardIsMeasurable, canDragSideToMove } from "../../lib/boardTheme";
 import { soundKindForMove } from "../../lib/boardSound";
+import { useMateReaction } from "../../hooks/useMateReaction";
 import { matedKingSquare } from "../../lib/exerciseSequence";
 import { VerdictBadge } from "../review/BoardOverlays";
 import { boardPiecesForTheme } from "../../lib/boardPieces";
@@ -170,6 +171,7 @@ export default function TrapTrainer({ stage = null, busy = false, autoStart = fa
   }
 
   const matedKing = useMemo(() => matedKingSquare(shownFen), [shownFen]);
+  const mateReaction = useMateReaction(Boolean(matedKing), shownFen, session?.trap.side ?? "w");
   const orientation = session?.trap.side === "b" ? "black" : "white";
 
   const board = (
@@ -255,6 +257,7 @@ export default function TrapTrainer({ stage = null, busy = false, autoStart = fa
               text={discoveryText}
               speech={discoverySpeech}
               white={trap.side === "w"}
+              reaction={mateReaction}
             />
             {lineChoices.length > 1 && (
               <ChoiceChips
@@ -283,6 +286,7 @@ export default function TrapTrainer({ stage = null, busy = false, autoStart = fa
           <>
             <CoachSays
               white={trap.side === "w"}
+              reaction={mateReaction}
               {...(session.hint >= 2 && expected
                 ? { text: givenMove(shownFen, expected.san) }
                 : message
@@ -318,6 +322,7 @@ export default function TrapTrainer({ stage = null, busy = false, autoStart = fa
           <>
             <CoachSays
               white={trap.side === "w"}
+              reaction={mateReaction}
               tone={session.errors === 0 ? "success" : "neutral"}
               mood={session.errors === 0 ? "happy" : "neutral"}
               text={`${goalWon(trap)} ${session.errors === 0 ? L("Sans aucune erreur ni indice.", "No mistakes or hints.") : L(`${session.errors} erreur(s) ou indice(s) : rejoue-le pour le fixer.`, `${session.errors} mistake(s) or hint(s): play it again to fix it in your memory.`)} ${faultText} ${L("Parade : ", "Defence: ")}${trapText(trap).defence}`}

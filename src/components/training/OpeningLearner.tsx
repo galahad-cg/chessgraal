@@ -12,6 +12,7 @@ import { useMoveInput } from "../../hooks/useMoveInput";
 import { useSquareAnnotations } from "../../hooks/useSquareAnnotations";
 import { BASE_BOARD_OPTIONS, boardIsMeasurable, canDragSideToMove } from "../../lib/boardTheme";
 import { soundKindForMove } from "../../lib/boardSound";
+import { useMateReaction } from "../../hooks/useMateReaction";
 import { matedKingSquare } from "../../lib/exerciseSequence";
 import { VerdictBadge } from "../review/BoardOverlays";
 import { useReferenceEval } from "../PositionCoach";
@@ -339,6 +340,7 @@ export default function OpeningLearner({ stage = null, busy = false, focus = nul
 
   const matedKing = useMemo(() => matedKingSquare(fen), [fen]);
   const shownMatedKing = useMemo(() => matedKingSquare(shownFen), [shownFen]);
+  const mateReaction = useMateReaction(Boolean(shownMatedKing), shownFen, color);
   const orientation = color === "b" ? "black" : "white";
 
   // Stockfish judges the displayed position (score from White's point of view): it feeds Galahad's verdict at the end of the exercise.
@@ -410,7 +412,7 @@ allowDragging: userTurn,
             <p>{L("tu joues les ", "you play ")}{camp(color)} · {variationLabel(session.variation)} · {inBook ? L("théorie", "theory") : L("jeu libre", "free play")}</p>
           </div>
         </div>
-        <CoachSays white={color === "w"} text={coach.text} tone={coach.tone} mood={coach.mood} />
+        <CoachSays white={color === "w"} text={coach.text} tone={coach.tone} mood={coach.mood} reaction={mateReaction} />
         <div className="trap-practice">
           {status && <p className="calc-hint">{status}</p>}
           <div className="trap-practice-bar">

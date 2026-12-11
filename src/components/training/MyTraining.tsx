@@ -17,6 +17,7 @@ import { useSquareAnnotations } from "../../hooks/useSquareAnnotations";
 import { BASE_BOARD_OPTIONS, boardIsMeasurable, canDragSideToMove } from "../../lib/boardTheme";
 import { soundKindForMove } from "../../lib/boardSound";
 import { isTypingTarget } from "../../lib/keyboard";
+import { useMateReaction } from "../../hooks/useMateReaction";
 import { matedKingSquare } from "../../lib/exerciseSequence";
 import { VerdictBadge } from "../review/BoardOverlays";
 import { boardPiecesForTheme } from "../../lib/boardPieces";
@@ -231,6 +232,7 @@ export default function MyTraining({ stage = null, backLabel, onExit, onBack, sc
   squareStyles = mergeSquareStyles(squareStyles, interactionSquareStyles(annotatedSquares, input.selectedSquare, input.legalTargets, input.captureTargets));
 
   const matedKing = useMemo(() => matedKingSquare(shownFen), [shownFen]);
+  const mateReaction = useMateReaction(Boolean(matedKing), shownFen, color);
   const orientation = color === "b" ? "black" : "white";
 
   const board = (
@@ -329,7 +331,7 @@ allowDragging: userTurn,
           <p>{L("Tu joues les ", "You play ")}{camp(color)}</p>
         </div>
       </div>
-      <CoachSays white={color === "w"} text={coach.text} tone={coach.tone} mood={coach.mood} />
+      <CoachSays white={color === "w"} text={coach.text} tone={coach.tone} mood={coach.mood} reaction={mateReaction} />
       <div className="trap-practice">
         <p className="calc-hint">{finished ? null : userTurn ? L(`Coup ${Math.floor(play.sans.length / 2) + 1} : à toi`, `Move ${Math.floor(play.sans.length / 2) + 1}: your turn`) : L("L’adversaire joue…", "Your opponent is playing…")}</p>
         <div className="trap-practice-bar">
