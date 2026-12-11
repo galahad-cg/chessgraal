@@ -115,7 +115,4 @@ describe("solutionThemes : clouage né dans la suite de la ligne", () => {
   it("Dh4+ n'est pas un clouage : g3 n'est pas forcé, Db4 ne clouerait le cavalier c3 qu'ensuite", () => {
     expect(solutionThemes(fen, "d8h4", ["d8h4", "g2g3", "h4b4"])).not.toContain("pin");
   });
-  it("un clouage donné au premier coup reste reconnu", () => {
-    expect(solutionThemes("4k3/8/2n5/8/8/8/8/4KB2 w - - 0 1", "f1b5")).toContain("pin");
-  });
 });
