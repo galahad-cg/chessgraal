@@ -95,13 +95,24 @@ function keyOf(pgn: string, chess: Chess): string {
 }
 
 function rememberGameKey(pgn: string, key: string): void {
-  if (gameKeys.size >= MAX_GAME_KEYS) gameKeys.clear();
+  if (gameKeys.size >= pruneGameKeysAt) pruneGameKeys();
   gameKeys.set(pgn, key);
+}
+
+/**
+ * Drops the keys of games no longer in the library (deleted, or imports that were not kept). The library's own keys stay:
+ * clearing them all made a library past the limit replay every game at each search. The next pass waits until the map has doubled.
+ */
+function pruneGameKeys(): void {
+  const kept = new Set(libraryCache?.games.map((game) => game.pgn));
+  for (const pgn of gameKeys.keys()) if (!kept.has(pgn)) gameKeys.delete(pgn);
+  pruneGameKeysAt = Math.max(MIN_PRUNE_AT, gameKeys.size * 2);
 }
 
 /** Keys already computed (replaying each PGN of the library at every search is costly). */
 const gameKeys = new Map<string, string>();
-const MAX_GAME_KEYS = 5000;
+const MIN_PRUNE_AT = 5000;
+let pruneGameKeysAt = MIN_PRUNE_AT;
 
 /** Library game matching this PGN, whatever its formatting. */
 export function findLibraryGame(pgn: string): LibraryGame | undefined {

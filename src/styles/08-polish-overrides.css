@@ -18,7 +18,6 @@
 ) {
   background: linear-gradient(var(--c-surf), var(--c-surf)) padding-box, linear-gradient(var(--c-line), var(--c-line)) border-box;
 }
-.opening-row:is(:hover, :focus-visible) { border-color: var(--c-acc-line); background: var(--c-surf2); }
 /* ── Relief: Position (catalogue cards, ☰ menu) and Settings; removing this block gives the flat look ── */
 :is(.position-card, .game-settings-panel) {
   border-color: transparent;

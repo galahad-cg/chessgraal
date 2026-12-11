@@ -97,7 +97,8 @@ export default function PuzzleTrainer({ busy, onStart, stage = null, onBack, tim
                     <strong>{label}</strong>
                     <span>{idea}{result ? ` · ${Math.round(result.rate * 100)} % ${L(`réussis sur ${result.played}`, `solved out of ${result.played}`)}` : ""}</span>
                   </div>
-                  <button type="button" className="tertiary-button" disabled={busy} title={`${L("Séance aléatoire", "Random session")} · ${label}`} onClick={() => start(id)}><Shuffle size={16} aria-hidden="true" />{L("Aléatoire", "Random")}</button>
+                  {/* Icon only, like the favourite star: the same word on every row said nothing the shuffle icon and its title do not. */}
+                  <button type="button" className="tertiary-button" disabled={busy} title={`${L("Séance aléatoire", "Random session")} · ${label}`} aria-label={`${L("Séance aléatoire", "Random session")} · ${label}`} onClick={() => start(id)}><Shuffle size={16} aria-hidden="true" /></button>
                 </article>
               );
             })}

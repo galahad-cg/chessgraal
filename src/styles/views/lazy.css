@@ -1964,6 +1964,7 @@ details.settings-column[open]::details-content { block-size: auto; }
 ) {
   background: linear-gradient(var(--c-surf), var(--c-surf)) padding-box, linear-gradient(var(--c-line), var(--c-line)) border-box;
 }
+/* Here only (not in 08): written after `.opening-row.is-work`, the hover wins over its red border. */
 .opening-row:is(:hover, :focus-visible) { border-color: var(--c-acc-line); background: var(--c-surf2); }
 :is(.position-card, .game-settings-panel) {
   border-color: transparent;
@@ -1982,15 +1983,7 @@ details.settings-column[open]::details-content { block-size: auto; }
 .position-card:active { transform: translateY(0) scale(.995); }
 .position-card.active, .position-card.active:is(:hover, :focus-visible) { border-color: var(--app-green-border); background: var(--app-green-soft); }
 @media (prefers-reduced-motion: reduce) { .position-card { transition: none; } .position-card:is(:hover, :focus-visible, :active) { transform: none; } }
-:is(.library-card, .opening-row) { animation: card-in .32s cubic-bezier(.2, .7, .2, 1) backwards; }
-:is(.library-card, .opening-row):nth-child(2) { animation-delay: 30ms; }
-:is(.library-card, .opening-row):nth-child(3) { animation-delay: 60ms; }
-:is(.library-card, .opening-row):nth-child(4) { animation-delay: 90ms; }
-:is(.library-card, .opening-row):nth-child(5) { animation-delay: 120ms; }
-:is(.library-card, .opening-row):nth-child(6) { animation-delay: 150ms; }
-:is(.library-card, .opening-row):nth-child(7) { animation-delay: 180ms; }
-:is(.library-card, .opening-row):nth-child(8) { animation-delay: 210ms; }
-:is(.library-card, .opening-row):nth-child(n+9) { animation-delay: 240ms; }
+/* The cards' entry animation (.library-card, .opening-row) lives only in 08-polish-overrides.css, loaded on every screen. */
 /* “Import a PGN file” button (label + file input): same relief and same press as the other buttons */
 .file-button {
   background: linear-gradient(180deg, color-mix(in srgb, var(--app-green) 86%, white), var(--app-green));
@@ -2005,10 +1998,6 @@ details.settings-column[open]::details-content { block-size: auto; }
 :is(.primary-button, .secondary-button, .tertiary-button, .danger-button, .library-open, .library-import-button, .file-button) { transition: transform var(--dur-fast) var(--ease-out), background-color var(--dur-base) ease, border-color var(--dur-base) ease, box-shadow var(--dur-base) ease; }
 :is(.primary-button, .secondary-button, .tertiary-button, .danger-button, .library-open, .library-import-button, .file-button):active:not(:disabled) { transform: scale(.97); }
 :is(.live-move-cell, .opening-score, .opening-stats, .library-stat, .library-accuracy, .line-nav-counter, .motif-stats, .flaw-stats, .inspector-stat-pair) { font-variant-numeric: tabular-nums; }
-
-@media (prefers-reduced-motion: reduce) {
-  :is(.library-card, .opening-row) { animation: none; }
-}
 
 /* End of session: success gauge that fills up and a rain of confetti */
 
@@ -2298,16 +2287,20 @@ button.step-button:not(#_):disabled { opacity: .35; cursor: not-allowed; }
 .exercise-step-n { display: none; }
 /* Under the cue, the answers share one row whatever the board's width (a small screen shrinks the board: they must not wrap onto a second row). */
 .exercise-actions:has(> .exercise-steps) > button:not(.exercise-back) { flex: 1 1 0; min-width: 0; padding-inline: 6px; }
-/* Narrow screens: only the step in progress shows its label (the others shrink to their number), so the cue stays one row tall and the exercise fits without scrolling. */
-@media (max-width: 700px) {
+/* A narrow cue (a phone, or the desktop's right-hand panel): only the step in progress shows its label (the others shrink to their number),
+   so the cue stays one row tall instead of wrapping “Pick an answer” over three lines. Measured on the cue itself, not the window. */
+.exercise-actions > .exercise-steps { container: exercise-steps / inline-size; }
+@container exercise-steps (max-width: 520px) {
   .exercise-step { padding: 6px 8px; gap: 8px; font-size: var(--fs-s); }
   /* Each step is as wide as its content (no empty box to the right of the label); a finished one keeps its number, in green, instead of a bare tick. */
   .exercise-step { flex: 0 1 auto; }
   .exercise-step:not([data-state="current"]) { flex: 0 0 auto; padding: 6px; }
   .exercise-step[data-state="done"] .exercise-step-check { display: none; }
   .exercise-step[data-state="done"] .exercise-step-n { display: inline; }
-  .exercise-actions:has(> .exercise-steps) > button[data-arrow-answer] { gap: 2px; padding-inline: 2px; font-size: var(--fs-m); }
   .exercise-step:not([data-state="current"]) .exercise-step-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+}
+@media (max-width: 700px) {
+  .exercise-actions:has(> .exercise-steps) > button[data-arrow-answer] { gap: 2px; padding-inline: 2px; font-size: var(--fs-m); }
 }
 .training-inspector-content .exercise-actions .exercise-answers > button:hover:not(:disabled) { border-color: var(--app-accent, var(--c-accent, currentColor)); }
 .exercise-actions .answer-text { display: inline-flex; flex-direction: column; align-items: center; gap: 6px; min-width: 0; }
