@@ -75,14 +75,11 @@ export function useSolutionLine({ lineSteps, askGuess = true, known = [], lineSt
     // The first reply of a refutation line has already been the subject of “Que répond l’adversaire ?”.
     const ahead = lineSteps[target];
     if (askGuess && guessed === null && lineIndex !== null && target === lineIndex + 1 && ahead && !ahead.own && !(wrong?.refutation && target === 0) && !askedRef.current.has(ahead.fen) && !known.includes(ahead.fen)) {
-      // The instruction (play your move on the board, or advance) is given only at the first question.
-      const first = askedRef.current.size === 0;
+      // The way out (play the move, or advance again) is said at every question: a bare question looks like a blocked line.
       askedRef.current.add(ahead.fen);
       setPredicting(target);
       clearAnnotations();
-      setMessage(first
-        ? L(`À ton avis, que joue-t-il ici ? Joue son coup sur le plateau, ou ${touch ? "avance avec ›" : "avance (→ ou ›)"} pour le voir.`, `What do you think they play here? Play their move on the board, or ${touch ? "step forward with ›" : "step forward (→ or ›)"} to see it.`)
-        : L("À ton avis, que joue-t-il ici ?", "What do you think they play here?"));
+      setMessage(L(`À ton avis, que joue-t-il ici ? Joue son coup sur le plateau, ou ${touch ? "avance encore avec ›" : "avance encore (→ ou ›)"} pour le voir.`, `What do you think they play here? Play their move on the board, or ${touch ? "step forward again with ›" : "step forward again (→ or ›)"} to see it.`));
       return;
     }
     setLineIndex(target);
