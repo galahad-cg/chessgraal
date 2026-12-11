@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { useSessionState } from "../../hooks/useSessionState";
 import { ChevronDown, ChevronRight, Play } from "lucide-react";
+import QueueRowOpen from "./QueueRowOpen";
 import type { Difficulty } from "../../lib/adaptive";
 import { TACTIC_THEMES, exerciseThemes, type TacticThemeId } from "../../lib/tacticThemes";
 import type { PracticeItem } from "../../lib/trainingQueue";
@@ -86,11 +87,10 @@ export default function ThemeExercises({ items, levelOf, busy, onStart, onOpen, 
                     const others = themes.filter((theme) => theme !== id).map(labelOf);
                     return (
                       <article key={`${move.fenBefore}-${move.ply}`} className="training-queue-item">
-                        <div>
+                        <QueueRowOpen label={`${t("thx.play")} · ${item.gameLabel ? `${item.gameLabel} · ` : ""}${move.moveNumber}${move.color === "w" ? "." : "…"}`} onClick={() => onOpen(move)}>
                           <strong>{item.gameLabel ? `${item.gameLabel} · ` : ""}{move.moveNumber}{move.color === "w" ? "." : "…"}</strong>
                           <span>{t("thx.itemLine", { level: itemLevel, status: statusOf(item) })}{others.length ? t("thx.also", { themes: others.join(", ").toLowerCase() }) : ""}</span>
-                        </div>
-                        <button type="button" className="tertiary-button" onClick={() => onOpen(move)}><Play size={16} aria-hidden="true" />{t("thx.play")}</button>
+                        </QueueRowOpen>
                       </article>
                     );
                   })}

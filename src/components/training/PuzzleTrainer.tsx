@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { Shuffle } from "lucide-react";
+import QueueRowOpen from "./QueueRowOpen";
 import { Loader } from "../Loader";
 import TimedPuzzles from "./TimedPuzzles";
 import { L } from "../../lib/hints/core";
@@ -93,12 +94,10 @@ export default function PuzzleTrainer({ busy, onStart, stage = null, onBack, tim
               const result = results.get(id);
               return (
                 <article key={id} className="training-queue-item">
-                  <div>
+                  <QueueRowOpen label={`${L("Séance aléatoire", "Random session")} · ${label}`} disabled={busy} onClick={() => start(id)}>
                     <strong>{label}</strong>
                     <span>{idea}{result ? ` · ${Math.round(result.rate * 100)} % ${L(`réussis sur ${result.played}`, `solved out of ${result.played}`)}` : ""}</span>
-                  </div>
-                  {/* Icon only, like the favourite star: the same word on every row said nothing the shuffle icon and its title do not. */}
-                  <button type="button" className="tertiary-button" disabled={busy} title={`${L("Séance aléatoire", "Random session")} · ${label}`} aria-label={`${L("Séance aléatoire", "Random session")} · ${label}`} onClick={() => start(id)}><Shuffle size={16} aria-hidden="true" /></button>
+                  </QueueRowOpen>
                 </article>
               );
             })}

@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { Play } from "lucide-react";
+import QueueRowOpen from "./QueueRowOpen";
 import type { ReviewMove } from "../../lib/types";
 import { useI18n } from "../../hooks/useI18n";
 import {
@@ -73,11 +74,10 @@ export default function RepertoireTrainer({ lines, busy, onStart, withSession = 
                   const groupSummary = summarizeRepertoire(group.lines, state, now);
                   return (
                     <article key={group.opening ?? "autres"} className="training-queue-item">
-                      <div>
+                      <QueueRowOpen label={`${t("rep.sessionShort")} · ${group.opening ?? t("rep.others")}`} disabled={busy} onClick={() => start({ color: color.id, opening: group.opening })}>
                         <strong>{group.opening ?? t("rep.others")}</strong>
                         <span>{t("rep.groupLine", { positions: group.lines.length, solid: groupSummary.solid, due: groupSummary.due })}</span>
-                      </div>
-                      <button type="button" className="tertiary-button" disabled={busy} onClick={() => start({ color: color.id, opening: group.opening })}><Play size={16} aria-hidden="true" />{t("rep.sessionShort")}</button>
+                      </QueueRowOpen>
                     </article>
                   );
                 })}

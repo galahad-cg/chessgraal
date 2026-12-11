@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import { DrillStage } from "./DrillStage";
 import { Compass, Eye, Play, RotateCcw } from "lucide-react";
+import QueueRowOpen from "./QueueRowOpen";
 import { Chessboard } from "react-chessboard";
 import InspectorTabs from "../InspectorTabs";
 import { MoveStripBar, lineStripItems } from "../MoveStrip";
@@ -379,13 +380,12 @@ export default function TrapTrainer({ stage = null, busy = false, autoStart = fa
           const entry = progress[trap.id];
           return (
             <article key={trap.id} className="training-queue-item">
-              <div>
+              <QueueRowOpen label={`${L("Jouer", "Play")} · ${trapText(trap).name}`} disabled={busy} onClick={() => begin(trap, "learn")}>
                 <strong>{trapText(trap).name}</strong>
                 <span>1.{trap.moves[0]} · {goalLabel(trap)}{entry ? ` · ${entry.clean} ${L("sans faute", "flawless")} / ${entry.played}` : ""}</span>
-              </div>
+              </QueueRowOpen>
               <div className="training-queue-actions">
                 <FavoriteButton on={favorites.traps.includes(trap.id)} name={trapText(trap).name} onToggle={() => setFavorites(toggleTrapFavorite(trap.id))} />
-                <button type="button" className="tertiary-button" disabled={busy} title={`${L("Jouer", "Play")} · ${trapText(trap).name}`} aria-label={`${L("Jouer", "Play")} · ${trapText(trap).name}`} onClick={() => begin(trap, "learn")}><Play size={16} aria-hidden="true" /></button>
               </div>
             </article>
           );
