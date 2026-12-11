@@ -146,6 +146,7 @@ if (arg("answer", "")) {
   console.log((await page.getByRole("log").innerText()).split("\n").filter(Boolean).slice(-6).join("\n"));
 }
 // --trace d1f3,g8f6: draws these arrows (right-button drag) for the “Trace les flèches” step.
+if (arg("trace", "")) await page.waitForTimeout(1500); // the arrows are ignored while the previous step's feedback is still showing
 for (const uci of arg("trace", "").split(",").filter(Boolean)) {
   const from = at(uci.slice(0, 2)), to = at(uci.slice(2, 4));
   await page.mouse.move(from.x, from.y);
@@ -154,6 +155,7 @@ for (const uci of arg("trace", "").split(",").filter(Boolean)) {
   await page.mouse.up({ button: "right" });
   await page.waitForTimeout(300);
 }
+if (arg("trace", "")) await page.screenshot({ path: join(out, "trace.png") });
 // --validate: clicks “Valider” (“tes échecs et tes prises” step) then captures valide.png: often “Pourquoi ça marche ?”.
 if (process.argv.includes("--validate")) {
   await page.getByRole("button", { name: /^Valider/ }).click();
