@@ -25,10 +25,11 @@ import { formatNumber } from "../../i18n";
 import { L } from "../../lib/hints/core";
 import { givenMove, opponentThreat } from "../../lib/hints/moveIdea";
 import { englishFamilyName, openingName, variationName } from "../../lib/openings";
+import { readStoredJson } from "../../lib/storageSafety";
 import { FEATURED_FAMILIES, openingIdea, positionVerdict } from "../../lib/openingIdeas";
 import {
-  buildFamilies, dueStudies, familySide, findFamily, loadOpeningLines, loadOpeningStudy, mainMove, nameAt, nodeAt, pickReply, recordOpeningStudy, studyId, studyStatus, treeFor, withCollections,
-  type BookFamily, type BookNode,
+  buildFamilies, dueStudies, familyOf, familySide, findFamily, loadOpeningLines, loadOpeningStudy, mainMove, nameAt, nodeAt, pickReply, recordOpeningStudy, studyId, studyStatus, treeFor, variedTree, withCollections,
+  type BookFamily, type BookLine, type BookNode,
 } from "../../lib/openingBook";
 import type { EngineEval } from "../../lib/types";
 import { withPieceReturn } from "../../lib/pieceReturn";
@@ -49,6 +50,8 @@ type Session = {
   family: BookFamily; variation: string | null; color: Color; sans: string[];
   bookEnd: number | null; errors: number; hint: 0 | 1 | 2; reveal: string | null; message: { text: string; tone: "warning" | "neutral" } | null;
   extra: number; ended: boolean; recorded: boolean;
+  /** The opponent varies his play this round: the tree of another opening (another defence, another first move) instead of the one chosen. */
+  altTree: BookNode | null;
   /** Free play only: number of moves on the board after stepping back; null = the latest position. */
   view: number | null;
 };
@@ -59,6 +62,10 @@ const FREE_PLIES = 6;
 const REPLY_DELAY_MS = 650;
 const REPLY_DEPTH = 10;
 const EVAL_DEPTH = 12;
+const VARY_KEY = "chessgraal-opening-vary-v1";
+/** Share of the rounds in which the opponent leaves the chosen opening when he is set to vary his play. */
+const VARY_CHANCE = 0.5;
+const loadVary = (): boolean => readStoredJson(VARY_KEY, false) === true;
 /** Families listed without a search: those whose idea Galahad knows. */
 const FEATURED = new Set(FEATURED_FAMILIES);
 
@@ -109,6 +116,9 @@ export default function OpeningLearner({ stage = null, busy = false, focus = nul
   const [listColor, setListColor] = useState<Color>("w");
   const [search, setSearch] = useState("");
   const [selected, setSelected] = useState<{ family: BookFamily; variation: string | null } | null>(null);
+  // “Opponent varies his play”: off by default, so the training stays on the chosen opening.
+  const [vary, setVary] = useState(loadVary);
+  const chooseVary = (next: boolean) => { setVary(next); try { localStorage.setItem(VARY_KEY, JSON.stringify(next)); } catch { /* storage unavailable: the choice lasts until the page closes */ } };
   const [session, setSession] = useState<Session | null>(null);
   const [drilling, setDrilling] = useState<false | Scope>(false);
   const { annotatedSquares, toggleSquareAnnotation, clearAnnotations } = useSquareAnnotations();
@@ -147,9 +157,10 @@ export default function OpeningLearner({ stage = null, busy = false, focus = nul
 
   const tree = useMemo(() => {
     if (!session) return null;
+    if (session.altTree) return session.altTree;
     const lines = session.variation === null ? session.family.lines : session.family.variations.find((variation) => variation.id === session.variation)?.lines ?? session.family.lines;
     return treeFor(session.family, lines);
-  }, [session?.family, session?.variation]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [session?.family, session?.variation, session?.altTree]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const sans = session?.sans;
   const { fens, steps } = useMemo(() => replay(sans ?? []), [sans]);
@@ -218,7 +229,8 @@ export default function OpeningLearner({ stage = null, busy = false, focus = nul
     const current = nodeAt(tree, session.sans);
     if (!current || current.children.length) return;
     const outcome = { ok: session.errors === 0, hints: session.hint, solutionShown: session.hint >= 2, seconds: null };
-    setStudy(recordOpeningStudy(studyId(session.color, session.family.id, session.variation), outcome));
+    // A round against another opening does not count for the one being trained.
+    if (!session.altTree) setStudy(recordOpeningStudy(studyId(session.color, session.family.id, session.variation), outcome));
     setSession({ ...session, bookEnd: session.sans.length, recorded: true, message: null, reveal: null });
   }, [session, tree]);
 
@@ -302,7 +314,7 @@ export default function OpeningLearner({ stage = null, busy = false, focus = nul
     const book = mainMove(node)!.san;
     const options = node.children.slice(0, 3).map((child) => child.san);
     const listed = options.length > 1 ? L(`les coups de la théorie ici : ${options.join(", ")}`, `book moves here: ${options.join(", ")}`) : L(`la théorie joue ${book}`, `the book move is ${book}`);
-    const idea = openingIdea(session.family.id);
+    const idea = openingIdea(session.altTree ? familyOf(nameAt(tree!, session.sans) ?? "") : session.family.id);
     const token = ++judging.current;
     setSession({
       ...session, errors: session.errors + 1, reveal: book,
@@ -312,11 +324,16 @@ export default function OpeningLearner({ stage = null, busy = false, focus = nul
     return false;
   }
 
+  // Every line of the book (the collections only gather them again): where the opponent turns when he varies his play.
+  const otherLines = useMemo<BookLine[]>(() => (families ?? []).filter((family) => !family.collection).flatMap((family) => family.lines), [families]);
+
   const input = useMoveInput({ fen: shownFen, enabled: userTurn, onMove: play });
 
   function begin(family: BookFamily, variation: string | null, side: Color) {
     setSelected(null);
-    setSession({ family, variation, color: side, sans: [], bookEnd: null, errors: 0, hint: 0, reveal: null, message: null, extra: 0, ended: false, recorded: false, view: null });
+    const own = variation === null ? family.lines : family.variations.find((candidate) => candidate.id === variation)?.lines ?? family.lines;
+    const altTree = vary && !family.collection && Math.random() < VARY_CHANCE ? variedTree(otherLines, own, side) : null;
+    setSession({ family, variation, color: side, sans: [], bookEnd: null, errors: 0, hint: 0, reveal: null, message: null, extra: 0, ended: false, recorded: false, altTree, view: null });
   }
 
   // Book move to show (hint or after a mistake): origin and arrival squares.
@@ -376,7 +393,10 @@ allowDragging: userTurn,
   if (session && tree) {
     const { family } = session;
     const current = nameAt(tree, session.sans) ?? family.id;
-    const idea = openingIdea(family.id);
+    // Against a varied opponent, the opening is only known once he has chosen: the reply that follows your first move.
+    const chosenOnBoard = !session.altTree || session.sans.length >= 2;
+    const followed = session.altTree ? (chosenOnBoard ? familyOf(current) : null) : family.id;
+    const idea = followed ? openingIdea(followed) : undefined;
     const inBook = session.bookEnd === null;
     const userScore = freshScore === undefined ? undefined : color === "w" ? freshScore : -freshScore;
     // The move to answer is the opponent's; at the end of the theory, the invitation to play freely comes first.
@@ -394,6 +414,8 @@ allowDragging: userTurn,
       coach = { text: threat };
     } else if (!inBook) {
       coach = { text: L(`Tu connais la ligne : ${openingName(current)}. Maintenant, joue librement : Stockfish te répond.`, `You know the line: ${openingName(current)}. Now play freely: Stockfish answers.`) };
+    } else if (!chosenOnBoard) {
+      coach = { text: L(`Avec les ${camp(color)}, ton adversaire varie son jeu : il peut sortir de l'ouverture que tu travailles. Joue la théorie contre ce qu'il choisit.`, `As ${camp(color)}, your opponent varies his play: he may leave the opening you are working on. Play the book against what he picks.`) };
     } else if (!session.sans.length) {
       coach = { text: L(`${openingName(family.id)}, avec les ${camp(color)} : ${idea ?? "joue les coups de la théorie, l'adversaire répond seul et ne joue pas toujours la même chose."}`, `${openingName(family.id)}, as ${camp(color)}: ${idea ?? "play the book moves. Your opponent answers on their own and does not always play the same thing."}`) };
     } else {
@@ -408,8 +430,8 @@ allowDragging: userTurn,
         <DrillStage stage={stage} board={board} fen={shownFen} orientation={orientation} />
         <div className="training-card-heading trap-heading">
           <div>
-            <h3>{openingName(family.id)}</h3>
-            <p>{L("tu joues les ", "you play ")}{camp(color)} · {variationLabel(session.variation)} · {inBook ? L("théorie", "theory") : L("jeu libre", "free play")}</p>
+            <h3>{followed ? openingName(followed) : L("L'adversaire varie son jeu", "The opponent varies his play")}</h3>
+            <p>{L("tu joues les ", "you play ")}{camp(color)} · {session.altTree ? L("jeu varié", "varied play") : variationLabel(session.variation)} · {inBook ? L("théorie", "theory") : L("jeu libre", "free play")}</p>
           </div>
         </div>
         <CoachSays white={color === "w"} text={coach.text} tone={coach.tone} mood={coach.mood} reaction={mateReaction} />
@@ -494,21 +516,6 @@ allowDragging: userTurn,
       {/* The search stays right under the counters: its place does not depend on how many favourites or reviews there are. */}
       {!selected && <SearchField value={search} onChange={setSearch} label={L("Chercher une ouverture", "Search an opening")} placeholder={L("Chercher parmi toutes les ouvertures…", "Search among all openings…")} clearLabel={L("Effacer la recherche", "Clear the search")} />}
       {!selected && !query && <DrillEntry favorites={favorites} kind="openings" busy={busy} onStart={setDrilling} />}
-      {!selected && !query && all.some((family) => family.collection) && (
-        <div className="training-queue">
-          <article className="training-queue-item" style={{ flexWrap: "wrap" }}>
-            <div style={{ flex: "1 1 220px" }}>
-              <strong>{L("Contre une défense au hasard", "Against a random defence")}</strong>
-              <span>{L("Tu joues le premier coup des Blancs : l'adversaire choisit sa défense.", "You play White's first move: the opponent picks the defence.")}</span>
-            </div>
-            <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
-              {all.filter((family) => family.collection).map((family) => (
-                <button key={family.id} type="button" className="secondary-button" disabled={busy} onClick={() => { setListColor("w"); setSelected({ family, variation: null }); }}><Play size={16} aria-hidden="true" />1.{family.collection}</button>
-              ))}
-            </div>
-          </article>
-        </div>
-      )}
       {selected ? (
         <div className="training-queue">
           <article className="training-queue-item is-selected" style={{ flexWrap: "wrap" }}>
@@ -521,6 +528,18 @@ allowDragging: userTurn,
               <div style={{ justifySelf: "start" }}>
                 <SegmentedControl label={L("Ton camp", "Your side")} value={listColor} onChange={setListColor} options={(["w", "b"] as const).map((side) => ({ value: side, label: camp(side) }))} />
               </div>
+            </div>}
+            {!selected.family.collection && <div style={{ display: "grid", gap: 4, flex: "1 1 100%" }}>
+              <span>{L("Adversaire", "Opponent")}</span>
+              <div style={{ justifySelf: "start" }}>
+                <SegmentedControl
+                  label={L("Adversaire", "Opponent")}
+                  value={vary ? "varies" : "follows"}
+                  onChange={(value) => chooseVary(value === "varies")}
+                  options={[{ value: "follows", label: L("Suit l'ouverture", "Follows the opening") }, { value: "varies", label: L("Varie son jeu", "Varies his play") }]}
+                />
+              </div>
+              {vary && <span>{L("Environ une manche sur deux, l'adversaire sort de l'ouverture : une autre défense si tu as les Blancs, un autre premier coup si tu as les Noirs.", "In about every other round, the opponent leaves the opening: another defence if you have White, another first move if you have Black.")}</span>}
             </div>}
             <label style={{ display: "grid", gap: 4, flex: "1 1 100%" }}>
               <span>{L("Variante", "Variation")}</span>

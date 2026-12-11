@@ -166,6 +166,35 @@ export function nameAt(root: BookNode, sans: readonly string[]): string | null {
 /** The tree of a family, or of one of its variations (`lines`): a collection draws the first reply evenly. */
 export const treeFor = (family: BookFamily, lines: readonly BookLine[]): BookNode => buildTree(lines, family.collection ? 1 : undefined);
 
+/** How many of the other defences (or first moves) the opponent may pick from when he varies his play: the most played ones. */
+export const VARIED_CHOICES = 5;
+
+/**
+ * The lines the opponent may turn to when he leaves the opening being trained (`own`: its lines), taken from all the book:
+ * with White, the other replies to the same first move (1.e4 e5 → 1…c5, 1…d5…), with Black, the other first moves (1.d4, 1.c4…).
+ * Only the most played alternatives are kept, so that a rare line is not drawn as often as the Sicilian.
+ */
+export function variedLines(all: readonly BookLine[], own: readonly BookLine[], color: "w" | "b"): BookLine[] {
+  const index = color === "w" ? 1 : 0;
+  const count = (moves: Iterable<string>) => { const tally = new Map<string, number>(); for (const san of moves) tally.set(san, (tally.get(san) ?? 0) + 1); return tally; };
+  const firstTally = count(own.map((line) => line.moves[0]).filter(Boolean));
+  const first = [...firstTally.entries()].sort((a, b) => b[1] - a[1])[0]?.[0];
+  if (!first) return [];
+  const ownMoves = new Set(own.map((line) => line.moves[index]).filter(Boolean));
+  const candidates = all.filter((line) => line.moves.length > index + 1 && (color === "b" || line.moves[0] === first) && !ownMoves.has(line.moves[index]));
+  const kept = new Set([...count(candidates.map((line) => line.moves[index])).entries()].sort((a, b) => b[1] - a[1]).slice(0, VARIED_CHOICES).map(([san]) => san));
+  return candidates.filter((line) => kept.has(line.moves[index]));
+}
+
+/** The tree of `variedLines`: the opponent's first choice (his reply with White, his first move with Black) is drawn evenly. */
+export function variedTree(all: readonly BookLine[], own: readonly BookLine[], color: "w" | "b"): BookNode | null {
+  const lines = variedLines(all, own, color);
+  if (!lines.length) return null;
+  const tree = buildTree(lines, color === "w" ? 1 : undefined);
+  if (color === "b") tree.uniform = true;
+  return tree;
+}
+
 /** Replies the opponent may play here: the most followed ones, or all of them where the node is uniform. */
 export function replyChoices(node: BookNode, limit: number, avoid: string | null = null): BookNode[] {
   if (!node.uniform) return node.children.slice(0, limit);
