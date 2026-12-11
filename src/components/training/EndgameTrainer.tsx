@@ -117,7 +117,7 @@ export default function EndgameTrainer({ busy, onStart, resume }: Props) {
                             <strong>{drill.title}</strong>
                             <span>{ENDGAME_GOAL_LABELS[drill.goal]} · {L("niveau", "level")} {drill.level} · {STATUS_LABELS[endgameStatus(state, drill.id, now)]}</span>
                           </div>
-                          <button type="button" className="tertiary-button" disabled={busy} onClick={() => startDrill(drill)}><Play size={16} aria-hidden="true" />{L("Jouer", "Play")}</button>
+                          <button type="button" className="tertiary-button" disabled={busy} title={`${L("Jouer", "Play")} · ${drill.title}`} aria-label={`${L("Jouer", "Play")} · ${drill.title}`} onClick={() => startDrill(drill)}><Play size={16} aria-hidden="true" /></button>
                         </article>
                       ))}
                     </div>

@@ -385,7 +385,7 @@ export default function TrapTrainer({ stage = null, busy = false, autoStart = fa
               </div>
               <div className="training-queue-actions">
                 <FavoriteButton on={favorites.traps.includes(trap.id)} name={trapText(trap).name} onToggle={() => setFavorites(toggleTrapFavorite(trap.id))} />
-                <button type="button" className="tertiary-button" disabled={busy} onClick={() => begin(trap, "learn")}><Play size={16} aria-hidden="true" />{L("Jouer", "Play")}</button>
+                <button type="button" className="tertiary-button" disabled={busy} title={`${L("Jouer", "Play")} · ${trapText(trap).name}`} aria-label={`${L("Jouer", "Play")} · ${trapText(trap).name}`} onClick={() => begin(trap, "learn")}><Play size={16} aria-hidden="true" /></button>
               </div>
             </article>
           );

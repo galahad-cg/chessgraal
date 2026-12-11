@@ -573,9 +573,10 @@ allowDragging: userTurn,
                   </div>
                   <div className="training-queue-actions">
                     <FavoriteButton on={Boolean(favorite)} name={openingName(family.id)} onToggle={() => toggle(mine)} />
+                    {/* Icon only, as in the Problems list: the same word on every row said nothing the icon and its title do not. */}
                     {due
-                      ? <button type="button" className="tertiary-button" disabled={busy} onClick={() => begin(due.family, due.variation, due.side)}><RotateCcw size={16} aria-hidden="true" />{L("Revoir", "Review")}</button>
-                      : <button type="button" className="tertiary-button" disabled={busy} onClick={() => { setListColor(mine.color); setSelected({ family, variation: mine.variation }); }}><Play size={16} aria-hidden="true" />{L("Jouer", "Play")}</button>}
+                      ? <button type="button" className="tertiary-button" disabled={busy} title={`${L("Revoir", "Review")} · ${openingName(family.id)}`} aria-label={`${L("Revoir", "Review")} · ${openingName(family.id)}`} onClick={() => begin(due.family, due.variation, due.side)}><RotateCcw size={16} aria-hidden="true" /></button>
+                      : <button type="button" className="tertiary-button" disabled={busy} title={`${L("Jouer", "Play")} · ${openingName(family.id)}`} aria-label={`${L("Jouer", "Play")} · ${openingName(family.id)}`} onClick={() => { setListColor(mine.color); setSelected({ family, variation: mine.variation }); }}><Play size={16} aria-hidden="true" /></button>}
                   </div>
                 </article>
                 {favorite && <LinkedTraps varied={vary && !family.collection} traps={reachableTraps(favoriteLines(favorite, family), otherLines, vary && !family.collection)} hearted={favorites.traps} onToggle={toggleTrap} onToggleAll={toggleAllTraps} nested memoryKey={`traps-open:${favoriteId(favorite)}`} />}
