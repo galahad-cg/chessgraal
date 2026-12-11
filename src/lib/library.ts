@@ -160,7 +160,8 @@ export function saveLibrary(items: LibraryGame[]): void {
   const raw = JSON.stringify(items);
   localStorage.setItem(KEY, raw);
   // The next loadLibrary (App reloads after every change) then skips the full re-parse.
-  libraryCache = { raw, games: [...items] };
+  // Copies: the callers keep the objects they passed (and the added games returned to them).
+  libraryCache = { raw, games: items.map((game) => ({ ...game })) };
 }
 
 export function clearAllData(): void {
@@ -243,7 +244,6 @@ export function removeLibraryDuplicates(hasAnalysis: (gameId: string) => boolean
   return removed.size;
 }
 
-/** Removes the chosen games from the library. Returns the number of games removed. */
 /** Puts back removed games (undoing a deletion); ignores those already present. */
 export function restoreLibraryGames(games: LibraryGame[]): void {
   const current = loadLibrary();
@@ -252,6 +252,7 @@ export function restoreLibraryGames(games: LibraryGame[]): void {
   if (back.length > 0) saveLibrary([...back, ...current]);
 }
 
+/** Removes the chosen games from the library. Returns the number of games removed. */
 export function removeLibraryGames(ids: string[]): number {
   const drop = new Set(ids);
   const games = loadLibrary();
