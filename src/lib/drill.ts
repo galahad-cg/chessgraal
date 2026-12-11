@@ -3,7 +3,7 @@
  * follows an opening's theory, or makes the mistake that opens a trap, or parries it. Pure logic.
  */
 import { favoriteId, type Favorites, type OpeningFavorite } from "./favorites";
-import { buildTree, nodeAt, replyChoices, studyStatus, treeFor, type BookFamily, type BookLine, type BookNode, type OpeningStudy } from "./openingBook";
+import { VARY_CHANCE, buildTree, nodeAt, replyChoices, studyStatus, treeFor, variedTree, type BookFamily, type BookLine, type BookNode, type OpeningStudy } from "./openingBook";
 import { TRAPS, paradeLine, variantLine, type Trap, type TrapParade, type TrapProgress } from "./traps";
 
 export const DRILL_ROUNDS = 5;
@@ -22,7 +22,20 @@ export type OpeningItem = Base & { kind: "opening"; favorite: OpeningFavorite };
 export type TrapItem = Base & { kind: "trap"; trap: Trap };
 export type DrillItem = OpeningItem | TrapItem;
 /** A trap round follows one line, drawn in advance; `parade`: the opponent's reply that avoids the trap in that line. */
-export type DrillRound = { item: DrillItem; line: string[] | null; parade: TrapParade | null };
+export type DrillRound = { item: DrillItem; line: string[] | null; parade: TrapParade | null; /** The opponent varies his play this round: another opening's tree replaces the item's. */ alt?: BookNode | null };
+
+/** The tree an opening round follows. */
+export const roundTree = (round: DrillRound): BookNode => round.alt ?? round.item.tree;
+
+/** With the opponent set to vary his play, about one opening round in two turns to another defence (or first move): the round carries that opening's tree. */
+export function varyRound(round: DrillRound, families: readonly BookFamily[], rng: Rng = Math.random, chance = VARY_CHANCE): DrillRound {
+  if (round.item.kind !== "opening" || rng() >= chance) return round;
+  const { favorite } = round.item;
+  const family = families.find((candidate) => candidate.id === favorite.family);
+  if (!family || family.collection) return round;
+  const alt = variedTree(families.filter((candidate) => !candidate.collection).flatMap((candidate) => candidate.lines), favoriteLines(favorite, family), round.item.color);
+  return alt ? { ...round, alt } : round;
+}
 
 type TrapLine = { line: string[]; parade: TrapParade | null };
 const trapLines = (trap: Trap): TrapLine[] => [
@@ -148,7 +161,7 @@ export const isSprung =(round: DrillRound, sans: readonly string[]) =>
 /** The round's own next move, or null when the round is over. */
 function roundMove(round: DrillRound, sans: readonly string[]): string | null {
   if (round.line) return round.line[sans.length] ?? null;
-  return nodeAt(round.item.tree, sans)?.children[0]?.san ?? null;
+  return nodeAt(roundTree(round), sans)?.children[0]?.san ?? null;
 }
 
 /**
@@ -158,13 +171,13 @@ function roundMove(round: DrillRound, sans: readonly string[]): string | null {
 export function acceptedMoves(items: readonly DrillItem[], round: DrillRound, sans: readonly string[]): string[] {
   const own = roundMove(round, sans);
   if (isSprung(round, sans)) return own ? [own] : [];
-  const all = items.filter((item) => item.color === round.item.color).flatMap((item) => nodeAt(item.tree, sans)?.children.map((child) => child.san) ?? []);
+  const all = [...(round.alt ? [round.alt] : []), ...items.filter((item) => item.color === round.item.color).map((item) => item.tree)].flatMap((tree) => nodeAt(tree, sans)?.children.map((child) => child.san) ?? []);
   return [...new Set([...(own ? [own] : []), ...all])];
 }
 
 /** After the user's move (last of `sans`): the round goes on, or moves to the favourite that move belongs to. */
 export function retarget(items: readonly DrillItem[], round: DrillRound, sans: readonly string[], rng: Rng = Math.random): DrillRound {
-  if (round.line ? startsWith(round.line, sans) && sans.length <= round.line.length : nodeAt(round.item.tree, sans)) return round;
+  if (round.line ? startsWith(round.line, sans) && sans.length <= round.line.length : nodeAt(roundTree(round), sans)) return round;
   const candidates = items.filter((item) => item.color === round.item.color && nodeAt(item.tree, sans));
   return candidates.length ? startRound(pick(candidates, (item) => item.weight, rng), rng, sans) : round;
 }
@@ -172,12 +185,12 @@ export function retarget(items: readonly DrillItem[], round: DrillRound, sans: r
 /** `avoid`: the reply of the previous round, not drawn again where the replies are drawn evenly (the collection of defences to 1.e4). */
 export function opponentMove(round: DrillRound, sans: readonly string[], rng: Rng = Math.random, avoid: string | null = null): string | null {
   if (round.line) return round.line[sans.length] ?? null;
-  const node = nodeAt(round.item.tree, sans);
+  const node = nodeAt(roundTree(round), sans);
   const replies = node ? replyChoices(node, MAIN_REPLIES, avoid) : [];
   return replies.length ? pick(replies, (child) => (node?.uniform ? 1 : child.weight), rng).san : null;
 }
 
 export function roundOver(round: DrillRound, sans: readonly string[]): boolean {
   if (round.line) return sans.length >= round.line.length;
-  return sans.length >= DRILL_MAX_PLIES || !nodeAt(round.item.tree, sans)?.children.length;
+  return sans.length >= DRILL_MAX_PLIES || !nodeAt(roundTree(round), sans)?.children.length;
 }

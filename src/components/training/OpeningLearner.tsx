@@ -25,10 +25,9 @@ import { formatNumber } from "../../i18n";
 import { L } from "../../lib/hints/core";
 import { givenMove, opponentThreat } from "../../lib/hints/moveIdea";
 import { englishFamilyName, openingName, variationName } from "../../lib/openings";
-import { readStoredJson } from "../../lib/storageSafety";
 import { FEATURED_FAMILIES, openingIdea, positionVerdict } from "../../lib/openingIdeas";
 import {
-  buildFamilies, dueStudies, familyOf, familySide, findFamily, loadOpeningLines, loadOpeningStudy, mainMove, nameAt, nodeAt, pickReply, recordOpeningStudy, studyId, studyStatus, treeFor, variedTree, withCollections,
+  buildFamilies, dueStudies, familyOf, familySide, findFamily, loadOpeningLines, loadOpeningStudy, mainMove, nameAt, nodeAt, loadOpeningVary, pickReply, recordOpeningStudy, saveOpeningVary, VARY_CHANCE, studyId, studyStatus, treeFor, variedTree, withCollections,
   type BookFamily, type BookLine, type BookNode,
 } from "../../lib/openingBook";
 import type { EngineEval } from "../../lib/types";
@@ -41,6 +40,7 @@ import { SegmentedControl } from "../SegmentedControl";
 import FavoriteButton from "./FavoriteButton";
 import LinkedTraps from "./LinkedTraps";
 import { favoriteLines, linkedTraps, openingToReview } from "../../lib/drill";
+import OpponentVary from "./OpponentVary";
 import MyTraining, { DrillEntry, type Scope } from "./MyTraining";
 import { favoriteId, loadFavorites, toggleOpeningFavorite, toggleTrapFavorite, type OpeningFavorite } from "../../lib/favorites";
 
@@ -62,10 +62,6 @@ const FREE_PLIES = 6;
 const REPLY_DELAY_MS = 650;
 const REPLY_DEPTH = 10;
 const EVAL_DEPTH = 12;
-const VARY_KEY = "chessgraal-opening-vary-v1";
-/** Share of the rounds in which the opponent leaves the chosen opening when he is set to vary his play. */
-const VARY_CHANCE = 0.5;
-const loadVary = (): boolean => readStoredJson(VARY_KEY, false) === true;
 /** Families listed without a search: those whose idea Galahad knows. */
 const FEATURED = new Set(FEATURED_FAMILIES);
 
@@ -117,8 +113,8 @@ export default function OpeningLearner({ stage = null, busy = false, focus = nul
   const [search, setSearch] = useState("");
   const [selected, setSelected] = useState<{ family: BookFamily; variation: string | null } | null>(null);
   // “Opponent varies his play”: off by default, so the training stays on the chosen opening.
-  const [vary, setVary] = useState(loadVary);
-  const chooseVary = (next: boolean) => { setVary(next); try { localStorage.setItem(VARY_KEY, JSON.stringify(next)); } catch { /* storage unavailable: the choice lasts until the page closes */ } };
+  const [vary, setVary] = useState(loadOpeningVary);
+  const chooseVary = (next: boolean) => { setVary(next); saveOpeningVary(next); };
   const [session, setSession] = useState<Session | null>(null);
   const [drilling, setDrilling] = useState<false | Scope>(false);
   const { annotatedSquares, toggleSquareAnnotation, clearAnnotations } = useSquareAnnotations();
@@ -529,18 +525,7 @@ allowDragging: userTurn,
                 <SegmentedControl label={L("Ton camp", "Your side")} value={listColor} onChange={setListColor} options={(["w", "b"] as const).map((side) => ({ value: side, label: camp(side) }))} />
               </div>
             </div>}
-            {!selected.family.collection && <div style={{ display: "grid", gap: 4, flex: "1 1 100%" }}>
-              <span>{L("Adversaire", "Opponent")}</span>
-              <div style={{ justifySelf: "start" }}>
-                <SegmentedControl
-                  label={L("Adversaire", "Opponent")}
-                  value={vary ? "varies" : "follows"}
-                  onChange={(value) => chooseVary(value === "varies")}
-                  options={[{ value: "follows", label: L("Suit l'ouverture", "Follows the opening") }, { value: "varies", label: L("Varie son jeu", "Varies his play") }]}
-                />
-              </div>
-              {vary && <span>{L("Environ une manche sur deux, l'adversaire sort de l'ouverture : une autre défense si tu as les Blancs, un autre premier coup si tu as les Noirs.", "In about every other round, the opponent leaves the opening: another defence if you have White, another first move if you have Black.")}</span>}
-            </div>}
+            {!selected.family.collection && <OpponentVary value={vary} onChange={chooseVary} />}
             <label style={{ display: "grid", gap: 4, flex: "1 1 100%" }}>
               <span>{L("Variante", "Variation")}</span>
               <SelectField

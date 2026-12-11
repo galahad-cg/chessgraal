@@ -166,6 +166,15 @@ export function nameAt(root: BookNode, sans: readonly string[]): string | null {
 /** The tree of a family, or of one of its variations (`lines`): a collection draws the first reply evenly. */
 export const treeFor = (family: BookFamily, lines: readonly BookLine[]): BookNode => buildTree(lines, family.collection ? 1 : undefined);
 
+/** The “opponent varies his play” preference, shared by the opening card and the favourites series (off by default). */
+export const OPENING_VARY_KEY = "chessgraal-opening-vary-v1";
+export const loadOpeningVary = (): boolean => readStoredJson(OPENING_VARY_KEY, false) === true;
+export function saveOpeningVary(next: boolean): void {
+  try { localStorage.setItem(OPENING_VARY_KEY, JSON.stringify(next)); } catch { /* storage unavailable: the choice lasts until the page closes */ }
+}
+/** Share of the rounds in which the opponent leaves the trained opening when he is set to vary his play. */
+export const VARY_CHANCE = 0.5;
+
 /** How many of the other defences (or first moves) the opponent may pick from when he varies his play: the most played ones. */
 export const VARIED_CHOICES = 5;
 

@@ -1,5 +1,6 @@
 import { useContext, useEffect, useMemo, useRef, useState } from "react";
 import { DrillStage } from "./DrillStage";
+import OpponentVary from "./OpponentVary";
 import { createPortal } from "react-dom";
 import { SessionStrip, SessionStripSlot } from "./SessionStrip";
 import { Chess } from "chess.js";
@@ -28,10 +29,10 @@ import { givenMove } from "../../lib/hints/moveIdea";
 import { loadFavorites, type Favorites } from "../../lib/favorites";
 import { openingName } from "../../lib/openings";
 import { gambitNote, openingIdea } from "../../lib/openingIdeas";
-import { buildFamilies, loadOpeningLines, loadOpeningStudy, nameAt, nodeAt, recordOpeningStudy, withCollections, type BookFamily } from "../../lib/openingBook";
+import { buildFamilies, familyOf, loadOpeningLines, loadOpeningStudy, loadOpeningVary, nameAt, nodeAt, saveOpeningVary, recordOpeningStudy, withCollections, type BookFamily } from "../../lib/openingBook";
 import { loadTrapProgress, recordTrapResult } from "../../lib/traps";
 import { paradeNote, trapText } from "../../lib/trapsEn";
-import { DRILL_ROUNDS, acceptedMoves, drawRound, drillItems, drillSummary, isSprung, opponentMove, retarget, roundOver, trapDrillItems, type DrillItem, type DrillRound } from "../../lib/drill";
+import { DRILL_ROUNDS, acceptedMoves, drawRound, drillItems, drillSummary, isSprung, opponentMove, retarget, roundOver, roundTree, trapDrillItems, varyRound, type DrillItem, type DrillRound } from "../../lib/drill";
 
 /** Delay before the opponent's reply, to let the move just played be seen. */
 const REPLY_DELAY_MS = 650;
@@ -57,11 +58,12 @@ const scopedFavorites = (scope: Scope): Favorites => {
 function newRound(families: readonly BookFamily[], number: number, previousId: string | null, scope: Scope): Play | null {
   const items = scope === "traps" ? trapDrillItems(loadFavorites(), loadTrapProgress()) : drillItems(scopedFavorites(scope), families, loadOpeningStudy(), loadTrapProgress(), Date.now());
   if (!items.length) return null;
-  return { items, round: drawRound(items, previousId), number, sans: [], errors: 0, hints: 0, shown: false, hint: 0, message: null, recorded: false };
+  const drawn = drawRound(items, previousId);
+  return { items, round: loadOpeningVary() ? varyRound(drawn, families) : drawn, number, sans: [], errors: 0, hints: 0, shown: false, hint: 0, message: null, recorded: false };
 }
 
 /** What the round was, told once it is over. */
-const roundName = ({ round, sans }: Play) => (round.item.kind === "trap" ? trapText(round.item.trap).name : openingName(nameAt(round.item.tree, sans) ?? round.item.favorite.family));
+const roundName = ({ round, sans }: Play) => (round.item.kind === "trap" ? trapText(round.item.trap).name : openingName(nameAt(roundTree(round), sans) ?? round.item.favorite.family));
 
 /** Entry to the series, at the top of the Openings and Traps lists: the first button plays the favourites of this tab, “Openings and traps” both kinds. */
 export function DrillEntry({ favorites, kind, busy, onStart }: { favorites: Favorites; kind: "openings" | "traps"; busy: boolean; onStart: (scope: Scope) => void }) {
@@ -75,6 +77,7 @@ export function DrillEntry({ favorites, kind, busy, onStart }: { favorites: Favo
     return () => { cancelled = true; };
   }, []);
   const summary = useMemo(() => drillSummary(drillItems(own ? { ...favorites, [kind === "openings" ? "traps" : "openings"]: [] } : favorites, families, loadOpeningStudy(), loadTrapProgress(), Date.now())), [favorites, families, kind, own]);
+  const [vary, setVary] = useState(loadOpeningVary);
   if (!count) return <p className="training-footnote">{L("Touche le cœur d’une ouverture ou d’un piège pour composer ton entraînement.", "Tap the heart of an opening or a trap to build your training.")}</p>;
   return (
     <div className="training-queue">
@@ -89,6 +92,7 @@ export function DrillEntry({ favorites, kind, busy, onStart }: { favorites: Favo
           <button type="button" className="drill-mobile-only primary-button" disabled={busy} onClick={() => onStart("mine")}><BookOpen size={16} aria-hidden="true" />{L("Mes favoris", "My favourites")}</button>
           {own > 0 && <button type="button" className="secondary-button" disabled={busy} onClick={() => onStart(ownScope)}><Play size={16} aria-hidden="true" />{kind === "openings" ? L("Ouvertures", "Openings") : L("Pièges", "Traps")}</button>}
         </div>
+        {kind === "openings" && own > 0 && <OpponentVary value={vary} onChange={(next) => { setVary(next); saveOpeningVary(next); }} />}
         {!own && <p className="training-footnote drill-desktop-note" style={{ flex: "1 1 100%" }}>{kind === "openings" ? L("Aucune ouverture en favori : touche le cœur d’une ouverture pour la retrouver ici. Tes pièges favoris se lancent depuis “Mes favoris”.", "No favourite opening yet: tap an opening’s heart to find it here. Your favourite traps start from “My favourites”.") : L("Aucun piège en favori : touche le cœur d’un piège pour le retrouver ici. Tes ouvertures favorites se lancent depuis “Mes favoris”.", "No favourite trap yet: tap a trap’s heart to find it here. Your favourite openings start from “My favourites”.")}</p>}
       </article>
     </div>
@@ -169,7 +173,7 @@ export default function MyTraining({ stage = null, backLabel, onExit, onBack, sc
     const length = play.sans.length;
     const timer = window.setTimeout(() => {
       const reply = opponentMove(play.round, play.sans, Math.random, lastDefense.current);
-      if (reply && play.round.item.kind === "opening" && nodeAt(play.round.item.tree, play.sans)?.uniform) lastDefense.current = reply;
+      if (reply && play.round.item.kind === "opening" && nodeAt(roundTree(play.round), play.sans)?.uniform) lastDefense.current = reply;
       if (!reply) return;
       playBoardSound(soundKindForMove(reply));
       setPlay((state) => (state && state.sans.length === length ? { ...state, sans: [...state.sans, reply], message: null } : state));
@@ -181,7 +185,8 @@ export default function MyTraining({ stage = null, backLabel, onExit, onBack, sc
   useEffect(() => {
     if (!play || !finished || play.recorded) return;
     const { item, parade } = play.round;
-    if (item.kind === "opening") recordOpeningStudy(item.id, { ok: play.errors === 0, hints: Math.min(2, play.hints) as 0 | 1 | 2, solutionShown: play.shown, seconds: null });
+    // A round against another opening than the favourite does not count for it.
+    if (item.kind === "opening" && !play.round.alt) recordOpeningStudy(item.id, { ok: play.errors === 0, hints: Math.min(2, play.hints) as 0 | 1 | 2, solutionShown: play.shown, seconds: null });
     else if (!parade || play.errors > 0) recordTrapResult(item.id, play.errors === 0);
     setResults((previous) => [...previous, { name: roundName(play), color: item.color, errors: play.errors }]);
     setPlay({ ...play, recorded: true, hint: 0, message: null });
@@ -302,7 +307,7 @@ allowDragging: userTurn,
       : L(`${play.errors} erreur(s) ou indice(s) : ${item.kind === "trap" ? "il" : "elle"} reviendra plus souvent.`, `${play.errors} mistake(s) or hint(s): it will come back more often.`);
     const name = roundName(play);
     const text = item.kind === "opening"
-      ? `${L(`C’était : ${name}.`, `That was: ${name}.`)} ${outcome} ${openingIdea(item.favorite.family) ?? ""} ${gambitNote(fens[steps.length], color, steps[steps.length - 1]?.san, item.kind === "opening" ? nameAt(item.tree, play.sans) ?? item.favorite.family : "")}`
+      ? `${L(`C’était : ${name}.`, `That was: ${name}.`)} ${outcome} ${openingIdea(play.round.alt ? familyOf(nameAt(roundTree(play.round), play.sans) ?? "") : item.favorite.family) ?? ""} ${gambitNote(fens[steps.length], color, steps[steps.length - 1]?.san, item.kind === "opening" ? nameAt(roundTree(play.round), play.sans) ?? item.favorite.family : "")}`
       : parade
         ? `${L(`C’était : ${name}, mais l’adversaire a paré avec ${parade.reply}.`, `That was: ${name}, but your opponent defended with ${parade.reply}.`)} ${outcome} ${paradeNote(item.trap, parade.reply)}`
         : `${L(`C’était : ${name}. Le coup fautif de l’adversaire : ${item.trap.moves[item.trap.mistakePly]}?.`, `That was: ${name}. Your opponent’s faulty move: ${item.trap.moves[item.trap.mistakePly]}?.`)} ${outcome}`;
