@@ -1128,19 +1128,10 @@ body.arrow-dragging [data-piece][style*="grabbing"] { opacity: 0 !important; }
 :is(.training-home-actions, .training-focus-sessions) > button { display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
 :is(.training-home-actions, .training-focus-sessions) > button > svg { flex: none; }
 .training-focus-sessions { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin: 10px auto 0; width: 100%; max-width: 560px; }
-/* Three buttons per row, centred: 6 buttons make 3 + 3, not 5 + 1; two per row on a small screen. */
-.training-focus-sessions > button { flex: 0 0 calc((100% - 20px) / 3); min-width: 0; }
-.training-focus-sessions:has(> :nth-child(4):last-child) > button { flex-basis: calc((100% - 10px) / 2); }
-/* Two buttons keep their natural width (never wrapped, never stretched). */
-.training-focus-sessions:has(> :nth-child(2):last-child) > button { flex: 0 0 auto; min-width: 150px; }
-@media (max-width: 600px) { .training-focus-sessions > button { flex-basis: calc((100% - 10px) / 2); } }
+/* One grid on every home card (Mon jeu, Ateliers) and panel: two buttons per row whatever their number, an odd last one centred at the same width. */
+.training-focus-sessions > button { flex: 0 0 calc((100% - 10px) / 2); min-width: 0; }
 /* Problems panel (narrow): the daily puzzle and the timer share the row. */
 .theme-exercises > .training-focus-sessions { margin: 6px 0 0; max-width: none; }
-.theme-exercises > .training-focus-sessions > button { flex-basis: calc((100% - 10px) / 2); }
-/* Two buttons (Problem of the day, Time trial) share the row like the 2-column grids of the other panels, instead of shrinking to their text. */
-.theme-exercises > .training-focus-sessions:has(> :nth-child(2):last-child) > button { flex: 1 1 0; min-width: 0; }
-/* A lone button (the Time trial when the daily puzzle is the main action) keeps its natural width instead of a third of the container. */
-.training-focus-sessions > button:only-child { flex: 0 0 auto; min-width: 150px; }
 /* Settings (drawer, see below). */
 /* The title repeats the active tab and the dialog's name: hidden on screen, kept for screen readers. */
 .settings-overlay .settings-dialog-heading h2 { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
