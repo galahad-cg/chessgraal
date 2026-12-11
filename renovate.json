@@ -3,7 +3,9 @@
   "extends": ["config:recommended", "group:allNonMajor"],
   "schedule": ["before 6am on monday"],
   "prConcurrentLimit": 3,
-  "baseBranches": ["dev"],
+  "baseBranchPatterns": [
+    "dev"
+  ],
   "packageRules": [
     { "matchUpdateTypes": ["major"], "dependencyDashboardApproval": true },
     { "matchDepTypes": ["overrides"], "enabled": false }
