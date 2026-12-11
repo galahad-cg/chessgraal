@@ -2629,6 +2629,8 @@ button.step-button:not(#_):disabled { opacity: .35; cursor: not-allowed; }
   /* Two short lines: side by side, the goal was cut off on a 393 px screen. */
   .exercise-panel-workspace .calc-session.trap-session > .trap-heading > div { flex-direction: column; align-items: flex-start; justify-content: center; gap: 0; line-height: 1.2; }
   .exercise-panel-workspace .calc-session.trap-session > .trap-heading p { max-width: 100%; line-height: 1.2; }
+  /* Favourites: the name and the side (already the board's orientation and the bottom label) are not worth a band: Galahad takes it back, his bubble no longer cuts off the end-of-round text. */
+  .exercise-panel-workspace .calc-session.drill-session > .trap-heading { display: none; }
 }
 /* Timed puzzle on a phone: its counters hold in one row under the board, so that Galahad and the board stay where the other workshops have them. */
 @media (max-width: 900px), (pointer: coarse) and ((max-width: 999.98px) or (not (min-aspect-ratio: 6/5))) {
@@ -2660,6 +2662,13 @@ button.step-button:not(#_):disabled { opacity: .35; cursor: not-allowed; }
   .exercise-panel-workspace .calc-session.trap-session:has(> .move-strip-bar:not(.no-steps)) > .calc-choices button { min-height: var(--tap-m); }
 }
 
+/* Short phone, favourites session: the buttons (Hint, Next) share the move bar's row, the “Move n: your turn” line gives way, so the column no longer scrolls under the bottom tabs. */
+@media (max-height: 840px) and (max-width: 900px), (max-height: 840px) and (pointer: coarse) and ((max-width: 999.98px) or (not (min-aspect-ratio: 6/5))) {
+  .exercise-panel-workspace .drill-session .trap-practice > .calc-hint { display: none; }
+  .exercise-panel-workspace .drill-session .trap-practice > .trap-practice-bar { grid-area: 1 / 1; min-width: 0; }
+  .exercise-panel-workspace .calc-session.drill-session > .trap-practice { align-content: end; }
+  .exercise-panel-workspace .drill-session .trap-practice > .calc-choices { margin-right: var(--edge, 8px); }
+}
 /* Tablet held in landscape: the desktop view with touch targets. The tabs keep their desktop height (what is under them is placed from it) and every ‹ › takes 44 px. */
 @media (pointer: coarse) and (min-width: 1000px) and (min-aspect-ratio: 6/5) {
   .app-shell .inspector-tabs button { min-height: var(--tap-xl); }
