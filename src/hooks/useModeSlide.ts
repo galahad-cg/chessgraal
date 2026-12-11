@@ -1,4 +1,5 @@
 import { useLayoutEffect, useRef, type RefObject } from "react";
+import { prefersReducedMotion } from "../lib/mobile";
 
 /** Element that changes place when the screen goes from one mode to another (the tabs, for their part, stay at the very top). */
 const SLIDING = [".review-live-board-panel"];
@@ -35,7 +36,7 @@ export function useModeSlide(root: RefObject<HTMLElement | null>, mode: string) 
     const targets = SLIDING.map((selector) => element.querySelector<HTMLElement>(selector));
     const byBoard = bothBoards(previous.mode, mode);
     const tops = targets.map((target) => slidingTop(target, byBoard));
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (prefersReducedMotion()) return;
     targets.forEach((target, index) => {
       const from = previous.tops[index];
       const to = tops[index];

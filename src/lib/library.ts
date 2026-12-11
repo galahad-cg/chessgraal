@@ -35,6 +35,8 @@ export function splitPgnGames(content: string): string[] {
     try {
       const chess = new Chess();
       chess.loadPgn(chunk);
+      // The import keys the normalised text next: remember it now rather than replay the game a second time.
+      rememberGameKey(normalizePgn(chunk), keyOf(chunk, chess));
       validGames.push(chunk);
     } catch {
       // Ignores invalid PGN games.
@@ -79,14 +81,22 @@ function gameKey(pgn: string): string {
   try {
     const chess = new Chess();
     chess.loadPgn(pgn);
-    const players = `${getHeader(pgn, "White", "")}|${getHeader(pgn, "Black", "")}`.toLowerCase();
-    key = `${players}|${chess.history().join(" ")}`;
+    key = keyOf(pgn, chess);
   } catch {
     key = pgn.trim();
   }
+  rememberGameKey(pgn, key);
+  return key;
+}
+
+function keyOf(pgn: string, chess: Chess): string {
+  const players = `${getHeader(pgn, "White", "")}|${getHeader(pgn, "Black", "")}`.toLowerCase();
+  return `${players}|${chess.history().join(" ")}`;
+}
+
+function rememberGameKey(pgn: string, key: string): void {
   if (gameKeys.size >= MAX_GAME_KEYS) gameKeys.clear();
   gameKeys.set(pgn, key);
-  return key;
 }
 
 /** Keys already computed (replaying each PGN of the library at every search is costly). */
@@ -109,7 +119,8 @@ export function loadLibrary(): LibraryGame[] {
     try { raw = localStorage.getItem(KEY); } catch { raw = null; }
     if (raw !== null && libraryCache?.raw === raw) return [...libraryCache.games];
 
-    const parsed = readStoredJson(KEY, []);
+    // null fallback: a corrupt text must not be cached as an empty library (pruneOrphanAnalyses relies on it).
+    const parsed = readStoredJson(KEY, null);
 
     if (!Array.isArray(parsed)) return [];
 
@@ -133,9 +144,11 @@ export function loadLibrary(): LibraryGame[] {
  */
 export function pruneOrphanAnalyses(): void {
   try {
+    const games = loadLibrary();
+    // loadLibrary caches only a stored list it could read: anything else means unreadable.
     const raw = localStorage.getItem(KEY);
-    if (raw !== null && !Array.isArray(JSON.parse(raw))) return;
-    const ids = new Set(loadLibrary().map((game) => game.id));
+    if (raw !== null && libraryCache?.raw !== raw) return;
+    const ids = new Set(games.map((game) => game.id));
     const orphans = loadAnalyses().filter((analysis) => !ids.has(analysis.gameId)).map((analysis) => analysis.gameId);
     if (orphans.length > 0) removeAnalyses(orphans);
   } catch {
@@ -144,7 +157,10 @@ export function pruneOrphanAnalyses(): void {
 }
 
 export function saveLibrary(items: LibraryGame[]): void {
-  localStorage.setItem(KEY, JSON.stringify(items));
+  const raw = JSON.stringify(items);
+  localStorage.setItem(KEY, raw);
+  // The next loadLibrary (App reloads after every change) then skips the full re-parse.
+  libraryCache = { raw, games: [...items] };
 }
 
 export function clearAllData(): void {

@@ -1098,8 +1098,6 @@ body.arrow-dragging [data-piece][style*="grabbing"] { opacity: 0 !important; }
 .accuracy-tip strong { font-size: var(--fs-sm); color: var(--app-text); }
 .accuracy-axis { display: flex; justify-content: space-between; margin-top: 6px; font-size: var(--fs-xs); color: var(--app-muted); }
 .theme-trend-badge { font-size: var(--fs-s); font-weight: 700; white-space: nowrap; color: var(--app-muted); }
-.theme-trend.is-better .theme-trend-badge { color: var(--c-good-text); }
-.theme-trend.is-worse .theme-trend-badge { color: var(--c-bad-text); }
 .training-progress-panel .threat-reading .training-theme { grid-template-columns: minmax(85px, 1fr) 2fr 36px; }
 .opening-stats h3, .flaw-stats h3, .motif-stats h3 { margin: 18px 0 10px; }
 .opening-group { display: grid; gap: 8px; margin-bottom: 12px; }
@@ -1974,7 +1972,7 @@ details.settings-column[open]::details-content { block-size: auto; }
 ) {
   background: linear-gradient(var(--c-surf), var(--c-surf)) padding-box, linear-gradient(var(--c-line), var(--c-line)) border-box;
 }
-:is(.theme-trend, .opening-row):is(:hover, :focus-visible) { border-color: var(--c-acc-line); background: var(--c-surf2); }
+.opening-row:is(:hover, :focus-visible) { border-color: var(--c-acc-line); background: var(--c-surf2); }
 :is(.position-card, .game-settings-panel) {
   border-color: transparent;
   background:
@@ -1992,15 +1990,15 @@ details.settings-column[open]::details-content { block-size: auto; }
 .position-card:active { transform: translateY(0) scale(.995); }
 .position-card.active, .position-card.active:is(:hover, :focus-visible) { border-color: var(--app-green-border); background: var(--app-green-soft); }
 @media (prefers-reduced-motion: reduce) { .position-card { transition: none; } .position-card:is(:hover, :focus-visible, :active) { transform: none; } }
-:is(.library-card, .theme-trend, .opening-row) { animation: card-in .32s cubic-bezier(.2, .7, .2, 1) backwards; }
-:is(.library-card, .theme-trend, .opening-row):nth-child(2) { animation-delay: 30ms; }
-:is(.library-card, .theme-trend, .opening-row):nth-child(3) { animation-delay: 60ms; }
-:is(.library-card, .theme-trend, .opening-row):nth-child(4) { animation-delay: 90ms; }
-:is(.library-card, .theme-trend, .opening-row):nth-child(5) { animation-delay: 120ms; }
-:is(.library-card, .theme-trend, .opening-row):nth-child(6) { animation-delay: 150ms; }
-:is(.library-card, .theme-trend, .opening-row):nth-child(7) { animation-delay: 180ms; }
-:is(.library-card, .theme-trend, .opening-row):nth-child(8) { animation-delay: 210ms; }
-:is(.library-card, .theme-trend, .opening-row):nth-child(n+9) { animation-delay: 240ms; }
+:is(.library-card, .opening-row) { animation: card-in .32s cubic-bezier(.2, .7, .2, 1) backwards; }
+:is(.library-card, .opening-row):nth-child(2) { animation-delay: 30ms; }
+:is(.library-card, .opening-row):nth-child(3) { animation-delay: 60ms; }
+:is(.library-card, .opening-row):nth-child(4) { animation-delay: 90ms; }
+:is(.library-card, .opening-row):nth-child(5) { animation-delay: 120ms; }
+:is(.library-card, .opening-row):nth-child(6) { animation-delay: 150ms; }
+:is(.library-card, .opening-row):nth-child(7) { animation-delay: 180ms; }
+:is(.library-card, .opening-row):nth-child(8) { animation-delay: 210ms; }
+:is(.library-card, .opening-row):nth-child(n+9) { animation-delay: 240ms; }
 /* “Import a PGN file” button (label + file input): same relief and same press as the other buttons */
 .file-button {
   background: linear-gradient(180deg, color-mix(in srgb, var(--app-green) 86%, white), var(--app-green));
@@ -2017,7 +2015,7 @@ details.settings-column[open]::details-content { block-size: auto; }
 :is(.live-move-cell, .opening-score, .opening-stats, .library-stat, .library-accuracy, .line-nav-counter, .motif-stats, .flaw-stats, .inspector-stat-pair) { font-variant-numeric: tabular-nums; }
 
 @media (prefers-reduced-motion: reduce) {
-  :is(.library-card, .theme-trend, .opening-row) { animation: none; }
+  :is(.library-card, .opening-row) { animation: none; }
 }
 
 /* End of session: success gauge that fills up and a rain of confetti */

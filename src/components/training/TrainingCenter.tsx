@@ -207,7 +207,7 @@ function TrainingCenter({ active = true, sessionRequest = null, onOpenGame, onBa
   );
   const sessionMove = sessionActive ? sessionItems[sessionIndex]?.move ?? null : null;
   const activeMove = detour ?? sessionMove ?? selected;
-  // Problem bank, loaded at the first exercise: it fills in the twin positions when the games have none.
+  // Problem bank, loaded at the first exercise: the “Replay” of a finished puzzle session draws from it.
   const [puzzleBank, setPuzzleBank] = useState<Puzzle[] | null>(null);
   const hasExercise = Boolean(activeMove);
   // The start buttons of the “Ateliers” hub also draw from the bank: it is loaded as soon as a workshop is entered.
@@ -225,7 +225,6 @@ function TrainingCenter({ active = true, sessionRequest = null, onOpenGame, onBa
     loadEndgames().then((list) => { if (!cancelled) setEndgameBank(list); }).catch(() => {});
     return () => { cancelled = true; };
   }, [inAtelier, endgameBank]);
-  // Positions already offered as twins: chaining twins does not go back.
   // Phone: as soon as an exercise or a session (Traps) is started, going back goes through the bottom bar (like Games).
   const mobile = useIsMobile();
   const [trainerBack, setTrainerBack] = useState<{ label: string; go: () => void } | null>(null);

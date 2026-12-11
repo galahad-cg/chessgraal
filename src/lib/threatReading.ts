@@ -15,9 +15,8 @@ export type ThreatTallies = Record<ThreatKind, ThreatTally>;
 export type ThreatAnswer = { kind: AnswerKind; correct: boolean; at: number; signal?: TacticThemeId };
 /** `log` keeps the latest dated answers, from the oldest to the most recent; the totals are never truncated. */
 export type ThreatReading = ThreatTallies & Record<HabitKind, ThreatTally> & { log: ThreatAnswer[] };
-export type ThreatTrend = { window: number; recent: number; previous: number; direction: "better" | "stable" | "worse"; series: number[] };
 /** A session's answers to a habit, and the rate from before (null without enough answers to compare). */
-export type HabitSession = { habit: Habit; right: number; total: number; usual: number | null; direction: ThreatTrend["direction"] | null };
+export type HabitSession = { habit: Habit; right: number; total: number; usual: number | null; direction: "better" | "stable" | "worse" | null };
 
 export const THREAT_KINDS: ThreatKind[] = ["mate", "capture", "calm"];
 export const HABIT_KINDS: HabitKind[] = ["weakness", "refutation", "why", "predict", "candidates", "visualize"];
@@ -31,22 +30,8 @@ const WEAK_RATE = 0.7;
 /** A missed signal counts as regained after this many right answers in a row. */
 const SIGNAL_REGAINED = 2;
 const LOG_LIMIT = 200;
-const TREND_WINDOW = 20;
-const TREND_MIN_WINDOW = 10;
 /** Difference in percentage points below which the reading is judged stable. */
 const TREND_MARGIN = 10;
-
-const ADVICE: Record<AnswerKind, string> = {
-  mate: "Des mats en un t’échappent : avant de jouer, regarde d’abord les échecs de l’adversaire.",
-  capture: "Des prises gagnantes t’échappent : compte les attaquants et les défenseurs de tes pièces attaquées.",
-  calm: "Tu vois des menaces qui n’existent pas : une pièce attaquée mais bien défendue ne risque rien.",
-  weakness: "Les signaux tactiques t’échappent : avant de calculer, cherche chez lui pièce en prise, roi exposé, fourchette, clouage et défenseur surchargé.",
-  refutation: "Sa réponse à ton coup t’échappe : avant de valider, regarde ses échecs et ses prises.",
-  why: "Tu trouves le coup sans toujours nommer le motif : demande-toi quelle pièce travaille et contre quoi.",
-  predict: "Ses coups dans les lignes te surprennent : à sa place, regarde d’abord tes échecs, tes prises et tes menaces.",
-  candidates: "Des coups forcés t’échappent : avant de jouer, passe en revue tous tes échecs et toutes tes prises.",
-  visualize: "Tu perds le fil après ton coup : calcule sa meilleure réponse et ton coup suivant avant de toucher les pièces.",
-};
 
 function count(value: unknown): number {
   return typeof value === "number" && Number.isInteger(value) && value >= 0 ? value : 0;
@@ -105,12 +90,6 @@ export function missedSignals(log: ThreatAnswer[]): Set<TacticThemeId> {
   return new Set([...owed].filter(([, left]) => left > 0).map(([signal]) => signal));
 }
 
-/** Advice on the least successful question. */
-export function threatAdvice(reading: ThreatTallies & Partial<Record<HabitKind, ThreatTally>>): string | null {
-  const weakest = weakestAnswer(reading);
-  return weakest ? ADVICE[weakest] : null;
-}
-
 function successRate(answers: ThreatAnswer[]): number {
   return Math.round(answers.filter((answer) => answer.correct).length / answers.length * 100);
 }
@@ -158,15 +137,3 @@ export function sessionHabitsComment(rows: HabitSession[]): string | null {
   return worse ? SESSION_WORSE[worse.habit]() : null;
 }
 
-/** Rate of correct answers of the latest answers against those before, over two equal windows; null if there are fewer than 20. */
-export function threatTrend(log: ThreatAnswer[]): ThreatTrend | null {
-  const window = Math.min(TREND_WINDOW, Math.floor(log.length / 2));
-  if (window < TREND_MIN_WINDOW) return null;
-  const recent = successRate(log.slice(-window));
-  const previous = successRate(log.slice(-2 * window, -window));
-  const direction = recent - previous >= TREND_MARGIN ? "better" : previous - recent >= TREND_MARGIN ? "worse" : "stable";
-  // Curve in batches of 10 answers, starting from the most recent so that the last point is complete.
-  const series: number[] = [];
-  for (let end = log.length; end >= TREND_MIN_WINDOW; end -= TREND_MIN_WINDOW) series.unshift(successRate(log.slice(end - TREND_MIN_WINDOW, end)));
-  return { window, recent, previous, direction, series };
-}

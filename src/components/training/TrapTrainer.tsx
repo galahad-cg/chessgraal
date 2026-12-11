@@ -25,6 +25,7 @@ import { paradeNote, trapText } from "../../lib/trapsEn";
 import { trapToReview } from "../../lib/drill";
 import { TRAPS, linePositions, lineSteps, loadTrapProgress, numberedMove, paradeLine, recordTrapResult, userMoveCount, userParity, variantLine, type Trap, type TrapVariant } from "../../lib/traps";
 import { frenchSan } from "../../lib/reviewFormat";
+import { START_FEN } from "../../lib/fenEditor";
 import { withPieceReturn } from "../../lib/pieceReturn";
 import ChoiceChips from "../ChoiceChips";
 import FavoriteButton from "./FavoriteButton";
@@ -36,7 +37,6 @@ type Mode = "learn" | "practice";
 /** `line`: the line in progress (the trap's, or its variation once the opponent has varied); `varied`: the variation reply played, if any; `switched`: another line was chosen in discovery; `planned`: the variation drawn for this practice run (null: the main line). */
 type Session = { trap: Trap; mode: Mode; line: string[]; varied: string | null; ply: number; errors: number; hint: 0 | 1 | 2; view: number; recorded: boolean; switched?: boolean; planned: TrapVariant | null };
 
-const START_FEN = "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1";
 /** Delay before Black's reply, to let the move just played be seen. */
 const REPLY_DELAY_MS = 650;
 const goalLabel = (trap: Trap) => (trap.goal === "mat" ? L(`Mat en ${userMoveCount(trap)} coups`, `Mate in ${userMoveCount(trap)} moves`) : trap.goal === "dame" ? L("Gain de la dame", "Win the queen") : L("Gain d’une pièce", "Win a piece"));

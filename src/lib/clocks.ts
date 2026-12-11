@@ -44,21 +44,6 @@ export function parseTimeControlIncrement(timeControl: string | undefined): numb
   return match ? Number(match[1]) : undefined;
 }
 
-/** Seconds spent thinking on move `ply` (1 = first half-move): player's previous clock − clock after the move + increment. */
-export function secondsSpentOnMove(clocks: GameClocks, ply: number): number | null {
-  const index = ply - 1;
-  const move = clocks.moves[index];
-  if (!move || move.seconds === null) return null;
-  let before: number | null = null;
-  for (let i = index - 1; i >= 0; i -= 1) {
-    if (clocks.moves[i].color === move.color && clocks.moves[i].seconds !== null) { before = clocks.moves[i].seconds; break; }
-  }
-  if (before === null) before = clocks.initial;
-  if (before === null) return null;
-  const spent = before - move.seconds + (clocks.increment ?? 0);
-  return spent >= -0.05 ? Math.max(0, spent) : null;
-}
-
 function normalizeSan(san: string): string {
   return san.replace(/[+#!?]/g, "").replace(/^0-0-0$/, "O-O-O").replace(/^0-0$/, "O-O");
 }

@@ -30,6 +30,11 @@ function mediaList(query: string): MediaQueryList | null {
   return list;
 }
 
+/** “Reduce motion” asked by the system: animations are skipped (false where matchMedia does not exist). */
+export function prefersReducedMotion(): boolean {
+  return typeof window !== "undefined" && (mediaList("(prefers-reduced-motion: reduce)")?.matches ?? false);
+}
+
 export function useIsMobile(): boolean {
   return useMediaQuery(MOBILE_QUERY);
 }

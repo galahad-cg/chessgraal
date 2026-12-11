@@ -31,18 +31,7 @@
 .confirm-body ul { margin: 8px 0; padding-left: 18px; }
 .confirm-body strong { color: var(--c-bad-text); }
 .confirm-actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 20px; }
-.theme-trends h3 { margin: 18px 0 10px; }
-.theme-trend-list { display: grid; gap: 8px; }
-.theme-trend { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(70px, 1fr) auto; align-items: center; gap: 12px; padding: 10px 12px; border: 1px solid var(--app-border); border-radius: var(--app-radius-md); background: var(--app-surface); }
-.theme-trend-name { display: grid; gap: 2px; min-width: 0; }
-.theme-trend-name strong { font-size: var(--fs-sm); }
-.theme-trend-name span { font-size: var(--fs-s); color: var(--app-muted); }
-.theme-trend-spark { width: 100%; height: 24px; color: var(--app-muted); }
-.theme-trend.is-better .theme-trend-spark { color: var(--c-good-text); }
-.theme-trend.is-worse .theme-trend-spark { color: var(--c-bad-text); }
 .threat-reading h3 { margin: 18px 0 10px; }
-.threat-reading-trend { margin-top: 10px; }
-.threat-reading-advice { margin: 10px 0 0; color: var(--c-text2); font-size: var(--fs-s); line-height: 1.5; }
 .session-habits { margin: 12px 0 0; text-align: left; }
 .session-habits h3 { margin: 0 0 6px; font-size: var(--fs-sm); }
 .session-habits ul { display: grid; gap: 4px; margin: 0; padding: 0; list-style: none; font-size: var(--fs-s); }
