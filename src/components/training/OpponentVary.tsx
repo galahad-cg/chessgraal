@@ -14,7 +14,6 @@ export default function OpponentVary({ value, onChange }: { value: boolean; onCh
           options={[{ value: "follows", label: L("Suit l'ouverture", "Follows the opening") }, { value: "varies", label: L("Varie son jeu", "Varies his play") }]}
         />
       </div>
-      {value && <span>{L("Environ une manche sur deux, l'adversaire sort de l'ouverture : une autre défense si tu as les Blancs, un autre premier coup si tu as les Noirs.", "In about every other round, the opponent leaves the opening: another defence if you have White, another first move if you have Black.")}</span>}
     </div>
   );
 }
