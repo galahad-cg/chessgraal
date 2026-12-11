@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
-import { createPortal } from "react-dom";
+import { DrillStage } from "./DrillStage";
 import { Compass, Eye, Play, RotateCcw } from "lucide-react";
 import { Chessboard } from "react-chessboard";
 import InspectorTabs from "../InspectorTabs";
@@ -11,12 +11,13 @@ import { useSettings } from "../../hooks/useSettings";
 import { useBoardSound } from "../../hooks/useBoardSound";
 import { useMoveInput } from "../../hooks/useMoveInput";
 import { useSquareAnnotations } from "../../hooks/useSquareAnnotations";
-import { BASE_BOARD_OPTIONS, boardIsMeasurable } from "../../lib/boardTheme";
+import { BASE_BOARD_OPTIONS, boardIsMeasurable, canDragSideToMove } from "../../lib/boardTheme";
 import { soundKindForMove } from "../../lib/boardSound";
+import { useMateReaction } from "../../hooks/useMateReaction";
 import { matedKingSquare } from "../../lib/exerciseSequence";
 import { VerdictBadge } from "../review/BoardOverlays";
 import { boardPiecesForTheme } from "../../lib/boardPieces";
-import { checkSquareStyles, interactionSquareStyles, lastMoveFromFen, lastMoveSquareStyles, mergeSquareStyles } from "../../lib/lastMove";
+import { checkSquareStyles, interactionSquareStyles, lastMoveFromFen, lastMoveSquareStyles, mergeSquareStyles, moveHintSquareStyles } from "../../lib/lastMove";
 import { isTypingTarget } from "../../lib/keyboard";
 import { L } from "../../lib/hints/core";
 import { givenMove } from "../../lib/hints/moveIdea";
@@ -27,6 +28,7 @@ import { frenchSan } from "../../lib/reviewFormat";
 import { withPieceReturn } from "../../lib/pieceReturn";
 import ChoiceChips from "../ChoiceChips";
 import FavoriteButton from "./FavoriteButton";
+import { useSettledFavorites } from "../../hooks/useSettledFavorites";
 import MyTraining, { DrillEntry, type Scope } from "./MyTraining";
 import { loadFavorites, toggleTrapFavorite } from "../../lib/favorites";
 
@@ -37,7 +39,6 @@ type Session = { trap: Trap; mode: Mode; line: string[]; varied: string | null; 
 const START_FEN = "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1";
 /** Delay before Black's reply, to let the move just played be seen. */
 const REPLY_DELAY_MS = 650;
-const hintStyle = (square: string): Record<string, CSSProperties> => ({ [square]: { boxShadow: "inset 0 0 0 5px #f59e0b", backgroundColor: "rgba(245,158,11,.4)" } });
 const goalLabel = (trap: Trap) => (trap.goal === "mat" ? L(`Mat en ${userMoveCount(trap)} coups`, `Mate in ${userMoveCount(trap)} moves`) : trap.goal === "dame" ? L("Gain de la dame", "Win the queen") : L("Gain d’une pièce", "Win a piece"));
 const goalWon = (trap: Trap) => (trap.goal === "mat" ? L("Échec et mat !", "Checkmate!") : trap.goal === "dame" ? L("Dame gagnée !", "Queen won!") : L("Pièce gagnée !", "Piece won!"));
 const camp = (side: "w" | "b") => (side === "w" ? L("Blancs", "White") : L("Noirs", "Black"));
@@ -52,6 +53,8 @@ export default function TrapTrainer({ stage = null, busy = false, autoStart = fa
   const [listSide, setListSide] = useState<"w" | "b">("w");
   const [session, setSession] = useState<Session | null>(null);
   const [drilling, setDrilling] = useState<false | Scope>(false);
+  // The list keeps its order while stars are given or removed (see useSettledFavorites).
+  const listed = useSettledFavorites(favorites, `${listSide}|${drilling ? 1 : 0}|${session ? 1 : 0}`);
   useEffect(() => {
     if (!autoStart) return;
     onStarted?.();
@@ -164,13 +167,14 @@ export default function TrapTrainer({ stage = null, busy = false, autoStart = fa
   if (session) {
     const last = shownIndex > 0 ? lastMoveFromFen(shownFen, steps[shownIndex - 1]?.uci) : null;
     squareStyles = mergeSquareStyles(lastMoveSquareStyles(last), checkSquareStyles(shownFen));
-    if (expected && session.hint >= 1) squareStyles = mergeSquareStyles(squareStyles, hintStyle(expected.from));
+    if (expected && session.hint >= 1) squareStyles = mergeSquareStyles(squareStyles, moveHintSquareStyles(expected.from));
     squareStyles = mergeSquareStyles(squareStyles, interactionSquareStyles(annotatedSquares, input.selectedSquare, input.legalTargets, input.captureTargets));
   } else {
     squareStyles = interactionSquareStyles(annotatedSquares, null, []);
   }
 
   const matedKing = useMemo(() => matedKingSquare(shownFen), [shownFen]);
+  const mateReaction = useMateReaction(Boolean(matedKing), shownFen, session?.trap.side ?? "w");
   const orientation = session?.trap.side === "b" ? "black" : "white";
 
   const board = (
@@ -182,6 +186,7 @@ export default function TrapTrainer({ stage = null, busy = false, autoStart = fa
         position: shownFen,
         boardOrientation: orientation,
         allowDragging: userTurn,
+        canDragPiece: canDragSideToMove(shownFen),
         showAnimations: boardIsMeasurable("trap"),
         squareStyles,
         onPieceDrag: ({ square }) => { clearAnnotations(); if (square) input.showLegalMoves(square); },
@@ -205,7 +210,7 @@ export default function TrapTrainer({ stage = null, busy = false, autoStart = fa
     // Not when the faulty move was played at another turn (same moves in another order).
     const faultReplaced = !session.line.some((san, ply) => ply % 2 === trap.mistakePly % 2 && san === mistakeSan);
     const faultText = session.varied && faultReplaced
-      ? L(`Normalement l’adversaire joue ${mistakeSan}? ; ici il a varié (${playedSan}), mais le piège marchait quand même.`, `Normally your opponent plays ${mistakeSan}?; here they varied (${playedSan}), but the trap still worked.`)
+      ? L(`Normalement l’adversaire joue ${mistakeSan}?, mais ici il a varié (${playedSan}) et le piège marchait quand même.`, `Normally your opponent plays ${mistakeSan}?, but here they varied (${playedSan}) and the trap still worked.`)
       : `${session.varied ? L(`L’adversaire a varié (${session.varied}), mais le piège marchait quand même. `, `Your opponent varied (${session.varied}), but the trap still worked. `) : ""}${L(`Le coup fautif de l’adversaire était ${mistakeSan}?.`, `Your opponent’s faulty move was ${mistakeSan}?.`)}`;
     const total = session.line.length;
     // Discovery: the usual line, the other replies that do not save the opponent, and the parades (replies that avoid the trap).
@@ -241,7 +246,7 @@ export default function TrapTrainer({ stage = null, busy = false, autoStart = fa
     };
     return (
       <div className="theme-exercises calc-session trap-session">
-        {stage && createPortal(board, stage)}
+        <DrillStage stage={stage} board={board} fen={shownFen} orientation={orientation} />
         <div className="training-card-heading trap-heading">
           <div>
             <h3>{trapText(trap).name}</h3>
@@ -255,6 +260,7 @@ export default function TrapTrainer({ stage = null, busy = false, autoStart = fa
               text={discoveryText}
               speech={discoverySpeech}
               white={trap.side === "w"}
+              reaction={mateReaction}
             />
             {lineChoices.length > 1 && (
               <ChoiceChips
@@ -283,6 +289,7 @@ export default function TrapTrainer({ stage = null, busy = false, autoStart = fa
           <>
             <CoachSays
               white={trap.side === "w"}
+              reaction={mateReaction}
               {...(session.hint >= 2 && expected
                 ? { text: givenMove(shownFen, expected.san) }
                 : message
@@ -318,6 +325,7 @@ export default function TrapTrainer({ stage = null, busy = false, autoStart = fa
           <>
             <CoachSays
               white={trap.side === "w"}
+              reaction={mateReaction}
               tone={session.errors === 0 ? "success" : "neutral"}
               mood={session.errors === 0 ? "happy" : "neutral"}
               text={`${goalWon(trap)} ${session.errors === 0 ? L("Sans aucune erreur ni indice.", "No mistakes or hints.") : L(`${session.errors} erreur(s) ou indice(s) : rejoue-le pour le fixer.`, `${session.errors} mistake(s) or hint(s): play it again to fix it in your memory.`)} ${faultText} ${L("Parade : ", "Defence: ")}${trapText(trap).defence}`}
@@ -345,11 +353,11 @@ export default function TrapTrainer({ stage = null, busy = false, autoStart = fa
 
   const learned = TRAPS.filter((trap) => progress[trap.id]?.clean).length;
   // Hearted traps first: those worth a review, then the others, each group alphabetical; the rest keeps the book's order.
-  const favoriteRank = (trap: Trap) => favorites.traps.includes(trap.id) ? (trapToReview(trap, progress) ? 0 : 1) : 2;
+  const favoriteRank = (trap: Trap) => listed.traps.includes(trap.id) ? (trapToReview(trap, progress) ? 0 : 1) : 2;
   const byFavorite = (a: Trap, b: Trap) => favoriteRank(a) - favoriteRank(b) || (favoriteRank(a) < 2 ? trapText(a).name.localeCompare(trapText(b).name, undefined, { sensitivity: "base" }) : 0);
   return (
     <div className="theme-exercises">
-      {stage && createPortal(board, stage)}
+      <DrillStage stage={stage} board={board} fen={shownFen} orientation={orientation} />
       <div className="training-card-heading"><div>
         <h3>{L("Pièges d’ouverture", "Opening traps")}</h3>
         <p>{L("Des lignes courtes où l’adversaire se fait mater (ou perd sa dame) s’il se trompe. Apprends à les jouer, et à les éviter.", "Short lines where your opponent gets mated (or loses their queen) if they go wrong. Learn to play them, and to avoid them.")}</p>

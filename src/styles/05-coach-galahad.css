@@ -47,10 +47,8 @@
 :root { --sleep: color-mix(in srgb, var(--c-acc) 38%, #8d9199); }
 .coach-message.asleep { --coach-tint: var(--sleep); }
 .coach-avatar > svg { transition: filter 2.4s ease; }
-/* Falling asleep: no `hue-rotate` (animated, it made the avatar go through yellow then green before blue); the night blue is a veil that fades in. */
+/* Falling asleep: no `hue-rotate` (animated, it made the avatar go through yellow then green before blue), and no veil over the plate either: the bubble and the avatar share the same frame, only the knight dims. */
 .coach-avatar[data-mood="sleeping"] > svg { filter: brightness(.7) saturate(.5) sepia(.15); }
-.coach-avatar::after { content: ""; position: absolute; inset: 0; border-radius: 50%; background: color-mix(in srgb, color-mix(in srgb, var(--sleep) 60%, #000) 40%, transparent); opacity: 0; pointer-events: none; transition: opacity 2.4s ease; }
-.coach-avatar[data-mood="sleeping"]::after { opacity: 1; }
 .coach-avatar[data-mood="sleeping"] .coach-lid-top { transform: translateY(1.8px); }
 .coach-avatar[data-mood="sleeping"] .coach-lid-bottom { transform: translateY(-2.4px); }
 .coach-avatar[data-mood="sleeping"] .coach-ring { animation-duration: 90s; }
@@ -60,11 +58,11 @@
 /* Always the full width next to the avatar: only the height follows the text. */
 .coach-message:not(.plain) .coach-bubble { flex: 1 1 0; }
 .coach-message[data-robot] .coach-avatar { padding: 0; }
-.coach-knight-eye { fill: var(--iris); filter: drop-shadow(0 0 1.5px var(--iris)); transition: fill .3s ease, transform .28s ease; transform-box: fill-box; transform-origin: center; }
+.coach-knight-eye { fill: var(--iris); transition: fill .3s ease, transform .28s ease; transform-box: fill-box; transform-origin: center; }
 /* On a light knight, the eye and mouth colour would get lost without an outline; the mouth's outline disappears when it closes, otherwise it would stay visible at rest. */
 .coach-knight-eye, .coach-mouth { stroke: color-mix(in srgb, var(--iris) 95%, #000); stroke-width: 1.6px; stroke-linejoin: round; paint-order: stroke; vector-effect: non-scaling-stroke; }
 /* While Galahad speaks, `useTalkingMotion` varies these two values to the rhythm of the voice. */
-.coach-mouth { stroke-width: calc((var(--talk-mouth, .14) - .14) * 1.9px); fill: var(--iris); filter: drop-shadow(0 0 .8px var(--iris)); transform: scaleY(var(--talk-mouth, .14)); transform-box: fill-box; transform-origin: 100% 0; }
+.coach-mouth { stroke-width: calc((var(--talk-mouth, .14) - .14) * 1.9px); fill: var(--iris); transform: scaleY(var(--talk-mouth, .14)); transform-box: fill-box; transform-origin: 100% 0; }
 /* Robot knight's eye: thin outline, darker than the iris (as on the favicon), instead of the thick stroke in the mood colour. */
 .coach-avatar[data-robot] .coach-knight-eye { stroke: color-mix(in srgb, var(--iris) 40%, #000); stroke-width: .4px; paint-order: normal; }
 /* Robot knight (black and white): the mouth has the same thin outline as the eye, constant, open or closed. */
@@ -78,8 +76,6 @@
 .coach-avatar[data-looking] .coach-robot-blink { animation: coach-glance .2s ease-in-out 1; }
 .coach-avatar[data-mood="sleeping"] .coach-robot-look { transform: none !important; }
 .coach-avatar[data-mood="sleeping"] .coach-robot-blink { transform: none !important; }
-/* He is thinking: the eye looks up (to the upper left), with no other animation. */
-.coach-avatar[data-robot][data-mood="thinking"] .coach-knight-eye { transform: translate(-1.3px, -1.7px); }
 .coach-avatar[data-robot][data-mood="happy"] .coach-knight-eye { transform: scaleY(1.15); }
 .coach-avatar[data-robot][data-mood="doubtful"] .coach-knight-eye { transform: rotate(5deg) scaleY(.7); }
 .coach-avatar[data-robot][data-mood="angry"] .coach-knight-eye { transform: rotate(-8deg) scaleY(.75); }

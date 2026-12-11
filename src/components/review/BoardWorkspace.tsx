@@ -40,11 +40,10 @@ export default function BoardWorkspace({ orientation, evaluation, computing = fa
       {noEvalBar && evalBarSetting && <div className="review-eval-bar is-reserved" aria-hidden="true" />}
       {showEvalBar && <div className={`review-eval-bar ${orientation === "white" ? "" : "flipped"} ${computing ? "computing" : ""}`} aria-busy={computing || undefined} role="img" aria-label={masked ? maskedLabel : tr("rv.evalLabel", { value: formatEvaluation(evaluation) })} style={{ "--eval-share": `${share}%` } as CSSProperties}>
         <div className="review-eval-fill" />
-        {!masked && (
-          <div className="review-eval-ticks" aria-hidden="true">
-            {EVAL_TICKS.map(({ at, mid }) => <i key={at} className={mid ? "mid" : undefined} style={{ "--tick": `${at}%` } as CSSProperties} />)}
-          </div>
-        )}
+        {/* Masked or not, the bar keeps its graduations: it is the same bar, only its level (and figure) is hidden. */}
+        <div className="review-eval-ticks" aria-hidden="true">
+          {EVAL_TICKS.map(({ at, mid }) => <i key={at} className={mid ? "mid" : undefined} style={{ "--tick": `${at}%` } as CSSProperties} />)}
+        </div>
         {!masked && <span className={`review-eval-label ${(evaluation ?? 0) >= 0 ? "white-side" : "black-side"}`}>{formatEvaluationShort(evaluation).replace(/^[+-]/, "")}</span>}
       </div>}
       <section className="review-live-board-panel" aria-label={panelLabel}>

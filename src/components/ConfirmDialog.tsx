@@ -10,9 +10,12 @@ type ConfirmDialogProps = {
   confirmLabel: string;
   onConfirm: () => void;
   onCancel: () => void;
+  /** Class of the confirm button: the red one by default, `primary-button` for an action that destroys nothing. */
+  confirmClassName?: string;
+  confirmDisabled?: boolean;
 };
 
-export default function ConfirmDialog({ title, children, confirmLabel, onConfirm, onCancel }: ConfirmDialogProps) {
+export default function ConfirmDialog({ title, children, confirmLabel, onConfirm, onCancel, confirmClassName = "danger-button", confirmDisabled = false }: ConfirmDialogProps) {
   const { t } = useI18n();
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
@@ -32,7 +35,7 @@ export default function ConfirmDialog({ title, children, confirmLabel, onConfirm
         <div className="confirm-body">{children}</div>
         <div className="confirm-actions">
           <button type="button" className="tertiary-button" autoFocus onClick={onCancel}><X size={16} aria-hidden="true" />{t("common.cancel")}</button>
-          <button type="button" className="danger-button" onClick={onConfirm}>{confirmLabel}</button>
+          <button type="button" className={confirmClassName} disabled={confirmDisabled} onClick={onConfirm}>{confirmLabel}</button>
         </div>
       </div>
     </div>

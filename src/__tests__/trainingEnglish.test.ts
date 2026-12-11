@@ -32,8 +32,8 @@ describe("Entraînement en anglais", () => {
   });
 
   it("reconnaît la ligne de score dans les deux langues", () => {
-    expect(ENGINE_SCORE_LINE.test("Texte.\nAvec le meilleur coup, ta position pouvait être égale ; ici, elle devient moins bonne.")).toBe(true);
-    expect(ENGINE_SCORE_LINE.test("Text.\nThe best move would have left your position equal; here it becomes worse.")).toBe(true);
+    expect(ENGINE_SCORE_LINE.test("Texte.\nAvec le meilleur coup, ta position pouvait être égale. Ici, elle devient moins bonne.")).toBe(true);
+    expect(ENGINE_SCORE_LINE.test("Text.\nThe best move would have left your position equal. Here it becomes worse.")).toBe(true);
   });
 
   it("pose une question d'adversaire dans la langue active", () => {

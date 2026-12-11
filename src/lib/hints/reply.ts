@@ -53,13 +53,13 @@ export function scoreSentence(scores: ScoreComparison): string {
   // The best move did not leave a good position (“the best move gave a slightly worse position” reads as if it were a bad move):
   // we say that the position was already below equal, and that the best move only limited the damage.
   if (scores.bestCp < POSITION_BANDS[3].from) return pick("score-shift-behind", [
-    L(`Avec le meilleur coup, ta position restait ${best} ; ici, elle ${becomes} ${played}.`, `With the best move, your position would have stayed ${best}; here it ${becomes} ${played}.`),
-    L(`Le meilleur coup limitait les dégâts : ta position restait ${best} ; ici, elle ${becomes} ${played}.`, `The best move limited the damage: your position stayed ${best}; here it ${becomes} ${played}.`),
+    L(`Avec le meilleur coup, ta position restait ${best}. Ici, elle ${becomes} ${played}.`, `With the best move, your position would have stayed ${best}. Here it ${becomes} ${played}.`),
+    L(`Le meilleur coup limitait les dégâts : ta position restait ${best}. Ici, elle ${becomes} ${played}.`, `The best move limited the damage: your position stayed ${best}. Here it ${becomes} ${played}.`),
   ], seed);
   return pick("score-shift", [
-    L(`Avec le meilleur coup, ta position pouvait être ${best} ; ici, elle ${becomes} ${played}.`, `With the best move, your position could be ${best}; here it ${becomes} ${played}.`),
-    L(`Le meilleur coup donnait une position ${best} ; là, elle ${becomes} ${played}.`, `The best move would have left your position ${best}; here it ${becomes} ${played}.`),
-    L(`Le meilleur coup laissait ta position ${best} ; ici, elle ${becomes} ${played}.`, `The best move left your position ${best}; here it ${becomes} ${played}.`),
+    L(`Avec le meilleur coup, ta position pouvait être ${best}. Ici, elle ${becomes} ${played}.`, `With the best move, your position could be ${best}. Here it ${becomes} ${played}.`),
+    L(`Le meilleur coup donnait une position ${best}. Là, elle ${becomes} ${played}.`, `The best move would have left your position ${best}. Here it ${becomes} ${played}.`),
+    L(`Le meilleur coup laissait ta position ${best}. Ici, elle ${becomes} ${played}.`, `The best move left your position ${best}. Here it ${becomes} ${played}.`),
   ], seed);
 }
 

@@ -7,7 +7,7 @@ import { ARROW_COLORS, checkSquareStyles, interactionSquareStyles, mergeSquareSt
 import { nextLineArrow } from "../lib/lineArrow";
 import { useLineEndMoves } from "../hooks/useLineEndMoves";
 import type { PromotionPiece } from "../lib/promotion";
-import { X, Eraser, Undo2, FlipVertical2, RotateCcw, Save, Trash2, Crown, Menu } from "lucide-react";
+import { X, Eraser, Undo2, FlipVertical2, RotateCcw, Save, Trash2, Crown, Menu, Copy, Check, ClipboardPaste } from "lucide-react";
 import { Chessboard, ChessboardProvider, SparePiece, type ChessboardOptions } from "react-chessboard";
 import CandidateExplorer from "./review/CandidateExplorer";
 import LineNavBar from "./review/LineNavBar";
@@ -28,7 +28,9 @@ import { useModeSlide } from "../hooks/useModeSlide";
 import KeyCap from "./KeyCap";
 import PopupMenu from "./PopupMenu";
 import { usePositionKeys, type JumpSteps } from "./usePositionKeys";
-import { usePositionHistory } from "./usePositionHistory";
+import { linePgn, parsePastedLine } from "../lib/linePgn";
+import ConfirmDialog from "./ConfirmDialog";
+import { positionsBeforeLeaving, usePositionHistory } from "./usePositionHistory";
 
 /** Mac: ⌥ (Option) and ⌘ (Command); elsewhere Alt and Ctrl. Ctrl + click acts as right click there, hence ⌘ in the tip. */
 const IS_MAC = typeof navigator !== "undefined" && /Mac|iPhone|iPad/i.test(navigator.platform);
@@ -207,7 +209,8 @@ export default function PositionView({ depth, playBoardSound }: PositionViewProp
       }
       // Otherwise we leave the variation and the game continues from the position played.
       exitLine();
-      setHistory((past) => [...past, fen ?? baseFen]);
+      // The moves followed in an open variation stay in the line played: stepping back goes through them.
+      setHistory((past) => [...past, ...positionsBeforeLeaving(fen ?? baseFen, candidates.lineFens, ply)]);
       setLastPlayed({ fenBefore: baseFen, fenAfter: chess.fen(), uci });
       setText(chess.fen());
       playBoardSound(soundKindForMove(move.san, Boolean(move.captured)));
@@ -334,6 +337,29 @@ export default function PositionView({ depth, playBoardSound }: PositionViewProp
     },
   };
 
+  // “Copy the line / the FEN” of the menu: what is on the board goes to the clipboard, the row says “Copied” for a moment.
+  const [copied, setCopied] = useState<"pgn" | "fen" | null>(null);
+  const copyToClipboard = (kind: "pgn" | "fen", closeMenu: () => void) => {
+    // In an open variation the line is the one played so far followed by the variation up to the displayed half-move.
+    const line = inVariant ? [...history, ...variantFens.slice(0, candidates.ply + 1)] : moveLine;
+    const value = kind === "pgn" ? linePgn(line) : baseFen ?? shownFen;
+    if (!value || !navigator.clipboard) return;
+    void navigator.clipboard.writeText(value).then(() => { setCopied(kind); window.setTimeout(() => { setCopied(null); closeMenu(); }, 900); }, () => undefined);
+  };
+
+  // “Paste a line”: the moves of a pasted PGN become the line played, the exploration goes on from its last position.
+  const [pasting, setPasting] = useState<string | null>(null);
+  const pasted = pasting === null ? null : parsePastedLine(pasting);
+  const loadPasted = () => {
+    if (pasted?.kind !== "line") return;
+    candidates.exitLine();
+    setHistory(pasted.fens.slice(0, -1));
+    setRedo({ at: "", fens: [] });
+    setLoadedId(null);
+    setText(pasted.fens[pasted.fens.length - 1]);
+    setPasting(null);
+  };
+
   /** Menu of the play bar (analysis, Galahad, Restart, Flip), the same under “Previous / Next” and under the variation navigation. */
   const menu = <PopupMenu className="position-menu" triggerClassName="position-icon-button" icon={<Menu size={18} aria-hidden="true" />} label="Menu" title={t("position.menuTitle")}>{(closeMenu) => <>
     <label className="popup-menu-item">
@@ -347,6 +373,9 @@ export default function PositionView({ depth, playBoardSound }: PositionViewProp
     {/* Return to the starting position: the open catalogue one, otherwise the first of the line played (undone moves included, erased). */}
     <button type="button" className="popup-menu-item" onClick={() => { candidates.exitLine(); const start = loaded?.fen ?? moveLine[0]; if (start) setText(start); setHistory([]); setRedo({ at: "", fens: [] }); closeMenu(); }}><RotateCcw size={16} aria-hidden="true" />{t("position.restart")}</button>
     <button type="button" className="popup-menu-item" onClick={() => { setFlipped((value) => !value); closeMenu(); }}><FlipVertical2 size={16} aria-hidden="true" />{t("position.flip")}</button>
+    <button type="button" className="popup-menu-item" onClick={() => copyToClipboard("pgn", closeMenu)}>{copied === "pgn" ? <Check size={16} aria-hidden="true" /> : <Copy size={16} aria-hidden="true" />}{copied === "pgn" ? t("position.copied") : t("position.copyLine")}</button>
+    <button type="button" className="popup-menu-item" onClick={() => { setPasting(""); closeMenu(); }}><ClipboardPaste size={16} aria-hidden="true" />{t("position.pasteLine")}</button>
+    <button type="button" className="popup-menu-item" onClick={() => copyToClipboard("fen", closeMenu)}>{copied === "fen" ? <Check size={16} aria-hidden="true" /> : <Copy size={16} aria-hidden="true" />}{copied === "fen" ? t("position.copied") : t("position.copyFen")}</button>
   </>}</PopupMenu>;
 
   /* Edit: the pieces are placed around the board, like chess.com / lichess: Black's row above the black side, White's below the white side (they swap when the board is flipped). Touching the chosen piece again goes back to moving. */
@@ -576,6 +605,13 @@ export default function PositionView({ depth, playBoardSound }: PositionViewProp
         />
         </ChessboardProvider>
       </section>
+      {pasting !== null && (
+        <ConfirmDialog title={t("position.pasteTitle")} confirmLabel={t("position.pasteLoad")} confirmClassName="primary-button" confirmDisabled={pasted?.kind !== "line"} onConfirm={loadPasted} onCancel={() => setPasting(null)}>
+          <textarea className="pgn-textarea position-fen" rows={5} value={pasting} spellCheck={false} autoFocus placeholder={t("position.pasteHint")} aria-label={t("position.pasteTitle")} onChange={(event) => setPasting(event.target.value)} />
+          {pasted?.kind === "fen" && <p className="import-feedback is-error" role="alert">{t("position.pasteIsFen")}</p>}
+          {pasted?.kind === "invalid" && pasting.trim() !== "" && <p className="import-feedback is-error" role="alert">{t("position.pasteInvalid")}</p>}
+        </ConfirmDialog>
+      )}
       {undoPosition && (
         <UndoToast
           key={undoPosition.item.id}

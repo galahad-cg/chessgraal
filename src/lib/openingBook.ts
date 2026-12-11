@@ -27,7 +27,35 @@ export const familyOf = (name: string): string => name.split(": ")[0];
 export const variationOf = (name: string): string => (name.split(": ")[1] ?? "").split(", ")[0];
 
 export type BookVariation = { id: string; lines: BookLine[] };
-export type BookFamily = { id: string; lines: BookLine[]; variations: BookVariation[] };
+/** `collection`: not an opening of the database but a set of them (“Replies to 1.e4”, “Replies to 1.d4”), played from White only; holds the move White opens with. */
+export type BookFamily = { id: string; lines: BookLine[]; variations: BookVariation[]; collection?: "e4" | "d4" };
+
+export const REPLIES_TO_E4 = "Replies to 1.e4";
+export const REPLIES_TO_D4 = "Replies to 1.d4";
+/**
+ * The collections of the defences to White's first move: the user plays it, the opponent draws one of these families, evenly.
+ * `reply`: the defence's first move, where its family also holds lines with another one (the Queen's Gambit Declined with 1…Nf6).
+ * Each defence answers 1.d4 differently: the first reply is what is drawn, so two defences never share it.
+ */
+const COLLECTIONS: readonly { id: string; move: "e4" | "d4"; defenses: readonly { family: string; reply?: string }[] }[] = [
+  { id: REPLIES_TO_E4, move: "e4", defenses: ["Italian Game", "Sicilian Defense", "French Defense", "Caro-Kann Defense", "Scandinavian Defense"].map((family) => ({ family })) },
+  { id: REPLIES_TO_D4, move: "d4", defenses: [
+    { family: "Queen's Gambit Declined", reply: "d5" }, { family: "King's Indian Defense", reply: "Nf6" }, { family: "Dutch Defense", reply: "f5" },
+    { family: "Benoni Defense", reply: "c5" }, { family: "Englund Gambit", reply: "e5" },
+  ] },
+];
+
+/** The families of the database plus the collections made from them (each defence is a variation of its collection). */
+export function withCollections(families: readonly BookFamily[]): BookFamily[] {
+  const collections = COLLECTIONS.flatMap(({ id, move, defenses }): BookFamily[] => {
+    const variations = defenses.flatMap(({ family, reply }) => {
+      const lines = families.find((candidate) => candidate.id === family)?.lines.filter((line) => line.moves[0] === move && (!reply || line.moves[1] === reply)) ?? [];
+      return lines.length ? [{ id: family, lines }] : [];
+    });
+    return variations.length < 2 ? [] : [{ id, lines: variations.flatMap((variation) => variation.lines), variations, collection: move }];
+  });
+  return [...collections, ...families];
+}
 
 /** Families sorted from the most populated (hence the most studied) to the least; variations likewise. */
 export function buildFamilies(lines: readonly BookLine[]): BookFamily[] {
@@ -52,6 +80,7 @@ export function buildFamilies(lines: readonly BookLine[]): BookFamily[] {
  * the family, the last one of its shortest line.
  */
 export function familySide(family: BookFamily): "w" | "b" {
+  if (family.collection) return "w";
   if (!/Accepted|Declined/.test(family.id)) {
     if (/Defense|Countergambit/.test(family.id) || family.id === "Marienbad System") return "b";
     if (/Attack|Opening|System|Formation|Game/.test(family.id)) return "w";
@@ -80,16 +109,19 @@ export type BookNode = {
   children: BookNode[];
   /** Names of the lines that stop exactly here. */
   ends: string[];
+  /** The replies below this node are drawn evenly, whatever the number of lines behind each (the collections). */
+  uniform?: boolean;
 };
 
-export function buildTree(lines: readonly BookLine[]): BookNode {
+/** `uniformPly`: the node reached after this many half-moves draws its replies evenly (1 for the collection of replies to 1.e4). */
+export function buildTree(lines: readonly BookLine[], uniformPly?: number): BookNode {
   const root: BookNode = { san: "", ply: 0, weight: lines.length, children: [], ends: [] };
   for (const line of lines) {
     let node = root;
     line.moves.forEach((san, index) => {
       let child = node.children.find((candidate) => candidate.san === san);
       if (!child) {
-        child = { san, ply: index + 1, weight: 0, children: [], ends: [] };
+        child = { san, ply: index + 1, weight: 0, children: [], ends: [], ...(index + 1 === uniformPly ? { uniform: true } : {}) };
         node.children.push(child);
       }
       child.weight += 1;
@@ -131,9 +163,64 @@ export function nameAt(root: BookNode, sans: readonly string[]): string | null {
   return below(node);
 }
 
-/** Opponent's reply: one of the theory moves, drawn at random according to the number of lines that follow it (`rng` between 0 and 1). */
-export function pickReply(node: BookNode, rng: () => number = Math.random): BookNode | null {
+/** The tree of a family, or of one of its variations (`lines`): a collection draws the first reply evenly. */
+export const treeFor = (family: BookFamily, lines: readonly BookLine[]): BookNode => buildTree(lines, family.collection ? 1 : undefined);
+
+/** The “opponent varies his play” preference, shared by the opening card and the favourites series (off by default). */
+export const OPENING_VARY_KEY = "chessgraal-opening-vary-v1";
+export const loadOpeningVary = (): boolean => readStoredJson(OPENING_VARY_KEY, false) === true;
+export function saveOpeningVary(next: boolean): void {
+  try { localStorage.setItem(OPENING_VARY_KEY, JSON.stringify(next)); } catch { /* storage unavailable: the choice lasts until the page closes */ }
+}
+/** Share of the rounds in which the opponent leaves the trained opening when he is set to vary his play. */
+export const VARY_CHANCE = 0.5;
+
+/** How many of the other defences (or first moves) the opponent may pick from when he varies his play: the most played ones. */
+export const VARIED_CHOICES = 5;
+
+/**
+ * The lines the opponent may turn to when he leaves the opening being trained (`own`: its lines), taken from all the book:
+ * with White, the other replies to the same first move (1.e4 e5 → 1…c5, 1…d5…), with Black, the other first moves (1.d4, 1.c4…).
+ * Only the most played alternatives are kept, so that a rare line is not drawn as often as the Sicilian.
+ */
+export function variedLines(all: readonly BookLine[], own: readonly BookLine[], color: "w" | "b"): BookLine[] {
+  const index = color === "w" ? 1 : 0;
+  const count = (moves: Iterable<string>) => { const tally = new Map<string, number>(); for (const san of moves) tally.set(san, (tally.get(san) ?? 0) + 1); return tally; };
+  const firstTally = count(own.map((line) => line.moves[0]).filter(Boolean));
+  const first = [...firstTally.entries()].sort((a, b) => b[1] - a[1])[0]?.[0];
+  if (!first) return [];
+  const ownMoves = new Set(own.map((line) => line.moves[index]).filter(Boolean));
+  const candidates = all.filter((line) => line.moves.length > index + 1 && (color === "b" || line.moves[0] === first) && !ownMoves.has(line.moves[index]));
+  const kept = new Set([...count(candidates.map((line) => line.moves[index])).entries()].sort((a, b) => b[1] - a[1]).slice(0, VARIED_CHOICES).map(([san]) => san));
+  return candidates.filter((line) => kept.has(line.moves[index]));
+}
+
+/** The tree of `variedLines`: the opponent's first choice (his reply with White, his first move with Black) is drawn evenly. */
+export function variedTree(all: readonly BookLine[], own: readonly BookLine[], color: "w" | "b"): BookNode | null {
+  const lines = variedLines(all, own, color);
+  if (!lines.length) return null;
+  const tree = buildTree(lines, color === "w" ? 1 : undefined);
+  if (color === "b") tree.uniform = true;
+  return tree;
+}
+
+/** Replies the opponent may play here: the most followed ones, or all of them where the node is uniform. */
+export function replyChoices(node: BookNode, limit: number, avoid: string | null = null): BookNode[] {
+  if (!node.uniform) return node.children.slice(0, limit);
+  const others = node.children.filter((child) => child.san !== avoid);
+  return others.length ? others : node.children;
+}
+
+/**
+ * Opponent's reply: one of the theory moves, drawn at random according to the number of lines that follow it (`rng` between 0 and 1).
+ * Where the node is uniform the replies are equally likely, and `avoid` (the previous round's reply) is not drawn again.
+ */
+export function pickReply(node: BookNode, rng: () => number = Math.random, avoid: string | null = null): BookNode | null {
   if (!node.children.length) return null;
+  if (node.uniform) {
+    const choices = replyChoices(node, node.children.length, avoid);
+    return choices[Math.min(choices.length - 1, Math.floor(rng() * choices.length))];
+  }
   const total = node.children.reduce((sum, child) => sum + child.weight, 0);
   let roll = rng() * total;
   for (const child of node.children) {

@@ -30,7 +30,7 @@ export const TACTIC_THEMES: { id: TacticThemeId; label: string; idea: string }[]
   { id: "mate", label: "Mat", idea: "Le roi adverse n’a plus de case : cherche les échecs d’abord." },
   { id: "back-rank", label: "Mat du couloir", idea: "Le roi est enfermé derrière ses pions : une tour ou la dame sur la dernière rangée suffit." },
   { id: "smothered", label: "Mat étouffé", idea: "Le roi est muré par ses propres pièces : un cavalier suffit à le mater." },
-  { id: "fork", label: "Fourchette", idea: "Une pièce attaque deux cibles à la fois ; l’adversaire n’en sauve qu’une." },
+  { id: "fork", label: "Fourchette", idea: "Une pièce attaque deux cibles à la fois. L’adversaire n’en sauve qu’une." },
   { id: "pin", label: "Clouage", idea: "Une pièce clouée est coincée devant une plus précieuse. Devant le roi, elle ne peut pas bouger. Sinon, si elle bouge, tu prends l’autre." },
   { id: "skewer", label: "Enfilade", idea: "La pièce de devant, la plus précieuse, doit s’écarter et livrer celle de derrière." },
   { id: "discovered", label: "Attaque à la découverte", idea: "Une pièce s’écarte et démasque l’attaque d’une autre." },

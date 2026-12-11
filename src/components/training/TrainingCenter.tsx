@@ -1,7 +1,7 @@
 import "../../styles/views/lazy.css";
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { ReactNode } from "react";
-import { BookMarked, BookOpen, CalendarDays, CircleCheck, Crown, Download, Dumbbell, Play, Puzzle as PuzzleIcon, RotateCcw, Swords, Target, Timer, X } from "lucide-react";
+import { BookMarked, BookOpen, CalendarDays, CircleCheck, Crown, Download, Dumbbell, Flame, Play, Puzzle as PuzzleIcon, RotateCcw, Star, Target, Timer, X } from "lucide-react";
 import type { ReviewMove } from "../../lib/types";
 import ExercisePanel, { type ExerciseContext } from "./ExercisePanel";
 import { getCapturedPieces } from "../../lib/captured";
@@ -63,6 +63,7 @@ import { SESSION_STORAGE_KEY, readSessions, sessionEnd, type SessionRecord } fro
 import { rememberReminderWeakness, resyncTrainingReminder } from "../../lib/trainingReminder";
 import { SegmentedControl } from "../SegmentedControl";
 import { SessionStrip, SessionStripSlot } from "./SessionStrip";
+import { DrillPlayerSlots } from "./DrillStage";
 
 const WEEKLY_GOAL = 50;
 const FOCUS_ICON: Record<string, typeof Crown> = { endgame: Crown, opening: BookOpen };
@@ -114,6 +115,10 @@ function TrainingCenter({ active = true, sessionRequest = null, onOpenGame, onBa
   /** Location, in the large zone on the left, where the Traps workshop places its board. */
   const [calcStage, setCalcStage] = useState<HTMLElement | null>(null);
   const [stripSlot, setStripSlot] = useState<HTMLElement | null>(null);
+  // Banner slots above and below the workshops board (drills portal their “White / Black” banners and captured pieces into them).
+  const [topPlayerSlot, setTopPlayerSlot] = useState<HTMLElement | null>(null);
+  const [bottomPlayerSlot, setBottomPlayerSlot] = useState<HTMLElement | null>(null);
+  const playerSlots = useMemo(() => ({ top: topPlayerSlot, bottom: bottomPlayerSlot }), [topPlayerSlot, bottomPlayerSlot]);
   const [lastBilan, setLastBilan] = useState<BilanId>(() => { const saved = readSavedTab(); return isBilan(saved) ? saved : "progress"; });
   useEffect(() => {
     // An exercise needs the move it was opened from: it is not restored.
@@ -568,7 +573,7 @@ function TrainingCenter({ active = true, sessionRequest = null, onOpenGame, onBa
       </div>}
       {sessionActive && <SessionStrip wording={L("Exercice ", "Exercise ")} now={sessionOffset + sessionIndex + 1} total={sessionOffset + sessionItems.length} extra={sessionMove && <span className="session-wording">{sessionMove.puzzle ? ` · ${L("Problème", "Puzzle")} ${sessionMove.puzzle.rating}` : sessionMove.endgame ? ` · ${L("Finale", "Endgame")} ${ENDGAME_GOAL_LABELS[sessionMove.endgame.goal].toLowerCase()}` : sessionMove.repertoire ? ` · ${L("Répertoire", "Repertoire")}` : ` · ${L("Niveau", "Level")} ${difficultyOf({ classification: sessionMove.classification, cpLoss: sessionMove.cpLoss, missedMate: sessionMove.tacticalMotifs?.some((motif) => motif.type === "missed-mate") })}`}</span>} />}
       <div className="inspector-session-slot" ref={setStripSlot} />
-      <div className="inspector-tab-content training-inspector-content" role="tabpanel"><SessionStripSlot.Provider value={stripSlot}>{tabContent}</SessionStripSlot.Provider></div>
+      <div className="inspector-tab-content training-inspector-content" role="tabpanel"><SessionStripSlot.Provider value={stripSlot}><DrillPlayerSlots.Provider value={playerSlots}>{tabContent}</DrillPlayerSlots.Provider></SessionStripSlot.Provider></div>
     </aside>;
   }
 
@@ -670,11 +675,11 @@ function TrainingCenter({ active = true, sessionRequest = null, onOpenGame, onBa
     const due = favoritesToReview(favorites, loadOpeningStudy(), loadTrapProgress(), Date.now());
     const title = L(`Série de ${DRILL_ROUNDS} manches sur tes ouvertures et pièges favoris · ${due ? `${due} à revoir` : "tout est su"}`, `Series of ${DRILL_ROUNDS} rounds on your favourite openings and traps · ${due ? `${due} to review` : "all known"}`);
     return <button type="button" className="secondary-button" title={title} aria-label={L("Mes favoris", "My favourites")}
-      onClick={() => { selectTab("openings"); setAutoStart("openings"); }}><BookOpen size={16} aria-hidden="true" />{L("Mes favoris", "My favourites")}{due > 0 && ` · ${due}`}</button>;
+      onClick={() => { selectTab("openings"); setAutoStart("openings"); }}><Star size={16} aria-hidden="true" />{L("Mes favoris", "My favourites")}{due > 0 && ` · ${due}`}</button>;
   }
   function trapsButton() {
     return <button type="button" className="secondary-button" title={L("Série mixte de pièges d’ouverture, à déjouer ou à tendre", "Mixed series of opening traps, to avoid or to set")} aria-label={L("Pièges d’ouverture", "Opening traps")}
-      onClick={() => { selectTab("traps"); setAutoStart("traps"); }}><Swords size={16} aria-hidden="true" />{L("Pièges", "Traps")} · {DRILL_ROUNDS}</button>;
+      onClick={() => { selectTab("traps"); setAutoStart("traps"); }}><Flame size={16} aria-hidden="true" />{L("Pièges", "Traps")} · {DRILL_ROUNDS}</button>;
   }
   function atelierActions() {
     const launch = (moves: ReviewMove[], kind: "puzzle" | "endgame") => { if (moves.length) launchBankSession(moves, kind); };
@@ -745,6 +750,8 @@ function TrainingCenter({ active = true, sessionRequest = null, onOpenGame, onBa
               orientation="white"
               noEvalBar={learning}
               masked
+              top={<div className="drill-player-slot" ref={setTopPlayerSlot} />}
+              bottom={<div className="drill-player-slot" ref={setBottomPlayerSlot} />}
               panelLabel={inspectorTab === "traps" ? L("Plateau des pièges d’ouverture", "Opening traps board") : learning ? L("Plateau d’apprentissage des ouvertures", "Opening learning board") : L("Plateau d’entraînement", "Training board")}
               board={(learning && learningRun) || (inspectorTab === "puzzles" && timedRun)
                 ? <div className="calc-stage-slot" ref={setCalcStage} />

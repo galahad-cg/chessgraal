@@ -209,7 +209,7 @@ export function useExerciseSubmit({
     setFinished(false);
     setBoardKey((key) => key + 1);
     setMessage(
-      L("La vérification moteur n’a pas abouti. La tentative n’est pas comptabilisée ; réessaie ou consulte la solution.", "The engine check did not complete. The attempt is not counted; try again or look at the solution."),
+      L("La vérification moteur n’a pas abouti. La tentative n’est pas comptabilisée. Réessaie ou consulte la solution.", "The engine check did not complete. The attempt is not counted. Try again or look at the solution."),
     );
   }
 

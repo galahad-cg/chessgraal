@@ -1,6 +1,5 @@
 import { useCoachBubble } from "./useCoachBubble";
-import { LifeReactionContext, type LifeReactionValue } from "../review/GalahadReactions";
-import { lifeFromScore } from "../../lib/galahadLife";
+import { LifeReactionContext } from "../review/GalahadReactions";
 import { GestureHint } from "../review/ReviewInspectorParts";
 import { loadSeenTips, markTipSeen } from "../../lib/gestureTips";
 import { useExerciseSubmit } from "./useExerciseSubmit";
@@ -11,17 +10,19 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { Check, X } from "lucide-react";
 import { useReferenceEval } from "../PositionCoach";
 import { whitePovScore } from "../../lib/reviewFormat";
+import { useMateReaction } from "../../hooks/useMateReaction";
 import { L } from "../../lib/hints/core";
 import { useIsMobile, useTouchGestures } from "../../lib/mobile";
 import type { ReactNode } from "react";
 import { Chessboard } from "react-chessboard";
-import { BASE_BOARD_OPTIONS, boardIsMeasurable } from "../../lib/boardTheme";
+import { BASE_BOARD_OPTIONS, boardIsMeasurable, canDragSideToMove } from "../../lib/boardTheme";
 import { useSettings } from "../../hooks/useSettings";
 import { hintSquareStyles, interactionSquareStyles, lastMoveFromFen, lastMoveSquareStyles, mergeSquareStyles } from "../../lib/lastMove";
 import { useSquareAnnotations } from "../../hooks/useSquareAnnotations";
 import { useMoveInput } from "../../hooks/useMoveInput";
 import { useActionShortcuts } from "../../hooks/useActionShortcuts";
 import { ReviewPlayerProfile } from "../board/ReviewPlayerProfile";
+import { plainCoachText } from "../../lib/coachText";
 import { CoachBubble, foldPoint, MoreLines, TermOpenContext, TypedText, type CoachAvatarAction } from "./ExerciseFeedback";
 import BoardWorkspace from "../review/BoardWorkspace";
 import ExerciseActions from "./ExerciseActions";
@@ -176,11 +177,7 @@ export default function ExercisePanel({
   const punishments = useLinePunishments(lineSteps, lineStartFen, setMessage);
   const { pieces, captured, squareStyles, matedKing } = useExerciseBoardView({ pieceTheme: settings.pieceTheme, move, context, fen, tentative, exploring, wrong: shownWrong, finished, showSolution, verdict, currentStepFen, lineSteps, lineStartFen, lineIndex, annotatedSquares, selectedSquare, legalTargets, captureTargets });
   // Displayed position = checkmate: Galahad reacts as in the Review (victory if he mated, fall if he is mated).
-  const mateReaction = useMemo<LifeReactionValue | null>(() => {
-    if (!matedKing) return null;
-    const won = fen.split(" ")[1] !== move.color;
-    return { life: lifeFromScore(whitePovScore(-100000, fen), move.color), effect: { kind: won ? "won" : "mated", text: null, at: Date.now() } };
-  }, [matedKing, fen, move.color]);
+  const mateReaction = useMateReaction(Boolean(matedKing), fen, move.color);
   // Hint 3: the square of the piece to play stays circled as long as the position is not solved.
   const hintedFrom = hintLevel >= 3 && !showSolution && !finished && !wrong ? (stepExpectedUci ?? move.bestUci ?? move.pv?.[0])?.slice(0, 2) : undefined;
   const hintedBase = hintedFrom ? mergeSquareStyles(squareStyles, hintSquareStyles(hintedFrom)) : squareStyles;
@@ -409,12 +406,12 @@ hintLevel={hintLevel}
           {foldedBody.folded && (
             <MoreLines id={bubble.key}>
               {foldedBody.folded.body && <TypedText className="coach-engine" text={foldedBody.folded.body} />}
-              {foldedBody.folded.engine && <p className="coach-engine">{foldedBody.folded.engine}</p>}
+              {foldedBody.folded.engine && <p className="coach-engine">{plainCoachText(foldedBody.folded.engine)}</p>}
             </MoreLines>
           )}
-          {!foldedBody.folded && engineLine && <p className="coach-engine">{engineLine[1]}</p>}
+          {!foldedBody.folded && engineLine && <p className="coach-engine">{plainCoachText(engineLine[1])}</p>}
           {bubble.note && (
-            <p className="coach-lesson">{bubble.note}</p>
+            <p className="coach-lesson">{plainCoachText(bubble.note)}</p>
           )}
         </CoachBubble>
         </LifeReactionContext.Provider>
@@ -492,7 +489,7 @@ hintLevel={hintLevel}
               allowDragging: (inputEnabled || predicting !== null) && !cue && !termShown && !(arrowsOnly && !touch),
               allowDrawingArrows: !arrowsOnly,
               // Opponent question: only his pieces can be dragged (to draw the arrow), yours do not move.
-              canDragPiece: ({ square }) => !asksQuestion || (square !== null && isAskPiece(square)),
+              canDragPiece: asksQuestion ? ({ square }) => square !== null && isAskPiece(square) : canDragSideToMove(fen),
               allowDragOffBoard: false,
               showAnimations: boardIsMeasurable("exercise"),
               squareStyles: termShown ? lastMoveSquareStyles(lastMoveFromFen(termShown.fen, termShown.uci)) : cue ? {} : predictInput.selectedSquare ? mergeSquareStyles(hintedSquareStyles, interactionSquareStyles([], predictInput.selectedSquare, predictInput.legalTargets, predictInput.captureTargets)) : askInput.selectedSquare ? mergeSquareStyles(hintedSquareStyles, interactionSquareStyles([], askInput.selectedSquare, askTargets, askInput.captureTargets)) : candidates.input.selectedSquare ? mergeSquareStyles(hintedSquareStyles, interactionSquareStyles([], candidates.input.selectedSquare, candidates.input.legalTargets, candidates.input.captureTargets)) : hintedSquareStyles,

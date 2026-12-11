@@ -168,7 +168,7 @@ describe("replyExplanation", () => {
       playedCp: -258,
       bestCp: -35,
     });
-    expect(text).toMatch(/(?:Avec le meilleur coup, ta position pouvait être|Le meilleur coup donnait une position|Le meilleur coup laissait ta position) égale ; (?:ici|là), elle devient moins bonne\./);
+    expect(text).toMatch(/(?:Avec le meilleur coup, ta position pouvait être|Le meilleur coup donnait une position|Le meilleur coup laissait ta position) égale. (?:Ici|Là), elle devient moins bonne\./);
   });
 });
 

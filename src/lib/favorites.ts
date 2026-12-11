@@ -1,8 +1,8 @@
 /**
- * Openings and traps the user has marked with a heart. They are listed first in their workshop and make up
+ * Openings and traps the user has marked with a star. They are listed first in their workshop and make up
  * “My favourites” (see drill.ts).
  */
-import { studyId } from "./openingBook";
+import { REPLIES_TO_D4, REPLIES_TO_E4, studyId } from "./openingBook";
 import { readStoredJson } from "./storageSafety";
 
 /** An opening is kept as the user plays it: side and variation (`null`: all variations). */
@@ -17,7 +17,8 @@ export function loadFavorites(): Favorites {
   const raw = readStoredJson(FAVORITES_KEY, null) as { openings?: unknown; traps?: unknown } | null;
   const openings = (Array.isArray(raw?.openings) ? raw.openings : []).filter((entry): entry is OpeningFavorite => {
     const favorite = entry as Partial<OpeningFavorite> | null;
-    return Boolean(favorite) && (favorite!.color === "w" || favorite!.color === "b") && typeof favorite!.family === "string" && (favorite!.variation === null || typeof favorite!.variation === "string");
+    // The collections of defences left the list: a star given to one earlier is dropped.
+    return Boolean(favorite) && favorite!.family !== REPLIES_TO_E4 && favorite!.family !== REPLIES_TO_D4 && (favorite!.color === "w" || favorite!.color === "b") && typeof favorite!.family === "string" && (favorite!.variation === null || typeof favorite!.variation === "string");
   });
   const traps = (Array.isArray(raw?.traps) ? raw.traps : []).filter((id): id is string => typeof id === "string");
   return { openings, traps };
@@ -27,7 +28,7 @@ function save(favorites: Favorites): Favorites {
   try {
     localStorage.setItem(FAVORITES_KEY, JSON.stringify(favorites));
   } catch {
-    // The hearts stay displayed for the session if the storage is unavailable.
+    // The stars stay displayed for the session if the storage is unavailable.
   }
   return favorites;
 }
@@ -35,6 +36,13 @@ function save(favorites: Favorites): Favorites {
 export function toggleTrapFavorite(id: string): Favorites {
   const favorites = loadFavorites();
   return save({ ...favorites, traps: favorites.traps.includes(id) ? favorites.traps.filter((other) => other !== id) : [...favorites.traps, id] });
+}
+
+/** Stars several traps at once (`on`), or takes the stars of all of them away. */
+export function setTrapFavorites(ids: readonly string[], on: boolean): Favorites {
+  const favorites = loadFavorites();
+  const kept = favorites.traps.filter((id) => !ids.includes(id));
+  return save({ ...favorites, traps: on ? [...kept, ...ids] : kept });
 }
 
 export function toggleOpeningFavorite(favorite: OpeningFavorite): Favorites {

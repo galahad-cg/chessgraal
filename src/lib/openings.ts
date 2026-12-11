@@ -88,6 +88,8 @@ export function theoryExitNote({ name, continuations }: OpeningMatch, byPlayer: 
 /** Usual French names of the opening families (part before “:” of the Lichess name); the others are built word by word. */
 const FRENCH_FAMILIES: Record<string, string> = {
   "Sicilian Defense": "Défense sicilienne",
+  "Replies to 1.e4": "1.e4 contre toutes les défenses",
+  "Replies to 1.d4": "1.d4 contre toutes les défenses",
   "Ruy Lopez": "Partie espagnole (Ruy Lopez)",
   "French Defense": "Défense française",
   "Queen's Gambit Declined": "Gambit dame refusé",
@@ -172,10 +174,15 @@ export function frenchOpeningName(name: string): string {
 
 /** A variation alone (picker of the openings workshop), in the active language. */
 export function variationName(segment: string): string {
-  return getActiveLanguage() === "fr" ? capitalized(frenchSegment(segment)) : britishSpelling(segment);
+  return getActiveLanguage() === "fr" ? capitalized(FRENCH_FAMILIES[segment] ?? frenchSegment(segment)) : britishSpelling(segment);
 }
 
 const ENGLISH_FAMILIES = new Map(Object.entries(FRENCH_FAMILIES).map(([english, french]) => [french, english]));
+// The two collections of defences (ids “Replies to 1.e4/1.d4”): the user plays White's first move, so “Replies” would read as Black's.
+for (const move of ["e4", "d4"]) {
+  ENGLISH_FAMILIES.set(FRENCH_FAMILIES[`Replies to 1.${move}`], `1.${move} against every defence`);
+  ENGLISH_FAMILIES.set(`Replies to 1.${move}`, `1.${move} against every defence`);
+}
 
 /** Lichess name of a family from its French name (“Défense sicilienne” → “Sicilian Defense”); an unknown name is returned as it is. */
 export const englishFamilyName = (name: string): string => ENGLISH_FAMILIES.get(name.split(/ ?: /)[0]) ?? name;

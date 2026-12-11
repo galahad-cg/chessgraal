@@ -56,7 +56,7 @@ describe("usePositionCoach : écart de score", () => {
   it("variante moins bonne : meilleur coup et écart chiffré", () => {
     const { result } = renderHook(() => usePositionCoach({ fen: FEN, lines: [best, second, weak], selected: 2 }));
     expect(result.current?.gapText).toMatch(/^Meilleur coup : Rxe1/);
-    expect(result.current?.gapText).toMatch(/(?:Avec le meilleur coup, ta position pouvait être|Le meilleur coup donnait une position|Le meilleur coup laissait ta position) gagnante ; (?:ici|là), elle bascule et devient moins bonne\./);
+    expect(result.current?.gapText).toMatch(/(?:Avec le meilleur coup, ta position pouvait être|Le meilleur coup donnait une position|Le meilleur coup laissait ta position) gagnante. (?:Ici|Là), elle bascule et devient moins bonne\./);
   });
 
   it("meilleure variante : pas d'écart", () => {
@@ -75,7 +75,7 @@ describe("usePositionCoach : écart de score", () => {
     const { result } = renderHook(() => usePositionCoach({
       fen: after, lines: [ev(157, ["e1e4"])], selected: null, played: { fenBefore: FEN, uci: "h2h3" }, reference: best,
     }));
-    expect(result.current?.gapText).toMatch(/(?:Avec le meilleur coup, ta position pouvait être|Le meilleur coup donnait une position|Le meilleur coup laissait ta position) gagnante ; (?:ici|là), elle bascule et devient moins bonne\./);
+    expect(result.current?.gapText).toMatch(/(?:Avec le meilleur coup, ta position pouvait être|Le meilleur coup donnait une position|Le meilleur coup laissait ta position) gagnante. (?:Ici|Là), elle bascule et devient moins bonne\./);
     expect(result.current?.verdict).toMatch(/inaccuracy|mistake|blunder/);
   });
 

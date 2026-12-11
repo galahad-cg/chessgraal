@@ -1,8 +1,10 @@
-import { useContext, useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
+import { useContext, useEffect, useMemo, useRef, useState } from "react";
+import { DrillStage } from "./DrillStage";
+import OpponentVary from "./OpponentVary";
 import { createPortal } from "react-dom";
 import { SessionStrip, SessionStripSlot } from "./SessionStrip";
 import { Chess } from "chess.js";
-import { ArrowRight, Play, RotateCcw, BookOpen } from "lucide-react";
+import { ArrowRight, Play, RotateCcw, Star } from "lucide-react";
 import { Chessboard } from "react-chessboard";
 import { MoveStripBar, lineStripItems } from "../MoveStrip";
 import CoachSays from "./CoachSays";
@@ -13,27 +15,27 @@ import { useBoardSound } from "../../hooks/useBoardSound";
 import { useIdleStage } from "../../hooks/useIdleStage";
 import { useMoveInput } from "../../hooks/useMoveInput";
 import { useSquareAnnotations } from "../../hooks/useSquareAnnotations";
-import { BASE_BOARD_OPTIONS, boardIsMeasurable } from "../../lib/boardTheme";
+import { BASE_BOARD_OPTIONS, boardIsMeasurable, canDragSideToMove } from "../../lib/boardTheme";
 import { soundKindForMove } from "../../lib/boardSound";
 import { isTypingTarget } from "../../lib/keyboard";
+import { useMateReaction } from "../../hooks/useMateReaction";
 import { matedKingSquare } from "../../lib/exerciseSequence";
 import { VerdictBadge } from "../review/BoardOverlays";
 import { boardPiecesForTheme } from "../../lib/boardPieces";
-import { checkSquareStyles, interactionSquareStyles, lastMoveFromFen, lastMoveSquareStyles, mergeSquareStyles } from "../../lib/lastMove";
+import { checkSquareStyles, interactionSquareStyles, lastMoveFromFen, lastMoveSquareStyles, mergeSquareStyles, moveHintSquareStyles } from "../../lib/lastMove";
 import { withPieceReturn } from "../../lib/pieceReturn";
 import { L } from "../../lib/hints/core";
 import { givenMove } from "../../lib/hints/moveIdea";
 import { loadFavorites, type Favorites } from "../../lib/favorites";
 import { openingName } from "../../lib/openings";
-import { openingIdea } from "../../lib/openingIdeas";
-import { buildFamilies, loadOpeningLines, loadOpeningStudy, nameAt, recordOpeningStudy, type BookFamily } from "../../lib/openingBook";
+import { gambitNote, openingIdea } from "../../lib/openingIdeas";
+import { buildFamilies, familyOf, loadOpeningLines, loadOpeningStudy, loadOpeningVary, nameAt, nodeAt, recordOpeningStudy, withCollections, type BookFamily } from "../../lib/openingBook";
 import { loadTrapProgress, recordTrapResult } from "../../lib/traps";
 import { paradeNote, trapText } from "../../lib/trapsEn";
-import { DRILL_ROUNDS, acceptedMoves, drawRound, drillItems, drillSummary, isSprung, opponentMove, retarget, roundOver, trapDrillItems, type DrillItem, type DrillRound } from "../../lib/drill";
+import { DRILL_ROUNDS, acceptedMoves, drawRound, drillItems, drillSummary, isSprung, opponentMove, retarget, roundOver, roundTree, trapDrillItems, varyRound, type DrillItem, type DrillRound } from "../../lib/drill";
 
 /** Delay before the opponent's reply, to let the move just played be seen. */
 const REPLY_DELAY_MS = 650;
-const hintStyle = (square: string): Record<string, CSSProperties> => ({ [square]: { boxShadow: "inset 0 0 0 5px #f59e0b", backgroundColor: "rgba(245,158,11,.4)" } });
 const camp = (side: "w" | "b") => (side === "w" ? L("Blancs", "White") : L("Noirs", "Black"));
 
 /** `errors`: wrong moves and hints; `shown`: the move itself was given at least once. */
@@ -56,25 +58,26 @@ const scopedFavorites = (scope: Scope): Favorites => {
 function newRound(families: readonly BookFamily[], number: number, previousId: string | null, scope: Scope): Play | null {
   const items = scope === "traps" ? trapDrillItems(loadFavorites(), loadTrapProgress()) : drillItems(scopedFavorites(scope), families, loadOpeningStudy(), loadTrapProgress(), Date.now());
   if (!items.length) return null;
-  return { items, round: drawRound(items, previousId), number, sans: [], errors: 0, hints: 0, shown: false, hint: 0, message: null, recorded: false };
+  const drawn = drawRound(items, previousId);
+  return { items, round: loadOpeningVary() ? varyRound(drawn, families) : drawn, number, sans: [], errors: 0, hints: 0, shown: false, hint: 0, message: null, recorded: false };
 }
 
 /** What the round was, told once it is over. */
-const roundName = ({ round, sans }: Play) => (round.item.kind === "trap" ? trapText(round.item.trap).name : openingName(nameAt(round.item.tree, sans) ?? round.item.favorite.family));
+const roundName = ({ round, sans }: Play) => (round.item.kind === "trap" ? trapText(round.item.trap).name : openingName(nameAt(roundTree(round), sans) ?? round.item.favorite.family));
 
 /** Entry to the series, at the top of the Openings and Traps lists: the first button plays the favourites of this tab, “Openings and traps” both kinds. */
-export function DrillEntry({ favorites, kind, busy, onStart }: { favorites: Favorites; kind: "openings" | "traps"; busy: boolean; onStart: (scope: Scope) => void }) {
+export function DrillEntry({ favorites, kind, busy, onStart, vary = false, onVary }: { favorites: Favorites; kind: "openings" | "traps"; busy: boolean; onStart: (scope: Scope) => void; vary?: boolean; onVary?: (next: boolean) => void }) {
   const count = favorites.openings.length + favorites.traps.length;
   const own = favorites[kind].length;
   const ownScope: Scope = kind === "openings" ? "mine-openings" : "mine-traps";
   const [families, setFamilies] = useState<BookFamily[]>([]);
   useEffect(() => {
     let cancelled = false;
-    void loadOpeningLines().then((lines) => { if (!cancelled) setFamilies(buildFamilies(lines)); }).catch(() => undefined);
+    void loadOpeningLines().then((lines) => { if (!cancelled) setFamilies(withCollections(buildFamilies(lines))); }).catch(() => undefined);
     return () => { cancelled = true; };
   }, []);
   const summary = useMemo(() => drillSummary(drillItems(own ? { ...favorites, [kind === "openings" ? "traps" : "openings"]: [] } : favorites, families, loadOpeningStudy(), loadTrapProgress(), Date.now())), [favorites, families, kind, own]);
-  if (!count) return <p className="training-footnote">{L("Touche le cœur d’une ouverture ou d’un piège pour composer ton entraînement.", "Tap the heart of an opening or a trap to build your training.")}</p>;
+  if (!count) return <p className="training-footnote">{L("Touche l’étoile d’une ouverture ou d’un piège pour composer ton entraînement.", "Tap the star of an opening or a trap to build your training.")}</p>;
   return (
     <div className="training-queue">
       <article className="training-queue-item is-selected" style={{ flexWrap: "wrap" }}>
@@ -85,10 +88,11 @@ export function DrillEntry({ favorites, kind, busy, onStart }: { favorites: Favo
         </div>
         <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
           {/* On a phone the workshop hub is not on screen: the mixed series stays reachable from the card. */}
-          <button type="button" className="drill-mobile-only primary-button" disabled={busy} onClick={() => onStart("mine")}><BookOpen size={16} aria-hidden="true" />{L("Mes favoris", "My favourites")}</button>
+          <button type="button" className="drill-mobile-only primary-button" disabled={busy} onClick={() => onStart("mine")}><Star size={16} aria-hidden="true" />{L("Mes favoris", "My favourites")}</button>
           {own > 0 && <button type="button" className="secondary-button" disabled={busy} onClick={() => onStart(ownScope)}><Play size={16} aria-hidden="true" />{kind === "openings" ? L("Ouvertures", "Openings") : L("Pièges", "Traps")}</button>}
         </div>
-        {!own && <p className="training-footnote drill-desktop-note" style={{ flex: "1 1 100%" }}>{kind === "openings" ? L("Aucune ouverture en favori : touche le cœur d’une ouverture pour la retrouver ici. Tes pièges favoris se lancent depuis “Mes favoris”.", "No favourite opening yet: tap an opening’s heart to find it here. Your favourite traps start from “My favourites”.") : L("Aucun piège en favori : touche le cœur d’un piège pour le retrouver ici. Tes ouvertures favorites se lancent depuis “Mes favoris”.", "No favourite trap yet: tap a trap’s heart to find it here. Your favourite openings start from “My favourites”.")}</p>}
+        {kind === "openings" && own > 0 && onVary && <OpponentVary value={vary} onChange={onVary} />}
+        {!own && <p className="training-footnote drill-desktop-note" style={{ flex: "1 1 100%" }}>{kind === "openings" ? L("Aucune ouverture en favori : touche l’étoile d’une ouverture pour la retrouver ici. Tes pièges favoris se lancent depuis “Mes favoris”.", "No favourite opening yet: tap an opening’s star to find it here. Your favourite traps start from “My favourites”.") : L("Aucun piège en favori : touche l’étoile d’un piège pour le retrouver ici. Tes ouvertures favorites se lancent depuis “Mes favoris”.", "No favourite trap yet: tap a trap’s star to find it here. Your favourite openings start from “My favourites”.")}</p>}
       </article>
     </div>
   );
@@ -111,7 +115,7 @@ export default function MyTraining({ stage = null, backLabel, onExit, onBack, sc
 
   useEffect(() => {
     let cancelled = false;
-    void loadOpeningLines().then((lines) => buildFamilies(lines)).catch(() => []).then((built) => {
+    void loadOpeningLines().then((lines) => withCollections(buildFamilies(lines))).catch(() => []).then((built) => {
       if (cancelled) return;
       setFamilies(built);
       setPlay(newRound(built, 1, null, scope));
@@ -142,6 +146,8 @@ export default function MyTraining({ stage = null, backLabel, onExit, onBack, sc
   const shownFen = fens[view];
   useEffect(() => { setBrowse(null); }, [play?.round, play?.number]);
   const stepRef = useRef<(delta: number) => void>(() => {});
+  // The defence drawn last round when the favourite is a collection (“Replies to 1.e4”, “Replies to 1.d4”): not drawn twice in a row.
+  const lastDefense = useRef<string | null>(null);
   stepRef.current = (delta) => {
     const target = Math.min(steps.length, Math.max(0, view + delta));
     if (target === view) return;
@@ -165,7 +171,8 @@ export default function MyTraining({ stage = null, backLabel, onExit, onBack, sc
     if (!play || summary || finished || userToMove) return;
     const length = play.sans.length;
     const timer = window.setTimeout(() => {
-      const reply = opponentMove(play.round, play.sans);
+      const reply = opponentMove(play.round, play.sans, Math.random, lastDefense.current);
+      if (reply && play.round.item.kind === "opening" && nodeAt(roundTree(play.round), play.sans)?.uniform) lastDefense.current = reply;
       if (!reply) return;
       playBoardSound(soundKindForMove(reply));
       setPlay((state) => (state && state.sans.length === length ? { ...state, sans: [...state.sans, reply], message: null } : state));
@@ -177,7 +184,8 @@ export default function MyTraining({ stage = null, backLabel, onExit, onBack, sc
   useEffect(() => {
     if (!play || !finished || play.recorded) return;
     const { item, parade } = play.round;
-    if (item.kind === "opening") recordOpeningStudy(item.id, { ok: play.errors === 0, hints: Math.min(2, play.hints) as 0 | 1 | 2, solutionShown: play.shown, seconds: null });
+    // A round against another opening than the favourite does not count for it.
+    if (item.kind === "opening" && !play.round.alt) recordOpeningStudy(item.id, { ok: play.errors === 0, hints: Math.min(2, play.hints) as 0 | 1 | 2, solutionShown: play.shown, seconds: null });
     else if (!parade || play.errors > 0) recordTrapResult(item.id, play.errors === 0);
     setResults((previous) => [...previous, { name: roundName(play), color: item.color, errors: play.errors }]);
     setPlay({ ...play, recorded: true, hint: 0, message: null });
@@ -223,11 +231,12 @@ export default function MyTraining({ stage = null, backLabel, onExit, onBack, sc
 
   const last = view > 0 ? lastMoveFromFen(shownFen, steps[view - 1].uci) : null;
   let squareStyles = mergeSquareStyles(lastMoveSquareStyles(last), checkSquareStyles(shownFen));
-  if (play && expected && play.hint >= 1) squareStyles = mergeSquareStyles(squareStyles, hintStyle(expected.from));
-  if (play && expected && play.hint >= 2) squareStyles = mergeSquareStyles(squareStyles, hintStyle(expected.to));
+  if (play && expected && play.hint >= 1) squareStyles = mergeSquareStyles(squareStyles, moveHintSquareStyles(expected.from));
+  if (play && expected && play.hint >= 2) squareStyles = mergeSquareStyles(squareStyles, moveHintSquareStyles(expected.to));
   squareStyles = mergeSquareStyles(squareStyles, interactionSquareStyles(annotatedSquares, input.selectedSquare, input.legalTargets, input.captureTargets));
 
   const matedKing = useMemo(() => matedKingSquare(shownFen), [shownFen]);
+  const mateReaction = useMateReaction(Boolean(matedKing), shownFen, color);
   const orientation = color === "b" ? "black" : "white";
 
   const board = (
@@ -238,7 +247,8 @@ export default function MyTraining({ stage = null, backLabel, onExit, onBack, sc
           pieces,
           position: shownFen,
           boardOrientation: orientation,
-          allowDragging: userTurn,
+allowDragging: userTurn,
+          canDragPiece: canDragSideToMove(shownFen),
           showAnimations: boardIsMeasurable("drill"),
           squareStyles,
           onPieceDrag: ({ square }) => { clearAnnotations(); if (square) input.showLegalMoves(square); },
@@ -256,7 +266,7 @@ export default function MyTraining({ stage = null, backLabel, onExit, onBack, sc
     const clean = results.filter((result) => result.errors === 0).length;
     return (
       <div className="theme-exercises">
-        {stage && createPortal(board, stage)}
+        <DrillStage stage={stage} board={board} fen={shownFen} orientation={orientation} />
         <div className="training-card-heading"><div>
           <h3>{L("Série terminée", "Series over")}</h3>
           <p>{L(`${clean} sans faute sur ${results.length}.`, `${clean} flawless out of ${results.length}.`)}</p>
@@ -281,7 +291,7 @@ export default function MyTraining({ stage = null, backLabel, onExit, onBack, sc
   if (!play) {
     return (
       <div className="theme-exercises">
-        {stage && createPortal(board, stage)}
+        <DrillStage stage={stage} board={board} fen={shownFen} orientation={orientation} />
         <p className="training-footnote" role="status">{families ? L("Aucun favori jouable.", "No playable favourite.") : L("Préparation de ta série…", "Preparing your series…")}</p>
       </div>
     );
@@ -296,7 +306,7 @@ export default function MyTraining({ stage = null, backLabel, onExit, onBack, sc
       : L(`${play.errors} erreur(s) ou indice(s) : ${item.kind === "trap" ? "il" : "elle"} reviendra plus souvent.`, `${play.errors} mistake(s) or hint(s): it will come back more often.`);
     const name = roundName(play);
     const text = item.kind === "opening"
-      ? `${L(`C’était : ${name}.`, `That was: ${name}.`)} ${outcome} ${openingIdea(item.favorite.family) ?? ""}`
+      ? `${L(`C’était : ${name}.`, `That was: ${name}.`)} ${outcome} ${openingIdea(play.round.alt ? familyOf(nameAt(roundTree(play.round), play.sans) ?? "") : item.favorite.family) ?? ""} ${gambitNote(fens[steps.length], color, steps[steps.length - 1]?.san, item.kind === "opening" ? nameAt(roundTree(play.round), play.sans) ?? item.favorite.family : "")}`
       : parade
         ? `${L(`C’était : ${name}, mais l’adversaire a paré avec ${parade.reply}.`, `That was: ${name}, but your opponent defended with ${parade.reply}.`)} ${outcome} ${paradeNote(item.trap, parade.reply)}`
         : `${L(`C’était : ${name}. Le coup fautif de l’adversaire : ${item.trap.moves[item.trap.mistakePly]}?.`, `That was: ${name}. Your opponent’s faulty move: ${item.trap.moves[item.trap.mistakePly]}?.`)} ${outcome}`;
@@ -317,7 +327,7 @@ export default function MyTraining({ stage = null, backLabel, onExit, onBack, sc
 
   return (
     <div className="theme-exercises calc-session trap-session drill-session">
-      {stage && createPortal(board, stage)}
+      <DrillStage stage={stage} board={board} fen={shownFen} orientation={orientation} />
       {stripSlot && createPortal(<SessionStrip wording={L("Manche ", "Round ")} now={play.number} total={DRILL_ROUNDS} />, stripSlot)}
       <div className="training-card-heading trap-heading">
         <div>
@@ -325,9 +335,9 @@ export default function MyTraining({ stage = null, backLabel, onExit, onBack, sc
           <p>{L("Tu joues les ", "You play ")}{camp(color)}</p>
         </div>
       </div>
-      <CoachSays white={color === "w"} text={coach.text} tone={coach.tone} mood={coach.mood} />
+      <CoachSays white={color === "w"} text={coach.text} tone={coach.tone} mood={coach.mood} reaction={mateReaction} />
       <div className="trap-practice">
-        <p className="calc-hint">{finished ? L("Manche terminée", "Round over") : userTurn ? L(`Coup ${Math.floor(play.sans.length / 2) + 1} : à toi`, `Move ${Math.floor(play.sans.length / 2) + 1}: your turn`) : L("L’adversaire joue…", "Your opponent is playing…")}</p>
+        <p className="calc-hint">{finished ? null : userTurn ? L(`Coup ${Math.floor(play.sans.length / 2) + 1} : à toi`, `Move ${Math.floor(play.sans.length / 2) + 1}: your turn`) : L("L’adversaire joue…", "Your opponent is playing…")}</p>
         <div className="trap-practice-bar">
           <MoveStripBar
             label={L("Coups joués", "Moves played")}

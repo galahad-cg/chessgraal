@@ -2,7 +2,6 @@ import type { CSSProperties, ReactNode, Ref } from "react";
 import { CornerUpLeft } from "lucide-react";
 import { MoveStripBar, lineStripItems } from "../MoveStrip";
 import LineNavBar from "../review/LineNavBar";
-import KeyCap from "../KeyCap";
 import { useFirstStepCue } from "../../hooks/useFirstStepCue";
 import StepButton from "../StepButton";
 import { L } from "../../lib/hints/core";
@@ -193,7 +192,6 @@ export default function ExerciseActions({
           >
             <ActionIcon name="retry" />
             {L("Réessayer", "Try again")}
-            {wrong && <KeyCap>R</KeyCap>}
           </button>}
           </>}
 
@@ -208,28 +206,25 @@ export default function ExerciseActions({
             <button type="button" className="secondary-button" title={L("Conclure la séquence (C)", "Finish the sequence (C)")} aria-keyshortcuts="C" onClick={onConclude}>
               <ActionIcon name="done" />
               {L("Conclure", "Finish")}
-              <KeyCap>C</KeyCap>
             </button>
           )}
-          {(finished || solved) && autoAdvance && !answering && !quizOpen && (
-            <button type="button" className="primary-button" title={finishesSession ? L("Terminer et voir le bilan (Entrée)", "Finish and see the summary (Enter)") : L("Exercice suivant (Entrée)", "Next exercise (Enter)")} aria-keyshortcuts="Enter" onClick={onClose} autoFocus>
-              <ActionIcon name="next" />
-              {finishesSession ? L("Terminer", "Finish") : L("Suivant", "Next")}
+          {/* Right thumb: the way forward (primary) comes last, in every workshop; carrying on outside the statistics is a tertiary exit, first. */}
+          {finished && !exploring && !answering && !quizOpen && (
+            <button type="button" className="tertiary-button" disabled={lineIndex !== null}title={L("Poursuivre la partie contre Stockfish, hors statistiques (C)", "Carry on playing against Stockfish, outside the statistics (C)")} aria-keyshortcuts="C" onClick={onContinue}>
+              <ActionIcon name="play" />
+              {L("Continuer", "Carry on")}
             </button>
           )}
           {(finished || solved) && onNextSameTheme && !answering && !quizOpen && (
             <button type="button" className="secondary-button" title={L("Exercice suivant du même thème (T)", "Next exercise on the same theme (T)")} aria-keyshortcuts="T" onClick={onNextSameTheme}>
               <ActionIcon name="theme" />
               {L("Même thème", "Same theme")}
-              <KeyCap>T</KeyCap>
             </button>
           )}
-          {/* The way forward (primary) comes first, in every workshop; carrying on outside the statistics is a secondary exit, last. */}
-          {finished && !exploring && !answering && !quizOpen && (
-            <button type="button" className="tertiary-button" disabled={lineIndex !== null}title={L("Poursuivre la partie contre Stockfish, hors statistiques (C)", "Carry on playing against Stockfish, outside the statistics (C)")} aria-keyshortcuts="C" onClick={onContinue}>
-              <ActionIcon name="play" />
-              {L("Continuer", "Carry on")}
-              <KeyCap>C</KeyCap>
+          {(finished || solved) && autoAdvance && !answering && !quizOpen && (
+            <button type="button" className="primary-button" title={finishesSession ? L("Terminer et voir le bilan (Entrée)", "Finish and see the summary (Enter)") : L("Exercice suivant (Entrée)", "Next exercise (Enter)")} aria-keyshortcuts="Enter" onClick={onClose} autoFocus>
+              <ActionIcon name="next" />
+              {finishesSession ? L("Terminer", "Finish") : L("Suivant", "Next")}
             </button>
           )}
           {modeAction && (

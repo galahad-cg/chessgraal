@@ -1,15 +1,14 @@
 /** Material comparison between two lines. */
 import { Chess, type Move } from "chess.js";
-import { L, MATERIAL_PLIES, type MaterialComparison, materialOf, PIECE_ARTICLES, PIECE_NAMES, PIECE_POSSESSIVES, PIECE_VALUES, replayLine } from "./core";
+import { cheapestRecapture, L, MATERIAL_PLIES, type MaterialComparison, materialOf, PIECE_ARTICLES, PIECE_NAMES, PIECE_POSSESSIVES, PIECE_VALUES, replayLine } from "./core";
 import { firstMoverGain } from "./line";
 import { exchangeOpen } from "./marks";
 import { lineContinuation } from "./solution";
 
-/** What falls in a losing line, once the equal-value exchanges are removed: the two biggest losses, what it takes in return (without which the final count cannot be explained) and the opposing queen that is born. */
-function materialStory(moves: Move[], me: "w" | "b"): string | null {
+/** The captures of a line once the equal-value exchanges are removed: what `me` loses and what it wins in return. */
+function unpairedCaptures(moves: Move[], me: "w" | "b"): { lost: Move[]; won: Map<keyof typeof PIECE_NAMES, Move[]> } {
   const lost = moves.filter((move) => move.color !== me && move.captured);
   const crowned = moves.some((move) => move.color !== me && move.promotion === "q");
-  const queenTaken = moves.some((move) => move.color === me && move.captured === "q");
   const won = new Map<keyof typeof PIECE_NAMES, Move[]>();
   for (const move of moves) {
     if (move.color !== me || !move.captured) continue;
@@ -19,6 +18,14 @@ function materialStory(moves: Move[], me: "w" | "b"): string | null {
     if (even >= 0) lost.splice(even, 1);
     else won.set(type, [...(won.get(type) ?? []), move]);
   }
+  return { lost, won };
+}
+
+/** What falls in a losing line, once the equal-value exchanges are removed: the two biggest losses, what it takes in return (without which the final count cannot be explained) and the opposing queen that is born. */
+function materialStory(moves: Move[], me: "w" | "b"): string | null {
+  const { lost, won } = unpairedCaptures(moves, me);
+  const crowned = moves.some((move) => move.color !== me && move.promotion === "q");
+  const queenTaken = moves.some((move) => move.color === me && move.captured === "q");
   const biggest = [...lost].sort((a, b) => PIECE_VALUES[b.captured!] - PIECE_VALUES[a.captured!]).slice(0, 2);
   const named = lost.filter((move) => biggest.includes(move));
   const square = (move: Move) => (move.isEnPassant() ? `${move.to[0]}${move.from[1]}` : move.to);
@@ -34,6 +41,35 @@ function materialStory(moves: Move[], me: "w" | "b"): string | null {
   const fall = pieces ? `${pieces} ${L(named.length > 1 ? "tombent" : "tombe", named.length > 1 ? "fall" : "falls")}${against ? `${L(", contre ", ", in return for ")}${against}` : ""}.` : "";
   const sentence = [fall, crowned && !queenTaken ? L("Son pion fait dame.", "Their pawn promotes to a queen.") : ""].filter(Boolean).join(" ");
   return sentence ? sentence.charAt(0).toUpperCase() + sentence.slice(1) : null;
+}
+
+/**
+ * Does a piece “fall” in this line only because the line does not move it? The engine line is a shallow search: where the piece
+ * attacked at the opponent's last move had a safe square to go to (not attacked, or only by a more valuable piece), announcing that it falls would be false.
+ */
+function avoidableLoss(moves: Move[], me: "w" | "b"): boolean {
+  const unpaired = unpairedCaptures(moves, me).lost;
+  for (let index = 3; index < moves.length; index += 2) {
+    const capture = moves[index];
+    const mine = moves[index - 1];
+    if (!capture.captured || !unpaired.includes(capture) || capture.captured === "p" || mine.color !== me) continue;
+    // The piece moved just before: it walked into the capture, nothing to rescue.
+    if (mine.from === capture.to || mine.to === capture.to) continue;
+    try {
+      const position = new Chess(mine.before);
+      const opponent = me === "w" ? "b" : "w";
+      const value = PIECE_VALUES[capture.captured];
+      const escapes = position.moves({ square: capture.to, verbose: true }).some((move) => {
+        const after = new Chess(move.after);
+        const attacker = cheapestRecapture(after, move.to, opponent);
+        return attacker === null || attacker > value;
+      });
+      if (escapes) return true;
+    } catch {
+      // A position that cannot be rebuilt does not clear the line.
+    }
+  }
+  return false;
 }
 
 /**
@@ -67,6 +103,8 @@ export function materialComparison(fenBefore: string, playedUci: string, candida
   const { value: best } = bestEnd;
   // Further on, the player recovers or the best move gives back: announcing this count would be false.
   if (best - played < 1 || playedEnd.later.some((value) => value >= played + 2) || bestEnd.later.some((value) => value <= best - 2)) return null;
+  // A piece that could simply have moved away: the line is not a forced loss, the count would be false.
+  if (played < 0 && avoidableLoss(playedEnd.line, new Chess(fenBefore).turn())) return null;
   const points = (value: number) => `${Math.abs(value)} point${Math.abs(value) > 1 ? "s" : ""}`;
   const gain = (value: number) => L(`te fait gagner ${points(value)}`, `gains you ${points(value)}`);
   const story = played < 0 ? materialStory(playedEnd.line, new Chess(fenBefore).turn()) : null;

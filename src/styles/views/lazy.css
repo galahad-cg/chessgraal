@@ -326,6 +326,10 @@ body.arrow-dragging [data-piece][style*="grabbing"] { opacity: 0 !important; }
 .training-queue-item strong,.training-queue-item span { display:block; }
 .training-queue-item span { color:var(--app-muted); font-size: var(--fs-sm); margin-top:4px; }
 .theme-exercises { display:grid; gap:8px; }
+/* The opening search stays at the top of the panel while the list scrolls under it. */
+.theme-exercises > .opening-search { position:sticky; top:-6px; z-index:4; background:var(--c-surf); box-shadow:0 -8px 0 var(--c-surf), 0 4px 0 var(--c-surf); } /* Opaque, with bands of 8px above (= the grid gap: the counters' outline stays intact at rest) and 4px below hiding what scrolls under; -6px puts the field 8px under the panel's top edge. No padding: the icon stays centred on the field */
+/* Phone: the page scrolls, not the panel (it never scrolls itself): an “auto” overflow there would make it the sticky reference and the field would not stick. */
+@media (max-width: 900px), (pointer: coarse) { .app-shell:has(.review-layout) .review-layout.highlights-mode.training-home { overflow: visible; } .theme-exercises > .opening-search { top: 0; background: none; box-shadow: none; } } /* on a phone the page behind is a gradient: a flat band would show above and below the field */
 .theme-group { border:1px solid var(--app-border); border-radius:var(--app-radius-md); background:var(--app-surface-2); }
 .theme-group.is-open { border-color:var(--app-border-strong); }
 .theme-group-head { display:flex; width:100%; align-items:baseline; justify-content:space-between; gap:12px; padding:10px 12px; background:none; border:0; color:var(--app-text); font:inherit; text-align:left; cursor:pointer; }
@@ -337,14 +341,14 @@ body.arrow-dragging [data-piece][style*="grabbing"] { opacity: 0 !important; }
 .opening-group { border:1px solid var(--app-border); border-radius:var(--app-radius-md); background:var(--app-surface-2); }
 .opening-group > .training-queue-item { border:0; background:none; }
 .opening-group > .linked-traps.is-nested { border:0; border-top:1px solid var(--app-border); border-radius:0 0 var(--app-radius-md) var(--app-radius-md); background:none; }
-.linked-traps > .theme-group-head { align-items:center; justify-content:flex-start; gap:8px; }
-.linked-traps > .theme-group-head .theme-group-titles { display:flex; align-items:baseline; gap:10px; flex-wrap:wrap; }
-.linked-traps > .theme-group-head strong { font-size: var(--fs-s); line-height:1.4; }
-.linked-traps > .theme-group-head .theme-group-titles span { font-size: var(--fs-s); }
+.linked-traps > .theme-group-row { padding-right:15px; } /* measured: the star-all sits over the rows' stars */
+.linked-traps > .theme-group-row > .theme-group-head .theme-group-titles { display:flex; align-items:baseline; gap:10px; }
+.linked-traps > .theme-group-row > .theme-group-head .theme-group-titles span { flex:none; white-space:nowrap; font-variant-numeric:tabular-nums; }
+.linked-traps > .theme-group-row > .theme-group-head strong { font-size: var(--fs-s); line-height:1.4; }
+.linked-traps > .theme-group-row > .theme-group-head .theme-group-titles span { font-size: var(--fs-s); }
 /* Under the opening's row: only the bottom corners follow the block's outline (none once unfolded). */
-.opening-group > .linked-traps.is-nested > .theme-group-head { border-radius:0 0 var(--app-radius-md) var(--app-radius-md); }
-.opening-group > .linked-traps.is-nested.is-open > .theme-group-head { border-radius:0; }
-.linked-traps > .theme-group-head > svg { flex:none; color:var(--c-mut); }
+.opening-group > .linked-traps.is-nested > .theme-group-row { border-radius:0 0 var(--app-radius-md) var(--app-radius-md); }
+.opening-group > .linked-traps.is-nested.is-open > .theme-group-row { border-radius:0; }
 .linked-traps .theme-group-body { margin:0 12px 12px 20px; padding:0 0 0 10px; border-left:2px solid var(--app-border-strong); }
 .theme-group { transition:border-color .15s, background .15s; }
 .theme-group:hover { border-color:var(--app-border-strong); }
@@ -858,9 +862,12 @@ body.arrow-dragging [data-piece][style*="grabbing"] { opacity: 0 !important; }
 .training-queue-item.is-selected { border-color:color-mix(in srgb, var(--app-green-border) 55%, var(--app-border)); background:var(--app-green-soft); }
 .training-queue-item button { flex:none; padding:7px 9px; font-size: var(--fs-s); }
 .training-queue-item .segmented button { padding: 4px; font-size: var(--fs-sm); }
-/* Heart and main action of a list row (openings, traps). */
+/* Star and main action of a list row (openings, traps). */
 .training-queue-actions { display:flex; flex:none; align-items:stretch; gap:6px; }
 .favorite-button[aria-pressed="true"] svg { color:var(--c-acc-text); fill:currentColor; }
+.favorite-button.is-popping svg { animation: star-pop .32s ease-out; }
+@keyframes star-pop { 0% { transform: scale(1); } 40% { transform: scale(1.35); } 100% { transform: scale(1); } }
+@media (prefers-reduced-motion: reduce) { .favorite-button.is-popping svg { animation: none; } }
 .theme-group-head strong { font-size: var(--fs-s); }
 .theme-group-head span { font-size: var(--fs-s); }
 .theme-group-idea { font-size: var(--fs-s); line-height:1.5; }
@@ -1429,7 +1436,6 @@ details.settings-column[open]::details-content { block-size: auto; }
   .game-review-layout .review-live-workspace > *, .game-review-layout .review-live-inspector > *, .game-review-layout .inspector-coach-tab > *, .game-review-layout .review-live-workspace::before { flex: 0 0 100%; min-width: 0; }
   .game-review-layout .inspector-coach-tab > :not(.position-coach) { flex-basis: calc(100% - 28px); }
   .game-review-layout .coach-chat.position-coach { flex: 0 0 100%; }
-  .exercise-panel-workspace .review-live-player { display: none; }
   /* Review: the two players (name, rating, material, clock) stay on a compact line above and below the board. */
   .game-review-layout .review-live-player { flex: 0 0 32px; min-height: var(--tap-xs); padding: 0 var(--edge, 8px); margin: 0; }
   .game-review-layout .review-live-player:not(.bottom-player), .game-review-layout .review-live-player.bottom-player { margin: 0; }
@@ -1624,18 +1630,18 @@ details.settings-column[open]::details-content { block-size: auto; }
     .exercise-panel-workspace .coach-engine, .exercise-panel-workspace .coach-note-extra { font-size: var(--fs-s); line-height: 1.3; margin-top: 2px; padding-top: 2px; }
   }
   .exercise-panel-workspace .live-inspector-heading { margin: 8px 8px 0; }
-  /* The controls are inset by 8 px from the board (like the title above): stuck to the screen's edges, they were hard to touch. */
+  /* The controls are inset like the player strips and the title (--edge: 8 px when the board takes the screen's width, 0 when it is narrower): stuck to the screen's edges, they were hard to touch; inside a narrower board, they would not line up with it. */
   /* 2 px below: the panel clips what overflows it, and the buttons' relief is a 2 px shadow under them. */
-  .exercise-panel-workspace .exercise-actions { margin: 8px 8px 2px; }
+  .exercise-panel-workspace .exercise-actions { margin: 8px var(--edge, 8px) 2px; }
+  .exercise-panel-workspace .review-live-player { padding-inline: var(--edge, 8px); box-sizing: border-box; }
   /* Tightened controls (no keyboard shortcut); the finished exercise keeps Retry and the “Next” buttons, on two rows at most — Galahad's row gives up space. */
   .exercise-panel-workspace .exercise-actions { gap: 6px; }
   .exercise-panel-workspace .exercise-actions > button { min-height: var(--tap-xs); padding: 5px 10px; font-size: var(--fs-s); }
   .exercise-panel-workspace .exercise-actions .key-cap { display: none; }
   .exercise-panel-workspace .exercise-actions.is-finished > button:disabled { display: none; }
-  /* Mate sequence (‹ Training, Hint, Retry, Conclude): a single row, no icons. */
+  /* Mate sequence (‹ Training, Hint, Retry, Conclude): a single row; the icons stay, only the padding gives. */
   .exercise-panel-workspace .exercise-actions:not(.is-finished):has(> button[title^="Conclure"]) { flex-wrap: nowrap; }
   .exercise-panel-workspace .exercise-actions:not(.is-finished):has(> button[title^="Conclure"]) button:not(.exercise-back) { flex: 1 1 0; min-width: 0; padding-inline: 4px; }
-  .exercise-panel-workspace .exercise-actions:not(.is-finished):has(> button[title^="Conclure"]) .action-icon { display: none; }
   /* Finished exercise: all the buttons (Retry, Continue, Next…) on a single row, with icon, columns at the labels' width. Full labels (line break rather than “…”).
      Selectors stronger than `.training-inspector-content .exercise-actions button` (nowrap, flex) of the other sheets. */
   .exercise-panel-workspace .exercise-actions.is-finished { display: grid; grid-auto-flow: column; grid-auto-columns: auto; gap: 6px; }
@@ -1678,8 +1684,8 @@ details.settings-column[open]::details-content { block-size: auto; }
   .exercise-panel-workspace .calc-session > .trap-practice { margin-inline: 0; }
   /* Problems and endgames: no name block on a phone (no height to spare under the board; Galahad and the “1/10” badge already say it). */
   .exercise-inspector-body > .session-identity { display: none; }
-  .exercise-panel-workspace .trap-session .trap-practice > .calc-hint { grid-area: 1 / 1; margin: 0 0 0 10px; }
-  .exercise-panel-workspace .trap-session .trap-practice > .calc-choices { grid-area: 1 / 2; margin: 0 10px 0 0; }
+  .exercise-panel-workspace .trap-session .trap-practice > .calc-hint { grid-area: 1 / 1; margin: 0 0 0 var(--edge, 8px); }
+  .exercise-panel-workspace .trap-session .trap-practice > .calc-choices { grid-area: 1 / 2; margin: 0 var(--edge, 8px) 0 0; }
   .exercise-panel-workspace .trap-session .trap-practice > .trap-practice-bar { grid-area: 2 / 1 / 3 / 3; margin: 0; }
   /* Edge-to-edge move bar; the way back is the “Back” / “Cancel” button under the bar. */
   .exercise-panel-workspace .calc-session > .move-strip-bar { margin-inline: 0; }
@@ -1689,12 +1695,9 @@ details.settings-column[open]::details-content { block-size: auto; }
   /* During an exercise: no tabs (Queue, Themes…), they stay on the first page; only “1/10” sits above Galahad's head. */
   .exercise-panel-workspace:not(.training-home) .inspector-tabs, .exercise-panel-workspace:not(.training-home) .training-inspector > [role="tablist"], .exercise-panel-workspace .training-inspector:has(.drill-session) :is(.inspector-tabs, [role="tablist"]) { display: none; }
   .exercise-panel-workspace .review-live-workspace { position: relative; }
-  /* Drill session (favourites): the heading keeps the left of the band, the counter takes the right. */
-  .exercise-panel-workspace .training-inspector:has(.drill-session) .inspector-session { left: 52%; }
-  .exercise-panel-workspace .calc-session.drill-session > .trap-heading { padding-right: calc(48% + var(--coach-pad)); }
   /* Progress badge: exercise number in bold, total discreet, and a thin gauge below. */
-  /* It sits in the 32 px band above the board that the coach area already reserves (48 px bottom padding): where the Review shows the player name and captured pieces. */
-  .exercise-panel-workspace .inspector-session { position: absolute; z-index: 1; left: var(--edge, 8px); right: var(--edge, 8px); top: calc(var(--coach-slot) - 32px); height: 32px; display: flex; flex-direction: row; align-items: center; gap: 12px; width: auto; margin: 0; padding: 0; border: 0; background: none; pointer-events: none; }
+  /* It sits in the top band, on the right of the back button (fixed: that band is outside the scrolling panel), so Galahad keeps the whole height of his area. */
+  .exercise-panel-workspace .inspector-session { position: fixed; z-index: 4; left: auto; right: calc((100vw - var(--col-w, 100vw)) / 2 + var(--edge, 8px)); top: 6px; height: 32px; display: flex; flex-direction: row; align-items: center; gap: 12px; width: auto; margin: 0; padding: 0; border: 0; background: none; pointer-events: none; }
 }
 /* “1/10” badge above Galahad's head, phone as computer. */
 @media (min-width: 901px) and (pointer: fine), (pointer: coarse) and (min-width: 1000px) and (min-aspect-ratio: 6/5) {
@@ -1912,7 +1915,7 @@ details.settings-column[open]::details-content { block-size: auto; }
   .position-layout:not(.game-review-layout) .review-live-workspace .review-eval-bar.flipped .review-eval-label.white-side { left: auto; right: 0; text-align: right; top: 0; bottom: 0; }
   .position-layout:not(.game-review-layout) .review-live-workspace .review-eval-bar.flipped .review-eval-label.black-side { right: auto; left: 0; text-align: left; top: 0; bottom: 0; }
   /* No margin above the tabs: it would show the panel's light background as a strip. */
-  /* The “Black / White” banners (no clock or rating here) are useless on a phone: the room goes back to the board and Galahad. */
+  /* The “Black / White” banners (no clock or rating here) are useless on a phone Position screen, which has no room for them: it goes back to the board and Galahad. */
   .position-layout .review-live-player { display: none; }
   .position-layout.catalogue-open .review-live-workspace > .review-eval-bar { display: none; }
   .review-layout.position-layout.catalogue-open .review-live-workspace { padding-top: var(--pos-tabs-h); }
@@ -2106,9 +2109,16 @@ details.settings-column[open]::details-content { block-size: auto; }
   @media (pointer: coarse) and (min-width: 700px) and (orientation: portrait) {
     .review-layout.highlights-mode { --board-reserve: 390px; --board-top: clamp(140px, calc(100dvh - var(--col-w) - 250px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px)), 200px); }
   }
+  /* Short phone (iPhone SE: 667 px): the drills (move strip, hint row, heading) and the timed puzzle need 28 px more under the board than the Review; all the boards give them up together, so none moves or changes size from one screen to the other. */
+  @media (max-height: 700px) and (max-width: 700px) {
+    .review-layout.highlights-mode { --board-reserve: 404px; }
+  }
   /* Training and Review set their board 42 px under --board-top (“‹ Session” / “‹ Summary” line above): Position does the same so that the board does not jump from one screen to another. */
   .review-layout.position-layout { --pos-board-top: calc(var(--board-top) + 42px); }
-  .exercise-panel-workspace.review-layout.highlights-mode .review-live-workspace { --coach-slot: var(--board-top); }
+  /* The exercise has one more row than the Review (player strip, 28 px + 8 px gap): Galahad gives it up so that the board starts at the same top as in the Review. */
+  .exercise-panel-workspace.review-layout.highlights-mode .review-live-workspace { --coach-slot: max(104px, calc(var(--board-top) - 36px)); }
+  /* The “Exercise N/M” pill already says where the session stands: the thin gauge beside it is dropped on a phone. */
+  .exercise-panel-workspace .inspector-session .training-session-progress { display: none; }
   /* Review: Galahad's place (84 to 144 px) gives up what is needed so that the board starts at this same top (eval bar 24 px and player name 32 px above). */
   .app-shell:has(.review-layout) .review-layout.game-review-layout.review-tab-coup .review-live-workspace:not([data-eval-bar="top"]) { grid-template-rows: auto minmax(0, calc(var(--board-top) - 32px)) auto minmax(auto, 1fr) auto auto auto auto; }
   .app-shell:has(.review-layout) .review-layout.game-review-layout.review-tab-coup .review-live-workspace[data-eval-bar="top"] { grid-template-rows: auto minmax(0, calc(var(--board-top) - 56px)) auto minmax(auto, 1fr) auto auto auto auto; }
@@ -2367,6 +2377,7 @@ button.step-button:not(#_):disabled { opacity: .35; cursor: not-allowed; }
 }
 :root[data-app-scheme="light"] .position-tag-badge { color: color-mix(in srgb, var(--app-green) 62%, #000); }
 /* Edit: the pieces are placed around the board (Black above, White below, swapped when it is flipped), in the usual places of the player names. */
+.drill-player-slot { display: contents; }
 .review-live-player:has(> .position-palette) { flex: 0 0 auto; min-height: 0; width: min(100%, var(--board-size, 100%)); }
 .review-live-player > .position-palette { width: 100%; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 0; }
 .review-live-player > .position-palette .position-tool { aspect-ratio: auto; height: 44px; padding: 1px; }
@@ -2593,7 +2604,7 @@ button.step-button:not(#_):disabled { opacity: .35; cursor: not-allowed; }
 /* Exercise and trap move strips: same look as the Review and Position bars (no dark card, no top line, the strip and the arrows sit on the page; the exercise's bar lines up with the board). */
 @media (max-width: 900px), (pointer: coarse) and ((max-width: 999.98px) or (not (min-aspect-ratio: 6/5))) {
   .exercise-panel-workspace .review-live-controls.move-strip-bar { border-top: 0; background: none; box-shadow: none; padding: 4px var(--edge, 8px) 10px; }
-  .exercise-panel-workspace .exercise-actions > .move-strip-bar { margin-inline: -8px; }
+  .exercise-panel-workspace .exercise-actions > .move-strip-bar { margin-inline: calc(-1 * var(--edge, 8px)); }
   .exercise-panel-workspace .calc-session > .move-strip-bar { padding-inline: 10px; }
 }
 /* Very short screens: the board, the heading and the bar no longer fit under the coach: the heading (also shown on the trap list) gives way. */
@@ -2629,7 +2640,6 @@ button.step-button:not(#_):disabled { opacity: .35; cursor: not-allowed; }
    so his head and bubble stay at the same height (and the board at the same place) from one screen to the other. */
 @media (max-width: 900px), (pointer: coarse) and ((max-width: 999.98px) or (not (min-aspect-ratio: 6/5))) {
   .review-layout.position-layout.game-review-layout .coach-chat.position-coach { padding-bottom: 44px; }
-  .exercise-panel-workspace .coach-chat, .exercise-panel-workspace .calc-session .coach-chat { padding-bottom: 48px; }
   /* Trap discovery has two more rows than practice under the board: the strip gives up its padding so that Galahad keeps his full height (the board stays put on “Practise”). */
   .exercise-panel-workspace .trap-session:has(> .calc-choices) > .move-strip-bar { padding-block: 0; }
   /* ‹ › at the Review place: discovery ends with the move bar (chips and buttons above it), free play ends with the arrows (↩ and “Suivant” before them). */

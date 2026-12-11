@@ -1,5 +1,5 @@
 diff --git a/node_modules/react-chessboard/dist/index.esm.js b/node_modules/react-chessboard/dist/index.esm.js
-index 2819933..72dde31 100644
+index 2819933..5f9155e 100644
 --- a/node_modules/react-chessboard/dist/index.esm.js
 +++ b/node_modules/react-chessboard/dist/index.esm.js
 @@ -964,7 +964,34 @@ function isScrollable(element, computedStyle) {
@@ -118,7 +118,7 @@ index 2819933..72dde31 100644
              // chessboard options
              id,
              pieces,
-@@ -5241,7 +5288,20 @@ function ChessboardProvider({ children, options, }) {
+@@ -5241,9 +5288,38 @@ function ChessboardProvider({ children, options, }) {
              internalArrows,
              drawArrow,
              clearArrows,
@@ -137,10 +137,48 @@ index 2819933..72dde31 100644
 +        squareStyle, darkSquareStyle, lightSquareStyle, dropSquareStyle, darkSquareNotationStyle, lightSquareNotationStyle,
 +        alphaNotationStyle, numericNotationStyle, showNotation, squareRenderer, draggingPieceStyle, draggingPieceGhostStyle, pieces]);
 +    return (jsx(ChessboardContext.Provider, { value: contextValue, children: jsx(SquareContext.Provider, { value: squareContext, children: jsx(DndContext, { autoScroll: allowAutoScroll, collisionDetection: collisionDetection, onDragStart: handleDragStart, onDragEnd: handleDragEnd, onDragCancel: handleDragCancel, sensors: sensors, id: dndId, children: children }) }) }));
++}
++
++// Chessgraal : le L d'une flèche de cavalier ne doit pas se confondre avec une autre flèche (dame qui vise la même case, par exemple).
++// Les segments d'une flèche sont horizontaux ou verticaux (L du cavalier) ou obliques (flèche droite, jamais confondue avec eux).
++function chessgraalLegs(from, to, verticalFirst, isKnight) {
++  if (!isKnight) return [[from, to]];
++  const corner = verticalFirst ? { x: from.x, y: to.y } : { x: to.x, y: from.y };
++  return [[from, corner], [corner, to]];
++}
++function chessgraalLegsOverlap(a, b, eps) {
++  for (const [p, q] of a) for (const [r, t] of b) {
++    const vertical = Math.abs(p.x - q.x) < eps && Math.abs(r.x - t.x) < eps && Math.abs(p.x - r.x) < eps;
++    const horizontal = Math.abs(p.y - q.y) < eps && Math.abs(r.y - t.y) < eps && Math.abs(p.y - r.y) < eps;
++    if (vertical && Math.min(Math.max(p.y, q.y), Math.max(r.y, t.y)) - Math.max(Math.min(p.y, q.y), Math.min(r.y, t.y)) > eps) return true;
++    if (horizontal && Math.min(Math.max(p.x, q.x), Math.max(r.x, t.x)) - Math.max(Math.min(p.x, q.x), Math.min(r.x, t.x)) > eps) return true;
++  }
++  return false;
  }
- 
+-
  function Arrows() {
-@@ -5342,7 +5402,7 @@ function Arrows() {
+     const { id, arrows, arrowOptions, boardOrientation, chessboardColumns, chessboardRows, internalArrows, newArrowStartSquare, newArrowOverSquare, } = useChessboardContext();
+     const viewBoxWidth = 2048;
+@@ -5295,7 +5371,17 @@ function Arrows() {
+             if (r === Math.hypot(1, 2) * squareWidth) {
+                 // Determine which direction to draw the long leg first
+                 // We prioritize the longer axis for visual clarity
+-                const isVerticalFirst = Math.abs(dx) < Math.abs(dy);
++                let isVerticalFirst = Math.abs(dx) < Math.abs(dy);
++                // Chessgraal : si ce L longe une autre flèche et que l'autre trajet est libre, on prend l'autre trajet.
++                const overlapEps = squareWidth * 0.05;
++                const othersLegs = arrowsToDraw.filter((other) => other !== arrow).map((other) => {
++                    const oFrom = getRelativeCoords(boardOrientation, viewBoxWidth, chessboardColumns, chessboardRows, other.startSquare);
++                    const oTo = getRelativeCoords(boardOrientation, viewBoxWidth, chessboardColumns, chessboardRows, other.endSquare);
++                    const oKnight = Math.abs(Math.hypot(oTo.x - oFrom.x, oTo.y - oFrom.y) - Math.hypot(1, 2) * squareWidth) < overlapEps;
++                    return chessgraalLegs(oFrom, oTo, Math.abs(oTo.x - oFrom.x) < Math.abs(oTo.y - oFrom.y), oKnight);
++                });
++                const hitsOther = (verticalFirst) => othersLegs.some((legs) => chessgraalLegsOverlap(chessgraalLegs(from, to, verticalFirst, true), legs, overlapEps));
++                if (hitsOther(isVerticalFirst) && !hitsOther(!isVerticalFirst)) isVerticalFirst = !isVerticalFirst;
+                 // Offset start point in the direction of the first leg
+                 const start = isVerticalFirst
+                     ? { x: from.x, y: from.y + Math.sign(dy) * startOffset }
+@@ -5342,7 +5428,7 @@ function Arrows() {
  }
  
  function Draggable({ children, isSparePiece = false, pieceType, position, }) {
@@ -149,7 +187,7 @@ index 2819933..72dde31 100644
      const { setNodeRef, attributes, listeners } = useDraggable({
          id: position,
          data: {
-@@ -5367,8 +5427,8 @@ function Droppable({ children, squareId }) {
+@@ -5367,8 +5453,8 @@ function Droppable({ children, squareId }) {
      return jsx("div", { ref: setNodeRef, children: children({ isOver }) });
  }
  
@@ -160,7 +198,7 @@ index 2819933..72dde31 100644
      const [animationStyle, setAnimationStyle] = useState({});
      let cursorStyle = clone ? 'grabbing' : 'grab';
      if (!allowDragging ||
-@@ -5377,9 +5437,9 @@ const Piece = memo(function Piece({ clone, isSparePiece = false, position, piece
+@@ -5377,9 +5463,9 @@ const Piece = memo(function Piece({ clone, isSparePiece = false, position, piece
          cursorStyle = 'pointer';
      }
      useEffect(() => {
@@ -172,7 +210,7 @@ index 2819933..72dde31 100644
              const squareWidth = document
                  .querySelector(`#${id}-square-${sourceSquare}`)
                  ?.getBoundingClientRect().width;
-@@ -5400,47 +5460,49 @@ const Piece = memo(function Piece({ clone, isSparePiece = false, position, piece
+@@ -5400,47 +5486,49 @@ const Piece = memo(function Piece({ clone, isSparePiece = false, position, piece
          else {
              setAnimationStyle({});
          }
@@ -232,7 +270,7 @@ index 2819933..72dde31 100644
      // if we are dragging a piece, we are no longer clicking on mobile as that is a drag operation, so reset the clicking on mobile state
      useEffect(() => {
          if (draggingPiece && isClickingOnMobile) {
-@@ -5458,8 +5520,8 @@ const Square = memo(function Square({ children, squareId, isLightSquare, isOver,
+@@ -5458,8 +5546,8 @@ const Square = memo(function Square({ children, squareId, isLightSquare, isOver,
              ...(isOver ? { ...defaultDropSquareStyle, ...dropSquareStyle } : {}),
          }, "data-column": column, "data-row": row, "data-square": squareId, onClick: (e) => {
              if (e.button === 0) {
@@ -243,7 +281,7 @@ index 2819933..72dde31 100644
                      square: squareId,
                  });
              }
-@@ -5472,8 +5534,8 @@ const Square = memo(function Square({ children, squareId, isLightSquare, isOver,
+@@ -5472,8 +5560,8 @@ const Square = memo(function Square({ children, squareId, isLightSquare, isOver,
              // we only want to fire onSquareClick if the touch event ended within the same square as it started
              const within = isTouchEndWithinSquare(id, squareId, e);
              if (within && isClickingOnMobile) {
@@ -254,7 +292,7 @@ index 2819933..72dde31 100644
                      square: squareId,
                  });
              }
-@@ -5481,75 +5543,75 @@ const Square = memo(function Square({ children, squareId, isLightSquare, isOver,
+@@ -5481,75 +5569,75 @@ const Square = memo(function Square({ children, squareId, isLightSquare, isOver,
          }, onContextMenu: (e) => {
              e.preventDefault();
              if (!isDrawingArrow) {
@@ -353,7 +391,7 @@ index 2819933..72dde31 100644
                      square: squareId,
                  });
              }
-@@ -5571,13 +5633,13 @@ const Square = memo(function Square({ children, squareId, isLightSquare, isOver,
+@@ -5571,13 +5659,13 @@ const Square = memo(function Square({ children, squareId, isLightSquare, isOver,
                              ...defaultNumericNotationStyle,
                              ...numericNotationStyle,
                          }, children: row }))] })) : null, squareRenderer?.({
@@ -369,7 +407,7 @@ index 2819933..72dde31 100644
                  }, children: children }))] }));
  });
  
-@@ -5626,11 +5688,13 @@ const preventDragOffBoard = (boardId, draggingPiecePosition) => {
+@@ -5626,11 +5714,13 @@ const preventDragOffBoard = (boardId, draggingPiecePosition) => {
      };
  };
  
