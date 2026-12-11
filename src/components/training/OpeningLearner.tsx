@@ -514,7 +514,7 @@ allowDragging: userTurn,
         <article><span>{L("Déjà travaillées", "Already studied")}</span><strong>{studied}</strong></article>
       </div>}
       {/* The search stays right under the counters: its place does not depend on how many favourites or reviews there are. */}
-      {!selected && <SearchField value={search} onChange={setSearch} label={L("Chercher une ouverture", "Search an opening")} placeholder={L("Chercher parmi toutes les ouvertures…", "Search among all openings…")} clearLabel={L("Effacer la recherche", "Clear the search")} />}
+      {!selected && <SearchField className="opening-search" value={search} onChange={setSearch} label={L("Chercher une ouverture", "Search an opening")} placeholder={L("Chercher parmi toutes les ouvertures…", "Search among all openings…")} clearLabel={L("Effacer la recherche", "Clear the search")} />}
       {!selected && !query && <DrillEntry favorites={favorites} kind="openings" busy={busy} onStart={setDrilling} vary={vary} onVary={chooseVary} />}
       {selected ? (
         <div className="training-queue">

@@ -326,6 +326,10 @@ body.arrow-dragging [data-piece][style*="grabbing"] { opacity: 0 !important; }
 .training-queue-item strong,.training-queue-item span { display:block; }
 .training-queue-item span { color:var(--app-muted); font-size: var(--fs-sm); margin-top:4px; }
 .theme-exercises { display:grid; gap:8px; }
+/* The opening search stays at the top of the panel while the list scrolls under it. */
+.theme-exercises > .opening-search { position:sticky; top:-14px; z-index:4; padding-block:18px 4px; background:var(--c-surf); } /* -14px: the panel's own padding, so nothing shows above the field */
+/* Phone: the page scrolls, not the panel (it never scrolls itself): an “auto” overflow there would make it the sticky reference and the field would not stick. */
+@media (max-width: 900px), (pointer: coarse) { .app-shell:has(.review-layout) .review-layout.highlights-mode.training-home { overflow: visible; } }
 .theme-group { border:1px solid var(--app-border); border-radius:var(--app-radius-md); background:var(--app-surface-2); }
 .theme-group.is-open { border-color:var(--app-border-strong); }
 .theme-group-head { display:flex; width:100%; align-items:baseline; justify-content:space-between; gap:12px; padding:10px 12px; background:none; border:0; color:var(--app-text); font:inherit; text-align:left; cursor:pointer; }
