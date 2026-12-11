@@ -183,3 +183,11 @@ describe("positionalDamage", () => {
     expect(replyExplanation("r2q1b1r/p1p1kppp/4p3/3p2P1/3PbP2/4PN1P/PP6/R1BQK2R w KQ - 1 15", pv[0], pv, { playedCp: 76, bestCp: 246 }, undefined, context)).toContain("Rien ne tombe tout de suite, mais ton roi ne pourra plus roquer.");
   });
 });
+
+describe("perte annoncée seulement si elle est forcée", () => {
+  const fen = "r4rk1/pQ3p2/3P3p/1N4p1/6q1/1P6/P5P1/3R2K1 w - - 0 1";
+  it("ne dit pas qu'un cavalier tombe quand la ligne ne le déplace pas alors qu'il pouvait fuir", () => {
+    // 1.Rb1 a6 2.Re1 axb5: the shallow line leaves the attacked knight there, but 2.Nc7 saves it.
+    expect(materialComparison(fen, "d1b1", ["a7a6", "b1e1", "a6b5"], ["b7d5", "a7a6", "b5c7", "a8c8"])).toBeNull();
+  });
+});
