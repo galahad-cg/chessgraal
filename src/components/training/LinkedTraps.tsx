@@ -1,5 +1,5 @@
 import { useSessionState } from "../../hooks/useSessionState";
-import { ChevronDown, ChevronRight } from "lucide-react";
+import { ChevronDown, ChevronRight, Star } from "lucide-react";
 import FavoriteButton from "./FavoriteButton";
 import { L } from "../../lib/hints/core";
 import { trapText } from "../../lib/trapsEn";
@@ -9,8 +9,8 @@ import type { Trap } from "../../lib/traps";
  * The traps set from an opening's lines, for either side, each with its star (a star puts it in “My favourites”).
  * Folded unless `defaultOpen`; `nested`: drawn inside the opening's own block, under its row.
  */
-export default function LinkedTraps({ traps, hearted, onToggle, defaultOpen = false, nested = false, memoryKey = null, varied = false }: {
-  traps: readonly Trap[]; hearted: readonly string[]; onToggle: (id: string) => void; defaultOpen?: boolean; nested?: boolean;
+export default function LinkedTraps({ traps, hearted, onToggle, onToggleAll, defaultOpen = false, nested = false, memoryKey = null, varied = false }: {
+  traps: readonly Trap[]; hearted: readonly string[]; onToggle: (id: string) => void; /** Stars all the listed traps (`true`) or takes all their stars away (`false`). */ onToggleAll?: (ids: string[], on: boolean) => void; defaultOpen?: boolean; nested?: boolean;
   /** Identifies this list so it stays unfolded or folded when the user leaves the screen and comes back. */
   memoryKey?: string | null;
   /** The list also holds the traps of the openings the opponent turns to when he varies his play. */
@@ -19,6 +19,7 @@ export default function LinkedTraps({ traps, hearted, onToggle, defaultOpen = fa
   const [open, setOpen] = useSessionState(memoryKey, defaultOpen);
   if (!traps.length) return null;
   const chosen = traps.filter((trap) => hearted.includes(trap.id)).length;
+  const all = chosen === traps.length;
   return (
     <section className={`theme-group linked-traps${open ? " is-open" : ""}${nested ? " is-nested" : ""}`}>
       <button type="button" className="theme-group-head" aria-expanded={open} onClick={() => setOpen(!open)}>
@@ -30,7 +31,10 @@ export default function LinkedTraps({ traps, hearted, onToggle, defaultOpen = fa
       </button>
       {open && (
         <div className="theme-group-body">
-          <p className="theme-group-idea">{L("Une étoile ajoute le piège à Mes favoris.", "A star adds the trap to My favourites.")}</p>
+          <div className="theme-group-idea-row">
+            <p className="theme-group-idea">{L("Une étoile ajoute le piège à Mes favoris.", "A star adds the trap to My favourites.")}</p>
+            {onToggleAll && traps.length > 1 && <button type="button" className="tertiary-button" onClick={() => onToggleAll(traps.map((trap) => trap.id), !all)}><Star size={16} aria-hidden="true" />{all ? L("Tout retirer", "Remove all") : L("Tout mettre en favori", "Star all")}</button>}
+          </div>
           <div className="training-queue">
             {traps.map((trap) => (
               <article key={trap.id} className="training-queue-item">

@@ -332,6 +332,7 @@ body.arrow-dragging [data-piece][style*="grabbing"] { opacity: 0 !important; }
 .theme-group-head span { color:var(--app-muted); font-size: var(--fs-sm); }
 .theme-group-body { display:grid; gap:10px; padding:0 12px 12px; }
 .theme-group-idea { margin:0; color:var(--app-muted); font-size: var(--fs-m); }
+.theme-group-idea-row { display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap; }
 .theme-group-body .training-queue { margin-top:0; }
 /* An opening and the folded traps set from it make one block; the list shows where it ends. */
 .opening-group { border:1px solid var(--app-border); border-radius:var(--app-radius-md); background:var(--app-surface-2); }

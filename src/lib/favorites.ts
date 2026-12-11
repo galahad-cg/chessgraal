@@ -38,6 +38,13 @@ export function toggleTrapFavorite(id: string): Favorites {
   return save({ ...favorites, traps: favorites.traps.includes(id) ? favorites.traps.filter((other) => other !== id) : [...favorites.traps, id] });
 }
 
+/** Stars several traps at once (`on`), or takes the stars of all of them away. */
+export function setTrapFavorites(ids: readonly string[], on: boolean): Favorites {
+  const favorites = loadFavorites();
+  const kept = favorites.traps.filter((id) => !ids.includes(id));
+  return save({ ...favorites, traps: on ? [...kept, ...ids] : kept });
+}
+
 export function toggleOpeningFavorite(favorite: OpeningFavorite): Favorites {
   const favorites = loadFavorites();
   const id = favoriteId(favorite);

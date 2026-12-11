@@ -43,7 +43,7 @@ import LinkedTraps from "./LinkedTraps";
 import { favoriteLines, openingToReview, reachableTraps } from "../../lib/drill";
 import OpponentVary from "./OpponentVary";
 import MyTraining, { DrillEntry, type Scope } from "./MyTraining";
-import { favoriteId, loadFavorites, toggleOpeningFavorite, toggleTrapFavorite, type OpeningFavorite } from "../../lib/favorites";
+import { favoriteId, loadFavorites, setTrapFavorites, toggleOpeningFavorite, toggleTrapFavorite, type OpeningFavorite } from "../../lib/favorites";
 
 type Color = "w" | "b";
 /** `sans`: the moves played since the start; `bookEnd`: number of half-moves at the end of theory (null while still in the book). */
@@ -493,6 +493,7 @@ allowDragging: userTurn,
   const shown: { family: BookFamily; favorite: OpeningFavorite | null }[] = [...hearted, ...others.map((family) => ({ family, favorite: null }))].slice(0, 60);
   const toggle = (favorite: OpeningFavorite) => setFavorites(toggleOpeningFavorite(favorite));
   const toggleTrap = (id: string) => setFavorites(toggleTrapFavorite(id));
+  const toggleAllTraps = (ids: string[], on: boolean) => setFavorites(setTrapFavorites(ids, on));
   // The list is the same for both sides: the study state indicates, per side already worked, whether it is known or to be reviewed.
   const statusText = (family: BookFamily) => (["w", "b"] as const).map((side) => {
     const status = studyStatus(study, studyId(side, family.id, null), now);
@@ -551,7 +552,7 @@ allowDragging: userTurn,
               />
             </div>
           </article>
-          <LinkedTraps varied={vary && !selected.family.collection} traps={reachableTraps(selected.variation === null ? selected.family.lines : selected.family.variations.find((variation) => variation.id === selected.variation)?.lines ?? selected.family.lines, otherLines, vary && !selected.family.collection)} hearted={favorites.traps} onToggle={toggleTrap} defaultOpen memoryKey={`traps-open:${selected.family.id}:${selected.variation ?? ""}`} />
+          <LinkedTraps varied={vary && !selected.family.collection} traps={reachableTraps(selected.variation === null ? selected.family.lines : selected.family.variations.find((variation) => variation.id === selected.variation)?.lines ?? selected.family.lines, otherLines, vary && !selected.family.collection)} hearted={favorites.traps} onToggle={toggleTrap} onToggleAll={toggleAllTraps} defaultOpen memoryKey={`traps-open:${selected.family.id}:${selected.variation ?? ""}`} />
         </div>
       ) : (
         <>
@@ -577,7 +578,7 @@ allowDragging: userTurn,
                       : <button type="button" className="tertiary-button" disabled={busy} onClick={() => { setListColor(mine.color); setSelected({ family, variation: mine.variation }); }}><Play size={16} aria-hidden="true" />{L("Jouer", "Play")}</button>}
                   </div>
                 </article>
-                {favorite && <LinkedTraps varied={vary && !family.collection} traps={reachableTraps(favoriteLines(favorite, family), otherLines, vary && !family.collection)} hearted={favorites.traps} onToggle={toggleTrap} nested memoryKey={`traps-open:${favoriteId(favorite)}`} />}
+                {favorite && <LinkedTraps varied={vary && !family.collection} traps={reachableTraps(favoriteLines(favorite, family), otherLines, vary && !family.collection)} hearted={favorites.traps} onToggle={toggleTrap} onToggleAll={toggleAllTraps} nested memoryKey={`traps-open:${favoriteId(favorite)}`} />}
                 </div>
               );
             })}
