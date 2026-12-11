@@ -331,15 +331,14 @@ body.arrow-dragging [data-piece][style*="grabbing"] { opacity: 0 !important; }
 .theme-exercises > .opening-search { position:sticky; top:-6px; z-index:4; background:var(--c-surf); box-shadow:0 -8px 0 var(--c-surf), 0 4px 0 var(--c-surf); } /* Opaque, with bands of 8px above (= the grid gap: the counters' outline stays intact at rest) and 4px below hiding what scrolls under; -6px puts the field 8px under the panel's top edge. No padding: the icon stays centred on the field */
 /* Phone: the page scrolls, not the panel (it never scrolls itself): an “auto” overflow there would make it the sticky reference and the field would not stick. */
 @media (max-width: 900px), (pointer: coarse) { .app-shell:has(.review-layout) .review-layout.highlights-mode.training-home { overflow: visible; } .theme-exercises > .opening-search { top: 0; background: none; box-shadow: none; } } /* on a phone the page behind is a gradient: a flat band would show above and below the field */
-.theme-group { border:1px solid var(--app-border); border-radius:var(--app-radius-md); background:var(--app-surface-2); }
+/* Group cards: a theme's exercises, and an opening with its folded traps (one block; the list shows where it ends). */
+.theme-group, .opening-group { border:1px solid var(--app-border); border-radius:var(--app-radius-md); background:var(--app-surface-2); }
 .theme-group.is-open { border-color:var(--app-border-strong); }
 .theme-group-head { display:flex; width:100%; align-items:baseline; justify-content:space-between; gap:12px; padding:10px 12px; background:none; border:0; color:var(--app-text); font:inherit; text-align:left; cursor:pointer; }
 .theme-group-head span { color:var(--app-muted); font-size: var(--fs-sm); }
 .theme-group-body { display:grid; gap:10px; padding:0 12px 12px; }
 .theme-group-idea { margin:0; color:var(--app-muted); font-size: var(--fs-m); }
 .theme-group-body .training-queue { margin-top:0; }
-/* An opening and the folded traps set from it make one block; the list shows where it ends. */
-.opening-group { border:1px solid var(--app-border); border-radius:var(--app-radius-md); background:var(--app-surface-2); }
 .opening-group > .training-queue-item { border:0; background:none; }
 /* The opening's row and its traps' row touch (no stats `gap`): the row's hover reaches the line between them, square at the bottom. */
 .opening-group:has(> .linked-traps.is-nested) { gap:0; }
@@ -1964,16 +1963,19 @@ details.settings-column[open]::details-content { block-size: auto; }
 @media (prefers-reduced-motion: reduce) { .step-cue:not(:disabled) { animation: none; box-shadow: 0 0 0 3px color-mix(in srgb, var(--c-acc) 28%, transparent); } }
 
 /* from 08-polish-overrides.css */
+/* ── Cards' surface relief (Review and exercise panels, Position cards, Settings panel), the Games cards' treatment; removing this block gives the flat look ──
+   A selector list, not one :is(): each card keeps its own specificity, so its later hover and active rules still win. */
 :is(
   .highlights-mode .review-live-inspector,
   .exercise-panel-workspace .exercise-inspector-content
-) {
+), .position-card, .game-settings-panel {
   border-color: transparent;
   background:
     linear-gradient(180deg, color-mix(in srgb, var(--c-surf) 92%, white), var(--c-surf)) padding-box,
     linear-gradient(145deg, var(--c-line2), var(--c-line) 55%, var(--c-line2)) border-box;
   box-shadow: var(--shadow-card);
 }
+/* Light themes: no dark gradient hairline (designed for the dark background); soft line, the tinted shadow comes from --shadow-card. */
 :root[data-app-scheme="light"] :where(
   .highlights-mode .review-live-inspector,
   .exercise-panel-workspace .exercise-inspector-content,
@@ -1984,13 +1986,6 @@ details.settings-column[open]::details-content { block-size: auto; }
 }
 /* Here only (not in 08): written after `.opening-row.is-work`, the hover wins over its red border. */
 .opening-row:is(:hover, :focus-visible) { border-color: var(--c-acc-line); background: var(--c-surf2); }
-:is(.position-card, .game-settings-panel) {
-  border-color: transparent;
-  background:
-    linear-gradient(180deg, color-mix(in srgb, var(--c-surf) 92%, white), var(--c-surf)) padding-box,
-    linear-gradient(145deg, var(--c-line2), var(--c-line) 55%, var(--c-line2)) border-box;
-  box-shadow: var(--shadow-card);
-}
 .position-card { transition: transform .15s, background .15s, box-shadow .15s; }
 .position-card:is(:hover, :focus-visible) {
   border-color: transparent; /* the old hover set a solid border that hid the gradient */

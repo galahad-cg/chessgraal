@@ -1,32 +1,5 @@
 @import "./media.css";
-/* ── Surface relief (modernisation): same treatment as the Games cards; removing this block gives the flat look ── */
-:is(
-  .highlights-mode .review-live-inspector,
-  .exercise-panel-workspace .exercise-inspector-content
-) {
-  border-color: transparent;
-  background:
-    linear-gradient(180deg, color-mix(in srgb, var(--c-surf) 92%, white), var(--c-surf)) padding-box,
-    linear-gradient(145deg, var(--c-line2), var(--c-line) 55%, var(--c-line2)) border-box;
-  box-shadow: var(--shadow-card);
-}
-/* Light themes: no dark gradient hairline (designed for the dark background); soft line, the tinted shadow comes from --shadow-card. */
-:root[data-app-scheme="light"] :where(
-  .highlights-mode .review-live-inspector,
-  .exercise-panel-workspace .exercise-inspector-content,
-  .position-card,
-  .game-settings-panel
-) {
-  background: linear-gradient(var(--c-surf), var(--c-surf)) padding-box, linear-gradient(var(--c-line), var(--c-line)) border-box;
-}
-/* ── Relief: Position (catalogue cards, ☰ menu) and Settings; removing this block gives the flat look ── */
-:is(.position-card, .game-settings-panel) {
-  border-color: transparent;
-  background:
-    linear-gradient(180deg, color-mix(in srgb, var(--c-surf) 92%, white), var(--c-surf)) padding-box,
-    linear-gradient(145deg, var(--c-line2), var(--c-line) 55%, var(--c-line2)) border-box;
-  box-shadow: var(--shadow-card);
-}
+/* The cards' surface relief (Review and exercise panels, Position cards, Settings panel) lives only in views/lazy.css: those screens load it, and it comes after their base rules. */
 /* ── Motion (modernisation): view-opening fade, staggered card appearance, buttons ── */
 @keyframes view-in { from { opacity: 0; } }
 @keyframes card-in { from { opacity: 0; } }
