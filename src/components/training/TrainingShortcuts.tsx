@@ -1,4 +1,4 @@
-import { CalendarDays, CircleCheck, Flame, Star, Timer } from "lucide-react";
+import { BookOpen, CalendarDays, CircleCheck, Flame, Star, Timer } from "lucide-react";
 import type { ReviewMove } from "../../lib/types";
 import { L } from "../../lib/hints/core";
 import { DRILL_ROUNDS, favoritesToReview } from "../../lib/drill";
@@ -38,6 +38,13 @@ export function FavoritesButton({ onStart, primary }: { onStart: () => void; pri
   const title = L(`Série de ${DRILL_ROUNDS} manches sur tes ouvertures et pièges favoris · ${due ? `${due} à revoir` : "tout est su"}`, `Series of ${DRILL_ROUNDS} rounds on your favourite openings and traps · ${due ? `${due} to review` : "all known"}`);
   return <button type="button" className={shortcutClass(primary)} title={title} aria-label={L("Mes favoris", "My favourites")}
     onClick={onStart}><Star size={16} aria-hidden="true" />{L("Mes favoris", "My favourites")}{due > 0 && ` · ${due}`}</button>;
+}
+
+/** Series on the favourite openings only, offered only when there are some. */
+export function OpeningsButton({ onStart, primary }: { onStart: () => void; primary?: boolean }) {
+  if (loadFavorites().openings.length === 0) return null;
+  return <button type="button" className={shortcutClass(primary)} title={L(`Série de ${DRILL_ROUNDS} manches sur tes ouvertures favorites`, `Series of ${DRILL_ROUNDS} rounds on your favourite openings`)} aria-label={L("Ouvertures favorites", "Favourite openings")}
+    onClick={onStart}><BookOpen size={16} aria-hidden="true" />{L("Ouvertures", "Openings")} · {DRILL_ROUNDS}</button>;
 }
 
 /** Mixed series of opening traps. */

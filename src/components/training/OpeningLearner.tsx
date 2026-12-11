@@ -99,10 +99,10 @@ function replay(sans: readonly string[]): Replay {
  * on both sides (the opponent varies), then Stockfish takes over for a few moves and Galahad concludes on the evaluation.
  * `focus`: opening coming from the Diagnosis (French or English name of the family), which preselects family and side.
  */
-export default function OpeningLearner({ stage = null, busy = false, focus = null, autoStart = false, onStarted, onBack, onRunChange }: {
+export default function OpeningLearner({ stage = null, busy = false, focus = null, autoStart = null, onStarted, onBack, onRunChange }: {
   stage?: HTMLElement | null; busy?: boolean; focus?: { opening: string; color: Color; at: number } | null;
   /** The hub asks for “My favourites” to start straight away; `onStarted` says the request was taken. */
-  autoStart?: boolean; onStarted?: () => void;
+  autoStart?: Scope | null; onStarted?: () => void;
   onBack?: (back: { label: string; go: () => void } | null) => void;
   onRunChange?: (running: boolean) => void;
 }) {
@@ -141,7 +141,7 @@ export default function OpeningLearner({ stage = null, busy = false, focus = nul
     onStarted?.();
     setSession(null);
     setSelected(null);
-    setDrilling("mine");
+    setDrilling(autoStart);
   }, [autoStart, onStarted]);
 
   const handledFocus = useRef(0);

@@ -19,7 +19,8 @@ import { L } from "../../lib/hints/core";
 import { TrainingSkeleton } from "../TrainingSkeleton";
 import ConfirmDialog from "../ConfirmDialog";
 import TrainingProgressPanel from "./TrainingProgressPanel";
-import { DailyPuzzleButton, FavoritesButton, PuzzleRushButton, TrapsButton } from "./TrainingShortcuts";
+import { DailyPuzzleButton, FavoritesButton, OpeningsButton, PuzzleRushButton, TrapsButton } from "./TrainingShortcuts";
+import type { Scope } from "./MyTraining";
 import { exerciseContextFor } from "./exerciseContext";
 import ThemeExercises from "./ThemeExercises";
 import PuzzleTrainer from "./PuzzleTrainer";
@@ -234,7 +235,7 @@ function TrainingCenter({ active = true, sessionRequest = null, onOpenGame, onBa
   /** An opening, a trap or a “My favourites” series is being played: it takes the board, the home card otherwise. */
   const [learningRun, setLearningRun] = useState(false);
   /** The hub's Openings / Traps buttons start a series straight away: the workshop takes the request when it opens. */
-  const [autoStart, setAutoStart] = useState<"openings" | "traps" | null>(null);
+  const [autoStart, setAutoStart] = useState<Scope | null>(null);
   const autoStarted = useCallback(() => setAutoStart(null), []);
   const dailyPuzzle = useDailyPuzzle(sessionActive);
   const backGoRef = useRef(() => {});
@@ -477,7 +478,7 @@ function TrainingCenter({ active = true, sessionRequest = null, onOpenGame, onBa
     } else if (shownTab === "repertoire") {
       tabContent = <RepertoireTrainer lines={repertoireLines} busy={sessionActive} onStart={(moves) => launchBankSession(moves, "repertoire")} withSession={mobile} />;
     } else if (shownTab === "openings") {
-      tabContent = <OpeningLearner stage={calcStage} busy={Boolean(activeMove)} focus={learnFocus} autoStart={autoStart === "openings"} onStarted={autoStarted} onBack={setTrainerBack} onRunChange={setLearningRun} />;
+      tabContent = <OpeningLearner stage={calcStage} busy={Boolean(activeMove)} focus={learnFocus} autoStart={autoStart && autoStart !== "traps" ? autoStart : null} onStarted={autoStarted} onBack={setTrainerBack} onRunChange={setLearningRun} />;
     } else if (shownTab === "traps") {
       tabContent = <TrapTrainer stage={calcStage} busy={Boolean(activeMove)} autoStart={autoStart === "traps"} onStarted={autoStarted} onBack={setTrainerBack} onOpenPosition={onOpenPosition} onRunChange={setLearningRun} />;
     } else if (shownTab === "diagnostic") {
@@ -603,18 +604,18 @@ function TrainingCenter({ active = true, sessionRequest = null, onOpenGame, onBa
   const puzzleMoves = (bank = puzzleBank) => bank ? pickPuzzles(bank, loadPuzzleState(), { missed: missedSignals(loadThreatReading().log) }).flatMap((puzzle) => puzzleToMove(puzzle) ?? []) : [];
   const endgameMoves = () => endgameBank ? pickEndgames(endgameBank, loadEndgameState(), { family: null }).flatMap((drill) => endgameToMove(drill) ?? []) : [];
   /** “My favourites” (the favourite openings and traps): launched from the hub, offered only when there are favourites. */
-  const hasFavorites = () => { const favorites = loadFavorites(); return favorites.openings.length + favorites.traps.length > 0; };
-  const myTrainingButton = (primary = false) => <FavoritesButton primary={primary} onStart={() => { selectTab("openings"); setAutoStart("openings"); }} />;
+  const myTrainingButton = (primary = false) => <FavoritesButton primary={primary} onStart={() => { selectTab("openings"); setAutoStart("mine"); }} />;
+  const openingsButton = (primary = false) => <OpeningsButton primary={primary} onStart={() => { selectTab("openings"); setAutoStart("mine-openings"); }} />;
   const trapsButton = (primary = false) => <TrapsButton primary={primary} onStart={() => { selectTab("traps"); setAutoStart("traps"); }} />;
   /**
    * “Ateliers” hub, central card: it follows the workshop tab. The tab's own launch is the only primary button (centred, on top);
    * the launches that belong to another tab are left to that tab's own primary button. Shared by every tab: the problem of the day and the
-   * time trial (attached to no tab); the favourites (openings and traps) on the two tabs they cover. Without favourites, the problem of the day is primary on “Ouvertures”.
+   * time trial (attached to no tab); “My favourites” (openings and traps) on the two tabs they cover. “Ouvertures” leads with the favourite openings series (or “My favourites” when only traps are starred); with no favourite at all, the problem of the day leads there.
    */
   function atelierActions() {
     const launch = (moves: ReviewMove[], kind: "puzzle" | "endgame") => { if (moves.length) launchBankSession(moves, kind); };
     const tab: AtelierId = isAtelier(inspectorTab) ? inspectorTab : lastAtelier;
-    const favorites = hasFavorites();
+    const favorites = loadFavorites();
     let main: ReactNode = null;
     let others: ReactNode[] = [];
     if (tab === "puzzles") {
@@ -634,7 +635,10 @@ function TrainingCenter({ active = true, sessionRequest = null, onOpenGame, onBa
     } else if (tab === "traps") {
       main = <div className="training-home-actions is-main">{trapsButton(true)}</div>;
       others = [myTrainingButton(), rushButton(), dailyButton()];
-    } else if (favorites) {
+    } else if (favorites.openings.length > 0) {
+      main = <div className="training-home-actions is-main">{openingsButton(true)}</div>;
+      others = [...(favorites.traps.length > 0 ? [myTrainingButton()] : []), rushButton(), dailyButton()];
+    } else if (favorites.traps.length > 0) {
       main = <div className="training-home-actions is-main">{myTrainingButton(true)}</div>;
       others = [rushButton(), dailyButton()];
     } else {
