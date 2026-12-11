@@ -42,14 +42,40 @@ const IDEAS: Record<string, [fr: string, en: string]> = {
 export function gambitNote(fen: string, color: "w" | "b", lastSan = ""): string {
   if (lastSan.includes("x")) return "";
   let balance: number;
+  let outcome: number;
   try {
     const chess = new Chess(fen);
-    balance = materialOf(chess, color) - materialOf(chess, color === "w" ? "b" : "w");
+    const other = color === "w" ? "b" : "w";
+    balance = materialOf(chess, color) - materialOf(chess, other);
+    // It is the opponent's turn: what the captures that follow leave (a pawn left en prise is lost one move later).
+    outcome = chess.turn() === other ? -captureValue(chess, -Infinity, Infinity, 6) : balance;
   } catch { return ""; }
-  if (balance > -1) return "";
+  if (outcome > -1) return "";
+  if (balance > -1) return L(
+    "Ce dernier coup laisse un pion en prise exprès : c'est le prix de cette ligne, un gambit. En échange, tu gagnes du temps de développement et l'initiative. Ce n'est pas une erreur de ta part.",
+    "That last move leaves a pawn en prise on purpose: that is the price of this line, a gambit. In return you gain development time and the initiative. It is not a mistake on your part.",
+  );
   return L(
     "Tu as donné du matériel exprès : c'est le prix de cette ligne, un gambit. En échange, tu gagnes du temps de développement et l'initiative. L'adversaire peut garder son avantage s'il se défend bien : ce n'est pas une erreur de ta part.",
     "You gave up material on purpose: that is the price of this line, a gambit. In return you gain development time and the initiative. Your opponent may keep the extra material if they defend well: it is not a mistake on your part.");
+}
+
+/** Material balance for the side to move once the captures are played out (quiescence: standing pat is allowed). */
+function captureValue(chess: Chess, alpha: number, beta: number, depth: number): number {
+  const us = chess.turn();
+  let best = materialOf(chess, us) - materialOf(chess, us === "w" ? "b" : "w");
+  if (depth === 0 || best >= beta) return best;
+  alpha = Math.max(alpha, best);
+  for (const move of chess.moves({ verbose: true })) {
+    if (!move.captured) continue;
+    chess.move(move);
+    const score = -captureValue(chess, -beta, -alpha, depth - 1);
+    chess.undo();
+    if (score > best) best = score;
+    if (best >= beta) break;
+    alpha = Math.max(alpha, best);
+  }
+  return best;
 }
 
 export function openingIdea(family: string): string | null {

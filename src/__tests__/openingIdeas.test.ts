@@ -27,7 +27,17 @@ describe("note de gambit en fin de ligne", () => {
     expect(gambitNote("rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1", "w")).toBe("");
     expect(gambitNote(dinic, "w", "dxe4")).toBe("");
   });
+  // Moscow variation, Haag gambit: after 7.d4 the pawn on e4 falls to ...Nxe4 (and ...cxd4 cxd4 changes nothing).
+  const haag = "r3kb1r/pp1qpppp/2np1n2/2p5/3PP3/2P2N2/PP3PPP/RNBQ1RK1 b kq - 0 7";
+  it("explique aussi un pion laissé en prise par le dernier coup", () => {
+    expect(gambitNote(haag, "w", "d4")).toMatch(/en prise/);
+    expect(gambitNote(haag, "b", "d4")).toBe("");
+  });
+  it("se tait quand le pion en prise est défendu", () => {
+    expect(gambitNote("rnbqkbnr/pppp1ppp/8/4p3/4P3/5N2/PPPP1PPP/RNBQKB1R b KQkq - 1 2", "w", "Nf3")).toBe("");
+  });
   it("ne contient aucun point-virgule", () => {
+    expect(gambitNote(haag, "w", "d4")).not.toContain(";");
     expect(gambitNote(dinic, "w")).not.toContain(";");
   });
 });
