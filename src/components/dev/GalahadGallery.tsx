@@ -3,7 +3,7 @@ import { CoachAvatarFor, type CoachMood, type CoachTone } from "../training/Exer
 import type { CoachStyle } from "../../lib/reviewSettings";
 
 /** Viewing page (development only, `?galahad`): all of Galahad's animations, replayable, with the real components and the real CSS. */
-type Entry = { id: string; title: string; when: string; what: string; tone: CoachTone; mood: CoachMood; life?: "won" | "mated" | "critical"; startled?: boolean; asleep?: boolean; think?: string };
+type Entry = { id: string; title: string; when: string; what: string; tone: CoachTone; mood: CoachMood; life?: "won" | "mated" | "critical"; startled?: boolean; asleep?: boolean; };
 
 const ENTRIES: Entry[] = [
   { id: "neutral", title: "Au repos", when: "Position sans réaction particulière.", what: "Œil qui regarde ailleurs et cligne à intervalles aléatoires ; anneau gradué qui tourne.", tone: "neutral", mood: "neutral" },
@@ -12,11 +12,7 @@ const ENTRIES: Entry[] = [
   { id: "doubtful", title: "Sceptique", when: "Imprécision.", what: "Œil plissé et incliné ; il baisse un peu la tête et serre l’œil comme pour jauger le coup, puis se redresse.", tone: "warning", mood: "doubtful" },
   { id: "angry", title: "Agacé", when: "Erreur.", what: "Sourcil froncé ; un petit mouvement de tête sec, deux fois (un “tss”), l’œil qui se serre.", tone: "warning", mood: "angry" },
   { id: "furious", title: "Furieux", when: "Gaffe.", what: "Œil furieux et recul de la tête, halo rouge, petites volutes de fumée qui sortent du museau.", tone: "danger", mood: "furious" },
-  { id: "thinking", title: "Réfléchit", when: "Pendant qu'il écrit ou analyse.", what: "L’œil ne bouge pas ; trois points de taille croissante s’allument l’un après l’autre au-dessus de la tête, comme une bulle de pensée ; les trois points de saisie s’animent dans la bulle.", tone: "neutral", mood: "thinking" },
-  { id: "think-orbit", title: "Réfléchit Q : poisson sur l’anneau", when: "Prototype.", what: "L’œil ne bouge pas ; un tout petit poisson nage le long de l’anneau gravé (clin d’œil au logo de Stockfish).", tone: "neutral", mood: "thinking", think: "fx-orbit" },
-  { id: "think-pass", title: "Réfléchit R : poisson de passage", when: "Prototype.", what: "L’œil ne bouge pas ; un poisson traverse le bas du médaillon puis disparaît.", tone: "neutral", mood: "thinking", think: "fx-pass" },
-  { id: "think-bubbles", title: "Réfléchit S : bulles", when: "Prototype.", what: "L’œil ne bouge pas ; trois bulles montent l’une après l’autre sur le côté, sans poisson.", tone: "neutral", mood: "thinking", think: "fx-bubbles" },
-  { id: "think-pet", title: "Réfléchit T : poisson et bulles", when: "Prototype.", what: "L’œil ne bouge pas ; un petit poisson reste en bas à droite, agite la queue et souffle des bulles.", tone: "neutral", mood: "thinking", think: "fx-pet" },
+  { id: "thinking", title: "Réfléchit", when: "Pendant qu'il écrit ou analyse.", what: "Aucune animation : l’avatar reste au repos pendant que Stockfish calcule ; seuls les trois points de saisie s’animent dans la bulle.", tone: "neutral", mood: "thinking" },
   { id: "hint", title: "Indice", when: "Il donne un indice.", what: "Iris ambré, pupille un peu plus grande.", tone: "neutral", mood: "hint" },
   { id: "sleeping", title: "Endormi", when: "Après plusieurs clics sur son avatar.", what: "Tête qui s'affaisse, œil fermé, “z Z Z” qui montent.", tone: "neutral", mood: "sleeping", asleep: true },
   { id: "startled", title: "Réveil en sursaut", when: "Tu joues un coup pendant qu'il dort.", what: "La tête se redresse d'un coup, l'œil grand ouvert.", tone: "neutral", mood: "neutral", startled: true },
@@ -31,11 +27,9 @@ function Card({ entry, style, white, run }: { entry: Entry; style: CoachStyle; w
   return (
     <div className="gg-card">
       <div className={`coach-message ${entry.asleep ? "asleep" : entry.tone}`} data-mood={entry.mood} data-style={style} data-robot={robot ? "" : undefined} style={{ "--coach-size": "96px", animation: "none" } as CSSProperties}>
-        <span key={`${run}-${own}`} className="coach-avatar" data-mood={entry.mood} data-style={style} data-robot={robot ? "" : undefined} data-white={white && style === "cyber" ? "" : undefined} data-think={entry.think} data-startled={entry.startled ? "" : undefined}data-winning={entry.life === "won" ? "" : undefined} data-life={entry.life}>
+        <span key={`${run}-${own}`} className="coach-avatar" data-mood={entry.mood} data-style={style} data-robot={robot ? "" : undefined} data-white={white && style === "cyber" ? "" : undefined} data-startled={entry.startled ? "" : undefined}data-winning={entry.life === "won" ? "" : undefined} data-life={entry.life}>
           <CoachAvatarFor style={style} white={white} />
           {entry.asleep && <span className="coach-zzz"><i>z</i><i>Z</i><i>Z</i></span>}
-          {entry.mood === "thinking" && !entry.think && <span className="coach-think"><i /><i /><i /></span>}
-          {entry.think?.startsWith("fx-") && <span className="coach-fx" aria-hidden="true"><svg className="coach-fish" viewBox="0 0 16 8"><path d="M1 4C4 .5 9 .5 11.5 4C9 7.5 4 7.5 1 4ZM11 4L15.5 .8V7.2Z" /></svg><i /><i /><i /></span>}
         </span>
       </div>
       <div className="gg-text">

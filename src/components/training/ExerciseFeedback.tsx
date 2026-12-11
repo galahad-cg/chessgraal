@@ -657,7 +657,6 @@ export function CoachBubble({ bare = false, keepSize = false, silent = false, to
         } : { "aria-hidden": true, onClick: tapAvatar })}>
         <CoachAvatarFor style={avatarStyle} white={white} />
         {asleep && <span className="coach-zzz"><i>z</i><i>Z</i><i>Z</i></span>}
-        {!asleep && expression === "thinking" && <span className="coach-think" aria-hidden="true"><i /><i /><i /></span>}
         {avatarAction && !asleep && (
           <>
             <span className="coach-avatar-halo" aria-hidden="true" />
