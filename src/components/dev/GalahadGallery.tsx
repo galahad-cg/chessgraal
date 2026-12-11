@@ -13,10 +13,10 @@ const ENTRIES: Entry[] = [
   { id: "angry", title: "Agacé", when: "Erreur.", what: "Sourcil froncé ; un petit mouvement de tête sec, deux fois (un “tss”), l’œil qui se serre.", tone: "warning", mood: "angry" },
   { id: "furious", title: "Furieux", when: "Gaffe.", what: "Œil furieux et recul de la tête, halo rouge, petites volutes de fumée qui sortent du museau.", tone: "danger", mood: "furious" },
   { id: "thinking", title: "Réfléchit", when: "Pendant qu'il écrit ou analyse.", what: "L’œil ne bouge pas ; trois points de taille croissante s’allument l’un après l’autre au-dessus de la tête, comme une bulle de pensée ; les trois points de saisie s’animent dans la bulle.", tone: "neutral", mood: "thinking" },
-  { id: "think-breath", title: "Réfléchit M : souffle", when: "Prototype.", what: "L’œil ne bouge pas ; le halo autour du médaillon gonfle et s’efface lentement, comme une respiration.", tone: "neutral", mood: "thinking", think: "breath" },
-  { id: "think-ring", title: "Réfléchit N : anneau", when: "Prototype.", what: "L’œil ne bouge pas ; l’anneau gravé tourne à allure réfléchie et prend la couleur de l’œil.", tone: "neutral", mood: "thinking", think: "ring" },
-  { id: "think-eye", title: "Réfléchit O : lueur", when: "Prototype.", what: "L’œil ne bouge pas ni ne change de forme ; sa lumière monte et descend doucement.", tone: "neutral", mood: "thinking", think: "eye" },
-  { id: "think-knight", title: "Réfléchit P : respiration", when: "Prototype.", what: "L’œil ne bouge pas ; le cavalier gonfle à peine puis revient.", tone: "neutral", mood: "thinking", think: "knight" },
+  { id: "think-orbit", title: "Réfléchit Q : poisson sur l’anneau", when: "Prototype.", what: "L’œil ne bouge pas ; un tout petit poisson nage le long de l’anneau gravé (clin d’œil au logo de Stockfish).", tone: "neutral", mood: "thinking", think: "fx-orbit" },
+  { id: "think-pass", title: "Réfléchit R : poisson de passage", when: "Prototype.", what: "L’œil ne bouge pas ; un poisson traverse le bas du médaillon puis disparaît.", tone: "neutral", mood: "thinking", think: "fx-pass" },
+  { id: "think-bubbles", title: "Réfléchit S : bulles", when: "Prototype.", what: "L’œil ne bouge pas ; trois bulles montent l’une après l’autre sur le côté, sans poisson.", tone: "neutral", mood: "thinking", think: "fx-bubbles" },
+  { id: "think-pet", title: "Réfléchit T : poisson et bulles", when: "Prototype.", what: "L’œil ne bouge pas ; un petit poisson reste en bas à droite, agite la queue et souffle des bulles.", tone: "neutral", mood: "thinking", think: "fx-pet" },
   { id: "hint", title: "Indice", when: "Il donne un indice.", what: "Iris ambré, pupille un peu plus grande.", tone: "neutral", mood: "hint" },
   { id: "sleeping", title: "Endormi", when: "Après plusieurs clics sur son avatar.", what: "Tête qui s'affaisse, œil fermé, “z Z Z” qui montent.", tone: "neutral", mood: "sleeping", asleep: true },
   { id: "startled", title: "Réveil en sursaut", when: "Tu joues un coup pendant qu'il dort.", what: "La tête se redresse d'un coup, l'œil grand ouvert.", tone: "neutral", mood: "neutral", startled: true },
@@ -35,6 +35,7 @@ function Card({ entry, style, white, run }: { entry: Entry; style: CoachStyle; w
           <CoachAvatarFor style={style} white={white} />
           {entry.asleep && <span className="coach-zzz"><i>z</i><i>Z</i><i>Z</i></span>}
           {entry.mood === "thinking" && !entry.think && <span className="coach-think"><i /><i /><i /></span>}
+          {entry.think?.startsWith("fx-") && <span className="coach-fx" aria-hidden="true"><svg className="coach-fish" viewBox="0 0 16 8"><path d="M1 4C4 .5 9 .5 11.5 4C9 7.5 4 7.5 1 4ZM11 4L15.5 .8V7.2Z" /></svg><i /><i /><i /></span>}
         </span>
       </div>
       <div className="gg-text">
