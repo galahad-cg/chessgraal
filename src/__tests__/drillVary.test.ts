@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { acceptedMoves, drillItems, opponentMove, retarget, roundOver, roundTree, startRound, varyRound } from "../lib/drill";
+import { acceptedMoves, drillItems, opponentMove, reachableTraps, retarget, roundOver, roundTree, startRound, varyRound } from "../lib/drill";
+import { TRAPS } from "../lib/traps";
 import { buildFamilies } from "../lib/openingBook";
 
 const line = (name: string, moves: string) => ({ eco: "C50", name, moves: moves.split(" ") });
@@ -35,5 +36,22 @@ describe("varyRound", () => {
     expect(roundTree(varied).children.map((child) => child.san)).toEqual(["d4"]);
     expect(opponentMove(varied, [], () => 0)).toBe("d4");
     expect(acceptedMoves(items, varied, ["d4"])).toContain("d5");
+  });
+});
+
+describe("reachableTraps", () => {
+  const fegatello = TRAPS.find((candidate) => candidate.id === "fegatello")!;
+  const book = buildFamilies([
+    line("Sicilian Defense", "e4 c5 Nf3 d6 d4 cxd4"),
+    line("Italian Game", fegatello.moves.slice(0, fegatello.mistakePly).join(" ")),
+  ]);
+  const all = book.flatMap((family) => family.lines);
+  const sicilian = book.find((family) => family.id === "Sicilian Defense")!;
+
+  it("lists only the opening's own traps when the opponent follows it", () => {
+    expect(reachableTraps(sicilian.lines, all, false).map((trap) => trap.id)).not.toContain("fegatello");
+  });
+  it("adds the traps of the openings the opponent turns to when he varies his play", () => {
+    expect(reachableTraps(sicilian.lines, all, true).map((trap) => trap.id)).toContain("fegatello");
   });
 });

@@ -39,7 +39,7 @@ import SelectField from "../SelectField";
 import { SegmentedControl } from "../SegmentedControl";
 import FavoriteButton from "./FavoriteButton";
 import LinkedTraps from "./LinkedTraps";
-import { favoriteLines, linkedTraps, openingToReview } from "../../lib/drill";
+import { favoriteLines, openingToReview, reachableTraps } from "../../lib/drill";
 import OpponentVary from "./OpponentVary";
 import MyTraining, { DrillEntry, type Scope } from "./MyTraining";
 import { favoriteId, loadFavorites, toggleOpeningFavorite, toggleTrapFavorite, type OpeningFavorite } from "../../lib/favorites";
@@ -511,7 +511,7 @@ allowDragging: userTurn,
       </div>}
       {/* The search stays right under the counters: its place does not depend on how many favourites or reviews there are. */}
       {!selected && <SearchField value={search} onChange={setSearch} label={L("Chercher une ouverture", "Search an opening")} placeholder={L("Chercher parmi toutes les ouvertures…", "Search among all openings…")} clearLabel={L("Effacer la recherche", "Clear the search")} />}
-      {!selected && !query && <DrillEntry favorites={favorites} kind="openings" busy={busy} onStart={setDrilling} />}
+      {!selected && !query && <DrillEntry favorites={favorites} kind="openings" busy={busy} onStart={setDrilling} vary={vary} onVary={chooseVary} />}
       {selected ? (
         <div className="training-queue">
           <article className="training-queue-item is-selected" style={{ flexWrap: "wrap" }}>
@@ -548,7 +548,7 @@ allowDragging: userTurn,
               />
             </div>
           </article>
-          <LinkedTraps traps={linkedTraps(selected.variation === null ? selected.family.lines : selected.family.variations.find((variation) => variation.id === selected.variation)?.lines ?? selected.family.lines)} hearted={favorites.traps} onToggle={toggleTrap} defaultOpen memoryKey={`traps-open:${selected.family.id}:${selected.variation ?? ""}`} />
+          <LinkedTraps varied={vary && !selected.family.collection} traps={reachableTraps(selected.variation === null ? selected.family.lines : selected.family.variations.find((variation) => variation.id === selected.variation)?.lines ?? selected.family.lines, otherLines, vary && !selected.family.collection)} hearted={favorites.traps} onToggle={toggleTrap} defaultOpen memoryKey={`traps-open:${selected.family.id}:${selected.variation ?? ""}`} />
         </div>
       ) : (
         <>
@@ -571,7 +571,7 @@ allowDragging: userTurn,
                       : <button type="button" className="tertiary-button" disabled={busy} onClick={() => { setListColor(mine.color); setSelected({ family, variation: mine.variation }); }}><Play size={16} aria-hidden="true" />{L("Jouer", "Play")}</button>}
                   </div>
                 </article>
-                {favorite && <LinkedTraps traps={linkedTraps(favoriteLines(favorite, family))} hearted={favorites.traps} onToggle={toggleTrap} nested memoryKey={`traps-open:${favoriteId(favorite)}`} />}
+                {favorite && <LinkedTraps varied={vary && !family.collection} traps={reachableTraps(favoriteLines(favorite, family), otherLines, vary && !family.collection)} hearted={favorites.traps} onToggle={toggleTrap} nested memoryKey={`traps-open:${favoriteId(favorite)}`} />}
                 </div>
               );
             })}

@@ -9,10 +9,12 @@ import type { Trap } from "../../lib/traps";
  * The traps set from an opening's lines, for either side, each with its heart (a heart puts it in “My favourites”).
  * Folded unless `defaultOpen`; `nested`: drawn inside the opening's own block, under its row.
  */
-export default function LinkedTraps({ traps, hearted, onToggle, defaultOpen = false, nested = false, memoryKey = null }: {
+export default function LinkedTraps({ traps, hearted, onToggle, defaultOpen = false, nested = false, memoryKey = null, varied = false }: {
   traps: readonly Trap[]; hearted: readonly string[]; onToggle: (id: string) => void; defaultOpen?: boolean; nested?: boolean;
   /** Identifies this list so it stays unfolded or folded when the user leaves the screen and comes back. */
   memoryKey?: string | null;
+  /** The list also holds the traps of the openings the opponent turns to when he varies his play. */
+  varied?: boolean;
 }) {
   const [open, setOpen] = useSessionState(memoryKey, defaultOpen);
   if (!traps.length) return null;
@@ -22,7 +24,7 @@ export default function LinkedTraps({ traps, hearted, onToggle, defaultOpen = fa
       <button type="button" className="theme-group-head" aria-expanded={open} onClick={() => setOpen(!open)}>
         {open ? <ChevronDown size={16} aria-hidden="true" /> : <ChevronRight size={16} aria-hidden="true" />}
         <span className="theme-group-titles">
-          <strong>{L("Pièges de cette ouverture", "Traps from this opening")}</strong>
+          <strong>{varied ? L("Pièges de cette ouverture et de celles de l'adversaire", "Traps from this opening and the opponent's") : L("Pièges de cette ouverture", "Traps from this opening")}</strong>
           <span>{chosen > 0 ? L(`${traps.length} · ${chosen} en favori`, `${traps.length} · ${chosen} in favourites`) : traps.length}</span>
         </span>
       </button>

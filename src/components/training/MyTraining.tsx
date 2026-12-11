@@ -29,7 +29,7 @@ import { givenMove } from "../../lib/hints/moveIdea";
 import { loadFavorites, type Favorites } from "../../lib/favorites";
 import { openingName } from "../../lib/openings";
 import { gambitNote, openingIdea } from "../../lib/openingIdeas";
-import { buildFamilies, familyOf, loadOpeningLines, loadOpeningStudy, loadOpeningVary, nameAt, nodeAt, saveOpeningVary, recordOpeningStudy, withCollections, type BookFamily } from "../../lib/openingBook";
+import { buildFamilies, familyOf, loadOpeningLines, loadOpeningStudy, loadOpeningVary, nameAt, nodeAt, recordOpeningStudy, withCollections, type BookFamily } from "../../lib/openingBook";
 import { loadTrapProgress, recordTrapResult } from "../../lib/traps";
 import { paradeNote, trapText } from "../../lib/trapsEn";
 import { DRILL_ROUNDS, acceptedMoves, drawRound, drillItems, drillSummary, isSprung, opponentMove, retarget, roundOver, roundTree, trapDrillItems, varyRound, type DrillItem, type DrillRound } from "../../lib/drill";
@@ -66,7 +66,7 @@ function newRound(families: readonly BookFamily[], number: number, previousId: s
 const roundName = ({ round, sans }: Play) => (round.item.kind === "trap" ? trapText(round.item.trap).name : openingName(nameAt(roundTree(round), sans) ?? round.item.favorite.family));
 
 /** Entry to the series, at the top of the Openings and Traps lists: the first button plays the favourites of this tab, “Openings and traps” both kinds. */
-export function DrillEntry({ favorites, kind, busy, onStart }: { favorites: Favorites; kind: "openings" | "traps"; busy: boolean; onStart: (scope: Scope) => void }) {
+export function DrillEntry({ favorites, kind, busy, onStart, vary = false, onVary }: { favorites: Favorites; kind: "openings" | "traps"; busy: boolean; onStart: (scope: Scope) => void; vary?: boolean; onVary?: (next: boolean) => void }) {
   const count = favorites.openings.length + favorites.traps.length;
   const own = favorites[kind].length;
   const ownScope: Scope = kind === "openings" ? "mine-openings" : "mine-traps";
@@ -77,7 +77,6 @@ export function DrillEntry({ favorites, kind, busy, onStart }: { favorites: Favo
     return () => { cancelled = true; };
   }, []);
   const summary = useMemo(() => drillSummary(drillItems(own ? { ...favorites, [kind === "openings" ? "traps" : "openings"]: [] } : favorites, families, loadOpeningStudy(), loadTrapProgress(), Date.now())), [favorites, families, kind, own]);
-  const [vary, setVary] = useState(loadOpeningVary);
   if (!count) return <p className="training-footnote">{L("Touche le cœur d’une ouverture ou d’un piège pour composer ton entraînement.", "Tap the heart of an opening or a trap to build your training.")}</p>;
   return (
     <div className="training-queue">
@@ -92,7 +91,7 @@ export function DrillEntry({ favorites, kind, busy, onStart }: { favorites: Favo
           <button type="button" className="drill-mobile-only primary-button" disabled={busy} onClick={() => onStart("mine")}><BookOpen size={16} aria-hidden="true" />{L("Mes favoris", "My favourites")}</button>
           {own > 0 && <button type="button" className="secondary-button" disabled={busy} onClick={() => onStart(ownScope)}><Play size={16} aria-hidden="true" />{kind === "openings" ? L("Ouvertures", "Openings") : L("Pièges", "Traps")}</button>}
         </div>
-        {kind === "openings" && own > 0 && <OpponentVary value={vary} onChange={(next) => { setVary(next); saveOpeningVary(next); }} />}
+        {kind === "openings" && own > 0 && onVary && <OpponentVary value={vary} onChange={onVary} />}
         {!own && <p className="training-footnote drill-desktop-note" style={{ flex: "1 1 100%" }}>{kind === "openings" ? L("Aucune ouverture en favori : touche le cœur d’une ouverture pour la retrouver ici. Tes pièges favoris se lancent depuis “Mes favoris”.", "No favourite opening yet: tap an opening’s heart to find it here. Your favourite traps start from “My favourites”.") : L("Aucun piège en favori : touche le cœur d’un piège pour le retrouver ici. Tes ouvertures favorites se lancent depuis “Mes favoris”.", "No favourite trap yet: tap a trap’s heart to find it here. Your favourite openings start from “My favourites”.")}</p>}
       </article>
     </div>

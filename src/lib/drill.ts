@@ -3,7 +3,7 @@
  * follows an opening's theory, or makes the mistake that opens a trap, or parries it. Pure logic.
  */
 import { favoriteId, type Favorites, type OpeningFavorite } from "./favorites";
-import { VARY_CHANCE, buildTree, nodeAt, replyChoices, studyStatus, treeFor, variedTree, type BookFamily, type BookLine, type BookNode, type OpeningStudy } from "./openingBook";
+import { VARY_CHANCE, buildTree, variedLines, nodeAt, replyChoices, studyStatus, treeFor, variedTree, type BookFamily, type BookLine, type BookNode, type OpeningStudy } from "./openingBook";
 import { TRAPS, paradeLine, variantLine, type Trap, type TrapParade, type TrapProgress } from "./traps";
 
 export const DRILL_ROUNDS = 5;
@@ -71,6 +71,13 @@ export const favoriteLines = (favorite: OpeningFavorite, family: BookFamily) =>
 export function linkedTraps(lines: readonly BookLine[]): Trap[] {
   const tree = buildTree(lines);
   return TRAPS.filter((trap) => belongsTo(trap, tree));
+}
+
+/** The traps worth knowing from these lines: with the opponent varying his play, also those of the openings he can turn to (for either colour you train it with). */
+export function reachableTraps(lines: readonly BookLine[], all: readonly BookLine[], vary: boolean): Trap[] {
+  if (!vary) return linkedTraps(lines);
+  const ids = new Set([...linkedTraps(lines), ...linkedTraps(variedLines(all, lines, "w")), ...linkedTraps(variedLines(all, lines, "b"))].map((trap) => trap.id));
+  return TRAPS.filter((trap) => ids.has(trap.id));
 }
 
 /** The favourites as playable items; an opening unknown to the book or a trap that no longer exists is skipped. A favourite opening is trained with both colours. */
