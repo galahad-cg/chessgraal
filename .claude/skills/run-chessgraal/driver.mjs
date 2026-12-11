@@ -21,6 +21,8 @@ const page = await browser.newPage(process.argv.includes("--mobile") ? { viewpor
 page.on("pageerror", (e) => console.log("ERREUR PAGE", e.message));
 // The interface is in English by default (choice screen on first launch): the driver looks for French labels.
 await page.addInitScript((lang) => localStorage.setItem("chessgraal-language-v1", lang), arg("lang", "fr"));
+// --seed N: replaces Math.random with a seeded generator (mulberry32) so that the random order of exercises, hints and questions repeats from one run to the next.
+if (arg("seed", "")) await page.addInitScript((seed) => { let a = seed >>> 0; Math.random = () => { a = (a + 0x6d2b79f5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }, Number(arg("seed", "0")));
 await page.goto(url);
 await page.waitForTimeout(1500);
 
