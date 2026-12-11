@@ -1,7 +1,7 @@
 import "../../styles/views/lazy.css";
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { ReactNode } from "react";
-import { BookMarked, BookOpen, CalendarDays, CircleCheck, Crown, Download, Dumbbell, Play, Puzzle as PuzzleIcon, RotateCcw, Star, Swords, Target, Timer, X } from "lucide-react";
+import { BookMarked, BookOpen, CalendarDays, CircleCheck, Crown, Download, Dumbbell, FishingHook, Play, Puzzle as PuzzleIcon, RotateCcw, Star, Target, Timer, X } from "lucide-react";
 import type { ReviewMove } from "../../lib/types";
 import ExercisePanel, { type ExerciseContext } from "./ExercisePanel";
 import { getCapturedPieces } from "../../lib/captured";
@@ -679,7 +679,7 @@ function TrainingCenter({ active = true, sessionRequest = null, onOpenGame, onBa
   }
   function trapsButton() {
     return <button type="button" className="secondary-button" title={L("Série mixte de pièges d’ouverture, à déjouer ou à tendre", "Mixed series of opening traps, to avoid or to set")} aria-label={L("Pièges d’ouverture", "Opening traps")}
-      onClick={() => { selectTab("traps"); setAutoStart("traps"); }}><Swords size={16} aria-hidden="true" />{L("Pièges", "Traps")} · {DRILL_ROUNDS}</button>;
+      onClick={() => { selectTab("traps"); setAutoStart("traps"); }}><FishingHook size={16} aria-hidden="true" />{L("Pièges", "Traps")} · {DRILL_ROUNDS}</button>;
   }
   function atelierActions() {
     const launch = (moves: ReviewMove[], kind: "puzzle" | "endgame") => { if (moves.length) launchBankSession(moves, kind); };
