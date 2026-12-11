@@ -6,7 +6,7 @@ import { trapText } from "../../lib/trapsEn";
 import type { Trap } from "../../lib/traps";
 
 /**
- * The traps set from an opening's lines, for either side, each with its flame (a flame puts it in “My favourites”).
+ * The traps set from an opening's lines, for either side, each with its star (a star puts it in “My favourites”).
  * Folded unless `defaultOpen`; `nested`: drawn inside the opening's own block, under its row.
  */
 export default function LinkedTraps({ traps, hearted, onToggle, onToggleAll, defaultOpen = false, nested = false, memoryKey = null, varied = false }: {
@@ -22,21 +22,20 @@ export default function LinkedTraps({ traps, hearted, onToggle, onToggleAll, def
   const all = chosen === traps.length;
   return (
     <section className={`theme-group linked-traps${open ? " is-open" : ""}${nested ? " is-nested" : ""}`}>
-      <button type="button" className="theme-group-head" aria-expanded={open} onClick={() => setOpen(!open)}>
-        {open ? <ChevronDown size={16} aria-hidden="true" /> : <ChevronRight size={16} aria-hidden="true" />}
-        <span className="theme-group-titles">
-          <strong>{varied ? L("Pièges de cette ouverture et de celles de l'adversaire", "Traps from this opening and the opponent's") : L("Pièges de cette ouverture", "Traps from this opening")}</strong>
-          <span>{chosen > 0 ? L(`${traps.length} · ${chosen} en favori`, `${traps.length} · ${chosen} in favourites`) : traps.length}</span>
-        </span>
-      </button>
+      {/* The star-all sits beside the header, not in it (no button in a button), over the column of the rows' stars. */}
+      <div className="theme-group-row">
+        <button type="button" className="theme-group-head" aria-expanded={open} onClick={() => setOpen(!open)}>
+          {open ? <ChevronDown size={16} aria-hidden="true" /> : <ChevronRight size={16} aria-hidden="true" />}
+          <span className="theme-group-titles">
+            <strong>{varied ? L("Pièges de l'ouverture et de ses variantes", "Traps from the opening and its variations") : L("Pièges de cette ouverture", "Traps from this opening")}</strong>
+            <span>{chosen > 0 ? L(`${traps.length} · ${chosen} en favori`, `${traps.length} · ${chosen} in favourites`) : traps.length}</span>
+          </span>
+        </button>
+        {onToggleAll && traps.length > 1 && <FavoriteButton on={all} name={L("tous les pièges de la liste", "all the traps in the list")} onToggle={() => onToggleAll(traps.map((trap) => trap.id), !all)} />}
+      </div>
       {open && (
         <div className="theme-group-body">
-          <p className="theme-group-idea">{L("Une flamme ajoute le piège à Mes favoris.", "A flame adds the trap to My favourites.")}</p>
-          {/* Like a “select all” above a column: the same flame as the rows', right above theirs. */}
-          {onToggleAll && traps.length > 1 && <div className="linked-traps-all">
-            <span>{all ? L("Tout retirer des favoris", "Remove all from favourites") : L("Tout mettre en favori", "Star all")}</span>
-            <FavoriteButton trap on={all} name={L("tous les pièges de la liste", "all the traps in the list")} onToggle={() => onToggleAll(traps.map((trap) => trap.id), !all)} />
-          </div>}
+          <p className="theme-group-idea">{L("Une étoile ajoute le piège à Mes favoris.", "A star adds the trap to My favourites.")}</p>
           <div className="training-queue">
             {traps.map((trap) => (
               <article key={trap.id} className="training-queue-item">
@@ -45,7 +44,7 @@ export default function LinkedTraps({ traps, hearted, onToggle, onToggleAll, def
                   <span>{trap.side === "w" ? L("Blancs", "White") : L("Noirs", "Black")}</span>
                 </div>
                 <div className="training-queue-actions">
-                  <FavoriteButton trap on={hearted.includes(trap.id)} name={trapText(trap).name} onToggle={() => onToggle(trap.id)} />
+                  <FavoriteButton on={hearted.includes(trap.id)} name={trapText(trap).name} onToggle={() => onToggle(trap.id)} />
                 </div>
               </article>
             ))}
