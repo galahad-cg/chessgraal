@@ -1367,6 +1367,11 @@ details.settings-column[open]::details-content { block-size: auto; }
   .exercise-inspector-body:has(.line-nav, .exercise-actions > .step-button) > .coach-chat .coach-bubble { overflow-y: auto; scrollbar-width: thin; }
   /* The taller bubble of a multi-step exercise is taken out of the empty row above the heading: the session heading stays at the same height in every session. */
   .exercise-inspector-body:has(.exercise-steps):not(:has(.line-nav, .exercise-actions > .step-button)) > .session-identity > .trap-practice-bar { min-height: 22px; }
+  /* A session's long message (the lesson after a solved exercise) takes the empty row above the heading (134 + 54 px): the heading, “Explore” and the buttons never move; beyond it, it scrolls. */
+  .exercise-inspector-body:has(> .session-identity):not(:has(.line-nav, .exercise-actions > .step-button, .exercise-steps)) > .coach-chat { height: 188px; min-height: 0; padding-bottom: 6px !important; }
+  .exercise-inspector-body:has(> .session-identity):not(:has(.line-nav, .exercise-actions > .step-button, .exercise-steps)) > .coach-chat :is(.coach-message, .coach-bubble) { max-height: 100%; }
+  .exercise-inspector-body:has(> .session-identity):not(:has(.line-nav, .exercise-actions > .step-button, .exercise-steps)) > .coach-chat .coach-bubble { overflow-y: auto; scrollbar-width: thin; }
+  .exercise-inspector-body:not(:has(.line-nav, .exercise-actions > .step-button, .exercise-steps)) > .session-identity > .trap-practice-bar { min-height: 0; }
   /* Replaying a line: the ‹ › row takes the place of the empty row above the heading, under the bubble as in the Review. */
   .exercise-inspector-body:has(.line-nav, .exercise-actions > .step-button) > .exercise-actions { order: -1; margin-bottom: 8px; }
   .exercise-inspector-body:has(.line-nav, .exercise-actions > .step-button) > .session-identity > .trap-practice-bar { display: none; }
@@ -2682,7 +2687,9 @@ button.step-button:not(#_):disabled { opacity: .35; cursor: not-allowed; }
 @media (--tablet-landscape) {
   .app-shell .inspector-tabs button { min-height: var(--tap-xl); }
   .app-shell .candidate-fold { min-height: var(--tap-l); }
-  .app-shell :is(.game-review-layout, .position-moves, .exercise-panel-workspace) button:is([aria-keyshortcuts="ArrowLeft"], [aria-keyshortcuts="ArrowRight"]) { height: var(--tap-l); }
+  /* The taller ‹ › push the heading 4 px lower on the other session screens: the exercise's empty row follows. */
+  .app-shell .exercise-inspector-body:not(:has(.line-nav, .exercise-actions > .step-button)) > .session-identity > .trap-practice-bar { margin-bottom: 4px; }
+  .app-shell :is(.game-review-layout, .position-moves, .exercise-panel-workspace) button:is([aria-keyshortcuts="ArrowLeft"], [aria-keyshortcuts="ArrowRight"], .line-nav-return) { height: var(--tap-l); }
 }
 
 .inspector-session-slot { display: contents; }
