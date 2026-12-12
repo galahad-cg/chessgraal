@@ -30,7 +30,13 @@ const ANCHORS = {
   prevArrow: '.review-live-inspector button[aria-keyshortcuts="ArrowLeft"], button[aria-label="Coup précédent"], button.step-button[aria-keyshortcuts="ArrowLeft"]',
   nextArrow: '.review-live-inspector button[aria-keyshortcuts="ArrowRight"], button[aria-label="Coup suivant"], button.step-button[aria-keyshortcuts="ArrowRight"]',
   // Round chevron pastille that goes back (Review, Position, Exercise, workshops, import…): same size and place on every screen that has one.
-  backBtn: ".back-bar-button",
+  backBtn: ".back-bar-button:not(.heading-action)",
+  // “Explore” in the heading of the training screens: same place on each.
+  explore: ".back-bar-button.heading-action",
+  // Position's panel buttons: menu, then Edit's eraser and undo, which take the place of Exploration's arrows (see SLOTS).
+  panelMenu: ".position-menu .position-icon-button",
+  eraser: ".position-eraser",
+  undo: ".position-undo",
   sessionCount: ".inspector-session",
   inspector: ".review-live-inspector, .training-inspector",
   tabs: ".inspector-tabs, [role=tablist]",
@@ -51,6 +57,13 @@ const LOOKS = {
   backButton: ".back-bar-button",
   returnArrow: ".strip-return, .line-nav-return, .exercise-return", // ↩ (back to the game or the exercise): accented, and the same everywhere
 };
+// Same action = same icon: these looks also compare the lucide icon's name.
+const NAMED_ICON = ["prevArrow", "nextArrow", "returnArrow", "backButton"];
+// Rows of controls: their buttons stay on one line, at one height.
+const ROWS = ".exercise-actions:has(> .step-button), .move-strip-bar, .line-nav, .review-live-controls, .position-edit-bar";
+// A screen that swaps one set of buttons for another keeps their slots: these anchors of one screen sit where those of
+// the other do, left to right (the order inside the pair is not compared: the phone puts undo first).
+const SLOTS = [["Édition", ["eraser", "undo"], "Exploration", ["prevArrow", "nextArrow"]]];
 
 // "short" = a real phone once the system bars are taken off (411x782): the board is slightly narrower than the screen there, which is where Review/Position and the workshops used to drift apart.
 // "tablet" = a touch tablet held in landscape: desktop view, with the touch target sizes. "upright" and "upright-big" = the same held upright: phone view.
@@ -91,7 +104,7 @@ async function run(label, viewport) {
   const measure = async (screen, wait = 1500) => {
     await page.mouse.move(0, 0); // no hover colour left by the last click
     await page.waitForTimeout(wait);
-    results[screen] = await page.evaluate((anchors) => {
+    results[screen] = await page.evaluate(({ anchors, rows }) => {
       const visible = (s) => [...document.querySelectorAll(s)].find((x) => { const b = x.getBoundingClientRect(); return b.width > 0 && b.height > 0; });
       const rects = {};
       for (const [name, css] of Object.entries(anchors)) {
@@ -105,9 +118,44 @@ async function run(label, viewport) {
       // Sessions fit the screen without scrolling: no control may slide under the bottom navigation.
       const navTop = Math.min(...[...document.querySelectorAll(".app-tabs")].map((n) => n.getBoundingClientRect()).filter((b) => b.height > 0 && b.top > window.innerHeight / 2).map((b) => b.top), window.innerHeight);
       const hidden = [...document.querySelectorAll(".trap-session button, .exercise-actions button")].filter((x) => { const b = x.getBoundingClientRect(); return b.height > 0 && b.bottom > navTop + 1; }).map((x) => x.innerText.trim() || x.getAttribute("aria-label"));
-      return { rects, hidden, overflowX: document.documentElement.scrollWidth - window.innerWidth, inner: [window.innerWidth, window.innerHeight] };
-    }, ANCHORS);
-    results[screen].looks = await page.evaluate((looks) => {
+      const shown = (x) => { const b = x.getBoundingClientRect(); return b.width > 0 && b.height > 0 && getComputedStyle(x).visibility !== "hidden"; };
+      const broken = [];
+      for (const row of document.querySelectorAll(rows)) {
+        const boxes = [...row.querySelectorAll(":scope > button, :scope > .position-menu > button")].filter(shown).map((x) => x.getBoundingClientRect());
+        if (boxes.length < 2) continue;
+        const middles = boxes.map((b) => b.top + b.height / 2), heights = boxes.map((b) => Math.round(b.height));
+        const name = "." + [...row.classList].join(".");
+        if (Math.max(...middles) - Math.min(...middles) > 2) broken.push(`${name}: buttons on several lines`);
+        else if (Math.max(...heights) - Math.min(...heights) > 1) broken.push(`${name}: button heights ${[...new Set(heights)].join(" / ")}`);
+      }
+      // Every icon-only button on screen, named by its icon and classes: one control, one size.
+      const icons = [...document.querySelectorAll("button")].filter((x) => shown(x) && !x.innerText.trim() && x.querySelector("svg.lucide")).map((x) => {
+        const icon = [...x.querySelector("svg.lucide").classList].filter((c) => c.startsWith("lucide-")).pop().slice(7);
+        const classes = [...x.classList].filter((c) => !/^(is-|has-|selected|active|step-cue)/.test(c)).sort().join(".");
+        const b = x.getBoundingClientRect();
+        return { id: `${icon} .${classes}`, size: `${Math.round(b.width)}x${Math.round(b.height)}` };
+      });
+      // Nothing may eat part of a button's tap area: its middle and the middle of each side answer to it.
+      const covered = [];
+      // A button partly scrolled out of its list or move strip is not covered.
+      const clipped = (x, b) => { for (let p = x.parentElement; p; p = p.parentElement) { const s = getComputedStyle(p); if (s.overflowX === "visible" && s.overflowY === "visible") continue; const c = p.getBoundingClientRect(); if (b.left < c.left - 1 || b.right > c.right + 1 || b.top < c.top - 1 || b.bottom > c.bottom + 1) return true; } return false; };
+      for (const x of document.querySelectorAll("button:not(:disabled)")) {
+        if (!shown(x) || x.closest(".react-chessboard, [id*=chessboard]")) continue;
+        const b = x.getBoundingClientRect();
+        if (clipped(x, b)) continue;
+        const cx = b.x + b.width / 2, cy = b.y + b.height / 2;
+        for (const [px, py] of [[cx, cy], [b.x + 3, cy], [b.right - 3, cy], [cx, b.y + 3], [cx, b.bottom - 3]]) {
+          if (px < 0 || py < 0 || px >= innerWidth || py >= innerHeight) continue;
+          const hit = document.elementFromPoint(px, py);
+          // Scrolled under the navigation bar: not a covering.
+          if (!hit || x.contains(hit) || hit.closest("label")?.contains(x) || hit.contains(x) || hit.closest(".app-tabs, .app-sidebar")) continue;
+          covered.push(`${x.getAttribute("aria-label") || x.innerText.trim().split("\n")[0]} covered by .${[...hit.classList].join(".") || hit.tagName.toLowerCase()}`);
+          break;
+        }
+      }
+      return { rects, hidden, broken, icons, covered, overflowX: document.documentElement.scrollWidth - window.innerWidth, inner: [window.innerWidth, window.innerHeight] };
+    }, { anchors: ANCHORS, rows: ROWS });
+    results[screen].looks = await page.evaluate(({ looks, named }) => {
       const found = {};
       for (const [name, css] of Object.entries(looks)) {
         const e = [...document.querySelectorAll(css)].find((x) => { const b = x.getBoundingClientRect(); return b.width > 0 && b.height > 0 && getComputedStyle(x).visibility !== "hidden"; });
@@ -122,10 +170,11 @@ async function run(label, viewport) {
           `fill ${s.backgroundColor}`,
           name.endsWith("Button") || arrow || name === "bubble" ? "" : `height ${Math.round(e.getBoundingClientRect().height)}`,
           arrow ? `icon ${icon ? Math.round(icon.getBoundingClientRect().width) : 0} opacity ${s.opacity}` : `text ${s.fontSize} ${s.fontWeight}`,
+          named.includes(name) && icon ? [...icon.classList].filter((c) => c.startsWith("lucide-")).pop() : "",
         ].filter(Boolean).join(" · ");
       }
       return found;
-    }, LOOKS);
+    }, { looks: LOOKS, named: NAMED_ICON });
     await page.screenshot({ path: `${out}/${label}-${screen.replace(/[ /’']+/g, "_")}.png` });
   };
 
@@ -194,6 +243,23 @@ async function run(label, viewport) {
   }
   await tryClick(page.getByRole("button", { name: "Position", exact: true }));
   await sweep("Position", ".review-layout [role=tab]");
+  // A line of one's own on Position brings its ↩ too.
+  await tryClick(page.getByRole("tab", { name: "Exploration" }));
+  await tryClick(page.locator('[data-square="d2"]'));
+  await tryClick(page.locator('[data-square="d4"]'));
+  await measure("position-variation");
+  // Galahad hidden: Exploration and Edit then start at the same height.
+  const galahad = (on) => page.evaluate((v) => localStorage.setItem("chessgraal-position-galahad-v1", v), on ? "1" : "0");
+  await galahad(false);
+  await page.reload();
+  await page.waitForTimeout(1500);
+  await page.addStyleTag({ content: NO_SCROLLBAR });
+  await tryClick(page.getByRole("button", { name: "Position", exact: true }));
+  for (const tab of ["Exploration", "Édition"]) {
+    await tryClick(page.getByRole("tab", { name: tab }));
+    await measure(`no-galahad/${tab}`, 600);
+  }
+  await galahad(true);
   // Exercise free play (its own ‹ ›): solve the first mistake of legall.pgn, then “Continuer”. Arrow questions are drawn with a right drag, hence the desktop size meanwhile.
   await page.reload();
   await page.waitForTimeout(1500);
@@ -242,7 +308,9 @@ async function run(label, viewport) {
 }
 
 const CORE = ["review", "position", "exercise"];
-const FRAME = ["board", "evalBar", "inspector", "prevArrow", "nextArrow", "avatar", "backBtn"];
+const FRAME = ["board", "evalBar", "inspector", "prevArrow", "nextArrow", "avatar", "backBtn", "explore", "panelMenu"];
+// Without Galahad the panel's rows move up together: those screens are only compared with each other (SLOTS).
+const MOVED_UP = ["prevArrow", "nextArrow", "panelMenu"];
 let drift = 0;
 for (const [label, viewport] of Object.entries(VIEWPORTS)) {
   if (only && only !== label) continue;
@@ -253,10 +321,10 @@ for (const [label, viewport] of Object.entries(VIEWPORTS)) {
   const isDesktop = isTouch(viewport) ? viewport.width >= 1000 && viewport.width / viewport.height >= 1.2 : viewport.width > 900;
   for (const name of Object.keys(ANCHORS)) {
     // The frame (board, eval bar, right-hand panel, ‹ ›, Galahad's head) is compared on every screen and tab; the rest on the three core screens.
-    const compared = screens.filter((s) => res[s].rects[name] && (FRAME.includes(name) || (!isDesktop && name === "tabs") || CORE.includes(s)));
+    const compared = screens.filter((s) => res[s].rects[name] && !(s.startsWith("no-galahad/") && MOVED_UP.includes(name)) && (FRAME.includes(name) || (!isDesktop && name === "tabs") || CORE.includes(s)));
     if (!compared.length) continue;
     // The bubble follows its text; on a phone the panel's height follows its content (the page scrolls).
-    const keys = ["x", "y", "w", "h", "r"].filter((k) => !(name === "bubble" && (k === "y" || k === "h")) && !(!isDesktop && name === "inspector" && k === "h"));
+    const keys = ["x", "y", "w", "h", "r"].filter((k) => !(name === "bubble" && (k === "y" || k === "h")) && !(!isDesktop && name === "inspector" && k === "h") && !(isDesktop && name === "panelMenu" && k === "y")); // the menu follows the arrows, under Galahad's bubble in Exploration
     const groups = [];
     for (const s of compared) {
       const r = res[s].rects[name];
@@ -277,14 +345,39 @@ for (const [label, viewport] of Object.entries(VIEWPORTS)) {
     for (const [look, where] of groups) console.log(`    ${look}
         ${where.join(", ")}`);
   }
+  for (const prefix of ["Position", "no-galahad"]) {
+    for (const [from, anchors, to, targets] of SLOTS) {
+      const leftToRight = (screen, names) => names.map((n) => res[`${prefix}/${screen}`]?.rects[n]).filter(Boolean).sort((a, b) => a.x - b.x);
+      const a = leftToRight(from, anchors), b = leftToRight(to, targets);
+      if (a.length < anchors.length || b.length < targets.length) { drift++; console.log(`!! ${prefix}: ${anchors} (${from}) / ${targets} (${to}) not reached: update the steps or SLOTS`); continue; }
+      // Under Galahad's bubble (desktop, coach shown) Exploration's row is lower by design.
+      const height = prefix === "no-galahad" || !isDesktop ? ["y"] : [];
+      const off = a.flatMap((r, i) => ["x", "w", "h", ...height].filter((k) => Math.abs(r[k] - b[i][k]) > 1).map((k) => `${k} ${r[k]} vs ${b[i][k]}`));
+      if (off.length) { drift++; console.log(`!! ${prefix}: ${anchors} (${from}) do not take the place of ${targets} (${to}): ${off.join(", ")}`); }
+    }
+  }
+  const sizes = new Map();
+  for (const s of screens) for (const { id, size } of res[s].icons) {
+    const bySize = sizes.get(id) ?? sizes.set(id, new Map()).get(id);
+    bySize.set(size, (bySize.get(size) ?? new Set()).add(s));
+  }
+  for (const [id, bySize] of [...sizes].sort()) {
+    const all = [...bySize.keys()].map((k) => k.split("x").map(Number));
+    if ([0, 1].every((i) => Math.max(...all.map((v) => v[i])) - Math.min(...all.map((v) => v[i])) <= 1)) continue;
+    drift++;
+    console.log(`button ${id} <-- SIZES DIFFER`);
+    for (const [size, where] of bySize) console.log(`    ${size}: ${[...where].join(", ")}`);
+  }
   for (const s of screens) {
-    const { overflowX, inner, hidden } = res[s];
+    const { overflowX, inner, hidden, broken, covered } = res[s];
+    for (const line of covered) { drift++; console.log(`!! ${s}: ${line}`); }
+    for (const line of broken) { drift++; console.log(`!! ${s}: ${line}`); }
     if (!isDesktop && hidden.length) { drift++; console.log(`!! ${s}: under the bottom navigation: ${hidden.join(", ")}`); }
     if (overflowX > 0) { drift++; console.log(`!! ${s}: horizontal overflow of ${overflowX}px`); }
     const board = res[s].rects.board;
     // Workshops: Galahad keeps the same inset from the board edge as on Review (this is the 6 px drift that was fixed with --coach-pad).
     const av = res[s].rects.avatar, rav = res.review.rects.avatar, rb = res.review.rects.board;
-    if (!isDesktop && !CORE.includes(s) && av && board && rav && rb && Math.abs((av.x - board.x) - (rav.x - rb.x)) > 1) { drift++; console.log(`!! ${s}: Galahad inset from the board is ${av.x - board.x}px, ${rav.x - rb.x}px on review`); }
+    if (!isDesktop && !CORE.includes(s) && !s.startsWith("no-galahad/") && av && board && rav && rb && Math.abs((av.x - board.x) - (rav.x - rb.x)) > 1) { drift++; console.log(`!! ${s}: Galahad inset from the board is ${av.x - board.x}px, ${rav.x - rb.x}px on review`); }
     if (!isDesktop && board && Math.abs(board.x - (inner[0] - board.r)) > 1) { drift++; console.log(`!! ${s}: phone board is not centred on the screen (x${board.x}, right ${board.r}/${inner[0]}); it may be narrower than the screen on a short phone, never off-centre`); }
   }
   console.log(`screenshots: ${out}/${shot}-*.png`);

@@ -1,6 +1,6 @@
 ---
 name: screen-coherence
-description: Audit and fix visual coherence between screens that show the same thing (Review, Position, Exercise, and any new screen reusing a board, Galahad's avatar and bubble, an eval bar, tabs, a badge): same position, same size, same margins, no useless padding, no jump when switching tab, on desktop and on a phone. Use whenever the user mentions alignment, "no visual jump", padding, "components", a board not reaching the edge, or after touching the layout CSS of one of these screens.
+description: Audit and fix visual coherence between screens that show the same thing (Review, Position, Exercise, workshops, and any new screen reusing a board, Galahad's avatar and bubble, an eval bar, tabs, a badge or a button): same position, same size, same icon, same margins, no useless padding, no wrapped button row, no jump when switching tab, on desktop and on a phone. Use whenever the user mentions alignment, "no visual jump", padding, "components", buttons of different sizes or that shift, two icons for one action, a board not reaching the edge, or after touching the layout CSS or a button of one of these screens.
 ---
 
 Goal: switching from one screen to another must never move an element that is the same or similar (board, Galahad's avatar and bubble, eval bar, tabs, counters, move strip, buttons). The fix goes into the **shared component or shared CSS variable**, not into a per-screen offset.
@@ -17,6 +17,18 @@ It imports `legall.pgn`, analyses it, opens Review, Position and Exercise (stric
 Add the anchors of the screen being worked on with `--extra name=css` (or in `ANCHORS` if it is permanent). Kill vite at the end: `Get-NetTCPConnection -LocalPort 5199 -State Listen | % { Stop-Process -Id $_.OwningProcess -Force }`.
 
 Expected differences, not drift: the bubble's top/height (it is bottom aligned and follows its text), the session count (exercise only), the Review's player banner on a phone (its 32 px band stays empty on the other screens), the tabs hidden in an exercise.
+
+**Run the whole audit, not only the screen the user showed**: every format, every screen. All formats together take more than 10 minutes: run them one `--only` at a time, in the background (`desktop wide tablet mobile short se upright upright-big`). In a worktree, start vite from the worktree (it must measure your code); if 5199 is held by someone else's server, take another port and pass `--port`.
+
+It also checks the buttons:
+- `button <icon .classes> <-- SIZES DIFFER`: one icon-only button has two sizes from one screen (or row) to another.
+- `look … icon lucide-…`: one action drawn with two icons (‹ ›, ↩, back).
+- `!! … buttons on several lines` / `button heights`: a row of controls wraps, or mixes heights (375 px wide is where it happens).
+- `!! … covered by …`: something drawn over a button eats part of its tap area.
+- `!! … does not take the place of …`: a swapped set of buttons (`SLOTS`: Position's Edit eraser and undo over Exploration's arrows), with and without Galahad.
+- `explore`, `panelMenu`, `eraser`, `undo` anchors: same place on every screen that has them.
+
+A new button, row or swapped set goes into `ANCHORS`, `LOOKS`, `ROWS` or `SLOTS`, and the state that shows it gets its own `measure`.
 
 ## 2. Fix, in this order
 1. **A shared component exists?** See "Shared components" in `AGENT.md` (`BoardWorkspace`, `InspectorTabs`, `CoachMessage`/`CoachBubble`, `ReviewPlayerProfile`, `MoveStripBar`, `SelectField`, `SearchField`…). Reuse it; if a screen re-implements one, replace it.
@@ -48,5 +60,11 @@ Expected differences, not drift: the bubble's top/height (it is bottom aligned a
 - ‹ › is `StepButton` and nothing else; its look is the one `button.step-button` rule. A screen places and sizes a shared control, it never restyles it (no per-screen border, radius, fill, colour, weight or font size).
 - Only variants kept on purpose (excluded in `LOOKS`): the exercise answer buttons (`.answer-choice`) and the Mon jeu home card session buttons (`.training-focus-sessions`). Do not add one to silence a report: fix it, or ask.
 
+## Buttons: what the user has asked for
+- **One control, one size, one place.** Passing from one tab or screen to another, a button that stays or takes another's place does not move by a pixel (menu, eraser, undo, ‹ ›, Explore).
+- **One action, one icon.** ↩ (back to the game, leave a line) is the curved `Undo2`, never the right-angled `CornerUpLeft`. Before adding an icon, grep how the same action is drawn elsewhere.
+- A control wanted on “every screen” (Explore, favourite star, play, review) is checked on every screen that could have it, not only the one in the capture.
+- Lists (workshops): icon-only Play and Review on every row, the whole row plays, one column of stars, 8 px between rows. Not measured: read the screenshots.
+
 ## 4. Finish
-`npx tsc -b`, re-run the audit (desktop AND phone: a fix for one often moves the other), read the six screenshots, commit only the files touched (English message). In the reply: which drifts were found, which were fixed, which were kept on purpose and why.
+`npx tsc -b`, re-run the audit (desktop AND phone: a fix for one often moves the other), read the screenshots of the screens concerned, commit only the files touched (English message). In the reply: which drifts were found, which were fixed, which were kept on purpose and why.
