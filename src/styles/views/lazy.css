@@ -1854,9 +1854,8 @@ details.settings-column[open]::details-content { block-size: auto; }
 }
 /* Short screen (≈ 375×667): the space under the board is counted to the pixel; the badges squeeze together there to keep a real gap from the board. */
 @media (--phone) and (max-height: 700px) {
-  .position-layout.game-review-layout:not(.slot-pages) .inspector-coach-tab > .candidate-explorer { margin-bottom: 6px; }
+  .position-layout.game-review-layout:not(.slot-pages) .inspector-coach-tab > .candidate-explorer { margin-bottom: 0; }
   .position-layout.game-review-layout:not(.slot-pages) .inspector-coach-tab .candidate-item { min-height: 34px; }
-  .position-layout.game-review-layout:not(.slot-pages) .inspector-coach-tab > .position-moves > .review-live-controls { padding-bottom: 4px; }
 }
 @media (max-width: 380px) { .position-layout .inspector-coach-tab > .position-actions .secondary-button svg { display: none; } }
 /* Position editor on phone: compact action bar (icon above the label), larger tools, hint hidden. */
@@ -2264,6 +2263,8 @@ button.step-button:not(#_):disabled { opacity: .35; cursor: not-allowed; }
 @media (--phone) and (min-height: 640px) and (max-height: 700px) {
   .game-review-layout .position-coach .coach-message:not(.plain) .coach-avatar,
   .exercise-panel-workspace .coach-message:not(.plain) .coach-avatar { width: 56px; height: 56px; }
+  /* The smaller head sits where the Review centres it in its row. */
+  .exercise-panel-workspace .coach-message:not(.plain) .coach-avatar { top: 3px; }
 }
 /* Mobile Position: the arrow bar sits at the bottom of the screen, at the height of the Review's (same margins, same buttons). */
 @media (--phone) {
@@ -2651,6 +2652,9 @@ button.step-button:not(#_):disabled { opacity: .35; cursor: not-allowed; }
   /* ‹ › at the Review place: a trap line ends with the move bar (chips above it), free play ends with the arrows (↩ and “Suivant” before them). */
   .exercise-panel-workspace .trap-lines > .move-strip-bar { order: 1; margin-top: auto; padding: 0 var(--edge, 8px) 10px; }
   .exercise-panel-workspace .exercise-actions > button.step-button { order: 1; flex: 0 0 60px; min-width: 60px; height: var(--tap-l); }
+  /* One row even on a narrow board: ↩ keeps the move bar's 44px and “Next” takes what is left. */
+  .exercise-panel-workspace .exercise-actions > button.exercise-return { flex: 0 0 44px; padding: 0; }
+  .exercise-panel-workspace .exercise-actions:has(> .step-button) > .primary-button { flex: 1 1 0; min-width: 0; padding-inline: 4px; }
   /* Free play and solution line: the row drops to the bottom of the screen, where the Review has its arrows. */
   .training-workspace:has(.exercise-actions > :is(.step-button, .move-strip-bar)) { flex: 1 1 auto; min-height: 0; }
   .exercise-panel-workspace .exercise-actions:has(> .step-button) { margin: auto var(--edge, 8px) 10px; }
