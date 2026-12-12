@@ -13,18 +13,19 @@ node .claude/skills/screen-coherence/audit.mjs --only mobile --extra moveStrip=.
 node .claude/skills/screen-coherence/audit.mjs --engine webkit   # the iPhone's engine, `mobile` format only, about 1.5 min
 ```
 Run the WebKit line too after a phone layout change (once: `npx playwright install webkit`). Its captures are named `webkit-mobile-*.png`.
-It imports `legall.pgn`, analyses it, opens Review, Position and Exercise (strict comparison) plus a trap session (discovery and practice), an opening session and a timed puzzle run, and prints one line per anchor (board, avatar, bubble, eval bar, session count, inspector, tabs) with its rectangle on each screen. `<-- DRIFT` = the anchor moves between screens; `!!` = horizontal overflow, a phone board that is not centred, a session button hidden under the bottom navigation, or (phones) Galahad's inset from the board edge in a workshop that differs from Review. Screenshots go to `.claude/skills/screen-coherence/out/` (ignored by git): **read them**, numbers do not show a double border or a cramped layout.
+It imports `legall.pgn`, analyses it, opens Review, Position and Exercise (strict comparison) plus a trap session (start, wrong move, mate, discovery; the opponent held to the main line), an opening session and a timed puzzle run, and prints one line per anchor (board, avatar, bubble, eval bar, session count, inspector, tabs) with its rectangle on each screen. `<-- DRIFT` = the anchor moves between screens; `!!` = horizontal overflow, a phone board that is not centred, a session button hidden under the bottom navigation, or (phones) Galahad's inset from the board edge in a workshop that differs from Review. Screenshots go to `.claude/skills/screen-coherence/out/` (ignored by git): **read them**, numbers do not show a double border or a cramped layout.
 Add the anchors of the screen being worked on with `--extra name=css` (or in `ANCHORS` if it is permanent). Kill vite at the end: `Get-NetTCPConnection -LocalPort 5199 -State Listen | % { Stop-Process -Id $_.OwningProcess -Force }`.
 
 Expected differences, not drift: the bubble's top/height (it is bottom aligned and follows its text), the session count (exercise only), the Review's player banner on a phone (its 32 px band stays empty on the other screens), the tabs hidden in an exercise.
 
-**Run the whole audit, not only the screen the user showed**: every format, every screen. All formats together take more than 10 minutes: run them one `--only` at a time, in the background (`desktop wide tablet mobile short se upright upright-big`). In a worktree, start vite from the worktree (it must measure your code); if 5199 is held by someone else's server, take another port and pass `--port`.
+**Run the whole audit, not only the screen the user showed**: every format, every screen. All formats together take more than 10 minutes: run them one `--only` at a time, in the background (`desktop wide tablet mobile short se small upright upright-big`). In a worktree, start vite from the worktree (it must measure your code); if 5199 is held by someone else's server, take another port and pass `--port`.
 
 It also checks the buttons:
 - `button <icon .classes> <-- SIZES DIFFER`: one icon-only button has two sizes from one screen (or row) to another.
 - `look … icon lucide-…`: one action drawn with two icons (‹ ›, ↩, back).
 - `!! … buttons on several lines` / `button heights`: a row of controls wraps, or mixes heights (375 px wide is where it happens).
 - `!! … covered by …`: something drawn over a button eats part of its tap area.
+- `!! … spills … out of its button`: a squeezed button lets its icon or label run over its edges (at 360x640, rows are only as wide as the board: the icon goes above the word).
 - `!! … does not take the place of …`: a swapped set of buttons (`SLOTS`: Position's Edit eraser and undo over Exploration's arrows), with and without Galahad.
 - `explore`, `panelMenu`, `eraser`, `undo` anchors: same place on every screen that has them.
 
@@ -46,7 +47,7 @@ A new button, row or swapped set goes into `ANCHORS`, `LOOKS`, `ROWS` or `SLOTS`
 - The `short` viewport (411x782 = a real phone once the system bars are off) is where the board is slightly narrower than the screen (406 px, 3 px margins, `--edge` 0). That is where Review/Position and the workshops drifted by 6 px: Galahad's inset must follow `--edge` everywhere (`--coach-pad`).
 - **Phone rule: same as desktop.** Every tab is compared (tabs, avatar, board, eval bar). Trap and opening sessions put Galahad and the board exactly where Review does: the coach starts at `--board-top` and only shrinks when the rows under the board need it. A trap session shows no tab band behind Galahad (`:has(.trap-session, .calc-session)::before { display: none }`).
 - Phones are emulated with a touch pointer: several rules are `(pointer: coarse)` only, a narrow window alone measures another layout.
-- Known and not compared: the timed puzzle (own header, no Galahad), the panel's height (the page scrolls), a board hidden behind content. Known and still reported: practice and discovery at 360x640.
+- Known and not compared: the timed puzzle (own header, no Galahad), the panel's height (the page scrolls), a board hidden behind content. `small` (360x640) is the tightest phone format.
 - Phone sessions above 700 px tall: the trap or opening name sits in the 32 px band above the board (the Review banner place), never under it; discovery buttons stay on the left, clear of the move bar and arrows.
 
 - **Desktop rule: changing screen or tab never moves the board, the eval bar or the right-hand panel.** The audit sweeps every tab of Review, Position and Training (both sub-navigation levels) at 1280 and 1920 px and compares the frame on all of them, no exception. A new tab or sub-navigation must be reachable by the sweep.

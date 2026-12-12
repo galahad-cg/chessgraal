@@ -2504,6 +2504,8 @@ button.step-button:not(#_):disabled { opacity: .35; cursor: not-allowed; }
   .position-layout.game-review-layout:not(.slot-pages) .inspector-coach-tab .candidate-item { grid-template-columns: minmax(0, 1fr); justify-items: center; padding: 2px 2px; text-align: center; }
   .position-layout.game-review-layout:not(.slot-pages) .inspector-coach-tab .candidate-rank { display: none; }
   .position-layout.game-review-layout:not(.slot-pages) .inspector-coach-tab .candidate-head { display: flex; flex-direction: column; align-items: center; gap: 0; }
+  /* The cards are padded by 2px only: the detail line's own inner margin must not take it past their edge. */
+  .candidate-explorer .candidate-item .candidate-main > small { margin-inline: -2px; padding-inline: 2px; }
 }
 /* Choices as arrows: bigger, lighter buttons with a ring to stand out from the background. */
 .training-inspector-content .exercise-actions button[data-arrow-answer] { min-height: var(--tap-xl); font-size: var(--fs-xl); font-weight: 800; }
@@ -2664,6 +2666,10 @@ button.step-button:not(#_):disabled { opacity: .35; cursor: not-allowed; }
   .training-workspace:has(.exercise-actions > :is(.step-button, .move-strip-bar)) { flex: 1 1 auto; min-height: 0; }
   .exercise-panel-workspace .exercise-actions:has(> .step-button) { margin: auto var(--edge, 8px) 10px; }
   .exercise-panel-workspace .exercise-actions:has(> .move-strip-bar) { margin-top: auto; margin-bottom: 0; }
+}
+/* Very short phone (360x640): the board, and the rows with it, is too narrow for an icon beside its word, so the icon goes above. */
+@media (--phone) and (max-height: 659.98px) {
+  .exercise-panel-workspace .exercise-actions:is(.is-finished, :has(> .step-button)) > button:not(.step-button, .exercise-return, .exercise-back) { flex-direction: column; gap: 1px; padding: 3px 2px; line-height: 1.2; }
 }
 /* Trap screen and series on a phone: the buttons (Hint, Next) share the move bar's row, so the column never scrolls under the bottom tabs. */
 @media (--phone) {

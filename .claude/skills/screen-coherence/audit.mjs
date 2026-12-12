@@ -1,6 +1,6 @@
 // Cross-screen alignment audit: measures the same anchors on Review, Position and Exercise, at desktop and phone size,
 // and prints every anchor that moves from one screen to another. Usage (vite already running):
-//   node .claude/skills/screen-coherence/audit.mjs [--port 5199] [--out <folder>] [--only desktop|wide|tablet|mobile|short, se|upright|upright-big] [--extra name=css,name2=css2] [--engine webkit]
+//   node .claude/skills/screen-coherence/audit.mjs [--port 5199] [--out <folder>] [--only desktop|wide|tablet|mobile|short, se|small|upright|upright-big] [--extra name=css,name2=css2] [--engine webkit]
 // --engine webkit is the iPhone's engine: it runs the `mobile` format only, unless --only says otherwise.
 import { createRequire } from "node:module";
 import { readFileSync, mkdirSync } from "node:fs";
@@ -67,7 +67,7 @@ const SLOTS = [["Édition", ["undo", "eraser"], "Exploration", ["prevArrow", "ne
 
 // "short" = a real phone once the system bars are taken off (411x782): the board is slightly narrower than the screen there, which is where Review/Position and the workshops used to drift apart.
 // "tablet" = a touch tablet held in landscape: desktop view, with the touch target sizes. "upright" and "upright-big" = the same held upright: phone view.
-const VIEWPORTS = { desktop: { width: 1280, height: 900 }, wide: { width: 1920, height: 910 }, tablet: { width: 1180, height: 820, touch: true }, mobile: { width: 393, height: 852 }, short: { width: 411, height: 782 }, se: { width: 375, height: 667 }, upright: { width: 820, height: 1180, touch: true }, "upright-big": { width: 1024, height: 1366, touch: true } };
+const VIEWPORTS = { desktop: { width: 1280, height: 900 }, wide: { width: 1920, height: 910 }, tablet: { width: 1180, height: 820, touch: true }, mobile: { width: 393, height: 852 }, short: { width: 411, height: 782 }, se: { width: 375, height: 667 }, small: { width: 360, height: 640 }, upright: { width: 820, height: 1180, touch: true }, "upright-big": { width: 1024, height: 1366, touch: true } };
 
 const isTouch = (viewport) => viewport.touch ?? viewport.width <= 900;
 
@@ -153,7 +153,31 @@ async function run(label, viewport) {
           break;
         }
       }
-      return { rects, hidden, broken, icons, covered, overflowX: document.documentElement.scrollWidth - window.innerWidth, inner: [window.innerWidth, window.innerHeight] };
+      // A button's icon and label stay inside it: a squeezed button lets them spill over its edges.
+      for (const x of document.querySelectorAll("button")) {
+        if (!shown(x) || x.closest(".react-chessboard, [id*=chessboard]")) continue;
+        const b = x.getBoundingClientRect();
+        const parts = [];
+        const walk = (node, left, right) => {
+          for (const child of node.childNodes) {
+            let rects = [];
+            if (child.nodeType === 3 && child.textContent.trim()) { const range = document.createRange(); range.selectNodeContents(child); rects = [...range.getClientRects()]; }
+            else if (child.nodeType === 1) {
+              const s = getComputedStyle(child);
+              if (s.position === "absolute" || s.position === "fixed" || s.display === "none" || s.visibility === "hidden") continue;
+              const c = child.getBoundingClientRect();
+              if (s.display !== "contents" && child.tagName.toLowerCase() === "svg") rects = [c];
+              else walk(child, ...(s.overflowX === "visible" ? [left, right] : [Math.max(left, c.left), Math.min(right, c.right)]));
+            }
+            for (const r of rects) if (r.width > 1) parts.push([Math.max(r.left, left), Math.min(r.right, right)]);
+          }
+        };
+        const clips = getComputedStyle(x).overflowX !== "visible";
+        walk(x, clips ? b.left : -Infinity, clips ? b.right : Infinity);
+        const spill = Math.max(0, ...parts.map(([l, r]) => Math.max(b.left - l, r - b.right)));
+        if (spill > 1) covered.push(`${x.getAttribute("aria-label") || x.innerText.trim().split("\n")[0]}: icon or label spills ${Math.round(spill)}px out of its button`);
+      }
+      return { rects, hidden, broken, icons, covered, overflowX:document.documentElement.scrollWidth - window.innerWidth, inner: [window.innerWidth, window.innerHeight] };
     }, { anchors: ANCHORS, rows: ROWS });
     results[screen].looks = await page.evaluate(({ looks, named }) => {
       const found = {};
@@ -211,8 +235,16 @@ async function run(label, viewport) {
   await tryClick(page.getByRole("button", { name: "Entraînement" }));
   await tryClick(page.getByRole("tab", { name: "Ateliers" }));
   await tryClick(page.getByRole("button", { name: /Pièges/ }));
+  // The trap's opponent picks its reply at random: hold it to the main line.
+  await page.evaluate(() => { Math.random = () => 0; });
   await tryClick(page.locator("text=Mat du berger").first().locator("xpath=ancestor::*[.//button][1]").getByRole("button", { name: /Jouer/ }));
   await measure("trap");
+  // The same trap played: a wrong move, then the line to its mate (each has its own message and buttons).
+  const tapMove = async (from, to) => { for (const s of [from, to]) await tryClick(page.locator(`[data-square="${s}"]`)); await page.waitForTimeout(1500); };
+  await tapMove("a2", "a3");
+  await measure("trap-wrong");
+  for (const [from, to] of [["e2", "e4"], ["f1", "c4"], ["d1", "h5"], ["h5", "f7"]]) await tapMove(from, to);
+  await measure("trap-done");
   await tryClick(page.getByRole("radio", { name: "Ligne principale" }));
   await measure("trap-discovery");
   await tryClick(page.getByRole("button", { name: /Pièges/ }));
