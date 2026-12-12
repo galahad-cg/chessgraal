@@ -34,7 +34,7 @@ export default function ExerciseHeading({ move, difficulty, inMateSequence, auto
           <div className="training-card-heading trap-heading">
             <div>
               <h3>{move.puzzle ? L("Problème tactique", "Tactical puzzle") : (ENDGAME_FAMILIES.find((family) => family.id === move.endgame!.family)?.label ?? L("Finale", "Endgame"))}</h3>
-              <p>{move.puzzle ? `${move.puzzle.rating} · ` : `${L("objectif : ", "goal: ")}${move.endgame!.goal === "win" ? L("gagner", "win") : L("annuler", "draw")} · `}{L("tu joues les ", "you play ")}{move.color === "w" ? L("Blancs", "White") : L("Noirs", "Black")}</p>
+              <p>{move.puzzle ? `${L("Classement", "Rating")} ${move.puzzle.rating}` : `${L("Objectif : ", "Goal: ")}${move.endgame!.goal === "win" ? L("gagner", "win") : L("annuler", "draw")}`}</p>
             </div>
           </div>
           {!done && <p className="calc-hint">{L("À toi de jouer", "Your move")}</p>}

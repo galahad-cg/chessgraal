@@ -431,7 +431,7 @@ allowDragging: userTurn,
         <DrillStage stage={stage} board={board} fen={shownFen} orientation={orientation} />
         <SessionHeading
           title={followed ? openingName(followed) : L("L'adversaire varie son jeu", "The opponent varies his play")}
-          subtitle={`${L("tu joues les ", "you play ")}${camp(color)} · ${session.altTree ? L("jeu varié", "varied play") : variationLabel(session.variation)} · ${inBook ? L("théorie", "theory") : L("jeu libre", "free play")}`}
+          subtitle={`${session.altTree ? L("Jeu varié", "Varied play") : variationLabel(session.variation)} · ${inBook ? L("théorie", "theory") : L("jeu libre", "free play")}`}
         />
         <CoachSays white={color === "w"} text={coach.text} tone={coach.tone} mood={coach.mood} reaction={mateReaction} />
         <div className="trap-practice">
