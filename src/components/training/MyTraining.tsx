@@ -33,6 +33,7 @@ import { buildFamilies, familyOf, loadOpeningLines, loadOpeningStudy, loadOpenin
 import { loadTrapProgress, recordTrapResult } from "../../lib/traps";
 import { paradeNote, trapText } from "../../lib/trapsEn";
 import { DRILL_ROUNDS, acceptedMoves, drawRound, drillItems, drillSummary, isSprung, opponentMove, retarget, roundOver, roundTree, trapDrillItems, varyRound, type DrillItem, type DrillRound } from "../../lib/drill";
+import { SessionHeading } from "./SessionHeading";
 
 /** Delay before the opponent's reply, to let the move just played be seen. */
 const REPLY_DELAY_MS = 650;
@@ -329,15 +330,13 @@ allowDragging: userTurn,
     <div className="theme-exercises calc-session trap-session drill-session">
       <DrillStage stage={stage} board={board} fen={shownFen} orientation={orientation} />
       {stripSlot && createPortal(<SessionStrip wording={L("Manche ", "Round ")} now={play.number} total={DRILL_ROUNDS} />, stripSlot)}
-      <div className="training-card-heading trap-heading">
-        <div>
-          <h3>{scope === "traps" ? L("Série de pièges", "Mixed traps") : scope === "mine-openings" ? L("Mes favoris · ouvertures", "My favourites · openings") : scope === "mine-traps" ? L("Mes favoris · pièges", "My favourites · traps") : L("Mes favoris", "My favourites")}</h3>
-          <p>{L("Tu joues les ", "You play ")}{camp(color)}</p>
-        </div>
-      </div>
+      <SessionHeading
+        title={scope === "traps" ? L("Série de pièges", "Mixed traps") : scope === "mine-openings" ? L("Mes favoris · ouvertures", "My favourites · openings") : scope === "mine-traps" ? L("Mes favoris · pièges", "My favourites · traps") : L("Mes favoris", "My favourites")}
+        subtitle={`${L("Tu joues les ", "You play ")}${camp(color)}`}
+      />
       <CoachSays white={color === "w"} text={coach.text} tone={coach.tone} mood={coach.mood} reaction={mateReaction} />
       <div className="trap-practice">
-        <p className="calc-hint">{finished ? null : userTurn ? L(`Coup ${Math.floor(play.sans.length / 2) + 1} : à toi`, `Move ${Math.floor(play.sans.length / 2) + 1}: your turn`) : L("L’adversaire joue…", "Your opponent is playing…")}</p>
+        <p className="calc-hint">{finished || userTurn ? null : L("L’adversaire joue…", "Your opponent is playing…")}</p>
         <div className="trap-practice-bar">
           <MoveStripBar
             label={L("Coups joués", "Moves played")}

@@ -34,6 +34,7 @@ import FavoriteButton from "./FavoriteButton";
 import { useSettledFavorites } from "../../hooks/useSettledFavorites";
 import MyTraining, { DrillEntry, type Scope } from "./MyTraining";
 import { loadFavorites, toggleTrapFavorite } from "../../lib/favorites";
+import { SessionHeading } from "./SessionHeading";
 
 type Mode = "learn" | "practice";
 /** `line`: the line in progress (the trap's, or its variation once the opponent has varied); `varied`: the variation reply played, if any; `switched`: another line was chosen in discovery; `planned`: the variation drawn for this practice run (null: the main line). */
@@ -251,12 +252,7 @@ export default function TrapTrainer({ stage = null, busy = false, autoStart = fa
     return (
       <div className="theme-exercises calc-session trap-session">
         <DrillStage stage={stage} board={board} fen={shownFen} orientation={orientation} />
-        <div className="training-card-heading trap-heading">
-          <div>
-            <h3>{trapText(trap).name}</h3>
-            <p>{goalLabel(trap)} · {L("tu joues les ", "you play ")}{camp(trap.side)} · {practicing ? L("entraînement", "practice") : L("découverte", "discovery")}</p>
-          </div>
-        </div>
+        <SessionHeading title={trapText(trap).name} subtitle={`${goalLabel(trap)} · ${L("tu joues les ", "you play ")}${camp(trap.side)} · ${practicing ? L("entraînement", "practice") : L("découverte", "discovery")}`} />
 
         {!practicing && (
           <>

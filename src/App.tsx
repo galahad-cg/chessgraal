@@ -27,6 +27,7 @@ import { SettingsContext } from "./hooks/useSettings";
 import AppNavigation, { type AppTab } from "./components/AppNavigation";
 import Spotlight from "./components/Spotlight";
 import BackBar from "./components/BackBar";
+import { BackTitleSlot } from "./components/training/SessionHeading";
 import LibraryPanel from "./components/library/LibraryPanel";
 import { markGameOpened } from "./lib/openedGames";
 import ConfirmDialog from "./components/ConfirmDialog";
@@ -103,6 +104,8 @@ export default function App() {
     if (activeTab !== "library" && activeTab !== "results") setArrowSpot(false);
   }, [activeTab, finished, dismissFinished]);
   const mobile = useIsMobile();
+  /** Phone: the place beside the back button where a training session writes its name. */
+  const [backTitle, setBackTitle] = useState<HTMLDivElement | null>(null);
   // Settings open as an overlay over the current page (close: cross, click outside or Escape).
   const [settingsOpen, setSettingsOpen] = useState(false);
   /** Settings opened from “Régler mon pseudo”: the username field is highlighted. */
@@ -455,7 +458,7 @@ export default function App() {
       )}
 
       <div className="app-view" id="app-view" tabIndex={-1} data-tab={activeTab}>
-        {back && <BackBar label={back.label} onBack={back.go} covered={settingsOpen} />}
+        {back && <BackBar label={back.label} onBack={back.go} covered={settingsOpen} titleRef={setBackTitle} />}
         {activeTab === "library" && (
           <section className="library-view">
             {reviewSettings.backupReminder && <BackupReminder hasData={library.length > 0} />}
@@ -491,14 +494,16 @@ export default function App() {
         {trainingVisited && (
           <div hidden={activeTab !== "training"} style={activeTab === "training" ? { display: "contents" } : undefined}>
             <Suspense fallback={<TrainingSkeleton />}>
-              <TrainingCenter
-                active={activeTab === "training"}
-                sessionRequest={sessionRequest}
-                onBackChange={setTrainingBack}
-                onImport={openImportFromTraining}
-                onOpenPosition={openPositionFromTraining}
-                onOpenGame={openGameFromTraining}
-              />
+              <BackTitleSlot.Provider value={mobile && activeTab === "training" ? backTitle : null}>
+                <TrainingCenter
+                  active={activeTab === "training"}
+                  sessionRequest={sessionRequest}
+                  onBackChange={setTrainingBack}
+                  onImport={openImportFromTraining}
+                  onOpenPosition={openPositionFromTraining}
+                  onOpenGame={openGameFromTraining}
+                />
+              </BackTitleSlot.Provider>
             </Suspense>
           </div>
         )}
