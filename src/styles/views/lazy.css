@@ -856,7 +856,10 @@ body.arrow-dragging [data-piece][style*="grabbing"] { opacity: 0 !important; }
 .training-inspector-content .training-card-heading { margin-bottom:12px; }
 .training-inspector-content .training-card-heading h3,.training-inspector-content h3 { margin:0 0 5px; color:var(--c-text); font-size: var(--fs-m); }
 .training-inspector-content .training-card-heading p { margin:4px 0 0; line-height:1.5; }
-.training-queue { gap:6px; margin-top:8px; }
+.training-queue { gap:8px; margin-top:8px; }
+/* One spacing between the rows of every list: an opening's block and a theme or endgame group take the list's gap, with no margin of their own. */
+.training-queue > .opening-group { margin-bottom:0; }
+.theme-exercises > section.theme-group { margin-top:0; }
 .training-queue-item { padding:9px; }
 .training-queue-item strong { color:var(--c-text); font-size: var(--fs-s); line-height:1.4; }
 .training-queue-item span { font-size: var(--fs-s); }
