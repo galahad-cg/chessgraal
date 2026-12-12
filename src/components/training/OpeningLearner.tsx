@@ -46,6 +46,7 @@ import OpponentVary from "./OpponentVary";
 import MyTraining, { DrillEntry, type Scope } from "./MyTraining";
 import { favoriteId, loadFavorites, setTrapFavorites, toggleOpeningFavorite, toggleTrapFavorite, type OpeningFavorite } from "../../lib/favorites";
 import { SessionHeading } from "./SessionHeading";
+import { ExploreButton } from "./ExploreButton";
 
 type Color = "w" | "b";
 /** `sans`: the moves played since the start; `bookEnd`: number of half-moves at the end of theory (null while still in the book). */
@@ -432,6 +433,7 @@ allowDragging: userTurn,
         <SessionHeading
           title={followed ? openingName(followed) : L("L'adversaire varie son jeu", "The opponent varies his play")}
           subtitle={`${session.altTree ? L("Jeu varié", "Varied play") : variationLabel(session.variation)} · ${inBook ? L("théorie", "theory") : L("jeu libre", "free play")}`}
+          action={<ExploreButton fen={shownFen} orientation={orientation} />}
         />
         <CoachSays white={color === "w"} text={coach.text} tone={coach.tone} mood={coach.mood} reaction={mateReaction} />
         <div className="trap-practice">

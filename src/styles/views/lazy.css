@@ -595,6 +595,7 @@ body.arrow-dragging [data-piece][style*="grabbing"] { opacity: 0 !important; }
 .classification-dot.masked{opacity:.35}
 .review-live-inspector{padding:18px;display:flex;flex-direction:column;gap:14px}
 .live-inspector-heading{display:flex;align-items:center;justify-content:space-between;gap:14px;padding-bottom:13px;border-bottom:1px solid color-mix(in srgb, var(--c-text) 8%, transparent)}
+.live-inspector-heading>div:first-child{margin-right:auto}
 .live-inspector-heading h3{font-size: var(--fs-2xl);letter-spacing:-.4px;margin:5px 0 0;color:var(--c-text)}
 @media (max-width: 1000px), (--phone-touch) {.review-live-workspace{grid-template-columns:minmax(0,1fr)}.review-live-board{width:min(100%,620px)}.review-live-inspector{display:grid;grid-template-columns:1fr 1fr;align-items:start}.live-inspector-heading{grid-column:1/-1}}
 @media (max-width: 650px), (--phone-touch) {.review-live-inspector{display:flex;padding:13px}.review-live-controls{grid-template-columns:32px minmax(0,1fr) 32px;gap:4px}.review-live-controls button{height:32px}.review-live-controls > span{font-size: var(--fs-s)}}
@@ -2218,7 +2219,7 @@ button.step-button:not(#_):disabled { opacity: .35; cursor: not-allowed; }
   :is(.back-bar-button, .close-button):active { background: var(--app-surface-2); }
   .back-bar-button { margin-left: -10px; }
   /* The chevron itself starts on the column’s 8 px edge, like the player names and the session count on the other side (centred in its 44 px box, it sat 19 px in). The title follows it. */
-  .back-bar-button:not(.settings-overlay *) { justify-content: flex-start; padding-left: 1px; margin-right: -11px; }
+  .back-bar-button:not(.heading-action, .settings-overlay *) { justify-content: flex-start; padding-left: 1px; margin-right: -11px; }
   /* In the settings drawer the bare cross lines up with the accordion chevrons below it (their centre is 16 px from the edge), not with its own 44 px box. */
   .settings-overlay .close-button { margin-right: -6px; }
   .settings-overlay .back-bar .back-bar-button { margin-left: -6px; }
@@ -2677,7 +2678,12 @@ button.step-button:not(#_):disabled { opacity: .35; cursor: not-allowed; }
 /* A session's name beside the back button (phone only: the slot is filled there alone), on two short lines. */
 /* The name lets taps through: it overlaps the right of the back button’s 44 px target, which must stay whole. */
 .back-bar-title { display: flex; flex: 1; align-items: center; gap: 8px; min-width: 0; margin-top: 6px; pointer-events: none; }
-.back-bar .back-bar-title .heading-action { flex: none; margin: -6px 0; pointer-events: auto; }
+/* Explore mirrors the back chevron: same 44 px target, glyph on the 8 px edge of the other side, at this one place on every training screen. */
+.back-bar:has(.heading-action) { position: relative; }
+.back-bar .back-bar-title .heading-action { position: absolute; z-index: 5; top: 0; right: 0; justify-content: flex-end; margin: 0; padding: 0 7px 0 0; pointer-events: auto; }
+.app-shell:has(.back-bar .heading-action) .back-bar-title { margin-right: 30px; }
+/* The series’ round badge then moves left of it. */
+.app-shell:has(.back-bar .heading-action) .exercise-panel-workspace .inspector-session { right: calc((100vw - var(--col-w, 100vw)) / 2 + var(--edge, 8px) + 30px); }
 /* A series’ round badge sits at the right end of the same band. */
 .app-shell:has(.inspector-session) .back-bar-title { margin-right: 108px; }
 .trap-heading > .heading-action { align-self: center; flex: none; margin-left: auto; }

@@ -62,6 +62,7 @@ import { rememberReminderWeakness, resyncTrainingReminder } from "../../lib/trai
 import { SegmentedControl } from "../SegmentedControl";
 import { SessionStrip, SessionStripSlot } from "./SessionStrip";
 import { DrillPlayerSlots } from "./DrillStage";
+import { OpenPositionContext } from "./ExploreButton";
 
 const FOCUS_ICON: Record<string, typeof Crown> = { endgame: Crown, opening: BookOpen };
 
@@ -503,7 +504,7 @@ function TrainingCenter({ active = true, sessionRequest = null, onOpenGame, onBa
     } else if (shownTab === "openings") {
       tabContent = <OpeningLearner stage={calcStage} busy={Boolean(activeMove)} focus={learnFocus} autoStart={autoStart && autoStart !== "traps" ? autoStart : null} onStarted={autoStarted} onBack={setTrainerBack} onRunChange={setLearningRun} />;
     } else if (shownTab === "traps") {
-      tabContent = <TrapTrainer stage={calcStage} busy={Boolean(activeMove)} autoStart={autoStart === "traps"} onStarted={autoStarted} onBack={setTrainerBack} onOpenPosition={onOpenPosition} onRunChange={setLearningRun} />;
+      tabContent = <TrapTrainer stage={calcStage} busy={Boolean(activeMove)} autoStart={autoStart === "traps"} onStarted={autoStarted} onBack={setTrainerBack} onRunChange={setLearningRun} />;
     } else if (shownTab === "diagnostic") {
       tabContent = <DiagnosticPanel
         diagnosis={diagnosis}
@@ -683,7 +684,7 @@ function TrainingCenter({ active = true, sessionRequest = null, onOpenGame, onBa
   const lastOfSession = sessionActive && !detour && sessionIndex >= sessionItems.length - 1;
   // During the step-by-step calculation, only the loader is mounted: the first full render happens once the data is ready.
   if (stage < LAST_STAGE) return <TrainingSkeleton />;
-  return <section ref={centerRef} className={`training-center${activeMove ? " is-exercising" : ""}`}>
+  return <OpenPositionContext.Provider value={onOpenPosition ?? null}><section ref={centerRef} className={`training-center${activeMove ? " is-exercising" : ""}`}>
     {confirmAbandon && (
       <ConfirmDialog title={t("training.abandonTitle")} confirmLabel={t("training.abandonConfirm")} onConfirm={abandonPaused} onCancel={() => setConfirmAbandon(null)}>
         <p>{t("training.abandonBody", { count: leftIn(confirmAbandon) })}</p>
@@ -748,7 +749,7 @@ function TrainingCenter({ active = true, sessionRequest = null, onOpenGame, onBa
         {sessionBank && (workshopKind === "puzzle" || workshopKind === "endgame") && <div className="training-home-actions"><button type="button" className="primary-button" onClick={() => { const kind = workshopKind; const moves = kind === "puzzle" ? puzzleMoves() : endgameMoves(); setSessionFinished(null); if (moves.length) launchBankSession(moves, kind); }}><RotateCcw size={16} aria-hidden="true" />{L("Rejouer", "Replay")} · {workshopKind === "puzzle" ? PUZZLE_SESSION_SIZE : ENDGAME_SESSION_SIZE}</button></div>}
       </>}
     </SessionSummaryDialog>}
-  </section>;
+  </section></OpenPositionContext.Provider>;
 }
 
 /** Memoised: kept mounted behind the other tabs, it does not follow App's re-renders (every move in the Review). */

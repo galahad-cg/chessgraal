@@ -34,6 +34,7 @@ import { loadTrapProgress, recordTrapResult } from "../../lib/traps";
 import { paradeNote, trapText } from "../../lib/trapsEn";
 import { DRILL_ROUNDS, acceptedMoves, drawRound, drillItems, drillSummary, isSprung, opponentMove, retarget, roundOver, roundTree, trapDrillItems, varyRound, type DrillItem, type DrillRound } from "../../lib/drill";
 import { SessionHeading } from "./SessionHeading";
+import { ExploreButton } from "./ExploreButton";
 
 /** Delay before the opponent's reply, to let the move just played be seen. */
 const REPLY_DELAY_MS = 650;
@@ -333,6 +334,7 @@ allowDragging: userTurn,
       <SessionHeading
         title={scope === "mine-openings" ? L("Ouvertures", "Openings") : scope === "mine" ? L("Mes favoris", "My favourites") : L("Pièges", "Traps")}
         subtitle={scope === "mine-openings" || scope === "mine-traps" ? L("Mes favoris", "My favourites") : undefined}
+        action={<ExploreButton fen={shownFen} orientation={orientation} />}
       />
       <CoachSays white={color === "w"} text={coach.text} tone={coach.tone} mood={coach.mood} reaction={mateReaction} />
       <div className="trap-practice">

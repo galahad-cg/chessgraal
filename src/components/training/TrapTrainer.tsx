@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import { DrillStage } from "./DrillStage";
-import { Compass, Play, RotateCcw } from "lucide-react";
+import { Play, RotateCcw } from "lucide-react";
 import QueueRowOpen from "./QueueRowOpen";
 import { Chessboard } from "react-chessboard";
 import InspectorTabs from "../InspectorTabs";
@@ -35,6 +35,7 @@ import { useSettledFavorites } from "../../hooks/useSettledFavorites";
 import MyTraining, { DrillEntry, type Scope } from "./MyTraining";
 import { loadFavorites, toggleTrapFavorite } from "../../lib/favorites";
 import { SessionHeading } from "./SessionHeading";
+import { ExploreButton } from "./ExploreButton";
 
 type Mode = "learn" | "practice";
 /** `line`: the line in progress (the trap's, or its variation once the opponent has varied); `varied`: the variation reply played, if any; `switched`: another line was chosen in discovery; `planned`: the variation drawn for this practice run (null: the main line). */
@@ -49,7 +50,7 @@ const camp = (side: "w" | "b") => (side === "w" ? L("Blancs", "White") : L("Noir
 
 /** Opening traps: we discover the line, then replay White's moves from memory (Black replies on its own). `stage`: location of the shared board. */
 
-export default function TrapTrainer({ stage = null, busy = false, autoStart = false, onStarted, onBack, onOpenPosition, onRunChange }: { stage?: HTMLElement | null; busy?: boolean; /** The hub asks for a mixed series of traps to start straight away; `onStarted` says the request was taken. */ autoStart?: boolean; onStarted?: () => void; onBack?: (back: { label: string; go: () => void } | null) => void; onOpenPosition?: (fen: string, flipped: boolean) => void; onRunChange?: (running: boolean) => void }) {
+export default function TrapTrainer({ stage = null, busy = false, autoStart = false, onStarted, onBack, onRunChange }: { stage?: HTMLElement | null; busy?: boolean; /** The hub asks for a mixed series of traps to start straight away; `onStarted` says the request was taken. */ autoStart?: boolean; onStarted?: () => void; onBack?: (back: { label: string; go: () => void } | null) => void; onRunChange?: (running: boolean) => void }) {
   const settings = useSettings();
   const pieces = useMemo(() => boardPiecesForTheme(settings.pieceTheme), [settings.pieceTheme]);
   const [progress, setProgress] = useState(loadTrapProgress);
@@ -241,10 +242,6 @@ export default function TrapTrainer({ stage = null, busy = false, autoStart = fa
     const discoveryText = chosen.note ?? `${lead} ${L("Parade : ", "Defence: ")}${trapText(trap).defence}`;
     // The parade is said once, when the trap opens: it stays written, but is not repeated from line to line.
     const discoverySpeech = chosen.note ?? (session.switched ? lead : discoveryText);
-    // Free exploration: the displayed position opens in the Position view (any move, Stockfish lines, editing). Not during a practice run.
-    const explore = onOpenPosition && (!practicing || finished) && (
-      <button type="button" className="back-bar-button heading-action" aria-label={L("Explorer", "Explore")} title={L("Explorer : ouvrir cette position dans l’onglet Position (autres coups, lignes de Stockfish)", "Explore: open this position in the Position tab (other moves, Stockfish lines)")} onClick={() => onOpenPosition(shownFen, trap.side === "b")}><Compass size={18} aria-hidden="true" /></button>
-    );
     // The chips under the board say what the screen does: practise (on arrival), or walk through one of the lines.
     const chooseMode = (key: string) => {
       if (key !== "practice") chooseLine(key);
@@ -261,7 +258,7 @@ export default function TrapTrainer({ stage = null, busy = false, autoStart = fa
     return (
       <div className="theme-exercises calc-session trap-session trap-lines">
         <DrillStage stage={stage} board={board} fen={shownFen} orientation={orientation} />
-        <SessionHeading title={trapText(trap).name} subtitle={goalLabel(trap)} action={explore} />
+        <SessionHeading title={trapText(trap).name} subtitle={goalLabel(trap)} action={<ExploreButton fen={shownFen} orientation={orientation} />} />
 
         <ChoiceChips
           className="trap-line-chips"
