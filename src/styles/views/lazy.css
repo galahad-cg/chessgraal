@@ -1724,13 +1724,13 @@ details.settings-column[open]::details-content { block-size: auto; }
   .exercise-panel-workspace:not(.training-home) .training-inspector-content { scrollbar-gutter: auto; scrollbar-width: none; }
   .exercise-panel-workspace:not(.training-home) .training-inspector .inspector-session, .exercise-panel-workspace .training-inspector:has(.drill-session) .inspector-session { position: absolute; z-index: 1; top: 0; left: 14px; right: 14px; height: 49px; display: flex; flex-direction: row; align-items: center; gap: 12px; width: auto; margin: 0; pointer-events: none; }
 }
-/* “Exercise N/M · Level X” pill and its gauge on one row, same look on phone and computer. */
+/* “Exercise N/M” and its gauge on one row, same look on phone and computer: plain muted text, a secondary piece of information. */
 .exercise-panel-workspace .training-inspector .inspector-session > div:first-child { flex: 0 1 auto; min-width: 0; }
-.exercise-panel-workspace .training-inspector .inspector-session strong { padding: 3px 10px 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; box-shadow: none; }
-.exercise-panel-workspace .training-inspector .inspector-session .session-wording { display: inline; margin-inline: 2px 4px; color: var(--c-text2); font-size: var(--fs-s); font-weight: 700; }
+.exercise-panel-workspace .training-inspector .inspector-session strong { padding: 3px 0 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; box-shadow: none; }
+.exercise-panel-workspace .training-inspector .inspector-session .session-wording { display: inline; margin-right: 4px; color: var(--c-mut); font-size: var(--fs-s); font-weight: 600; }
 .exercise-panel-workspace .training-inspector .inspector-session .training-session-progress { flex: 1 1 auto; margin: 0; }
 .exercise-panel-workspace .inspector-session > div:first-child { display: block; }
-.exercise-panel-workspace .inspector-session strong { display: flex; align-items: baseline; justify-content: center; gap: 1px; padding: 2px 0 3px; border: 1px solid var(--c-acc-line, rgba(110, 160, 255, .45)); border-radius: var(--radius-pill); background: var(--c-acc-soft, rgba(110, 160, 255, .16)); box-shadow: 0 2px 8px rgba(0, 0, 0, .35); font-variant-numeric: tabular-nums; line-height: 1; }
+.exercise-panel-workspace .inspector-session strong { display: flex; align-items: baseline; justify-content: center; gap: 1px; padding: 2px 0 3px; border: 0; background: none; font-variant-numeric: tabular-nums; line-height: 1; }
 /* Desktop: the other controls share the rest of the row equally. */
 .training-inspector-content .exercise-actions button:not(.exercise-back, .step-button) { flex: 1 1 auto; }
 @media (--desktop) {
@@ -1747,8 +1747,8 @@ details.settings-column[open]::details-content { block-size: auto; }
   .exercise-panel-workspace .training-inspector-content .exercise-actions.is-finished > button { white-space: nowrap; }
   .exercise-panel-workspace .training-inspector-content .exercise-actions.is-finished > button.primary-button { padding-inline: 16px; }
 }
-.exercise-panel-workspace .inspector-session .session-now { color: var(--c-strong); font-size: var(--fs-m); font-weight: 850; }
-.exercise-panel-workspace .inspector-session .session-total { color: var(--c-text2); font-size: var(--fs-s); font-weight: 700; }
+.exercise-panel-workspace .inspector-session .session-now { color: var(--c-text); font-size: var(--fs-s); font-weight: 700; }
+.exercise-panel-workspace .inspector-session .session-total { color: var(--c-mut); font-size: var(--fs-s); font-weight: 600; }
 .exercise-panel-workspace .inspector-session .session-wording { display: none; }
 .exercise-panel-workspace .inspector-session .training-session-progress { display: block; flex: 0 0 4px; min-width: 0; height: 4px; margin: 0 6px; border-radius: 2px; overflow: hidden; background: color-mix(in srgb, var(--c-text) 20%, transparent); }
 .exercise-panel-workspace .inspector-session .training-session-progress i { display: block; height: 100%; border-radius: 2px; background: var(--c-acc, var(--c-acc-text, #8ab4ff)); }
