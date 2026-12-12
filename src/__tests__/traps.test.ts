@@ -16,6 +16,14 @@ describe("pièges d'ouverture", () => {
     });
   }
 
+  // The drill compares the user's move with the line's text: a suffix or a capture sign that does not match refuses it.
+  it("writes every playable line in the exact notation of chess.js", () => {
+    for (const trap of TRAPS) {
+      const lines = [trap.moves, ...(trap.variants ?? []).map((variant) => variantLine(trap, variant)), ...(trap.parades ?? []).map((parade) => paradeLine(trap, parade))];
+      for (const line of lines) expect(lineSteps(line).map((step) => step.san), trap.id).toEqual([...line]);
+    }
+  });
+
   it("chaque variante de l'adversaire est légale, diffère de la ligne principale et finit comme annoncé", () => {
     const all = TRAPS.flatMap((trap) => (trap.variants ?? []).map((variant) => ({ trap, variant })));
     expect(all.length).toBeGreaterThan(20);
