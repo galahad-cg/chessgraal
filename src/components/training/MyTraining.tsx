@@ -65,7 +65,7 @@ function newRound(families: readonly BookFamily[], number: number, previousId: s
 /** What the round was, told once it is over. */
 const roundName = ({ round, sans }: Play) => (round.item.kind === "trap" ? trapText(round.item.trap).name : openingName(nameAt(roundTree(round), sans) ?? round.item.favorite.family));
 
-/** Entry to the series, at the top of the Openings and Traps lists: the first button plays the favourites of this tab, “Openings and traps” both kinds. */
+/** Entry to the series, at the top of the Openings and Traps lists: the first button plays the favourites of this tab, “My favourites” both kinds. */
 export function DrillEntry({ favorites, kind, busy, onStart, vary = false, onVary }: { favorites: Favorites; kind: "openings" | "traps"; busy: boolean; onStart: (scope: Scope) => void; vary?: boolean; onVary?: (next: boolean) => void }) {
   const count = favorites.openings.length + favorites.traps.length;
   const own = favorites[kind].length;
@@ -88,8 +88,8 @@ export function DrillEntry({ favorites, kind, busy, onStart, vary = false, onVar
         </div>
         <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
           {/* On a phone the workshop hub is not on screen: the series stay reachable from the card (on a large display the hub launches them). */}
-          <button type="button" className="drill-mobile-only primary-button" disabled={busy} onClick={() => onStart("mine")}><Star size={16} aria-hidden="true" />{L("Mes favoris", "My favourites")}</button>
-          {own > 0 && <button type="button" className="drill-mobile-only secondary-button" disabled={busy} onClick={() => onStart(ownScope)}><Play size={16} aria-hidden="true" />{kind === "openings" ? L("Ouvertures", "Openings") : L("Pièges", "Traps")}</button>}
+          {own > 0 && <button type="button" className="drill-mobile-only primary-button" disabled={busy} onClick={() => onStart(ownScope)}><Play size={16} aria-hidden="true" />{kind === "openings" ? L("Ouvertures", "Openings") : L("Pièges", "Traps")}</button>}
+          <button type="button" className={`drill-mobile-only ${own > 0 ? "secondary-button" : "primary-button"}`} disabled={busy} onClick={() => onStart("mine")}><Star size={16} aria-hidden="true" />{L("Mes favoris", "My favourites")}</button>
         </div>
         {kind === "openings" && own > 0 && onVary && <OpponentVary value={vary} onChange={onVary} />}
         {!own && <p className="training-footnote drill-desktop-note" style={{ flex: "1 1 100%" }}>{kind === "openings" ? L("Aucune ouverture en favori : touche l’étoile d’une ouverture pour la retrouver ici. Tes pièges favoris se lancent depuis “Mes favoris”.", "No favourite opening yet: tap an opening’s star to find it here. Your favourite traps start from “My favourites”.") : L("Aucun piège en favori : touche l’étoile d’un piège pour le retrouver ici. Tes ouvertures favorites se lancent depuis “Mes favoris”.", "No favourite trap yet: tap a trap’s star to find it here. Your favourite openings start from “My favourites”.")}</p>}
