@@ -295,7 +295,7 @@ export default function ExercisePanel({
 
   const inspectorContent = (
     <div className="exercise-inspector-body">
-      <ExerciseHeading move={move} difficulty={difficulty} inMateSequence={inMateSequence} autoAdvance={autoAdvance} heading={sessionHeading} done={finished || solved} onClose={onClose} />
+      <ExerciseHeading move={move} difficulty={difficulty} inMateSequence={inMateSequence} autoAdvance={autoAdvance} heading={sessionHeading} onClose={onClose} />
       <ExerciseActions
         containerRef={actionsRef}
         mobile={mobile}
