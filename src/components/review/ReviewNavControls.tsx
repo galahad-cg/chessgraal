@@ -1,5 +1,5 @@
 import type { ComponentProps, Ref } from "react";
-import { CornerUpLeft, FileText } from "lucide-react";
+import { Undo2, FileText } from "lucide-react";
 import MoveStrip, { MoveStripBar } from "../MoveStrip";
 import LineNavBar from "./LineNavBar";
 import ClassificationIcon from "./ClassificationIcon";
@@ -79,7 +79,7 @@ export default function ReviewNavControls({
 }) {
   const cueNext = useFirstStepCue(lineLength !== null, candidates.ply <= 0);
   const lineBack = (
-    <button type="button" className="strip-return" title={tr("rv.withBackspace", { label: tr("rv.leaveLine") })} aria-label={tr("rv.leaveLine")} aria-keyshortcuts="Backspace" onClick={() => (lineLength !== null ? candidates.exitLine() : exploration.reset())}><CornerUpLeft size={20} aria-hidden="true" /></button>
+    <button type="button" className="strip-return" title={tr("rv.withBackspace", { label: tr("rv.leaveLine") })} aria-label={tr("rv.leaveLine")} aria-keyshortcuts="Backspace" onClick={() => (lineLength !== null ? candidates.exitLine() : exploration.reset())}><Undo2 size={20} aria-hidden="true" /></button>
   );
   const previous = { disabled: backBlocked, onStep: () => step(-1), repeat: () => step(-1, true) };
   if (lineStrip && lineLength !== null) {

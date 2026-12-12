@@ -3,8 +3,9 @@ import { prefersReducedMotion } from "../../lib/mobile";
 import { FRESH_MS, LifeReactionContext } from "../review/GalahadReactions";
 import { MATE_CLAC_MS } from "../../lib/boardSound";
 import { createPortal } from "react-dom";
-import { Play, RotateCcw, X } from "lucide-react";
+import { ChevronDown, Play, RotateCcw, X } from "lucide-react";
 import { useSettings } from "../../hooks/useSettings";
+import { useMoreBelow } from "./useMoreBelow";
 import { glossarySegments, type GlossaryEntry } from "../../lib/glossary";
 import { avatarHintSeen, markAvatarHintSeen } from "../../lib/coachHint";
 import { frenchSan } from "../../lib/reviewFormat";
@@ -503,6 +504,7 @@ let lastTextBubbleSize: { width: number; height: number } | null = null;
 export function CoachBubble({ bare = false, keepSize = false, silent = false, tone = "neutral", verdict, typing = false, asleep: sleeping = false, avatarStyle = "merlin", white = false, mood, speech, lateSpeech, avatarAction, remember = false, children }: { /** Avatar alone, no bubble at all (nothing to say yet). */ bare?: boolean; /** The bubble without text (dots) keeps the size of the last bubble that had some. */ keepSize?: boolean; tone?: CoachTone; verdict?: string | null; typing?: boolean; asleep?: boolean; avatarStyle?: CoachStyle; white?: boolean; mood?: CoachMood; /** Galahad reacts without a word: the bubble stays, with resting dots in place of the text. */ silent?: boolean; speech?: string; lateSpeech?: string; avatarAction?: CoachAvatarAction; remember?: boolean; children?: ReactNode }) {
   const { coachVoice } = useSettings();
   const bubbleRef = useRef<HTMLDivElement>(null);
+  useMoreBelow(bubbleRef);
   const holdsSize = silent || bare || (keepSize && typing);
   useEffect(() => {
     const el = bubbleRef.current;
@@ -677,6 +679,7 @@ export function CoachBubble({ bare = false, keepSize = false, silent = false, to
         ) : typing ? (
           <span className="coach-typing" role="status" aria-label={L("Analyse en cours", "Analysis in progress")}><i /><i /><i /></span>
         ) : <RememberRead.Provider value={remember}><TypingHeld.Provider value={held}><TypingSkips.Provider value={skips}><TypingReport.Provider value={reportWriting}>{children}</TypingReport.Provider></TypingSkips.Provider></TypingHeld.Provider></RememberRead.Provider>}
+        <span className="coach-more-below" aria-hidden="true"><span><ChevronDown size={14} strokeWidth={2.75} /></span></span>
       </div>
     </div>
   );

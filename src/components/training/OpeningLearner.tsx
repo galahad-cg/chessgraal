@@ -45,6 +45,8 @@ import { favoriteLines, openingToReview, reachableTraps } from "../../lib/drill"
 import OpponentVary from "./OpponentVary";
 import MyTraining, { DrillEntry, type Scope } from "./MyTraining";
 import { favoriteId, loadFavorites, setTrapFavorites, toggleOpeningFavorite, toggleTrapFavorite, type OpeningFavorite } from "../../lib/favorites";
+import { SessionHeading } from "./SessionHeading";
+import { ExploreButton } from "./ExploreButton";
 
 type Color = "w" | "b";
 /** `sans`: the moves played since the start; `bookEnd`: number of half-moves at the end of theory (null while still in the book). */
@@ -424,16 +426,15 @@ allowDragging: userTurn,
     const stripItems = lineStripItems(steps.map((step) => step.san), { view, onSelect: inBook ? () => {} : (next) => setSession({ ...session, view: next === steps.length ? null : next }) });
     const status = !atEnd
       ? (userTurn ? L("Retour en arrière : essaie un autre coup", "Stepped back: try another move") : L("Coups précédents", "Earlier moves"))
-      : finished ? "" : userTurn ? (inBook ? L(`Coup ${Math.floor(session.sans.length / 2) + 1} : joue la théorie`, `Move ${Math.floor(session.sans.length / 2) + 1}: play the book`) : L("À toi de jouer", "Your move")) : L("L'adversaire joue…", "Your opponent is playing…");
+      : finished ? "" : userTurn ? (inBook ? L(`Coup ${Math.floor(session.sans.length / 2) + 1} : joue la théorie`, `Move ${Math.floor(session.sans.length / 2) + 1}: play the book`) : "\u00a0") : L("L'adversaire joue…", "Your opponent is playing…");
     return (
       <div className="theme-exercises calc-session trap-session opening-session">
         <DrillStage stage={stage} board={board} fen={shownFen} orientation={orientation} />
-        <div className="training-card-heading trap-heading">
-          <div>
-            <h3>{followed ? openingName(followed) : L("L'adversaire varie son jeu", "The opponent varies his play")}</h3>
-            <p>{L("tu joues les ", "you play ")}{camp(color)} · {session.altTree ? L("jeu varié", "varied play") : variationLabel(session.variation)} · {inBook ? L("théorie", "theory") : L("jeu libre", "free play")}</p>
-          </div>
-        </div>
+        <SessionHeading
+          title={followed ? openingName(followed) : L("L'adversaire varie son jeu", "The opponent varies his play")}
+          subtitle={`${session.altTree ? L("Jeu varié", "Varied play") : variationLabel(session.variation)} · ${inBook ? L("théorie", "theory") : L("jeu libre", "free play")}`}
+          action={<ExploreButton fen={shownFen} orientation={orientation} />}
+        />
         <CoachSays white={color === "w"} text={coach.text} tone={coach.tone} mood={coach.mood} reaction={mateReaction} />
         <div className="trap-practice">
           {status && <p className="calc-hint">{status}</p>}

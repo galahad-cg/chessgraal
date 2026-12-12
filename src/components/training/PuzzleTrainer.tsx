@@ -14,7 +14,8 @@ import { duePuzzleCount, loadPuzzles, loadPuzzleState, pickPuzzles, puzzleToMove
 type Props = {
   /** A session is in progress: another cannot be started. */
   busy: boolean;
-  onStart: (moves: ReviewMove[]) => void;
+  /** `name`: the theme picked, shown as the session's title. */
+  onStart: (moves: ReviewMove[], name?: string) => void;
   /** Location of the tab's board, lent to the time trial. */
   stage?: HTMLElement | null;
   onBack?: (back: { label: string; go: () => void } | null) => void;
@@ -62,7 +63,7 @@ export default function PuzzleTrainer({ busy, onStart, stage = null, onBack, tim
     const fresh = loadPuzzleState();
     setState(fresh);
     const moves = pickPuzzles(puzzles, fresh, { theme, missed: missedSignals(loadThreatReading().log) }).flatMap((puzzle) => puzzleToMove(puzzle) ?? []);
-    if (moves.length) onStart(moves);
+    if (moves.length) onStart(moves, theme ? labelOf(theme) : undefined);
   }
 
   const query = plain(search.trim());

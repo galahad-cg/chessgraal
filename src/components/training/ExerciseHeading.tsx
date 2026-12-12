@@ -1,21 +1,25 @@
 import { X } from "lucide-react";
 import { L } from "../../lib/hints/core";
-import { ENDGAME_FAMILIES, ENDGAME_GOAL_LABELS } from "../../lib/endgames";
+import { ENDGAME_GOAL_LABELS } from "../../lib/endgames";
 import type { ReviewMove } from "../../lib/types";
+import { SessionHeading } from "./SessionHeading";
+import { ExploreButton } from "./ExploreButton";
 
-/** Top of the exercise panel: the level eyebrow with “Fermer” outside a session, or the identity of a problem or endgame session. */
-export default function ExerciseHeading({ move, difficulty, inMateSequence, autoAdvance, done, onClose }: {
+/** Top of the exercise panel: the level eyebrow with “Fermer” outside a session, or the identity of the running session. */
+export default function ExerciseHeading({ move, difficulty, inMateSequence, autoAdvance, heading, onClose, fen, orientation }: {
   move: ReviewMove;
   difficulty: number;
   inMateSequence: boolean;
   autoAdvance: boolean;
-  /** Finished or solved: the session identity drops “À toi de jouer”. */
-  done: boolean;
+  heading?: { title: string; subtitle?: string };
   onClose: () => void;
+  /** Position on the board and side at the bottom, for the exploration button. */
+  fen: string;
+  orientation: "white" | "black";
 }) {
   return (
     <>
-      {(inMateSequence || !autoAdvance) && (
+      {!heading && (inMateSequence || !autoAdvance) && (
         <div className="live-inspector-heading">
           <div>
             <span className="review-eyebrow">{move.repertoire ? L("RÉPERTOIRE", "REPERTOIRE") : inMateSequence ? (move.puzzle ? L("PROBLÈME", "PUZZLE") : L("MAT FORCÉ", "FORCED MATE")) : move.puzzle ? `${L("PROBLÈME", "PUZZLE")} ${move.puzzle.rating}` : move.endgame ? `${L("FINALE", "ENDGAME")} · ${ENDGAME_GOAL_LABELS[move.endgame.goal].toUpperCase()}` : `${L("NIVEAU", "LEVEL")} ${difficulty}`}</span>
@@ -24,20 +28,16 @@ export default function ExerciseHeading({ move, difficulty, inMateSequence, auto
           {!autoAdvance && (
             <button type="button" className="tertiary-button" onClick={onClose}><X size={16} aria-hidden="true" />{L("Fermer", "Close")}</button>
           )}
+          {/* Last, so it keeps the right edge as under every other heading. */}
+          <ExploreButton fen={fen} orientation={orientation} />
         </div>
       )}
-      {/* Problem and endgame sessions: same anatomy as the opening and trap panels (Galahad, then name, then state, then the actions). The title never gives away the motif or the idea. */}
-      {autoAdvance && !inMateSequence && (move.puzzle || move.endgame) && (
+      {/* Every session: same anatomy as the opening and trap panels (Galahad, then name, then the actions). The title never gives away the motif or the idea. */}
+      {heading && (
         <div className="theme-exercises session-identity">
-          {/* Empty slot of the move strip (openings and traps have one): the name and the buttons then sit at the same height in the four workshops. */}
+          {/* Empty slot of the move strip (openings and traps have one): the name and the buttons then sit at the same height in every session. */}
           <div className="trap-practice-bar" aria-hidden="true" />
-          <div className="training-card-heading trap-heading">
-            <div>
-              <h3>{move.puzzle ? L("Problème tactique", "Tactical puzzle") : (ENDGAME_FAMILIES.find((family) => family.id === move.endgame!.family)?.label ?? L("Finale", "Endgame"))}</h3>
-              <p>{move.puzzle ? `${move.puzzle.rating} · ` : `${L("objectif : ", "goal: ")}${move.endgame!.goal === "win" ? L("gagner", "win") : L("annuler", "draw")} · `}{L("tu joues les ", "you play ")}{move.color === "w" ? L("Blancs", "White") : L("Noirs", "Black")}</p>
-            </div>
-          </div>
-          {!done && <p className="calc-hint">{L("À toi de jouer", "Your move")}</p>}
+          <SessionHeading title={heading.title} subtitle={heading.subtitle} action={<ExploreButton fen={fen} orientation={orientation} />} />
         </div>
       )}
     </>

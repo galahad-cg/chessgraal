@@ -3,6 +3,8 @@ import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, 
 import { Chess } from "chess.js";
 import { soundKindForMove, type BoardSoundKind } from "../lib/boardSound";
 import { matedKingSquare } from "../lib/exerciseSequence";
+import { useMateReaction } from "../hooks/useMateReaction";
+import { LifeReactionContext } from "./review/GalahadReactions";
 import { ARROW_COLORS, checkSquareStyles, interactionSquareStyles, mergeSquareStyles, threatSquareStyles } from "../lib/lastMove";
 import { nextLineArrow } from "../lib/lineArrow";
 import { useLineEndMoves } from "../hooks/useLineEndMoves";
@@ -121,6 +123,7 @@ export default function PositionView({ depth, playBoardSound }: PositionViewProp
   });
   // Square of the mated king of the displayed position (“#” badge like the Review's verdicts).
   const matedKing = useMemo(() => matedKingSquare(shownFen), [shownFen]);
+  const mateReaction = useMateReaction(Boolean(matedKing) && playing, shownFen, orientation === "white" ? "w" : "b");
 
   const editable = !candidates.lineFen;
   const current: FenParts = parts ?? parseFenParts(EMPTY_FEN)!;
@@ -578,7 +581,7 @@ export default function PositionView({ depth, playBoardSound }: PositionViewProp
                 {mobile ? (
                   <div className="position-moves position-edit-moves"><MoveStripBar label={t("position.tabEdit")} items={[]} leading={editMenu} trailing={<>{undoButton}{eraserButton}</>} /></div>
                 ) : (
-                  <div className="position-edit-bar"><div className="position-edit-tools">{eraserButton}{undoButton}</div>{editMenu}</div>
+                  <div className="position-edit-bar"><div className="position-edit-tools">{undoButton}{eraserButton}</div>{editMenu}</div>
                 )}
                 <p className="inspector-muted position-tool-hint">
                   {tool === ERASE_TOOL ? t("position.hintErase") : toolLetter ? t("position.hintPlace") : t("position.hintChoose")}
@@ -594,7 +597,7 @@ export default function PositionView({ depth, playBoardSound }: PositionViewProp
                 {analysing && <CandidateExplorer fen={fen ?? START_FEN} candidates={candidates} />}
                 {/* Without Galahad: the opening name is written in his place (above the board). */}
                 {openingInSlot && <p className="position-opening position-opening-slot">{gameOpening}</p>}
-                {coachShown && <PositionCoach info={coachInfo} thinking={candidates.loading} coachStyle={coachStyle} white={(fen ?? START_FEN).split(" ")[1] === "w"} avatarAction={avatarAction} opening={openingByCoach ? gameOpening : null} tablebase={playedNow ? { fen: playedNow.fenBefore, playedUci: playedNow.uci } : { fen: fen ?? START_FEN }} />}
+                {coachShown && <LifeReactionContext.Provider value={mateReaction}><PositionCoach info={coachInfo} thinking={candidates.loading} coachStyle={coachStyle} white={(fen ?? START_FEN).split(" ")[1] === "w"} avatarAction={avatarAction} opening={openingByCoach ? gameOpening : null} tablebase={playedNow ? { fen: playedNow.fenBefore, playedUci: playedNow.uci } : { fen: fen ?? START_FEN }} /></LifeReactionContext.Provider>}
                   </>
                 )}
                 </>

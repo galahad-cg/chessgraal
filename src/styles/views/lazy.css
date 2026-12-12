@@ -595,6 +595,7 @@ body.arrow-dragging [data-piece][style*="grabbing"] { opacity: 0 !important; }
 .classification-dot.masked{opacity:.35}
 .review-live-inspector{padding:18px;display:flex;flex-direction:column;gap:14px}
 .live-inspector-heading{display:flex;align-items:center;justify-content:space-between;gap:14px;padding-bottom:13px;border-bottom:1px solid color-mix(in srgb, var(--c-text) 8%, transparent)}
+.live-inspector-heading>div:first-child{margin-right:auto}
 .live-inspector-heading h3{font-size: var(--fs-2xl);letter-spacing:-.4px;margin:5px 0 0;color:var(--c-text)}
 @media (max-width: 1000px), (--phone-touch) {.review-live-workspace{grid-template-columns:minmax(0,1fr)}.review-live-board{width:min(100%,620px)}.review-live-inspector{display:grid;grid-template-columns:1fr 1fr;align-items:start}.live-inspector-heading{grid-column:1/-1}}
 @media (max-width: 650px), (--phone-touch) {.review-live-inspector{display:flex;padding:13px}.review-live-controls{grid-template-columns:32px minmax(0,1fr) 32px;gap:4px}.review-live-controls button{height:32px}.review-live-controls > span{font-size: var(--fs-s)}}
@@ -856,7 +857,10 @@ body.arrow-dragging [data-piece][style*="grabbing"] { opacity: 0 !important; }
 .training-inspector-content .training-card-heading { margin-bottom:12px; }
 .training-inspector-content .training-card-heading h3,.training-inspector-content h3 { margin:0 0 5px; color:var(--c-text); font-size: var(--fs-m); }
 .training-inspector-content .training-card-heading p { margin:4px 0 0; line-height:1.5; }
-.training-queue { gap:6px; margin-top:8px; }
+.training-queue { gap:8px; margin-top:8px; }
+/* One spacing between the rows of every list: an opening's block and a theme or endgame group take the list's gap, with no margin of their own. */
+.training-queue > .opening-group { margin-bottom:0; }
+.theme-exercises > section.theme-group { margin-top:0; }
 .training-queue-item { padding:9px; }
 .training-queue-item strong { color:var(--c-text); font-size: var(--fs-s); line-height:1.4; }
 .training-queue-item span { font-size: var(--fs-s); }
@@ -924,6 +928,16 @@ body.arrow-dragging [data-piece][style*="grabbing"] { opacity: 0 !important; }
 .trap-session .calc-choices > button { flex: 1 1 0; min-width: 0; min-height: 36px; padding: 6px 11px; font-size: var(--fs-s); }
 .trap-session > .primary-button { justify-self:start; }
 .trap-session .trap-line-chips { flex-wrap:wrap; gap:6px; }
+/* A row cut by the screen edge (CutRow) fades out on that side and shows a chevron: a sliver of the next chip does not say there is more. */
+.cut-row { position: relative; min-width: 0; --cut-l: 0px; --cut-r: 0px; }
+.cut-row[data-cut~="l"] { --cut-l: 18px; }
+.cut-row[data-cut~="r"] { --cut-r: 18px; }
+.cut-row[data-cut] > :first-child { -webkit-mask-image: linear-gradient(to right, transparent var(--cut-l), #000 calc(var(--cut-l) * 2), #000 calc(100% - var(--cut-r) * 2), transparent calc(100% - var(--cut-r))); mask-image: linear-gradient(to right, transparent var(--cut-l), #000 calc(var(--cut-l) * 2), #000 calc(100% - var(--cut-r) * 2), transparent calc(100% - var(--cut-r))); }
+.cut-row-more { position: absolute; top: 0; bottom: 0; display: none; align-items: center; color: var(--c-strong); pointer-events: none; }
+.cut-row-more.is-left { left: 0; }
+.cut-row-more.is-right { right: 0; }
+.cut-row[data-cut~="l"] > .is-left, .cut-row[data-cut~="r"] > .is-right { display: flex; }
+.trap-session .trap-line-chips .app-theme-chip { display:inline-flex; align-items:center; justify-content:center; gap:5px; }
 /* Training home card (no board): an evaluation bar would have nothing to measure. */
 .review-live-workspace:has(.training-board-empty[data-idle="true"]) .review-eval-bar { visibility:hidden; }
 /* Mobile: the list of traps comes before the board, which appears only once a trap is chosen. */
@@ -1360,6 +1374,16 @@ details.settings-column[open]::details-content { block-size: auto; }
   .exercise-inspector-body:has(.line-nav, .exercise-actions > .step-button) > .coach-chat { height: 134px; min-height: 0; }
   .exercise-inspector-body:has(.line-nav, .exercise-actions > .step-button) > .coach-chat :is(.coach-message, .coach-bubble) { max-height: 100%; }
   .exercise-inspector-body:has(.line-nav, .exercise-actions > .step-button) > .coach-chat .coach-bubble { overflow-y: auto; scrollbar-width: thin; }
+  /* The taller bubble of a multi-step exercise is taken out of the empty row above the heading: the session heading stays at the same height in every session. */
+  .exercise-inspector-body:has(.exercise-steps):not(:has(.line-nav, .exercise-actions > .step-button)) > .session-identity > .trap-practice-bar { min-height: 22px; }
+  /* A session's long message (the lesson after a solved exercise) takes the empty row above the heading (134 + 54 px): the heading, “Explore” and the buttons never move; beyond it, it scrolls. */
+  .exercise-inspector-body:has(> .session-identity):not(:has(.line-nav, .exercise-actions > .step-button, .exercise-steps)) > .coach-chat { height: 188px; min-height: 0; padding-bottom: 6px !important; }
+  .exercise-inspector-body:has(> .session-identity):not(:has(.line-nav, .exercise-actions > .step-button, .exercise-steps)) > .coach-chat :is(.coach-message, .coach-bubble) { max-height: 100%; }
+  .exercise-inspector-body:has(> .session-identity):not(:has(.line-nav, .exercise-actions > .step-button, .exercise-steps)) > .coach-chat .coach-bubble { overflow-y: auto; scrollbar-width: thin; }
+  .exercise-inspector-body:not(:has(.line-nav, .exercise-actions > .step-button, .exercise-steps)) > .session-identity > .trap-practice-bar { min-height: 0; }
+  /* Replaying a line: the ‹ › row takes the place of the empty row above the heading, under the bubble as in the Review. */
+  .exercise-inspector-body:has(.line-nav, .exercise-actions > .step-button) > .exercise-actions { order: -1; margin-bottom: 8px; }
+  .exercise-inspector-body:has(.line-nav, .exercise-actions > .step-button) > .session-identity > .trap-practice-bar { display: none; }
   /* Same place for Galahad's head in the three views, whatever the bubble's height: aligned at the top. */
   .review-layout .review-live-inspector .coach-chat .coach-message, .exercise-inspector-body > .coach-chat .coach-message, .trap-session > .coach-chat .coach-message { align-items: flex-start; }
   /* The bubble's tail stays at the bottom of the bubble, as in a comic bubble, even when the bubble grows (the head stays at the top): bubble and tail both settle at the bottom of the row. */
@@ -1680,13 +1704,11 @@ details.settings-column[open]::details-content { block-size: auto; }
   .exercise-panel-workspace .calc-session .coach-chat { order: -3; padding: 6px var(--coach-pad) 16px; }
   .exercise-panel-workspace .calc-session > :not(.coach-chat) { margin: 6px 10px 0; }
   .exercise-panel-workspace .calc-session .calc-choices button, .exercise-panel-workspace .calc-session .primary-button { min-height: var(--tap-xs); padding-block: 4px; }
-  /* Traps: same information as on computer (name, objective, moves played), but the name and objective fit on a single line under the board. */
-  .exercise-panel-workspace .trap-session .trap-heading > div { display: flex; align-items: baseline; gap: 8px; min-width: 0; }
   /* Variations and defences: one scrolling row of single-line chips (they used to shrink to 44 px, wrap on three lines and spill off-screen). */
-  .exercise-panel-workspace .trap-session .trap-line-chips { flex-wrap: nowrap; gap: 6px; margin: 6px 0 0; padding: 0 var(--edge, 8px); overflow-x: auto; scrollbar-width: none; }
+  .exercise-panel-workspace .trap-session .trap-chips { margin: 6px 0 0; }
+  .exercise-panel-workspace .trap-session .trap-line-chips { flex-wrap: nowrap; gap: 6px; padding: 0 var(--edge, 8px); overflow-x: auto; scrollbar-width: none; }
   .exercise-panel-workspace .trap-session .trap-line-chips::-webkit-scrollbar { display: none; }
   .exercise-panel-workspace .trap-session .trap-line-chips .app-theme-chip { flex: none; min-width: 0; min-height: 34px; padding: 4px 11px; white-space: nowrap; font-size: var(--fs-s); }
-  .exercise-panel-workspace .trap-session .trap-heading h3 { margin: 0; font-size: var(--fs-m); white-space: nowrap; }
   .exercise-panel-workspace .trap-session .trap-practice { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 6px 8px; }
   .exercise-panel-workspace .calc-session > .trap-practice { margin-inline: 0; }
   /* Problems and endgames: no name block on a phone (no height to spare under the board; Galahad and the “1/10” badge already say it). */
@@ -1698,7 +1720,6 @@ details.settings-column[open]::details-content { block-size: auto; }
   .exercise-panel-workspace .calc-session > .move-strip-bar { margin-inline: 0; }
   /* The action buttons are also set to the right (the bar's own columns are above, shared with the exercises). */
   .exercise-panel-workspace .trap-session .calc-choices { justify-content: flex-end; }
-  .exercise-panel-workspace .trap-session .trap-heading p { margin: 0; min-width: 0; overflow: hidden; font-size: var(--fs-s); text-overflow: ellipsis; white-space: nowrap; }
   /* During an exercise: no tabs (Queue, Themes…), they stay on the first page; only “1/10” sits above Galahad's head. */
   .exercise-panel-workspace:not(.training-home) .inspector-tabs, .exercise-panel-workspace:not(.training-home) .training-inspector > [role="tablist"], .exercise-panel-workspace .training-inspector:has(.drill-session) :is(.inspector-tabs, [role="tablist"]) { display: none; }
   .exercise-panel-workspace .review-live-workspace { position: relative; }
@@ -1719,13 +1740,13 @@ details.settings-column[open]::details-content { block-size: auto; }
   .exercise-panel-workspace:not(.training-home) .training-inspector-content { scrollbar-gutter: auto; scrollbar-width: none; }
   .exercise-panel-workspace:not(.training-home) .training-inspector .inspector-session, .exercise-panel-workspace .training-inspector:has(.drill-session) .inspector-session { position: absolute; z-index: 1; top: 0; left: 14px; right: 14px; height: 49px; display: flex; flex-direction: row; align-items: center; gap: 12px; width: auto; margin: 0; pointer-events: none; }
 }
-/* “Exercise N/M · Level X” pill and its gauge on one row, same look on phone and computer. */
+/* “Exercise N/M” and its gauge on one row, same look on phone and computer: plain muted text, a secondary piece of information. */
 .exercise-panel-workspace .training-inspector .inspector-session > div:first-child { flex: 0 1 auto; min-width: 0; }
-.exercise-panel-workspace .training-inspector .inspector-session strong { padding: 3px 10px 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; box-shadow: none; }
-.exercise-panel-workspace .training-inspector .inspector-session .session-wording { display: inline; margin-inline: 2px 4px; color: var(--c-text2); font-size: var(--fs-s); font-weight: 700; }
+.exercise-panel-workspace .training-inspector .inspector-session strong { padding: 3px 0 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; box-shadow: none; }
+.exercise-panel-workspace .training-inspector .inspector-session .session-wording { display: inline; margin-right: 4px; color: var(--c-mut); font-size: var(--fs-s); font-weight: 600; }
 .exercise-panel-workspace .training-inspector .inspector-session .training-session-progress { flex: 1 1 auto; margin: 0; }
 .exercise-panel-workspace .inspector-session > div:first-child { display: block; }
-.exercise-panel-workspace .inspector-session strong { display: flex; align-items: baseline; justify-content: center; gap: 1px; padding: 2px 0 3px; border: 1px solid var(--c-acc-line, rgba(110, 160, 255, .45)); border-radius: var(--radius-pill); background: var(--c-acc-soft, rgba(110, 160, 255, .16)); box-shadow: 0 2px 8px rgba(0, 0, 0, .35); font-variant-numeric: tabular-nums; line-height: 1; }
+.exercise-panel-workspace .inspector-session strong { display: flex; align-items: baseline; justify-content: center; gap: 1px; padding: 2px 0 3px; border: 0; background: none; font-variant-numeric: tabular-nums; line-height: 1; }
 /* Desktop: the other controls share the rest of the row equally. */
 .training-inspector-content .exercise-actions button:not(.exercise-back, .step-button) { flex: 1 1 auto; }
 @media (--desktop) {
@@ -1742,8 +1763,8 @@ details.settings-column[open]::details-content { block-size: auto; }
   .exercise-panel-workspace .training-inspector-content .exercise-actions.is-finished > button { white-space: nowrap; }
   .exercise-panel-workspace .training-inspector-content .exercise-actions.is-finished > button.primary-button { padding-inline: 16px; }
 }
-.exercise-panel-workspace .inspector-session .session-now { color: var(--c-strong); font-size: var(--fs-m); font-weight: 850; }
-.exercise-panel-workspace .inspector-session .session-total { color: var(--c-text2); font-size: var(--fs-s); font-weight: 700; }
+.exercise-panel-workspace .inspector-session .session-now { color: var(--c-text); font-size: var(--fs-s); font-weight: 700; }
+.exercise-panel-workspace .inspector-session .session-total { color: var(--c-mut); font-size: var(--fs-s); font-weight: 600; }
 .exercise-panel-workspace .inspector-session .session-wording { display: none; }
 .exercise-panel-workspace .inspector-session .training-session-progress { display: block; flex: 0 0 4px; min-width: 0; height: 4px; margin: 0 6px; border-radius: 2px; overflow: hidden; background: color-mix(in srgb, var(--c-text) 20%, transparent); }
 .exercise-panel-workspace .inspector-session .training-session-progress i { display: block; height: 100%; border-radius: 2px; background: var(--c-acc, var(--c-acc-text, #8ab4ff)); }
@@ -1848,9 +1869,8 @@ details.settings-column[open]::details-content { block-size: auto; }
 }
 /* Short screen (≈ 375×667): the space under the board is counted to the pixel; the badges squeeze together there to keep a real gap from the board. */
 @media (--phone) and (max-height: 700px) {
-  .position-layout.game-review-layout:not(.slot-pages) .inspector-coach-tab > .candidate-explorer { margin-bottom: 6px; }
+  .position-layout.game-review-layout:not(.slot-pages) .inspector-coach-tab > .candidate-explorer { margin-bottom: 0; }
   .position-layout.game-review-layout:not(.slot-pages) .inspector-coach-tab .candidate-item { min-height: 34px; }
-  .position-layout.game-review-layout:not(.slot-pages) .inspector-coach-tab > .position-moves > .review-live-controls { padding-bottom: 4px; }
 }
 @media (max-width: 380px) { .position-layout .inspector-coach-tab > .position-actions .secondary-button svg { display: none; } }
 /* Position editor on phone: compact action bar (icon above the label), larger tools, hint hidden. */
@@ -2212,6 +2232,8 @@ button.step-button:not(#_):disabled { opacity: .35; cursor: not-allowed; }
   :is(.back-bar-button, .close-button) { border-color: transparent; background: transparent; }
   :is(.back-bar-button, .close-button):active { background: var(--app-surface-2); }
   .back-bar-button { margin-left: -10px; }
+  /* The chevron itself starts on the column’s 8 px edge, like the player names and the session count on the other side (centred in its 44 px box, it sat 19 px in). The title follows it. */
+  .back-bar-button:not(.heading-action, .settings-overlay *) { justify-content: flex-start; padding-left: 1px; margin-right: -11px; }
   /* In the settings drawer the bare cross lines up with the accordion chevrons below it (their centre is 16 px from the edge), not with its own 44 px box. */
   .settings-overlay .close-button { margin-right: -6px; }
   .settings-overlay .back-bar .back-bar-button { margin-left: -6px; }
@@ -2256,6 +2278,8 @@ button.step-button:not(#_):disabled { opacity: .35; cursor: not-allowed; }
 @media (--phone) and (min-height: 640px) and (max-height: 700px) {
   .game-review-layout .position-coach .coach-message:not(.plain) .coach-avatar,
   .exercise-panel-workspace .coach-message:not(.plain) .coach-avatar { width: 56px; height: 56px; }
+  /* The smaller head sits where the Review centres it in its row. */
+  .exercise-panel-workspace .coach-message:not(.plain) .coach-avatar { top: 3px; }
 }
 /* Mobile Position: the arrow bar sits at the bottom of the screen, at the height of the Review's (same margins, same buttons). */
 @media (--phone) {
@@ -2490,6 +2514,8 @@ button.step-button:not(#_):disabled { opacity: .35; cursor: not-allowed; }
   .position-layout.game-review-layout:not(.slot-pages) .inspector-coach-tab .candidate-item { grid-template-columns: minmax(0, 1fr); justify-items: center; padding: 2px 2px; text-align: center; }
   .position-layout.game-review-layout:not(.slot-pages) .inspector-coach-tab .candidate-rank { display: none; }
   .position-layout.game-review-layout:not(.slot-pages) .inspector-coach-tab .candidate-head { display: flex; flex-direction: column; align-items: center; gap: 0; }
+  /* The cards are padded by 2px only: the detail line's own inner margin must not take it past their edge. */
+  .candidate-explorer .candidate-item .candidate-main > small { margin-inline: -2px; padding-inline: 2px; }
 }
 /* Choices as arrows: bigger, lighter buttons with a ring to stand out from the background. */
 .training-inspector-content .exercise-actions button[data-arrow-answer] { min-height: var(--tap-xl); font-size: var(--fs-xl); font-weight: 800; }
@@ -2560,11 +2586,18 @@ button.step-button:not(#_):disabled { opacity: .35; cursor: not-allowed; }
 .position-edit-bar { display: flex; align-items: center; justify-content: space-between; gap: 6px; margin-bottom: 4px; }
 .position-edit-tools { display: flex; gap: 6px; }
 .position-edit-tools > .position-icon-button { box-sizing: border-box; width: 52px; height: 40px; min-height: var(--tap-m); border-radius: var(--app-radius-md); background: var(--app-surface-2); }
-.position-edit-bar .position-menu { display: grid; }
-.position-edit-bar .position-menu .position-icon-button { width: 44px; height: 40px; min-height: var(--tap-m); border-radius: var(--app-radius-md); }
+/* The menu keeps one size and place from Exploration to Edit. */
+:is(.position-edit-bar, .position-layout .line-nav) .position-menu { display: grid; }
+:is(.position-edit-bar, .position-layout .line-nav) .position-menu .position-icon-button { width: 44px; height: 40px; min-height: var(--tap-m); border-radius: var(--app-radius-md); }
+/* Without Galahad above them, Exploration's arrows start where Edit's tools do. */
+.position-layout .review-live-inspector > .inspector-coach-tab.coach-hidden > .line-nav { margin-top: 0; }
+@media (pointer: coarse) {
+  .position-edit-tools > .position-icon-button, :is(.position-edit-bar, .position-layout .line-nav) .position-menu .position-icon-button { height: var(--tap-l); }
+}
 /* Phone: the same bottom bar as Exploration (menu left, the tool on the right at the “next” arrow's place), the strip between them stays empty. */
 @media (--phone) {
   .position-edit-moves .review-live-controls.move-strip-bar.has-leading.has-trailing { grid-template-columns: 44px minmax(0, 1fr) 60px 60px; }
+  .position-edit-moves .review-live-controls.move-strip-bar { padding: 4px var(--edge, 10px) 10px; }
   .position-edit-moves .review-move-strip { visibility: hidden; }
   .position-edit-moves .review-live-controls.move-strip-bar :is(.position-eraser, .position-undo) { width: 100%; }
 }
@@ -2601,40 +2634,27 @@ button.step-button:not(#_):disabled { opacity: .35; cursor: not-allowed; }
   .exercise-panel-workspace .exercise-actions > .move-strip-bar { margin-inline: calc(-1 * var(--edge, 8px)); }
   .exercise-panel-workspace .calc-session > .move-strip-bar { padding-inline: 10px; }
 }
-/* Very short screens: the board, the heading and the bar no longer fit under the coach: the heading (also shown on the trap list) gives way. */
-@media (max-height: 600px) and (--phone) {
-  .exercise-panel-workspace .trap-session .trap-heading { display: none; }
-}
 /* Below ~620 px nothing more can be squeezed (board, bar, chips and buttons already take 480 px): the column scrolls instead of hiding what is under the bottom tabs. */
 @media (max-height: 620px) and (--phone) {
   .exercise-panel-workspace .review-live-workspace:has(.trap-session) { overflow-y: auto; scrollbar-width: none; }
 }
-/* Trap discovery on a 640 px-tall phone: bar + “Practise” button were ~35 px too low, under the bottom tabs. Heading out, Galahad and the bar's bottom padding give a little. */
+/* Trap discovery on a 640 px-tall phone: bar + “Practise” button were ~35 px too low, under the bottom tabs. Galahad and the bar's bottom padding give a little. */
 @media (max-height: 700px) and (--phone) {
   /* The variation chips add a row: the band reserved under Galahad for the Review's banner (48 → 16 px) goes back to his bubble, the board does not move. */
-  .exercise-panel-workspace .review-live-workspace:has(.trap-session > .calc-choices) .coach-chat { min-height: 80px; padding-bottom: 16px; }
-  .exercise-panel-workspace .trap-session:has(> .calc-choices) > .trap-heading { display: none; }
-  .exercise-panel-workspace .trap-session .trap-line-chips { margin-top: 4px; }
+  .exercise-panel-workspace .review-live-workspace:has(.trap-lines, .trap-session > .calc-choices) .coach-chat { min-height: 80px; padding-bottom: 16px; }
+  .exercise-panel-workspace .trap-session .trap-chips { margin-top: 4px; }
 }
-/* Trap and opening sessions: the name and goal sit in the band above the board (the Review banner place), which frees a row under it. Galahad = --board-top minus that band (32 px) and the player banner (36 px), so the board sits at 42 px + --board-top like on the other screens. Below 700 px that band belongs to Galahad. */
-@media (min-height: 701px) and (--phone) {
-  .exercise-panel-workspace .review-live-workspace:has(.trap-session) .coach-chat { order: -4; flex-basis: calc(var(--board-top) - 68px); max-height: calc(var(--board-top) - 68px); padding-bottom: 16px; }
-  .exercise-panel-workspace .calc-session.trap-session > .trap-heading { order: -3; box-sizing: border-box; flex: 0 0 32px; min-width: 0; margin: 0; padding: 0 var(--coach-pad); }
-  /* Two short lines: side by side, the goal was cut off on a 393 px screen. */
-  .exercise-panel-workspace .calc-session.trap-session > .trap-heading > div { flex-direction: column; align-items: flex-start; justify-content: center; gap: 0; line-height: 1.2; }
-  .exercise-panel-workspace .calc-session.trap-session > .trap-heading p { max-width: 100%; line-height: 1.2; }
-  /* Favourites: the name and the side (already the board's orientation and the bottom label) are not worth a band: Galahad takes it back, his bubble no longer cuts off the end-of-round text. */
-  .exercise-panel-workspace .calc-session.drill-session > .trap-heading { display: none; }
-  /* Short phone (--board-top at its 140 px floor): the 96 px minimum pushed the board 24 px below the Review's. Galahad keeps his exact slot, his avatar
-     sits 4 px above the name band and a long bubble may rise into the empty right half of the “‹” row (overflow-clip-margin). Like under 740 px, the top
-     evaluation bar has no room left beside him (it crossed his head in the timed puzzle). */
+/* Trap and opening sessions: the name is beside the back button, so Galahad = --board-top minus the player banner (36 px) and the board sits at 42 px + --board-top like on the other screens. */
+@media (min-height: 640px) and (--phone) {
+  .exercise-panel-workspace .review-live-workspace:has(.trap-session) .coach-chat { order: -4; flex-basis: calc(var(--board-top) - 36px); max-height: calc(var(--board-top) - 36px); padding-bottom: 12px; }
+  /* Short phone (--board-top at its 140 px floor): the 96 px minimum pushed the board 24 px below the Review's. Galahad keeps his exact slot. Like under
+     740 px, the top evaluation bar has no room left beside him (it crossed his head in the timed puzzle). */
   @media (max-height: 840px) {
     .exercise-panel-workspace .review-live-workspace:has(.trap-session:not(.opening-session, .drill-session)) > .review-eval-bar { display: none; }
-    .exercise-panel-workspace .review-live-workspace:has(.trap-session:not(.opening-session, .drill-session)) .coach-chat { min-height: calc(var(--board-top) - 68px); padding-bottom: 4px; }
-    .exercise-panel-workspace .review-live-workspace:has(.trap-session:not(.opening-session, .drill-session)) .coach-message:not(.plain) .coach-bubble { max-height: calc(100% + 24px); }
+    .exercise-panel-workspace .review-live-workspace:has(.trap-session:not(.opening-session, .drill-session)) .coach-chat { min-height: calc(var(--board-top) - 36px); padding-bottom: 4px; }
+    /* The bubble keeps the freed room; Galahad himself stays where the other screens have him. */
+    .exercise-panel-workspace .review-live-workspace:has(.trap-session:not(.opening-session, .drill-session)) .coach-chat .coach-avatar { margin-bottom: 8px; }
   }
-  /* The player banner above the board (36 px) replaces the 32 px band, so the board sits where the other screens have it (42 px + --board-top). */
-  .exercise-panel-workspace .review-live-workspace:has(.drill-session) .coach-chat { flex-basis: calc(var(--board-top) - 36px); max-height: calc(var(--board-top) - 36px); }
 }
 /* Timed puzzle on a phone: its counters hold in one row under the board, so that Galahad and the board stay where the other workshops have them. */
 @media (--phone) {
@@ -2646,32 +2666,27 @@ button.step-button:not(#_):disabled { opacity: .35; cursor: not-allowed; }
    so his head and bubble stay at the same height (and the board at the same place) from one screen to the other. */
 @media (--phone) {
   .review-layout.position-layout.game-review-layout .coach-chat.position-coach { padding-bottom: 44px; }
-  /* Trap discovery has two more rows than practice under the board: the strip gives up its padding so that Galahad keeps his full height (the board stays put on “Practise”). */
-  .exercise-panel-workspace .trap-session:has(> .calc-choices) > .move-strip-bar { padding-block: 0; }
-  /* ‹ › at the Review place: discovery ends with the move bar (chips and buttons above it), free play ends with the arrows (↩ and “Suivant” before them). */
-  .exercise-panel-workspace .trap-session:has(> .calc-choices) > .move-strip-bar:not(.no-steps) { order: 1; margin-top: auto; padding: 0 var(--edge, 8px) 10px; }
-  /* Discovery buttons on the left and clear of the bar: a thumb scrolling the moves or stepping through them must not hit them. */
-  .exercise-panel-workspace .trap-session:has(> .move-strip-bar:not(.no-steps)) > .trap-line-chips { margin-top: 4px; }
-  .exercise-panel-workspace .trap-session:has(> .move-strip-bar:not(.no-steps)) > .calc-choices { justify-content: flex-start; margin: 6px var(--edge, 8px) 8px; }
+  /* ‹ › at the Review place: a trap line ends with the move bar (chips above it), free play ends with the arrows (↩ and “Suivant” before them). */
+  .exercise-panel-workspace .trap-lines > .move-strip-bar { order: 1; margin-top: auto; padding: 0 var(--edge, 8px) 10px; }
   .exercise-panel-workspace .exercise-actions > button.step-button { order: 1; flex: 0 0 60px; min-width: 60px; height: var(--tap-l); }
+  /* One row even on a narrow board: ↩ keeps the move bar's 44px and “Next” takes what is left. */
+  .exercise-panel-workspace .exercise-actions > button.exercise-return { flex: 0 0 44px; padding: 0; }
+  .exercise-panel-workspace .exercise-actions:has(> .step-button) > .primary-button { flex: 1 1 0; min-width: 0; padding-inline: 4px; }
   /* Free play and solution line: the row drops to the bottom of the screen, where the Review has its arrows. */
   .training-workspace:has(.exercise-actions > :is(.step-button, .move-strip-bar)) { flex: 1 1 auto; min-height: 0; }
   .exercise-panel-workspace .exercise-actions:has(> .step-button) { margin: auto var(--edge, 8px) 10px; }
   .exercise-panel-workspace .exercise-actions:has(> .move-strip-bar) { margin-top: auto; margin-bottom: 0; }
 }
-/* Short phone, trap discovery (two rows between the board and the move bar): 40 px buttons and tighter gaps, so that Galahad and the board do not move. */
-@media (--phone-touch) and (max-height: 800px) {
-  .exercise-panel-workspace .trap-session:has(> .move-strip-bar:not(.no-steps)) > .trap-line-chips { margin-top: 2px; }
-  .exercise-panel-workspace .trap-session:has(> .move-strip-bar:not(.no-steps)) > .calc-choices { margin-block: 4px; }
-  .exercise-panel-workspace .calc-session.trap-session:has(> .move-strip-bar:not(.no-steps)) > .calc-choices button { min-height: var(--tap-m); }
+/* Very short phone (360x640): the board, and the rows with it, is too narrow for an icon beside its word, so the icon goes above. */
+@media (--phone) and (max-height: 659.98px) {
+  .exercise-panel-workspace .exercise-actions:is(.is-finished, :has(> .step-button)) > button:not(.step-button, .exercise-return, .exercise-back) { flex-direction: column; gap: 1px; padding: 3px 2px; line-height: 1.2; }
 }
-
-/* Short phone, favourites session: the buttons (Hint, Next) share the move bar's row, the “Move n: your turn” line gives way, so the column no longer scrolls under the bottom tabs. */
-@media (max-height: 840px) and (--phone) {
-  .exercise-panel-workspace .drill-session .trap-practice > .calc-hint { display: none; }
-  .exercise-panel-workspace .drill-session .trap-practice > .trap-practice-bar { grid-area: 1 / 1; min-width: 0; }
-  .exercise-panel-workspace .calc-session.drill-session > .trap-practice { align-content: end; }
-  .exercise-panel-workspace .drill-session .trap-practice > .calc-choices { margin-right: var(--edge, 8px); }
+/* Trap screen and series on a phone: the buttons (Hint, Next) share the move bar's row, so the column never scrolls under the bottom tabs. */
+@media (--phone) {
+  .exercise-panel-workspace :is(.drill-session, .trap-lines) .trap-practice > .calc-hint { display: none; }
+  .exercise-panel-workspace :is(.drill-session, .trap-lines) .trap-practice > .trap-practice-bar { grid-area: 1 / 1; min-width: 0; }
+  .exercise-panel-workspace .calc-session:is(.drill-session, .trap-lines) > .trap-practice { align-content: end; }
+  .exercise-panel-workspace :is(.drill-session, .trap-lines) .trap-practice > .calc-choices { grid-area: 1 / 2; margin-right: var(--edge, 8px); }
 }
 /* Short phone, trap / timed-puzzle sessions: a few pixels of padding and gaps under the board give way, so Galahad keeps his height and the board stays at 42 px + --board-top like on the other screens. */
 @media (max-height: 840px) and (--phone) {
@@ -2679,21 +2694,37 @@ button.step-button:not(#_):disabled { opacity: .35; cursor: not-allowed; }
   .exercise-panel-workspace .trap-session .trap-practice-bar .review-live-controls.move-strip-bar { padding-block: 0 2px; }
   .exercise-panel-workspace .timed-session > :not(.coach-chat):not(.trap-heading) { margin-top: 3px; }
 }
-/* Trap discovery has two more rows under the board (variation chips, buttons): about 20 px of gaps and height go there (the arrows stay at the Review's place) so that Galahad keeps his height and the board stays where the other screens have it. */
+/* The trap screen has one more row under the board (the line chips): a few pixels of gap and chip height give way, so Galahad keeps his height and the board stays where the other screens have it. */
 @media (max-height: 900px) and (--phone) {
-  .exercise-panel-workspace .trap-session:has(> .move-strip-bar:not(.no-steps)) > .calc-choices { margin-block: 1px; }
-  .exercise-panel-workspace .calc-session.trap-session:has(> .move-strip-bar:not(.no-steps)) > .calc-choices button { min-height: var(--tap-s); }
-  .exercise-panel-workspace .trap-session:has(> .move-strip-bar:not(.no-steps)) > .trap-line-chips { margin-top: 2px; }
-  .exercise-panel-workspace .trap-session:has(> .move-strip-bar:not(.no-steps)) > .trap-line-chips .app-theme-chip { min-height: 30px; }
+  .exercise-panel-workspace .trap-session .trap-chips { margin-top: 2px; }
+  .exercise-panel-workspace .trap-session .trap-line-chips .app-theme-chip { min-height: 30px; }
 }
 /* Tablet held in landscape: the desktop view with touch targets. The tabs keep their desktop height (what is under them is placed from it) and every ‹ › takes 44 px. */
 @media (--tablet-landscape) {
   .app-shell .inspector-tabs button { min-height: var(--tap-xl); }
   .app-shell .candidate-fold { min-height: var(--tap-l); }
-  .app-shell :is(.game-review-layout, .position-moves, .exercise-panel-workspace) button:is([aria-keyshortcuts="ArrowLeft"], [aria-keyshortcuts="ArrowRight"]) { height: var(--tap-l); }
+  /* The taller ‹ › push the heading 4 px lower on the other session screens: the exercise's empty row follows. */
+  .app-shell .exercise-inspector-body:not(:has(.line-nav, .exercise-actions > .step-button)) > .session-identity > .trap-practice-bar { margin-bottom: 4px; }
+  .app-shell :is(.game-review-layout, .position-moves, .exercise-panel-workspace) button:is([aria-keyshortcuts="ArrowLeft"], [aria-keyshortcuts="ArrowRight"], .line-nav-return) { height: var(--tap-l); }
 }
 
 .inspector-session-slot { display: contents; }
+/* A session's name beside the back button (phone only: the slot is filled there alone), on two short lines. */
+/* The name lets taps through: it overlaps the right of the back button’s 44 px target, which must stay whole. */
+.back-bar-title { display: flex; flex: 1; align-items: center; gap: 8px; min-width: 0; margin-top: 6px; pointer-events: none; }
+/* Explore mirrors the back chevron: same 44 px target, glyph on the 8 px edge of the other side, at this one place on every training screen. */
+.back-bar:has(.heading-action) { position: relative; }
+.back-bar .back-bar-title .heading-action { position: absolute; z-index: 5; top: 0; right: 0; justify-content: flex-end; margin: 0; padding: 0 7px 0 0; pointer-events: auto; }
+.app-shell:has(.back-bar .heading-action) .back-bar-title { margin-right: 30px; }
+/* The series’ round badge then moves left of it. */
+.app-shell:has(.back-bar .heading-action) .exercise-panel-workspace .inspector-session { right: calc((100vw - var(--col-w, 100vw)) / 2 + var(--edge, 8px) + 30px); }
+/* A series’ round badge sits at the right end of the same band. */
+.app-shell:has(.inspector-session) .back-bar-title { margin-right: 108px; }
+.trap-heading > .heading-action { align-self: center; flex: none; margin-left: auto; }
+.back-bar-title > div { display: flex; flex: 1; flex-direction: column; min-width: 0; justify-content: center; height: 32px; line-height: 1.25; }
+.back-bar-title :is(h3, p) { overflow: hidden; margin: 0; text-overflow: ellipsis; white-space: nowrap; }
+.back-bar-title h3 { color: var(--c-strong); font-size: var(--fs-sm); }
+.back-bar-title p { color: var(--c-mut); font-size: var(--fs-s); }
 /* Favourites card: the mixed series button is for the phone (the workshop hub is on screen on a large display); the note replaces it there. */
 .training-queue-item .drill-mobile-only { display: none; }
 @media (--phone) {

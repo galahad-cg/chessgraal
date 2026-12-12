@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import { DrillStage } from "./DrillStage";
-import { Compass, Eye, Play, RotateCcw } from "lucide-react";
+import { Play, RotateCcw } from "lucide-react";
 import QueueRowOpen from "./QueueRowOpen";
 import { Chessboard } from "react-chessboard";
 import InspectorTabs from "../InspectorTabs";
@@ -29,11 +29,14 @@ import { frenchSan } from "../../lib/reviewFormat";
 import { START_FEN } from "../../lib/fenEditor";
 import { withPieceReturn } from "../../lib/pieceReturn";
 import ChoiceChips from "../ChoiceChips";
+import CutRow from "../CutRow";
 import SearchField from "../SearchField";
 import FavoriteButton from "./FavoriteButton";
 import { useSettledFavorites } from "../../hooks/useSettledFavorites";
 import MyTraining, { DrillEntry, type Scope } from "./MyTraining";
 import { loadFavorites, toggleTrapFavorite } from "../../lib/favorites";
+import { SessionHeading } from "./SessionHeading";
+import { ExploreButton } from "./ExploreButton";
 
 type Mode = "learn" | "practice";
 /** `line`: the line in progress (the trap's, or its variation once the opponent has varied); `varied`: the variation reply played, if any; `switched`: another line was chosen in discovery; `planned`: the variation drawn for this practice run (null: the main line). */
@@ -48,7 +51,7 @@ const camp = (side: "w" | "b") => (side === "w" ? L("Blancs", "White") : L("Noir
 
 /** Opening traps: we discover the line, then replay White's moves from memory (Black replies on its own). `stage`: location of the shared board. */
 
-export default function TrapTrainer({ stage = null, busy = false, autoStart = false, onStarted, onBack, onOpenPosition, onRunChange }: { stage?: HTMLElement | null; busy?: boolean; /** The hub asks for a mixed series of traps to start straight away; `onStarted` says the request was taken. */ autoStart?: boolean; onStarted?: () => void; onBack?: (back: { label: string; go: () => void } | null) => void; onOpenPosition?: (fen: string, flipped: boolean) => void; onRunChange?: (running: boolean) => void }) {
+export default function TrapTrainer({ stage = null, busy = false, autoStart = false, onStarted, onBack, onRunChange }: { stage?: HTMLElement | null; busy?: boolean; /** The hub asks for a mixed series of traps to start straight away; `onStarted` says the request was taken. */ autoStart?: boolean; onStarted?: () => void; onBack?: (back: { label: string; go: () => void } | null) => void; onRunChange?: (running: boolean) => void }) {
   const settings = useSettings();
   const pieces = useMemo(() => boardPiecesForTheme(settings.pieceTheme), [settings.pieceTheme]);
   const [progress, setProgress] = useState(loadTrapProgress);
@@ -226,9 +229,12 @@ export default function TrapTrainer({ stage = null, busy = false, autoStart = fa
     const chosen = lineChoices.find((choice) => choice.line.join(" ") === session.line.join(" ")) ?? lineChoices[0];
     const chooseLine = (key: string) => {
       const next = lineChoices.find((choice) => choice.key === key);
-      if (!next || next.key === chosen.key) return;
+      if (!next || (!practicing && next.key === chosen.key)) return;
       playBoardSound("move");
-      setSession({ ...session, line: next.line, varied: null, view: next.at + 1, switched: true });
+      // From a practice run, the main line opens at its start; any other line at the reply that makes it.
+      const fromStart = practicing && next.key === "main";
+      setSession({ ...session, mode: "learn", line: next.line, varied: null, view: fromStart ? 0 : next.at + 1, switched: !fromStart });
+      setMessage(null);
     };
     // A parade choice has its own note; the others open with their lead and end on the trap's parade.
     const lead = chosen.key === "main"
@@ -237,10 +243,12 @@ export default function TrapTrainer({ stage = null, busy = false, autoStart = fa
     const discoveryText = chosen.note ?? `${lead} ${L("Parade : ", "Defence: ")}${trapText(trap).defence}`;
     // The parade is said once, when the trap opens: it stays written, but is not repeated from line to line.
     const discoverySpeech = chosen.note ?? (session.switched ? lead : discoveryText);
-    // Free exploration: the displayed position opens in the Position view (any move, Stockfish lines, editing).
-    const exploreButton = onOpenPosition && (
-      <button type="button" className="tertiary-button" title={L("Ouvrir cette position dans l’onglet Position : jouer d’autres coups, voir les lignes de Stockfish", "Open this position in the Position tab: play other moves, see Stockfish lines")} onClick={() => onOpenPosition(shownFen, trap.side === "b")}><Compass size={16} aria-hidden="true" />{L("Explorer", "Explore")}</button>
-    );
+    // The chips under the board say what the screen does: practise (on arrival), or walk through one of the lines.
+    const chooseMode = (key: string) => {
+      if (key !== "practice") chooseLine(key);
+      else if (!practicing) begin(trap, "practice");
+    };
+    const practiseLabel = L("S’entraîner", "Practise");
     // One step along the line; reread at every render, so up to date when a held press repeats it continuously (as in the Review).
     stepRef.current = (delta) => {
       const next = Math.min(total, Math.max(0, view + delta));
@@ -249,14 +257,19 @@ export default function TrapTrainer({ stage = null, busy = false, autoStart = fa
       setSession((current) => (current ? { ...current, view: Math.min(total, Math.max(0, current.view + delta)) } : current));
     };
     return (
-      <div className="theme-exercises calc-session trap-session">
+      <div className="theme-exercises calc-session trap-session trap-lines">
         <DrillStage stage={stage} board={board} fen={shownFen} orientation={orientation} />
-        <div className="training-card-heading trap-heading">
-          <div>
-            <h3>{trapText(trap).name}</h3>
-            <p>{goalLabel(trap)} · {L("tu joues les ", "you play ")}{camp(trap.side)} · {practicing ? L("entraînement", "practice") : L("découverte", "discovery")}</p>
-          </div>
-        </div>
+        <SessionHeading title={trapText(trap).name} subtitle={goalLabel(trap)} action={<ExploreButton fen={shownFen} orientation={orientation} />} />
+
+        <CutRow className="trap-chips">
+          <ChoiceChips
+            className="trap-line-chips"
+            label={L("Entraînement, variantes et parades", "Practice, variations and defences")}
+            value={practicing ? "practice" : chosen.key}
+            onChange={chooseMode}
+            options={[{ value: "practice", label: practiseLabel, content: <><Play size={14} aria-hidden="true" />{practiseLabel}</> }, ...lineChoices.map((choice) => ({ value: choice.key, label: frenchSan(choice.label) }))]}
+          />
+        </CutRow>
 
         {!practicing && (
           <>
@@ -266,15 +279,6 @@ export default function TrapTrainer({ stage = null, busy = false, autoStart = fa
               white={trap.side === "w"}
               reaction={mateReaction}
             />
-            {lineChoices.length > 1 && (
-              <ChoiceChips
-                className="trap-line-chips"
-                label={L("Variantes et parades", "Variations and defences")}
-                value={chosen.key}
-                onChange={chooseLine}
-                options={lineChoices.map((choice) => ({ value: choice.key, label: frenchSan(choice.label) }))}
-              />
-            )}
             {/* Same bar as in the Review: arrows on either side of the move strip. */}
             <MoveStripBar
               label={L("Coups du piège", "Trap moves")}
@@ -282,10 +286,6 @@ export default function TrapTrainer({ stage = null, busy = false, autoStart = fa
               previous={{ disabled: view === 0, onStep: () => stepRef.current(-1), repeat: () => stepRef.current(-1) }}
               next={{ disabled: view === total, onStep: () => stepRef.current(1), repeat: () => stepRef.current(1) }}
             />
-            <div className="calc-choices">
-              <button type="button" className="primary-button" onClick={() => begin(trap, "practice")}><Play size={16} aria-hidden="true" />{L("S’entraîner", "Practise")}</button>
-              {exploreButton}
-            </div>
           </>
         )}
 
@@ -302,7 +302,7 @@ export default function TrapTrainer({ stage = null, busy = false, autoStart = fa
             />
             {/* Desktop: the three blocks follow one another; phone: the counter and “Indice” share a line, the move bar goes below. */}
             <div className="trap-practice">
-            <p className="calc-hint">{userTurn ? L(`Coup ${Math.floor(session.ply / 2) + 1} sur ${userMoveCount(trap, session.line)}`, `Move ${Math.floor(session.ply / 2) + 1} of ${userMoveCount(trap, session.line)}`) : L("L’adversaire joue…", "Your opponent is playing…")}</p>
+            <p className="calc-hint">{userTurn ? null : L("L’adversaire joue…", "Your opponent is playing…")}</p>
             <div className="trap-practice-bar">
               <MoveStripBar
                 label={L("Coups joués", "Moves played")}
@@ -310,8 +310,6 @@ export default function TrapTrainer({ stage = null, busy = false, autoStart = fa
               />
             </div>
             <div className="calc-choices" ref={actionsRef}>
-              {/* The lines stay one tap away; the back bar already leads to the trap list. */}
-              <button type="button" className="tertiary-button" title={L("Revoir la ligne", "Review the line")} onClick={() => begin(trap, "learn")}><Eye size={16} aria-hidden="true" />{L("Revoir", "Review")}</button>
               <HintButton
                 given={session.hint}
                 total={2}
@@ -345,8 +343,6 @@ export default function TrapTrainer({ stage = null, busy = false, autoStart = fa
             </div>
             <div className="calc-choices">
               <button type="button" className="primary-button" onClick={() => begin(trap, "practice")}><RotateCcw size={16} aria-hidden="true" />{L("Rejouer", "Play again")}</button>
-              <button type="button" className="tertiary-button" title={L("Revoir la ligne", "Review the line")} onClick={() => begin(trap, "learn")}><Eye size={16} aria-hidden="true" />{L("Revoir", "Review")}</button>
-              {exploreButton}
             </div>
             </div>
           </>
@@ -387,7 +383,7 @@ export default function TrapTrainer({ stage = null, busy = false, autoStart = fa
           const entry = progress[trap.id];
           return (
             <article key={trap.id} className="training-queue-item">
-              <QueueRowOpen label={`${L("Jouer", "Play")} · ${trapText(trap).name}`} disabled={busy} onClick={() => begin(trap, "learn")}>
+              <QueueRowOpen label={`${L("Jouer", "Play")} · ${trapText(trap).name}`} disabled={busy} onClick={() => begin(trap, "practice")}>
                 <strong>{trapText(trap).name}</strong>
                 <span>1.{trap.moves[0]} · {goalLabel(trap)}{entry ? ` · ${entry.clean} ${L("sans faute", "flawless")} / ${entry.played}` : ""}</span>
               </QueueRowOpen>

@@ -33,6 +33,8 @@ import { buildFamilies, familyOf, loadOpeningLines, loadOpeningStudy, loadOpenin
 import { loadTrapProgress, recordTrapResult } from "../../lib/traps";
 import { paradeNote, trapText } from "../../lib/trapsEn";
 import { DRILL_ROUNDS, acceptedMoves, drawRound, drillItems, drillSummary, isSprung, opponentMove, retarget, roundOver, roundTree, trapDrillItems, varyRound, type DrillItem, type DrillRound } from "../../lib/drill";
+import { SessionHeading } from "./SessionHeading";
+import { ExploreButton } from "./ExploreButton";
 
 /** Delay before the opponent's reply, to let the move just played be seen. */
 const REPLY_DELAY_MS = 650;
@@ -65,7 +67,7 @@ function newRound(families: readonly BookFamily[], number: number, previousId: s
 /** What the round was, told once it is over. */
 const roundName = ({ round, sans }: Play) => (round.item.kind === "trap" ? trapText(round.item.trap).name : openingName(nameAt(roundTree(round), sans) ?? round.item.favorite.family));
 
-/** Entry to the series, at the top of the Openings and Traps lists: the first button plays the favourites of this tab, “Openings and traps” both kinds. */
+/** Entry to the series, at the top of the Openings and Traps lists: the first button plays the favourites of this tab, “My favourites” both kinds. */
 export function DrillEntry({ favorites, kind, busy, onStart, vary = false, onVary }: { favorites: Favorites; kind: "openings" | "traps"; busy: boolean; onStart: (scope: Scope) => void; vary?: boolean; onVary?: (next: boolean) => void }) {
   const count = favorites.openings.length + favorites.traps.length;
   const own = favorites[kind].length;
@@ -88,8 +90,8 @@ export function DrillEntry({ favorites, kind, busy, onStart, vary = false, onVar
         </div>
         <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
           {/* On a phone the workshop hub is not on screen: the series stay reachable from the card (on a large display the hub launches them). */}
-          <button type="button" className="drill-mobile-only primary-button" disabled={busy} onClick={() => onStart("mine")}><Star size={16} aria-hidden="true" />{L("Mes favoris", "My favourites")}</button>
-          {own > 0 && <button type="button" className="drill-mobile-only secondary-button" disabled={busy} onClick={() => onStart(ownScope)}><Play size={16} aria-hidden="true" />{kind === "openings" ? L("Ouvertures", "Openings") : L("Pièges", "Traps")}</button>}
+          {own > 0 && <button type="button" className="drill-mobile-only primary-button" disabled={busy} onClick={() => onStart(ownScope)}><Play size={16} aria-hidden="true" />{kind === "openings" ? L("Ouvertures", "Openings") : L("Pièges", "Traps")}</button>}
+          <button type="button" className={`drill-mobile-only ${own > 0 ? "secondary-button" : "primary-button"}`} disabled={busy} onClick={() => onStart("mine")}><Star size={16} aria-hidden="true" />{L("Mes favoris", "My favourites")}</button>
         </div>
         {kind === "openings" && own > 0 && onVary && <OpponentVary value={vary} onChange={onVary} />}
         {!own && <p className="training-footnote drill-desktop-note" style={{ flex: "1 1 100%" }}>{kind === "openings" ? L("Aucune ouverture en favori : touche l’étoile d’une ouverture pour la retrouver ici. Tes pièges favoris se lancent depuis “Mes favoris”.", "No favourite opening yet: tap an opening’s star to find it here. Your favourite traps start from “My favourites”.") : L("Aucun piège en favori : touche l’étoile d’un piège pour le retrouver ici. Tes ouvertures favorites se lancent depuis “Mes favoris”.", "No favourite trap yet: tap a trap’s star to find it here. Your favourite openings start from “My favourites”.")}</p>}
@@ -329,15 +331,14 @@ allowDragging: userTurn,
     <div className="theme-exercises calc-session trap-session drill-session">
       <DrillStage stage={stage} board={board} fen={shownFen} orientation={orientation} />
       {stripSlot && createPortal(<SessionStrip wording={L("Manche ", "Round ")} now={play.number} total={DRILL_ROUNDS} />, stripSlot)}
-      <div className="training-card-heading trap-heading">
-        <div>
-          <h3>{scope === "traps" ? L("Série de pièges", "Mixed traps") : scope === "mine-openings" ? L("Mes favoris · ouvertures", "My favourites · openings") : scope === "mine-traps" ? L("Mes favoris · pièges", "My favourites · traps") : L("Mes favoris", "My favourites")}</h3>
-          <p>{L("Tu joues les ", "You play ")}{camp(color)}</p>
-        </div>
-      </div>
+      <SessionHeading
+        title={scope === "mine-openings" ? L("Ouvertures", "Openings") : scope === "mine" ? L("Mes favoris", "My favourites") : L("Pièges", "Traps")}
+        subtitle={scope === "mine-openings" || scope === "mine-traps" ? L("Mes favoris", "My favourites") : undefined}
+        action={<ExploreButton fen={shownFen} orientation={orientation} />}
+      />
       <CoachSays white={color === "w"} text={coach.text} tone={coach.tone} mood={coach.mood} reaction={mateReaction} />
       <div className="trap-practice">
-        <p className="calc-hint">{finished ? null : userTurn ? L(`Coup ${Math.floor(play.sans.length / 2) + 1} : à toi`, `Move ${Math.floor(play.sans.length / 2) + 1}: your turn`) : L("L’adversaire joue…", "Your opponent is playing…")}</p>
+        <p className="calc-hint">{finished || userTurn ? null : L("L’adversaire joue…", "Your opponent is playing…")}</p>
         <div className="trap-practice-bar">
           <MoveStripBar
             label={L("Coups joués", "Moves played")}

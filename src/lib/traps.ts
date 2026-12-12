@@ -102,7 +102,7 @@ export const TRAPS: readonly Trap[] = [
     side: "w",
     moves: ["e4", "e5", "Nf3", "Nf6", "Nxe5", "Nxe4", "Qe2", "Nf6", "Nc6+", "Qe7", "Nxe7"],
     mistakePly: 7,
-    variants: [{ ply: 7, reply: "Nc6" }],
+    variants: [{ ply: 7, reply: "Nc6", then: ["Nxc6", "Qe7", "Nxe7"] }],
     idea: "Le cavalier découvre l’échec de la dame sur la colonne e en attaquant la dame noire : elle est gagnée pour un cavalier.",
     defence: "4…Qe7 (ou 4…d5) : ne pas laisser la colonne e ouverte devant le roi.",
     parades: [
@@ -175,7 +175,7 @@ export const TRAPS: readonly Trap[] = [
     moves: ["e4", "c5", "d4", "cxd4", "c3", "dxc3", "Nxc3", "Nc6", "Nf3", "e6", "Bc4", "Qc7", "O-O", "Nf6", "Qe2", "Ng4", "h3", "Nd4", "Nxd4", "Qh2#"],
     mistakePly: 16,
     variants: [
-      { ply: 16, reply: "Bb3" },
+      { ply: 16, reply: "Bb3", then: ["Nd4", "Nxd4", "Qxh2#"] },
       { ply: 16, reply: "Nh4", then: ["Qxh2#"] },
       { ply: 16, reply: "Nd2", then: ["Qxh2#"] },
       { ply: 18, reply: "Ng5" },

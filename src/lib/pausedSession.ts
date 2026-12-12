@@ -11,6 +11,8 @@ export type PausedSession = {
   index: number;
   /** Name of the flaw worked on, for a targeted session. */
   flaw: string | null;
+  /** Theme or problem list the player picked, shown as the session's title. */
+  name?: string;
   /** Exercises already passed before the first of `keys` (session already resumed): the counter stays “n / initial total”. Absent = 0. */
   offset?: number;
   /** Start, identifier, score and duration already accumulated of the original session, so that the resume continues it instead of opening another. */
@@ -37,6 +39,7 @@ export function loadPausedSession(): PausedSession | null {
   const index = typeof raw.index === "number" && Number.isInteger(raw.index) && raw.index >= 0 ? raw.index : 0;
   if (index >= raw.keys.length) return null;
   const session: PausedSession = { keys: raw.keys, index, flaw: typeof raw.flaw === "string" ? raw.flaw : null, offset: count(raw.offset) };
+  if (typeof raw.name === "string") session.name = raw.name;
   if (typeof raw.startedAt === "string" && Number.isFinite(Date.parse(raw.startedAt)) && typeof raw.id === "string") {
     const progress: Partial<SessionProgress> = raw.progress ?? {};
     session.startedAt = raw.startedAt;
@@ -54,7 +57,7 @@ export function loadPausedWorkshop(kind: WorkshopKind): PausedWorkshop | null {
   const index = count(raw.index);
   if (index >= raw.moves.length || typeof raw.startedAt !== "string" || typeof raw.id !== "string") return null;
   const progress: Partial<SessionProgress> = raw.progress ?? {};
-  return { kind: raw.kind, moves: raw.moves, index, offset: count(raw.offset), startedAt: raw.startedAt, id: raw.id, seconds: count(raw.seconds), progress: { attempts: count(progress.attempts), successes: count(progress.successes), held: count(progress.held), completed: count(progress.completed) } };
+  return { kind: raw.kind, ...(typeof raw.name === "string" ? { name: raw.name } : {}), moves: raw.moves, index, offset: count(raw.offset), startedAt: raw.startedAt, id: raw.id, seconds: count(raw.seconds), progress: { attempts: count(progress.attempts), successes: count(progress.successes), held: count(progress.held), completed: count(progress.completed) } };
 }
 
 function write(key: string, value: unknown): void {

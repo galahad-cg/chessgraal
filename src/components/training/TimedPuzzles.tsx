@@ -20,6 +20,8 @@ import { puzzleToMove, type Puzzle } from "../../lib/puzzles";
 import { saveTimedRun, timedSequence, timedVerdict, TIMED_DURATION_MS, TIMED_MAX_ERRORS, type TimedState } from "../../lib/puzzleModes";
 import type { ReviewMove } from "../../lib/types";
 import { withPieceReturn } from "../../lib/pieceReturn";
+import { SessionHeading } from "./SessionHeading";
+import { ExploreButton } from "./ExploreButton";
 
 /** `step`: expected solution move; `locked`: opponent's reply or move to the next problem in progress. */
 type Run = {
@@ -216,11 +218,9 @@ allowDragging: userTurn,
 
   // Same frame as a trap or an opening: Galahad and the name above the board, the rest under it.
   const frame = "theme-exercises calc-session trap-session timed-session";
+  // Exploration only once the run is over: during it the clock runs, and Stockfish would give the answer.
   const heading = (
-    <div className="training-card-heading trap-heading"><div>
-      <h3>{L("Contre la montre", "Puzzle rush")}</h3>
-      <p>{L(`${TIMED_DURATION_MS / 60_000} min · ${TIMED_MAX_ERRORS} erreurs permises · classement inchangé`, `${TIMED_DURATION_MS / 60_000} min · ${TIMED_MAX_ERRORS} mistakes allowed · rating unchanged`)}</p>
-    </div></div>
+    <SessionHeading title={L("Contre la montre", "Puzzle rush")} subtitle={L(`${TIMED_DURATION_MS / 60_000} min · ${TIMED_MAX_ERRORS} erreurs permises · classement inchangé`, `${TIMED_DURATION_MS / 60_000} min · ${TIMED_MAX_ERRORS} mistakes allowed · rating unchanged`)} action={run?.end ? <ExploreButton fen={fen} orientation={orientation} /> : undefined} />
   );
 
   if (!run) {

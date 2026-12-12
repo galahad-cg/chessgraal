@@ -1,5 +1,5 @@
 import type { CSSProperties, ReactNode, Ref } from "react";
-import { CornerUpLeft } from "lucide-react";
+import { Undo2 } from "lucide-react";
 import { MoveStripBar, lineStripItems } from "../MoveStrip";
 import LineNavBar from "../review/LineNavBar";
 import { useFirstStepCue } from "../../hooks/useFirstStepCue";
@@ -152,7 +152,7 @@ export default function ExerciseActions({
       ) : exploring ? (
         <>
           <button type="button" className="secondary-button exercise-return" title={L("Revenir à l’exercice (R)", "Return to the exercise (R)")} aria-label={L("Revenir à l’exercice", "Return to the exercise")} aria-keyshortcuts="R" onClick={onRestart} disabled={checking}>
-            <CornerUpLeft size={20} aria-hidden="true" />
+            <Undo2 size={20} aria-hidden="true" />
           </button>
           <StepButton direction="previous" onStep={() => explore.go(explore.view - 1)} repeat={explore.previous} disabled={checking || explore.view <= 0} />
           <StepButton direction="next" onStep={() => explore.go(explore.view + 1)} repeat={explore.next} disabled={checking || explore.view >= explore.length - 1} />
