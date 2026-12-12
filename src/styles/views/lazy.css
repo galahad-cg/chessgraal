@@ -928,6 +928,15 @@ body.arrow-dragging [data-piece][style*="grabbing"] { opacity: 0 !important; }
 .trap-session .calc-choices > button { flex: 1 1 0; min-width: 0; min-height: 36px; padding: 6px 11px; font-size: var(--fs-s); }
 .trap-session > .primary-button { justify-self:start; }
 .trap-session .trap-line-chips { flex-wrap:wrap; gap:6px; }
+/* A row cut by the screen edge (CutRow) fades out on that side and shows a chevron: a sliver of the next chip does not say there is more. */
+.cut-row { position: relative; min-width: 0; --cut-l: 0px; --cut-r: 0px; }
+.cut-row[data-cut~="l"] { --cut-l: 18px; }
+.cut-row[data-cut~="r"] { --cut-r: 18px; }
+.cut-row[data-cut] > :first-child { -webkit-mask-image: linear-gradient(to right, transparent var(--cut-l), #000 calc(var(--cut-l) * 2), #000 calc(100% - var(--cut-r) * 2), transparent calc(100% - var(--cut-r))); mask-image: linear-gradient(to right, transparent var(--cut-l), #000 calc(var(--cut-l) * 2), #000 calc(100% - var(--cut-r) * 2), transparent calc(100% - var(--cut-r))); }
+.cut-row-more { position: absolute; top: 0; bottom: 0; display: none; align-items: center; color: var(--c-strong); pointer-events: none; }
+.cut-row-more.is-left { left: 0; }
+.cut-row-more.is-right { right: 0; }
+.cut-row[data-cut~="l"] > .is-left, .cut-row[data-cut~="r"] > .is-right { display: flex; }
 .trap-session .trap-line-chips .app-theme-chip { display:inline-flex; align-items:center; justify-content:center; gap:5px; }
 /* Training home card (no board): an evaluation bar would have nothing to measure. */
 .review-live-workspace:has(.training-board-empty[data-idle="true"]) .review-eval-bar { visibility:hidden; }
@@ -1696,7 +1705,8 @@ details.settings-column[open]::details-content { block-size: auto; }
   .exercise-panel-workspace .calc-session > :not(.coach-chat) { margin: 6px 10px 0; }
   .exercise-panel-workspace .calc-session .calc-choices button, .exercise-panel-workspace .calc-session .primary-button { min-height: var(--tap-xs); padding-block: 4px; }
   /* Variations and defences: one scrolling row of single-line chips (they used to shrink to 44 px, wrap on three lines and spill off-screen). */
-  .exercise-panel-workspace .trap-session .trap-line-chips { flex-wrap: nowrap; gap: 6px; margin: 6px 0 0; padding: 0 var(--edge, 8px); overflow-x: auto; scrollbar-width: none; }
+  .exercise-panel-workspace .trap-session .trap-chips { margin: 6px 0 0; }
+  .exercise-panel-workspace .trap-session .trap-line-chips { flex-wrap: nowrap; gap: 6px; padding: 0 var(--edge, 8px); overflow-x: auto; scrollbar-width: none; }
   .exercise-panel-workspace .trap-session .trap-line-chips::-webkit-scrollbar { display: none; }
   .exercise-panel-workspace .trap-session .trap-line-chips .app-theme-chip { flex: none; min-width: 0; min-height: 34px; padding: 4px 11px; white-space: nowrap; font-size: var(--fs-s); }
   .exercise-panel-workspace .trap-session .trap-practice { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 6px 8px; }
@@ -2632,7 +2642,7 @@ button.step-button:not(#_):disabled { opacity: .35; cursor: not-allowed; }
 @media (max-height: 700px) and (--phone) {
   /* The variation chips add a row: the band reserved under Galahad for the Review's banner (48 → 16 px) goes back to his bubble, the board does not move. */
   .exercise-panel-workspace .review-live-workspace:has(.trap-lines, .trap-session > .calc-choices) .coach-chat { min-height: 80px; padding-bottom: 16px; }
-  .exercise-panel-workspace .trap-session .trap-line-chips { margin-top: 4px; }
+  .exercise-panel-workspace .trap-session .trap-chips { margin-top: 4px; }
 }
 /* Trap and opening sessions: the name is beside the back button, so Galahad = --board-top minus the player banner (36 px) and the board sits at 42 px + --board-top like on the other screens. */
 @media (min-height: 640px) and (--phone) {
@@ -2686,7 +2696,7 @@ button.step-button:not(#_):disabled { opacity: .35; cursor: not-allowed; }
 }
 /* The trap screen has one more row under the board (the line chips): a few pixels of gap and chip height give way, so Galahad keeps his height and the board stays where the other screens have it. */
 @media (max-height: 900px) and (--phone) {
-  .exercise-panel-workspace .trap-session .trap-line-chips { margin-top: 2px; }
+  .exercise-panel-workspace .trap-session .trap-chips { margin-top: 2px; }
   .exercise-panel-workspace .trap-session .trap-line-chips .app-theme-chip { min-height: 30px; }
 }
 /* Tablet held in landscape: the desktop view with touch targets. The tabs keep their desktop height (what is under them is placed from it) and every ‹ › takes 44 px. */

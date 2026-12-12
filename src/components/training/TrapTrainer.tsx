@@ -29,6 +29,7 @@ import { frenchSan } from "../../lib/reviewFormat";
 import { START_FEN } from "../../lib/fenEditor";
 import { withPieceReturn } from "../../lib/pieceReturn";
 import ChoiceChips from "../ChoiceChips";
+import CutRow from "../CutRow";
 import SearchField from "../SearchField";
 import FavoriteButton from "./FavoriteButton";
 import { useSettledFavorites } from "../../hooks/useSettledFavorites";
@@ -260,13 +261,15 @@ export default function TrapTrainer({ stage = null, busy = false, autoStart = fa
         <DrillStage stage={stage} board={board} fen={shownFen} orientation={orientation} />
         <SessionHeading title={trapText(trap).name} subtitle={goalLabel(trap)} action={<ExploreButton fen={shownFen} orientation={orientation} />} />
 
-        <ChoiceChips
-          className="trap-line-chips"
-          label={L("Entraînement, variantes et parades", "Practice, variations and defences")}
-          value={practicing ? "practice" : chosen.key}
-          onChange={chooseMode}
-          options={[{ value: "practice", label: practiseLabel, content: <><Play size={14} aria-hidden="true" />{practiseLabel}</> }, ...lineChoices.map((choice) => ({ value: choice.key, label: frenchSan(choice.label) }))]}
-        />
+        <CutRow className="trap-chips">
+          <ChoiceChips
+            className="trap-line-chips"
+            label={L("Entraînement, variantes et parades", "Practice, variations and defences")}
+            value={practicing ? "practice" : chosen.key}
+            onChange={chooseMode}
+            options={[{ value: "practice", label: practiseLabel, content: <><Play size={14} aria-hidden="true" />{practiseLabel}</> }, ...lineChoices.map((choice) => ({ value: choice.key, label: frenchSan(choice.label) }))]}
+          />
+        </CutRow>
 
         {!practicing && (
           <>
