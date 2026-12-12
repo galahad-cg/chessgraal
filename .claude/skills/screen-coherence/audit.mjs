@@ -62,8 +62,8 @@ const NAMED_ICON = ["prevArrow", "nextArrow", "returnArrow", "backButton"];
 // Rows of controls: their buttons stay on one line, at one height.
 const ROWS = ".exercise-actions:has(> .step-button), .move-strip-bar, .line-nav, .review-live-controls, .position-edit-bar";
 // A screen that swaps one set of buttons for another keeps their slots: these anchors of one screen sit where those of
-// the other do, left to right (the order inside the pair is not compared: the phone puts undo first).
-const SLOTS = [["Édition", ["eraser", "undo"], "Exploration", ["prevArrow", "nextArrow"]]];
+// the other do, in the order written: undo takes ‹, on computer as on a phone.
+const SLOTS = [["Édition", ["undo", "eraser"], "Exploration", ["prevArrow", "nextArrow"]]];
 
 // "short" = a real phone once the system bars are taken off (411x782): the board is slightly narrower than the screen there, which is where Review/Position and the workshops used to drift apart.
 // "tablet" = a touch tablet held in landscape: desktop view, with the touch target sizes. "upright" and "upright-big" = the same held upright: phone view.
@@ -347,8 +347,8 @@ for (const [label, viewport] of Object.entries(VIEWPORTS)) {
   }
   for (const prefix of ["Position", "no-galahad"]) {
     for (const [from, anchors, to, targets] of SLOTS) {
-      const leftToRight = (screen, names) => names.map((n) => res[`${prefix}/${screen}`]?.rects[n]).filter(Boolean).sort((a, b) => a.x - b.x);
-      const a = leftToRight(from, anchors), b = leftToRight(to, targets);
+      const rectsOf = (screen, names) => names.map((n) => res[`${prefix}/${screen}`]?.rects[n]).filter(Boolean);
+      const a = rectsOf(from, anchors), b = rectsOf(to, targets);
       if (a.length < anchors.length || b.length < targets.length) { drift++; console.log(`!! ${prefix}: ${anchors} (${from}) / ${targets} (${to}) not reached: update the steps or SLOTS`); continue; }
       // Under Galahad's bubble (desktop, coach shown) Exploration's row is lower by design.
       const height = prefix === "no-galahad" || !isDesktop ? ["y"] : [];

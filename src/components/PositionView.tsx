@@ -581,7 +581,7 @@ export default function PositionView({ depth, playBoardSound }: PositionViewProp
                 {mobile ? (
                   <div className="position-moves position-edit-moves"><MoveStripBar label={t("position.tabEdit")} items={[]} leading={editMenu} trailing={<>{undoButton}{eraserButton}</>} /></div>
                 ) : (
-                  <div className="position-edit-bar"><div className="position-edit-tools">{eraserButton}{undoButton}</div>{editMenu}</div>
+                  <div className="position-edit-bar"><div className="position-edit-tools">{undoButton}{eraserButton}</div>{editMenu}</div>
                 )}
                 <p className="inspector-muted position-tool-hint">
                   {tool === ERASE_TOOL ? t("position.hintErase") : toolLetter ? t("position.hintPlace") : t("position.hintChoose")}
