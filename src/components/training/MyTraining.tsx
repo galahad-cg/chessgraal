@@ -331,7 +331,8 @@ allowDragging: userTurn,
       <DrillStage stage={stage} board={board} fen={shownFen} orientation={orientation} />
       {stripSlot && createPortal(<SessionStrip wording={L("Manche ", "Round ")} now={play.number} total={DRILL_ROUNDS} />, stripSlot)}
       <SessionHeading
-        title={scope === "traps" ? L("Série de pièges", "Mixed traps") : scope === "mine-openings" ? L("Mes favoris · ouvertures", "My favourites · openings") : scope === "mine-traps" ? L("Mes favoris · pièges", "My favourites · traps") : L("Mes favoris", "My favourites")}
+        title={scope === "mine-openings" ? L("Ouvertures", "Openings") : scope === "mine" ? L("Mes favoris", "My favourites") : L("Pièges", "Traps")}
+        subtitle={scope === "mine-openings" || scope === "mine-traps" ? L("Mes favoris", "My favourites") : undefined}
       />
       <CoachSays white={color === "w"} text={coach.text} tone={coach.tone} mood={coach.mood} reaction={mateReaction} />
       <div className="trap-practice">

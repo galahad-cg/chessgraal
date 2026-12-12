@@ -1364,6 +1364,11 @@ details.settings-column[open]::details-content { block-size: auto; }
   .exercise-inspector-body:has(.line-nav, .exercise-actions > .step-button) > .coach-chat { height: 134px; min-height: 0; }
   .exercise-inspector-body:has(.line-nav, .exercise-actions > .step-button) > .coach-chat :is(.coach-message, .coach-bubble) { max-height: 100%; }
   .exercise-inspector-body:has(.line-nav, .exercise-actions > .step-button) > .coach-chat .coach-bubble { overflow-y: auto; scrollbar-width: thin; }
+  /* The taller bubble of a multi-step exercise is taken out of the empty row above the heading: the session heading stays at the same height in every session. */
+  .exercise-inspector-body:has(.exercise-steps):not(:has(.line-nav, .exercise-actions > .step-button)) > .session-identity > .trap-practice-bar { min-height: 22px; }
+  /* Replaying a line: the ‹ › row takes the place of the empty row above the heading, under the bubble as in the Review. */
+  .exercise-inspector-body:has(.line-nav, .exercise-actions > .step-button) > .exercise-actions { order: -1; margin-bottom: 8px; }
+  .exercise-inspector-body:has(.line-nav, .exercise-actions > .step-button) > .session-identity > .trap-practice-bar { display: none; }
   /* Same place for Galahad's head in the three views, whatever the bubble's height: aligned at the top. */
   .review-layout .review-live-inspector .coach-chat .coach-message, .exercise-inspector-body > .coach-chat .coach-message, .trap-session > .coach-chat .coach-message { align-items: flex-start; }
   /* The bubble's tail stays at the bottom of the bubble, as in a comic bubble, even when the bubble grows (the head stays at the top): bubble and tail both settle at the bottom of the row. */

@@ -31,7 +31,7 @@ import OpeningLearner from "./OpeningLearner";
 import { loadFavorites } from "../../lib/favorites";
 import RepertoireTrainer from "./RepertoireTrainer";
 import { loadRepertoireState, pickRepertoire, repertoireToMove } from "../../lib/repertoire";
-import { ENDGAME_GOAL_LABELS,ENDGAME_SESSION_SIZE, endgameToMove, loadEndgameState, loadEndgames, pickEndgames, type EndgameDrill } from "../../lib/endgames";
+import { ENDGAME_FAMILIES, ENDGAME_GOAL_LABELS, ENDGAME_SESSION_SIZE, endgameToMove, loadEndgameState, loadEndgames, pickEndgames, type EndgameDrill } from "../../lib/endgames";
 import { dailyStatus, loadDailyState } from "../../lib/puzzleModes";
 import { loadThreatReading, missedSignals, sessionHabits, sessionHabitsComment, weakestAnswer } from "../../lib/threatReading";
 import { showsSignal, trainsAnswerKind } from "../../lib/habitFocus";
@@ -50,7 +50,7 @@ import { flawSessionVerdict } from "../../lib/recurringFlaw";
 import SessionSummaryDialog from "./SessionSummaryDialog";
 import { activeStreak, dailyGoalLine, todayPositions } from "../../lib/dailyGoal";
 import { loadOpeningTable, openingName, type OpeningTable } from "../../lib/openings";
-import { type WeaknessId } from "../../lib/diagnostic";
+import { WEAKNESS_META, type WeaknessId } from "../../lib/diagnostic";
 import { inputPending } from "../../lib/inputPending";
 
 import { LAST_STAGE, useTrainingAnalysis } from "./useTrainingAnalysis";
@@ -141,6 +141,8 @@ function TrainingCenter({ active = true, sessionRequest = null, onOpenGame, onBa
   const [sessionIndex, setSessionIndex] = useState(0);
   // Problem of the day session: its summary is the problem's, not a session's.
   const [sessionDaily, setSessionDaily] = useState(false);
+  /** Theme or problem list the player picked for this session; null when the family name says it all. */
+  const [sessionName, setSessionName] = useState<string | null>(null);
   /** Session of problems, endgames or repertoire (and not of your mistakes): “Rejouer une session” would make no sense at the end. */
   const [sessionBank, setSessionBank] = useState(false);
   const [sessionActive, setSessionActive] = useState(false);  const [sessionFinished, setSessionFinished] = useState<SessionRecord | null>(null);
@@ -169,11 +171,12 @@ function TrainingCenter({ active = true, sessionRequest = null, onOpenGame, onBa
     if (!sessionActive) { setPaused(loadPausedSession()); setWorkshops(loadWorkshops()); return; }
     const seconds = priorSeconds.current + Math.max(0, Math.round((Date.now() - segmentStart.current) / 1000));
     const common = { index: sessionIndex, offset: sessionOffset, startedAt: sessionStartedAt, id: sessionId, progress: sessionProgress, seconds };
+    if (sessionName) Object.assign(common, { name: sessionName });
     if (workshopKind) { savePausedWorkshop({ ...common, kind: workshopKind, moves: sessionItems.map((item) => item.move as ReviewMove) }); return; }
     // The problem of the day and the repertoire are not in the mistakes queue: they are not resumed.
     if (sessionItems.some((item) => !item.move || item.classification === "puzzle" || item.classification === "endgame" || item.classification === "repertoire")) return;
     savePausedSession({ ...common, keys: sessionItems.map((item) => positionKey(item.move as ReviewMove)), flaw: sessionFlaw });
-  }, [sessionActive, sessionItems, sessionIndex, sessionFlaw, sessionOffset, sessionStartedAt, sessionId, sessionProgress, workshopKind]);
+  }, [sessionActive, sessionItems, sessionIndex, sessionFlaw, sessionOffset, sessionStartedAt, sessionId, sessionProgress, workshopKind, sessionName]);
 
   const [openingTable, setOpeningTable] = useState<OpeningTable | null>(null);
   useEffect(() => {
@@ -325,6 +328,7 @@ function TrainingCenter({ active = true, sessionRequest = null, onOpenGame, onBa
     priorSeconds.current = resume?.seconds ?? 0; segmentStart.current = Date.now();
     lastAnswerAt.current = null;
     setSessionStartedAt(resume?.startedAt ?? startedAt); setSessionActive(true); setSessionDaily(false); setSessionBank(false); setWorkshopKind(null); setSessionFinished(null); setSelected(null);
+    setSessionName(resume?.name ?? null);
     showExercise();
   }
   // Resumes at the exercise where we stopped, with the counter, the score and the total of the original session.
@@ -334,7 +338,7 @@ function TrainingCenter({ active = true, sessionRequest = null, onOpenGame, onBa
     beginSession(pausedItems, paused.flaw, undefined, paused);
   }
   function startSession(only?: WeaknessId) {
-    launchSession(items.filter((item) => !only || hasTheme(themesByKey, item, only)));
+    launchSession(items.filter((item) => !only || hasTheme(themesByKey, item, only)), undefined, undefined, only ? WEAKNESS_META[only]?.title : undefined);
   }
   // The whole queue, not only the due reviews: the flaw is worked on when you decide.
   function startOpeningSession() {
@@ -344,7 +348,7 @@ function TrainingCenter({ active = true, sessionRequest = null, onOpenGame, onBa
     launchSession(endgameItems, costlyEndgame?.label);
   }
   function startTheoryExitSession() {
-    launchSession(theoryExitItems, theoryExitStat ? `${openingName(theoryExitStat.opening)} ·${L("sortie de théorie", "leaving theory")}` : undefined);
+    launchSession(theoryExitItems, theoryExitStat ? `${openingName(theoryExitStat.opening)} · ${L("sortie de théorie", "leaving theory")}` : undefined);
   }
   function startFlawSession() {
     launchSession(latestItems.filter((item) => item.move && flawKeys.has(positionKey(item.move))), flaws[0]?.label);
@@ -384,9 +388,9 @@ function TrainingCenter({ active = true, sessionRequest = null, onOpenGame, onBa
     setPendingStart(null);
     pendingStart.start();
   }
-  function launchSession(source: PracticeItem[], flaw?: string, leadKeys?: Set<string>, confirmed = false) {
+  function launchSession(source: PracticeItem[], flaw?: string, leadKeys?: Set<string>, name?: string, confirmed = false) {
     if (sessionActive) return;
-    if (!confirmed && askReplacePaused("games", () => launchSession(source, flaw, leadKeys, true))) return;
+    if (!confirmed && askReplacePaused("games", () => launchSession(source, flaw, leadKeys, name, true))) return;
     const pool = source.filter((item) => item.move);
     if (!pool.length) return;
     // Adaptive selection: due reviews first, then the current level, a little easier and a little harder.
@@ -418,15 +422,17 @@ function TrainingCenter({ active = true, sessionRequest = null, onOpenGame, onBa
     const chosen = [...lead, ...picked.filter((item) => !lead.includes(item))].slice(0, Math.max(10, picked.length));
     setAdaptive(freshAdaptive);
     beginSession(chosen, flaw ?? null);
+    setSessionName(name ?? null);
   }
   /** Session of problems or endgames: the selection (reviews, level, theme) is already done by the bank. */
-  function launchBankSession(moves: ReviewMove[], classification: "puzzle" | "endgame" | "repertoire", daily = false, confirmed = false) {
+  function launchBankSession(moves: ReviewMove[], classification: "puzzle" | "endgame" | "repertoire", daily = false, name?: string, confirmed = false) {
     if (!moves.length) return;
     const kind = daily || classification === "repertoire" ? null : classification;
-    if (!confirmed && kind && askReplacePaused(kind, () => launchBankSession(moves, classification, daily, true))) return;
+    if (!confirmed && kind && askReplacePaused(kind, () => launchBankSession(moves, classification, daily, name, true))) return;
     const date = new Date().toISOString();
     beginSession(moves.map((move) => ({ ply: move.ply, classification, accepted: false, date, move })), null, date);
     setSessionDaily(daily);
+    setSessionName(name ?? null);
     setSessionBank(true);
     setWorkshopKind(kind);
   }
@@ -454,6 +460,23 @@ function TrainingCenter({ active = true, sessionRequest = null, onOpenGame, onBa
   }
   function quitSession() { setDetour(null); persistSession("abandoned", sessionProgress.completed); setSessionActive(false); setSessionItems([]); refresh(); }
 
+  /** Same three zones as the workshops: what is worked on, one detail that gives nothing away, and the count (session strip). */
+  function sessionHeading() {
+    if (!sessionMove) return undefined;
+    const { puzzle, endgame, repertoire } = sessionMove;
+    const family = puzzle ? L("Problèmes", "Puzzles")
+      : endgame ? ENDGAME_FAMILIES.find((entry) => entry.id === endgame.family)?.label ?? L("Finales", "Endgames")
+      : repertoire ? L("Répertoire", "Repertoire")
+      : L("Mes erreurs", "My mistakes");
+    return {
+      title: sessionDaily ? L("Problème du jour", "Problem of the day") : sessionName ?? sessionFlaw ?? family,
+      subtitle: puzzle ? `${L("Classement", "Rating")} ${puzzle.rating}`
+        : endgame ? `${L("Objectif : ", "Goal: ")}${ENDGAME_GOAL_LABELS[endgame.goal].toLowerCase()}`
+        : repertoire ? undefined
+        : `${L("Niveau", "Level")} ${difficultyOf({ classification: sessionMove.classification, cpLoss: sessionMove.cpLoss, missedMate: sessionMove.tacticalMotifs?.some((motif) => motif.type === "missed-mate") })}`,
+    };
+  }
+
   function renderInspector(exerciseContent: ReactNode) {
     // With no exercise running, we land back on the tab it was launched from.
     const shownTab = !activeMove && inspectorTab === "exercise" ? exerciseOrigin.current : inspectorTab;
@@ -468,11 +491,11 @@ function TrainingCenter({ active = true, sessionRequest = null, onOpenGame, onBa
       tabContent = errorsReady || themeItems.length > 0
         ? <>
           {!errorsReady && waiting}
-          <ThemeExercises key={focusTheme ?? ""} initialTheme={focusTheme} items={themeItems} levelOf={levelOfItem} busy={sessionActive || !errorsReady} onStart={(list) => launchSession(list)} onOpen={openOne} />
+          <ThemeExercises key={focusTheme ?? ""} initialTheme={focusTheme} items={themeItems} levelOf={levelOfItem} busy={sessionActive || !errorsReady} onStart={(list, name) => launchSession(list, undefined, undefined, name)} onOpen={openOne} />
         </>
         : waiting;
     } else if (shownTab === "puzzles") {
-      tabContent = <PuzzleTrainer busy={sessionActive} onStart={(moves) => launchBankSession(moves, "puzzle")} stage={calcStage} onBack={setTrainerBack} timed={timedRun} onTimedChange={setTimedRun} shortcuts={mobile ? dailyRushButtons() : undefined} resume={panelResume("puzzle")} />;
+      tabContent = <PuzzleTrainer busy={sessionActive} onStart={(moves, name) => launchBankSession(moves, "puzzle", false, name)} stage={calcStage} onBack={setTrainerBack} timed={timedRun} onTimedChange={setTimedRun} shortcuts={mobile ? dailyRushButtons() : undefined} resume={panelResume("puzzle")} />;
     } else if (shownTab === "finales") {
       tabContent = <EndgameTrainer busy={sessionActive} onStart={(moves) => launchBankSession(moves, "endgame")} resume={panelResume("endgame")} />;
     } else if (shownTab === "repertoire") {
@@ -522,7 +545,7 @@ function TrainingCenter({ active = true, sessionRequest = null, onOpenGame, onBa
       {!activeMove && sessionActive && shownTab !== "puzzles" && shownTab !== "finales" && shownTab !== "traps" && shownTab !== "openings" && <div className="training-toolbar">
         <button className="tertiary-button" type="button" onClick={quitSession}><X size={16} aria-hidden="true" />{t("training.quit")}</button>
       </div>}
-      {sessionActive && <SessionStrip wording={L("Exercice ", "Exercise ")} now={sessionOffset + sessionIndex + 1} total={sessionOffset + sessionItems.length} extra={sessionMove && <span className="session-wording">{sessionMove.puzzle ? ` · ${L("Problème", "Puzzle")} ${sessionMove.puzzle.rating}` : sessionMove.endgame ? ` · ${L("Finale", "Endgame")} ${ENDGAME_GOAL_LABELS[sessionMove.endgame.goal].toLowerCase()}` : sessionMove.repertoire ? ` · ${L("Répertoire", "Repertoire")}` : ` · ${L("Niveau", "Level")} ${difficultyOf({ classification: sessionMove.classification, cpLoss: sessionMove.cpLoss, missedMate: sessionMove.tacticalMotifs?.some((motif) => motif.type === "missed-mate") })}`}</span>} />}
+      {sessionActive && <SessionStrip wording={L("Exercice ", "Exercise ")} now={sessionOffset + sessionIndex + 1} total={sessionOffset + sessionItems.length} />}
       <div className="inspector-session-slot" ref={setStripSlot} />
       <div className="inspector-tab-content training-inspector-content" role="tabpanel"><SessionStripSlot.Provider value={stripSlot}><DrillPlayerSlots.Provider value={playerSlots}>{tabContent}</DrillPlayerSlots.Provider></SessionStripSlot.Provider></div>
     </aside>;
@@ -681,6 +704,7 @@ function TrainingCenter({ active = true, sessionRequest = null, onOpenGame, onBa
           context={exerciseContext}
           onNextSameTheme={!sessionActive && !detour && nextSameThemeMove ? () => setSelected(nextSameThemeMove) : undefined}
           autoAdvance={sessionActive && !detour}
+          sessionHeading={sessionActive && !detour ? sessionHeading() : undefined}
           finishesSession={lastOfSession}
           onClose={detour ? () => setDetour(null) : sessionActive ? closeSessionExercise : () => { setSelected(null); refresh(); }}
           onAttemptRecorded={sessionActive && !detour ? (accepted, firstTry) => { lastAnswerAt.current = Date.now(); setSessionProgress((current) => ({ ...current, attempts: current.attempts + 1, successes: current.successes + (accepted ? 1 : 0), held: current.held + (firstTry ? 1 : 0) })); } : undefined}

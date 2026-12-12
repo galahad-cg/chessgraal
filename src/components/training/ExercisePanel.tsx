@@ -65,6 +65,7 @@ export default function ExercisePanel({
   onClose,
   onAttemptRecorded,
   autoAdvance = false,
+  sessionHeading,
   finishesSession = false,
   renderInspectorContent,
   context,
@@ -76,6 +77,8 @@ export default function ExercisePanel({
   /** `firstTry`: succeeded with no failed attempt, no hint and no solution. */
   onAttemptRecorded?: (accepted: boolean, firstTry?: boolean) => void;
   autoAdvance?: boolean;
+  /** Name of the running session and the detail of this exercise; absent outside a session. */
+  sessionHeading?: { title: string; subtitle?: string };
   /** Last exercise of the session (e.g. problem of the day): “Terminer” instead of “Suivant”. */
   finishesSession?: boolean;
   renderInspectorContent?: (content: ReactNode) => ReactNode;
@@ -292,7 +295,7 @@ export default function ExercisePanel({
 
   const inspectorContent = (
     <div className="exercise-inspector-body">
-      <ExerciseHeading move={move} difficulty={difficulty} inMateSequence={inMateSequence} autoAdvance={autoAdvance} done={finished || solved} onClose={onClose} />
+      <ExerciseHeading move={move} difficulty={difficulty} inMateSequence={inMateSequence} autoAdvance={autoAdvance} heading={sessionHeading} done={finished || solved} onClose={onClose} />
       <ExerciseActions
         containerRef={actionsRef}
         mobile={mobile}
