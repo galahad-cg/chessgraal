@@ -26,6 +26,7 @@ import { cacheEvaluation, getCachedEvaluation } from "../../lib/evaluationCache"
 import { formatNumber } from "../../i18n";
 import { L } from "../../lib/hints/core";
 import { givenMove, opponentThreat } from "../../lib/hints/moveIdea";
+import { yourTurn } from "./exerciseConstants";
 import { englishFamilyName, openingName, variationName } from "../../lib/openings";
 import { FEATURED_FAMILIES, openingIdea, positionVerdict } from "../../lib/openingIdeas";
 import {
@@ -421,7 +422,7 @@ allowDragging: userTurn,
     } else if (!session.sans.length) {
       coach = { text: L(`${openingName(family.id)}, avec les ${camp(color)} : ${idea ?? "joue les coups de la théorie, l'adversaire répond seul et ne joue pas toujours la même chose."}`, `${openingName(family.id)}, as ${camp(color)}: ${idea ?? "play the book moves. Your opponent answers on their own and does not always play the same thing."}`) };
     } else {
-      coach = { text: L(`Théorie : ${openingName(current)}. Joue le coup suivant de la ligne.`, `Theory: ${openingName(current)}. Play the next move of the line.`) };
+      coach = { text: `${L(`Théorie : ${openingName(current)}.`, `Theory: ${openingName(current)}.`)} ${yourTurn()}` };
     }
     const stripItems = lineStripItems(steps.map((step) => step.san), { view, onSelect: inBook ? () => {} : (next) => setSession({ ...session, view: next === steps.length ? null : next }) });
     const status = !atEnd
