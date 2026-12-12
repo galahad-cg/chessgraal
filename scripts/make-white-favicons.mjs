@@ -15,7 +15,7 @@ const darkenToRatio = (hex, bg, target) => { let lo = 0, hi = 1; for (let i = 0;
 const darken = (hex, k) => "#" + [1, 3, 5].map((i) => Math.round(parseInt(hex.slice(i, i + 2), 16) * k).toString(16).padStart(2, "0")).join("");
 // Black knight tints per favicon (see 01-base-themes.css, --pc-b-*).
 const BLACK = {
-  "favicon": { fill: "#1a212b", rim: "#d2c5b3", shine: "#6e6256", shade: "#12171f", eye: ["#7aa2f7", "#2c4a8f"], white: STEEL },
+  "favicon": { fill: "#1a212b", rim: "#8fb4d6", shine: "#5c6f86", shade: "#12171f", eye: ["#7aa2f7", "#2c4a8f"], white: STEEL },
   "favicon-sienne": { fill: "#261f1a", rim: "#d2c5b3", shine: "#6e6256", shade: "#1b1511", eye: ["#d98a4e", "#7a4417"], white: IVORY },
   "favicon-light": { fill: "#261f1a", rim: "#d2c5b3", shine: "#6e6256", shade: "#1b1511", eye: ["#c2531a", "#7a2f0a"], white: IVORY },
   "favicon-broceliande": { fill: "#21221f", rim: "#c4c2bc", shine: "#66645f", shade: "#171815", eye: ["#81b64c", "#3f5f1f"], white: GREY },

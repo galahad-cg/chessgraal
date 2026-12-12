@@ -11,7 +11,7 @@
   /* “Metallic” pieces: black and white take up the theme's favicon tints (Galahad's knight included); steel white here (ivory for Sienne, grey-white for Brocéliande). */
   --pc-outline: #0a1018; --pc-outline-w: 2.4;
   --pc-w-fill: #93aec5; --pc-w-rim: #e9f3fa; --pc-w-shine: #dfe7ee; --pc-w-shade: #849db1; --pc-w-detail: #eff3f6;
-  --pc-b-fill: #1a212b; --pc-b-rim: #d2c5b3; --pc-b-shine: #6e6256; --pc-b-shade: #12171f; --pc-b-detail: #d2c5b3;
+  --pc-b-fill: #1a212b; --pc-b-rim: #8fb4d6; --pc-b-shine: #5c6f86; --pc-b-shade: #12171f; --pc-b-detail: #8fb4d6;
 }:root:not([data-app-theme]), :root[data-app-theme="sienne"] {
   /* Sand and terracotta: dark warm brown, sand and terracotta board, amber accent with dark text. */
   --c-bg: #1f1a17; --c-surf: #261f1b; --c-surf2: #2f2723; --c-surf3: #3a312c;
