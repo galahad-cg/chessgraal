@@ -29,7 +29,7 @@ describe("mateFadeStart", () => {
 
 describe("mateFadeMessage", () => {
   it("numérote la ligne jouée et dit ce qui reste à trouver", () => {
-    expect(mateFadeMessage(mateInThree, mateFadeStart(mateInThree, 0)!)).toMatch(/^Mat en 3 : je joue les premiers coups \(40\. Kg6 Kg8 41\. Ra7 Kh8\)\. À toi de trouver le coup qui mate !/);
-    expect(mateFadeMessage(mateInThree, mateFadeStart(mateInThree, 1)!)).toMatch(/\(40\. Kg6 Kg8\)\. À toi de trouver les 2 derniers !/);
+    expect(mateFadeMessage(mateInThree, mateFadeStart(mateInThree, 0)!)).toBe("Mat en 3 (40. Kg6 Kg8 41. Ra7 Kh8). Trouve le mat !");
+    expect(mateFadeMessage(mateInThree, mateFadeStart(mateInThree, 1)!)).toBe("Mat en 3 (40. Kg6 Kg8). Trouve les 2 derniers !");
   });
 });

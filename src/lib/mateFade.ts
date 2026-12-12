@@ -65,6 +65,6 @@ export function mateFadeMessage(move: ReviewMove, start: MateFadeStart): string 
   const line = parts.join(" ");
   const total = start.stepIndex + start.mateLeft;
   return start.mateLeft === 1
-    ? L(`Mat en ${total} : je joue les premiers coups (${line}). À toi de trouver le coup qui mate ! Chaque réussite t’en laissera un de plus.`, `Mate in ${total}: I play the first moves (${line}). Your turn to find the mating move! Each success leaves you one more.`)
-    : L(`Mat en ${total} : je joue les premiers coups (${line}). À toi de trouver les ${start.mateLeft} derniers ! Chaque réussite t’en laissera un de plus.`, `Mate in ${total}: I play the first moves (${line}). Your turn to find the last ${start.mateLeft}! Each success leaves you one more.`);
+    ? L(`Mat en ${total} (${line}). Trouve le mat !`, `Mate in ${total} (${line}). Find the mate!`)
+    : L(`Mat en ${total} (${line}). Trouve les ${start.mateLeft} derniers !`, `Mate in ${total} (${line}). Find the last ${start.mateLeft}!`);
 }
