@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { CornerUpLeft } from "lucide-react";
+import { Undo2 } from "lucide-react";
 import StepButton from "../StepButton";
 import { tr } from "../../i18n";
 
@@ -38,7 +38,7 @@ export default function LineNavBar({
     <div className={`line-nav${children ? " has-extra" : ""}${onReturn ? "" : " no-return"}`}>
       {onReturn && (
         <button type="button" className="line-nav-return" title={tr("rv.withBackspace", { label: returnLabel ?? "" })} aria-label={returnLabel} aria-keyshortcuts="Backspace" onClick={onReturn}>
-          <CornerUpLeft size={20} aria-hidden="true" />
+          <Undo2 size={20} aria-hidden="true" />
         </button>
       )}
       <StepButton direction="previous" label={previousLabel} onStep={onPrevious} repeat={repeatPrevious ?? onPrevious} disabled={!canPrevious} />

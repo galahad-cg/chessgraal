@@ -2568,11 +2568,18 @@ button.step-button:not(#_):disabled { opacity: .35; cursor: not-allowed; }
 .position-edit-bar { display: flex; align-items: center; justify-content: space-between; gap: 6px; margin-bottom: 4px; }
 .position-edit-tools { display: flex; gap: 6px; }
 .position-edit-tools > .position-icon-button { box-sizing: border-box; width: 52px; height: 40px; min-height: var(--tap-m); border-radius: var(--app-radius-md); background: var(--app-surface-2); }
-.position-edit-bar .position-menu { display: grid; }
-.position-edit-bar .position-menu .position-icon-button { width: 44px; height: 40px; min-height: var(--tap-m); border-radius: var(--app-radius-md); }
+/* The menu keeps one size and place from Exploration to Edit. */
+:is(.position-edit-bar, .position-layout .line-nav) .position-menu { display: grid; }
+:is(.position-edit-bar, .position-layout .line-nav) .position-menu .position-icon-button { width: 44px; height: 40px; min-height: var(--tap-m); border-radius: var(--app-radius-md); }
+/* Without Galahad above them, Exploration's arrows start where Edit's tools do. */
+.position-layout .review-live-inspector > .inspector-coach-tab.coach-hidden > .line-nav { margin-top: 0; }
+@media (pointer: coarse) {
+  .position-edit-tools > .position-icon-button, :is(.position-edit-bar, .position-layout .line-nav) .position-menu .position-icon-button { height: var(--tap-l); }
+}
 /* Phone: the same bottom bar as Exploration (menu left, the tool on the right at the “next” arrow's place), the strip between them stays empty. */
 @media (--phone) {
   .position-edit-moves .review-live-controls.move-strip-bar.has-leading.has-trailing { grid-template-columns: 44px minmax(0, 1fr) 60px 60px; }
+  .position-edit-moves .review-live-controls.move-strip-bar { padding: 4px var(--edge, 10px) 10px; }
   .position-edit-moves .review-move-strip { visibility: hidden; }
   .position-edit-moves .review-live-controls.move-strip-bar :is(.position-eraser, .position-undo) { width: 100%; }
 }
