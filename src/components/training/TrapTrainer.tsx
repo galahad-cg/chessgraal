@@ -298,7 +298,7 @@ export default function TrapTrainer({ stage = null, busy = false, autoStart = fa
                 ? { text: givenMove(shownFen, expected.san) }
                 : message
                   ? { text: message, tone: "warning" as const, mood: "doubtful" as const }
-                  : { text: L(`Joue les coups des ${camp(trap.side)} de mémoire : l’adversaire répond seul, et il ne joue pas toujours la même chose.`, `Play ${camp(trap.side)}’s moves from memory: your opponent replies on their own, and does not always play the same thing.`) })}
+                  : { text: L(`Joue les ${camp(trap.side)} de mémoire : l’adversaire répond seul et varie ses coups.`, `Play ${camp(trap.side)} from memory: your opponent replies on their own and varies.`) })}
             />
             {/* Desktop: the three blocks follow one another; phone: the counter and “Indice” share a line, the move bar goes below. */}
             <div className="trap-practice">

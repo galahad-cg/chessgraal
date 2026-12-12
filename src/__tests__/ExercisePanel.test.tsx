@@ -618,7 +618,7 @@ describe("ExercisePanel : séquence de mat forcé", () => {
   it("première fois : Galahad joue les premiers coups du mat, le joueur trouve le dernier", async () => {
     const onAttemptRecorded = vi.fn();
     render(<ExercisePanel move={mateInTwo} onClose={vi.fn()} onAttemptRecorded={onAttemptRecorded} />);
-    await waitFor(() => expect(screen.getByRole("log").textContent).toContain("Mat en 2 : je joue les premiers coups (1. Ta7 Rg8). À toi de trouver le coup qui mate"));
+    await waitFor(() => expect(screen.getByRole("log").textContent).toContain("Mat en 2 (1. Ta7 Rg8). Trouve le mat !"));
     play("a7", "a8");
     expect(await screen.findByText("Échec et mat !")).toBeInTheDocument();
     expect(onAttemptRecorded).toHaveBeenCalledWith(true, true);
