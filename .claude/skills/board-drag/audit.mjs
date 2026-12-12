@@ -293,7 +293,6 @@ for (const [device, mode] of RUNS) {
     await step("trap practice", async () => {
       await open(page, ...ateliers(page), button(page, /Pièges/));
       await page.locator("text=Mat du berger").first().locator("xpath=ancestor::*[.//button][1]").getByRole("button", { name: /Jouer/ }).click();
-      await open(page, button(page, /S.entraîner/));
       await goesBack(ctx, "trap", "e2", "e5");
       await lands(ctx, "trap", "e2", "e4");
     });

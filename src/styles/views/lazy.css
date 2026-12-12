@@ -927,6 +927,7 @@ body.arrow-dragging [data-piece][style*="grabbing"] { opacity: 0 !important; }
 .trap-session .calc-choices > button { flex: 1 1 0; min-width: 0; min-height: 36px; padding: 6px 11px; font-size: var(--fs-s); }
 .trap-session > .primary-button { justify-self:start; }
 .trap-session .trap-line-chips { flex-wrap:wrap; gap:6px; }
+.trap-session .trap-line-chips .app-theme-chip { display:inline-flex; align-items:center; justify-content:center; gap:5px; }
 /* Training home card (no board): an evaluation bar would have nothing to measure. */
 .review-live-workspace:has(.training-board-empty[data-idle="true"]) .review-eval-bar { visibility:hidden; }
 /* Mobile: the list of traps comes before the board, which appears only once a trap is chosen. */
@@ -2607,17 +2608,19 @@ button.step-button:not(#_):disabled { opacity: .35; cursor: not-allowed; }
 /* Trap discovery on a 640 px-tall phone: bar + “Practise” button were ~35 px too low, under the bottom tabs. Galahad and the bar's bottom padding give a little. */
 @media (max-height: 700px) and (--phone) {
   /* The variation chips add a row: the band reserved under Galahad for the Review's banner (48 → 16 px) goes back to his bubble, the board does not move. */
-  .exercise-panel-workspace .review-live-workspace:has(.trap-session > .calc-choices) .coach-chat { min-height: 80px; padding-bottom: 16px; }
+  .exercise-panel-workspace .review-live-workspace:has(.trap-lines, .trap-session > .calc-choices) .coach-chat { min-height: 80px; padding-bottom: 16px; }
   .exercise-panel-workspace .trap-session .trap-line-chips { margin-top: 4px; }
 }
 /* Trap and opening sessions: the name is beside the back button, so Galahad = --board-top minus the player banner (36 px) and the board sits at 42 px + --board-top like on the other screens. */
-@media (min-height: 701px) and (--phone) {
-  .exercise-panel-workspace .review-live-workspace:has(.trap-session) .coach-chat { order: -4; flex-basis: calc(var(--board-top) - 36px); max-height: calc(var(--board-top) - 36px); padding-bottom: 16px; }
+@media (min-height: 640px) and (--phone) {
+  .exercise-panel-workspace .review-live-workspace:has(.trap-session) .coach-chat { order: -4; flex-basis: calc(var(--board-top) - 36px); max-height: calc(var(--board-top) - 36px); padding-bottom: 12px; }
   /* Short phone (--board-top at its 140 px floor): the 96 px minimum pushed the board 24 px below the Review's. Galahad keeps his exact slot. Like under
      740 px, the top evaluation bar has no room left beside him (it crossed his head in the timed puzzle). */
   @media (max-height: 840px) {
     .exercise-panel-workspace .review-live-workspace:has(.trap-session:not(.opening-session, .drill-session)) > .review-eval-bar { display: none; }
     .exercise-panel-workspace .review-live-workspace:has(.trap-session:not(.opening-session, .drill-session)) .coach-chat { min-height: calc(var(--board-top) - 36px); padding-bottom: 4px; }
+    /* The bubble keeps the freed room; Galahad himself stays where the other screens have him. */
+    .exercise-panel-workspace .review-live-workspace:has(.trap-session:not(.opening-session, .drill-session)) .coach-chat .coach-avatar { margin-bottom: 8px; }
   }
 }
 /* Timed puzzle on a phone: its counters hold in one row under the board, so that Galahad and the board stay where the other workshops have them. */
@@ -2630,32 +2633,20 @@ button.step-button:not(#_):disabled { opacity: .35; cursor: not-allowed; }
    so his head and bubble stay at the same height (and the board at the same place) from one screen to the other. */
 @media (--phone) {
   .review-layout.position-layout.game-review-layout .coach-chat.position-coach { padding-bottom: 44px; }
-  /* Trap discovery has two more rows than practice under the board: the strip gives up its padding so that Galahad keeps his full height (the board stays put on “Practise”). */
-  .exercise-panel-workspace .trap-session:has(> .calc-choices) > .move-strip-bar { padding-block: 0; }
-  /* ‹ › at the Review place: discovery ends with the move bar (chips and buttons above it), free play ends with the arrows (↩ and “Suivant” before them). */
-  .exercise-panel-workspace .trap-session:has(> .calc-choices) > .move-strip-bar:not(.no-steps) { order: 1; margin-top: auto; padding: 0 var(--edge, 8px) 10px; }
-  /* Discovery buttons on the left and clear of the bar: a thumb scrolling the moves or stepping through them must not hit them. */
-  .exercise-panel-workspace .trap-session:has(> .move-strip-bar:not(.no-steps)) > .trap-line-chips { margin-top: 4px; }
-  .exercise-panel-workspace .trap-session:has(> .move-strip-bar:not(.no-steps)) > .calc-choices { justify-content: flex-start; margin: 6px var(--edge, 8px) 8px; }
+  /* ‹ › at the Review place: a trap line ends with the move bar (chips above it), free play ends with the arrows (↩ and “Suivant” before them). */
+  .exercise-panel-workspace .trap-lines > .move-strip-bar { order: 1; margin-top: auto; padding: 0 var(--edge, 8px) 10px; }
   .exercise-panel-workspace .exercise-actions > button.step-button { order: 1; flex: 0 0 60px; min-width: 60px; height: var(--tap-l); }
   /* Free play and solution line: the row drops to the bottom of the screen, where the Review has its arrows. */
   .training-workspace:has(.exercise-actions > :is(.step-button, .move-strip-bar)) { flex: 1 1 auto; min-height: 0; }
   .exercise-panel-workspace .exercise-actions:has(> .step-button) { margin: auto var(--edge, 8px) 10px; }
   .exercise-panel-workspace .exercise-actions:has(> .move-strip-bar) { margin-top: auto; margin-bottom: 0; }
 }
-/* Short phone, trap discovery (two rows between the board and the move bar): 40 px buttons and tighter gaps, so that Galahad and the board do not move. */
-@media (--phone-touch) and (max-height: 800px) {
-  .exercise-panel-workspace .trap-session:has(> .move-strip-bar:not(.no-steps)) > .trap-line-chips { margin-top: 2px; }
-  .exercise-panel-workspace .trap-session:has(> .move-strip-bar:not(.no-steps)) > .calc-choices { margin-block: 4px; }
-  .exercise-panel-workspace .calc-session.trap-session:has(> .move-strip-bar:not(.no-steps)) > .calc-choices button { min-height: var(--tap-m); }
-}
-
-/* Short phone, favourites session: the buttons (Hint, Next) share the move bar's row, the “Move n: your turn” line gives way, so the column no longer scrolls under the bottom tabs. */
-@media (max-height: 840px) and (--phone) {
-  .exercise-panel-workspace .drill-session .trap-practice > .calc-hint { display: none; }
-  .exercise-panel-workspace .drill-session .trap-practice > .trap-practice-bar { grid-area: 1 / 1; min-width: 0; }
-  .exercise-panel-workspace .calc-session.drill-session > .trap-practice { align-content: end; }
-  .exercise-panel-workspace .drill-session .trap-practice > .calc-choices { margin-right: var(--edge, 8px); }
+/* Trap screen and series on a phone: the buttons (Hint, Next) share the move bar's row, so the column never scrolls under the bottom tabs. */
+@media (--phone) {
+  .exercise-panel-workspace :is(.drill-session, .trap-lines) .trap-practice > .calc-hint { display: none; }
+  .exercise-panel-workspace :is(.drill-session, .trap-lines) .trap-practice > .trap-practice-bar { grid-area: 1 / 1; min-width: 0; }
+  .exercise-panel-workspace .calc-session:is(.drill-session, .trap-lines) > .trap-practice { align-content: end; }
+  .exercise-panel-workspace :is(.drill-session, .trap-lines) .trap-practice > .calc-choices { grid-area: 1 / 2; margin-right: var(--edge, 8px); }
 }
 /* Short phone, trap / timed-puzzle sessions: a few pixels of padding and gaps under the board give way, so Galahad keeps his height and the board stays at 42 px + --board-top like on the other screens. */
 @media (max-height: 840px) and (--phone) {
@@ -2663,12 +2654,10 @@ button.step-button:not(#_):disabled { opacity: .35; cursor: not-allowed; }
   .exercise-panel-workspace .trap-session .trap-practice-bar .review-live-controls.move-strip-bar { padding-block: 0 2px; }
   .exercise-panel-workspace .timed-session > :not(.coach-chat):not(.trap-heading) { margin-top: 3px; }
 }
-/* Trap discovery has two more rows under the board (variation chips, buttons): about 20 px of gaps and height go there (the arrows stay at the Review's place) so that Galahad keeps his height and the board stays where the other screens have it. */
+/* The trap screen has one more row under the board (the line chips): a few pixels of gap and chip height give way, so Galahad keeps his height and the board stays where the other screens have it. */
 @media (max-height: 900px) and (--phone) {
-  .exercise-panel-workspace .trap-session:has(> .move-strip-bar:not(.no-steps)) > .calc-choices { margin-block: 1px; }
-  .exercise-panel-workspace .calc-session.trap-session:has(> .move-strip-bar:not(.no-steps)) > .calc-choices button { min-height: var(--tap-s); }
-  .exercise-panel-workspace .trap-session:has(> .move-strip-bar:not(.no-steps)) > .trap-line-chips { margin-top: 2px; }
-  .exercise-panel-workspace .trap-session:has(> .move-strip-bar:not(.no-steps)) > .trap-line-chips .app-theme-chip { min-height: 30px; }
+  .exercise-panel-workspace .trap-session .trap-line-chips { margin-top: 2px; }
+  .exercise-panel-workspace .trap-session .trap-line-chips .app-theme-chip { min-height: 30px; }
 }
 /* Tablet held in landscape: the desktop view with touch targets. The tabs keep their desktop height (what is under them is placed from it) and every ‹ › takes 44 px. */
 @media (--tablet-landscape) {
@@ -2679,8 +2668,12 @@ button.step-button:not(#_):disabled { opacity: .35; cursor: not-allowed; }
 
 .inspector-session-slot { display: contents; }
 /* A session's name beside the back button (phone only: the slot is filled there alone), on two short lines. */
-.back-bar-title { min-width: 0; margin-top: 6px; }
-.back-bar-title > div { display: flex; flex-direction: column; justify-content: center; height: 32px; line-height: 1.25; }
+.back-bar-title { display: flex; flex: 1; align-items: center; gap: 8px; min-width: 0; margin-top: 6px; }
+.back-bar .back-bar-title .heading-action { flex: none; margin: -6px 0; }
+/* A series’ round badge sits at the right end of the same band. */
+.app-shell:has(.inspector-session) .back-bar-title { margin-right: 108px; }
+.trap-heading > .heading-action { align-self: center; flex: none; margin-left: auto; }
+.back-bar-title > div { display: flex; flex: 1; flex-direction: column; min-width: 0; justify-content: center; height: 32px; line-height: 1.25; }
 .back-bar-title :is(h3, p) { overflow: hidden; margin: 0; text-overflow: ellipsis; white-space: nowrap; }
 .back-bar-title h3 { color: var(--c-strong); font-size: var(--fs-sm); }
 .back-bar-title p { color: var(--c-mut); font-size: var(--fs-s); }

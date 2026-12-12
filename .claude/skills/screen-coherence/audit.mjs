@@ -163,9 +163,9 @@ async function run(label, viewport) {
   await tryClick(page.getByRole("tab", { name: "Ateliers" }));
   await tryClick(page.getByRole("button", { name: /Pièges/ }));
   await tryClick(page.locator("text=Mat du berger").first().locator("xpath=ancestor::*[.//button][1]").getByRole("button", { name: /Jouer/ }));
-  await measure("trap-discovery");
-  await tryClick(page.getByRole("button", { name: /S.entraîner/ }));
   await measure("trap");
+  await tryClick(page.getByRole("radio", { name: "Ligne principale" }));
+  await measure("trap-discovery");
   await tryClick(page.getByRole("button", { name: /Pièges/ }));
   await tryClick(page.getByRole("tab", { name: "Ateliers" }));
   await tryClick(page.getByRole("button", { name: /Problèmes/ }));
