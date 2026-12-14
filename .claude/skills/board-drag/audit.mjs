@@ -361,8 +361,8 @@ for (const [device, mode] of RUNS) {
     await step("my training", async () => {
       // The only favourite is the scholar's mate, so the first moves are known: the series has it set (White, 1.e4) or avoided (Black, 1...e5).
       await open(page, ...ateliers(page), button(page, /Pièges/), button(page, "Ajouter à mes favoris : Mat du berger"),
-        // The series of the favourite traps: "Mes favoris" on its card on a touch screen, the button of the middle panel on desktop.
-        button(page, "Mes favoris", true).or(button(page, "Pièges d’ouverture", true)));
+        // "Mes favoris" is on the card on a phone, in the middle panel on a large screen: it must show as soon as the star is given.
+        button(page, "Mes favoris", true));
       await page.waitForTimeout(1500);
       const [from, to, illegal] = (await readBoard(page)).bottom === "w" ? ["e2", "e4", "e5"] : ["e7", "e5", "d5"];
       await goesBack(ctx, "my-training", from, illegal);
