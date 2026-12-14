@@ -1,5 +1,5 @@
 // Generates the browser tab icons (public/tab-<theme>.svg): Galahad's medallion (engraved plate, raised rim, graduated
-// ring, knight and its drop shadow), taken from the knight of the theme's favicon. The favicon*.svg files stay the source
+// ring, drop shadow) around a close-up of the knight's head, taken from the knight of the theme's favicon. The favicon*.svg files stay the source
 // of the installed app's icons. To rerun if a black favicon or the avatar's medallion changes: node scripts/make-tab-icons.mjs
 import { readFile, writeFile } from "node:fs/promises";
 
@@ -27,7 +27,8 @@ for (const [theme, { source, accent, ...rest }] of Object.entries(THEMES)) {
   if (!paths || !body) throw new Error(`public/${source}.svg: knight not found`);
   const m = medallion(rest);
   const graduations = `r="14" stroke-dasharray="5 2.4 1.5 2.4"`;
-  const knight = (inner) => `<g transform="translate(16 16) scale(.86) translate(-15.8 -17.8)">${inner}</g>`;
+  // Close-up: the head fills the disc and the base leaves it, so that the knight reads at 16 px.
+  const knight = (inner) => `<g transform="translate(16 16) scale(1.06) translate(-15.6 -15.2)">${inner}</g>`;
   await writeFile(`public/tab-${theme}.svg`, `<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 32 32" fill="none" stroke-linecap="round" stroke-linejoin="round">
   <defs>
     <radialGradient id="plate" cx=".5" cy=".35" r=".8"><stop offset="0" stop-color="${m.plate1}"/><stop offset="1" stop-color="${m.plate2}"/></radialGradient>
