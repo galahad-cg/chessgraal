@@ -11,6 +11,6 @@ describe("Évaluation courte de la barre", () => {
   it("garde les centipions inchangés", () => {
     expect(formatEvaluationShort(150)).toBe("+1.50");
     expect(formatEvaluationShort(-30)).toBe("-0.30");
-    expect(formatEvaluationShort(undefined)).toBe("—");
+    expect(formatEvaluationShort(undefined)).toBe("-");
   });
 });

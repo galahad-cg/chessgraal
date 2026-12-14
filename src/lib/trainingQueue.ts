@@ -110,7 +110,7 @@ export function buildAnalysisItems(trainingData: TrainingData, trainingPlayer: s
         date: analysis.createdAt,
         dueAt: analysis.createdAt,
         move,
-        gameLabel: `${game.white} – ${game.black}`,
+        gameLabel: `${game.white} - ${game.black}`,
         sourceReview: analysis.review,
         sourcePgn: game.pgn,
         players: {

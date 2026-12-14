@@ -94,7 +94,7 @@ export const LibraryCard = memo(function LibraryCard({ game, summary, analyzed, 
               <strong>{summary.opponent || (summary.side === 'w' ? L('Noirs', 'Black') : L('Blancs', 'White'))}</strong>
             </>
           ) : (
-            <strong>{white} – {black}</strong>
+            <strong>{white} - {black}</strong>
           )}
           {isNewGame && <Sparkles className="library-new" size={15} role="img" aria-label={L('Nouvelle', 'New')} />}
         </div>
