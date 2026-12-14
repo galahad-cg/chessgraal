@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from "react";
 import { Chess } from "chess.js";
 import { acquireEngine, type EngineLease } from "../lib/enginePool";
-import type { EngineEval } from "../lib/types";
+import { evaluateMoveClassification } from "../lib/exploration";
+import type { EngineEval, MoveClass } from "../lib/types";
 
 const MATED_SCORE = 100000;
 /** Half-moves evaluated in advance after the displayed one: evaluating the whole line at full depth costs tens of seconds of processor time. */
@@ -11,6 +12,28 @@ const LINE_DEPTH_MAX = 12;
 
 /** Index i is the position after half-move i + 1; the displayed one and the previous one serve for the verdict, the next ones for navigation. */
 const inWindow = (index: number, ply: number) => index >= ply - 2 && index < ply + LOOKAHEAD;
+
+/** Badge of half-move `ply` of a variation: judged against the best line at the start, then against the variation's previous position. */
+export function lineMoveVerdict({ pv, ply, rootFen, rootEval, lineFens, evaluation }: {
+  pv: readonly string[] | undefined;
+  ply: number;
+  rootFen: string;
+  rootEval: EngineEval | undefined;
+  lineFens: string[] | null | undefined;
+  evaluation: Pick<ReturnType<typeof useLineEvaluation>, "evaluationOf" | "busy">;
+}): { square: string; classification: MoveClass | null; calculating: boolean } | null {
+  const uci = ply > 0 ? pv?.[ply - 1] : undefined;
+  const fenBefore = ply > 1 ? lineFens?.[ply - 2] : rootFen;
+  if (!uci || !fenBefore) return null;
+  const fenAfter = lineFens?.[ply - 1];
+  const before = ply > 1 ? evaluation.evaluationOf(fenBefore) : rootEval;
+  const after = fenAfter ? evaluation.evaluationOf(fenAfter) : undefined;
+  return {
+    square: uci.slice(2, 4),
+    classification: before && after ? evaluateMoveClassification(before, after, uci, fenBefore).classification : null,
+    calculating: evaluation.busy && !(before && after),
+  };
+}
 
 type Options = {
   /** Positions of the variation: index i is the position after half-move i + 1. */

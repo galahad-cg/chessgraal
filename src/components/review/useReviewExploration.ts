@@ -2,6 +2,8 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import type { Dispatch, SetStateAction } from "react";
 import { useBoardExploration } from "../../hooks/useBoardExploration";
 import type { useCandidateLines } from "../../hooks/useCandidateLines";
+import { lineMoveVerdict, useLineEvaluation } from "../../hooks/useLineEvaluation";
+import { nextLineArrow } from "../../lib/lineArrow";
 import { soundKindForMove, type BoardSoundKind } from "../../lib/boardSound";
 import type { getCapturedPieces } from "../../lib/captured";
 import { replayLine } from "../../lib/hints";
@@ -91,11 +93,16 @@ export function useReviewExploration({ currentMove, currentFen, mainLineCaptured
     // One sound per displayed half-move, not at every render.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [previewPly]);
+  // The continuation is read like a variation: badge of the move shown, arrow of the next one.
+  const previewFens = useMemo(() => explorationReplay?.fens.slice(1) ?? null, [explorationReplay]);
+  const previewEvaluation = useLineEvaluation({ lineFens: previewPly !== null ? previewFens : null, ply: previewPly ?? 0, depth, enabled: previewPly !== null });
+  const previewMove = previewPly !== null ? lineMoveVerdict({ pv: explorationLine!.pv, ply: previewPly, rootFen: explorationAfterFen!, rootEval: computedLine ?? undefined, lineFens: previewFens, evaluation: previewEvaluation }) : null;
+  const previewArrow = previewPly !== null ? nextLineArrow(explorationLine!.pv, previewPly, explorationAfterFen!.split(" ")[1] === "b" ? "b" : "w") : null;
   /** At the end of the explored move's continuation: carries it on with `more` and shows the first of these moves. */
   const extendExploration = (more: string[]) => {
     if (!explorationLine || !explorationAfterFen || !explorationReplay || !more.length) return;
     setExtended({ at: explorationAfterFen, pv: [...explorationLine.pv.slice(0, explorationReplay.moves.length), ...more] });
     setExplorationPly(explorationReplay.moves.length + 1);
   };
-  return { exploration, explorationPly, setExplorationPly, branchOrigin, explorationLine, explorationAfterFen, explorationReplay, previewPly, previewFen, extendExploration };
+  return { exploration, explorationPly, setExplorationPly, branchOrigin, explorationLine, explorationAfterFen, explorationReplay, previewPly, previewFen, previewMove, previewArrow, extendExploration };
 }

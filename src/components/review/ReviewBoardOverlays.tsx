@@ -36,6 +36,8 @@ export default function ReviewBoardOverlays({
   explorationBestUci,
   lineFen,
   previewPly,
+  previewMove,
+  previewArrow,
   coachInfo,
   lineCount,
   resignedKing = null,
@@ -58,6 +60,9 @@ export default function ReviewBoardOverlays({
   explorationBestUci: string | null;
   lineFen: string | null;
   previewPly: number | null;
+  /** Explored move's continuation: verdict of the move shown, and the move that follows. */
+  previewMove: ReturnType<typeof useCandidateLines>["lineMove"];
+  previewArrow: ReturnType<typeof nextLineArrow>;
   coachInfo: ReturnType<typeof usePositionCoach>;
   lineCount: number;
   /** Resigned game, king laid down: square of the king that receives the white flag in place of the mate's “#”. */
@@ -119,6 +124,9 @@ export default function ReviewBoardOverlays({
       {showArrows && lineArrow && (
         <BestMovesArrows orientation={orientation} highlightedRank={null} color={ARROW_COLORS[lineArrow.side]} arrows={[{ uci: lineArrow.uci, rank: 0 }]} />
       )}
+      {showArrows && previewArrow && !guessMasked && !forkArrows && (
+        <BestMovesArrows orientation={orientation} highlightedRank={null} color={ARROW_COLORS[previewArrow.side]} arrows={[{ uci: previewArrow.uci, rank: 0 }]} />
+      )}
       {showArrows && endArrows.moves.length > 0 && !forkArrows && (
         <BestMovesArrows orientation={orientation} highlightedRank={null} color={ARROW_COLORS[endArrows.side]} arrows={endArrows.moves.map((uci, rank) => ({ uci, rank }))} />
       )}
@@ -127,6 +135,9 @@ export default function ReviewBoardOverlays({
       {!matedKing && !resignedKing && !forkArrows && showMoveVerdicts && currentMove?.uci && currentClass && <VerdictBadge square={currentMove.uci.slice(2, 4)} orientation={orientation} classification={currentClass} san={currentMove.san} />}
       {!matedKing && !guessMasked && lineFen && candidates.lineMove && (candidates.lineMove.classification || candidates.lineMove.calculating) && (
         <VerdictBadge square={candidates.lineMove.square} orientation={orientation} classification={candidates.lineMove.classification} calculating={candidates.lineMove.calculating} />
+      )}
+      {!matedKing && !guessMasked && !forkArrows && previewMove && (previewMove.classification || previewMove.calculating) && (
+        <VerdictBadge square={previewMove.square} orientation={orientation} classification={previewMove.classification} calculating={previewMove.calculating} />
       )}
       {/* On a mate, only the mating move's badge gives way to the “#”; the other explored moves keep theirs. */}
       {!guessMasked && explorationFen && !lineFen && previewPly === null && exploration.badges.filter((badge) => !matedKing || badge.square !== lastExplorationMove?.to).map((badge) => (

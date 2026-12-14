@@ -209,7 +209,7 @@ export default function ReviewView({ result, pgn, index, onIndexChange: setIndex
   const beforeMoveCaptured = useMemo(() => getCapturedPieces(result, Math.max(0, index - 1)), [result, index]);
   const gameFen = currentMove?.fenAfter ?? currentFen;
   const { forkArrows, onTermOpen } = useForkIllustration({ currentMove, gameFen, index, lineSelected: candidates.selected, linePly: candidates.ply, playBoardSound });
-  const { exploration, explorationPly, setExplorationPly, branchOrigin, explorationLine, explorationAfterFen, explorationReplay, previewPly, previewFen, extendExploration } = useReviewExploration({
+  const { exploration, explorationPly, setExplorationPly, branchOrigin, explorationLine, explorationAfterFen, explorationReplay, previewPly, previewFen, previewMove, previewArrow, extendExploration } = useReviewExploration({
     currentMove, currentFen, mainLineCaptured, beforeMoveCaptured, depth, candidates, onExploredLine: explored !== null, positionKey, playBoardSound, onChange: resetGuess, setExplored,
   });
   const explorationFen = exploration.fen;
@@ -271,7 +271,7 @@ export default function ReviewView({ result, pgn, index, onIndexChange: setIndex
     return result.evaluationsWhitePov[index];
   }, [lineFen, candidates.whiteEval, explorationFen, lastExplorationMove, result, index]);
   // Best move of the explored position, when the move played is not that one.
-  const explorationBestUci = explorationFen && !lineFen && lastExplorationMove?.bestUci && lastExplorationMove.bestUci !== lastExplorationMove.uci ? lastExplorationMove.bestUci : null;
+  const explorationBestUci = explorationFen && !lineFen && previewPly === null && lastExplorationMove?.bestUci && lastExplorationMove.bestUci !== lastExplorationMove.uci ? lastExplorationMove.bestUci : null;
   const opening = useOpeningMatch(result.moves);
   const lastTheoryPly = opening?.lastTheoryPly ?? 0;
   // The verdict of the game's analysis is authoritative: the live computation of the variations does not revise it.
@@ -509,6 +509,8 @@ export default function ReviewView({ result, pgn, index, onIndexChange: setIndex
                 explorationBestUci={explorationBestUci}
                 lineFen={lineFen}
                 previewPly={previewPly}
+                previewMove={previewMove}
+                previewArrow={previewArrow}
                 coachInfo={skipOpponent && !lastExplorationMove ? null : coachInfo}
                 lineCount={lineCount}
                 resignedKing={kingDown ? fallenKing : null}

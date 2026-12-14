@@ -29,21 +29,32 @@ export default function MoveTable({ rows, index, trail = null, scrollKey, onSele
   const onSelectRef = useRef(onSelect);
   useEffect(() => { onSelectRef.current = onSelect; });
   const select = useCallback((ply: number) => onSelectRef.current(ply), []);
-  // Keeps the selected move visible in the move list (internal scroll, without touching the page).
+  const trailKey = trail ? `${trail.label} ${trail.sans.join(" ")}` : "";
+  // Keeps the selected move, and the variation written under it, visible in the move list (internal scroll, without touching the page).
   useEffect(() => {
     const list = listRef.current;
     if (!list) return;
-    const selected = list.querySelector<HTMLElement>(".live-move-cell.selected");
-    if (!selected) {
-      list.scrollTop = 0;
-      return;
-    }
-    const top = selected.offsetTop;
-    const bottom = top + selected.offsetHeight;
-    const head = list.querySelector<HTMLElement>(".live-move-head")?.offsetHeight ?? 0; // sticky header: it covers the top of the list
-    if (top - head < list.scrollTop) list.scrollTop = Math.max(0, top - head - 4);
-    else if (bottom > list.scrollTop + list.clientHeight) list.scrollTop = bottom - list.clientHeight + 4;
-  }, [index, scrollKey, rows.length]);
+    const reveal = () => {
+      const selected = list.querySelector<HTMLElement>(".live-move-cell.selected");
+      if (!selected) {
+        list.scrollTop = 0;
+        return;
+      }
+      const top = selected.offsetTop;
+      const under = list.querySelector<HTMLElement>(".live-move-variation");
+      const bottom = under ? under.offsetTop + under.offsetHeight : top + selected.offsetHeight;
+      const head = list.querySelector<HTMLElement>(".live-move-head")?.offsetHeight ?? 0; // sticky header: it covers the top of the list
+      if (top - head < list.scrollTop) list.scrollTop = Math.max(0, top - head - 4);
+      // A box too short for both: the selected move wins.
+      else if (bottom > list.scrollTop + list.clientHeight) list.scrollTop = Math.min(bottom - list.clientHeight + 4, top - head - 4);
+    };
+    reveal();
+    // The box also shrinks by itself (the variations under it unfold or arrive).
+    if (typeof ResizeObserver === "undefined") return;
+    const observer = new ResizeObserver(reveal);
+    observer.observe(list);
+    return () => observer.disconnect();
+  }, [index, scrollKey, rows.length, trailKey]);
 
   return (
     <div className="live-movelist" ref={listRef} role="list" aria-label={tr("rv.moveList")}>

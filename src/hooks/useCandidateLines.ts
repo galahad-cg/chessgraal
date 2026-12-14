@@ -7,12 +7,11 @@ import { cacheEvaluation } from "../lib/evaluationCache";
 import { asLineFromBefore } from "../lib/engineScore";
 import { expectedScore } from "../lib/accuracy";
 import { applyUci } from "../lib/exerciseSequence";
-import { evaluateMoveClassification } from "../lib/exploration";
 import { soundKindForMove, type BoardSoundKind } from "../lib/boardSound";
 import { completeMatePv, matePvIsShort } from "../lib/matePv";
 import { whitePovScore } from "../lib/reviewFormat";
 import type { EngineEval } from "../lib/types";
-import { useLineEvaluation } from "./useLineEvaluation";
+import { lineMoveVerdict, useLineEvaluation } from "./useLineEvaluation";
 
 const CANDIDATE_COUNT = 3;
 const MAX_CANDIDATES = 5;
@@ -406,17 +405,7 @@ export function useCandidateLines({ fen, depth, enabled, resetKey, autoSelect = 
   const rootLine = selectedLine ?? lines[0];
   const whiteEval = ply > 0 && lineEval.score !== undefined ? lineEval.score : rootLine ? whitePovScore(rootLine.scoreCp, fen) : undefined;
 
-  // Verdict of the displayed half-move: it is judged against the best line at the start, then against the variation's previous position.
-  const shownUci = selectedLine && ply > 0 ? selectedLine.pv[ply - 1] : undefined;
-  const fenBeforeShown = ply > 1 ? lineFens?.[ply - 2] : fen;
-  const fenAfterShown = lineFens?.[ply - 1];
-  const evalBeforeShown = ply > 1 && fenBeforeShown ? lineEval.evaluationOf(fenBeforeShown) : lines[0];
-  const evalAfterShown = fenAfterShown ? lineEval.evaluationOf(fenAfterShown) : undefined;
-  const lineMove = shownUci && fenBeforeShown ? {
-    square: shownUci.slice(2, 4),
-    classification: evalBeforeShown && evalAfterShown ? evaluateMoveClassification(evalBeforeShown, evalAfterShown, shownUci, fenBeforeShown).classification : null,
-    calculating: lineEval.busy && !(evalBeforeShown && evalAfterShown),
-  } : null;
+  const lineMove = lineMoveVerdict({ pv: selectedLine?.pv, ply, rootFen: fen, rootEval: lines[0], lineFens, evaluation: lineEval });
 
   const soundRef = useRef(playBoardSound);
   soundRef.current = playBoardSound;
