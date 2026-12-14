@@ -9,7 +9,7 @@ import { ARROW_COLORS, checkSquareStyles, interactionSquareStyles, mergeSquareSt
 import { nextLineArrow } from "../lib/lineArrow";
 import { useLineEndMoves } from "../hooks/useLineEndMoves";
 import type { PromotionPiece } from "../lib/promotion";
-import { X, Eraser, Undo2, FlipHorizontal2, RotateCcw, Save, Trash2, Crown, Menu, Copy, Check, ClipboardPaste } from "lucide-react";
+import { X, Eraser, Undo2, FlipHorizontal2, RotateCcw, Save, Trash2, Crown, MoreHorizontal, Copy, Check, ClipboardPaste } from "lucide-react";
 import { Chessboard, ChessboardProvider, SparePiece, type ChessboardOptions } from "react-chessboard";
 import CandidateExplorer from "./review/CandidateExplorer";
 import LineNavBar from "./review/LineNavBar";
@@ -439,7 +439,7 @@ export default function PositionView({ depth, playBoardSound }: PositionViewProp
   };
 
   /** Menu of the play bar (analysis, Galahad, Restart, Flip), the same under “Previous / Next” and under the variation navigation. */
-  const menu = <PopupMenu className="position-menu" triggerClassName="position-icon-button" icon={<Menu size={18} aria-hidden="true" />} label="Menu" title={t("position.menuTitle")}>{(closeMenu) => <>
+  const menu = <PopupMenu className="position-menu" triggerClassName="position-icon-button" icon={<MoreHorizontal size={18} aria-hidden="true" />} label="Menu" title={t("position.menuTitle")}>{(closeMenu) => <>
     <label className="popup-menu-item">
       <input type="checkbox" className="switch" checked={analysisOn} onChange={(event) => setAnalysing(event.target.checked)} />
       {t("position.analysis")}
@@ -511,7 +511,7 @@ export default function PositionView({ depth, playBoardSound }: PositionViewProp
     </button>
   );
   const editMenu = (
-    <PopupMenu className="position-menu" triggerClassName="position-icon-button" icon={<Menu size={18} aria-hidden="true" />} label="Menu" title={t("position.actionsTitle")}>{(closeMenu) => <>
+    <PopupMenu className="position-menu" triggerClassName="position-icon-button" icon={<MoreHorizontal size={18} aria-hidden="true" />} label="Menu" title={t("position.actionsTitle")}>{(closeMenu) => <>
       <label className="popup-menu-item">
         <input type="checkbox" className="switch" checked={current.turn === "b"} onChange={(event) => update({ ...current, turn: event.target.checked ? "b" : "w" })} />
         {t("position.blackToMove")}

@@ -1926,7 +1926,8 @@ details.settings-column[open]::details-content { block-size: auto; }
   .review-layout.position-layout { --pos-tabs-h: 49px; --pos-tool-h: 44px; --pos-board-top: min(200px, calc(100dvh - 100vw - 121px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px))); }
   .review-layout.position-layout .review-live-workspace { position: relative; padding-top: calc(var(--pos-tabs-h) + 16px); }
   /* Exploration / Edit / Catalogue tabs: at the very top, in the same place in the three modes. */
-  .review-layout.position-layout.highlights-mode .review-live-workspace { overflow-clip-margin: max(28px, calc((100vw - var(--col-w)) / 2)); }
+  /* The column, narrower than the screen on a short phone, must not clip them (the screen-wide section still does). No `overflow-clip-margin`: not every engine has it. */
+  .review-layout.position-layout.highlights-mode.game-review-layout .review-live-workspace { overflow: visible; }
   .review-layout.position-layout.highlights-mode .review-live-workspace [role="tablist"] { left: calc((var(--col-w) - min(100vw, var(--col-max))) / 2); right: calc((var(--col-w) - min(100vw, var(--col-max))) / 2); }
   .review-layout.position-layout .review-live-workspace [role="tablist"] { position: absolute; top: 0; left: 0; right: 0; z-index: 3; margin: 0; grid-row: auto; }
   /* The tabs, their background and hairline run from one edge of the screen to the other, like Training's: same width even when the board's column is narrower (short phone). */
@@ -2299,7 +2300,7 @@ button.step-button:not(#_):disabled { opacity: .35; cursor: not-allowed; }
   .app-shell .review-layout.game-review-layout.review-spare.review-tab-coup .candidate-rank { display: none; }
   .app-shell .review-layout.game-review-layout.review-spare.review-tab-coup .candidate-head { display: flex; flex-direction: column; align-items: center; gap: 0; }
 }
-/* Mobile Position: the ☰ menu opens the bar, to the left of the move strip; the arrows stay on the right, in the same columns as in the Review. */
+/* Mobile Position: the ⋯ menu opens the bar, to the left of the move strip; the arrows stay on the right, in the same columns as in the Review. */
 @media (--phone) {
   .game-review-layout .review-live-controls.move-strip-bar > .position-menu { order: -2; }
 }
