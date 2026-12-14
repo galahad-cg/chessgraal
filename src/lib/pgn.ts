@@ -1,5 +1,6 @@
 import { Chess } from 'chess.js';
 import type { ParsedGame } from './types';
+import { L } from "./hints/core";
 
 export function parsePgn(pgn: string): ParsedGame {
   const source = new Chess();
@@ -16,7 +17,7 @@ export function parsePgn(pgn: string): ParsedGame {
     const fenBefore = replay.fen();
     const moveNumber = replay.moveNumber();
     const move = replay.move({ from: original.from, to: original.to, promotion: original.promotion });
-    if (!move) throw new Error(`Impossible de rejouer le coup ${original.san}`);
+    if (!move) throw new Error(L(`Impossible de rejouer le coup ${original.san}`, `Cannot replay the move ${original.san}`));
     const fenAfter = replay.fen();
     positions.push(fenAfter);
     moves.push({
@@ -29,7 +30,7 @@ export function parsePgn(pgn: string): ParsedGame {
     });
   }
 
-  if (!moves.length) throw new Error('Le PGN ne contient aucun coup exploitable.');
+  if (!moves.length) throw new Error(L("Le PGN ne contient aucun coup exploitable.", "The PGN has no usable move."));
   return { headers, moves, positions };
 }
 

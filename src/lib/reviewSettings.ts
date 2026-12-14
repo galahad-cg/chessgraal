@@ -5,16 +5,16 @@ const REVIEW_SETTINGS_KEY = "chessgraal-review-settings-v1";
 
 /** Appearance of Galahad, the training coach: ringed eye or robot knight head. */
 export const COACH_STYLE_OPTIONS = [
-  { value: "cyber", label: "Par défaut" },
-  { value: "merlin", label: "Œil de Merlin" },
+  { value: "cyber" },
+  { value: "merlin" },
 ] as const;
 /** Colour theme of the application (--c-* variables in styles/). */
 export const APP_THEME_OPTIONS = [
-  { value: "sienne", label: "Sienne sombre (par défaut)", short: "Sienne" },
-  { value: "clair", label: "Sienne clair", short: "Sienne" },
-  { value: "broceliande", label: "Brocéliande sombre", short: "Brocéliande" },
-  { value: "broceliande-clair", label: "Brocéliande clair", short: "Brocéliande" },
-  { value: "tokyo", label: "Tokyo Night (sombre)", short: "Tokyo Night" },
+  { value: "sienne", short: "Sienne" },
+  { value: "clair", short: "Sienne" },
+  { value: "broceliande", short: "Brocéliande" },
+  { value: "broceliande-clair", short: "Brocéliande" },
+  { value: "tokyo", short: "Tokyo Night" },
 ] as const;
 /** Light-background themes (the “clair” value is that of Light Sienna, kept as it is for the settings already saved). */
 export const LIGHT_APP_THEMES: readonly string[] = ["clair", "broceliande-clair"];

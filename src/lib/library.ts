@@ -216,8 +216,8 @@ export function addPgnToLibrary(content: string | string[]): LibraryGame[] {
     const game: LibraryGame = {
       id: crypto.randomUUID(),
       date: getHeader(chunk, "Date", ""),
-      white: getHeader(chunk, "White", "Blancs"),
-      black: getHeader(chunk, "Black", "Noirs"),
+      white: getHeader(chunk, "White", L("Blancs", "White")),
+      black: getHeader(chunk, "Black", L("Noirs", "Black")),
       result: getHeader(chunk, "Result", "*"),
       pgn: normalizedPgn,
     };

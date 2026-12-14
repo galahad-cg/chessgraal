@@ -208,7 +208,7 @@ export function useCandidateLines({ fen, depth, enabled, resetKey, autoSelect = 
         if (cancelled) return;
         // A crashed worker restarts by itself: one silent second attempt per position before showing an error.
         if (err instanceof EngineCrashError && crashRetry.current.key !== key) { crashRetry.current.key = key; setRetryCount((n) => n + 1); return; }
-        setError(err instanceof Error ? err.message : "Impossible d’analyser les coups candidats.");
+        setError(err instanceof Error ? err.message : L("Impossible d’analyser les coups candidats.", "Cannot analyse the candidate moves."));
       } finally {
         engine.release();
         if (!cancelled) setLoading(false);

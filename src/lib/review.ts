@@ -12,6 +12,7 @@ import type {
   EngineEval,
   ReviewResult,
 } from "./types";
+import { L } from "./hints/core";
 
 /**
  * Cap on Stockfish engines launched in parallel (one single-threaded WASM worker each). Measured on 12 logical cores, 80 positions at depth 20:
@@ -41,7 +42,7 @@ function validateEvaluation(
     !Array.isArray(evaluation.pv)
   ) {
     throw new Error(
-      `Évaluation Stockfish invalide pour la position ${index + 1}.`,
+      L(`Évaluation Stockfish invalide pour la position ${index + 1}.`, `Invalid Stockfish evaluation for position ${index + 1}.`),
     );
   }
 
@@ -192,7 +193,7 @@ export async function reviewPgn(
 
   if (game.positions.length !== game.moves.length + 1) {
     throw new Error(
-      "La partie PGN contient un nombre incohérent de positions et de coups.",
+      L("La partie PGN contient un nombre incohérent de positions et de coups.", "The PGN game has mismatched numbers of positions and moves."),
     );
   }
 
