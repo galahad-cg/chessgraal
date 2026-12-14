@@ -2359,8 +2359,6 @@ button.step-button:not(#_):disabled { opacity: .35; cursor: not-allowed; }
 }
 /* Board without hairline or shadow: the panel carrying it (overflow) cut them off sharply on the left and right and left only a line at the top and bottom. */
 .review-live-board { box-shadow: none; }
-.review-live-workspace:has(.exercise-actions[data-solved]) .review-live-board { animation: solved-glow .9s var(--ease-out) 1; }
-@media (prefers-reduced-motion: reduce) { .review-live-workspace:has(.exercise-actions[data-solved]) .review-live-board { animation: none; } }
 /* Training: two levels of tabs, a single accent. The top level (amber underline) carries the colour; the sub-tabs stay neutral, and the text rises to 13 px and more. */
 @media (min-width: 341px) and (min-height: 601px) { .inspector-tabs button { font-size: var(--fs-m); } }
 .training-inspector-content .inspector-muted, .training-inspector-content .review-eyebrow + p { font-size: var(--fs-sm); }

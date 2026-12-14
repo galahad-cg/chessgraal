@@ -163,11 +163,6 @@
 /* A single amber action per screen: in the Games header, “Import” keeps the accent, “Fetch the new games” becomes neutral. */
 .library-sync-button { border-color: var(--c-line2); background: var(--c-surf2); color: var(--c-text); box-shadow: none; }
 .library-sync-button:hover { border-color: var(--c-acc-line); background: var(--c-surf3); }
-/* Exercise solved: a single green flash that fades around the board (data-solved set by ExerciseActions). Sober, once, without motion for those who refuse it. */
-@keyframes solved-glow {
-  0% { box-shadow: 0 0 0 1px var(--app-green, #5fae7a), 0 0 0 0 color-mix(in srgb, var(--app-green, #5fae7a) 55%, transparent); }
-  100% { box-shadow: 0 0 0 1px color-mix(in srgb, var(--c-acc) 22%, var(--c-line2)), 0 0 0 18px transparent; }
-}
 /* Review: accuracy and summary counters in serif, like the other key figures. */
 :is(.summary-accuracy-row td, .inspector-stat-pair strong) { font-family: var(--font-display); font-weight: 600; }
 /* Import and Settings: card and group titles in serif, text at 13 px minimum (except small screens, already handled above). */

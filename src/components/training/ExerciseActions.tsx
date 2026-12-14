@@ -126,7 +126,7 @@ export default function ExerciseActions({
   );
   const cueNext = useFirstStepCue(lineIndex !== null, line !== null && lineIndex !== null && lineIndex <= line.floor);
   return (
-    <div className={`exercise-actions${(finished || solved) && !exploring ? " is-finished" : ""}`} data-solved={solved && !exploring ? "true" : undefined} ref={containerRef}>
+    <div className={`exercise-actions${(finished || solved) && !exploring ? " is-finished" : ""}`} ref={containerRef}>
       {line && lineIndex !== null && mobile ? (
         /* Mobile: the line is read in the same move strip as everywhere else, with ↩ to return to the exercise. */
         <MoveStripBar

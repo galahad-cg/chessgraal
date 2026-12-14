@@ -1,7 +1,7 @@
 import "../../styles/views/lazy.css";
 import { Fragment, memo, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { ReactNode } from "react";
-import { BookMarked, BookOpen, Crown, Download, Play, Puzzle as PuzzleIcon, RotateCcw, Target, X } from "lucide-react";
+import { BookMarked, BookOpen, Crown, Download, Play, Puzzle as PuzzleIcon, Target, X } from "lucide-react";
 import type { ReviewMove } from "../../lib/types";
 import ExercisePanel from "./ExercisePanel";
 import DiagnosticPanel from "./DiagnosticPanel";
@@ -144,7 +144,7 @@ function TrainingCenter({ active = true, sessionRequest = null, onOpenGame, onBa
   const [sessionDaily, setSessionDaily] = useState(false);
   /** Theme or problem list the player picked for this session; null when the family name says it all. */
   const [sessionName, setSessionName] = useState<string | null>(null);
-  /** Session of problems, endgames or repertoire (and not of your mistakes): “Rejouer une session” would make no sense at the end. */
+  /** Session of problems, endgames or repertoire (and not of your mistakes): no line about the daily goal nor comment at the end. */
   const [sessionBank, setSessionBank] = useState(false);
   const [sessionActive, setSessionActive] = useState(false);  const [sessionFinished, setSessionFinished] = useState<SessionRecord | null>(null);
   const [sessionStartedAt, setSessionStartedAt] = useState("");
@@ -744,9 +744,6 @@ function TrainingCenter({ active = true, sessionRequest = null, onOpenGame, onBa
             <TypedText text={sessionComment} />
           </CoachBubble>
         </div>}
-        {!sessionBank && fromGames && <div className="training-home-actions"><button type="button" className="primary-button" onClick={() => startSession()} disabled={!items.length} title={`${L("Rejouer une session", "Replay a session")} · ${Math.min(items.length, 10)} position(s)`}><RotateCcw size={16} aria-hidden="true" />{L("Rejouer", "Replay")} · {Math.min(items.length, 10)}</button></div>}
-        {/* Same button as after a session on your games: a new session of the same workshop (problems or endgames). */}
-        {sessionBank && (workshopKind === "puzzle" || workshopKind === "endgame") && <div className="training-home-actions"><button type="button" className="primary-button" onClick={() => { const kind = workshopKind; const moves = kind === "puzzle" ? puzzleMoves() : endgameMoves(); setSessionFinished(null); if (moves.length) launchBankSession(moves, kind); }}><RotateCcw size={16} aria-hidden="true" />{L("Rejouer", "Replay")} · {workshopKind === "puzzle" ? PUZZLE_SESSION_SIZE : ENDGAME_SESSION_SIZE}</button></div>}
       </>}
     </SessionSummaryDialog>}
   </section></OpenPositionContext.Provider>;
