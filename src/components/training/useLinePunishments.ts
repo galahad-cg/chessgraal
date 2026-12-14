@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { acquireEngine, type EngineLease } from "../../lib/enginePool";
-import { capturePunishment, skippedCapture, type LineStep, type Punishment } from "../../lib/hints";
+import { capturePunishment, skippedCapture, type LineStep } from "../../lib/hints";
 import { EXERCISE_DEPTH, withPunishment } from "./exerciseConstants";
 
 /**
@@ -11,8 +11,8 @@ export function useLinePunishments(
   lineSteps: LineStep[] | null,
   lineStartFen: string,
   setMessage: (update: (shown: string) => string) => void,
-): Record<string, Punishment> {
-  const [punishments, setPunishments] = useState<Record<string, Punishment>>({});
+): Record<string, string> {
+  const [punishments, setPunishments] = useState<Record<string, string>>({});
   useEffect(() => {
     if (!lineSteps) return;
     let lease: EngineLease | null = null;
@@ -28,7 +28,7 @@ export function useLinePunishments(
         if (!punishment) continue;
         setPunishments((known) => ({ ...known, [step.fen]: punishment }));
         // The player may already be on this move.
-        setMessage((shown) => (shown === step.text ? withPunishment(step, punishment.text) : shown));
+        setMessage((shown) => (shown === step.text ? withPunishment(step, punishment) : shown));
       }
     })().catch(() => undefined).finally(() => lease?.release());
     return () => {

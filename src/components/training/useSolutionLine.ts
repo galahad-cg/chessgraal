@@ -58,7 +58,7 @@ export function useSolutionLine({ lineSteps, lineStartFen, lineIndex, setLineInd
     const step = lineSteps[target];
     setFen(step.fen);
     setTentative({ uci: step.uci, capture: null });
-    setMessage(withPunishment(step, punishments[step.fen]?.text));
+    setMessage(withPunishment(step, punishments[step.fen]));
     playSound(step.san, step.captured);
   }
 

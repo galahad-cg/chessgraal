@@ -262,9 +262,9 @@ export default function ExercisePanel({
   const bottomRating = ratingOf(move.color);
 
   const { bubble, coachMood, engineLine, stepHead, bubbleBody, setHintSpeech } = useCoachBubble({ move, context, fen, message, checking, finished, showSolution, exploring, exploreVerdicts, exploreView, wrong, verdict, tentative, hintLevel, currentStepFen, stepExpectedUci, inMateSequence, stepIndex, mateMovesRemaining, lessonTip, asksQuestion, questionLine, retried, lineIndex, lineSteps, quizAsk: asksRefutation ? quizQuestion : why.asking ? why.question : asksSignal ? signalLine : candidates.asking ? candidates.ask : null, quizStatus: !asksRefutation && !why.asking && !asksSignal ? candidates.asking ? candidates.status : null : null, quizPrefix: quizPrefix ?? why.prefix, quizRule });
-  // Galahad shows what he explains: the variation is played for the length of the sentence, without touching the exercise.
+  // Galahad points at what he explains with an arrow, for the length of the sentence; only the ‹ › move the pieces.
   const cueStep = lineIndex !== null && settings.showArrows ? lineSteps?.[lineIndex] : undefined;
-  const cue = useLineCue(cueStep && (punishments[cueStep.fen]?.cues ?? cueStep.cues), bubbleBody, settings.coachVoice);
+  const cue = useLineCue(cueStep?.cues, bubbleBody, settings.coachVoice);
   const asleep = useCoachAsleep(bubble.key, checking);
   const letterAnswers = (choices: OpponentChoice[], onAnswer: (choice: OpponentChoice) => void) => answerButtons(choices, onAnswer, "letters", setHoveredPick);
   const writtenAnswers = (choices: OpponentChoice[], onAnswer: (choice: OpponentChoice) => void) => answerButtons(choices, onAnswer, "written", setHoveredPick);
@@ -295,7 +295,7 @@ export default function ExercisePanel({
 
   const inspectorContent = (
     <div className="exercise-inspector-body">
-      <ExerciseHeading fen={termShown?.fen ?? cue?.fen ?? fen} orientation={orientation} move={move} difficulty={difficulty} inMateSequence={inMateSequence} autoAdvance={autoAdvance} heading={sessionHeading} onClose={onClose} />
+      <ExerciseHeading fen={termShown?.fen ?? fen} orientation={orientation} move={move} difficulty={difficulty} inMateSequence={inMateSequence} autoAdvance={autoAdvance} heading={sessionHeading} onClose={onClose} />
       <ExerciseActions
         containerRef={actionsRef}
         mobile={mobile}
@@ -395,16 +395,16 @@ export default function ExercisePanel({
             options={{
               ...BASE_BOARD_OPTIONS, id: "exercise",
               pieces,
-              position: termShown?.fen ?? cue?.fen ?? fen,
+              position: termShown?.fen ?? fen,
               boardOrientation: orientation,
               // Arrow exercises: with a mouse, neither drag nor left click (right click only); with a finger, the drag.
-              allowDragging: inputEnabled && !cue && !termShown && !(arrowsOnly && !touch),
+              allowDragging: inputEnabled && !termShown && !(arrowsOnly && !touch),
               allowDrawingArrows: !arrowsOnly,
               // Opponent question: only his pieces can be dragged (to draw the arrow), yours do not move.
               canDragPiece: asksQuestion ? ({ square }) => square !== null && isAskPiece(square) : canDragSideToMove(fen),
               allowDragOffBoard: false,
               showAnimations: boardIsMeasurable("exercise"),
-              squareStyles: termShown ? lastMoveSquareStyles(lastMoveFromFen(termShown.fen, termShown.uci)) : cue ? {} : askInput.selectedSquare ? mergeSquareStyles(hintedSquareStyles, interactionSquareStyles([], askInput.selectedSquare, askTargets, askInput.captureTargets)) : candidates.input.selectedSquare ? mergeSquareStyles(hintedSquareStyles, interactionSquareStyles([], candidates.input.selectedSquare, candidates.input.legalTargets, candidates.input.captureTargets)) : hintedSquareStyles,
+              squareStyles: termShown ? lastMoveSquareStyles(lastMoveFromFen(termShown.fen, termShown.uci)) : askInput.selectedSquare ? mergeSquareStyles(hintedSquareStyles, interactionSquareStyles([], askInput.selectedSquare, askTargets, askInput.captureTargets)) : candidates.input.selectedSquare ? mergeSquareStyles(hintedSquareStyles, interactionSquareStyles([], candidates.input.selectedSquare, candidates.input.legalTargets, candidates.input.captureTargets)) : hintedSquareStyles,
               onPieceDrag: ({ square }) => pieceDragRef.current(square),
               onPieceDragCancel: () => dragArrow.end(),
               // Set as soon as input is by arrows (not only once the drag has started): otherwise the piece greys out and its copy appears for one render, hence a flicker.
