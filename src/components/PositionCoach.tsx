@@ -14,7 +14,7 @@ import { concession, lineReplyExplanation, lineWalkthrough, replyThreatMarks, sc
 import type { CoachStyle } from "../lib/reviewSettings";
 import { evaluateMoveClassification } from "../lib/exploration";
 import type { DisplayClass, EngineEval, MoveClass, ReviewMove } from "../lib/types";
-import { CoachBubble, foldPoint, MoreLines, opponentReaction, silentReaction, TypedText, toneForVerdict, typingDuration, type CoachAvatarAction } from "./training/ExerciseFeedback";
+import { CoachBubble, opponentReaction, silentReaction, TypedText, toneForVerdict, typingDuration, type CoachAvatarAction } from "./training/ExerciseFeedback";
 import { spokenLines } from "../lib/speech";
 import { useTablebase } from "../hooks/useTablebase";
 import { tablebaseLines } from "../lib/tablebaseCoach";
@@ -370,19 +370,15 @@ export function playedSpeech(info: PositionCoachInfo, _badge?: DisplayClass | nu
 function TypedLines({ lines, note, scoreCount = 0, lead, delta }: { lines: string[]; note?: string | null; scoreCount?: number; lead?: string | null; delta?: MoveDelta | null }) {
   // A move with nothing to say (empty title) does not write an empty line; its variation badge stays, alone.
   const items = [...lines.map((line, i) => ({ line, className: i === 0 ? "coach-step-body" : i >= lines.length - scoreCount ? "coach-engine coach-score" : "coach-engine" })), ...(note ? [{ line: note, className: "coach-note-extra" }] : [])].filter((item) => item.line !== "" || delta);
-  // A bubble initially shows only a few lines: the rest (reply, score, motif) unfolds on demand.
-  const cut = foldPoint(items.map((item) => item.line));
   let written = lead ? lead.length : 0;
-  const typed = (item: (typeof items)[number], index: number, instant = false) => {
-    const delay = instant ? 0 : typingDuration(written);
+  const typed = (item: (typeof items)[number], index: number) => {
+    const delay = typingDuration(written);
     written += item.line.length;
     // The variation badge is placed after the title (the first line), once it is written.
     const badge = index === 0 && delta ? <span className="coach-delta" data-kind={delta.kind} title={L("Variation de l’évaluation pour ce coup", "Evaluation change for this move")}>{delta.text}</span> : undefined;
     return <TypedText key={index} className={item.className} text={item.line} delay={delay} after={badge} />;
   };
-  const shown = items.slice(0, cut).map((item, i) => typed(item, i));
-  const folded = items.slice(cut);
-  return <>{lead && <TypedText key="lead" className="coach-opening" text={lead} delay={0} />}{shown}{folded.length > 0 && <MoreLines id={items.map((item) => item.line).join("\n")}>{folded.map((item, i) => typed(item, cut + i, true))}</MoreLines>}</>;
+  return <>{lead && <TypedText key="lead" className="coach-opening" text={lead} delay={0} />}{items.map(typed)}</>;
 }
 
 /** Behind a “Meilleur coup :” label, the first “:” of the explanation becomes a comma: no two colons in a row. */

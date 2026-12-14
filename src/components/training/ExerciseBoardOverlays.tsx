@@ -6,7 +6,7 @@ import type { OpponentChoice, OpponentQuestion } from "../../lib/hints";
 import type { TacticIllustration } from "../../lib/tacticIllustration";
 import type { LineCue } from "../../lib/hints";
 import type { MoveClass } from "../../lib/types";
-import { CUE_COLORS } from "./exerciseConstants";
+import { PIN_COLOR } from "./exerciseConstants";
 import type { Tentative, WrongAttempt } from "./exerciseTypes";
 
 type Orientation = ComponentProps<typeof BestMovesArrows>["orientation"];
@@ -107,7 +107,7 @@ export default function ExerciseBoardOverlays({
       {!matedKing && exploring && exploreVerdict && tentative && (
         <VerdictBadge square={tentative.uci.slice(2, 4)} orientation={orientation} classification={exploreVerdict} />
       )}
-      {cue && <BestMovesArrows orientation={orientation} highlightedRank={null} color={CUE_COLORS[cue.kind]} arrows={[{ uci: cue.uci, rank: 0 }]} />}
+      {cue && <BestMovesArrows orientation={orientation} highlightedRank={null} color={PIN_COLOR} arrows={[{ uci: cue.uci, rank: 0 }]} />}
       {termShown && <BestMovesArrows orientation={orientation} highlightedRank={null} color={RED} arrows={termShown.arrows.map((uci) => ({ uci, rank: 0 }))} />}
       {!cue && !termShown && !matedKing && ((finished && !exploring) || (wrong && lineIndex === null)) && verdict && tentative && (
         <VerdictBadge square={tentative.uci.slice(2, 4)} orientation={orientation} classification={verdict} />

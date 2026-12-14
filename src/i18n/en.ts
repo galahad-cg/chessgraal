@@ -8,6 +8,9 @@ export const en: Record<MessageKey, string> = {
   "language.label": "Language",
   "language.hint": "Language of the interface.",
 
+  // Browser tab
+  "app.tabTitle": "Chessgraal · Improve at chess",
+
   // Navigation
   "nav.workspace": "WORKSPACE",
   "nav.main": "Main navigation",
@@ -163,8 +166,8 @@ export const en: Record<MessageKey, string> = {
   "library.sortLabel": "Sort the games",
   "library.sortNewest": "Newest",
   "library.sortOldest": "Oldest",
-  "library.sortWhite": "White player (A–Z)",
-  "library.sortBlack": "Black player (A–Z)",
+  "library.sortWhite": "White player (A-Z)",
+  "library.sortBlack": "Black player (A-Z)",
   "library.selectAllTitle": "Select all",
   "library.selectAllLabel": "Select all displayed games",
   "library.countOne": "{count} game",
@@ -369,7 +372,6 @@ export const en: Record<MessageKey, string> = {
   "habit.weakness": "Do you see a tactical signal?",
   "habit.refutation": "How does your opponent reply?",
   "habit.why": "Which tactical theme is it?",
-  "habit.predict": "What do they play here?",
   "habit.candidates": "Your checks and captures?",
   "habit.visualize": "The follow-up, as arrows?",
   "stat.train": "Train · {count}",
@@ -548,7 +550,7 @@ export const en: Record<MessageKey, string> = {
   "rv.accuracyByPhase": "Accuracy by phase",
   "rv.phase": "Phase",
   "rv.moveOne": "move {n}",
-  "rv.moveRange": "moves {from}–{to}",
+  "rv.moveRange": "moves {from}-{to}",
   "rv.notReached": "not reached",
   "rv.criticalMoments": "Critical moments",
   "rv.deepTitle": "Deeper check",

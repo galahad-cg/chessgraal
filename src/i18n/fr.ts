@@ -9,6 +9,9 @@ export const fr = {
   "language.label": "Langue",
   "language.hint": "Langue de l’interface.",
 
+  // Browser tab (the static <title> of index.html and fr/index.html says the same before the app starts)
+  "app.tabTitle": "Chessgraal · Progresser aux échecs",
+
   // Navigation
   "nav.workspace": "ESPACE DE TRAVAIL",
   "nav.main": "Navigation principale",
@@ -164,8 +167,8 @@ export const fr = {
   "library.sortLabel": "Trier les parties",
   "library.sortNewest": "Plus récentes",
   "library.sortOldest": "Plus anciennes",
-  "library.sortWhite": "Joueur blanc (A–Z)",
-  "library.sortBlack": "Joueur noir (A–Z)",
+  "library.sortWhite": "Joueur blanc (A-Z)",
+  "library.sortBlack": "Joueur noir (A-Z)",
   "library.selectAllTitle": "Tout sélectionner",
   "library.selectAllLabel": "Sélectionner toutes les parties affichées",
   "library.countOne": "{count} partie",
@@ -370,7 +373,6 @@ export const fr = {
   "habit.weakness": "Vois-tu un signal tactique ?",
   "habit.refutation": "Que répond l’adversaire ?",
   "habit.why": "Quel est le thème tactique ?",
-  "habit.predict": "Que joue-t-il ici ?",
   "habit.candidates": "Tes échecs et tes prises ?",
   "habit.visualize": "La suite, en flèches ?",
   "stat.train": "S’entraîner · {count}",
@@ -549,7 +551,7 @@ export const fr = {
   "rv.accuracyByPhase": "Précision par phase",
   "rv.phase": "Phase",
   "rv.moveOne": "coup {n}",
-  "rv.moveRange": "coups {from}–{to}",
+  "rv.moveRange": "coups {from}-{to}",
   "rv.notReached": "non atteinte",
   "rv.criticalMoments": "Moments critiques",
   "rv.deepTitle": "Approfondissement",

@@ -35,6 +35,32 @@ describe("first launch: a single language screen, Galahad's voice off", () => {
     expect(localStorage.getItem("chessgraal-language-v1")).toBeNull();
   });
 
+  it("gives the tab the title of the applied language", () => {
+    browserLanguages(["fr-FR"]);
+    render(app());
+    expect(document.title).toBe("Chessgraal · Progresser aux échecs");
+    cleanup();
+    localStorage.setItem("chessgraal-language-v1", "en");
+    render(app());
+    expect(document.title).toBe("Chessgraal · Improve at chess");
+  });
+
+  it("leaves /fr/ for the root, on the same screen, only in English", () => {
+    browserLanguages(["fr-FR"]);
+    window.history.replaceState(null, "", "/fr/#/stats");
+    render(app());
+    expect(location.pathname).toBe("/fr/");
+    cleanup();
+    localStorage.setItem("chessgraal-language-v1", "en");
+    render(app());
+    expect(location.pathname + location.hash).toBe("/#/stats");
+    // Going back to an entry written while the app was in French.
+    window.history.replaceState(null, "", "/fr/#/games");
+    window.dispatchEvent(new PopStateEvent("popstate"));
+    expect(location.pathname + location.hash).toBe("/#/games");
+    window.history.replaceState(null, "", "/");
+  });
+
   it("detects the first supported language, ignoring region and unsupported ones", () => {
     browserLanguages(["de-DE", "FR-be", "en-US"]);
     expect(detectBrowserLanguage()).toBe("fr");

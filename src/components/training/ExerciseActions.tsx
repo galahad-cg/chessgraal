@@ -124,9 +124,12 @@ export default function ExerciseActions({
       {answer.text ? <span className="answer-text">{answer.label}</span> : <span className="answer-key">{answer.keyLabel ?? answer.key}</span>}
     </button>
   );
+  // “Suivant” (or “Terminer”) is shown: it is the only main action of the screen, “Réessayer” steps back to secondary.
+  const nextShown = (finished || solved) && autoAdvance && !answering && !quizOpen;
+  const retryIsMain = !nextShown && !modeAction;
   const cueNext = useFirstStepCue(lineIndex !== null, line !== null && lineIndex !== null && lineIndex <= line.floor);
   return (
-    <div className={`exercise-actions${(finished || solved) && !exploring ? " is-finished" : ""}`} data-solved={solved && !exploring ? "true" : undefined} ref={containerRef}>
+    <div className={`exercise-actions${(finished || solved) && !exploring ? " is-finished" : ""}`} ref={containerRef}>
       {line && lineIndex !== null && mobile ? (
         /* Mobile: the line is read in the same move strip as everywhere else, with ↩ to return to the exercise. */
         <MoveStripBar
@@ -167,6 +170,13 @@ export default function ExerciseActions({
       ) : (
         <>
           {step && <ExerciseSteps step={step} touch={touch} withArrows={withArrows} />}
+          {/* Right thumb: the buttons run from the least to the most important, in every workshop: carrying on outside the statistics (tertiary), “Try again” (secondary), then the way forward (primary). */}
+          {finished && !exploring && !answering && !quizOpen && (
+            <button type="button" className="tertiary-button" disabled={lineIndex !== null} title={L("Poursuivre la partie contre Stockfish, hors statistiques (C)", "Carry on playing against Stockfish, outside the statistics (C)")} aria-keyshortcuts="C" onClick={onContinue}>
+              <ActionIcon name="play" />
+              {L("Continuer", "Carry on")}
+            </button>
+          )}
           {/* As long as a preliminary question is asked (opponent, checks and captures: a hint would close it): neither hint (it would give the answer) nor retry, they would be useless: they are removed.
               Hints 1 (turn), 2 (motif) and 3 (piece); the 4th gives the answer, like the old “Solution” button. */}
           {!asksQuestion && !candidatesOpen && !answering && <>
@@ -183,12 +193,12 @@ export default function ExerciseActions({
           {/* Only a refused move offers to retry (undo that move): a finished exercise is not started over, “Suivant” moves on. */}
           {(wrong || onRetryQuiz) && <button
             type="button"
-            className="primary-button"
+            className={retryIsMain ? "primary-button" : "secondary-button"}
             title={onRetryQuiz && !wrong ? L("Répondre de nouveau à la question", "Answer the question again") : L("Annuler ce coup et rejouer la position (R)", "Undo this move and replay the position (R)")}
             aria-keyshortcuts={wrong ? "R" : undefined}
             onClick={wrong ? onUndoWrong : onRetryQuiz!}
             disabled={asksQuestion || checking}
-            autoFocus
+            autoFocus={retryIsMain}
           >
             <ActionIcon name="retry" />
             {L("Réessayer", "Try again")}
@@ -208,20 +218,13 @@ export default function ExerciseActions({
               {L("Conclure", "Finish")}
             </button>
           )}
-          {/* Right thumb: the way forward (primary) comes last, in every workshop; carrying on outside the statistics is a tertiary exit, first. */}
-          {finished && !exploring && !answering && !quizOpen && (
-            <button type="button" className="tertiary-button" disabled={lineIndex !== null}title={L("Poursuivre la partie contre Stockfish, hors statistiques (C)", "Carry on playing against Stockfish, outside the statistics (C)")} aria-keyshortcuts="C" onClick={onContinue}>
-              <ActionIcon name="play" />
-              {L("Continuer", "Carry on")}
-            </button>
-          )}
           {(finished || solved) && onNextSameTheme && !answering && !quizOpen && (
             <button type="button" className="secondary-button" title={L("Exercice suivant du même thème (T)", "Next exercise on the same theme (T)")} aria-keyshortcuts="T" onClick={onNextSameTheme}>
               <ActionIcon name="theme" />
               {L("Même thème", "Same theme")}
             </button>
           )}
-          {(finished || solved) && autoAdvance && !answering && !quizOpen && (
+          {nextShown && (
             <button type="button" className="primary-button" title={finishesSession ? L("Terminer et voir le bilan (Entrée)", "Finish and see the summary (Enter)") : L("Exercice suivant (Entrée)", "Next exercise (Enter)")} aria-keyshortcuts="Enter" onClick={onClose} autoFocus>
               <ActionIcon name="next" />
               {finishesSession ? L("Terminer", "Finish") : L("Suivant", "Next")}

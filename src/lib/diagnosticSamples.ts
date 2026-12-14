@@ -95,7 +95,7 @@ export function collectPlayerSamples(
     const playedAt = parsePgnTimestamp(headers);
     samples.push({
       gameId: analysis.gameId,
-      label: `${white || "Blancs"} – ${black || "Noirs"}`,
+      label: `${white || "Blancs"} - ${black || "Noirs"}`,
       color,
       result: resultForColor(headers.Result || game?.result, color),
       playedAt,

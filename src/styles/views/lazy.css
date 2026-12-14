@@ -1558,13 +1558,16 @@ details.settings-column[open]::details-content { block-size: auto; }
   /* Overlay, never in the grid flow: on a short screen it pushed the move strip up over the board. */
   :is(.game-review-layout, .exercise-panel) .review-live-workspace { position: relative; }
   :is(.game-review-layout, .exercise-panel) .review-gesture-hint { position: absolute; left: 0; right: 0; bottom: 66px; z-index: 6; display: flex; align-items: center; gap: 10px; margin: 0 10px; box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35); padding: 8px 4px 8px 10px; border: 1px solid var(--c-line); border-radius: var(--app-radius-lg); background: var(--c-surf); font-size: var(--fs-sm); line-height: 1.35; color: var(--c-text2); }
-    /* Exercises: under the answer buttons, so that the board and the question stay readable. */
-  .exercise-panel .review-gesture-hint { position: static; margin: 10px 10px 0; box-shadow: none; }
-  /* Review: the tip takes the row of the name under the board (grid row 4 is the variations: it sits just above them), so that it hides neither.
-     On a short phone the column narrows with the board: the tip overflows it (within its 28px clip margin), without the demo, and keeps two lines. */
-  .game-review-layout .review-gesture-hint { container-type: inline-size; grid-row: 4; top: -31px; bottom: auto; left: 50%; right: auto; translate: -50% 0; box-sizing: border-box; width: min(400px, 100% + 52px, 100vw - 16px); height: 40px; margin: 0; padding-block: 0; line-height: 1.25; }
-  .game-review-layout .review-gesture-hint .gesture-demo { width: 60px; }
-  @container (max-width: 300px) { .game-review-layout .review-gesture-hint .gesture-demo { display: none; } }
+  /* Both screens: a compact banner of two lines, never in the flow (it would push the move strip over the board, or make the exercise scroll).
+     Review: it takes the row of the name under the board (grid row 4 is the variations: it sits just above them), so that it hides neither.
+     Exercises: it keeps its place under the board and covers the steps of the question, not the button below them.
+     On a short phone the column narrows with the board: the banner overflows it, and drops the demo when it gets too narrow. */
+  :is(.game-review-layout, .exercise-panel) .review-gesture-hint { container-type: inline-size; top: auto; bottom: auto; left: 50%; right: auto; translate: -50% 0; box-sizing: border-box; width: min(400px, 100% + 52px, 100vw - 16px); height: 40px; margin: 0; padding-block: 0; line-height: 1.25; }
+  .game-review-layout .review-gesture-hint { grid-row: 4; top: -31px; }
+  .exercise-panel .review-gesture-hint { position: relative; left: auto; translate: none; align-self: center; flex: 0 0 auto; margin: 8px 0 -48px; } /* pulls what follows up by its own height: it takes no room */
+  .exercise-panel .review-gesture-hint ~ * .exercise-steps { visibility: hidden; } /* covered by the banner: no edge of it peeks out */
+  :is(.game-review-layout, .exercise-panel) .review-gesture-hint .gesture-demo { width: 60px; }
+  @container (max-width: 300px) { :is(.game-review-layout, .exercise-panel) .review-gesture-hint .gesture-demo { display: none; } }
 :is(.game-review-layout, .exercise-panel) .review-gesture-hint p { flex: 1 1 auto; margin: 0; }
   :is(.game-review-layout, .exercise-panel) .review-gesture-hint .gesture-hint-close { flex: 0 0 auto; display: inline-grid; place-items: center; width: 44px; height: 44px; margin: -8px 0; border: 0; border-radius: var(--app-radius-md); background: transparent; color: var(--c-mut); cursor: pointer; }
   :is(.game-review-layout, .exercise-panel) .review-gesture-hint .gesture-hint-close:hover { color: var(--c-text); background: color-mix(in srgb, var(--c-acc) 10%, transparent); }
@@ -1663,7 +1666,7 @@ details.settings-column[open]::details-content { block-size: auto; }
   .exercise-panel-workspace .live-inspector-heading { margin: 8px 8px 0; }
   /* The controls are inset like the player strips and the title (--edge: 8 px when the board takes the screen's width, 0 when it is narrower): stuck to the screen's edges, they were hard to touch; inside a narrower board, they would not line up with it. */
   /* 2 px below: the panel clips what overflows it, and the buttons' relief is a 2 px shadow under them. */
-  .exercise-panel-workspace .exercise-actions { margin: 8px var(--edge, 8px) 2px; }
+  .exercise-panel-workspace .exercise-actions { margin: 8px var(--edge, 8px) 4px; } /* 4 px below: room for the focus ring of the main button */
   .exercise-panel-workspace .review-live-player { padding-inline: var(--edge, 8px); box-sizing: border-box; }
   /* Tightened controls (no keyboard shortcut); the finished exercise keeps Retry and the “Next” buttons, on two rows at most — Galahad's row gives up space. */
   .exercise-panel-workspace .exercise-actions { gap: 6px; }
@@ -2359,8 +2362,6 @@ button.step-button:not(#_):disabled { opacity: .35; cursor: not-allowed; }
 }
 /* Board without hairline or shadow: the panel carrying it (overflow) cut them off sharply on the left and right and left only a line at the top and bottom. */
 .review-live-board { box-shadow: none; }
-.review-live-workspace:has(.exercise-actions[data-solved]) .review-live-board { animation: solved-glow .9s var(--ease-out) 1; }
-@media (prefers-reduced-motion: reduce) { .review-live-workspace:has(.exercise-actions[data-solved]) .review-live-board { animation: none; } }
 /* Training: two levels of tabs, a single accent. The top level (amber underline) carries the colour; the sub-tabs stay neutral, and the text rises to 13 px and more. */
 @media (min-width: 341px) and (min-height: 601px) { .inspector-tabs button { font-size: var(--fs-m); } }
 .training-inspector-content .inspector-muted, .training-inspector-content .review-eyebrow + p { font-size: var(--fs-sm); }
@@ -2544,6 +2545,15 @@ button.step-button:not(#_):disabled { opacity: .35; cursor: not-allowed; }
 @media (max-height: 700px) {
   .training-inspector-content .exercise-actions .exercise-answers > button.answer-choice { min-height: var(--tap-l, 44px); }
   .exercise-actions .exercise-answers .answer-choice .answer-text { padding-block: 5px; }
+}
+/* Phone: answers written in full share one row, like the A · B · C · ? ones. Two rows made the exercise scroll under the steps of a two-part question. */
+@media (--phone) {
+  .training-inspector-content .exercise-actions .exercise-answers:has(.answer-text) { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 4px; margin-inline: min(0px, max(50% - 50vw + 8px, 50% - 180px)); /* a short phone narrows the column to its board: the row keeps up to 360 px of the screen, 8 px off its edges, so that no theme name breaks */ }
+  .training-inspector-content .exercise-actions .exercise-answers:has(.answer-text) > button.answer-choice { min-height: 48px; font-size: var(--fs-s); line-height: 1.15; }
+  .training-inspector-content .exercise-actions .exercise-answers .answer-text { padding: 4px 2px; hyphens: auto; overflow-wrap: anywhere; }
+}
+@media (max-width: 370px) {
+  .training-inspector-content .exercise-actions .exercise-answers:has(.answer-text) > button.answer-choice { font-size: var(--fs-xs); }
 }
 @media (--desktop) {
   :is(.review-layout .review-live-inspector .coach-chat, .exercise-inspector-body > .coach-chat, .trap-session > .coach-chat) .coach-message:not(.plain) > .coach-tail { align-self: stretch; height: auto; --tail-d: calc(var(--coach-size) / 2 - 18px); --tail-top: calc(var(--coach-size) / 2 - var(--tail-s) / 2 + clamp(0px, calc(var(--coach-size) + var(--tail-d) - 100%), var(--tail-d))); }

@@ -5,16 +5,16 @@ import type { LineCue } from "../lib/hints";
 
 const text = "Ton pion en d5 est un appât : s’il le prend, Nd4 ouvre la colonne e et ta tour cloue sa dame sur son roi.";
 const cues: LineCue[] = [
-  { fen: "a", uci: "e7d5", kind: "capture", say: "s’il le prend" },
-  { fen: "b", uci: "e2d4", kind: "move", say: "Nd4" },
-  { fen: "c", uci: "e1e8", kind: "pin", say: "cloue sa dame" },
+  { uci: "e7d5", say: "s’il le prend" },
+  { uci: "e2d4", say: "Nd4" },
+  { uci: "e1e8", say: "cloue sa dame" },
 ];
 
 describe("useLineCue", () => {
   beforeEach(() => { vi.useFakeTimers(); });
   afterEach(() => { vi.useRealTimers(); });
 
-  it("suit l'écriture de la bulle quand Galahad ne parle pas, puis rend le plateau", () => {
+  it("suit l'écriture de la bulle quand Galahad ne parle pas, puis efface la flèche", () => {
     const { result } = renderHook(() => useLineCue(cues, text, false));
     expect(result.current).toBeNull();
     // The text is already displayed: the first cue does not wait.

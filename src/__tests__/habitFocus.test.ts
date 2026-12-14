@@ -12,11 +12,9 @@ describe("trainsAnswerKind", () => {
     expect(trainsAnswerKind(position(capture), "mate")).toBe(false);
   });
 
-  it("réfutation : le coup de la partie en avait une ; prédiction : la ligne a une réponse adverse", () => {
+  it("réfutation : le coup de la partie en avait une", () => {
     expect(trainsAnswerKind(position(capture, { refutationUci: "b4c3" }), "refutation")).toBe(true);
     expect(trainsAnswerKind(position(capture), "refutation")).toBe(false);
-    expect(trainsAnswerKind(position(capture, { pv: ["a2a3", "b4c3"] }), "predict")).toBe(true);
-    expect(trainsAnswerKind(position(capture, { pv: ["a2a3"] }), "predict")).toBe(false);
   });
 
   it("écarte les problèmes, finales et positions de répertoire, qui ne posent pas ces questions", () => {

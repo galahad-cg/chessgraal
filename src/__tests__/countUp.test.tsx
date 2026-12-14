@@ -9,6 +9,8 @@ afterEach(() => {
 
 describe("CountUp", () => {
   it("affiche directement la valeur finale quand l'animation n'est pas possible", () => {
+    // Removed explicitly: jsdom provides matchMedia since 31.1
+    vi.stubGlobal("matchMedia", undefined);
     render(<CountUp value={92.14} suffix=" %" />);
     expect(screen.getByLabelText("92.1 %").textContent).toBe("92.1 %");
   });

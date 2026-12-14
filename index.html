@@ -4,12 +4,12 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <meta name="theme-color" content="#11110f" />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="icon" type="image/svg+xml" href="/tab-sienne.svg" />
     <!-- Stable PNG (multiple of 48 px) for crawlers: the SVG above is swapped by the theme script below, which makes it unreliable for Google's favicon. -->
     <link rel="icon" type="image/png" sizes="192x192" href="/icons/icon-192.png" />
     <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
     <link rel="manifest" href="/manifest.webmanifest" />
-    <title>Chessgraal – Improve at chess from your own games</title>
+    <title>Chessgraal · Improve at chess</title>
     <meta name="description" content="Chessgraal analyses your chess games with Stockfish, then trains you on your own mistakes with Galahad, a teaching coach. Free, offline, no account: your data stays in your browser." />
     <meta name="google-site-verification" content="0HuUlgK2-TMpAD7Fe1GdpXu7U0F68hHuXXYKBTQgrwY" />
     <link rel="canonical" href="https://chessgraal.pages.dev/" />
@@ -18,7 +18,7 @@
     <link rel="alternate" hreflang="x-default" href="https://chessgraal.pages.dev/" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Chessgraal" />
-    <meta property="og:title" content="Chessgraal – Improve at chess from your own games" />
+    <meta property="og:title" content="Chessgraal · Improve at chess from your own games" />
     <meta property="og:description" content="Import your games, get a Stockfish review, and train on your own mistakes with Galahad, a teaching coach. Free, offline, no account." />
     <meta property="og:url" content="https://chessgraal.pages.dev/" />
     <meta property="og:locale" content="en_US" />
@@ -57,7 +57,7 @@
         var light = t === "clair" || t === "broceliande-clair";
         document.documentElement.dataset.appScheme = light ? "light" : "dark";
         document.documentElement.dataset.appTheme = t;
-        document.querySelector('link[rel="icon"][type="image/svg+xml"]').setAttribute("href", t === "tokyo" ? "/favicon.svg" : t === "clair" ? "/favicon-light.svg" : "/favicon-" + t + ".svg");
+        document.querySelector('link[rel="icon"][type="image/svg+xml"]').setAttribute("href", "/tab-" + t + ".svg");
         if (light) document.querySelector('meta[name="theme-color"]').setAttribute("content", t === "clair" ? "#f3eee7" : "#f3f2ee");
       } catch (e) {}
     </script>

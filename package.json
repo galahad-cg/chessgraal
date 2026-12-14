@@ -2,7 +2,7 @@
   "name": "chessgraal",
   "private": true,
   "license": "GPL-3.0-or-later",
-  "version": "0.9.2",
+  "version": "0.9.3",
   "type": "module",
   "scripts": {
     "postinstall": "patch-package && node scripts/prepare-stockfish.mjs",
@@ -30,7 +30,7 @@
     "react-chessboard": "5.12.4",
     "react-dom": "^19.0.0",
     "react-is": "^19.3.0",
-    "stockfish": "19.0.1"
+    "stockfish": "19.0.2"
   },
   "devDependencies": {
     "@capacitor/cli": "^9.0.0",

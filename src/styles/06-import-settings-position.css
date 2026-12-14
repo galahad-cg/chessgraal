@@ -72,8 +72,6 @@ button.candidate-step-nudge svg { animation: step-nudge-chevron 1.5s ease-in-out
 .position-actions .secondary-button svg { flex: 0 0 auto; opacity: .85; }
 .coach-bubble p { white-space: pre-line; }
 .coach-bubble .coach-engine { animation: coach-fade .3s ease-out both; margin-top: 6px; color: var(--c-text2); font-size: var(--fs-s); line-height: 1.4; }
-.coach-bubble .coach-more { display: block; margin-top: 4px; padding: 2px 0; background: none; border: 0; color: var(--c-text2); font: inherit; font-size: var(--fs-s); text-decoration: underline; cursor: pointer; }
-.coach-bubble .coach-more:hover, .coach-bubble .coach-more:focus-visible { color: var(--c-text); }
 .coach-bubble .coach-step-body { line-height: 1.45; font-size: var(--fs-s); }
 /* Name of the recognised opening, announced by Galahad at the head of his bubble. */
 .coach-bubble .coach-opening { display: block; margin: 0 0 2px; font-size: var(--fs-s); font-weight: 700; line-height: 1.3; color: var(--c-acc); }

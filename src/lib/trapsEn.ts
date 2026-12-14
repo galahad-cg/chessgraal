@@ -91,7 +91,7 @@ const TRAPS_EN: Record<string, { name: string; idea: string; defence: string; pa
   },
   hollandaise: {
     name: "Dutch mate (1.d4 f5)",
-    idea: "After 4.e4!, the d1–h5 diagonal is open: if Black takes the bishop, Qh5 is mate, the f5 pawn having already left f7.",
+    idea: "After 4.e4!, the d1-h5 diagonal is open: if Black takes the bishop, Qh5 is mate, the f5 pawn having already left f7.",
     defence: "4…Nf6: the knight controls h5.",
     parades: {
       "Nf6": "4…Nf6 controls h5: the mate on h5 is gone. After 5.e5 e6 6.Bg3 f4 Black drives the bishop away.",
@@ -135,7 +135,7 @@ const TRAPS_EN: Record<string, { name: string; idea: string; defence: string; pa
   },
   fou: {
     name: "Fool’s mate",
-    idea: "The advanced f- and g-pawns open the h4–e1 diagonal: the black queen arrives on h4 and the white king has no square.",
+    idea: "The advanced f- and g-pawns open the h4-e1 diagonal: the black queen arrives on h4 and the white king has no square.",
     defence: "Do not weaken the king with f3 and g4: play e4 or d4 on the first move.",
     parades: {
       "e4": "2.e4 takes the centre. If 2…Qh4+, 3.g3 blocks the check.",
@@ -177,11 +177,11 @@ const TRAPS_EN: Record<string, { name: string; idea: string; defence: string; pa
   },
   "jeu-du-centre-fourchette": {
     name: "Centre Game trap (Qa5+ fork)",
-    idea: "After …c5, the a5–e1 diagonal is open: 4.Bb5? lures the bishop to b5, where Qa5+ attacks both the king and the bishop. The bishop falls.",
+    idea: "After …c5, the a5-e1 diagonal is open: 4.Bb5? lures the bishop to b5, where Qa5+ attacks both the king and the bishop. The bishop falls.",
     defence: "4.Bc4 (or 4.c3): do not develop the bishop to b5 while the black queen can come to a5 with check.",
     parades: {
       "Bc4": "4.Bc4: the bishop is no longer exposed to the …Qa5+ fork, as it is not on b5.",
-      "c3": "4.c3 closes the a5–e1 diagonal: …Qa5+ no longer does anything.",
+      "c3": "4.c3 closes the a5-e1 diagonal: …Qa5+ no longer does anything.",
     },
   },
 };

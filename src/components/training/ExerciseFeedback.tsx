@@ -309,26 +309,6 @@ function motifTerms(segments: ReturnType<typeof glossarySegments>): boolean[] {
   });
 }
 
-/** Number of lines a bubble shows at the outset: the rest waits behind “Voir plus” (one idea at a time, not a slab). */
-export const BUBBLE_LINE_BUDGET = 3;
-
-/** Index (exclusive) up to which to show text blocks without exceeding `BUBBLE_LINE_BUDGET` lines; the first block is always shown. */
-export function foldPoint(blocks: string[]): number {
-  let used = 0;
-  for (let i = 0; i < blocks.length; i += 1) {
-    used += blocks[i].split("\n").length;
-    if (used >= BUBBLE_LINE_BUDGET) return i + 1;
-  }
-  return blocks.length;
-}
-
-/** “Voir plus” button: shows `children` (the rest of the bubble); closes again as soon as `id` (the bubble's content) changes. */
-export function MoreLines({ id, children }: { id: string; children: ReactNode }) {
-  const [openId, setOpenId] = useState<string | null>(null);
-  if (openId === id) return <>{children}</>;
-  return <button type="button" className="coach-more" onClick={() => setOpenId(id)}>{L("Voir plus", "Show more")}</button>;
-}
-
 /** Writes the text character by character, after `delay` ms; the rest is made invisible so that the bubble keeps its final size. */
 export function TypedText({ text: raw, className, delay = 0, after }: { text: string; className?: string; delay?: number; /** Placed after the text once written (badge next to the title). */ after?: ReactNode }) {
   const text = plainCoachText(frenchSan(raw));

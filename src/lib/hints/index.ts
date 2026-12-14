@@ -9,7 +9,7 @@ export { bestMoveTheme, missedThemeText, motifHint, pieceHint, variationHint } f
 export { playedThreatArrows, replyThreatMarks, captureBalance } from "./marks";
 export type { ThreatMark } from "./marks";
 export { lineWalkthrough, skippedCapture, opponentMoveCost, capturePunishment, passedPawns, exposedKing, openFileAgainstKing } from "./line";
-export type { LineStep, LineCue, Punishment } from "./line";
+export type { LineStep, LineCue } from "./line";
 export { concession, solutionExplanation, solutionThemes } from "./solution";
 export { scoreSentence, bandsLost,lineReplyExplanation, evenTrade, replyPlan, positionalDamage, positionalDefect, replyExplanation } from "./reply";
 export type { ScoreComparison, DefectKind, PositionalDefect } from "./reply";

@@ -138,7 +138,7 @@ export function lineWalkthrough(fen: string, pv: string[], scoreCp?: number | nu
     }
     const text = [...lines, ...tally].join("\n");
     const aim = own ? maskedAim(new Chess(played.after), played) : null;
-    const cues: LineCue[] | undefined = aim && text.includes(aim.text.slice(1)) ? [{ fen: played.after, uci: aim.uci, kind: "pin", say: aim.say }] : undefined;
+    const cues: LineCue[] | undefined = aim && text.includes(aim.text.slice(1)) ? [{ uci: aim.uci, say: aim.say }] : undefined;
     const step = { uci, san: played.san, fen: played.after, captured: Boolean(played.captured), own, text, tally, ...(cues && { cues }) };
     before = played.after;
     return step;
@@ -187,17 +187,14 @@ export function opponentMoveCost(san: string, reference: { scoreCp: number; mate
     : L(`${played} : c’est presque aussi bon. À toi de répondre.`, `${played}: it is almost as good. It is up to you to reply.`);
 }
 
-/** A moment of an explanation: the position to show, the arrow to draw on it, and the words of the bubble that lead to it. */
-export type LineCue = { fen: string; uci: string; kind: "capture" | "move" | "pin" | "gain"; say: string };
-
-/** What an avoided capture would cost, and what to show it on the board while Galahad says it. */
-export type Punishment = { text: string; cues?: LineCue[] };
+/** An arrow to draw on the displayed position, and the words of the bubble that lead to it. The pieces themselves never move on their own. */
+export type LineCue = { uci: string; say: string };
 
 /** A mate comes before everything; otherwise, the weight of what falls, just above a simple threat on that piece. */
 export const deflectionWeight = ({ mate, blow }: Deflection) => (mate ? KING_WEIGHT + 3 : PIECE_VALUES[blow.captured!] + 1);
 
 /** The pin that `move` reveals on a piece of type `type` in front of the opposing king: open line and pinning piece. */
-function openedPin(move: Move, type: keyof typeof PIECE_NAMES): { line: string; pinner: keyof typeof PIECE_NAMES; uci: string } | null {
+function openedPin(move: Move, type: keyof typeof PIECE_NAMES): { line: string; pinner: keyof typeof PIECE_NAMES } | null {
   const position = new Chess(move.after);
   const king = position.findPiece({ type: "k", color: move.color === "w" ? "b" : "w" })[0];
   if (!king) return null;
@@ -207,42 +204,31 @@ function openedPin(move: Move, type: keyof typeof PIECE_NAMES): { line: string; 
     if (pinned?.type !== type || pinned.color === move.color || pinner?.color !== move.color) continue;
     if (pinner.type !== "q" && pinner.type !== (df && dr ? "b" : "r")) continue;
     if (piecesAlongRay(new Chess(move.before), pinned.square, direction)[0]?.square !== move.from) continue;
-    return { line: df === 0 ? L(`la colonne ${king[0]}`, `the ${king[0]}-file`) : dr === 0 ? L(`la rangée ${king[1]}`, `rank ${king[1]}`) : L("la diagonale", "the diagonal"), pinner: pinner.type, uci: `${pinner.square}${king}` };
+    return { line: df === 0 ? L(`la colonne ${king[0]}`, `the ${king[0]}-file`) : dr === 0 ? L(`la rangée ${king[1]}`, `rank ${king[1]}`) : L("la diagonale", "the diagonal"), pinner: pinner.type };
   }
   return null;
 }
 
 /** What `capture` would cost the opponent, if they played it instead of `reply`, according to the engine line after it (the player on the move); null if it costs them nothing clear. */
-export function capturePunishment(capture: Move, { mate, pv }: { mate: number | null; pv: string[] }, reply: string): Punishment | null {
+export function capturePunishment(capture: Move, { mate, pv }: { mate: number | null; pv: string[] }, reply: string): string | null {
   const moves = replayLine(capture.after, pv.slice(0, MAX_LINE_PLIES));
   if (!moves?.length) return null;
   const instead = L(`au lieu de ${reply.startsWith("O-O") ? "roquer" : reply}`, `instead of ${reply.startsWith("O-O") ? "castling" : reply}`);
   const ifPlayed = L("S’il jouait", "If they played");
   const lead = `${ifPlayed} ${capture.san} ${instead}, ${moves[0].san}`;
-  const line = (say: string): LineCue[] => [
-    { fen: capture.before, uci: `${capture.from}${capture.to}`, kind: "capture", say },
-    { fen: capture.after, uci: `${moves[0].from}${moves[0].to}`, kind: "move", say: moves[0].san },
-  ];
-  if (mate !== null && mate > 0) return { text: `${lead} ${L("mènerait au mat", "would lead to mate")}.`, cues: line(ifPlayed) };
+  if (mate !== null && mate > 0) return `${lead} ${L("mènerait au mat", "would lead to mate")}.`;
   if (!firstMoverGain(capture.after, pv, -PIECE_VALUES[capture.captured!])) return null;
   const won = moves.flatMap((move, index) => (index % 2 === 0 && move.captured ? [move.captured] : [])).sort((a, b) => PIECE_VALUES[b] - PIECE_VALUES[a])[0];
   if (!won) return null;
   const his = `${theirs(won)} ${PIECE_NAMES[won]}`;
   const pin = openedPin(moves[0], won);
-  if (!pin) {
-    const blow = moves.find((move, index) => index % 2 === 0 && move.captured === won);
-    const gain: LineCue[] = blow && blow !== moves[0] ? [{ fen: blow.before, uci: `${blow.from}${blow.to}`, kind: "gain", say: L(`coûterait ${his}`, `would cost ${his}`) }] : [];
-    return { text: L(`${lead} lui coûterait ${his}.`, `${lead} would cost them ${his}.`), cues: [...line(ifPlayed), ...gain] };
-  }
+  if (!pin) return L(`${lead} lui coûterait ${his}.`, `${lead} would cost them ${his}.`);
   const bait = capture.captured!;
   const taking = L(`s’il ${definite(bait)} prenait`, "if they took it");
-  return {
-    text: L(
-      `${definite(bait) === "la" ? "Ta" : "Ton"} ${PIECE_NAMES[bait]} ${capture.to} est un appât : ${taking} ${instead}, ${moves[0].san} ouvrirait ${pin.line} et ${pieceName(pin.pinner)} clouerait ${his} sur son roi.`,
-      `Your ${PIECE_NAMES[bait]} ${capture.to} is a bait: ${taking} ${instead}, ${moves[0].san} would open ${pin.line} and ${pieceName(pin.pinner)} would pin ${his} to their king.`,
-    ),
-    cues: [...line(taking), { fen: moves[0].after, uci: pin.uci, kind: "pin", say: L(`clouerait ${his}`, `would pin ${his}`) }],
-  };
+  return L(
+    `${definite(bait) === "la" ? "Ta" : "Ton"} ${PIECE_NAMES[bait]} ${capture.to} est un appât : ${taking} ${instead}, ${moves[0].san} ouvrirait ${pin.line} et ${pieceName(pin.pinner)} clouerait ${his} sur son roi.`,
+    `Your ${PIECE_NAMES[bait]} ${capture.to} is a bait: ${taking} ${instead}, ${moves[0].san} would open ${pin.line} and ${pieceName(pin.pinner)} would pin ${his} to their king.`,
+  );
 }
 
 /** Opposing piece that `color` can take profitably on the next move (favourable exchange), the most valuable first; null if none. */

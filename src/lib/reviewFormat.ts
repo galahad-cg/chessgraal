@@ -59,7 +59,7 @@ export function evaluationBarShare(score: number | undefined): number {
 }
 
 export function formatEvaluation(score: number | undefined): string {
-  if (score === undefined || !Number.isFinite(score)) return "—";
+  if (score === undefined || !Number.isFinite(score)) return "-";
 
   // Mates are converted to ±(100000 − 100 × distance), hence always >= 90000 in absolute value:
   // do not present them as centipawns (“+999.00”).

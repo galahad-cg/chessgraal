@@ -144,6 +144,6 @@ export function monthKey(date: string): string {
 
 export function dayLabel(date: string, withYear = false): string {
   const parsed = parseDate(date);
-  if (!parsed) return "—";
+  if (!parsed) return "-";
   return formatter(withYear ? { day: "numeric", month: "short", year: "numeric" } : { day: "numeric", month: "short" }).format(parsed);
 }

@@ -1,4 +1,4 @@
-import type { LineCue, LineStep } from "../../lib/hints";
+import type { LineStep } from "../../lib/hints";
 import { L } from "../../lib/hints/core";
 
 /** Depth of the exercise's Stockfish evaluations. */
@@ -11,7 +11,8 @@ export const opponentSeat = () => L("Ici, c’est à lui de jouer : déplace sa 
 export const opponentTurn = () => L("L’adversaire joue son coup…", "Your opponent is playing…");
 export const yourTurn = () => L("À toi de jouer.", "Your move.");
 
-export const CUE_COLORS: Record<LineCue["kind"], string> = { capture: "#e5484d", move: "var(--arrow-cue, #8cc4ff)", pin: "#f59e0b", gain: "#f59e0b" };
+/** Arrow of the pin Galahad points at in a line. */
+export const PIN_COLOR = "#f59e0b";
 
 /** Text of a line move with what the avoided capture would cost; the tally stays last. */
 export function withPunishment({ text, tally }: LineStep, punishment?: string): string {

@@ -63,7 +63,7 @@ describe("formats", () => {
     expect(monthLabel("????.??.??")).toBe("Date inconnue");
     expect(dayLabel("2025.03.15")).toBe("15 mars");
     expect(dayLabel("2025.03.15", true)).toBe("15 mars 2025");
-    expect(dayLabel("????.??.??")).toBe("—");
+    expect(dayLabel("????.??.??")).toBe("-");
   });
 
   it("additionne le bilan", () => {

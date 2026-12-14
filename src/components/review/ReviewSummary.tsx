@@ -44,7 +44,7 @@ function emptySide(): SideStats {
 const percentSuffix = () => (getActiveLanguage() === "fr" ? " %" : "%");
 
 function formatAccuracy(losses: number[]): string {
-  return losses.length ? `${accuracyFromExpectedLosses(losses).toFixed(1)}${percentSuffix()}` : "—";
+  return losses.length ? `${accuracyFromExpectedLosses(losses).toFixed(1)}${percentSuffix()}` : "-";
 }
 
 /** Game summary: accuracy, move breakdown and accuracy per phase, for both players. */

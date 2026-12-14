@@ -39,9 +39,6 @@ export function trainsAnswerKind(move: ReviewMove, kind: AnswerKind): boolean {
     // Not asked when the signal question has already given the theme.
     case "why":
       return whyQuestion(move) !== null && whyQuestion(move, maySignal(move) ? signalTheme(move) : null) !== null;
-    // The solution line contains at least one opponent reply to guess.
-    case "predict":
-      return (move.pv?.length ?? 0) >= 2;
     // Not asked when the signal question comes instead.
     case "candidates":
       return candidateExercise(move) !== null && !(maySignal(move) && signalTheme(move) !== null);

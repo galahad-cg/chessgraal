@@ -256,6 +256,8 @@ export default function PositionView({ depth, playBoardSound }: PositionViewProp
 
   /** Switches to exploration (from editing or the catalogue): the move history starts again from zero. */
   const startExploring = () => { setView("editor"); setPlaying(true); setHistory([]); setRing(null); };
+  /** Switches to editing on the displayed position. The open variation is closed, even at its first position: left open, it locks the board. */
+  const startEditing = () => { if (candidates.lineFen) setText(candidates.lineFen); candidates.exitLine(); setView("editor"); setPlaying(false); };
 
   // Eraser active: no piece dragging (a touch on a piece would start a drag and cancel the click); pressing and sliding over the board erases piece after piece instead.
   const erasing = editable && !playing && view !== "catalogue" && tool === ERASE_TOOL;
@@ -499,7 +501,7 @@ export default function PositionView({ depth, playBoardSound }: PositionViewProp
                 onChange={(tab) => {
                   if (tab === "explore") startExploring();
                   else if (tab === "catalogue") setView("catalogue");
-                  else { if (candidates.lineFen) setText(candidates.lineFen); setView("editor"); setPlaying(false); }
+                  else startEditing();
                 }}
                 tabs={[
                   { id: "explore", label: t("position.tabExplore"), disabled: !fen, title: fen ? undefined : t("position.invalidTab") },
@@ -531,7 +533,7 @@ export default function PositionView({ depth, playBoardSound }: PositionViewProp
                   <p className="position-loaded">
                     <strong>{loaded.title || t("position.untitled")}</strong>
                     <small>{loaded.subtitle}{loaded.tag && ` · ${loaded.tag}`}{playing ? ` · ${t("position.inPlay")}` : loaded.fen !== fen && ` · ${t("position.modified")}`}</small>
-                    <button type="button" className="position-loaded-close" title={t("position.leaveTitle")} aria-label={t("position.leave")} onClick={() => { setLoadedId(null); setPlaying(false); setHistory([]); }}><X size={16} aria-hidden="true" /></button>
+                    <button type="button" className="position-loaded-close" title={t("position.leaveTitle")} aria-label={t("position.leave")} onClick={() => { setLoadedId(null); startEditing(); setHistory([]); }}><X size={16} aria-hidden="true" /></button>
                   </p>
                 )}
                 {playing ? (

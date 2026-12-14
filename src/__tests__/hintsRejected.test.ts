@@ -98,20 +98,13 @@ describe("explainRejectedMove", () => {
     const capture = skippedCapture(fen, ["e8g8", "c1a3"]);
     expect(capture?.san).toBe("Nxd5");
     const bait = capturePunishment(capture!, { mate: null, pv: ["e2d4", "e8g8", "e1e4"] }, "O-O");
-    expect(bait?.text).toBe("Ton pion d5 est un appât : s’il le prenait au lieu de roquer, Nd4 ouvrirait la colonne e et ta tour clouerait sa dame sur son roi.");
-    // The king is still on e8: the board goes back to before castling.
-    expect(bait?.cues?.map(({ uci, kind, say }) => [uci, kind, say])).toEqual([["e7d5", "capture", "s’il le prenait"], ["e2d4", "move", "Nd4"], ["e1e8", "pin", "clouerait sa dame"]]);
-    expect(bait?.cues?.[0].fen).toBe(fen);
+    expect(bait).toBe("Ton pion d5 est un appât : s’il le prenait au lieu de roquer, Nd4 ouvrirait la colonne e et ta tour clouerait sa dame sur son roi.");
     expect(capturePunishment(capture!, { mate: null, pv: ["h2h3", "e8g8", "g1h1"] }, "O-O")).toBeNull();
     const rook = new Chess("5r1k/pp3ppp/5n2/3P4/8/1P6/P4PPP/2B3K1 b - - 0 1").move("Nxd5");
     const lost = capturePunishment(rook, { mate: null, pv: ["c1a3", "a7a6", "a3f8"] }, "Rd8");
-    expect(lost?.text).toBe("S’il jouait Nxd5 au lieu de Rd8, Ba3 lui coûterait sa tour.");
-    expect(lost?.cues?.map(({ uci, kind, say }) => [uci, kind, say])).toEqual([["f6d5", "capture", "S’il jouait"], ["c1a3", "move", "Ba3"], ["a3f8", "gain", "coûterait sa tour"]]);
-    // The rook falls later in the line: the board shows the position just before. The king on h8 cannot recapture it.
-    expect(lost?.cues?.[2].fen).toContain("5r1k/1p3ppp/p7/3n4/8/BP6/P4PPP/6K1");
+    expect(lost).toBe("S’il jouait Nxd5 au lieu de Rd8, Ba3 lui coûterait sa tour.");
     const mated = capturePunishment(rook, { mate: 3, pv: ["c1a3"] }, "O-O");
-    expect(mated?.text).toBe("S’il jouait Nxd5 au lieu de roquer, Ba3 mènerait au mat.");
-    expect(mated?.cues?.map(({ uci }) => uci)).toEqual(["f6d5", "c1a3"]);
+    expect(mated).toBe("S’il jouait Nxd5 au lieu de roquer, Ba3 mènerait au mat.");
     // Capture played later in the line: it is not avoided.
     expect(skippedCapture(fen, ["e8g8", "c1a3", "e4d5"])).toBeNull();
   });

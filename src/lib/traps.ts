@@ -273,7 +273,7 @@ export const TRAPS: readonly Trap[] = [
     moves: ["f3", "e5", "g4", "Qh4#"],
     mistakePly: 2,
     variants: [{ ply: 0, reply: "g4", then: ["e5", "f3", "Qh4#"] }],
-    idea: "Les pions f et g avancés ouvrent la diagonale h4–e1 : la dame noire arrive en h4 et le roi blanc n’a aucune case.",
+    idea: "Les pions f et g avancés ouvrent la diagonale h4-e1 : la dame noire arrive en h4 et le roi blanc n’a aucune case.",
     defence: "ne pas affaiblir le roi par f3 et g4 : jouer e4 ou d4 au premier coup.",
     parades: [
       { reply: "e4", then: ["Bc5", "c3", "d5", "d4"], note: "2.e4 reprend le centre. Si 2…Dh4+, 3.g3 pare l’échec." },
@@ -340,11 +340,11 @@ export const TRAPS: readonly Trap[] = [
     side: "b",
     moves: ["e4", "e5", "d4", "exd4", "Nf3", "c5", "Bb5", "Qa5+", "c3", "Qxb5"],
     mistakePly: 6,
-    idea: "Après ...c5, la diagonale a5–e1 est ouverte : 4.Fb5? attire le fou sur b5, où Da5+ attaque à la fois le roi et le fou. Le fou tombe.",
+    idea: "Après ...c5, la diagonale a5-e1 est ouverte : 4.Fb5? attire le fou sur b5, où Da5+ attaque à la fois le roi et le fou. Le fou tombe.",
     defence: "4.Fc4 (ou 4.c3) : ne pas sortir le fou en b5 tant que la dame noire peut venir en a5 avec échec.",
     parades: [
       { reply: "Bc4", then: ["Nf6", "O-O", "Nc6", "Re1"], note: "4.Fc4 : le fou n’est plus exposé à la fourchette …Da5+, puisqu’il n’est pas en b5." },
-      { reply: "c3", then: ["Nc6", "cxd4", "cxd4", "Nxd4"], note: "4.c3 ferme la diagonale a5–e1 : …Da5+ n’a plus d’effet." },
+      { reply: "c3", then: ["Nc6", "cxd4", "cxd4", "Nxd4"], note: "4.c3 ferme la diagonale a5-e1 : …Da5+ n’a plus d’effet." },
     ],
   },
 ];
