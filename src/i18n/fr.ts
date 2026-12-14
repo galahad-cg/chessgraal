@@ -289,6 +289,7 @@ export const fr = {
   "position.eraser": "Gomme : touche une pièce pour la retirer",
   "position.undo": "Annuler la dernière modification",
   "position.actionsTitle": "Actions, roques et FEN",
+  "position.whiteToMove": "Trait aux Blancs",
   "position.blackToMove": "Trait aux Noirs",
   "position.startPosition": "Position de départ",
   "position.clearBoard": "Vider l'échiquier",

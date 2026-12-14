@@ -1,5 +1,7 @@
 /** Catalogue of positions (FEN) saved from the Position view, with an optional title and subtitle. */
 
+import { getActiveLanguage, translate } from "../i18n";
+
 export type SavedPosition = {
   id: string;
   fen: string;
@@ -17,7 +19,7 @@ export function loadPositions(): SavedPosition[] {
     const parsed: unknown = JSON.parse(localStorage.getItem(POSITIONS_KEY) ?? "[]");
     return (Array.isArray(parsed) ? parsed.filter(
       (item): item is SavedPosition => !!item && typeof item === "object" && typeof item.id === "string" && typeof item.fen === "string",
-    ).map((item) => ({ ...item, title: item.title ?? "", subtitle: item.subtitle ?? "", tag: item.tag ?? "" })) : []);
+    ).map((item) => ({ ...item, title: item.title ?? "", subtitle: localizedSubtitle(item.fen, item.subtitle ?? ""), tag: item.tag ?? "" })) : []);
   } catch {
     return [];
   }
@@ -29,7 +31,12 @@ export function savePositions(items: SavedPosition[]): void {
 
 /** Default subtitle of a position: the side to move. */
 export function defaultSubtitle(fen: string): string {
-  return `Trait aux ${fen.split(" ")[1] === "b" ? "noirs" : "blancs"}`;
+  return translate(getActiveLanguage(), fen.split(" ")[1] === "b" ? "position.blackToMove" : "position.whiteToMove");
+}
+
+/** A default subtitle saved in either language follows the active one; a typed one is kept. */
+function localizedSubtitle(fen: string, subtitle: string): string {
+  return /^(trait aux (blancs|noirs)|(white|black) to move)$/i.test(subtitle) ? defaultSubtitle(fen) : subtitle;
 }
 
 /** Adds a position at the head of the catalogue; returns the new list. */

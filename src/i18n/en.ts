@@ -137,7 +137,7 @@ export const en: Record<MessageKey, string> = {
   // Game list
   "library.title": "Games",
   "library.import": "Import",
-  "library.sync": "Get new games",
+  "library.sync": "Fetch",
   "library.syncFrom": "Get new games from {site}",
   "library.syncSetup": "First import your games by username from Chess.com or Lichess",
   "library.manage": "Manage games",
@@ -288,6 +288,7 @@ export const en: Record<MessageKey, string> = {
   "position.eraser": "Eraser: tap a piece to remove it",
   "position.undo": "Undo the last change",
   "position.actionsTitle": "Actions, castling and FEN",
+  "position.whiteToMove": "White to move",
   "position.blackToMove": "Black to move",
   "position.startPosition": "Starting position",
   "position.clearBoard": "Clear the board",
