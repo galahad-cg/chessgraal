@@ -49,7 +49,7 @@ import { useSettings } from "../hooks/useSettings";
 import { useI18n } from "../hooks/useI18n";
 import { EMPTY_FEN, START_FEN, availableCastling, buildFen, clearBoard, parseFenParts, setPiece, type FenParts } from "../lib/fenEditor";
 import { withPieceReturn } from "../lib/pieceReturn";
-import { positionSession, savePositionSession } from "../lib/positionSession";
+import { positionSession, moveKey, playsInto, savePositionSession } from "../lib/positionSession";
 import { fenPositionKey } from "../lib/openings";
 import PieceRing from "./PieceRing";
 import { CASTLING_RIGHTS, ERASE_TOOL, PALETTE, parseFen, ringLayout, ringOffset } from "./positionEditorData";
@@ -104,7 +104,10 @@ export default function PositionView({ depth, playBoardSound }: PositionViewProp
   const candidates = useCandidateLines({ fen: fen ?? START_FEN, depth, enabled: fen !== null && analysing, resetKey: fen, playBoardSound, count: bestLines });
   const { history, setHistory, redoState, setRedo, redo, moveLine, jumpTo } = usePositionHistory({ fen, playing, exitLine: candidates.exitLine, setText, initial: session.history, initialRedo: session.redo });
   Object.assign(session, { history, redo: redoState });
-  useEffect(savePositionSession, [text, flipped, playing, analysisOn, loadedId, history, redoState]);
+  // Verdicts of the moves judged on the board: the table keeps their badge once the move is passed.
+  const [verdicts, setVerdicts] = useState(session.verdicts);
+  Object.assign(session, { verdicts });
+  useEffect(savePositionSession, [text, flipped, playing, analysisOn, loadedId, history, redoState, verdicts]);
   // A position being edited (without a king, for example) stays displayed even if it cannot be analysed.
   const shownFen = candidates.lineFen ?? fen ?? (parts ? buildFen(parts) : START_FEN);
   // Scores always from White's point of view (“+”: White is better), whatever the side to move or the board orientation.
@@ -234,6 +237,15 @@ export default function PositionView({ depth, playBoardSound }: PositionViewProp
   useEffect(() => { clearAnnotations(); }, [shownFen, clearAnnotations]);
 
   const variantFens = useMemo(() => (candidates.lineFens ? [candidates.fen, ...candidates.lineFens] : []), [candidates.fen, candidates.lineFens]);
+  // The verdict Galahad puts on the board (move played, or move of an open variation) stays as the move's badge in the table.
+  const judgedFrom = inVariant ? variantFens[candidates.ply - 1] : playedNow?.fenBefore;
+  const judgedTo = inVariant ? variantFens[candidates.ply] : playedNow?.fenAfter;
+  useEffect(() => {
+    const verdict = coachInfo?.verdict;
+    if (!verdict || !coachInfo.verdictUci || !judgedFrom || !judgedTo || !playsInto(judgedFrom, coachInfo.verdictUci, judgedTo)) return;
+    const key = moveKey(judgedFrom, judgedTo);
+    setVerdicts((known) => (known[key] === verdict ? known : { ...known, [key]: verdict }));
+  }, [judgedFrom, judgedTo, coachInfo]);
   // Variation open: the opening is read on the variation's line, up to the displayed half-move.
   const gameOpening = usePositionOpening(inVariant ? variantFens : moveLine, inVariant ? candidates.ply : history.length);
   // Phone without Galahad: the opening name takes his place above the board.
@@ -560,6 +572,7 @@ export default function PositionView({ depth, playBoardSound }: PositionViewProp
                     {inVariant && candidates.lineFens
                       ? <PositionMoveStrip
                           fens={variantFens}
+                          verdicts={verdicts}
                           index={candidates.ply}
                           onJump={(ply) => candidates.showLine(candidates.selected!, ply)}
                           hideOpening={mobile}
@@ -569,7 +582,7 @@ export default function PositionView({ depth, playBoardSound }: PositionViewProp
                             next: { disabled: candidates.ply >= variantTotal, onStep: () => candidates.showLine(candidates.selected!, candidates.ply + 1), repeat: () => variantStepRef.current(1) },
                                           } : undefined}
                         />
-                      : <PositionMoveStrip fens={moveLine} index={history.length} onJump={jumpTo} hideOpening={mobile && !inVariant} bar={mobile ? { previous: { disabled: history.length === 0, onStep: () => jumpTo(history.length - 1), repeat: () => jumpStepsRef.current.prev() }, next: { disabled: redo.length === 0, onStep: () => jumpTo(history.length + 1), repeat: () => jumpStepsRef.current.next() }, leading: menu } : undefined} />}
+                      : <PositionMoveStrip verdicts={verdicts} fens={moveLine} index={history.length} onJump={jumpTo} hideOpening={mobile && !inVariant} bar={mobile ? { previous: { disabled: history.length === 0, onStep: () => jumpTo(history.length - 1), repeat: () => jumpStepsRef.current.prev() }, next: { disabled: redo.length === 0, onStep: () => jumpTo(history.length + 1), repeat: () => jumpStepsRef.current.next() }, leading: menu } : undefined} />}
                     {/* Previous / next arrows without a label, as in the rest of the app; the menu groups the analysis, Galahad, Restart and Flip. */}
                     {inVariant ? (mobile ? null : (
                       /* Variation open: the same bar as the Review and Training (variation number and current half-move), then the menu. */

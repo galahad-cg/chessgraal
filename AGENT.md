@@ -62,6 +62,7 @@ The three boards (Review, Position, Exercise) must stay identical visually and f
 | Window, menu or on-screen “Back” step | `useBackToClose` (`hooks/`): the phone's back closes it (or goes up that step) before leaving the screen |
 | "Hint n/N" button (+ key I) | `HintButton` (`training/`) + `useActionShortcuts`: exercises, openings, traps |
 | Move strip | `MoveStripBar`; without `previous`/`next` when there is nothing to browse (memory training) |
+| Move table | `MoveTable` (number / White / Black, verdict badges, scrolls in its box): Review, and Position on a computer |
 | ‹ › move arrow | `StepButton`, the only one; screens place it, never restyle it |
 | Stockfish lines | `CandidateExplorer` + `useCandidateLines` |
 | Bar of an unrolled line (‹ ›, exit with X) | `LineControls` (`review/`), also under the line card in Training |
