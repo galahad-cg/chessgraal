@@ -26,9 +26,10 @@ type Options = {
   disabled: boolean;
   /**
    * Stockfish variation displayed: a move played on the board starts from it. Its moves become the start of the exploration
-   * (`moves`, without verdict) and `captured` gives the pieces taken before the first of them.
+   * (`moves`, without verdict) and `captured` gives the pieces taken before the first of them. With `append`, the variation
+   * starts from the explored position: its moves follow those already played.
    */
-  branch?: { fen: string; moves: () => ExplorationMove[]; captured: CapturedPiecesByColor } | null;
+  branch?: { fen: string; moves: () => ExplorationMove[]; captured: CapturedPiecesByColor; append?: boolean } | null;
   /**
    * Best line already displayed (arrows) for the position `fen`: a move played from this position is judged against it,
    * so that the “best move” verdict agrees with the darkest arrow (two searches may rank nearly equal moves differently).
@@ -46,7 +47,7 @@ type Options = {
 const copyCaptured = (captured: CapturedPiecesByColor): CapturedPiecesByColor => ({ w: [...captured.w], b: [...captured.b] });
 
 /** Pieces taken once `moves` are played from a position where `base` were already taken. */
-function capturedAfter(base: CapturedPiecesByColor, moves: ExplorationMove[]): CapturedPiecesByColor {
+export function capturedAfter(base: CapturedPiecesByColor, moves: Pick<ExplorationMove, "fenBefore" | "to" | "color">[]): CapturedPiecesByColor {
   const next = copyCaptured(base);
   for (const move of moves) {
     try {
@@ -74,8 +75,8 @@ export function useBoardExploration({ baseFen, baseCaptured, depth, disabled, br
   const queueRef = useRef<Promise<void>>(Promise.resolve());
 
   const lastMove = moves[moves.length - 1] ?? null;
-  const branching = branch && moves.length === 0 ? branch : null;
-  const currentFen = fen ?? branching?.fen ?? baseFen;
+  const branching = branch && (branch.append || moves.length === 0) ? branch : null;
+  const currentFen = branching?.fen ?? fen ?? baseFen;
   const captureBase = seedCaptured ?? baseCaptured;
 
   function stopEngine() {
@@ -196,10 +197,11 @@ export function useBoardExploration({ baseFen, baseCaptured, depth, disabled, br
 
   function analyzeMove(moveUci: string, fenBefore: string, fenAfter: string) {
     const isThisMove = (move: ExplorationMove) => move.uci === moveUci && move.fenBefore === fenBefore;
+    // The arrows shown when the move is played: those shown later belong to the position it leads to.
+    const shownBest = referenceRef.current;
     queueRef.current = queueRef.current.then(async () => {
       try {
         const effectiveDepth = Math.min(depth, MAX_EXPLORATION_DEPTH);
-        const shownBest = referenceRef.current;
         const evalBefore = shownBest && shownBest.fen === fenBefore && shownBest.line.pv.length > 0
           ? await referenceAtDepth(shownBest.line, fenBefore, effectiveDepth)
           : await evaluate(fenBefore, effectiveDepth);
@@ -242,13 +244,15 @@ export function useBoardExploration({ baseFen, baseCaptured, depth, disabled, br
       setFen(fenAfter);
       setUndone([]);
       setMoves((previous) => [
-        ...(branching ? seed : previous),
+        ...previous,
+        ...seed,
         { uci, san: move.san, from: move.from, to: move.to, color: move.color, fenBefore: currentFen, fenAfter, isCalculating: true },
       ]);
-      if (branching) setSeedCaptured(branching.captured);
+      if (branching && !branching.append) setSeedCaptured(branching.captured);
       onChange();
       setCaptured((previous) => {
-        const next = copyCaptured(branching ? capturedAfter(branching.captured, seed) : previous ?? captureBase);
+        const before = previous ?? captureBase;
+        const next = copyCaptured(branching ? capturedAfter(branching.append ? before : branching.captured, seed) : before);
         if (move.captured && move.captured !== "k") next[move.color].push(move.captured);
         return next;
       });

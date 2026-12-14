@@ -47,6 +47,12 @@ type CandidateExplorerProps = {
   playedClass?: string | null;
   /** Lines not computed on purpose (opponent's move left uncommented): line 1 (game analysis) is shown, the others stay as an empty skeleton, so the block does not vanish and reappear from one move to the next. */
   idle?: boolean;
+  /** Position without a move played (free exploration): each line carries its ranking against the best. */
+  ranked?: boolean;
+  /** ← at the start of the variation, where moves were played before it: leaves it and steps back. */
+  onBeforeStart?: () => void;
+  /** → at the end of the variation: carries on past it (not on a held key). */
+  onAfterEnd?: () => void;
 };
 
 const FOLD_KEY = "chessgraal-variants-open-v1";
@@ -55,7 +61,7 @@ function readOpen(): boolean {
 }
 
 /** Stockfish's top 3 for the position, replayable half-move by half-move on the board. On desktop, the list is folded by default (Galahad first); the choice is remembered. */
-export default function CandidateExplorer({ fen, candidates, playedUci = null, playedClass = null, idle = false }: CandidateExplorerProps) {
+export default function CandidateExplorer({ fen, candidates, playedUci = null, playedClass = null, idle = false, ranked = false, onBeforeStart, onAfterEnd }: CandidateExplorerProps) {
   // The engine gives scores from the point of view of the side that is playing; they are shown from White's point of view, like the evaluation bar (lichess, chess.com): +4.86 here is +4.86 on the bar.
   const whiteSign = fen.split(" ")[1] === "b" ? -1 : 1;
   const { lines, count, loading, error, retry, selected, selectedLine, ply, showLine, exitLine, setHovered, extraFrom, pendingIndex, evaluating } = candidates;
@@ -75,6 +81,9 @@ export default function CandidateExplorer({ fen, candidates, playedUci = null, p
   );
   // Only line 1 (analysis of the game) is known: the following ones arrive with the multi-line computation.
   const pendingRanks = (loading || idle) && !error ? Array.from({ length: Math.max(0, count - lines.length) }, (_, i) => lines.length + i) : [];
+  // Columns of the list, the same for the cards and their skeletons: without them, 5 skeletons wrapped where 5 cards fit on one row.
+  const slots = lines.length > 0 ? lines.length + pendingRanks.length : count;
+  const listLayout = { className: `candidate-list${slots > 3 ? " is-compact" : ""}`, style: { "--candidate-count": Math.max(3, slots) } as CSSProperties };
   // Recomputed only when the variations change, not on every hover.
   const sanLines = useMemo(() => lines.map((line) => pvToSan(fen, line.pv)), [fen, lines]);
   const weakLines = useMemo(() => weakCandidateLines(lines, playedUci), [lines, playedUci]);
@@ -89,15 +98,19 @@ export default function CandidateExplorer({ fen, candidates, playedUci = null, p
       if (isTypingTarget(event)) return;
       if (event.key === "ArrowLeft") {
         event.preventDefault();
-        if (ply > 0) showLine(selected, ply - 1); // at the start: we stay in the variation, “Retour à la partie” leaves it
+        if (ply > 0) showLine(selected, ply - 1);
+        else onBeforeStart?.(); // without it we stay in the variation, “Retour à la partie” leaves it
       } else if (event.key === "ArrowRight" && ply < selectedLine.pv.length) {
         event.preventDefault();
         showLine(selected, ply + 1);
+      } else if (event.key === "ArrowRight" && onAfterEnd) {
+        event.preventDefault();
+        if (!event.repeat) onAfterEnd();
       }
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [selected, selectedLine, ply, showLine, exitLine]);
+  }, [selected, selectedLine, ply, showLine, exitLine, onBeforeStart, onAfterEnd]);
 
   // Desktop: the continuation of each variation fits on one line. That of the open variation scrolls to keep the current half-move visible;
   // “…” on the left / right (data-cut) signals what is hidden on each side, and disappears when the end is reached.
@@ -132,7 +145,7 @@ export default function CandidateExplorer({ fen, candidates, playedUci = null, p
       {error && <p className="candidate-error" role="alert">{error} <button type="button" className="secondary-button" onClick={retry}><RotateCcw size={16} aria-hidden="true" />{tr("rv.retry")}</button></p>}
       {lines.length === 0 && (idle || !error) && (
         <>
-        <div className="candidate-list" aria-hidden="true">
+        <div {...listLayout} aria-hidden="true">
           {Array.from({ length: count }, (_, rank) => skeletonRow(rank))}
         </div>
         </>
@@ -140,7 +153,7 @@ export default function CandidateExplorer({ fen, candidates, playedUci = null, p
       {lines.length > 0 && (
         <>
           {/* Mobile: all the variations fit on a single row (one column per line, compact version beyond 3). */}
-          <div ref={listRef} className={`candidate-list${lines.length + pendingRanks.length > 3 ? " is-compact" : ""}`} style={{ "--candidate-count": Math.max(3, lines.length + pendingRanks.length) } as CSSProperties}>
+          <div ref={listRef} {...listLayout}>
             {lines.map((line, lineIndex) => {
               const sanLine = sanLines[lineIndex];
                             // Index of the last half-move played on the board in this variation (-1 if none).
@@ -150,7 +163,7 @@ export default function CandidateExplorer({ fen, candidates, playedUci = null, p
               // Review: each line carries its badge (the move played, its real verdict in the game; the others, their ranking against the best).
               const isPlayed = !!playedUci && line.pv[0] === playedUci;
               // A single star per position: the move played that is not the 1st line is “Meilleur” only in the game's verdict, not in this ranking.
-              const badgeClass = isPlayed ? (playedClass === "best" && lineIndex > 0 ? lineClasses[lineIndex] ?? playedClass : playedClass) : playedUci ? lineClasses[lineIndex] ?? null : null;
+              const badgeClass = isPlayed ? (playedClass === "best" && lineIndex > 0 ? lineClasses[lineIndex] ?? playedClass : playedClass) : playedUci || ranked ? lineClasses[lineIndex] ?? null : null;
               return (
                 <button
                   type="button"

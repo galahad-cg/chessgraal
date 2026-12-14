@@ -34,6 +34,7 @@ export default function ReviewNavControls({
   explorationStrip,
   inVariation,
   backBlocked,
+  canContinue,
   controlsRef,
   step,
   shownClass,
@@ -43,6 +44,7 @@ export default function ReviewNavControls({
   onShowReport,
   onNote,
   coachCloses,
+  onLeave,
 }: {
   moves: ReviewMove[];
   index: number;
@@ -63,6 +65,8 @@ export default function ReviewNavControls({
   explorationStrip: StripItems | null;
   inVariation: boolean;
   backBlocked: boolean;
+  /** At the end of a line, › carries on with the engine's best move. */
+  canContinue: boolean;
   controlsRef: Ref<HTMLDivElement>;
   /** Step in the game, the variation or the exploration; `held`: button kept pressed. */
   step: (step: number, held?: boolean) => void;
@@ -76,10 +80,12 @@ export default function ReviewNavControls({
   onNote?: { open: (ply: number) => void; has: (ply: number) => boolean };
   /** The variation was opened by Galahad: its cross (✕) closes it, the bar's “back” button would be redundant. */
   coachCloses?: boolean;
+  /** “Back to game”: leaves the variation and the exploration. */
+  onLeave: () => void;
 }) {
   const cueNext = useFirstStepCue(lineLength !== null, candidates.ply <= 0);
   const lineBack = (
-    <button type="button" className="strip-return" title={tr("rv.withBackspace", { label: tr("rv.leaveLine") })} aria-label={tr("rv.leaveLine")} aria-keyshortcuts="Backspace" onClick={() => (lineLength !== null ? candidates.exitLine() : exploration.reset())}><Undo2 size={20} aria-hidden="true" /></button>
+    <button type="button" className="strip-return" title={tr("rv.withBackspace", { label: tr("rv.leaveLine") })} aria-label={tr("rv.leaveLine")} aria-keyshortcuts="Backspace" onClick={onLeave}><Undo2 size={20} aria-hidden="true" /></button>
   );
   const previous = { disabled: backBlocked, onStep: () => step(-1), repeat: () => step(-1, true) };
   if (lineStrip && lineLength !== null) {
@@ -88,7 +94,7 @@ export default function ReviewNavControls({
         label={tr("rv.variationMoves", { n: (candidates.selected ?? 0) + 1 })}
         items={lineStrip}
         previous={previous}
-        next={{ disabled: candidates.ply >= lineLength, onStep: () => step(1), repeat: () => step(1, true), cue: cueNext }}
+        next={{ disabled: candidates.ply >= lineLength && !canContinue, onStep: () => step(1), repeat: () => step(1, true), cue: cueNext }}
       />
     );
   }
@@ -99,7 +105,7 @@ export default function ReviewNavControls({
         items={explorationStrip}
         leading={coachCloses ? undefined : lineBack}
         previous={previous}
-        next={{ disabled: !(explorationPly !== null ? explorationPly < explorationReplayLength : exploration.canRedo), onStep: () => step(1), repeat: () => step(1, true) }}
+        next={{ disabled: !(explorationPly !== null ? explorationPly < explorationReplayLength : exploration.canRedo) && !canContinue, onStep: () => step(1), repeat: () => step(1, true) }}
       />
     );
   }
@@ -112,10 +118,10 @@ export default function ReviewNavControls({
           onNext={() => step(1)}
           repeatNext={() => step(1, true)}
           canPrevious={!backBlocked}
-          canNext={explorationPly !== null ? explorationPly < explorationReplayLength : lineLength !== null ? candidates.ply < lineLength : exploration.canRedo}
+          canNext={canContinue || (explorationPly !== null ? explorationPly < explorationReplayLength : lineLength !== null ? candidates.ply < lineLength : exploration.canRedo)}
           cueNext={cueNext}
           returnLabel={tr("rv.backToGame")}
-          onReturn={coachCloses ? undefined : () => (lineLength !== null ? candidates.exitLine() : exploration.reset())}
+          onReturn={coachCloses ? undefined : onLeave}
           counter={lineLength !== null ? `${candidates.ply}/${lineLength}` : undefined}
         />
         {guessMode && exploration.moves.length > 0 && !guessValidated && (

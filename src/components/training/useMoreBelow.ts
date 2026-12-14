@@ -8,8 +8,11 @@ export function useMoreBelow(ref: RefObject<HTMLElement | null>) {
     const mark = () => {
       const style = el.scrollHeight - el.scrollTop - el.clientHeight > 2 ? getComputedStyle(el) : null;
       const more = style?.overflowY === "auto" || style?.overflowY === "scroll";
-      // The cue sticks above the bottom padding, which differs from screen to screen: it needs it to reach the edge.
-      if (style && more) el.style.setProperty("--more-pad", style.paddingBottom);
+      // The cue reaches the box's edges across its padding, which differs from screen to screen: any wider and the box scrolls sideways.
+      if (style && more) {
+        el.style.setProperty("--more-pad", style.paddingBottom);
+        el.style.setProperty("--more-side", style.paddingRight);
+      }
       el.toggleAttribute("data-more", more);
     };
     mark();

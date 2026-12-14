@@ -36,9 +36,12 @@ export default function ReviewBoardOverlays({
   explorationBestUci,
   lineFen,
   previewPly,
+  previewMove,
+  previewArrow,
   coachInfo,
   lineCount,
   resignedKing = null,
+  endArrows,
 }: {
   showArrows: boolean;
   /** Best-move arrows; the red arrows (refutation, threats, reply) do not depend on this setting. */
@@ -57,10 +60,15 @@ export default function ReviewBoardOverlays({
   explorationBestUci: string | null;
   lineFen: string | null;
   previewPly: number | null;
+  /** Explored move's continuation: verdict of the move shown, and the move that follows. */
+  previewMove: ReturnType<typeof useCandidateLines>["lineMove"];
+  previewArrow: ReturnType<typeof nextLineArrow>;
   coachInfo: ReturnType<typeof usePositionCoach>;
   lineCount: number;
   /** Resigned game, king laid down: square of the king that receives the white flag in place of the mate's “#”. */
   resignedKing?: string | null;
+  /** End of a line: the engine's ways to carry on, best first. */
+  endArrows: { moves: string[]; side: "w" | "b" };
 }) {
   const explorationFen = exploration.fen;
   const lastExplorationMove = exploration.lastMove;
@@ -83,8 +91,16 @@ export default function ReviewBoardOverlays({
   const bestUcis = bestArrows.map((arrow) => arrow.uci);
   const bestArrowsShifted = bestArrows.map((arrow) => ({ ...arrow, offset: clashOffset(arrow.uci, redUcis) }));
   const redArrow = (uci: string) => ({ uci, rank: 0, offset: clashOffset(uci, bestUcis) });
-  // Open variation: it starts before the move played, so its first move is that side's.
-  const lineArrow = lineFen && currentMove ? nextLineArrow(candidates.selectedLine?.pv, candidates.ply, currentMove.color) : null;
+  // Open variation: its first move is that of the side to move where the variations start.
+  const rootSide = candidates.fen.split(" ")[1] === "b" ? "b" : "w";
+  const lineArrow = lineFen ? nextLineArrow(candidates.selectedLine?.pv, candidates.ply, rootSide) : null;
+  // Free exploration: arrows of the explored position's variations (not those of the position just left), without doubling the red reply.
+  const showExploredArrows = !guessMasked && Boolean(explorationFen) && candidates.fen === explorationFen && !lineFen && previewPly === null && !forkArrows;
+  const replyShown = coachInfo?.opponentMoves ? null : coachInfo?.replyUci;
+  const exploredArrows = topMoves
+    .map((uci, rank) => ({ uci, rank }))
+    .filter((arrow, i, all) => arrow.uci && arrow.uci !== replyShown && all.findIndex((other) => other.uci === arrow.uci) === i)
+    .map((arrow) => ({ ...arrow, offset: clashOffset(arrow.uci, replyShown ? [replyShown] : []) }));
 
   return (
     <>
@@ -102,14 +118,26 @@ export default function ReviewBoardOverlays({
       {showArrows && showBestArrows && showMoveVerdicts && bestArrows.length > 0 && !forkArrows && (
         <BestMovesArrows orientation={orientation} highlightedRank={candidates.hovered} arrows={bestArrowsShifted} color={currentMove ? ARROW_COLORS[currentMove.color] : undefined} />
       )}
+      {showArrows && showExploredArrows && exploredArrows.length > 0 && (
+        <BestMovesArrows orientation={orientation} highlightedRank={candidates.hovered} arrows={exploredArrows} color={ARROW_COLORS[rootSide]} />
+      )}
       {showArrows && lineArrow && (
         <BestMovesArrows orientation={orientation} highlightedRank={null} color={ARROW_COLORS[lineArrow.side]} arrows={[{ uci: lineArrow.uci, rank: 0 }]} />
+      )}
+      {showArrows && previewArrow && !guessMasked && !forkArrows && (
+        <BestMovesArrows orientation={orientation} highlightedRank={null} color={ARROW_COLORS[previewArrow.side]} arrows={[{ uci: previewArrow.uci, rank: 0 }]} />
+      )}
+      {showArrows && endArrows.moves.length > 0 && !forkArrows && (
+        <BestMovesArrows orientation={orientation} highlightedRank={null} color={ARROW_COLORS[endArrows.side]} arrows={endArrows.moves.map((uci, rank) => ({ uci, rank }))} />
       )}
       {matedKing && <VerdictBadge square={matedKing} orientation={orientation} classification="checkmate" />}
       {!matedKing && resignedKing && <VerdictBadge square={resignedKing} orientation={orientation} classification="resignation" />}
       {!matedKing && !resignedKing && !forkArrows && showMoveVerdicts && currentMove?.uci && currentClass && <VerdictBadge square={currentMove.uci.slice(2, 4)} orientation={orientation} classification={currentClass} san={currentMove.san} />}
       {!matedKing && !guessMasked && lineFen && candidates.lineMove && (candidates.lineMove.classification || candidates.lineMove.calculating) && (
         <VerdictBadge square={candidates.lineMove.square} orientation={orientation} classification={candidates.lineMove.classification} calculating={candidates.lineMove.calculating} />
+      )}
+      {!matedKing && !guessMasked && !forkArrows && previewMove && (previewMove.classification || previewMove.calculating) && (
+        <VerdictBadge square={previewMove.square} orientation={orientation} classification={previewMove.classification} calculating={previewMove.calculating} />
       )}
       {/* On a mate, only the mating move's badge gives way to the “#”; the other explored moves keep theirs. */}
       {!guessMasked && explorationFen && !lineFen && previewPly === null && exploration.badges.filter((badge) => !matedKing || badge.square !== lastExplorationMove?.to).map((badge) => (

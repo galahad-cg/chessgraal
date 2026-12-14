@@ -2,6 +2,8 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import type { Dispatch, SetStateAction } from "react";
 import { useBoardExploration } from "../../hooks/useBoardExploration";
 import type { useCandidateLines } from "../../hooks/useCandidateLines";
+import { lineMoveVerdict, useLineEvaluation } from "../../hooks/useLineEvaluation";
+import { nextLineArrow } from "../../lib/lineArrow";
 import { soundKindForMove, type BoardSoundKind } from "../../lib/boardSound";
 import type { getCapturedPieces } from "../../lib/captured";
 import { replayLine } from "../../lib/hints";
@@ -10,23 +12,28 @@ import type { ReviewMove } from "../../lib/types";
 /** Variation from which the first move played by hand started (to return to it when going back). */
 export type BranchOrigin = { line: number; ply: number; fen: string };
 
+/** Position reached by the moves played on the board, and whether its last move has been judged. */
+export type Explored = { fen: string; judged: boolean };
+
 /**
  * Free exploration of the Review (moves played on the board) and computed continuation of the explored move, which is opened by clicking on Galahad.
  * A move played in a Stockfish variation starts from it: the variation becomes an exploration.
  */
-export function useReviewExploration({ currentMove, currentFen, mainLineCaptured, beforeMoveCaptured, depth, candidates, positionKey, playBoardSound, onChange, setExploring }: {
+export function useReviewExploration({ currentMove, currentFen, mainLineCaptured, beforeMoveCaptured, depth, candidates, onExploredLine, positionKey, playBoardSound, onChange, setExplored }: {
   currentMove: ReviewMove | null;
   currentFen: string;
   mainLineCaptured: ReturnType<typeof getCapturedPieces>;
   beforeMoveCaptured: ReturnType<typeof getCapturedPieces>;
   depth: number;
   candidates: ReturnType<typeof useCandidateLines>;
+  /** The variations on screen are those of the explored position, no longer those of the game. */
+  onExploredLine: boolean;
   positionKey: object;
   playBoardSound: (kind?: BoardSoundKind) => void;
   /** An explored move changes the position: “Masquer les coups” mode starts again from zero. */
   onChange: () => void;
-  /** During an exploration, the computation of the game's variations is suspended. */
-  setExploring: Dispatch<SetStateAction<boolean>>;
+  /** The variations follow the explored position (null: the game's). */
+  setExplored: Dispatch<SetStateAction<Explored | null>>;
 }) {
   const lineFen = candidates.lineFen;
   // Click on Galahad during exploration: the continuation of the explored move (its computed variation) opens; displayed half-move, null outside a variation.
@@ -42,12 +49,13 @@ export function useReviewExploration({ currentMove, currentFen, mainLineCaptured
     branch: lineFen !== null && candidates.selectedLine ? {
       fen: lineFen,
       captured: beforeMoveCaptured,
+      append: onExploredLine,
       moves: () => (replayLine(candidates.fen, candidates.selectedLine!.pv.slice(0, candidates.ply)) ?? []).map((move) => ({
         uci: `${move.from}${move.to}${move.promotion ?? ""}`, san: move.san, from: move.from, to: move.to, color: move.color, fenBefore: move.before, fenAfter: move.after,
       })),
     } : null,
     onBranch: () => {
-      if (candidates.selected !== null) branchOrigin.current = { line: candidates.selected, ply: candidates.ply, fen: candidates.fen };
+      if (!onExploredLine && candidates.selected !== null) branchOrigin.current = { line: candidates.selected, ply: candidates.ply, fen: candidates.fen };
       candidates.exitLine();
     },
     resetKey: positionKey,
@@ -56,10 +64,20 @@ export function useReviewExploration({ currentMove, currentFen, mainLineCaptured
   });
   const lastExplorationMove = exploration.lastMove;
   const hasExplorationMoves = exploration.moves.length > 0;
-  useEffect(() => setExploring(hasExplorationMoves), [hasExplorationMoves, setExploring]);
+  const exploredFen = exploration.fen;
+  const judged = !lastExplorationMove?.isCalculating;
+  useEffect(() => setExplored(exploredFen ? { fen: exploredFen, judged } : null), [exploredFen, judged, setExplored]);
+  // A variation opened from the explored position takes the place of the explored move's continuation.
+  useEffect(() => { if (lineFen !== null) setExplorationPly(null); }, [lineFen]);
   useEffect(() => { if (!hasExplorationMoves) branchOrigin.current = null; }, [hasExplorationMoves]);
-  const explorationLine = lastExplorationMove?.evalAfter?.pv.length ? lastExplorationMove.evalAfter : null;
+  const computedLine = lastExplorationMove?.evalAfter?.pv.length ? lastExplorationMove.evalAfter : null;
   const explorationAfterFen = lastExplorationMove?.fenAfter;
+  // That continuation carried on past its end.
+  const [extended, setExtended] = useState<{ at: string; pv: string[] }>({ at: "", pv: [] });
+  const explorationLine = useMemo(
+    () => (computedLine && extended.at === explorationAfterFen && extended.pv.length > computedLine.pv.length ? { ...computedLine, pv: extended.pv } : computedLine),
+    [computedLine, extended, explorationAfterFen],
+  );
   useEffect(() => setExplorationPly(null), [explorationAfterFen]);
   // Successive positions of the explored move's continuation (the move played from each is in `moves`).
   const explorationReplay = useMemo(() => {
@@ -75,5 +93,16 @@ export function useReviewExploration({ currentMove, currentFen, mainLineCaptured
     // One sound per displayed half-move, not at every render.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [previewPly]);
-  return { exploration, explorationPly, setExplorationPly, branchOrigin, explorationLine, explorationAfterFen, explorationReplay, previewPly, previewFen };
+  // The continuation is read like a variation: badge of the move shown, arrow of the next one.
+  const previewFens = useMemo(() => explorationReplay?.fens.slice(1) ?? null, [explorationReplay]);
+  const previewEvaluation = useLineEvaluation({ lineFens: previewPly !== null ? previewFens : null, ply: previewPly ?? 0, depth, enabled: previewPly !== null });
+  const previewMove = previewPly !== null ? lineMoveVerdict({ pv: explorationLine!.pv, ply: previewPly, rootFen: explorationAfterFen!, rootEval: computedLine ?? undefined, lineFens: previewFens, evaluation: previewEvaluation }) : null;
+  const previewArrow = previewPly !== null ? nextLineArrow(explorationLine!.pv, previewPly, explorationAfterFen!.split(" ")[1] === "b" ? "b" : "w") : null;
+  /** At the end of the explored move's continuation: carries it on with `more` and shows the first of these moves. */
+  const extendExploration = (more: string[]) => {
+    if (!explorationLine || !explorationAfterFen || !explorationReplay || !more.length) return;
+    setExtended({ at: explorationAfterFen, pv: [...explorationLine.pv.slice(0, explorationReplay.moves.length), ...more] });
+    setExplorationPly(explorationReplay.moves.length + 1);
+  };
+  return { exploration, explorationPly, setExplorationPly, branchOrigin, explorationLine, explorationAfterFen, explorationReplay, previewPly, previewFen, previewMove, previewArrow, extendExploration };
 }

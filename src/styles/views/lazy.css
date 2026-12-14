@@ -781,6 +781,13 @@ body.arrow-dragging [data-piece][style*="grabbing"] { opacity: 0 !important; }
 .live-move-variation strong { flex:none; color:var(--c-acc); font-size: var(--fs-s); letter-spacing:.06em; text-transform:uppercase; }
 .live-variation-moves { min-width:0; overflow-wrap:anywhere; color:var(--c-text); font-weight:600; }
 .live-move-cell .classification-dot { flex:none; margin:0; }
+.classification-dot.unjudged { visibility: hidden; }
+.live-move-skipped { padding:0 10px; color:var(--c-mut); }
+/* Position: the same table, inset like the Review's, giving up height before the Stockfish lines. */
+@media (--desktop) {
+  .position-layout .inspector-coach-tab > .position-moves { flex: 0 1 auto; min-height: 110px; }
+  .position-layout .position-moves > .live-movelist { flex: 0 1 auto; min-height: 0; margin: 0; }
+}
 .live-move-label { font-size: var(--fs-s); font-weight:500; white-space:nowrap; }
 .live-move-noted { margin-left:4px; font-size: var(--fs-s); color:var(--c-acc-text); }
 .move-note-add { display:inline-flex; align-items:center; gap:6px; align-self:flex-start; margin:6px 0 0; padding:4px 2px; border:0; background:none; color:var(--c-text2); font-size: var(--fs-s); cursor:pointer; }
@@ -1889,17 +1896,8 @@ details.settings-column[open]::details-content { block-size: auto; }
 /* Exploration: list of the moves played (current move in relief, click to go back to it) and the opening's name. */
 .position-moves { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
 .position-opening { margin: 0; font-size: var(--fs-s); font-weight: 700; color: var(--c-acc); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.position-move-list { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 4px; margin: 0; padding: 0; list-style: none; font-size: var(--fs-sm); }
-.position-move-list li { display: inline-flex; align-items: baseline; gap: 3px; }
-.position-move-number { color: var(--app-muted, #9aa0b4); font-size: var(--fs-s); }
-.position-move { padding: 2px 5px; border: 0; border-radius: var(--app-radius-xs); background: transparent; color: inherit; font: inherit; font-weight: 600; cursor: pointer; }
-.position-move:hover { background: color-mix(in srgb, var(--c-text) 10%, transparent); }
-.position-move[aria-current="true"] { background: color-mix(in srgb, var(--c-text) 18%, transparent); box-shadow: inset 0 0 0 1px var(--c-acc); }
-.position-move[data-future="true"] { opacity: .5; }
 @media (--phone) {
   .position-layout .inspector-coach-tab > .position-moves { order: 2; margin-top: 6px; padding: 0 2px; }
-  .position-layout .inspector-coach-tab .position-move-list { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; white-space: nowrap; }
-  .position-layout .inspector-coach-tab .position-move-list::-webkit-scrollbar { display: none; }
   .position-layout .inspector-coach-tab > .position-actions.position-play-actions { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto; align-items: stretch; gap: 6px; }
   .position-layout .inspector-coach-tab > .position-actions.position-play-actions .secondary-button { flex-direction: row; gap: 6px; min-height: var(--tap-l); padding: 6px 4px; font-size: var(--fs-sm); }
   .position-layout .inspector-coach-tab > .position-actions.position-play-actions .secondary-button svg { display: block; width: 20px; height: 20px; }
@@ -2510,17 +2508,20 @@ button.step-button:not(#_):disabled { opacity: .35; cursor: not-allowed; }
 .position-layout.game-review-layout:not(.slot-pages) .inspector-coach-tab > .candidate-explorer { container-type: inline-size; }
 /* 400 px and not 364: at 3 lines on a 393 px phone, the badge is 122 px and “Qxd7 (!?) Mate +2” fit there on two lines, the badge of the move played coming between the move and the score. */
 .candidate-list .candidate-score { white-space: nowrap; }
-@container (max-width: 400px) {
-  .app-shell .review-layout.game-review-layout.review-spare.review-tab-coup .candidate-list { gap: 4px; }
-  .app-shell .review-layout.game-review-layout.review-spare.review-tab-coup .candidate-item { grid-template-columns: minmax(0, 1fr); justify-items: center; padding: 2px 2px; text-align: center; }
-  .app-shell .review-layout.game-review-layout.review-spare.review-tab-coup .candidate-rank { display: none; }
-  .app-shell .review-layout.game-review-layout.review-spare.review-tab-coup .candidate-head { display: flex; flex-direction: column; align-items: center; gap: 0; }
-  .position-layout.game-review-layout:not(.slot-pages) .inspector-coach-tab .candidate-list { gap: 4px; }
-  .position-layout.game-review-layout:not(.slot-pages) .inspector-coach-tab .candidate-item { grid-template-columns: minmax(0, 1fr); justify-items: center; padding: 2px 2px; text-align: center; }
-  .position-layout.game-review-layout:not(.slot-pages) .inspector-coach-tab .candidate-rank { display: none; }
-  .position-layout.game-review-layout:not(.slot-pages) .inspector-coach-tab .candidate-head { display: flex; flex-direction: column; align-items: center; gap: 0; }
-  /* The cards are padded by 2px only: the detail line's own inner margin must not take it past their edge. */
-  .candidate-explorer .candidate-item .candidate-main > small { margin-inline: -2px; padding-inline: 2px; }
+/* Phones only: on a computer the cards are stacked, so a narrow panel keeps the number and the left-aligned move and score. */
+@media (--phone) {
+  @container (max-width: 400px) {
+    .app-shell .review-layout.game-review-layout.review-spare.review-tab-coup .candidate-list { gap: 4px; }
+    .app-shell .review-layout.game-review-layout.review-spare.review-tab-coup .candidate-item { grid-template-columns: minmax(0, 1fr); justify-items: center; padding: 2px 2px; text-align: center; }
+    .app-shell .review-layout.game-review-layout.review-spare.review-tab-coup .candidate-rank { display: none; }
+    .app-shell .review-layout.game-review-layout.review-spare.review-tab-coup .candidate-head { display: flex; flex-direction: column; align-items: center; gap: 0; }
+    .position-layout.game-review-layout:not(.slot-pages) .inspector-coach-tab .candidate-list { gap: 4px; }
+    .position-layout.game-review-layout:not(.slot-pages) .inspector-coach-tab .candidate-item { grid-template-columns: minmax(0, 1fr); justify-items: center; padding: 2px 2px; text-align: center; }
+    .position-layout.game-review-layout:not(.slot-pages) .inspector-coach-tab .candidate-rank { display: none; }
+    .position-layout.game-review-layout:not(.slot-pages) .inspector-coach-tab .candidate-head { display: flex; flex-direction: column; align-items: center; gap: 0; }
+    /* The cards are padded by 2px only: the detail line's own inner margin must not take it past their edge. */
+    .candidate-explorer .candidate-item .candidate-main > small { margin-inline: -2px; padding-inline: 2px; }
+  }
 }
 /* Choices as arrows: bigger, lighter buttons with a ring to stand out from the background. */
 .training-inspector-content .exercise-actions button[data-arrow-answer] { min-height: var(--tap-xl); font-size: var(--fs-xl); font-weight: 800; }

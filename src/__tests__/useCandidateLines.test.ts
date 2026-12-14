@@ -151,3 +151,19 @@ describe("useCandidateLines : variantes gardées après un rechargement", () => 
     expect(multiPvCalls).toBe(calls);
   });
 });
+
+describe("useCandidateLines : suite au bout d'une variante", () => {
+  it("prolonge la variante ouverte et avance d'un coup, mais seulement depuis son dernier coup", async () => {
+    multiPv = [ev(20, ["e2e4"]), ev(10, ["d2d4", "d7d5"])];
+    const hook = await openLine(START);
+    act(() => hook.result.current.showLine(0, 0));
+    act(() => hook.result.current.extendLine(["e7e5"]));
+    expect(hook.result.current.selectedLine?.pv).toEqual(["e2e4"]);
+    act(() => hook.result.current.showLine(0, 1));
+    act(() => hook.result.current.extendLine(["e7e5", "g1f3"]));
+    expect(hook.result.current.selectedLine?.pv).toEqual(["e2e4", "e7e5", "g1f3"]);
+    expect(hook.result.current.ply).toBe(2);
+    expect(hook.result.current.lineFen).toContain("4p3/4P3");
+    expect(hook.result.current.lines[1].pv).toEqual(["d2d4", "d7d5"]);
+  });
+});

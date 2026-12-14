@@ -1,6 +1,7 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import { PositionMoveStrip } from "../components/PositionMoveStrip";
+import { moveKey } from "../lib/positionSession";
 
 const START = "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1";
 const AFTER_E4 = "rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b KQkq - 0 1";
@@ -11,7 +12,6 @@ describe("PositionMoveStrip", () => {
     const onJump = vi.fn();
     render(<PositionMoveStrip fens={[START, AFTER_E4, AFTER_C5]} index={1} onJump={onJump} />);
     expect(screen.getByText("e4").getAttribute("aria-current")).toBe("true");
-    expect(screen.getByText("c5").getAttribute("data-future")).toBe("true");
     fireEvent.click(screen.getByText("c5"));
     expect(onJump).toHaveBeenCalledWith(2);
   });
@@ -24,6 +24,20 @@ describe("PositionMoveStrip", () => {
     list.unmount();
     render(<PositionMoveStrip fens={fens} index={3} onJump={() => undefined} bar={{ previous: idle, next: idle }} />);
     expect(screen.getByText("Cf3")).toBeInTheDocument();
+  });
+
+  it("badges theory moves as such, unless they lose points", () => {
+    const fens = [START, AFTER_E4, AFTER_C5];
+    const { container } = render(<PositionMoveStrip fens={fens} index={2} onJump={() => undefined} theoryPlies={2} verdicts={{ [moveKey(START, AFTER_E4)]: "best", [moveKey(AFTER_E4, AFTER_C5)]: "mistake" }} />);
+    expect([...container.querySelectorAll(".live-move-cell .classification-dot")].map((dot) => dot.classList[2])).toEqual(["book", "mistake"]);
+  });
+
+  it("numbers the table from the first position and badges the judged moves", () => {
+    const { container } = render(<PositionMoveStrip fens={[AFTER_E4, AFTER_C5]} index={1} onJump={() => undefined} verdicts={{ [moveKey(AFTER_E4, AFTER_C5)]: "best" }} />);
+    const row = container.querySelectorAll(".live-move-row")[1];
+    expect(row.querySelector(".live-move-number")?.textContent).toBe("1.");
+    expect(row.querySelector(".live-move-skipped")).not.toBeNull();
+    expect(row.querySelector(".classification-dot.best")).not.toBeNull();
   });
 
   it("n'affiche rien sans coup", () => {

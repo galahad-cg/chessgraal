@@ -11,12 +11,16 @@ import type { BranchOrigin } from "./useReviewExploration";
  * Navigation of the Review: ‹ › (buttons, keyboard arrows) advance in the game, in the open Stockfish variation,
  * in the free exploration or in the explored move's continuation; long press and space bar.
  */
-export function useReviewNavigation({ candidates, exploration, explorationPly, setExplorationPly, explorationReplayLength, branchOrigin, shownLine, inVariation, lineFen, index, moveCount, firstPly, goTo, toggleGuess }: {
+export function useReviewNavigation({ candidates, gameLines, exploration, explorationPly, setExplorationPly, explorationReplayLength, continueLine, branchOrigin, shownLine, inVariation, lineFen, index, moveCount, firstPly, goTo, toggleGuess }: {
   candidates: ReturnType<typeof useCandidateLines>;
+  /** The game position's variations, those a move played in one of them returns to. */
+  gameLines: ReturnType<typeof useCandidateLines>;
   exploration: ReturnType<typeof useBoardExploration>;
   explorationPly: number | null;
   setExplorationPly: (ply: number | null) => void;
   explorationReplayLength: number;
+  /** › with nothing left to show: carries on with the engine's best move, once computed (not on a held press or key). */
+  continueLine: () => void;
   branchOrigin: MutableRefObject<BranchOrigin | null>;
   shownLine: ReturnType<typeof useCandidateLines>["selectedLine"] | null;
   inVariation: boolean;
@@ -29,11 +33,16 @@ export function useReviewNavigation({ candidates, exploration, explorationPly, s
   toggleGuess: () => void;
 }) {
   const origin = branchOrigin.current;
-  const backToLine = !shownLine && explorationPly === null && origin !== null && origin.fen === candidates.fen && exploration.moves.length === origin.ply + 1;
-  const backBlocked = shownLine ? candidates.ply <= 0 : explorationPly === null && exploration.moves.length === 1 && !backToLine;
+  const backToLine = !shownLine && explorationPly === null && origin !== null && origin.fen === gameLines.fen && exploration.moves.length === origin.ply + 1;
+  // A variation of the explored position: at its start, ‹ closes it and the exploration goes on.
+  const onExploredLine = shownLine !== null && exploration.moves.length > 0;
+  const backBlocked = shownLine ? candidates.ply <= 0 && !onExploredLine : explorationPly === null && exploration.moves.length === 1 && !backToLine;
   const swipeTo = useRef<(step: number, held?: boolean) => void>(() => {});
   const stepGame = useRef<(step: number) => void>(() => {});
-  const leaveVariation = () => { if (shownLine) candidates.exitLine(); else exploration.reset(); };
+  const leaveVariation = () => {
+    if (shownLine) candidates.exitLine();
+    if (!shownLine || exploration.moves.length > 0) exploration.reset();
+  };
   // Phone back: same as Backspace, it returns to the game before leaving the page.
   useBackToClose(leaveVariation, inVariation);
   useLayoutEffect(() => {
@@ -50,14 +59,17 @@ export function useReviewNavigation({ candidates, exploration, explorationPly, s
     swipeTo.current = (step, held = false) => {
       // Explored move's continuation open: it is browsed half-move by half-move; going back at the first move closes it (explored position).
       if (explorationPly !== null) {
-        if (step > 0) setExplorationPly(Math.min(explorationReplayLength, explorationPly + 1));
+        if (step > 0 && explorationPly < explorationReplayLength) setExplorationPly(explorationPly + 1);
+        else if (step > 0) { if (!held) continueLine(); }
         else if (explorationPly > 1) setExplorationPly(explorationPly - 1);
         else if (!held) setExplorationPly(null);
       } else if (line && candidates.selected !== null) {
         if (lineTarget(step) !== candidates.ply) candidates.showLine(candidates.selected, lineTarget(step));
+        else if (step > 0 && !held) continueLine();
+        else if (step < 0 && onExploredLine && !held) candidates.exitLine();
       } else if (undoesExploration) {
-        if (step < 0 && backToLine && origin) { exploration.reset(); candidates.showLine(origin.line, origin.ply); }
-        else if (step > 0) exploration.redo();
+        if (step < 0 && backToLine && origin) { exploration.reset(); gameLines.showLine(origin.line, origin.ply); }
+        else if (step > 0) { if (exploration.canRedo) exploration.redo(); else if (!held) continueLine(); }
         else if (exploration.moves.length > 1) exploration.undo();
       } else stepGame.current(step);
     };
@@ -83,18 +95,18 @@ export function useReviewNavigation({ candidates, exploration, explorationPly, s
       if (candidates.selected !== null) return; // the arrows then drive the variation (CandidateExplorer)
       if (explorationPly !== null) {
         if (event.key === "ArrowLeft") { event.preventDefault(); swipeTo.current(-1); }
-        else if (event.key === "ArrowRight") { event.preventDefault(); swipeTo.current(1); }
+        else if (event.key === "ArrowRight") { event.preventDefault(); swipeTo.current(1, event.repeat); }
         return;
       }
       if (event.key === "ArrowLeft" && exploration.moves.length > 0) {
         event.preventDefault();
-        if (exploration.moves.length > 1) exploration.undo(); // the last move is undone only with “Retour à la partie”
+        swipeTo.current(-1); // same as ‹: the first move is undone only with “Retour à la partie”
       } else if (event.key === "ArrowLeft" && index > firstPly) {
         event.preventDefault();
         goTo(index - 1);
       } else if (event.key === "ArrowRight" && exploration.moves.length > 0) {
         event.preventDefault();
-        exploration.redo();
+        swipeTo.current(1, event.repeat);
       } else if (event.key === "ArrowRight" && index < moveCount) {
         event.preventDefault();
         goTo(index + 1);
@@ -103,5 +115,5 @@ export function useReviewNavigation({ candidates, exploration, explorationPly, s
     window.addEventListener("keydown", handleReviewNavigation);
     return () => window.removeEventListener("keydown", handleReviewNavigation);
   });
-  return { swipeTo, backBlocked };
+  return { swipeTo, backBlocked, leaveVariation };
 }

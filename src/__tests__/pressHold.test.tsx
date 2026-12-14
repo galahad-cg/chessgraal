@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import { useSyncExternalStore } from "react";
-import { isHeld, isRepeating, onPress, subscribeHold } from "../lib/press";
+import { isHeld, isRepeating, onPress, paceHeldArrows, subscribeHold } from "../lib/press";
 
 function HeldProbe() {
   const held = useSyncExternalStore(subscribeHold, isHeld);
@@ -25,5 +25,19 @@ describe("bouton de navigation gardé enfoncé", () => {
     expect(state()).toBe("true|true");
     act(() => { window.dispatchEvent(new Event("pointerup")); });
     expect(state()).toBe("false|false");
+  });
+
+  it("laisse tomber une répétition du clavier tant que le pas précédent n'est pas affiché", () => {
+    vi.useFakeTimers();
+    paceHeldArrows();
+    const step = vi.fn();
+    window.addEventListener("keydown", step);
+    fireEvent.keyDown(document.body, { key: "ArrowLeft" });
+    fireEvent.keyDown(document.body, { key: "ArrowLeft", repeat: true });
+    expect(step).toHaveBeenCalledTimes(1);
+    act(() => { vi.advanceTimersByTime(50); });
+    fireEvent.keyDown(document.body, { key: "ArrowLeft", repeat: true });
+    expect(step).toHaveBeenCalledTimes(2);
+    window.removeEventListener("keydown", step);
   });
 });

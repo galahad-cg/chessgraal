@@ -2,6 +2,7 @@ import "../../styles/views/lazy.css";
 import { Play } from "lucide-react";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import type { Dispatch, SetStateAction } from "react";
+import { Chess } from "chess.js";
 import { Chessboard } from "react-chessboard";
 import { useIsMobile } from "../../lib/mobile";
 import { ReviewPlayerProfile } from "../board/ReviewPlayerProfile";
@@ -42,6 +43,8 @@ import { tr } from "../../i18n";
 import { useI18n } from "../../hooks/useI18n";
 import { useSettings } from "../../hooks/useSettings";
 import type { ReviewResult, ReviewMove } from "../../lib/types";
+import { replayLine } from "../../lib/hints";
+import { capturedAfter } from "../../hooks/useBoardExploration";
 import { withPieceReturn } from "../../lib/pieceReturn";
 import ReviewBoardOverlays from "./ReviewBoardOverlays";
 import ReviewMoveList from "./ReviewMoveList";
@@ -52,7 +55,8 @@ import { loadSeenTips, markTipSeen, nextTip, type GestureTip } from "../../lib/g
 import { useForkIllustration } from "./useForkIllustration";
 import { useMoveStripScroll } from "./useMoveStripScroll";
 import { useReviewCoach } from "./useReviewCoach";
-import { useReviewExploration } from "./useReviewExploration";
+import { useReviewContinuation } from "./useReviewContinuation";
+import { useReviewExploration, type Explored } from "./useReviewExploration";
 import { useReviewNavigation } from "./useReviewNavigation";
 import { variationView } from "./variationView";
 import MoveNote from "./MoveNote";
@@ -153,8 +157,8 @@ export default function ReviewView({ result, pgn, index, onIndexChange: setIndex
     () => (currentMove ? { uci: currentMove.uci, ...asLineFromBefore({ scoreCp: -currentMove.evalAfterForMover, mate: currentMove.evalAfterMate ?? null }) } : undefined),
     [currentMove],
   );
-  // During a free exploration, the computation of the three variations (analysis depth) is suspended: it would double that of the moves played.
-  const [exploring, setExploring] = useState(false);
+  // Position reached by the moves played on the board (free exploration), and whether its last move has been judged.
+  const [explored, setExplored] = useState<Explored | null>(null);
   const lineCount = settings.bestLines;
   const whitePlayer = getPlayerName(result.game.headers, "White");
   const blackPlayer = getPlayerName(result.game.headers, "Black");
@@ -173,10 +177,10 @@ export default function ReviewView({ result, pgn, index, onIndexChange: setIndex
     () => [result.moves[index], result.moves[index - 2]].filter((move): move is ReviewMove => !!move && (settings.opponentMoves || move.color === playerColor)).map((move) => move.fenBefore),
     [result, index, settings.opponentMoves, playerColor],
   );
-  const candidates = useCandidateLines({
+  const gameLines = useCandidateLines({
     fen: reviewPositionFen,
     depth,
-    enabled: currentMove !== null && !busy && !guessMasked && !exploring,
+    enabled: currentMove !== null && !busy && !guessMasked && !explored,
     resetKey: positionKey,
     seed: storedBest,
     playedScore,
@@ -186,14 +190,27 @@ export default function ReviewView({ result, pgn, index, onIndexChange: setIndex
     openFrom: currentMove?.fenAfter,
     lazy: quietOpponent,
   });
+  // In a free exploration the variations are those of the explored position. They wait for the verdict of the move that led there:
+  // one search at a time.
+  const exploredOver = useMemo(() => Boolean(explored) && new Chess(explored!.fen).moves().length === 0, [explored]);
+  const exploredLines = useCandidateLines({
+    fen: explored?.fen ?? reviewPositionFen,
+    depth,
+    enabled: Boolean(explored?.judged) && !exploredOver && !busy && !guessMasked,
+    resetKey: explored?.fen ?? positionKey,
+    playBoardSound,
+    count: lineCount,
+  });
+  /** The variations on screen: everything that lists, draws or browses them reads these. */
+  const candidates = explored ? exploredLines : gameLines;
   const lineFen = candidates.lineFen;
 
   const mainLineCaptured = useMemo(() => getCapturedPieces(result, index), [result, index]);
   const beforeMoveCaptured = useMemo(() => getCapturedPieces(result, Math.max(0, index - 1)), [result, index]);
   const gameFen = currentMove?.fenAfter ?? currentFen;
   const { forkArrows, onTermOpen } = useForkIllustration({ currentMove, gameFen, index, lineSelected: candidates.selected, linePly: candidates.ply, playBoardSound });
-  const { exploration, explorationPly, setExplorationPly, branchOrigin, explorationLine, explorationAfterFen, explorationReplay, previewPly, previewFen } = useReviewExploration({
-    currentMove, currentFen, mainLineCaptured, beforeMoveCaptured, depth, candidates, positionKey, playBoardSound, onChange: resetGuess, setExploring,
+  const { exploration, explorationPly, setExplorationPly, branchOrigin, explorationLine, explorationAfterFen, explorationReplay, previewPly, previewFen, previewMove, previewArrow, extendExploration } = useReviewExploration({
+    currentMove, currentFen, mainLineCaptured, beforeMoveCaptured, depth, candidates, onExploredLine: explored !== null, positionKey, playBoardSound, onChange: resetGuess, setExplored,
   });
   const explorationFen = exploration.fen;
   const lastExplorationMove = exploration.lastMove;
@@ -233,10 +250,12 @@ export default function ReviewView({ result, pgn, index, onIndexChange: setIndex
     clearAnnotations();
   }, [positionKey, clearAnnotations]);
 
-  const lineCaptured = useMemo(
-    () => getCapturedPieces(result, Math.max(0, index - 1), lineFen && candidates.selectedLine ? candidates.selectedLine.pv.slice(0, candidates.ply) : []),
-    [result, index, lineFen, candidates.selectedLine, candidates.ply],
-  );
+  const lineCaptured = useMemo(() => {
+    const played = lineFen && candidates.selectedLine ? candidates.selectedLine.pv.slice(0, candidates.ply) : [];
+    // A variation of the explored position adds to what the moves played on the board have taken.
+    if (explored) return capturedAfter(exploration.captured ?? mainLineCaptured, (replayLine(candidates.fen, played) ?? []).map((move) => ({ fenBefore: move.before, to: move.to, color: move.color })));
+    return getCapturedPieces(result, Math.max(0, index - 1), played);
+  }, [result, index, lineFen, candidates.fen, candidates.selectedLine, candidates.ply, explored, exploration.captured, mainLineCaptured]);
   const previewCaptured = useMemo(
     () => previewPly !== null ? getCapturedPieces(result, index, [...exploration.moves.map((move) => move.uci), ...explorationLine!.pv.slice(0, previewPly)]) : null,
     [result, index, exploration.moves, explorationLine, previewPly],
@@ -252,7 +271,7 @@ export default function ReviewView({ result, pgn, index, onIndexChange: setIndex
     return result.evaluationsWhitePov[index];
   }, [lineFen, candidates.whiteEval, explorationFen, lastExplorationMove, result, index]);
   // Best move of the explored position, when the move played is not that one.
-  const explorationBestUci = explorationFen && lastExplorationMove?.bestUci && lastExplorationMove.bestUci !== lastExplorationMove.uci ? lastExplorationMove.bestUci : null;
+  const explorationBestUci = explorationFen && !lineFen && previewPly === null && lastExplorationMove?.bestUci && lastExplorationMove.bestUci !== lastExplorationMove.uci ? lastExplorationMove.bestUci : null;
   const opening = useOpeningMatch(result.moves);
   const lastTheoryPly = opening?.lastTheoryPly ?? 0;
   // The verdict of the game's analysis is authoritative: the live computation of the variations does not revise it.
@@ -280,7 +299,7 @@ export default function ReviewView({ result, pgn, index, onIndexChange: setIndex
   const pieces = boardPiecesForTheme(settings.pieceTheme);
 
   const { coachInfo, coachScrubbing, coachFresh, avatarAction } = useReviewCoach({
-    skipMove: quietOpponent, guessMasked, index, depth, moves: result.moves, currentMove, playerColor, reviewPositionFen,
+    skipMove: quietOpponent, guessMasked, index, depth, moves: result.moves, currentMove, playerColor,
     candidates, exploration, explorationLine, explorationAfterFen, explorationPly, setExplorationPly, previewPly,
   });
 
@@ -303,9 +322,12 @@ export default function ReviewView({ result, pgn, index, onIndexChange: setIndex
     window.setTimeout(() => playBoardSound(kind), 0);
   }, [index, result, playBoardSound]);
 
-  const { swipeTo, backBlocked } = useReviewNavigation({
-    candidates, exploration, explorationPly, setExplorationPly,
-    explorationReplayLength: explorationReplay?.moves.length ?? 0, branchOrigin, shownLine, inVariation, lineFen,
+  const { canContinue, continueLine, endArrows } = useReviewContinuation({
+    candidates, exploration, explorationPly, setExplorationPly, explorationReplay, previewPly, previewFen, extendExploration, masked: guessMasked, depth, count: lineCount,
+  });
+  const { swipeTo, backBlocked, leaveVariation } = useReviewNavigation({
+    candidates, gameLines, exploration, explorationPly, setExplorationPly,
+    explorationReplayLength: explorationReplay?.moves.length ?? 0, continueLine, branchOrigin, shownLine, inVariation, lineFen,
     index, moveCount: result.moves.length, firstPly, goTo, toggleGuess,
   });
 
@@ -318,8 +340,8 @@ export default function ReviewView({ result, pgn, index, onIndexChange: setIndex
     lastMoveUci = forkArrows.uci;
   } else if (lineFen) {
     const line = candidates.selectedLine;
-    // Variation: last move replayed; at the start of the variation, it is the move preceding the selected move.
-    lastMoveUci = line && candidates.ply > 0 ? line.pv[Math.min(candidates.ply, line.pv.length) - 1] : result.moves[index - 2]?.uci;
+    // Variation: last move replayed; at the start of the variation, it is the move preceding the selected move (in an exploration, the last move played).
+    lastMoveUci = line && candidates.ply > 0 ? line.pv[Math.min(candidates.ply, line.pv.length) - 1] : explored ? lastExplorationMove?.uci : result.moves[index - 2]?.uci;
   } else if (previewPly !== null && previewPly > 0) {
     lastMoveUci = explorationLine!.pv[previewPly - 1];
   } else if (explorationFen) {
@@ -339,7 +361,7 @@ export default function ReviewView({ result, pgn, index, onIndexChange: setIndex
   // Clocks read from the PGN (%clk comments), checked against the analysed moves. During a variation, the
   // times stay those of the game position (before the selected move): a variation has no clock.
   const clockInspection = useMemo(() => inspectClocks(pgn, result.game.moves, result.game.headers), [pgn, result]);
-  const clockPlies = lineFen ? Math.max(0, index - 1) : index;
+  const clockPlies = lineFen && !explored ? Math.max(0, index - 1) : index;
   // Without usable clocks, a greyed “--:--” explains why (tooltip) instead of silently disappearing.
   const clockLabel = (color: "w" | "b") => {
     const seconds = clockInspection.clocks ? clockAfterPlies(clockInspection.clocks, clockPlies, color) : null;
@@ -374,9 +396,10 @@ export default function ReviewView({ result, pgn, index, onIndexChange: setIndex
 
   // Memoised board: renders that change neither the position nor the highlights (comment being written,
   // Galahad's deferred computation, tabs) do not redraw it. Gestures go through an always up-to-date reference.
-  const boardActions = useRef({ exploration, clearAnnotations, toggleSquareAnnotation, candidates });
+  const onExploredLine = explored !== null;
+  const boardActions = useRef({ exploration, clearAnnotations, toggleSquareAnnotation, candidates, onExploredLine });
   useLayoutEffect(() => {
-    boardActions.current = { exploration, clearAnnotations, toggleSquareAnnotation, candidates };
+    boardActions.current = { exploration, clearAnnotations, toggleSquareAnnotation, candidates, onExploredLine };
   });
   const greenArrowUci = settings.showArrows && !guessMasked ? explorationBestUci : null;
   const stuckPieceKey = useStuckPieceGuard();
@@ -385,9 +408,9 @@ export default function ReviewView({ result, pgn, index, onIndexChange: setIndex
     pieceDroppedAt.current = performance.now();
     if (targetSquare === null) return false;
     // Variation open: playing its next move by hand amounts to pressing › (the variation stays browsable).
-    const { candidates: lines, exploration: explore } = boardActions.current;
+    const { candidates: lines, exploration: explore, onExploredLine: explored } = boardActions.current;
     const next = lines.selected !== null ? lines.lines[lines.selected]?.pv[lines.ply] : undefined;
-    if (next && explore.moves.length === 0 && next.startsWith(`${sourceSquare}${targetSquare}`)) {
+    if (next && (explored || explore.moves.length === 0) && next.startsWith(`${sourceSquare}${targetSquare}`)) {
       lines.showLine(lines.selected!, lines.ply + 1);
       return true;
     }
@@ -486,9 +509,12 @@ export default function ReviewView({ result, pgn, index, onIndexChange: setIndex
                 explorationBestUci={explorationBestUci}
                 lineFen={lineFen}
                 previewPly={previewPly}
+                previewMove={previewMove}
+                previewArrow={previewArrow}
                 coachInfo={skipOpponent && !lastExplorationMove ? null : coachInfo}
                 lineCount={lineCount}
                 resignedKing={kingDown ? fallenKing : null}
+                endArrows={endArrows}
               />
           </>}
           inspector={
@@ -508,6 +534,7 @@ export default function ReviewView({ result, pgn, index, onIndexChange: setIndex
             </MoveNoteSheet>}
             {moveTab && <>
             <ReviewNavControls
+              onLeave={leaveVariation}
               moves={result.moves}
               index={index}
               firstPly={firstPly}
@@ -524,6 +551,7 @@ export default function ReviewView({ result, pgn, index, onIndexChange: setIndex
               explorationStrip={explorationStrip}
               inVariation={inVariation}
               backBlocked={backBlocked}
+              canContinue={canContinue}
               controlsRef={controlsRef}
               step={(step, held) => swipeTo.current(step, held)}
               shownClass={shownClass}
@@ -540,7 +568,7 @@ export default function ReviewView({ result, pgn, index, onIndexChange: setIndex
               <ReviewMoveList moves={result.moves} index={index} masked={guessMasked} variationTrail={variationTrail} tab={inspectorTab} shownClass={shownClass} noted={noted} onSelect={(ply) => goTo(ply)} />
               {/* Stays available in a variation: the note attaches to the game move from which the variation starts (its label names it). */}
               {!mobile && !guessMasked && inspectorTab === "coup" && <MoveNote gameId={gameId} ply={index} label={noteLabel} onEdit={() => setNoteDialogPly(index)} />}
-              {currentMove && !guessMasked && <CandidateExplorer fen={reviewPositionFen} candidates={candidates} playedUci={currentMove.uci} playedClass={currentClass} idle={quietOpponent} />}
+              {(currentMove || explored) && !guessMasked && !exploredOver && <CandidateExplorer fen={candidates.fen} candidates={candidates} playedUci={explored ? null : currentMove?.uci} playedClass={currentClass} ranked={explored !== null} idle={!explored && quietOpponent} onBeforeStart={explored ? candidates.exitLine : undefined} onAfterEnd={continueLine} />}
               {/* One element for the comment, the typing dots while scrolling and the idle Galahad before the first move: the avatar is never remounted (no flash between move 0 and move 1). */}
               {inspectorTab === "coup" && (coachInfo && !coachScrubbing || (coachScrubbing || currentMove === null || !coachInfo && !coachFresh) && !guessMasked) && <LifeReactionContext.Provider value={around.reaction}><TermOpenContext.Provider value={onTermOpen}><PositionCoach info={coachScrubbing ? null : coachInfo} silent={around.silent} thinking={coachInfo && !coachScrubbing ? candidates.loading : coachScrubbing || currentMove !== null} idle={currentMove === null} delta={around.delta} muteWhileHeld coachStyle={settings.coachStyle} white={playerColor === "w"} badge={around.badge} motif={around.motif} avatarAction={avatarAction} tablebase={around.tablebase} /></TermOpenContext.Provider></LifeReactionContext.Provider>}
               {/* Without a comment, Galahad's slot stays: otherwise the move list rises under the finger and a click lands on another move. */}

@@ -7,19 +7,18 @@ import { cacheEvaluation } from "../lib/evaluationCache";
 import { asLineFromBefore } from "../lib/engineScore";
 import { expectedScore } from "../lib/accuracy";
 import { applyUci } from "../lib/exerciseSequence";
-import { evaluateMoveClassification } from "../lib/exploration";
 import { soundKindForMove, type BoardSoundKind } from "../lib/boardSound";
 import { completeMatePv, matePvIsShort } from "../lib/matePv";
 import { whitePovScore } from "../lib/reviewFormat";
 import type { EngineEval } from "../lib/types";
-import { useLineEvaluation } from "./useLineEvaluation";
+import { lineMoveVerdict, useLineEvaluation } from "./useLineEvaluation";
 
 const CANDIDATE_COUNT = 3;
 const MAX_CANDIDATES = 5;
 /** Avoids launching an engine at every press on the navigation arrows. */
 const START_DELAY_MS = 300;
 /** Maximum processor time per position for the variations: beyond it, we keep the last finished depth (depth 22: tens of seconds). */
-const CANDIDATE_BUDGET_MS = 15000;
+export const CANDIDATE_BUDGET_MS = 15000;
 const NO_LINES: EngineEval[] = [];
 const NO_FENS: string[] = [];
 const SESSION_LINES_LIMIT = 300;
@@ -47,6 +46,14 @@ function store(): Map<string, EngineEval[]> {
     /* unreadable or unavailable storage: we start again from an empty cache */
   }
   return sessionLines;
+}
+
+/** Cache key per number of lines requested (the 3-line key stays `fen|depth`, as before). */
+const countKey = (key: string, n: number) => (n === CANDIDATE_COUNT ? key : `${key}|${n}`);
+
+/** Lines computed elsewhere for a position: its variations are then shown straight away. */
+export function rememberCandidateLines(fen: string, depth: number, count: number, lines: EngineEval[]) {
+  if (lines.length > 0) rememberLines(countKey(`${fen}|${depth}`, count), lines);
 }
 
 function rememberLines(key: string, lines: EngineEval[]) {
@@ -101,8 +108,7 @@ const OPEN_STAGE_MS = 320;
  */
 export function useCandidateLines({ fen, depth, enabled, resetKey, autoSelect = false, seed, playedScore, playBoardSound, prefetch = NO_FENS, count = CANDIDATE_COUNT, openFrom, lazy = false }: Options) {
   const currentKey = `${fen}|${depth}`;
-  // Cache per number of lines requested (the 3-line key stays `fen|depth`, as before): a 5-line calculation also serves for 4, 3, 2 or 1.
-  const countKey = (key: string, n: number) => (n === CANDIDATE_COUNT ? key : `${key}|${n}`);
+  // A 5-line calculation also serves for 4, 3, 2 or 1.
   const cachedFor = (key: string) => {
     if (!enabled) return undefined;
     for (let n = count; n <= MAX_CANDIDATES; n++) {
@@ -131,7 +137,16 @@ export function useCandidateLines({ fen, depth, enabled, resetKey, autoSelect = 
   // Moves played outside the variations: extra lines computed on demand, explorable like the others.
   const [extra, setExtra] = useState<{ key: string; items: EngineEval[]; pending: number | null }>({ key: "", items: [], pending: null });
   const extraItems = extra.key === currentKey ? extra.items : NO_LINES;
-  const lines = useMemo(() => (extraItems.length ? [...baseLines, ...extraItems] : baseLines), [baseLines, extraItems]);
+  // Variations carried on past their end: the full line, which replaces the one it starts with.
+  const [extended, setExtended] = useState<{ key: string; pvs: string[][] }>({ key: "", pvs: [] });
+  const lines = useMemo(() => {
+    const all = extraItems.length ? [...baseLines, ...extraItems] : baseLines;
+    if (extended.key !== currentKey || !extended.pvs.length) return all;
+    return all.map((line) => {
+      const pv = extended.pvs.find((full) => full.length > line.pv.length && line.pv.every((move, i) => full[i] === move));
+      return pv ? { ...line, pv } : line;
+    });
+  }, [baseLines, extraItems, extended, currentKey]);
   const extraEngineRef = useRef<EngineLease | null>(null);
   const setLines = (next: EngineEval[]) => setComputed({ key: currentKey, lines: next });
   const [loading, setLoading] = useState(false);
@@ -155,6 +170,7 @@ export function useCandidateLines({ fen, depth, enabled, resetKey, autoSelect = 
     setLines([]);
     setError("");
     setExtra({ key: "", items: [], pending: null });
+    setExtended({ key: "", pvs: [] });
     extraEngineRef.current?.release();
     extraEngineRef.current = null;
   }, [resetKey]);
@@ -354,6 +370,17 @@ export function useCandidateLines({ fen, depth, enabled, resetKey, autoSelect = 
     showLine(index, plies);
   }
 
+  /** At the end of the open variation: carries it on with `more` and shows the first of these moves. */
+  function extendLine(more: string[]) {
+    if (!selectedLine || lineFen === null || ply < selectedLine.pv.length || !more.length) return;
+    const chess = new Chess(lineFen);
+    if (!applyUci(chess, more[0])) return;
+    // The longest one comes first: it is the one found above.
+    setExtended((old) => ({ key: currentKey, pvs: [[...selectedLine.pv, ...more], ...(old.key === currentKey ? old.pvs : [])] }));
+    setPly(selectedLine.pv.length + 1);
+    setLineFen(chess.fen());
+  }
+
   function exitLine() {
     window.clearTimeout(stageTimer.current);
     setLineFen(null);
@@ -378,17 +405,7 @@ export function useCandidateLines({ fen, depth, enabled, resetKey, autoSelect = 
   const rootLine = selectedLine ?? lines[0];
   const whiteEval = ply > 0 && lineEval.score !== undefined ? lineEval.score : rootLine ? whitePovScore(rootLine.scoreCp, fen) : undefined;
 
-  // Verdict of the displayed half-move: it is judged against the best line at the start, then against the variation's previous position.
-  const shownUci = selectedLine && ply > 0 ? selectedLine.pv[ply - 1] : undefined;
-  const fenBeforeShown = ply > 1 ? lineFens?.[ply - 2] : fen;
-  const fenAfterShown = lineFens?.[ply - 1];
-  const evalBeforeShown = ply > 1 && fenBeforeShown ? lineEval.evaluationOf(fenBeforeShown) : lines[0];
-  const evalAfterShown = fenAfterShown ? lineEval.evaluationOf(fenAfterShown) : undefined;
-  const lineMove = shownUci && fenBeforeShown ? {
-    square: shownUci.slice(2, 4),
-    classification: evalBeforeShown && evalAfterShown ? evaluateMoveClassification(evalBeforeShown, evalAfterShown, shownUci, fenBeforeShown).classification : null,
-    calculating: lineEval.busy && !(evalBeforeShown && evalAfterShown),
-  } : null;
+  const lineMove = lineMoveVerdict({ pv: selectedLine?.pv, ply, rootFen: fen, rootEval: lines[0], lineFens, evaluation: lineEval });
 
   const soundRef = useRef(playBoardSound);
   soundRef.current = playBoardSound;
@@ -414,6 +431,7 @@ export function useCandidateLines({ fen, depth, enabled, resetKey, autoSelect = 
     hovered,
     setHovered,
     showLine,
+    extendLine,
     returnTo,
     /** Successive positions of the open variation (null without a variation). */
     lineFens,

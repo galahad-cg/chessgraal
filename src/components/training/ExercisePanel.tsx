@@ -27,6 +27,7 @@ import { useFollowedEval } from "./useFollowedEval";
 import BoardWorkspace from "../review/BoardWorkspace";
 import ExerciseActions from "./ExerciseActions";
 import { useExploreMode } from "./useExploreMode";
+import { useShownLine } from "./useShownLine";
 import type { Tentative } from "./exerciseTypes";
 import ExerciseBoardOverlays from "./ExerciseBoardOverlays";
 import type { ReviewMove } from "../../lib/types";
@@ -191,6 +192,12 @@ export default function ExercisePanel({
   // “Que répond l'adversaire ?”: the answers are also arrows; drawing one (right click or long press) chooses it.
   const quizByArrow = asksRefutation && settings.showArrows && !arrowsOnly;
   const { lineFloor, showLineStep, exitLine } = useSolutionLine({ lineSteps, lineStartFen, lineIndex, setLineIndex, fen, tentative, message, wrong, finished, showSolution, verdict, punishments, touch, setFen, setTentative, setMessage, clearAnnotations, playSound });
+  // For “Explore”: what led to the position on the board (the game, the moves of the exercise, the line being read).
+  const past = useShownLine(
+    [...(context?.lead ?? []), move.fenBefore],
+    termShown?.fen ?? fen,
+    lineSteps && lineIndex !== null ? [lineStartFen, ...lineSteps.slice(0, lineIndex + 1).map((step) => step.fen)] : exploring ? explore.path() : undefined,
+  );
 
   useEffect(() => {
     return () => {
@@ -295,7 +302,7 @@ export default function ExercisePanel({
 
   const inspectorContent = (
     <div className="exercise-inspector-body">
-      <ExerciseHeading fen={termShown?.fen ?? fen} orientation={orientation} move={move} difficulty={difficulty} inMateSequence={inMateSequence} autoAdvance={autoAdvance} heading={sessionHeading} onClose={onClose} />
+      <ExerciseHeading past={past} fen={termShown?.fen ?? fen} orientation={orientation} move={move} difficulty={difficulty} inMateSequence={inMateSequence} autoAdvance={autoAdvance} heading={sessionHeading} onClose={onClose} />
       <ExerciseActions
         containerRef={actionsRef}
         mobile={mobile}
