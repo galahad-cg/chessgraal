@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import type { OpponentChoice } from "../../lib/hints";
 import { L } from "../../lib/hints/core";
 import { recordThreatAnswer } from "../../lib/threatReading";
@@ -28,7 +28,14 @@ export function useWhyQuiz({ move, announced, signalled, finished, exploring, sh
   // The wrong answers already given (offered no more after “Réessayer”); only the first answer counts in the statistics.
   const [refused, setRefused] = useState<string[]>([]);
   const [counted, setCounted] = useState(false);
-  useEffect(() => { setAnswer(null); setRefused([]); setCounted(false); }, [move, finished]);
+  // Forgotten during the render, not in an effect: a deferred effect could wipe an answer given as soon as the question appeared.
+  const [askedFor, setAskedFor] = useState({ move, finished });
+  if (askedFor.move !== move || askedFor.finished !== finished) {
+    setAskedFor({ move, finished });
+    setAnswer(null);
+    setRefused([]);
+    setCounted(false);
+  }
   // Hint 2 names the theme: the question would teach nothing more.
   const earned = finished && !exploring && !showSolution && hintLevel < 2 && (verdict === "best" || !verdict);
   const quiz = earned ? question : null;

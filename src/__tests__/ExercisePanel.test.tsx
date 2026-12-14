@@ -257,6 +257,36 @@ describe("ExercisePanel : parcours d'un exercice", () => {
     expect(screen.queryByRole("button", { name: /Réessayer/ })).toBeNull();
   });
 
+  it("pourquoi ça marche : une réponse donnée dès que la question apparaît n’est pas effacée", async () => {
+    const fen = "4k3/1n6/8/8/8/8/4Q3/6K1 w - - 0 1";
+    const fork = { ...move, san: "Kh1", uci: "g1h1", fenBefore: fen, bestUci: "e2e4", bestSan: "Qe4+", pv: ["e2e4", "e8d7", "e4b7"] } as ReviewMove;
+    engineResults.push(evaluation(900, fork.pv), evaluation(-900, ["e8d7", "e4b7"]));
+    render(<ExercisePanel move={fork} onClose={vi.fn()} onAttemptRecorded={vi.fn()} />);
+    // Clicked from the observer: after the commit that draws the question, before React runs its deferred effects.
+    const clicked = new Promise<void>((resolve) => {
+      const observer = new MutationObserver(() => {
+        const group = document.querySelector('[role="group"][aria-label="Quel est le thème tactique ?"]');
+        const decoy = group && [...group.querySelectorAll("button")].find((button) => !/Fourchette/.test(button.textContent ?? ""));
+        if (!decoy) return;
+        observer.disconnect();
+        decoy.click();
+        resolve();
+      });
+      observer.observe(document.body, { childList: true, subtree: true });
+    });
+    play("e2", "e4");
+    const react = globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean };
+    const inAct = react.IS_REACT_ACT_ENVIRONMENT;
+    react.IS_REACT_ACT_ENVIRONMENT = false;
+    try {
+      await clicked;
+      await new Promise((resolve) => setTimeout(resolve, 100));
+    } finally {
+      react.IS_REACT_ACT_ENVIRONMENT = inAct;
+    }
+    expect(screen.getByRole("button", { name: /Réessayer/ })).toBeInTheDocument();
+  });
+
   it("deux meilleurs coups : la ligne recommandée part du coup joué, pas de celui de l'analyse", async () => {
     const twoBest = { ...move, san: "Nxc3", uci: "e2c3", fenBefore: "4k3/8/8/8/1B6/2r5/4N3/4K3 w - - 0 1", bestUci: "b4c3", bestSan: "Bxc3", pv: ["b4c3", "e8d7"] } as ReviewMove;
     engineResults.push(evaluation(300, ["e2c3", "e8d7"]), evaluation(-300, ["e8d7", "c3d5"]));
