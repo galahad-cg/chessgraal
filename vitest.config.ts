@@ -9,8 +9,8 @@ export default defineConfig({
     environment: 'jsdom',
     setupFiles: './src/__tests__/setupTests.ts',
     include: ['**/*.{test,spec}.{ts,tsx}'],
-    // The working copies of external tools (.kilo/worktrees) contain the same tests: we do not run them twice.
-    exclude: [...configDefaults.exclude, '**/.kilo/**'],
+    // The working copies of external tools (.kilo, .claude/worktrees) contain the same tests: we do not run them twice.
+    exclude: [...configDefaults.exclude, '**/.kilo/**', '**/.claude/worktrees/**'],
   },
   resolve: {
     alias: {
