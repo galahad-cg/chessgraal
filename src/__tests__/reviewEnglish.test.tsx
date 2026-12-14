@@ -36,8 +36,8 @@ describe("revue en anglais", () => {
   });
 
   it("les messages d'analyse ont leurs paramètres dans les deux langues", () => {
-    expect(translate("fr", "an.bulkFailedError", { n: 2, games: "x" })).toBe("Analyse terminée avec 2 échec(s) : x.");
-    expect(translate("en", "an.bulkFailedError", { n: 2, games: "x" })).toBe("Analysis finished with 2 failure(s): x.");
+    expect(translate("fr", "an.bulkFailedError", { n: 2, games: "x" })).toBe("Analyse terminée avec 2 échecs : x.");
+    expect(translate("en", "an.bulkFailedError", { n: 2, games: "x" })).toBe("Analysis finished with 2 failures: x.");
     setActiveLanguage("en");
     expect(getActiveLanguage()).toBe("en");
     expect(tr("an.gameFailure", { white: "A", black: "B", failure: "boom" })).toBe("A v B: boom");

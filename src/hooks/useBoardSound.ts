@@ -20,7 +20,7 @@ export function useBoardSound(enabled: boolean, volume: number) {
     try {
       const AudioContextCtor = window.AudioContext;
       if (!AudioContextCtor) {
-        setBoardSoundError("Les sons ne sont pas pris en charge par ce navigateur.");
+        setBoardSoundError(L("Les sons ne sont pas pris en charge par ce navigateur.", "This browser does not support sounds."));
         return;
       }
       let context = audioContextRef.current;
@@ -38,13 +38,13 @@ export function useBoardSound(enabled: boolean, volume: number) {
           await playBoardSoundOn(activeContext, kind, volume);
           setBoardSoundError("");
         } catch (error) {
-          console.warn("Impossible de jouer le son du plateau.", error);
+          console.warn("Cannot play the board sound.", error);
           setBoardSoundError(L("Le son est bloqué par le navigateur ou le système.", "Sound is blocked by the browser or the system."));
         }
       })();
     } catch (error) {
-      console.warn("Impossible d'initialiser le son du plateau.", error);
-      setBoardSoundError("Impossible d'initialiser le son du plateau.");
+      console.warn("Cannot start the board sound.", error);
+      setBoardSoundError(L("Impossible d’initialiser le son du plateau.", "Cannot start the board sound."));
     }
   }, [enabled, volume]);
 

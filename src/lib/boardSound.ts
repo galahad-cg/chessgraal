@@ -139,7 +139,7 @@ export async function playBoardSoundOn(
   kind: BoardSoundKind,
   volume = 0.9,
 ): Promise<void> {
-  if (context.state !== "running") throw new Error("Le contexte audio n'est pas actif.");
+  if (context.state !== "running") throw new Error("The audio context is not running.");
 
   // Each placement varies slightly in pitch and volume: a burst of moves sounds like pieces
   // following one another, not like the same sound repeated.

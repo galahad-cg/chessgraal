@@ -46,7 +46,7 @@ export async function fetchChessComRange(username: string, from: string, to: str
       chunks.push(...month.pgn.split(/\n\s*\n(?=\[Event\s+")/).filter((chunk) => chunk.trim()));
     } catch (cause) {
       if (cause instanceof DOMException && cause.name === "AbortError") throw cause;
-      firstError ??= cause instanceof Error ? cause : new Error("Récupération impossible.");
+      firstError ??= cause instanceof Error ? cause : new Error(L("Récupération impossible.", "Could not fetch the games."));
     }
   }
   const kept = chunks.filter((chunk) => {

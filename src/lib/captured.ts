@@ -1,5 +1,6 @@
 import { Chess } from "chess.js";
 import type { ReviewResult } from "./types";
+import { L } from "./hints/core";
 
 /** Pieces captured in a game, by the side that took them (e.g. `w`: black pieces taken by White). */
 export type CapturedPieceType = "p" | "n" | "b" | "r" | "q";
@@ -55,7 +56,7 @@ const mainLineCaptures = new WeakMap<ReviewResult, { chess: Chess; captures: Cap
 
 function replay(chess: Chess, uci: string): Capture {
   const played = chess.move({ from: uci.slice(0, 2), to: uci.slice(2, 4), promotion: uci[4] });
-  if (!played) throw new Error(`Impossible de rejouer le coup ${uci}`);
+  if (!played) throw new Error(L(`Impossible de rejouer le coup ${uci}`, `Cannot replay the move ${uci}`));
   return played.captured && played.captured !== "k" ? [played.color, played.captured] : null;
 }
 

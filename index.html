@@ -61,6 +61,21 @@
         if (light) document.querySelector('meta[name="theme-color"]').setAttribute("content", t === "clair" ? "#f3eee7" : "#f3f2ee");
       } catch (e) {}
     </script>
+    <!-- Under 360 px wide (iPhone SE 1st generation, enlarged display) the screens lack room: in portrait they are laid out at 360 px and the browser shrinks them to fit. Android also needs MainActivity.java. -->
+    <script>
+      (function () {
+        var width = Math.min(screen.width, screen.height);
+        if (!(width > 0 && width < 360)) return;
+        var viewport = document.querySelector('meta[name="viewport"]');
+        function fit() {
+          var turned = screen.orientation ? screen.orientation.type.indexOf("landscape") === 0 : Math.abs(window.orientation) === 90;
+          var layout = turned ? "width=device-width, initial-scale=1.0" : "width=360, initial-scale=" + (width / 360).toFixed(3);
+          viewport.setAttribute("content", layout + ", viewport-fit=cover");
+        }
+        fit();
+        window.addEventListener("orientationchange", fit);
+      })();
+    </script>
     <noscript>
       <style>
         #seo-fallback { position: static !important; width: auto !important; height: auto !important; overflow: visible !important; clip: auto !important; white-space: normal !important; font: 16px/1.5 system-ui, sans-serif; max-width: 40rem; margin: 8vh auto !important; padding: 0 1rem !important; }

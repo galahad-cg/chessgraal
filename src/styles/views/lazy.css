@@ -1249,6 +1249,9 @@ details.settings-column[open]::details-content { block-size: auto; }
 .position-icon-button:hover, .position-icon-button[aria-expanded="true"] { background: color-mix(in srgb, var(--c-text) 10%, transparent); }
 .position-icon-button[aria-pressed="true"] { border-color: var(--c-acc); background: color-mix(in srgb, var(--c-text) 14%, transparent); box-shadow: inset 0 0 0 1px var(--c-acc); }
 .position-menu { position: relative; }
+/* The ⋯ button is tertiary everywhere: no frame or fill. `:not(#_)` outranks the sizes and fills set per bar. */
+.position-menu .position-icon-button:not(#_) { border-color: transparent; background: transparent; color: var(--c-mut); box-shadow: none; }
+.position-menu .position-icon-button:not(#_):is(:hover, [aria-expanded="true"]) { background: color-mix(in srgb, var(--c-text) 8%, transparent); color: var(--c-text); }
 .popup-menu .position-castling { padding: 4px 10px; }
 .position-tool { min-width: 0; aspect-ratio: 1; padding: 2px; border: 1px solid var(--app-border); border-radius: var(--app-radius-sm); background: transparent; cursor: pointer; }
 .position-tool[aria-pressed="true"] { border-color: var(--c-acc); background: color-mix(in srgb, var(--c-text) 10%, transparent); }
@@ -1455,7 +1458,7 @@ details.settings-column[open]::details-content { block-size: auto; }
      The buttons (“See the best move”…) stay stuck at the bottom of the bubble, visible even if the text scrolls. */
   .highlights-mode .position-coach .coach-bubble { display: flex; flex-wrap: wrap; align-items: center; align-content: flex-start; column-gap: 6px; }
   .highlights-mode .position-coach .coach-bubble > * { order: 2; flex: 0 1 100%; }
-  .highlights-mode .position-coach .coach-message:not(.plain) .coach-step-body { padding-left: 46px; }
+  .highlights-mode .position-coach .coach-message:not(.plain) :is(.coach-opening, .coach-step-body) { padding-left: 46px; }
   .highlights-mode .position-coach .coach-message { min-height: 0; max-height: 100%; }
   .highlights-mode .position-coach .coach-bubble { max-height: 100%; }
   .highlights-mode .position-coach .coach-engine, .highlights-mode .position-coach .coach-note-extra { font-size: var(--fs-s); line-height: 1.4; }
@@ -1621,7 +1624,7 @@ details.settings-column[open]::details-content { block-size: auto; }
   .game-review-layout .position-coach .coach-message:not(.plain) { --coach-gap: 12px; display: flex; align-items: flex-end; padding: 4px 2px 6px; margin-bottom: -2px; overflow: visible; }
   .game-review-layout .position-coach .coach-message:not(.plain) .coach-avatar { position: relative; inset: auto; flex: 0 0 auto; width: 68px; height: 68px; }
   .game-review-layout .position-coach .coach-message:not(.plain) .coach-bubble { flex: 1 1 0; min-width: 0; max-width: none; max-height: 100%; }
-  .game-review-layout .position-coach .coach-message:not(.plain) .coach-step-body { margin-left: 0; padding-left: 0; }
+  .game-review-layout .position-coach .coach-message:not(.plain) :is(.coach-opening, .coach-step-body) { margin-left: 0; padding-left: 0; }
 }
 @media (--phone) {
   /* The tab content shows the app background like the Games and Position tabs, not a full-width surface sheet. */
@@ -1926,7 +1929,8 @@ details.settings-column[open]::details-content { block-size: auto; }
   .review-layout.position-layout { --pos-tabs-h: 49px; --pos-tool-h: 44px; --pos-board-top: min(200px, calc(100dvh - 100vw - 121px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px))); }
   .review-layout.position-layout .review-live-workspace { position: relative; padding-top: calc(var(--pos-tabs-h) + 16px); }
   /* Exploration / Edit / Catalogue tabs: at the very top, in the same place in the three modes. */
-  .review-layout.position-layout.highlights-mode .review-live-workspace { overflow-clip-margin: max(28px, calc((100vw - var(--col-w)) / 2)); }
+  /* The column, narrower than the screen on a short phone, must not clip them (the screen-wide section still does). No `overflow-clip-margin`: not every engine has it. */
+  .review-layout.position-layout.highlights-mode.game-review-layout .review-live-workspace { overflow: visible; }
   .review-layout.position-layout.highlights-mode .review-live-workspace [role="tablist"] { left: calc((var(--col-w) - min(100vw, var(--col-max))) / 2); right: calc((var(--col-w) - min(100vw, var(--col-max))) / 2); }
   .review-layout.position-layout .review-live-workspace [role="tablist"] { position: absolute; top: 0; left: 0; right: 0; z-index: 3; margin: 0; grid-row: auto; }
   /* The tabs, their background and hairline run from one edge of the screen to the other, like Training's: same width even when the board's column is narrower (short phone). */
@@ -2299,9 +2303,19 @@ button.step-button:not(#_):disabled { opacity: .35; cursor: not-allowed; }
   .app-shell .review-layout.game-review-layout.review-spare.review-tab-coup .candidate-rank { display: none; }
   .app-shell .review-layout.game-review-layout.review-spare.review-tab-coup .candidate-head { display: flex; flex-direction: column; align-items: center; gap: 0; }
 }
-/* Mobile Position: the ☰ menu opens the bar, to the left of the move strip; the arrows stay on the right, in the same columns as in the Review. */
+/* Mobile Position: the ⋯ menu opens the bar, to the left of the move strip; the arrows stay on the right, in the same columns as in the Review. */
 @media (--phone) {
   .game-review-layout .review-live-controls.move-strip-bar > .position-menu { order: -2; }
+}
+/* Short phone: the column follows the board, narrower than the screen, which leaves the move strip a few pixels. The bar takes back the left margin, up to the screen's edge; the arrows do not move. */
+@media (max-width: 480px) and (orientation: portrait) {
+  .app-shell:has(.review-layout) .review-layout.highlights-mode .review-live-workspace .review-live-controls.move-strip-bar { width: auto; margin-left: calc((100% - 100vw) / 2); }
+  /* The Review's workspace clips what overflows the column (Position's already does not). */
+  .app-shell:has(.review-layout) .review-layout.game-review-layout .review-live-workspace { overflow: visible; }
+  /* Same for an exercise's button rows (free play, solved): without it the next arrow wraps onto a second line and the labels spill out. A row holding the move strip is left alone: its bar does this itself. */
+  .app-shell .exercise-panel-workspace .exercise-actions:is(.is-finished, :has(> .step-button)):not(:has(> .move-strip-bar)) { width: auto; margin-left: calc((100% - 100vw) / 2 + var(--edge, 8px)); }
+  /* The Catalogue has no board to follow: it takes the full width, like the Training home. */
+  .app-shell:has(.review-layout) .review-layout.position-layout.highlights-mode.catalogue-open { --board-reserve: 0px; }
 }
 /* Very small phone (320 px): Position's three variations in narrow columns, as in the Review. */
 @media (max-width: 340px) {
@@ -2429,7 +2443,10 @@ button.step-button:not(#_):disabled { opacity: .35; cursor: not-allowed; }
   .position-layout .review-live-player.bottom-player:has(> .position-palette) { border-radius: 0 0 var(--app-radius-lg) var(--app-radius-lg); }
   .review-live-player > .position-palette .position-tool > svg { height: 36px; }
   .review-live-player > .position-palette .position-tool > div { height: 36px !important; }
-  .review-live-player > .position-palette .position-tool { display: grid; place-items: center; }
+  .review-live-player > .position-palette .position-tool { display: grid; grid-template-columns: minmax(0, 1fr); place-items: center; }
+  /* A short phone narrows the column to its board: the pieces to place shrink to their slot instead of being cut off. */
+  .review-live-player > .position-palette .position-tool > svg { max-width: 100%; }
+  .review-live-player > .position-palette .position-tool > div { height: auto !important; width: min(36px, 100%) !important; }
 }
 /* Desktop: the previous / next arrows are side by side (as on phone), on the left; the counter or the current move comes after, the menu closes the row. Less mouse travel. */
 @media (--desktop) {
@@ -2673,9 +2690,9 @@ button.step-button:not(#_):disabled { opacity: .35; cursor: not-allowed; }
 }
 /* Timed puzzle on a phone: its counters hold in one row under the board, so that Galahad and the board stay where the other workshops have them. */
 @media (--phone) {
-  .exercise-panel-workspace .timed-session > .training-progress-metrics { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 6px; }
-  .exercise-panel-workspace .timed-session > .training-progress-metrics article { padding: 5px 8px; }
-  .exercise-panel-workspace .timed-session > .training-progress-metrics strong { margin-top: 0; font-size: var(--fs-l); }
+  .exercise-panel-workspace .timed-session > .training-progress-metrics { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: minmax(max-content, 1fr); gap: 4px; }
+  .exercise-panel-workspace .timed-session > .training-progress-metrics article { padding: 5px 3px; }
+  .exercise-panel-workspace .timed-session > .training-progress-metrics strong { margin-top: 0; font-size: var(--fs-l); white-space: nowrap; }
 }
 /* Phone: the Review has the player's banner (32 px) between Galahad and the board. Position and Exercise keep that band empty,
    so his head and bubble stay at the same height (and the board at the same place) from one screen to the other. */
@@ -2722,6 +2739,18 @@ button.step-button:not(#_):disabled { opacity: .35; cursor: not-allowed; }
   .app-shell .exercise-inspector-body:not(:has(.line-nav, .exercise-actions > .step-button)) > .session-identity > .trap-practice-bar { margin-bottom: 4px; }
   .app-shell :is(.game-review-layout, .position-moves, .exercise-panel-workspace) button:is([aria-keyshortcuts="ArrowLeft"], [aria-keyshortcuts="ArrowRight"], .line-nav-return) { height: var(--tap-l); }
 }
+/* Very short phone (320x568): the Review and Position house Galahad small in the corner of his bubble; the workshops do the same, in the same box, so that
+   neither he nor the board moves from one screen to another. The column only follows a narrow board there: the bubble takes the screen's width. */
+@media (--phone) and (orientation: portrait) and (max-height: 639.98px) {
+  .app-shell .review-layout.highlights-mode .review-live-workspace:has(.coach-chat) { overflow: visible; }
+  .app-shell .review-layout.highlights-mode .review-live-workspace .coach-chat { width: auto; margin-inline: calc((100% - 100vw) / 2); padding-inline: 8px; }
+  .app-shell .game-review-layout .position-coach > .coach-message { flex: 1 1 0; align-items: stretch; }
+  .app-shell .exercise-panel-workspace .review-live-workspace:has(.review-live-board-panel) .coach-chat { order: -4; flex: 0 0 calc(var(--board-top) - 36px); height: auto; min-height: 0; max-height: none; padding-block: 28px 8px; }
+  .app-shell .exercise-panel-workspace .coach-message:not(.plain) { position: relative; align-items: stretch; margin: 0; }
+  .app-shell .exercise-panel-workspace .coach-message:not(.plain) .coach-avatar { position: absolute; z-index: 1; top: 9px; left: 10px; width: 38px; height: 38px; margin: 0; }
+  .app-shell .exercise-panel-workspace .coach-message:not(.plain) .coach-tail { display: none; }
+  .app-shell .exercise-panel-workspace .coach-message:not(.plain) .coach-bubble { padding-left: 57px; }
+}
 
 .inspector-session-slot { display: contents; }
 /* A session's name beside the back button (phone only: the slot is filled there alone), on two short lines. */
@@ -2734,7 +2763,12 @@ button.step-button:not(#_):disabled { opacity: .35; cursor: not-allowed; }
 /* The series’ round badge then moves left of it. */
 .app-shell:has(.back-bar .heading-action) .exercise-panel-workspace .inspector-session { right: calc((100vw - var(--col-w, 100vw)) / 2 + var(--edge, 8px) + 30px); }
 /* A series’ round badge sits at the right end of the same band. */
-.app-shell:has(.inspector-session) .back-bar-title { margin-right: 108px; }
+.app-shell:has(.inspector-session) .back-bar .back-bar-title { margin-right: 120px; }
+/* Phone: on a short one the column is narrower than the screen, and the badge, placed from it, covered the session's name. It stays at the screen's edge, like Explore. */
+@media (max-width: 480px) and (orientation: portrait) {
+  .app-shell .exercise-panel-workspace .inspector-session { right: 8px; }
+  .app-shell:has(.back-bar .heading-action) .exercise-panel-workspace .inspector-session { right: 38px; }
+}
 .trap-heading > .heading-action { align-self: center; flex: none; margin-left: auto; }
 .back-bar-title > div { display: flex; flex: 1; flex-direction: column; min-width: 0; justify-content: center; height: 32px; line-height: 1.25; }
 .back-bar-title :is(h3, p) { overflow: hidden; margin: 0; text-overflow: ellipsis; white-space: nowrap; }

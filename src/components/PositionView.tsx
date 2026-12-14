@@ -9,7 +9,7 @@ import { ARROW_COLORS, checkSquareStyles, interactionSquareStyles, mergeSquareSt
 import { nextLineArrow } from "../lib/lineArrow";
 import { useLineEndMoves } from "../hooks/useLineEndMoves";
 import type { PromotionPiece } from "../lib/promotion";
-import { X, Eraser, Undo2, FlipVertical2, RotateCcw, Save, Trash2, Crown, Menu, Copy, Check, ClipboardPaste } from "lucide-react";
+import { X, Eraser, Undo2, FlipHorizontal2, RotateCcw, Save, Trash2, Crown, MoreHorizontal, Copy, Check, ClipboardPaste } from "lucide-react";
 import { Chessboard, ChessboardProvider, SparePiece, type ChessboardOptions } from "react-chessboard";
 import CandidateExplorer from "./review/CandidateExplorer";
 import LineNavBar from "./review/LineNavBar";
@@ -69,7 +69,7 @@ const session = positionSession;
 
 /** Editor and Stockfish analysis of an isolated position: pieces placed by hand or pasted FEN, three best variations. */
 export default function PositionView({ depth, playBoardSound }: PositionViewProps) {
-  const { showTips, coachStyle, pieceTheme, bestLines } = useSettings();
+  const { showTips, coachStyle, pieceTheme, bestLines, opponentMoves: commentsOpponent } = useSettings();
   const { t, language } = useI18n();
   const [text, setText] = useState(session.text);
   const [flipped, setFlipped] = useState(session.flipped);
@@ -90,6 +90,8 @@ export default function PositionView({ depth, playBoardSound }: PositionViewProp
   const [playing, setPlaying] = useState(session.playing);
   /** Last move played on the board (outside variations), commented by Galahad as long as the displayed position is the one after that move. */
   const [lastPlayed, setLastPlayed] = useState<{ fenBefore: string; fenAfter: string; uci: string } | null>(null);
+  /** Position reached by the last move played by hand along a variation (`lastPlayed` covers a move played outside them). */
+  const [handFen, setHandFen] = useState<string | null>(null);
   // Analysis, variations and Galahad exist only in exploration; editing only places pieces.
   const analysing = analysisOn && playing;
   Object.assign(session, { text, flipped, tool, lastPiece, analysing: analysisOn, loadedId, playing, view });
@@ -106,6 +108,8 @@ export default function PositionView({ depth, playBoardSound }: PositionViewProp
   const candidates = useCandidateLines({ fen: fen ?? START_FEN, depth, enabled: fen !== null && analysing, resetKey: fen, playBoardSound, count: bestLines });
   const { history, setHistory, redoState, setRedo, redo, moveLine, jumpTo } = usePositionHistory({ fen, playing, exitLine: candidates.exitLine, setText, initial: session.history, initialRedo: session.redo });
   Object.assign(session, { history, redo: redoState });
+  // Once that position is left, a variation that goes through it again is browsed, not played.
+  useEffect(() => setHandFen((old) => (old === candidates.lineFen ? old : null)), [candidates.lineFen]);
   // Verdicts of the moves judged on the board: the table keeps their badge once the move is passed.
   const [verdicts, setVerdicts] = useState(session.verdicts);
   Object.assign(session, { verdicts });
@@ -117,21 +121,25 @@ export default function PositionView({ depth, playBoardSound }: PositionViewProp
   const orientation = flipped ? "black" : "white";
   /** Side shown at the top of the board; captured pieces are deduced from the position (exploration only: in editing, the position is free). */
   const topColor = flipped ? "w" : "b";
+  /** The player sits at the bottom of the board: Galahad keeps that side whoever is to move. */
+  const playerColor = flipped ? "b" : "w";
   const shownCaptured = useMemo(() => (playing ? capturedPiecesFromFen(shownFen) : { w: [], b: [] }), [shownFen, playing]);
   const playedNow = analysing && playing && lastPlayed && lastPlayed.fenAfter === fen && (candidates.selected === null || candidates.ply === 0) ? lastPlayed : null;
   const reference = useReferenceEval(playedNow?.fenBefore ?? null, depth);
+  // A move of the other side is commented as the opponent's, as in the Review.
+  const commented = useMemo(() => playedNow && { ...playedNow, byOpponent: playedNow.fenBefore.split(" ")[1] !== playerColor }, [playedNow, playerColor]);
   const coachInfo = usePositionCoach({
     reference,
     fen: analysing && fen ? fen : "",
     lines: analysing && fen ? candidates.lines : [],
     selected: candidates.selected,
     ply: candidates.ply,
-    played: playedNow,
-    playerColor: orientation === "white" ? "w" : "b",
+    played: commented,
+    playerColor,
   });
   // Square of the mated king of the displayed position (“#” badge like the Review's verdicts).
   const matedKing = useMemo(() => matedKingSquare(shownFen), [shownFen]);
-  const mateReaction = useMateReaction(Boolean(matedKing) && playing, shownFen, orientation === "white" ? "w" : "b");
+  const mateReaction = useMateReaction(Boolean(matedKing) && playing, shownFen, playerColor);
 
   const editable = !candidates.lineFen;
   const current: FenParts = parts ?? parseFenParts(EMPTY_FEN)!;
@@ -229,11 +237,13 @@ export default function PositionView({ depth, playBoardSound }: PositionViewProp
       const firstMove = onOpenLine || (selected !== null && ply > 0) ? -1 : lines.findIndex((line) => line.pv[0] === uci);
       if (onOpenLine || firstMove >= 0) {
         showLine(onOpenLine ? selected : firstMove, onOpenLine ? ply + 1 : 1);
+        setHandFen(chess.fen());
         return true;
       }
       // From the starting position, a move outside the variations becomes one more line, computed then explorable.
       if (lines.length > 0 && !candidates.lineFen) {
         candidates.playExtra(uci, chess.fen());
+        setHandFen(chess.fen());
         return true;
       }
       // Otherwise we leave the variation and the game continues from the position played.
@@ -435,7 +445,7 @@ export default function PositionView({ depth, playBoardSound }: PositionViewProp
   };
 
   /** Menu of the play bar (analysis, Galahad, Restart, Flip), the same under “Previous / Next” and under the variation navigation. */
-  const menu = <PopupMenu className="position-menu" triggerClassName="position-icon-button" icon={<Menu size={18} aria-hidden="true" />} label="Menu" title={t("position.menuTitle")}>{(closeMenu) => <>
+  const menu = <PopupMenu className="position-menu" triggerClassName="position-icon-button" icon={<MoreHorizontal size={18} aria-hidden="true" />} label="Menu" title={t("position.menuTitle")}>{(closeMenu) => <>
     <label className="popup-menu-item">
       <input type="checkbox" className="switch" checked={analysisOn} onChange={(event) => setAnalysing(event.target.checked)} />
       {t("position.analysis")}
@@ -446,7 +456,7 @@ export default function PositionView({ depth, playBoardSound }: PositionViewProp
     </label>
     {/* Return to the starting position: the open catalogue one, the one opened from another screen (the moves that led to it stay), otherwise the first of the line played (undone moves included, erased). */}
     <button type="button" className="popup-menu-item" onClick={() => { restart(); closeMenu(); }}><RotateCcw size={16} aria-hidden="true" />{t("position.restart")}</button>
-    <button type="button" className="popup-menu-item" onClick={() => { setFlipped((value) => !value); closeMenu(); }}><FlipVertical2 size={16} aria-hidden="true" />{t("position.flip")}</button>
+    <button type="button" className="popup-menu-item" onClick={() => { setFlipped((value) => !value); closeMenu(); }}><FlipHorizontal2 size={16} aria-hidden="true" />{t("position.flip")}</button>
     <button type="button" className="popup-menu-item" onClick={() => copyToClipboard("pgn", closeMenu)}>{copied === "pgn" ? <Check size={16} aria-hidden="true" /> : <Copy size={16} aria-hidden="true" />}{copied === "pgn" ? t("position.copied") : t("position.copyLine")}</button>
     <button type="button" className="popup-menu-item" onClick={() => { setPasting(""); closeMenu(); }}><ClipboardPaste size={16} aria-hidden="true" />{t("position.pasteLine")}</button>
     <button type="button" className="popup-menu-item" onClick={() => copyToClipboard("fen", closeMenu)}>{copied === "fen" ? <Check size={16} aria-hidden="true" /> : <Copy size={16} aria-hidden="true" />}{copied === "fen" ? t("position.copied") : t("position.copyFen")}</button>
@@ -507,14 +517,14 @@ export default function PositionView({ depth, playBoardSound }: PositionViewProp
     </button>
   );
   const editMenu = (
-    <PopupMenu className="position-menu" triggerClassName="position-icon-button" icon={<Menu size={18} aria-hidden="true" />} label="Menu" title={t("position.actionsTitle")}>{(closeMenu) => <>
+    <PopupMenu className="position-menu" triggerClassName="position-icon-button" icon={<MoreHorizontal size={18} aria-hidden="true" />} label="Menu" title={t("position.actionsTitle")}>{(closeMenu) => <>
       <label className="popup-menu-item">
         <input type="checkbox" className="switch" checked={current.turn === "b"} onChange={(event) => update({ ...current, turn: event.target.checked ? "b" : "w" })} />
         {t("position.blackToMove")}
       </label>
       <button type="button" className="popup-menu-item" onClick={() => { setText(START_FEN); closeMenu(); }}><Crown size={16} aria-hidden="true" />{t("position.startPosition")}</button>
       <button type="button" className="popup-menu-item" onClick={() => { update(clearBoard(current)); closeMenu(); }}><Trash2 size={16} aria-hidden="true" />{t("position.clearBoard")}</button>
-      <button type="button" className="popup-menu-item" onClick={() => { setFlipped((value) => !value); closeMenu(); }}><FlipVertical2 size={16} aria-hidden="true" />{t("position.flip")}</button>
+      <button type="button" className="popup-menu-item" onClick={() => { setFlipped((value) => !value); closeMenu(); }}><FlipHorizontal2 size={16} aria-hidden="true" />{t("position.flip")}</button>
       <button type="button" className="popup-menu-item" disabled={!fen} onClick={() => { setView("catalogue"); closeMenu(); }}><Save size={16} aria-hidden="true" />{t("position.saveToCatalogue")}</button>
       <div className="position-castling" role="group" aria-label={t("position.castlingLabel")}>
         {CASTLING_RIGHTS.map(({ right }) => (
@@ -670,7 +680,7 @@ export default function PositionView({ depth, playBoardSound }: PositionViewProp
                 {analysing && <CandidateExplorer fen={fen ?? START_FEN} candidates={candidates} onBeforeStart={stepBeforeVariant} onAfterEnd={continueLine} />}
                 {/* Without Galahad: the opening name is written in his place (above the board). */}
                 {openingInSlot && <p className="position-opening position-opening-slot">{gameOpening}</p>}
-                {coachShown && <LifeReactionContext.Provider value={mateReaction}><PositionCoach info={coachInfo} thinking={candidates.loading} idle coachStyle={coachStyle} white={(fen ?? START_FEN).split(" ")[1] === "w"} avatarAction={avatarAction} opening={openingByCoach ? gameOpening : null} tablebase={playedNow ? { fen: playedNow.fenBefore, playedUci: playedNow.uci } : { fen: fen ?? START_FEN }} /></LifeReactionContext.Provider>}
+                {coachShown && <LifeReactionContext.Provider value={mateReaction}><PositionCoach info={coachInfo} thinking={candidates.loading} idle coachStyle={coachStyle} white={playerColor === "w"} avatarAction={avatarAction} silent={!commentsOpponent && (playedNow !== null || (handFen !== null && handFen === candidates.lineFen))} opening={openingByCoach ? gameOpening : null} tablebase={playedNow ? { fen: playedNow.fenBefore, playedUci: playedNow.uci } : { fen: fen ?? START_FEN }} /></LifeReactionContext.Provider>}
                   </>
                 )}
                 </>

@@ -5,6 +5,7 @@ import { lucenaBridge, philidorDefence } from "./rookEndings";
 import { freesBishop, opensForBishop } from "./minorEndings";
 import { phasesForMoves } from "./phases";
 import type { ReviewMove } from "./types";
+import { L } from "./hints/core";
 
 const fromCentre = (square: string) => Math.max(Math.abs(square.charCodeAt(0) - 100.5), Math.abs(Number(square[1]) - 4.5));
 
@@ -59,46 +60,56 @@ export function endgamePrinciple(moves: ReviewMove[], index: number, faulty: boo
   const bestSquare = squareRule(move.fenBefore, move.bestUci);
   if (bestSquare && !squareRule(move.fenBefore, move.uci)) {
     return { id: "square-rule", text: bestSquare.kind === "outrun"
-      ? `Finale : règle du carré, ${best.san} laissait le roi adverse hors du carré de ton pion passé. Il ne pouvait plus le rattraper.`
-      : `Finale : règle du carré, ${best.san} faisait entrer ton roi dans le carré du pion passé adverse ${bestSquare.pawn}. Il pouvait encore le rattraper.` };
+      ? L(`Finale : règle du carré, ${best.san} laissait le roi adverse hors du carré de ton pion passé. Il ne pouvait plus le rattraper.`,
+        `Endgame: rule of the square, ${best.san} left the enemy king outside the square of your passed pawn. It could no longer catch it.`)
+      : L(`Finale : règle du carré, ${best.san} faisait entrer ton roi dans le carré du pion passé adverse ${bestSquare.pawn}. Il pouvait encore le rattraper.`,
+        `Endgame: rule of the square, ${best.san} brought your king into the square of the enemy passed pawn on ${bestSquare.pawn}. It could still catch it.`) };
   }
 
   // Opposition, in king and pawn endgames.
   if (takesOpposition(move.fenBefore, move.bestUci) && !takesOpposition(move.fenBefore, move.uci)) {
-    return { id: "opposition", text: `Finale : l'opposition compte, ${best.san} mettait ton roi face au sien, une case entre eux. C'est à lui de jouer, il doit céder le passage.` };
+    return { id: "opposition", text: L(`Finale : l'opposition compte, ${best.san} mettait ton roi face au sien, une case entre eux. C'est à lui de jouer, il doit céder le passage.`,
+      `Endgame: the opposition matters, ${best.san} put your king facing theirs, one square between them. With them to move, their king has to give way.`) };
   }
 
   // One-pawn rook endgame: the Lucena bridge (pawn's side), the Philidor defence (lone king's side).
   if (lucenaBridge(move.fenBefore, move.bestUci) && !lucenaBridge(move.fenBefore, move.uci)) {
-    return { id: "lucena", text: `Finale de tours : position de Lucena, ${best.san} construisait un pont avec la tour sur la 4e rangée. Le roi sort alors à l'abri des échecs.` };
+    return { id: "lucena", text: L(`Finale de tours : position de Lucena, ${best.san} construisait un pont avec la tour sur la 4e rangée. Le roi sort alors à l'abri des échecs.`,
+      `Rook endgame: Lucena position, ${best.san} built a bridge with the rook on the fourth rank. The king then comes out, sheltered from checks.`) };
   }
   if (philidorDefence(move.fenBefore, move.bestUci) && !philidorDefence(move.fenBefore, move.uci)) {
-    return { id: "philidor", text: `Finale de tours : défense de Philidor, ${best.san} plaçait ta tour sur ta 3e rangée. Le roi adverse ne pouvait plus avancer.` };
+    return { id: "philidor", text: L(`Finale de tours : défense de Philidor, ${best.san} plaçait ta tour sur ta 3e rangée. Le roi adverse ne pouvait plus avancer.`,
+      `Rook endgame: Philidor defence, ${best.san} put your rook on your third rank. The enemy king could no longer advance.`) };
   }
 
   // A passed pawn weighs heavily in an endgame: the best move pushed it.
   const pushes = (applied: Applied) => applied.piece === "p" && mine.includes(applied.from as Square);
-  if (pushes(best) && !pushes(played)) return { id: "passed-pawn", text: `Finale : un pion passé pèse lourd, ${best.san} poussait ton pion ${best.from}. Plus il avance, plus il gêne l'adversaire.` };
+  if (pushes(best) && !pushes(played)) return { id: "passed-pawn", text: L(`Finale : un pion passé pèse lourd, ${best.san} poussait ton pion ${best.from}. Plus il avance, plus il gêne l'adversaire.`,
+    `Endgame: a passed pawn weighs heavily, ${best.san} pushed your ${best.from} pawn. The further it goes, the more it ties your opponent down.`) };
 
   // Tarrasch rule.
   const behind = (applied: Applied) => (applied.piece === "r" ? rookBehindPassedPawn(applied.after, applied.to) : null);
   const pawn = behind(best);
   if (pawn && !behind(played)) {
-    const whose = mine.includes(pawn) ? "ton pion passé" : "le pion passé adverse";
-    return { id: "tarrasch", text: `Finale : la tour se place derrière les pions passés (règle de Tarrasch), ${best.san} la mettait derrière ${whose} ${pawn}. Derrière un pion passé, la tour garde toute sa portée.` };
+    const whose = mine.includes(pawn) ? L("ton pion passé", "your passed pawn") : L("le pion passé adverse", "the enemy passed pawn");
+    return { id: "tarrasch", text: L(`Finale : la tour se place derrière les pions passés (règle de Tarrasch), ${best.san} la mettait derrière ${whose} ${pawn}. Derrière un pion passé, la tour garde toute sa portée.`,
+      `Endgame: rooks belong behind passed pawns (Tarrasch rule), ${best.san} put yours behind ${whose} on ${pawn}. Behind a passed pawn, a rook keeps its full range.`) };
   }
 
   // Bishop against knight: pawns off the bishop's colour, open play.
   if (freesBishop(move.fenBefore, move.bestUci) && !freesBishop(move.fenBefore, move.uci)) {
-    return { id: "bad-bishop", text: `Finale fou contre cavalier : tes pions sur la couleur du fou le gênent, ${best.san} en faisait changer un de couleur. Le fou retrouve de l'air.` };
+    return { id: "bad-bishop", text: L(`Finale fou contre cavalier : tes pions sur la couleur du fou le gênent, ${best.san} en faisait changer un de couleur. Le fou retrouve de l'air.`,
+      `Bishop against knight endgame: your pawns on the bishop's colour get in its way, ${best.san} moved one of them off it. The bishop breathes again.`) };
   }
   if (opensForBishop(move.fenBefore, move.bestUci) && !opensForBishop(move.fenBefore, move.uci)) {
-    return { id: "bishop-open", text: `Finale fou contre cavalier : le jeu ouvert avantage le fou, ${best.san} ouvrait la position. Le fou voit loin, le cavalier avance case par case.` };
+    return { id: "bishop-open", text: L(`Finale fou contre cavalier : le jeu ouvert avantage le fou, ${best.san} ouvrait la position. Le fou voit loin, le cavalier avance case par case.`,
+      `Bishop against knight endgame: open play favours the bishop, ${best.san} opened the position. The bishop sees far, the knight advances square by square.`) };
   }
 
   // King activity, only without queens: with them, a king that advances exposes itself.
   const queens = new Chess(move.fenBefore).board().flat().some((square) => square?.type === "q");
   const centralises = (applied: Applied) => applied.piece === "k" && fromCentre(applied.to) < fromCentre(applied.from);
-  if (!queens && centralises(best) && !centralises(played)) return { id: "king-activity", text: `Finale : sans dames, le roi peut s'activer, ${best.san} le rapprochait du centre. Moins exposé, il aide tes pions.` };
+  if (!queens && centralises(best) && !centralises(played)) return { id: "king-activity", text: L(`Finale : sans dames, le roi peut s'activer, ${best.san} le rapprochait du centre. Moins exposé, il aide tes pions.`,
+      `Endgame: without queens the king can become active, ${best.san} brought it closer to the centre. Less exposed, it supports your pawns.`) };
   return null;
 }

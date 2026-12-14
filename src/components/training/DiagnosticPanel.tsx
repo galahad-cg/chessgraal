@@ -35,7 +35,7 @@ function trendSentence(diagnosis: Diagnosis): string | null {
   const previous = formatNumber(trend.previous.severePerGame);
   if (trend.direction === "better") return L(`Tes grosses erreurs reculent : ${recent} par partie, contre ${previous} avant.`, `Your big mistakes are going down: ${recent} per game, against ${previous} before.`);
   if (trend.direction === "worse") return L(`Tes grosses erreurs augmentent : ${recent} par partie, contre ${previous} avant.`, `Your big mistakes are going up: ${recent} per game, against ${previous} before.`);
-  return L(`Stable : ${recent} grosses erreurs par partie.`, `Steady: ${recent} big mistakes per game.`);
+  return L(`Stable : ${recent} grosse(s) erreur(s) par partie.`, `Steady: ${recent} big mistake(s) per game.`);
 }
 
 export default function DiagnosticPanel({ diagnosis, busy, openingCost = null, theoryExit = null, endgameCost = null, trainCount = 0, onTrain, onOpenMove, views = [] }: Props) {

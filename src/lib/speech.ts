@@ -201,7 +201,7 @@ export function listPhoneVoices(): Promise<PhoneVoice[]> {
 function sayWithSystem(text: string, voice: number | undefined): Promise<void> {
   if (ANDROID) return TextToSpeech.speak({ text, lang: voiceLanguage().tag, rate: NATIVE_RATE, pitch: 1, volume: 1, queueStrategy: 1, ...(voice === undefined ? {} : { voice }) });
   return new Promise((resolve, reject) => {
-    if (typeof speechSynthesis === "undefined") return reject(new Error("Pas de synthèse vocale"));
+    if (typeof speechSynthesis === "undefined") return reject(new Error("No speech synthesis"));
     const utterance = new SpeechSynthesisUtterance(text);
     utterance.lang = voiceLanguage().tag;
     utterance.rate = NATIVE_RATE;

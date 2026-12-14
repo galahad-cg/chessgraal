@@ -32,7 +32,7 @@ export default function LibrarySummary({
           <>
             <div className="library-stat">
               <span className="library-stat-label">{L('Bilan', 'Record')}</span>
-              <strong className="library-record" aria-label={L(`${overall.win} victoires, ${overall.loss} défaites, ${overall.draw} nulles`, `${overall.win} wins, ${overall.loss} losses, ${overall.draw} draws`)}>
+              <strong className="library-record" aria-label={L(`${overall.win} victoire(s), ${overall.loss} défaite(s), ${overall.draw} nulle(s)`, `${overall.win} win(s), ${overall.loss} loss(es), ${overall.draw} draw(s)`)}>
                 <b className="is-win">{overall.win} {letter.win}</b><b className="is-loss">{overall.loss} {letter.loss}</b><b>{overall.draw} {letter.draw}</b>
               </strong>
               <div className="library-record-bar" aria-hidden="true">

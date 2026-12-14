@@ -1,5 +1,6 @@
 import { cleanup, fireEvent, render } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import PositionCoach, { type PositionCoachInfo } from "../components/PositionCoach";
 import { CoachBubble, moodForVerdict, opponentReaction, silentReaction, toneForVerdict } from "../components/training/ExerciseFeedback";
 
 afterEach(cleanup);
@@ -53,6 +54,26 @@ describe("humeur de Galahad selon la classe du coup", () => {
     expect(container.querySelector(".coach-message.silent .coach-avatar")?.getAttribute("data-mood")).toBe("happy");
     expect(container.querySelector(".coach-message.silent .coach-bubble .coach-typing")).not.toBeNull();
     expect(container.textContent).not.toContain("Texte.");
+  });
+
+  // A move played along a Stockfish line is described by the line (`step`), not by `playedText`.
+  const lineMove = (opponentMoves: boolean, verdict: string) => ({
+    index: 0, step: 1, opponentMoves, playedByOpponent: false, mateIn: null, playedText: null, gapText: null, first: "Prend un pion.", reply: null, moveUci: null, replyUci: null, marks: [], verdict, verdictUci: null,
+  }) as unknown as PositionCoachInfo;
+  const avatarOf = (info: PositionCoachInfo, silent = false) => {
+    const { container } = render(<PositionCoach info={info} coachStyle="merlin" white silent={silent} />);
+    return { mood: container.querySelector(".coach-avatar")?.getAttribute("data-mood"), muted: container.querySelector(".coach-message.silent") !== null };
+  };
+
+  it.each([
+    [false, "blunder", false, { mood: "furious", muted: false }],
+    [true, "blunder", false, { mood: "happy", muted: false }],
+    [true, "best", false, { mood: "neutral", muted: false }],
+    [false, "best", true, { mood: "happy", muted: false }],
+    [true, "mistake", true, { mood: "neutral", muted: true }],
+    [true, "blunder", true, { mood: "happy", muted: true }],
+  ])("coup joué dans une variante (adversaire : %s, %s, non commenté : %s)", (opponentMoves, verdict, silent, expected) => {
+    expect(avatarOf(lineMove(opponentMoves, verdict), silent)).toEqual(expected);
   });
 
   it("garde l'humeur imposée (l'exercice la choisit lui-même)", () => {

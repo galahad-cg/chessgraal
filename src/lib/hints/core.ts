@@ -4,7 +4,7 @@ import { applyUci, parseUci } from "../exerciseSequence";
 
 export { parseUci };
 import { legalCaptureSquares, legalCapturesOn } from "../legalMoves";
-import { getActiveLanguage } from "../../i18n";
+import { agree, getActiveLanguage } from "../../i18n";
 
 /**
  * Progressive hints of an exercise: threat, motif, then line (specification §5), and explanation of the
@@ -19,7 +19,7 @@ import { getActiveLanguage } from "../../i18n";
  */
 export const inFrench = () => getActiveLanguage() === "fr";
 
-export const L = (fr: string, en: string): string => (inFrench() ? fr : en);
+export const L = (fr: string, en: string): string => (inFrench() ? agree(fr, "fr") : agree(en, "en"));
 
 type PieceKey = "p" | "n" | "b" | "r" | "q" | "k";
 

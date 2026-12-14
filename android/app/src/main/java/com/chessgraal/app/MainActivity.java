@@ -18,6 +18,10 @@ public class MainActivity extends BridgeActivity {
     public void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         EdgeToEdge.enable(this);
+        // Under 360 dp, index.html lays the app out at 360 px: a WebView ignores a viewport width by default.
+        if (getResources().getConfiguration().smallestScreenWidthDp < 360) {
+            bridge.getWebView().getSettings().setUseWideViewPort(true);
+        }
         // Enregistré après celui de Capacitor, donc prioritaire : l'historique de la page (onglets, Bilan) reste remonté
         // comme avant ; seul le dernier Retour, qui quittait l'application d'un coup, demande une confirmation.
         getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {

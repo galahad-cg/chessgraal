@@ -1,6 +1,7 @@
 import { moveExpectedLoss, sideAccuracy } from "./accuracy";
 import { classifyMove, keptMateClassification } from "./exploration";
 import type { ReviewMove, ReviewResult } from "./types";
+import { L } from "./hints/core";
 
 const KEY = "chessgraal-analyses";
 
@@ -240,7 +241,7 @@ export function hasValidAnalysis(gameId: string): boolean {
 export function saveAnalysis(entry: StoredAnalysis): void {
   if (!isValidReview(entry.review)) {
     throw new Error(
-      "Impossible de sauvegarder une analyse incomplète.",
+      L("Impossible de sauvegarder une analyse incomplète.", "Cannot save an incomplete analysis."),
     );
   }
 

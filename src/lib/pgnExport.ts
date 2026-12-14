@@ -1,5 +1,6 @@
 import { classificationLabel } from "./reviewFormat";
 import type { MoveClass, ReviewMove, ReviewResult } from "./types";
+import { L } from "./hints/core";
 
 /** Standard NAG annotations (PGN) for the classes that have one. */
 const NAGS: Partial<Record<MoveClass, string>> = {
@@ -33,7 +34,7 @@ function comment(move: ReviewMove, whitePov: number | undefined, note: string | 
   if (SHOWN_CLASSES.includes(move.classification)) {
     let text = classificationLabel(move.classification);
     if (move.bestSan && move.bestSan !== move.san && move.classification !== "brilliant" && move.classification !== "great") {
-      text += `, meilleur coup : ${move.bestSan}`;
+      text += L(`, meilleur coup : ${move.bestSan}`, `, best move: ${move.bestSan}`);
     }
     parts.push(text);
   }

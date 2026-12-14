@@ -222,7 +222,7 @@ allowDragging: userTurn,
   const frame = "theme-exercises calc-session trap-session timed-session";
   // Exploration only once the run is over: during it the clock runs, and Stockfish would give the answer.
   const heading = (
-    <SessionHeading title={L("Contre la montre", "Puzzle rush")} subtitle={L(`${TIMED_DURATION_MS / 60_000} min · ${TIMED_MAX_ERRORS} erreurs permises · classement inchangé`, `${TIMED_DURATION_MS / 60_000} min · ${TIMED_MAX_ERRORS} mistakes allowed · rating unchanged`)} action={run?.end ? <ExploreButton fen={fen} orientation={orientation} past={past} /> : undefined} />
+    <SessionHeading title={L("Contre la montre", "Puzzle rush")} subtitle={L(`${TIMED_DURATION_MS / 60_000} min · ${TIMED_MAX_ERRORS} erreurs · classement inchangé`, `${TIMED_DURATION_MS / 60_000} min · ${TIMED_MAX_ERRORS} mistakes · rating unchanged`)} action={run?.end ? <ExploreButton fen={fen} orientation={orientation} past={past} /> : undefined} />
   );
 
   if (!run) {
@@ -243,7 +243,7 @@ allowDragging: userTurn,
         <DrillStage stage={stage} board={board} fen={fen} orientation={orientation} />
         {heading}
         <CoachSays
-          text={`${why} ${L(`${run.score} problème${run.score > 1 ? "s" : ""} résolu${run.score > 1 ? "s" : ""}.`, `${run.score} puzzle${run.score > 1 ? "s" : ""} solved.`)}${isRecord ? L(" Nouveau record !", " New record!") : ""}`}
+          text={`${why} ${L(`${run.score} problème(s) résolu(s).`, `${run.score} puzzle(s) solved.`)}${isRecord ? L(" Nouveau record !", " New record!") : ""}`}
           tone={isRecord ? "success" : "neutral"}
           mood={isRecord ? "happy" : "neutral"}
         />

@@ -2,6 +2,7 @@
 import { phasesForMoves } from "./phases";
 import { getDefaultPlayer } from "./defaultPlayer";
 import type { AnalysisInput, GameInput, GameResult, PlayerGameSample, PlayerMove } from "./diagnosticTypes";
+import { L } from "./hints/core";
 
 /* ------------------------------------------------------------------ collection of the player's games */
 
@@ -95,7 +96,7 @@ export function collectPlayerSamples(
     const playedAt = parsePgnTimestamp(headers);
     samples.push({
       gameId: analysis.gameId,
-      label: `${white || "Blancs"} - ${black || "Noirs"}`,
+      label: `${white || L("Blancs", "White")} - ${black || L("Noirs", "Black")}`,
       color,
       result: resultForColor(headers.Result || game?.result, color),
       playedAt,
