@@ -1,15 +1,16 @@
 // Drives Chessgraal: imports a PGN, analyses it, opens training, plays a move and takes screenshots.
-// Usage: [PW_DIR=<folder with playwright>] node driver.mjs [--url http://localhost:5199/] [--play d6e5] [--out folder]
+// Usage: [PW_DIR=<folder with playwright>] node driver.mjs [--url <default: port.mjs>] [--play d6e5] [--out folder]
 import { createRequire } from "node:module";
 import { readFileSync, mkdirSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { launchQuietBrowser } from "./quiet.mjs";
+import { devPort } from "./port.mjs";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const { chromium } = createRequire(join(process.env.PW_DIR ?? process.cwd(), "/"))("playwright");
 const arg = (name, fallback) => { const i = process.argv.indexOf(`--${name}`); return i > 0 ? process.argv[i + 1] : fallback; };
-const url = arg("url", "http://localhost:5199/");
+const url = arg("url", `http://localhost:${devPort}/`);
 const play = arg("play", "d6e5"); // move to play, squares "d6e5"; "" to play nothing
 const pgn = arg("pgn", "legall.pgn");
 const player = arg("player", "Adv");

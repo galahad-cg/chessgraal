@@ -1,18 +1,19 @@
 // Cross-screen alignment audit: measures the same anchors on Review, Position and Exercise, at desktop and phone size,
 // and prints every anchor that moves from one screen to another. Usage (vite already running):
-//   node .claude/skills/screen-coherence/audit.mjs [--port 5199] [--out <folder>] [--only desktop|wide|tablet|mobile|short, se|small|upright|upright-big] [--extra name=css,name2=css2] [--engine webkit]
+//   node .claude/skills/screen-coherence/audit.mjs [--port <default: port.mjs>] [--out <folder>] [--only desktop|wide|tablet|mobile|short, se|small|upright|upright-big] [--extra name=css,name2=css2] [--engine webkit]
 // --engine webkit is the iPhone's engine: it runs the `mobile` format only, unless --only says otherwise.
 import { createRequire } from "node:module";
 import { readFileSync, mkdirSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { dirname, resolve } from "node:path";
 import { launchQuietBrowser } from "../run-chessgraal/quiet.mjs";
+import { devPort } from "../run-chessgraal/port.mjs";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const root = resolve(here, "../../..");
 const playwright = createRequire(root + "/")("playwright");
 const arg = (name, def) => { const i = process.argv.indexOf(`--${name}`); return i > 0 ? process.argv[i + 1] : def; };
-const port = arg("port", "5199");
+const port = arg("port", String(devPort));
 const out = resolve(arg("out", resolve(root, ".claude/skills/screen-coherence/out")));
 const engine = arg("engine", "chromium");
 const isChromium = engine === "chromium";

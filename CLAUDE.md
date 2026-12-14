@@ -24,6 +24,7 @@ Several threads work on this repository at once: any task that modifies files ru
 - Run `npm ci` inside a worktree only if its task changes dependencies or runs `scripts/build-endgames.mjs`. When a pull in the main folder changes `package-lock.json`, run `npm ci` there.
 - Reference package files by name (`url("@fontsource-variable/…")`), never `../node_modules/…`: a worktree has none, and the build silently leaves the file out.
 - Never run checkout, stash, reset or `git add -A` in the main folder, and never touch another thread's worktree.
+- A test server takes the working copy's own port (`npx vite --port $(node .claude/skills/run-chessgraal/port.mjs) --strictPort`, the skills' default): never a fixed port, never another thread's server.
 - The automatic `tsc` hook checks the session's project folder: in a worktree you created yourself, run `npx tsc -b` there.
 - End of a task: commit, `git fetch origin`, `git rebase origin/dev`, verify, `git push origin HEAD:dev` (never `main` unless asked).
 - Then, if the main folder is clean and on `dev`, `git pull --ff-only` there (otherwise say so), and remove the worktree and branch you created for the task. "Filename too long": `Remove-Item -Recurse -Force -LiteralPath '\\?\<full path>'`, then `git worktree prune`.

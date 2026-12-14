@@ -7,18 +7,19 @@ Goal: switching from one screen to another must never move an element that is th
 
 ## 1. Measure (never judge by eye)
 ```bash
-(npx vite --port 5199 > /tmp/vite.log 2>&1 &); sleep 6
+PORT=$(node .claude/skills/run-chessgraal/port.mjs)   # this working copy's own port
+(npx vite --port $PORT --strictPort > /tmp/vite-$PORT.log 2>&1 &); sleep 6
 node .claude/skills/screen-coherence/audit.mjs            # desktop 1280x900 and 1920x910 + landscape tablet 1180x820 (touch) + phone 393x852 + short phone 411x782
 node .claude/skills/screen-coherence/audit.mjs --only mobile --extra moveStrip=.move-strip-bar
 node .claude/skills/screen-coherence/audit.mjs --engine webkit   # the iPhone's engine, `mobile` format only, about 1.5 min
 ```
 Run the WebKit line too after a phone layout change (once: `npx playwright install webkit`). Its captures are named `webkit-mobile-*.png`.
 It imports `legall.pgn`, analyses it, opens Review, Position and Exercise (strict comparison) plus a trap session (start, wrong move, mate, discovery; the opponent held to the main line), an opening session and a timed puzzle run, and prints one line per anchor (board, avatar, bubble, eval bar, session count, inspector, tabs) with its rectangle on each screen. `<-- DRIFT` = the anchor moves between screens; `!!` = horizontal overflow, a phone board that is not centred, a session button hidden under the bottom navigation, or (phones) Galahad's inset from the board edge in a workshop that differs from Review. Screenshots go to `.claude/skills/screen-coherence/out/` (ignored by git): **read them**, numbers do not show a double border or a cramped layout.
-Add the anchors of the screen being worked on with `--extra name=css` (or in `ANCHORS` if it is permanent). Kill vite at the end: `Get-NetTCPConnection -LocalPort 5199 -State Listen | % { Stop-Process -Id $_.OwningProcess -Force }`.
+Add the anchors of the screen being worked on with `--extra name=css` (or in `ANCHORS` if it is permanent). Kill vite at the end: `Get-NetTCPConnection -LocalPort (node .claude/skills/run-chessgraal/port.mjs) -State Listen | % { Stop-Process -Id $_.OwningProcess -Force }`.
 
 Expected differences, not drift: the bubble's top/height (it is bottom aligned and follows its text), the session count (exercise only), the Review's player banner on a phone (its 32 px band stays empty on the other screens), the tabs hidden in an exercise.
 
-**Run the whole audit, not only the screen the user showed**: every format, every screen. All formats together take more than 10 minutes: run them one `--only` at a time, in the background (`desktop wide tablet mobile short se small upright upright-big`). In a worktree, start vite from the worktree (it must measure your code); if 5199 is held by someone else's server, take another port and pass `--port`.
+**Run the whole audit, not only the screen the user showed**: every format, every screen. All formats together take more than 10 minutes: run them one `--only` at a time, in the background (`desktop wide tablet mobile short se small upright upright-big`). In a worktree, start vite from the worktree (it must measure your code); its own port (above) keeps it apart from the other threads' servers.
 
 It also checks the buttons:
 - `button <icon .classes> <-- SIZES DIFFER`: one icon-only button has two sizes from one screen (or row) to another.
