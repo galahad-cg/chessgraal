@@ -44,6 +44,15 @@ describe("CandidateExplorer", () => {
     expect(view.container.querySelectorAll(".candidate-skeleton")).toHaveLength(0);
   });
 
+  it("lays out the skeletons in the same columns as the cards", () => {
+    const list = (overrides: Parameters<typeof candidates>[0]) => render(<CandidateExplorer fen={START} candidates={candidates(overrides)} />).container.querySelector<HTMLElement>(".candidate-list")!;
+    const loading = list({ count: 5, loading: true });
+    const loaded = list({ count: 5, lines: ["e2e4", "d2d4", "c2c4", "g1f3", "b1c3"].map((move) => line([move], 20)) as never });
+    expect(loading.className).toBe(loaded.className);
+    expect(loading.style.getPropertyValue("--candidate-count")).toBe("5");
+    expect(loaded.style.getPropertyValue("--candidate-count")).toBe("5");
+  });
+
   it("affiche les coups en SAN et le score", () => {
     render(<CandidateExplorer fen={START} candidates={candidates({ lines: [line(["e2e4", "e7e5"], 30)] as never })} />);
     expect(screen.getByText("e4")).toBeInTheDocument();

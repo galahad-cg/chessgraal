@@ -81,6 +81,9 @@ export default function CandidateExplorer({ fen, candidates, playedUci = null, p
   );
   // Only line 1 (analysis of the game) is known: the following ones arrive with the multi-line computation.
   const pendingRanks = (loading || idle) && !error ? Array.from({ length: Math.max(0, count - lines.length) }, (_, i) => lines.length + i) : [];
+  // Columns of the list, the same for the cards and their skeletons: without them, 5 skeletons wrapped where 5 cards fit on one row.
+  const slots = lines.length > 0 ? lines.length + pendingRanks.length : count;
+  const listLayout = { className: `candidate-list${slots > 3 ? " is-compact" : ""}`, style: { "--candidate-count": Math.max(3, slots) } as CSSProperties };
   // Recomputed only when the variations change, not on every hover.
   const sanLines = useMemo(() => lines.map((line) => pvToSan(fen, line.pv)), [fen, lines]);
   const weakLines = useMemo(() => weakCandidateLines(lines, playedUci), [lines, playedUci]);
@@ -142,7 +145,7 @@ export default function CandidateExplorer({ fen, candidates, playedUci = null, p
       {error && <p className="candidate-error" role="alert">{error} <button type="button" className="secondary-button" onClick={retry}><RotateCcw size={16} aria-hidden="true" />{tr("rv.retry")}</button></p>}
       {lines.length === 0 && (idle || !error) && (
         <>
-        <div className="candidate-list" aria-hidden="true">
+        <div {...listLayout} aria-hidden="true">
           {Array.from({ length: count }, (_, rank) => skeletonRow(rank))}
         </div>
         </>
@@ -150,7 +153,7 @@ export default function CandidateExplorer({ fen, candidates, playedUci = null, p
       {lines.length > 0 && (
         <>
           {/* Mobile: all the variations fit on a single row (one column per line, compact version beyond 3). */}
-          <div ref={listRef} className={`candidate-list${lines.length + pendingRanks.length > 3 ? " is-compact" : ""}`} style={{ "--candidate-count": Math.max(3, lines.length + pendingRanks.length) } as CSSProperties}>
+          <div ref={listRef} {...listLayout}>
             {lines.map((line, lineIndex) => {
               const sanLine = sanLines[lineIndex];
                             // Index of the last half-move played on the board in this variation (-1 if none).
