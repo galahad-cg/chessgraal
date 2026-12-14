@@ -22,6 +22,7 @@ import type { ReviewMove } from "../../lib/types";
 import { withPieceReturn } from "../../lib/pieceReturn";
 import { SessionHeading } from "./SessionHeading";
 import { ExploreButton } from "./ExploreButton";
+import { useShownLine } from "./useShownLine";
 
 /** `step`: expected solution move; `locked`: opponent's reply or move to the next problem in progress. */
 type Run = {
@@ -182,6 +183,7 @@ export default function TimedPuzzles({ puzzles, rating, best, stage, onBack, onE
 
   const fen = run?.fen ?? "8/8/8/8/8/8/8/8 w - - 0 1";
   const userTurn = Boolean(run && !run.locked && !run.end);
+  const past = useShownLine([run?.move.fenBefore ?? fen], fen);
   const input = useMoveInput({ fen, enabled: userTurn, onMove: play });
   const orientation = run?.move.color === "b" ? "black" : "white";
   const matedKing = useMemo(() => matedKingSquare(fen), [fen]);
@@ -220,7 +222,7 @@ allowDragging: userTurn,
   const frame = "theme-exercises calc-session trap-session timed-session";
   // Exploration only once the run is over: during it the clock runs, and Stockfish would give the answer.
   const heading = (
-    <SessionHeading title={L("Contre la montre", "Puzzle rush")} subtitle={L(`${TIMED_DURATION_MS / 60_000} min · ${TIMED_MAX_ERRORS} erreurs permises · classement inchangé`, `${TIMED_DURATION_MS / 60_000} min · ${TIMED_MAX_ERRORS} mistakes allowed · rating unchanged`)} action={run?.end ? <ExploreButton fen={fen} orientation={orientation} /> : undefined} />
+    <SessionHeading title={L("Contre la montre", "Puzzle rush")} subtitle={L(`${TIMED_DURATION_MS / 60_000} min · ${TIMED_MAX_ERRORS} erreurs permises · classement inchangé`, `${TIMED_DURATION_MS / 60_000} min · ${TIMED_MAX_ERRORS} mistakes allowed · rating unchanged`)} action={run?.end ? <ExploreButton fen={fen} orientation={orientation} past={past} /> : undefined} />
   );
 
   if (!run) {

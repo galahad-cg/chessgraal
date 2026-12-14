@@ -47,6 +47,8 @@ type CandidateExplorerProps = {
   playedClass?: string | null;
   /** Lines not computed on purpose (opponent's move left uncommented): line 1 (game analysis) is shown, the others stay as an empty skeleton, so the block does not vanish and reappear from one move to the next. */
   idle?: boolean;
+  /** ← at the start of the variation, where moves were played before it: leaves it and steps back. */
+  onBeforeStart?: () => void;
 };
 
 const FOLD_KEY = "chessgraal-variants-open-v1";
@@ -55,7 +57,7 @@ function readOpen(): boolean {
 }
 
 /** Stockfish's top 3 for the position, replayable half-move by half-move on the board. On desktop, the list is folded by default (Galahad first); the choice is remembered. */
-export default function CandidateExplorer({ fen, candidates, playedUci = null, playedClass = null, idle = false }: CandidateExplorerProps) {
+export default function CandidateExplorer({ fen, candidates, playedUci = null, playedClass = null, idle = false, onBeforeStart }: CandidateExplorerProps) {
   // The engine gives scores from the point of view of the side that is playing; they are shown from White's point of view, like the evaluation bar (lichess, chess.com): +4.86 here is +4.86 on the bar.
   const whiteSign = fen.split(" ")[1] === "b" ? -1 : 1;
   const { lines, count, loading, error, retry, selected, selectedLine, ply, showLine, exitLine, setHovered, extraFrom, pendingIndex, evaluating } = candidates;
@@ -89,7 +91,8 @@ export default function CandidateExplorer({ fen, candidates, playedUci = null, p
       if (isTypingTarget(event)) return;
       if (event.key === "ArrowLeft") {
         event.preventDefault();
-        if (ply > 0) showLine(selected, ply - 1); // at the start: we stay in the variation, “Retour à la partie” leaves it
+        if (ply > 0) showLine(selected, ply - 1);
+        else onBeforeStart?.(); // without it we stay in the variation, “Retour à la partie” leaves it
       } else if (event.key === "ArrowRight" && ply < selectedLine.pv.length) {
         event.preventDefault();
         showLine(selected, ply + 1);
@@ -97,7 +100,7 @@ export default function CandidateExplorer({ fen, candidates, playedUci = null, p
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [selected, selectedLine, ply, showLine, exitLine]);
+  }, [selected, selectedLine, ply, showLine, exitLine, onBeforeStart]);
 
   // Desktop: the continuation of each variation fits on one line. That of the open variation scrolls to keep the current half-move visible;
   // “…” on the left / right (data-cut) signals what is hidden on each side, and disappears when the end is reached.

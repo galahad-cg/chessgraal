@@ -33,6 +33,7 @@ export function exerciseContextFor(activeMove: ReviewMove | null, { latestItems,
   const book = openingTable ? matchOpening(review.moves.map((reviewMove) => reviewMove.fenAfter), openingTable) : null;
   if (book && activeMove.ply === book.lastTheoryPly + 1) context.theoryNote = theoryExitNote(book, true);
   context.captured = getCapturedPieces(review, plies);
+  context.lead = review.moves.slice(0, plies).map((reviewMove) => reviewMove.fenBefore);
   context.previousMoveUci = plies >= 1 ? review.moves[plies - 1]?.uci : undefined;
   if (item.sourcePgn) {
     const inspection = inspectClocks(item.sourcePgn, review.game.moves, review.game.headers);

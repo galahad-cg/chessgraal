@@ -6,7 +6,7 @@ import { SessionHeading } from "./SessionHeading";
 import { ExploreButton } from "./ExploreButton";
 
 /** Top of the exercise panel: the level eyebrow with “Fermer” outside a session, or the identity of the running session. */
-export default function ExerciseHeading({ move, difficulty, inMateSequence, autoAdvance, heading, onClose, fen, orientation }: {
+export default function ExerciseHeading({ move, difficulty, inMateSequence, autoAdvance, heading, onClose, fen, orientation, past }: {
   move: ReviewMove;
   difficulty: number;
   inMateSequence: boolean;
@@ -16,6 +16,7 @@ export default function ExerciseHeading({ move, difficulty, inMateSequence, auto
   /** Position on the board and side at the bottom, for the exploration button. */
   fen: string;
   orientation: "white" | "black";
+  past: string[];
 }) {
   return (
     <>
@@ -29,7 +30,7 @@ export default function ExerciseHeading({ move, difficulty, inMateSequence, auto
             <button type="button" className="tertiary-button" onClick={onClose}><X size={16} aria-hidden="true" />{L("Fermer", "Close")}</button>
           )}
           {/* Last, so it keeps the right edge as under every other heading. */}
-          <ExploreButton fen={fen} orientation={orientation} />
+          <ExploreButton fen={fen} orientation={orientation} past={past} />
         </div>
       )}
       {/* Every session: same anatomy as the opening and trap panels (Galahad, then name, then the actions). The title never gives away the motif or the idea. */}
@@ -37,7 +38,7 @@ export default function ExerciseHeading({ move, difficulty, inMateSequence, auto
         <div className="theme-exercises session-identity">
           {/* Empty slot of the move strip (openings and traps have one): the name and the buttons then sit at the same height in every session. */}
           <div className="trap-practice-bar" aria-hidden="true" />
-          <SessionHeading title={heading.title} subtitle={heading.subtitle} action={<ExploreButton fen={fen} orientation={orientation} />} />
+          <SessionHeading title={heading.title} subtitle={heading.subtitle} action={<ExploreButton fen={fen} orientation={orientation} past={past} />} />
         </div>
       )}
     </>

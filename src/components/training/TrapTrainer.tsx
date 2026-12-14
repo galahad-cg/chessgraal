@@ -259,7 +259,7 @@ export default function TrapTrainer({ stage = null, busy = false, autoStart = fa
     return (
       <div className="theme-exercises calc-session trap-session trap-lines">
         <DrillStage stage={stage} board={board} fen={shownFen} orientation={orientation} />
-        <SessionHeading title={trapText(trap).name} subtitle={goalLabel(trap)} action={<ExploreButton fen={shownFen} orientation={orientation} />} />
+        <SessionHeading title={trapText(trap).name} subtitle={goalLabel(trap)} action={<ExploreButton fen={shownFen} orientation={orientation} past={fens.slice(0, shownIndex)} />} />
 
         <CutRow className="trap-chips">
           <ChoiceChips

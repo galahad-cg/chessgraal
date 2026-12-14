@@ -9,6 +9,8 @@ export type ExerciseContext = {
   players?: ExercisePlayers;
   /** Pieces captured in the game before the move being worked on (real history). */
   captured?: CapturedPiecesByColor;
+  /** Positions of the game before the one being worked on, for “Explore”. */
+  lead?: string[];
   /** Previous opponent move, for the last-move outline. */
   previousMoveUci?: string;
   /** Time remaining for each side before the move (or “--:--” with an explanation). */

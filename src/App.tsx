@@ -400,7 +400,7 @@ export default function App() {
   const openGameFromTraining = useCallback((gameId: string, ply?: number) => trainingOpenRef.current(gameId, ply), []);
   const openImportFromTraining = useCallback(() => setActiveTab("import"), []);
   // “Explore” in a workshop: the Position view opens on the displayed position, free to play and analyse.
-  const openPositionFromTraining = useCallback((fen: string, flipped: boolean) => { openPositionSession(fen, flipped); setActiveTab("position"); }, []);
+  const openPositionFromTraining = useCallback((fen: string, flipped: boolean, past: string[]) => { openPositionSession(fen, flipped, past); setActiveTab("position"); }, []);
 
   return (
     <SettingsContext.Provider value={reviewSettings}>

@@ -11,15 +11,18 @@ export function positionsBeforeLeaving(root: string, lineFens: readonly string[]
 }
 
 /** History of the moves played in exploration: past positions, undone moves that “Suivant” can replay, full line and jump to one of its elements. */
-export function usePositionHistory({ fen, playing, exitLine, setText }: {
+export function usePositionHistory({ fen, playing, exitLine, setText, initial = [], initialRedo = { at: "", fens: [] } }: {
   fen: string | null;
   playing: boolean;
   exitLine: () => void;
   setText: (fen: string) => void;
+  /** Moves already played when the view opens. */
+  initial?: string[];
+  initialRedo?: { at: string; fens: string[] };
 }) {
-  const [history, setHistory] = useState<string[]>([]);
+  const [history, setHistory] = useState<string[]>(initial);
   // Undone moves that “Suivant” can replay; valid only as long as the position stays the one where we stopped.
-  const [redoState, setRedo] = useState<{ at: string; fens: string[] }>({ at: "", fens: [] });
+  const [redoState, setRedo] = useState<{ at: string; fens: string[] }>(initialRedo);
   // Line played in exploration: past positions, current position, then undone moves still replayable.
   const redo = fen !== null && redoState.at === fen ? redoState.fens : [];
   const moveLine = useMemo(() => (playing && fen ? [...history, fen, ...redo] : []), [playing, history, fen, redo]);
@@ -30,5 +33,5 @@ export function usePositionHistory({ fen, playing, exitLine, setText }: {
     setRedo({ at: moveLine[index], fens: moveLine.slice(index + 1) });
     setText(moveLine[index]);
   };
-  return { history, setHistory, setRedo, redo, moveLine, jumpTo };
+  return { history, setHistory, redoState, setRedo, redo, moveLine, jumpTo };
 }

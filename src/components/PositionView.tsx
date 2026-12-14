@@ -50,6 +50,7 @@ import { useI18n } from "../hooks/useI18n";
 import { EMPTY_FEN, START_FEN, availableCastling, buildFen, clearBoard, parseFenParts, setPiece, type FenParts } from "../lib/fenEditor";
 import { withPieceReturn } from "../lib/pieceReturn";
 import { positionSession } from "../lib/positionSession";
+import { fenPositionKey } from "../lib/openings";
 import PieceRing from "./PieceRing";
 import { CASTLING_RIGHTS, ERASE_TOOL, PALETTE, parseFen, ringLayout, ringOffset } from "./positionEditorData";
 
@@ -101,7 +102,8 @@ export default function PositionView({ depth, playBoardSound }: PositionViewProp
   const pieces = useMemo(() => boardPiecesForTheme(pieceTheme), [pieceTheme]);
 
   const candidates = useCandidateLines({ fen: fen ?? START_FEN, depth, enabled: fen !== null && analysing, resetKey: fen, playBoardSound, count: bestLines });
-  const { history, setHistory, setRedo, redo, moveLine, jumpTo } = usePositionHistory({ fen, playing, exitLine: candidates.exitLine, setText });
+  const { history, setHistory, redoState, setRedo, redo, moveLine, jumpTo } = usePositionHistory({ fen, playing, exitLine: candidates.exitLine, setText, initial: session.history, initialRedo: session.redo });
+  Object.assign(session, { history, redo: redoState });
   // A position being edited (without a king, for example) stays displayed even if it cannot be analysed.
   const shownFen = candidates.lineFen ?? fen ?? (parts ? buildFen(parts) : START_FEN);
   // Scores always from White's point of view (“+”: White is better), whatever the side to move or the board orientation.
@@ -245,13 +247,18 @@ export default function PositionView({ depth, playBoardSound }: PositionViewProp
     // Backspace: leaves the open variation (as in the Review).
     leaveVariant: playing && inVariant ? leaveVariant : null,
   };
+  const stepBeforeVariant = history.length > 0 ? () => jumpTo(history.length - 1) : undefined;
   // Same for the open variation: the held press on ‹ › also scrolls through it.
   const variantStepRef = useRef<(delta: number) => void>(() => {});
   variantStepRef.current = (delta) => {
-    if (candidates.selected === null) return;
+    if (candidates.selected === null) { if (delta < 0) jumpStepsRef.current.prev(); return; }
     const ply = candidates.ply + delta;
     if (ply >= 0 && ply <= variantTotal) candidates.showLine(candidates.selected, ply);
+    else if (ply < 0) stepBeforeVariant?.();
   };
+  /** One half-move back in the open variation; at its start, on into the moves played before it. */
+  const variantBack = () => { if (candidates.ply > 0) candidates.showLine(candidates.selected!, candidates.ply - 1); else stepBeforeVariant?.(); };
+  const canVariantBack = candidates.ply > 0 || history.length > 0;
   usePositionKeys({ pointer, pressed, jumpStepsRef, isPlaying: () => session.playing, setRing, clearSelection });
 
   /** Switches to exploration (from editing or the catalogue): the move history starts again from zero. */
@@ -365,6 +372,16 @@ export default function PositionView({ depth, playBoardSound }: PositionViewProp
     setPasting(null);
   };
 
+  const restart = () => {
+    candidates.exitLine();
+    const opened = session.lead;
+    const fromOpened = !loaded && opened.length > 0 && opened.every((past, index) => moveLine[index] && fenPositionKey(moveLine[index]) === fenPositionKey(past));
+    const start = fromOpened ? opened[opened.length - 1] : loaded?.fen ?? moveLine[0];
+    if (start) setText(start);
+    setHistory(fromOpened ? opened.slice(0, -1) : []);
+    setRedo({ at: "", fens: [] });
+  };
+
   /** Menu of the play bar (analysis, Galahad, Restart, Flip), the same under “Previous / Next” and under the variation navigation. */
   const menu = <PopupMenu className="position-menu" triggerClassName="position-icon-button" icon={<Menu size={18} aria-hidden="true" />} label="Menu" title={t("position.menuTitle")}>{(closeMenu) => <>
     <label className="popup-menu-item">
@@ -375,8 +392,8 @@ export default function PositionView({ depth, playBoardSound }: PositionViewProp
       <input type="checkbox" className="switch" checked={galahad && analysisOn} onChange={(event) => setGalahad(event.target.checked)} />
       {t("position.galahad")}
     </label>
-    {/* Return to the starting position: the open catalogue one, otherwise the first of the line played (undone moves included, erased). */}
-    <button type="button" className="popup-menu-item" onClick={() => { candidates.exitLine(); const start = loaded?.fen ?? moveLine[0]; if (start) setText(start); setHistory([]); setRedo({ at: "", fens: [] }); closeMenu(); }}><RotateCcw size={16} aria-hidden="true" />{t("position.restart")}</button>
+    {/* Return to the starting position: the open catalogue one, the one opened from another screen (the moves that led to it stay), otherwise the first of the line played (undone moves included, erased). */}
+    <button type="button" className="popup-menu-item" onClick={() => { restart(); closeMenu(); }}><RotateCcw size={16} aria-hidden="true" />{t("position.restart")}</button>
     <button type="button" className="popup-menu-item" onClick={() => { setFlipped((value) => !value); closeMenu(); }}><FlipVertical2 size={16} aria-hidden="true" />{t("position.flip")}</button>
     <button type="button" className="popup-menu-item" onClick={() => copyToClipboard("pgn", closeMenu)}>{copied === "pgn" ? <Check size={16} aria-hidden="true" /> : <Copy size={16} aria-hidden="true" />}{copied === "pgn" ? t("position.copied") : t("position.copyLine")}</button>
     <button type="button" className="popup-menu-item" onClick={() => { setPasting(""); closeMenu(); }}><ClipboardPaste size={16} aria-hidden="true" />{t("position.pasteLine")}</button>
@@ -547,7 +564,7 @@ export default function PositionView({ depth, playBoardSound }: PositionViewProp
                           hideOpening={mobile}
                           bar={mobile ? {
                             leading: menu,
-                            previous: { disabled: candidates.ply <= 0, onStep: () => candidates.showLine(candidates.selected!, candidates.ply - 1), repeat: () => variantStepRef.current(-1) },
+                            previous: { disabled: !canVariantBack, onStep: variantBack, repeat: () => variantStepRef.current(-1) },
                             next: { disabled: candidates.ply >= variantTotal, onStep: () => candidates.showLine(candidates.selected!, candidates.ply + 1), repeat: () => variantStepRef.current(1) },
                                           } : undefined}
                         />
@@ -556,11 +573,11 @@ export default function PositionView({ depth, playBoardSound }: PositionViewProp
                     {inVariant ? (mobile ? null : (
                       /* Variation open: the same bar as the Review and Training (variation number and current half-move), then the menu. */
                       <LineNavBar
-                        onPrevious={() => { if (candidates.ply > 0) candidates.showLine(candidates.selected!, candidates.ply - 1); }}
+                        onPrevious={variantBack}
                         onNext={() => { if (candidates.ply < variantTotal) candidates.showLine(candidates.selected!, candidates.ply + 1); }}
                         repeatPrevious={() => variantStepRef.current(-1)}
                         repeatNext={() => variantStepRef.current(1)}
-                        canPrevious={candidates.ply > 0}
+                        canPrevious={canVariantBack}
                         canNext={candidates.ply < variantTotal}
                         counter={t("position.variantCounter", { n: candidates.selected! + 1, ply: candidates.ply, total: variantTotal })}
                       >{menu}</LineNavBar>
@@ -596,7 +613,7 @@ export default function PositionView({ depth, playBoardSound }: PositionViewProp
                 )}
                 {playing && (
                   <>
-                {analysing && <CandidateExplorer fen={fen ?? START_FEN} candidates={candidates} />}
+                {analysing && <CandidateExplorer fen={fen ?? START_FEN} candidates={candidates} onBeforeStart={stepBeforeVariant} />}
                 {/* Without Galahad: the opening name is written in his place (above the board). */}
                 {openingInSlot && <p className="position-opening position-opening-slot">{gameOpening}</p>}
                 {coachShown && <LifeReactionContext.Provider value={mateReaction}><PositionCoach info={coachInfo} thinking={candidates.loading} coachStyle={coachStyle} white={(fen ?? START_FEN).split(" ")[1] === "w"} avatarAction={avatarAction} opening={openingByCoach ? gameOpening : null} tablebase={playedNow ? { fen: playedNow.fenBefore, playedUci: playedNow.uci } : { fen: fen ?? START_FEN }} /></LifeReactionContext.Provider>}

@@ -334,7 +334,7 @@ allowDragging: userTurn,
       <SessionHeading
         title={scope === "mine-openings" ? L("Ouvertures", "Openings") : scope === "mine" ? L("Mes favoris", "My favourites") : L("Pièges", "Traps")}
         subtitle={scope === "mine-openings" || scope === "mine-traps" ? L("Mes favoris", "My favourites") : undefined}
-        action={<ExploreButton fen={shownFen} orientation={orientation} />}
+        action={<ExploreButton fen={shownFen} orientation={orientation} past={fens.slice(0, view)} />}
       />
       <CoachSays white={color === "w"} text={coach.text} tone={coach.tone} mood={coach.mood} reaction={mateReaction} />
       <div className="trap-practice">

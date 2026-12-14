@@ -180,7 +180,11 @@ export function useExploreMode(host: Host) {
     }
   }
 
+  /** Positions of the game being continued, up to the displayed one. */
+  const path = () => lineRef.current.slice(0, viewRef.current + 1).map((entry) => entry.fen);
+
   return {
+    path,
     exploring,
     setExploring,
     view,
