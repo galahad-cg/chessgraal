@@ -2739,6 +2739,18 @@ button.step-button:not(#_):disabled { opacity: .35; cursor: not-allowed; }
   .app-shell .exercise-inspector-body:not(:has(.line-nav, .exercise-actions > .step-button)) > .session-identity > .trap-practice-bar { margin-bottom: 4px; }
   .app-shell :is(.game-review-layout, .position-moves, .exercise-panel-workspace) button:is([aria-keyshortcuts="ArrowLeft"], [aria-keyshortcuts="ArrowRight"], .line-nav-return) { height: var(--tap-l); }
 }
+/* Very short phone (320x568): the Review and Position house Galahad small in the corner of his bubble; the workshops do the same, in the same box, so that
+   neither he nor the board moves from one screen to another. The column only follows a narrow board there: the bubble takes the screen's width. */
+@media (--phone) and (orientation: portrait) and (max-height: 639.98px) {
+  .app-shell .review-layout.highlights-mode .review-live-workspace:has(.coach-chat) { overflow: visible; }
+  .app-shell .review-layout.highlights-mode .review-live-workspace .coach-chat { width: auto; margin-inline: calc((100% - 100vw) / 2); padding-inline: 8px; }
+  .app-shell .game-review-layout .position-coach > .coach-message { flex: 1 1 0; align-items: stretch; }
+  .app-shell .exercise-panel-workspace .review-live-workspace:has(.review-live-board-panel) .coach-chat { order: -4; flex: 0 0 calc(var(--board-top) - 36px); height: auto; min-height: 0; max-height: none; padding-block: 28px 8px; }
+  .app-shell .exercise-panel-workspace .coach-message:not(.plain) { position: relative; align-items: stretch; margin: 0; }
+  .app-shell .exercise-panel-workspace .coach-message:not(.plain) .coach-avatar { position: absolute; z-index: 1; top: 9px; left: 10px; width: 38px; height: 38px; margin: 0; }
+  .app-shell .exercise-panel-workspace .coach-message:not(.plain) .coach-tail { display: none; }
+  .app-shell .exercise-panel-workspace .coach-message:not(.plain) .coach-bubble { padding-left: 57px; }
+}
 
 .inspector-session-slot { display: contents; }
 /* A session's name beside the back button (phone only: the slot is filled there alone), on two short lines. */
