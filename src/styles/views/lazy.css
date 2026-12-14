@@ -2312,6 +2312,8 @@ button.step-button:not(#_):disabled { opacity: .35; cursor: not-allowed; }
   .app-shell:has(.review-layout) .review-layout.highlights-mode .review-live-workspace .review-live-controls.move-strip-bar { width: auto; margin-left: calc((100% - 100vw) / 2); }
   /* The Review's workspace clips what overflows the column (Position's already does not). */
   .app-shell:has(.review-layout) .review-layout.game-review-layout .review-live-workspace { overflow: visible; }
+  /* Same for an exercise's button rows (free play, solved): without it the next arrow wraps onto a second line and the labels spill out. A row holding the move strip is left alone: its bar does this itself. */
+  .app-shell .exercise-panel-workspace .exercise-actions:is(.is-finished, :has(> .step-button)):not(:has(> .move-strip-bar)) { width: auto; margin-left: calc((100% - 100vw) / 2 + var(--edge, 8px)); }
 }
 /* Very small phone (320 px): Position's three variations in narrow columns, as in the Review. */
 @media (max-width: 340px) {
