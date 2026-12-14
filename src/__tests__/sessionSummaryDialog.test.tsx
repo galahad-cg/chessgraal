@@ -12,7 +12,7 @@ describe("bilan de fin de séance en fenêtre", () => {
     const onClose = vi.fn();
     render(<SessionSummaryDialog record={record} onClose={onClose}><button type="button">Rejouer</button></SessionSummaryDialog>);
     expect(screen.getByRole("dialog", { name: "Séance terminée, tu progresses !" })).toBeTruthy();
-    expect(screen.getByText(/2\/2 position\(s\) parcourue\(s\) · 46 s/)).toBeTruthy();
+    expect(screen.getByText(/2\/2 positions parcourues · 46 s/)).toBeTruthy();
     expect(screen.getByRole("button", { name: "Rejouer" })).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "Fermer le bilan" }));
     fireEvent.keyDown(window, { key: "Escape" });

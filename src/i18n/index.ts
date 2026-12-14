@@ -48,11 +48,19 @@ export function saveLanguage(language: Language): void {
 
 export type MessageParams = Record<string, string | number>;
 
+/** “{count} partie(s)” → “1 partie”, “3 parties”: each “(s)” or “(x)” agrees with the last number written before it. French keeps the singular under 2, English for exactly 1. */
+export function agree(text: string, language: Language): string {
+  return text.replace(/\((s|x)\)/g, (_, ending: string, at: number) => {
+    const count = Number(text.slice(0, at).match(/\d+(?:\.\d+)?/g)?.at(-1));
+    return (language === "fr" ? count < 2 : count === 1) ? "" : ending;
+  });
+}
+
 /** Text of a key in a language, `{nom}` replaced by the parameters; a missing key falls back to French and then to the key. */
 export function translate(language: Language, key: MessageKey, params?: MessageParams): string {
   const template = DICTIONARIES[language][key] ?? fr[key] ?? key;
   if (!params) return template;
-  return template.replace(/\{(\w+)\}/g, (match, name: string) => (name in params ? String(params[name]) : match));
+  return agree(template.replace(/\{(\w+)\}/g, (match, name: string) => (name in params ? String(params[name]) : match)), language);
 }
 
 /** Active language outside React (`<html lang>`, `lib/` code): updated by `LanguageProvider`. */

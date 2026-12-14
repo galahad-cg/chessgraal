@@ -591,7 +591,7 @@ function TrainingCenter({ active = true, sessionRequest = null, onOpenGame, onBa
     const total = "moves" in session ? session.moves.length : session.keys.length;
     const done = session.offset ?? 0;
     return <div className="training-home-actions">
-      <button type="button" className={className} title={`${L("Reprendre la session", "Resume the session")} · ${leftIn(slot)} ${L("position(s) restante(s)", "position(s) left")}`} onClick={slot === "games" ? resumeSession : () => resumeWorkshop(slot)}><Play size={16} aria-hidden="true" />{label} · {done + session.index + 1}/{done + total}</button>
+      <button type="button" className={className} title={`${L("Reprendre la session", "Resume the session")} · ${L(`${leftIn(slot)} position(s) restante(s)`, `${leftIn(slot)} position(s) left`)}`} onClick={slot === "games" ? resumeSession : () => resumeWorkshop(slot)}><Play size={16} aria-hidden="true" />{label} · {done + session.index + 1}/{done + total}</button>
       <button type="button" className="tertiary-button" onClick={() => setConfirmAbandon(slot)}>{t("training.abandon")}</button>
     </div>;
   }
