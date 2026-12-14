@@ -2691,8 +2691,8 @@ button.step-button:not(#_):disabled { opacity: .35; cursor: not-allowed; }
 /* Timed puzzle on a phone: its counters hold in one row under the board, so that Galahad and the board stay where the other workshops have them. */
 @media (--phone) {
   .exercise-panel-workspace .timed-session > .training-progress-metrics { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 6px; }
-  .exercise-panel-workspace .timed-session > .training-progress-metrics article { padding: 5px 8px; }
-  .exercise-panel-workspace .timed-session > .training-progress-metrics strong { margin-top: 0; font-size: var(--fs-l); }
+  .exercise-panel-workspace .timed-session > .training-progress-metrics article { padding: 5px 6px; }
+  .exercise-panel-workspace .timed-session > .training-progress-metrics strong { margin-top: 0; font-size: var(--fs-l); white-space: nowrap; }
 }
 /* Phone: the Review has the player's banner (32 px) between Galahad and the board. Position and Exercise keep that band empty,
    so his head and bubble stay at the same height (and the board at the same place) from one screen to the other. */
