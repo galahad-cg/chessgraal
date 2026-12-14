@@ -69,7 +69,7 @@ const session = positionSession;
 
 /** Editor and Stockfish analysis of an isolated position: pieces placed by hand or pasted FEN, three best variations. */
 export default function PositionView({ depth, playBoardSound }: PositionViewProps) {
-  const { showTips, coachStyle, pieceTheme, bestLines } = useSettings();
+  const { showTips, coachStyle, pieceTheme, bestLines, opponentMoves: commentsOpponent } = useSettings();
   const { t, language } = useI18n();
   const [text, setText] = useState(session.text);
   const [flipped, setFlipped] = useState(session.flipped);
@@ -90,6 +90,8 @@ export default function PositionView({ depth, playBoardSound }: PositionViewProp
   const [playing, setPlaying] = useState(session.playing);
   /** Last move played on the board (outside variations), commented by Galahad as long as the displayed position is the one after that move. */
   const [lastPlayed, setLastPlayed] = useState<{ fenBefore: string; fenAfter: string; uci: string } | null>(null);
+  /** Position reached by the last move played by hand along a variation (`lastPlayed` covers a move played outside them). */
+  const [handFen, setHandFen] = useState<string | null>(null);
   // Analysis, variations and Galahad exist only in exploration; editing only places pieces.
   const analysing = analysisOn && playing;
   Object.assign(session, { text, flipped, tool, lastPiece, analysing: analysisOn, loadedId, playing, view });
@@ -106,6 +108,8 @@ export default function PositionView({ depth, playBoardSound }: PositionViewProp
   const candidates = useCandidateLines({ fen: fen ?? START_FEN, depth, enabled: fen !== null && analysing, resetKey: fen, playBoardSound, count: bestLines });
   const { history, setHistory, redoState, setRedo, redo, moveLine, jumpTo } = usePositionHistory({ fen, playing, exitLine: candidates.exitLine, setText, initial: session.history, initialRedo: session.redo });
   Object.assign(session, { history, redo: redoState });
+  // Once that position is left, a variation that goes through it again is browsed, not played.
+  useEffect(() => setHandFen((old) => (old === candidates.lineFen ? old : null)), [candidates.lineFen]);
   // Verdicts of the moves judged on the board: the table keeps their badge once the move is passed.
   const [verdicts, setVerdicts] = useState(session.verdicts);
   Object.assign(session, { verdicts });
@@ -233,11 +237,13 @@ export default function PositionView({ depth, playBoardSound }: PositionViewProp
       const firstMove = onOpenLine || (selected !== null && ply > 0) ? -1 : lines.findIndex((line) => line.pv[0] === uci);
       if (onOpenLine || firstMove >= 0) {
         showLine(onOpenLine ? selected : firstMove, onOpenLine ? ply + 1 : 1);
+        setHandFen(chess.fen());
         return true;
       }
       // From the starting position, a move outside the variations becomes one more line, computed then explorable.
       if (lines.length > 0 && !candidates.lineFen) {
         candidates.playExtra(uci, chess.fen());
+        setHandFen(chess.fen());
         return true;
       }
       // Otherwise we leave the variation and the game continues from the position played.
@@ -674,7 +680,7 @@ export default function PositionView({ depth, playBoardSound }: PositionViewProp
                 {analysing && <CandidateExplorer fen={fen ?? START_FEN} candidates={candidates} onBeforeStart={stepBeforeVariant} onAfterEnd={continueLine} />}
                 {/* Without Galahad: the opening name is written in his place (above the board). */}
                 {openingInSlot && <p className="position-opening position-opening-slot">{gameOpening}</p>}
-                {coachShown && <LifeReactionContext.Provider value={mateReaction}><PositionCoach info={coachInfo} thinking={candidates.loading} idle coachStyle={coachStyle} white={playerColor === "w"} avatarAction={avatarAction} opening={openingByCoach ? gameOpening : null} tablebase={playedNow ? { fen: playedNow.fenBefore, playedUci: playedNow.uci } : { fen: fen ?? START_FEN }} /></LifeReactionContext.Provider>}
+                {coachShown && <LifeReactionContext.Provider value={mateReaction}><PositionCoach info={coachInfo} thinking={candidates.loading} idle coachStyle={coachStyle} white={playerColor === "w"} avatarAction={avatarAction} silent={!commentsOpponent && (playedNow !== null || (handFen !== null && handFen === candidates.lineFen))} opening={openingByCoach ? gameOpening : null} tablebase={playedNow ? { fen: playedNow.fenBefore, playedUci: playedNow.uci } : { fen: fen ?? START_FEN }} /></LifeReactionContext.Provider>}
                   </>
                 )}
                 </>
