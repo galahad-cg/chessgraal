@@ -92,6 +92,15 @@ describe("CandidateExplorer", () => {
     expect(cards.map((card) => card.disabled)).toEqual([false, false, true]);
   });
 
+  it("→ at the end of the open variation carries on once per press, not on a held key", () => {
+    const onAfterEnd = vi.fn();
+    const lines = [line(["e2e4"], 30)];
+    render(<CandidateExplorer fen={START} onAfterEnd={onAfterEnd} candidates={candidates({ selected: 0, selectedLine: lines[0] as never, ply: 1, lines: lines as never })} />);
+    fireEvent.keyDown(window, { key: "ArrowRight" });
+    fireEvent.keyDown(window, { key: "ArrowRight", repeat: true });
+    expect(onAfterEnd).toHaveBeenCalledTimes(1);
+  });
+
   it("propose de réessayer en cas d'erreur", () => {
     const retry = vi.fn();
     render(<CandidateExplorer fen={START} candidates={candidates({ error: "Moteur indisponible", retry })} />);

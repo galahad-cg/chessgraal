@@ -49,6 +49,8 @@ type CandidateExplorerProps = {
   idle?: boolean;
   /** ← at the start of the variation, where moves were played before it: leaves it and steps back. */
   onBeforeStart?: () => void;
+  /** → at the end of the variation: carries on past it (not on a held key). */
+  onAfterEnd?: () => void;
 };
 
 const FOLD_KEY = "chessgraal-variants-open-v1";
@@ -57,7 +59,7 @@ function readOpen(): boolean {
 }
 
 /** Stockfish's top 3 for the position, replayable half-move by half-move on the board. On desktop, the list is folded by default (Galahad first); the choice is remembered. */
-export default function CandidateExplorer({ fen, candidates, playedUci = null, playedClass = null, idle = false, onBeforeStart }: CandidateExplorerProps) {
+export default function CandidateExplorer({ fen, candidates, playedUci = null, playedClass = null, idle = false, onBeforeStart, onAfterEnd }: CandidateExplorerProps) {
   // The engine gives scores from the point of view of the side that is playing; they are shown from White's point of view, like the evaluation bar (lichess, chess.com): +4.86 here is +4.86 on the bar.
   const whiteSign = fen.split(" ")[1] === "b" ? -1 : 1;
   const { lines, count, loading, error, retry, selected, selectedLine, ply, showLine, exitLine, setHovered, extraFrom, pendingIndex, evaluating } = candidates;
@@ -96,11 +98,14 @@ export default function CandidateExplorer({ fen, candidates, playedUci = null, p
       } else if (event.key === "ArrowRight" && ply < selectedLine.pv.length) {
         event.preventDefault();
         showLine(selected, ply + 1);
+      } else if (event.key === "ArrowRight" && onAfterEnd) {
+        event.preventDefault();
+        if (!event.repeat) onAfterEnd();
       }
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [selected, selectedLine, ply, showLine, exitLine, onBeforeStart]);
+  }, [selected, selectedLine, ply, showLine, exitLine, onBeforeStart, onAfterEnd]);
 
   // Desktop: the continuation of each variation fits on one line. That of the open variation scrolls to keep the current half-move visible;
   // “…” on the left / right (data-cut) signals what is hidden on each side, and disappears when the end is reached.

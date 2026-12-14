@@ -184,6 +184,24 @@ export default function PositionView({ depth, playBoardSound }: PositionViewProp
   // As many arrows as the “Lignes Stockfish” setting asks for, like the position's own arrows.
   const lineEndMoves = useLineEndMoves(lineEndFen, depth, bestLines);
   const lineEndSide = lineEndFen?.split(" ")[1] === "b" ? "b" : "w";
+  // “Next” past the last known move carries on with the engine's best one, once computed: line 1 of the position, or of the end of the open variation.
+  const canContinue = inVariant ? lineEndMoves.length > 0 : analysing && redo.length === 0 && Boolean(candidates.lines[0]?.pv.length);
+  const continueFrom = useRef<string | null>(null);
+  const continueLine = () => {
+    if (!canContinue) return;
+    if (!inVariant) { candidates.showLine(candidates.selected ?? 0, 1); return; }
+    // The end of the variation becomes the position, then its line 1 is opened (effect below).
+    continueFrom.current = lineEndFen;
+    candidates.exitLine();
+    setHistory((past) => [...past, ...positionsBeforeLeaving(fen!, candidates.lineFens, candidates.ply - 1)]);
+    setText(lineEndFen!);
+  };
+  useEffect(() => {
+    if (!fen || continueFrom.current !== fen || candidates.lines.length === 0) return;
+    continueFrom.current = null;
+    candidates.showLine(0, 1);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- showLine reads the lines of this render.
+  }, [fen, candidates.lines]);
   const possibleCastling = availableCastling(current.board);
 
   // The piece dragged from the palette must be the size of a board square: the board is measured for the CSS.
@@ -270,7 +288,8 @@ export default function PositionView({ depth, playBoardSound }: PositionViewProp
   const jumpStepsRef = useRef<JumpSteps>({ prev: () => {}, next: () => {}, keysActive: false, leaveVariant: null });
   jumpStepsRef.current = {
     prev: () => jumpTo(history.length - 1),
-    next: () => jumpTo(history.length + 1),
+    // A held press or key stops at the last known move: only a new one goes on into the engine's line.
+    next: (repeat) => { if (redo.length > 0) jumpTo(history.length + 1); else if (!repeat) continueLine(); },
     // Keyboard arrows: only in exploration; an open variation keeps its own (CandidateExplorer).
     keysActive: playing && view !== "catalogue" && candidates.selected === null,
     // Backspace: leaves the open variation (as in the Review).
@@ -288,6 +307,10 @@ export default function PositionView({ depth, playBoardSound }: PositionViewProp
   /** One half-move back in the open variation; at its start, on into the moves played before it. */
   const variantBack = () => { if (candidates.ply > 0) candidates.showLine(candidates.selected!, candidates.ply - 1); else stepBeforeVariant?.(); };
   const canVariantBack = candidates.ply > 0 || history.length > 0;
+  const variantForward = () => { if (candidates.ply < variantTotal) candidates.showLine(candidates.selected!, candidates.ply + 1); else continueLine(); };
+  const canVariantForward = candidates.ply < variantTotal || canContinue;
+  const lineForward = () => jumpStepsRef.current.next();
+  const canLineForward = redo.length > 0 || canContinue;
   usePositionKeys({ pointer, pressed, jumpStepsRef, isPlaying: () => session.playing, setRing, clearSelection });
 
   /** Switches to exploration (from editing or the catalogue): the move history starts again from zero. */
@@ -596,31 +619,31 @@ export default function PositionView({ depth, playBoardSound }: PositionViewProp
                           bar={mobile ? {
                             leading: menu,
                             previous: { disabled: !canVariantBack, onStep: variantBack, repeat: () => variantStepRef.current(-1) },
-                            next: { disabled: candidates.ply >= variantTotal, onStep: () => candidates.showLine(candidates.selected!, candidates.ply + 1), repeat: () => variantStepRef.current(1) },
+                            next: { disabled: !canVariantForward, onStep: variantForward, repeat: () => variantStepRef.current(1) },
                                           } : undefined}
                         />
-                      : <PositionMoveStrip verdicts={verdicts} theoryPlies={theoryPlies} fens={moveLine} index={history.length} onJump={jumpTo} hideOpening={mobile && !inVariant} bar={mobile ? { previous: { disabled: history.length === 0, onStep: () => jumpTo(history.length - 1), repeat: () => jumpStepsRef.current.prev() }, next: { disabled: redo.length === 0, onStep: () => jumpTo(history.length + 1), repeat: () => jumpStepsRef.current.next() }, leading: menu } : undefined} />}
+                      : <PositionMoveStrip verdicts={verdicts} theoryPlies={theoryPlies} fens={moveLine} index={history.length} onJump={jumpTo} hideOpening={mobile && !inVariant} bar={mobile ? { previous: { disabled: history.length === 0, onStep: () => jumpTo(history.length - 1), repeat: () => jumpStepsRef.current.prev() }, next: { disabled: !canLineForward, onStep: lineForward, repeat: () => jumpStepsRef.current.next(true) }, leading: menu } : undefined} />}
                     {/* Previous / next arrows without a label, as in the rest of the app; the menu groups the analysis, Galahad, Restart and Flip. */}
                     {inVariant ? (mobile ? null : (
                       /* Variation open: the same bar as the Review and Training (variation number and current half-move), then the menu. */
                       <LineNavBar
                         onPrevious={variantBack}
-                        onNext={() => { if (candidates.ply < variantTotal) candidates.showLine(candidates.selected!, candidates.ply + 1); }}
+                        onNext={variantForward}
                         repeatPrevious={() => variantStepRef.current(-1)}
                         repeatNext={() => variantStepRef.current(1)}
                         canPrevious={canVariantBack}
-                        canNext={candidates.ply < variantTotal}
+                        canNext={canVariantForward}
                         counter={t("position.variantCounter", { n: candidates.selected! + 1, ply: candidates.ply, total: variantTotal })}
                       >{menu}</LineNavBar>
                     )) : mobile ? null : (
                     /* Same arrow bar as in a variation, the Review and Training (without a “back” button). */
                     <LineNavBar
                       onPrevious={() => jumpTo(history.length - 1)}
-                      onNext={() => jumpTo(history.length + 1)}
+                      onNext={lineForward}
                       repeatPrevious={() => jumpStepsRef.current.prev()}
-                      repeatNext={() => jumpStepsRef.current.next()}
+                      repeatNext={() => jumpStepsRef.current.next(true)}
                       canPrevious={history.length > 0}
-                      canNext={redo.length > 0}
+                      canNext={canLineForward}
                       previousLabel={t("position.prevMove")}
                       nextLabel={t("position.nextMove")}
                     >{menu}</LineNavBar>
@@ -644,7 +667,7 @@ export default function PositionView({ depth, playBoardSound }: PositionViewProp
                 )}
                 {playing && (
                   <>
-                {analysing && <CandidateExplorer fen={fen ?? START_FEN} candidates={candidates} onBeforeStart={stepBeforeVariant} />}
+                {analysing && <CandidateExplorer fen={fen ?? START_FEN} candidates={candidates} onBeforeStart={stepBeforeVariant} onAfterEnd={continueLine} />}
                 {/* Without Galahad: the opening name is written in his place (above the board). */}
                 {openingInSlot && <p className="position-opening position-opening-slot">{gameOpening}</p>}
                 {coachShown && <LifeReactionContext.Provider value={mateReaction}><PositionCoach info={coachInfo} thinking={candidates.loading} coachStyle={coachStyle} white={(fen ?? START_FEN).split(" ")[1] === "w"} avatarAction={avatarAction} opening={openingByCoach ? gameOpening : null} tablebase={playedNow ? { fen: playedNow.fenBefore, playedUci: playedNow.uci } : { fen: fen ?? START_FEN }} /></LifeReactionContext.Provider>}

@@ -1,7 +1,7 @@
 import { useEffect, type MutableRefObject } from "react";
 import { isTypingTarget } from "../lib/keyboard";
 
-export type JumpSteps = { prev: () => void; next: () => void; keysActive: boolean; leaveVariant: (() => void) | null };
+export type JumpSteps = { prev: () => void; /** `repeat`: held press or key. */ next: (repeat?: boolean) => void; keysActive: boolean; leaveVariant: (() => void) | null };
 
 /** Global listeners of the Position page: tracking of the pointer and modifiers, Escape, Backspace (leaving a variation), arrows (previous / next move), P (piece ring) and closing the ring on a click elsewhere. */
 export function usePositionKeys({ pointer, pressed, jumpStepsRef, isPlaying, setRing, clearSelection }: {
@@ -25,7 +25,7 @@ export function usePositionKeys({ pointer, pressed, jumpStepsRef, isPlaying, set
       }
       if ((event.key === "ArrowLeft" || event.key === "ArrowRight") && jumpStepsRef.current.keysActive && !event.altKey && !event.ctrlKey && !event.metaKey && !event.shiftKey && !isTypingTarget(event) && !document.querySelector("[role='dialog'], [role='alertdialog']")) {
         event.preventDefault();
-        if (event.key === "ArrowLeft") jumpStepsRef.current.prev(); else jumpStepsRef.current.next();
+        if (event.key === "ArrowLeft") jumpStepsRef.current.prev(); else jumpStepsRef.current.next(event.repeat);
         return;
       }
       if (isPlaying() || event.key.toLowerCase() !== "p" || event.ctrlKey || event.metaKey || event.altKey || event.repeat || isTypingTarget(event)) return;

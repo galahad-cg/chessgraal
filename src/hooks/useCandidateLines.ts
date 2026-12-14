@@ -19,7 +19,7 @@ const MAX_CANDIDATES = 5;
 /** Avoids launching an engine at every press on the navigation arrows. */
 const START_DELAY_MS = 300;
 /** Maximum processor time per position for the variations: beyond it, we keep the last finished depth (depth 22: tens of seconds). */
-const CANDIDATE_BUDGET_MS = 15000;
+export const CANDIDATE_BUDGET_MS = 15000;
 const NO_LINES: EngineEval[] = [];
 const NO_FENS: string[] = [];
 const SESSION_LINES_LIMIT = 300;
@@ -47,6 +47,14 @@ function store(): Map<string, EngineEval[]> {
     /* unreadable or unavailable storage: we start again from an empty cache */
   }
   return sessionLines;
+}
+
+/** Cache key per number of lines requested (the 3-line key stays `fen|depth`, as before). */
+const countKey = (key: string, n: number) => (n === CANDIDATE_COUNT ? key : `${key}|${n}`);
+
+/** Lines computed elsewhere for a position: its variations are then shown straight away. */
+export function rememberCandidateLines(fen: string, depth: number, count: number, lines: EngineEval[]) {
+  if (lines.length > 0) rememberLines(countKey(`${fen}|${depth}`, count), lines);
 }
 
 function rememberLines(key: string, lines: EngineEval[]) {
@@ -101,8 +109,7 @@ const OPEN_STAGE_MS = 320;
  */
 export function useCandidateLines({ fen, depth, enabled, resetKey, autoSelect = false, seed, playedScore, playBoardSound, prefetch = NO_FENS, count = CANDIDATE_COUNT, openFrom, lazy = false }: Options) {
   const currentKey = `${fen}|${depth}`;
-  // Cache per number of lines requested (the 3-line key stays `fen|depth`, as before): a 5-line calculation also serves for 4, 3, 2 or 1.
-  const countKey = (key: string, n: number) => (n === CANDIDATE_COUNT ? key : `${key}|${n}`);
+  // A 5-line calculation also serves for 4, 3, 2 or 1.
   const cachedFor = (key: string) => {
     if (!enabled) return undefined;
     for (let n = count; n <= MAX_CANDIDATES; n++) {
