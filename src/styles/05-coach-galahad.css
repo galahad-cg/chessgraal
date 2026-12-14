@@ -97,7 +97,7 @@
 /* A bubble whose text goes on below (useMoreBelow): the cut line fades out and a chevron says there is more. */
 .coach-bubble > .coach-more-below { display: none; }
 .coach-bubble[data-more] > .coach-more-below { display: block; position: sticky; bottom: 0; order: 3 !important; flex: 0 0 100%; height: 0; margin: 0; padding: 0; }
-.coach-more-below > span { position: absolute; left: -14px; right: -14px; bottom: calc(-1 * var(--more-pad, 0px)); display: flex; justify-content: center; align-items: flex-end; height: 40px; --fade: var(--bub-fill, var(--c-surf)); background: linear-gradient(transparent, color-mix(in srgb, var(--fade) 30%, transparent) 25%, color-mix(in srgb, var(--fade) 68%, transparent) 50%, color-mix(in srgb, var(--fade) 92%, transparent) 68%, var(--fade) 80%); color: var(--c-strong); pointer-events: none; }
+.coach-more-below > span { position: absolute; left: calc(-1 * var(--more-side, 0px)); right: calc(-1 * var(--more-side, 0px)); bottom: calc(-1 * var(--more-pad, 0px)); display: flex; justify-content: center; align-items: flex-end; height: 40px; --fade: var(--bub-fill, var(--c-surf)); background: linear-gradient(transparent, color-mix(in srgb, var(--fade) 30%, transparent) 25%, color-mix(in srgb, var(--fade) 68%, transparent) 50%, color-mix(in srgb, var(--fade) 92%, transparent) 68%, var(--fade) 80%); color: var(--c-strong); pointer-events: none; }
 .coach-bubble p { margin: 0; }
 .coach-bubble strong + p { margin-top: 4px; }
 .coach-rest { visibility: hidden; }
