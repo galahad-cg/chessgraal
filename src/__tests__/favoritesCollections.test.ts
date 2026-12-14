@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it } from "vitest";
-import { FAVORITES_KEY, loadFavorites, setTrapFavorites } from "../lib/favorites";
+import { FAVORITES_KEY, loadFavorites, setTrapFavorites, subscribeFavorites, toggleTrapFavorite } from "../lib/favorites";
 
 describe("loadFavorites", () => {
   beforeEach(() => localStorage.clear());
@@ -20,5 +20,15 @@ describe("loadFavorites", () => {
     localStorage.setItem(FAVORITES_KEY, JSON.stringify({ openings: [], traps: ["legal", "other"] }));
     expect(setTrapFavorites(["legal", "a", "b"], true).traps.sort()).toEqual(["a", "b", "legal", "other"]);
     expect(setTrapFavorites(["legal", "a", "b"], false).traps).toEqual(["other"]);
+  });
+
+  it("tells the subscribed screens about every star, until they leave", () => {
+    let calls = 0;
+    const leave = subscribeFavorites(() => { calls++; });
+    toggleTrapFavorite("legal");
+    setTrapFavorites(["a"], true);
+    leave();
+    toggleTrapFavorite("legal");
+    expect(calls).toBe(2);
   });
 });

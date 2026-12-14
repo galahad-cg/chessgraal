@@ -1,5 +1,5 @@
 import "../../styles/views/lazy.css";
-import { Fragment, memo, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { Fragment, memo, useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import type { ReactNode } from "react";
 import { BookMarked, BookOpen, Crown, Download, Play, Puzzle as PuzzleIcon, Target, X } from "lucide-react";
 import type { ReviewMove } from "../../lib/types";
@@ -28,7 +28,7 @@ import { useDailyPuzzle } from "./useDailyPuzzle";
 import EndgameTrainer from "./EndgameTrainer";
 import TrapTrainer from "./TrapTrainer";
 import OpeningLearner from "./OpeningLearner";
-import { loadFavorites } from "../../lib/favorites";
+import { favoritesRevision, loadFavorites, subscribeFavorites } from "../../lib/favorites";
 import RepertoireTrainer from "./RepertoireTrainer";
 import { loadRepertoireState, pickRepertoire, repertoireToMove } from "../../lib/repertoire";
 import { ENDGAME_FAMILIES, ENDGAME_GOAL_LABELS, ENDGAME_SESSION_SIZE, endgameToMove, loadEndgameState, loadEndgames, pickEndgames, type EndgameDrill } from "../../lib/endgames";
@@ -110,6 +110,8 @@ function TrainingCenter({ active = true, sessionRequest = null, onOpenGame, onBa
   // We arrive on “Mon jeu” (first tab); the Workshops stay one click away. A reload of the page comes back to the tab it was on.
   const [inspectorTab, setInspectorTab] = useState<InspectorTab>(readSavedTab);
   const [lastAtelier, setLastAtelier] = useState<AtelierId>(() => { const saved = readSavedTab(); return isAtelier(saved) ? saved : "puzzles"; });
+  // The hub offers the favourite series as soon as a star is given in a workshop.
+  useSyncExternalStore(subscribeFavorites, favoritesRevision);
   /** Location, in the large zone on the left, where the Traps workshop places its board. */
   const [calcStage, setCalcStage] = useState<HTMLElement | null>(null);
   const [stripSlot, setStripSlot] = useState<HTMLElement | null>(null);

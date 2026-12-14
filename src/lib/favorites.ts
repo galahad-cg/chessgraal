@@ -24,12 +24,25 @@ export function loadFavorites(): Favorites {
   return { openings, traps };
 }
 
+const listeners = new Set<() => void>();
+let revision = 0;
+
+/** Told at every star given or taken away, for the screens that do not hold the list themselves. */
+export function subscribeFavorites(listener: () => void): () => void {
+  listeners.add(listener);
+  return () => { listeners.delete(listener); };
+}
+
+export const favoritesRevision = (): number => revision;
+
 function save(favorites: Favorites): Favorites {
   try {
     localStorage.setItem(FAVORITES_KEY, JSON.stringify(favorites));
   } catch {
     // The stars stay displayed for the session if the storage is unavailable.
   }
+  revision++;
+  for (const listener of listeners) listener();
   return favorites;
 }
 
