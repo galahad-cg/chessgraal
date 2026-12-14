@@ -363,24 +363,16 @@ describe("ExercisePanel : parcours d'un exercice", () => {
     expect(screen.getByRole("button", { name: "Fermer la ligne et revenir à la position" })).toBeInTheDocument();
   });
 
-  it("dans la ligne, Galahad fait deviner le coup adverse : on le joue, ou on avance pour le voir", async () => {
+  it("dans la ligne, chaque avance montre le coup suivant, sans question", async () => {
     const queenHangs = { ...move, fenBefore: "rnb1kbnr/pppp1ppp/8/4p3/7q/5N2/PPPPPPPP/RNBQKB1R w KQkq - 0 3", bestUci: "f3h4", bestSan: "Nxh4", pv: ["f3h4", "g8f6", "g2g3", "f8c5"] } as ReviewMove;
     render(<ExercisePanel move={queenHangs} onClose={vi.fn()} onAttemptRecorded={vi.fn()} />);
     closeCandidates("e2", "e4");
     clickHint(3);
     fireEvent.click(await screen.findByRole("button", { name: "Voir la ligne recommandée" }));
-    fireEvent.keyDown(window, { key: "ArrowRight" }); // Nxh4, the player's move: no question
-    fireEvent.keyDown(window, { key: "ArrowRight" });
-    await waitFor(() => expect(screen.getByRole("log").textContent).toMatch(/que joue-t-il ici \?/));
-    play("g8", "f6");
+    fireEvent.keyDown(window, { key: "ArrowRight" }); // Nxh4
+    fireEvent.keyDown(window, { key: "ArrowRight" }); // Nf6, the opponent's reply: shown at once
     await waitFor(() => expect(screen.getByRole("log").textContent).toMatch(/^C.est sa meilleure défense/));
-    fireEvent.keyDown(window, { key: "ArrowRight" }); // g3
-    fireEvent.keyDown(window, { key: "ArrowRight" });
-    await waitFor(() => expect(screen.getByRole("log").textContent).toMatch(/que joue-t-il ici \?/));
-    fireEvent.keyDown(window, { key: "ArrowRight" });
-    await waitFor(() => expect(screen.getByRole("log").textContent).not.toMatch(/que joue-t-il/));
-    expect(screen.getByRole("log").textContent).toMatch(/sa meilleure défense/);
-    expect(loadThreatReading().predict).toEqual({ right: 1, total: 1 });
+    expect(screen.getByRole("log").textContent).not.toMatch(/que joue-t-il/);
   });
 
   it("les touches actionnent les boutons, jamais un bouton désactivé", async () => {

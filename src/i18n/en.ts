@@ -372,7 +372,6 @@ export const en: Record<MessageKey, string> = {
   "habit.weakness": "Do you see a tactical signal?",
   "habit.refutation": "How does your opponent reply?",
   "habit.why": "Which tactical theme is it?",
-  "habit.predict": "What do they play here?",
   "habit.candidates": "Your checks and captures?",
   "habit.visualize": "The follow-up, as arrows?",
   "stat.train": "Train · {count}",

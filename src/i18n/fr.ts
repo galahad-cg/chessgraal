@@ -373,7 +373,6 @@ export const fr = {
   "habit.weakness": "Vois-tu un signal tactique ?",
   "habit.refutation": "Que répond l’adversaire ?",
   "habit.why": "Quel est le thème tactique ?",
-  "habit.predict": "Que joue-t-il ici ?",
   "habit.candidates": "Tes échecs et tes prises ?",
   "habit.visualize": "La suite, en flèches ?",
   "stat.train": "S’entraîner · {count}",

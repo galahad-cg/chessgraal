@@ -7,7 +7,7 @@ import type { TacticThemeId } from "./tacticThemes";
 export const THREAT_READING_KEY = "chessgraal-threat-reading-v1";
 
 /** The other thinking habits: “Do you see a tactical signal?” (“weakness”), “What does the opponent reply?” (after a refused move), “What is the tactical theme?”, “Your checks and captures?”. */
-export type HabitKind = "weakness" | "refutation" | "why" | "predict" | "candidates" | "visualize";
+export type HabitKind = "weakness" | "refutation" | "why" | "candidates" | "visualize";
 export type AnswerKind = ThreatKind | HabitKind;
 export type ThreatTally = { right: number; total: number };
 export type ThreatTallies = Record<ThreatKind, ThreatTally>;
@@ -19,10 +19,10 @@ export type ThreatReading = ThreatTallies & Record<HabitKind, ThreatTally> & { l
 export type HabitSession = { habit: Habit; right: number; total: number; usual: number | null; direction: "better" | "stable" | "worse" | null };
 
 export const THREAT_KINDS: ThreatKind[] = ["mate", "capture", "calm"];
-export const HABIT_KINDS: HabitKind[] = ["weakness", "refutation", "why", "predict", "candidates", "visualize"];
+export const HABIT_KINDS: HabitKind[] = ["weakness", "refutation", "why", "candidates", "visualize"];
 const ANSWER_KINDS: AnswerKind[] = [...THREAT_KINDS, ...HABIT_KINDS];
 /** One habit per question; threat reading groups its three types of position. */
-export const HABITS = { threat: THREAT_KINDS, weakness: ["weakness"], refutation: ["refutation"], why: ["why"], predict: ["predict"], candidates: ["candidates"], visualize: ["visualize"] } as const satisfies Record<string, readonly AnswerKind[]>;
+export const HABITS = { threat: THREAT_KINDS, weakness: ["weakness"], refutation: ["refutation"], why: ["why"], candidates: ["candidates"], visualize: ["visualize"] } as const satisfies Record<string, readonly AnswerKind[]>;
 export type Habit = keyof typeof HABITS;
 /** Below this, a rate says nothing yet. */
 const MIN_ANSWERS = 5;
@@ -50,7 +50,7 @@ export function loadThreatReading(): ThreatReading {
     return { right: Math.min(count(raw?.[kind]?.right), total), total };
   };
   const log = Array.isArray(raw?.log) ? raw.log.filter(isAnswer) : [];
-  return { mate: tally("mate"), capture: tally("capture"), calm: tally("calm"), weakness: tally("weakness"), refutation: tally("refutation"), why: tally("why"), predict: tally("predict"), candidates: tally("candidates"), visualize: tally("visualize"), log };
+  return { mate: tally("mate"), capture: tally("capture"), calm: tally("calm"), weakness: tally("weakness"), refutation: tally("refutation"), why: tally("why"), candidates: tally("candidates"), visualize: tally("visualize"), log };
 }
 
 export function recordThreatAnswer(kind: AnswerKind, correct: boolean, now: number = Date.now(), signal?: TacticThemeId | null) {
@@ -113,7 +113,6 @@ const SESSION_BETTER: Record<Habit, () => string> = {
   weakness: () => L("Tu as mieux repéré les signaux tactiques que d’habitude.", "You spotted the tactical signals better than usual."),
   refutation: () => L("Tu as mieux vu ses réponses à tes coups que d’habitude.", "You saw their replies to your moves better than usual."),
   why: () => L("Tu as mieux nommé les motifs que d’habitude.", "You named the motifs better than usual."),
-  predict: () => L("Tu as mieux deviné ses coups dans les lignes que d’habitude.", "You guessed their moves in the lines better than usual."),
   candidates: () => L("Tu as mieux vu tes échecs et tes prises que d’habitude.", "You saw your checks and captures better than usual."),
   visualize: () => L("Tu as mieux calculé la suite de tes coups que d’habitude.", "You worked out the follow-up of your moves better than usual."),
 };
@@ -122,7 +121,6 @@ const SESSION_WORSE: Record<Habit, () => string> = {
   weakness: () => L("Des signaux tactiques t’ont échappé plus que d’habitude : cherche pièce en prise, roi exposé, fourchette, clouage, défenseur surchargé.", "Tactical signals slipped past you more than usual: look for a hanging piece, an exposed king, a fork, a pin, an overloaded defender."),
   refutation: () => L("Ses réponses à tes coups t’ont échappé plus que d’habitude : avant de valider, regarde ses échecs et ses prises.", "Their replies to your moves slipped past you more than usual: before confirming, look at their checks and captures."),
   why: () => L("Les motifs ont été plus durs à nommer que d’habitude : demande-toi quelle pièce travaille et contre quoi.", "Motifs were harder to name than usual: ask yourself which piece is working and against what."),
-  predict: () => L("Ses coups dans les lignes t’ont plus surpris que d’habitude : à sa place, regarde d’abord tes échecs, tes prises et tes menaces.", "Their moves in the lines surprised you more than usual: in their shoes, look at your checks, captures and threats first."),
   candidates: () => L("Des échecs et des prises t’ont échappé plus que d’habitude : avant de jouer, passe-les tous en revue.", "Checks and captures slipped past you more than usual: before moving, go through all of them."),
   visualize: () => L("Tu as plus perdu le fil après ton coup que d’habitude : calcule sa réponse et ton coup suivant avant de toucher les pièces.", "You lost the thread after your move more than usual: work out their reply and your next move before touching the pieces."),
 };

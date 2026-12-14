@@ -25,7 +25,7 @@ describe("threatReading", () => {
 
   it("repart de zéro sur un stockage inattendu", () => {
     localStorage.setItem(THREAT_READING_KEY, JSON.stringify({ calm: { right: 9, total: 2 }, mate: "x", log: [{ kind: "x" }, { kind: "mate", correct: true, at: 1 }] }));
-    expect(loadThreatReading()).toEqual({ mate: { right: 0, total: 0 }, capture: { right: 0, total: 0 }, calm: { right: 2, total: 2 }, weakness: { right: 0, total: 0 }, refutation: { right: 0, total: 0 }, why: { right: 0, total: 0 }, predict: { right: 0, total: 0 }, candidates: { right: 0, total: 0 }, visualize: { right: 0, total: 0 }, log: [{ kind: "mate", correct: true, at: 1 }] });
+    expect(loadThreatReading()).toEqual({ mate: { right: 0, total: 0 }, capture: { right: 0, total: 0 }, calm: { right: 2, total: 2 }, weakness: { right: 0, total: 0 }, refutation: { right: 0, total: 0 }, why: { right: 0, total: 0 }, candidates: { right: 0, total: 0 }, visualize: { right: 0, total: 0 }, log: [{ kind: "mate", correct: true, at: 1 }] });
   });
 
   it("keeps a missed signal until it is found twice in a row", () => {
