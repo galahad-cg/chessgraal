@@ -44,7 +44,7 @@ type Session = { trap: Trap; mode: Mode; line: string[]; varied: string | null; 
 
 /** Delay before Black's reply, to let the move just played be seen. */
 const REPLY_DELAY_MS = 650;
-const goalLabel = (trap: Trap) => (trap.goal === "mat" ? L(`Mat en ${userMoveCount(trap)} coups`, `Mate in ${userMoveCount(trap)} moves`) : trap.goal === "dame" ? L("Gain de la dame", "Win the queen") : L("Gain d’une pièce", "Win a piece"));
+const goalLabel = (trap: Trap) => (trap.goal === "mat" ? L(`Mat en ${userMoveCount(trap)} coup(s)`, `Mate in ${userMoveCount(trap)} move(s)`) : trap.goal === "dame" ? L("Gain de la dame", "Win the queen") : L("Gain d’une pièce", "Win a piece"));
 const goalWon = (trap: Trap) => (trap.goal === "mat" ? L("Échec et mat !", "Checkmate!") : trap.goal === "dame" ? L("Dame gagnée !", "Queen won!") : L("Pièce gagnée !", "Piece won!"));
 const plain = (text: string) => text.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
 const camp = (side: "w" | "b") => (side === "w" ? L("Blancs", "White") : L("Noirs", "Black"));

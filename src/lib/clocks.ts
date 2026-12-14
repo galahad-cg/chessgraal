@@ -92,7 +92,7 @@ export function inspectClocks(
     return {
       status: "mismatch",
       clocks: null,
-      detail: L(`Pendules ignorées : le PGN compte ${tokens.length} coups, la partie analysée en compte ${gameMoves.length}.`, `Clocks ignored: the PGN has ${tokens.length} half-moves, the analysed game has ${gameMoves.length}.`),
+      detail: L(`Pendules ignorées : le PGN compte ${tokens.length} coup(s), la partie analysée en compte ${gameMoves.length}.`, `Clocks ignored: the PGN has ${tokens.length} half-move(s), the analysed game has ${gameMoves.length}.`),
     };
   }
   const differing = tokens.findIndex((token, index) => normalizeSan(token.san) !== normalizeSan(gameMoves[index].san));

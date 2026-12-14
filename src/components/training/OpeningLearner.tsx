@@ -287,10 +287,10 @@ export default function OpeningLearner({ stage = null, busy = false, focus = nul
         // The scores are from the opponent's point of view (to move after the move): they are flipped to speak only of your side.
         const gap = (-theirs.scoreCp - -mine.scoreCp) / 100;
         const text = gap <= 0.3
-          ? L(`Stockfish juge ton coup ${played} jouable (écart de ${formatNumber(Math.max(0, gap))} pion) : ce n'est simplement pas la ligne étudiée.`, `Stockfish rates ${played} as playable (gap of ${formatNumber(Math.max(0, gap))} pawn): it is just not the line you are studying.`)
+          ? L(`Stockfish juge ton coup ${played} jouable (écart de ${formatNumber(Math.max(0, gap))} pion(s)) : ce n'est simplement pas la ligne étudiée.`, `Stockfish rates ${played} as playable (gap of ${formatNumber(Math.max(0, gap))} pawn(s)): it is just not the line you are studying.`)
           : gap <= 1
-            ? L(`Stockfish préfère le coup de la théorie : ton coup ${played} coûte environ ${formatNumber(gap)} pion.`, `Stockfish prefers the book move: ${played} costs about ${formatNumber(gap)} pawn.`)
-            : L(`Ton coup ${played} est une vraie erreur : environ ${formatNumber(gap)} pions de moins que ${book}.`, `${played} is a real mistake: about ${formatNumber(gap)} pawns worse than ${book}.`);
+            ? L(`Stockfish préfère le coup de la théorie : ton coup ${played} coûte environ ${formatNumber(gap)} pion(s).`, `Stockfish prefers the book move: ${played} costs about ${formatNumber(gap)} pawn(s).`)
+            : L(`Ton coup ${played} est une vraie erreur : environ ${formatNumber(gap)} pion(s) de moins que ${book}.`, `${played} is a real mistake: about ${formatNumber(gap)} pawn(s) worse than ${book}.`);
         setSession((state) => (state && judging.current === token && state.message ? { ...state, message: { ...state.message, text: `${state.message.text} ${text}` } } : state));
       } catch {
         // No numerical comparison: the theory message is enough.
@@ -524,7 +524,7 @@ allowDragging: userTurn,
           <article className="training-queue-item is-selected" style={{ flexWrap: "wrap" }}>
             <div style={{ flex: "1 1 220px" }}>
               <strong>{openingName(selected.family.id)} · {camp(listColor)}</strong>
-              <span>{selected.family.collection ? L(`Tu joues 1.${selected.family.collection} : l'adversaire choisit une défense au hasard (jamais la même deux fois de suite) et Galahad ne l'annonce pas avant son premier coup. Choisis une variante pour t'entraîner contre une seule défense.`, `You play 1.${selected.family.collection}: the opponent picks a defence at random (never the same twice in a row) and Galahad does not announce it before the first reply. Pick a variation to train against a single defence.`) : openingIdea(selected.family.id) ?? L(`${selected.family.lines.length} lignes dans la base : Galahad annonce le nom, le coup attendu et l'évaluation de Stockfish.`, `${selected.family.lines.length} lines in the base: Galahad gives the name, the expected move and Stockfish's evaluation.`)}</span>
+              <span>{selected.family.collection ? L(`Tu joues 1.${selected.family.collection} : l'adversaire choisit une défense au hasard (jamais la même deux fois de suite) et Galahad ne l'annonce pas avant son premier coup. Choisis une variante pour t'entraîner contre une seule défense.`, `You play 1.${selected.family.collection}: the opponent picks a defence at random (never the same twice in a row) and Galahad does not announce it before the first reply. Pick a variation to train against a single defence.`) : openingIdea(selected.family.id) ?? L(`${selected.family.lines.length} ligne(s) dans la base : Galahad annonce le nom, le coup attendu et l'évaluation de Stockfish.`, `${selected.family.lines.length} line(s) in the base: Galahad gives the name, the expected move and Stockfish's evaluation.`)}</span>
             </div>
             {!selected.family.collection && <div style={{ display: "grid", gap: 4, flex: "1 1 100%" }}>
               <span>{L("Ton camp", "Your side")}</span>

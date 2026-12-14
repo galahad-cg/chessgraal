@@ -102,7 +102,7 @@ export default function EndgameTrainer({ busy, onStart, resume }: Props) {
                     {expanded ? <ChevronDown size={16} aria-hidden="true" /> : <ChevronRight size={16} aria-hidden="true" />}
                     <span className="theme-group-titles">
                       <strong>{family.label}</strong>
-                      <span>{L(`${family.drills.length} positions · ${mastered} acquise(s)`, `${family.drills.length} positions · ${mastered} mastered`)}</span>
+                      <span>{L(`${family.drills.length} position(s) · ${mastered} acquise(s)`, `${family.drills.length} position(s) · ${mastered} mastered`)}</span>
                     </span>
                   </button>
                   {/* Icon only, as in the Problems list. */}

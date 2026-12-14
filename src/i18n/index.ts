@@ -48,9 +48,9 @@ export function saveLanguage(language: Language): void {
 
 export type MessageParams = Record<string, string | number>;
 
-/** “{count} partie(s)” → “1 partie”, “3 parties”: each “(s)” or “(x)” agrees with the last number written before it. French keeps the singular under 2, English for exactly 1. */
+/** “{count} partie(s)” → “1 partie”, “3 parties”: each “(s)”, “(es)” or “(x)” agrees with the last number written before it. French keeps the singular under 2, English for exactly 1. */
 export function agree(text: string, language: Language): string {
-  return text.replace(/\((s|x)\)/g, (_, ending: string, at: number) => {
+  return text.replace(/\((s|x|es)\)/g, (_, ending: string, at: number) => {
     const count = Number(text.slice(0, at).match(/\d+(?:\.\d+)?/g)?.at(-1));
     return (language === "fr" ? count < 2 : count === 1) ? "" : ending;
   });

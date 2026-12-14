@@ -243,7 +243,7 @@ allowDragging: userTurn,
         <DrillStage stage={stage} board={board} fen={fen} orientation={orientation} />
         {heading}
         <CoachSays
-          text={`${why} ${L(`${run.score} problème${run.score > 1 ? "s" : ""} résolu${run.score > 1 ? "s" : ""}.`, `${run.score} puzzle${run.score > 1 ? "s" : ""} solved.`)}${isRecord ? L(" Nouveau record !", " New record!") : ""}`}
+          text={`${why} ${L(`${run.score} problème(s) résolu(s).`, `${run.score} puzzle(s) solved.`)}${isRecord ? L(" Nouveau record !", " New record!") : ""}`}
           tone={isRecord ? "success" : "neutral"}
           mood={isRecord ? "happy" : "neutral"}
         />
