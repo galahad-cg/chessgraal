@@ -9,7 +9,7 @@ import { ARROW_COLORS, checkSquareStyles, interactionSquareStyles, mergeSquareSt
 import { nextLineArrow } from "../lib/lineArrow";
 import { useLineEndMoves } from "../hooks/useLineEndMoves";
 import type { PromotionPiece } from "../lib/promotion";
-import { X, Eraser, Undo2, FlipVertical2, RotateCcw, Save, Trash2, Crown, Menu, Copy, Check, ClipboardPaste } from "lucide-react";
+import { X, Eraser, Undo2, FlipHorizontal2, RotateCcw, Save, Trash2, Crown, Menu, Copy, Check, ClipboardPaste } from "lucide-react";
 import { Chessboard, ChessboardProvider, SparePiece, type ChessboardOptions } from "react-chessboard";
 import CandidateExplorer from "./review/CandidateExplorer";
 import LineNavBar from "./review/LineNavBar";
@@ -450,7 +450,7 @@ export default function PositionView({ depth, playBoardSound }: PositionViewProp
     </label>
     {/* Return to the starting position: the open catalogue one, the one opened from another screen (the moves that led to it stay), otherwise the first of the line played (undone moves included, erased). */}
     <button type="button" className="popup-menu-item" onClick={() => { restart(); closeMenu(); }}><RotateCcw size={16} aria-hidden="true" />{t("position.restart")}</button>
-    <button type="button" className="popup-menu-item" onClick={() => { setFlipped((value) => !value); closeMenu(); }}><FlipVertical2 size={16} aria-hidden="true" />{t("position.flip")}</button>
+    <button type="button" className="popup-menu-item" onClick={() => { setFlipped((value) => !value); closeMenu(); }}><FlipHorizontal2 size={16} aria-hidden="true" />{t("position.flip")}</button>
     <button type="button" className="popup-menu-item" onClick={() => copyToClipboard("pgn", closeMenu)}>{copied === "pgn" ? <Check size={16} aria-hidden="true" /> : <Copy size={16} aria-hidden="true" />}{copied === "pgn" ? t("position.copied") : t("position.copyLine")}</button>
     <button type="button" className="popup-menu-item" onClick={() => { setPasting(""); closeMenu(); }}><ClipboardPaste size={16} aria-hidden="true" />{t("position.pasteLine")}</button>
     <button type="button" className="popup-menu-item" onClick={() => copyToClipboard("fen", closeMenu)}>{copied === "fen" ? <Check size={16} aria-hidden="true" /> : <Copy size={16} aria-hidden="true" />}{copied === "fen" ? t("position.copied") : t("position.copyFen")}</button>
@@ -518,7 +518,7 @@ export default function PositionView({ depth, playBoardSound }: PositionViewProp
       </label>
       <button type="button" className="popup-menu-item" onClick={() => { setText(START_FEN); closeMenu(); }}><Crown size={16} aria-hidden="true" />{t("position.startPosition")}</button>
       <button type="button" className="popup-menu-item" onClick={() => { update(clearBoard(current)); closeMenu(); }}><Trash2 size={16} aria-hidden="true" />{t("position.clearBoard")}</button>
-      <button type="button" className="popup-menu-item" onClick={() => { setFlipped((value) => !value); closeMenu(); }}><FlipVertical2 size={16} aria-hidden="true" />{t("position.flip")}</button>
+      <button type="button" className="popup-menu-item" onClick={() => { setFlipped((value) => !value); closeMenu(); }}><FlipHorizontal2 size={16} aria-hidden="true" />{t("position.flip")}</button>
       <button type="button" className="popup-menu-item" disabled={!fen} onClick={() => { setView("catalogue"); closeMenu(); }}><Save size={16} aria-hidden="true" />{t("position.saveToCatalogue")}</button>
       <div className="position-castling" role="group" aria-label={t("position.castlingLabel")}>
         {CASTLING_RIGHTS.map(({ right }) => (
