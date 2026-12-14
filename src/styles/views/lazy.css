@@ -1663,7 +1663,7 @@ details.settings-column[open]::details-content { block-size: auto; }
   .exercise-panel-workspace .live-inspector-heading { margin: 8px 8px 0; }
   /* The controls are inset like the player strips and the title (--edge: 8 px when the board takes the screen's width, 0 when it is narrower): stuck to the screen's edges, they were hard to touch; inside a narrower board, they would not line up with it. */
   /* 2 px below: the panel clips what overflows it, and the buttons' relief is a 2 px shadow under them. */
-  .exercise-panel-workspace .exercise-actions { margin: 8px var(--edge, 8px) 2px; }
+  .exercise-panel-workspace .exercise-actions { margin: 8px var(--edge, 8px) 4px; } /* 4 px below: room for the focus ring of the main button */
   .exercise-panel-workspace .review-live-player { padding-inline: var(--edge, 8px); box-sizing: border-box; }
   /* Tightened controls (no keyboard shortcut); the finished exercise keeps Retry and the “Next” buttons, on two rows at most — Galahad's row gives up space. */
   .exercise-panel-workspace .exercise-actions { gap: 6px; }
@@ -2542,6 +2542,15 @@ button.step-button:not(#_):disabled { opacity: .35; cursor: not-allowed; }
 @media (max-height: 700px) {
   .training-inspector-content .exercise-actions .exercise-answers > button.answer-choice { min-height: var(--tap-l, 44px); }
   .exercise-actions .exercise-answers .answer-choice .answer-text { padding-block: 5px; }
+}
+/* Phone: answers written in full share one row, like the A · B · C · ? ones. Two rows made the exercise scroll under the steps of a two-part question. */
+@media (--phone) {
+  .training-inspector-content .exercise-actions .exercise-answers:has(.answer-text) { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 4px; margin-inline: min(0px, max(50% - 50vw + 8px, 50% - 180px)); /* a short phone narrows the column to its board: the row keeps up to 360 px of the screen, 8 px off its edges, so that no theme name breaks */ }
+  .training-inspector-content .exercise-actions .exercise-answers:has(.answer-text) > button.answer-choice { min-height: 48px; font-size: var(--fs-s); line-height: 1.15; }
+  .training-inspector-content .exercise-actions .exercise-answers .answer-text { padding: 4px 2px; hyphens: auto; overflow-wrap: anywhere; }
+}
+@media (max-width: 370px) {
+  .training-inspector-content .exercise-actions .exercise-answers:has(.answer-text) > button.answer-choice { font-size: var(--fs-xs); }
 }
 @media (--desktop) {
   :is(.review-layout .review-live-inspector .coach-chat, .exercise-inspector-body > .coach-chat, .trap-session > .coach-chat) .coach-message:not(.plain) > .coach-tail { align-self: stretch; height: auto; --tail-d: calc(var(--coach-size) / 2 - 18px); --tail-top: calc(var(--coach-size) / 2 - var(--tail-s) / 2 + clamp(0px, calc(var(--coach-size) + var(--tail-d) - 100%), var(--tail-d))); }
