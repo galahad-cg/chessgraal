@@ -2763,7 +2763,12 @@ button.step-button:not(#_):disabled { opacity: .35; cursor: not-allowed; }
 /* The series’ round badge then moves left of it. */
 .app-shell:has(.back-bar .heading-action) .exercise-panel-workspace .inspector-session { right: calc((100vw - var(--col-w, 100vw)) / 2 + var(--edge, 8px) + 30px); }
 /* A series’ round badge sits at the right end of the same band. */
-.app-shell:has(.inspector-session) .back-bar-title { margin-right: 108px; }
+.app-shell:has(.inspector-session) .back-bar .back-bar-title { margin-right: 120px; }
+/* Phone: on a short one the column is narrower than the screen, and the badge, placed from it, covered the session's name. It stays at the screen's edge, like Explore. */
+@media (max-width: 480px) and (orientation: portrait) {
+  .app-shell .exercise-panel-workspace .inspector-session { right: 8px; }
+  .app-shell:has(.back-bar .heading-action) .exercise-panel-workspace .inspector-session { right: 38px; }
+}
 .trap-heading > .heading-action { align-self: center; flex: none; margin-left: auto; }
 .back-bar-title > div { display: flex; flex: 1; flex-direction: column; min-width: 0; justify-content: center; height: 32px; line-height: 1.25; }
 .back-bar-title :is(h3, p) { overflow: hidden; margin: 0; text-overflow: ellipsis; white-space: nowrap; }
