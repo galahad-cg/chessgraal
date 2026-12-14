@@ -2307,6 +2307,12 @@ button.step-button:not(#_):disabled { opacity: .35; cursor: not-allowed; }
 @media (--phone) {
   .game-review-layout .review-live-controls.move-strip-bar > .position-menu { order: -2; }
 }
+/* Short phone: the column follows the board, narrower than the screen, which leaves the move strip a few pixels. The bar takes back the left margin, up to the screen's edge; the arrows do not move. */
+@media (max-width: 480px) and (orientation: portrait) {
+  .app-shell:has(.review-layout) .review-layout.highlights-mode .review-live-workspace .review-live-controls.move-strip-bar { width: auto; margin-left: calc((100% - 100vw) / 2); }
+  /* The Review's workspace clips what overflows the column (Position's already does not). */
+  .app-shell:has(.review-layout) .review-layout.game-review-layout .review-live-workspace { overflow: visible; }
+}
 /* Very small phone (320 px): Position's three variations in narrow columns, as in the Review. */
 @media (max-width: 340px) {
   .position-layout.game-review-layout .inspector-coach-tab .candidate-list { gap: 4px; }
