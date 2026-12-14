@@ -80,14 +80,21 @@ export function reachableTraps(lines: readonly BookLine[], all: readonly BookLin
   return TRAPS.filter((trap) => ids.has(trap.id));
 }
 
-/** The favourites as playable items; an opening unknown to the book or a trap that no longer exists is skipped. A favourite opening is trained with both colours. */
+/**
+ * The colours a series trains a favourite opening on. With Black the opponent makes the first move, so an opening kept as
+ * White is worth facing too. With White the first move is the user's and nothing says what is being played: an opening
+ * kept as Black would be turned into a White favourite by that move.
+ */
+const favoriteColors = (favorite: OpeningFavorite): readonly Color[] => (favorite.color === "w" ? ["w", "b"] : ["b"]);
+
+/** The favourites as playable items; an opening unknown to the book or a trap that no longer exists is skipped. */
 export function drillItems(favorites: Favorites, families: readonly BookFamily[], study: OpeningStudy, progress: TrapProgress, now: number): DrillItem[] {
   const seen = new Set<string>();
   const openings = favorites.openings.flatMap((favorite): DrillItem[] => {
     const family = families.find((candidate) => candidate.id === favorite.family);
     if (!family) return [];
     const tree = treeFor(family, favoriteLines(favorite, family));
-    return (family.collection ? ["w"] as const : ["w", "b"] as const).flatMap((color): DrillItem[] => {
+    return (family.collection ? ["w"] as const : favoriteColors(favorite)).flatMap((color): DrillItem[] => {
       const own: OpeningFavorite = { ...favorite, color };
       const id = favoriteId(own);
       if (seen.has(id)) return [];
@@ -95,7 +102,10 @@ export function drillItems(favorites: Favorites, families: readonly BookFamily[]
       return [{ kind: "opening", id, color, favorite: own, tree, weight: studyStatus(study, id, now) === "solid" ? 1 : WEAK_WEIGHT }];
     });
   });
-  const traps = TRAPS.filter((trap) => favorites.traps.includes(trap.id)).map((trap) => trapItem(trap, progress));
+  // For the same reason, a trap set as White stays out when it does not start like any White favourite (the traps' own series plays it).
+  const whiteStarts = new Set(openings.filter((item) => item.color === "w").flatMap((item) => item.tree.children.map((child) => child.san)));
+  const traps = TRAPS.filter((trap) => favorites.traps.includes(trap.id) && (trap.side === "b" || !whiteStarts.size || whiteStarts.has(trap.moves[0])))
+    .map((trap) => trapItem(trap, progress));
   return [...openings, ...traps];
 }
 
@@ -126,9 +136,9 @@ export function favoritesToReview(favorites: Favorites, study: OpeningStudy, pro
   return openings + traps;
 }
 
-/** A favourite opening is worth a review when it is new or due for either side. */
+/** A favourite opening is worth a review when it is new or due on a colour the series trains it on. */
 export const openingToReview = (favorite: OpeningFavorite, study: OpeningStudy, now: number): boolean =>
-  (["w", "b"] as const).some((color) => studyStatus(study, favoriteId({ ...favorite, color }), now) !== "solid");
+  favoriteColors(favorite).some((color) => studyStatus(study, favoriteId({ ...favorite, color }), now) !== "solid");
 
 /** A trap is worth a review until it has been played flawlessly. */
 export const trapToReview = (trap: Trap, progress: TrapProgress): boolean => !trapKnown(trap, progress);

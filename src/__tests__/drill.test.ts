@@ -25,12 +25,25 @@ describe("drill", () => {
     expect(favoritesToReview(favorites, study, progress, 0)).toBe(2);
     expect(favoritesToReview({ openings: [], traps: [] }, {}, {}, 0)).toBe(0);
   });
-  it("trains a favourite opening with both colours, and only the traps that were hearted", () => {
+  it("trains an opening kept as White with both colours, and only the traps that were hearted", () => {
     const book = buildFamilies([line("Italian Game", "e4 e5 Nf3 Nc6 Bc4 Bc5")]);
     const hearted = { openings: [{ color: "w" as const, family: "Italian Game", variation: null }], traps: ["blackburne"] };
     const list = drillItems(hearted, book, {}, {}, 0);
     expect(list.map((item) => `${item.id}:${item.color}`).sort()).toEqual(["b|Italian Game|*:b", "blackburne:b", "w|Italian Game|*:w"].sort());
     expect(drillSummary(list)).toEqual({ white: 1, black: 2 });
+  });
+
+  it("plays White only with the openings and traps that start like a White favourite", () => {
+    const book = buildFamilies([line("Italian Game", "e4 e5 Nf3 Nc6 Bc4 Bc5"), line("Queen's Gambit Declined", "d4 d5 c4 e6")]);
+    const black = { color: "b" as const, family: "Queen's Gambit Declined", variation: null };
+    const traps = ["legal", "hollandaise"];
+    const ids = (openings: { color: "w" | "b"; family: string; variation: null }[]) => drillItems({ openings, traps }, book, {}, {}, 0).map((item) => item.id).sort();
+    expect(ids([{ color: "w", family: "Italian Game", variation: null }, black]))
+      .toEqual(["b|Italian Game|*", "b|Queen's Gambit Declined|*", "legal", "w|Italian Game|*"].sort());
+    expect(ids([black])).toEqual(["b|Queen's Gambit Declined|*", "hollandaise", "legal"].sort());
+    // What the series never trains is not asked for.
+    const solid = { streak: 3, attempts: 3, intervalDays: 8, dueAt: new Date(10 * 86400000).toISOString() } as OpeningStudy[string];
+    expect(favoritesToReview({ openings: [black], traps: [] }, { "b|Queen's Gambit Declined|*": solid }, {}, 0)).toBe(0);
   });
 
   it("lists the traps set from an opening, for either side", () => {
