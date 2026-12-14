@@ -49,7 +49,7 @@ import { useSettings } from "../hooks/useSettings";
 import { useI18n } from "../hooks/useI18n";
 import { EMPTY_FEN, START_FEN, availableCastling, buildFen, clearBoard, parseFenParts, setPiece, type FenParts } from "../lib/fenEditor";
 import { withPieceReturn } from "../lib/pieceReturn";
-import { positionSession } from "../lib/positionSession";
+import { positionSession, savePositionSession } from "../lib/positionSession";
 import { fenPositionKey } from "../lib/openings";
 import PieceRing from "./PieceRing";
 import { CASTLING_RIGHTS, ERASE_TOOL, PALETTE, parseFen, ringLayout, ringOffset } from "./positionEditorData";
@@ -104,6 +104,7 @@ export default function PositionView({ depth, playBoardSound }: PositionViewProp
   const candidates = useCandidateLines({ fen: fen ?? START_FEN, depth, enabled: fen !== null && analysing, resetKey: fen, playBoardSound, count: bestLines });
   const { history, setHistory, redoState, setRedo, redo, moveLine, jumpTo } = usePositionHistory({ fen, playing, exitLine: candidates.exitLine, setText, initial: session.history, initialRedo: session.redo });
   Object.assign(session, { history, redo: redoState });
+  useEffect(savePositionSession, [text, flipped, playing, analysisOn, loadedId, history, redoState]);
   // A position being edited (without a king, for example) stays displayed even if it cannot be analysed.
   const shownFen = candidates.lineFen ?? fen ?? (parts ? buildFen(parts) : START_FEN);
   // Scores always from White's point of view (“+”: White is better), whatever the side to move or the board orientation.

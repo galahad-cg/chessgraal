@@ -18,6 +18,7 @@ const NOT_BACKED_UP: Record<string, string> = {
   "chessgraal-voice-v2": "ancienne base IndexedDB du modèle vocal, effacée au lancement",
   "chessgraal-reminder-weakness-v1": "point faible nommé dans la notification, se recalcule depuis le Diagnostic",
   "chessgraal-paused-session-v1": "séance interrompue à reprendre, transitoire (clés de positions de cet appareil)",
+  "chessgraal-position-session-v1": "board and line left open in Position, a transient state of this device",
   "chessgraal-language-v1": "langue choisie sur cet appareil au premier lancement, propre à l'appareil",
   "chessgraal-backup":"marqueur du format de fichier de sauvegarde",
 };
