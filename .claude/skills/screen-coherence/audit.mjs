@@ -200,7 +200,28 @@ async function run(label, viewport) {
       }
       return found;
     }, { looks: LOOKS, named: NAMED_ICON });
+    // A bubble too long for its box scrolls down, never sideways. The messages met here are short: each bubble is filled to make
+    // it scroll, once measured and photographed, then given its own text back.
     await page.screenshot({ path: `${out}/${label}-${screen.replace(/[ /’']+/g, "_")}.png` });
+    results[screen].bubble = await page.evaluate(async () => {
+      const painted = () => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)));
+      let scrolled = 0, sideways = 0;
+      for (const bubble of document.querySelectorAll(".coach-bubble")) {
+        if (!bubble.getBoundingClientRect().height) continue;
+        const filler = document.createElement("p");
+        filler.style.cssText = "margin:0;flex-basis:100%";
+        filler.textContent = "Les Noirs tiennent le centre et gardent une position solide. ".repeat(12);
+        bubble.insertBefore(filler, bubble.querySelector(":scope > .coach-more-below"));
+        await painted();
+        const { overflowX } = getComputedStyle(bubble);
+        if (bubble.scrollHeight > bubble.clientHeight + 2 && (overflowX === "auto" || overflowX === "scroll")) {
+          scrolled++;
+          sideways = Math.max(sideways, bubble.scrollWidth - bubble.clientWidth);
+        }
+        filler.remove();
+      }
+      return { scrolled, sideways };
+    });
   };
 
   await page.getByRole("button", { name: "Parties" }).first().click();
@@ -407,12 +428,14 @@ for (const [label, viewport] of Object.entries(VIEWPORTS)) {
     for (const line of broken) { drift++; console.log(`!! ${s}: ${line}`); }
     if (!isDesktop && hidden.length) { drift++; console.log(`!! ${s}: under the bottom navigation: ${hidden.join(", ")}`); }
     if (overflowX > 0) { drift++; console.log(`!! ${s}: horizontal overflow of ${overflowX}px`); }
+    if (res[s].bubble.sideways > 0) { drift++; console.log(`!! ${s}: Galahad's bubble scrolls sideways by ${res[s].bubble.sideways}px once its text is long`); }
     const board = res[s].rects.board;
     // Workshops: Galahad keeps the same inset from the board edge as on Review (this is the 6 px drift that was fixed with --coach-pad).
     const av = res[s].rects.avatar, rav = res.review.rects.avatar, rb = res.review.rects.board;
     if (!isDesktop && !CORE.includes(s) && !s.startsWith("no-galahad/") && av && board && rav && rb && Math.abs((av.x - board.x) - (rav.x - rb.x)) > 1) { drift++; console.log(`!! ${s}: Galahad inset from the board is ${av.x - board.x}px, ${rav.x - rb.x}px on review`); }
     if (!isDesktop && board && Math.abs(board.x - (inner[0] - board.r)) > 1) { drift++; console.log(`!! ${s}: phone board is not centred on the screen (x${board.x}, right ${board.r}/${inner[0]}); it may be narrower than the screen on a short phone, never off-centre`); }
   }
+  console.log(`long text in the bubble: scrolled on ${screens.filter((s) => res[s].bubble.scrolled).length} of ${screens.length} screens`);
   console.log(`screenshots: ${out}/${shot}-*.png`);
 }
 console.log(drift ? `\n${drift} drift(s): fix or justify each one (see SKILL.md).` : "\nNo drift.");
