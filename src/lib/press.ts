@@ -39,7 +39,26 @@ export const subscribeHold = (listener: () => void) => {
 export const isHeld = () => hold.held;
 export const isRepeating = () => hold.repeating;
 
+/**
+ * A held arrow key repeats at the keyboard's rhythm, not the screen's: on a slow one the steps pile up until React gives up.
+ * A repeat arriving before the previous step is painted is therefore dropped, before any screen reads it.
+ */
+export function paceHeldArrows() {
+  let unpainted = false;
+  window.addEventListener("keydown", (event) => {
+    if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
+    if (event.repeat && unpainted) {
+      event.preventDefault();
+      event.stopImmediatePropagation();
+      return;
+    }
+    unpainted = true;
+    window.requestAnimationFrame(() => window.setTimeout(() => { unpainted = false; }));
+  }, true);
+}
+
 function startRepeat(button: HTMLButtonElement, step: () => void) {
+  let frame = 0;
   let timer = window.setTimeout(() => {
     setHold({ held: true, repeating: true });
     let delay = REPEAT_INTERVAL_START_MS;
@@ -47,13 +66,15 @@ function startRepeat(button: HTMLButtonElement, step: () => void) {
       if (button.disabled || !button.isConnected) { stop(); return; }
       step();
       delay = Math.max(REPEAT_INTERVAL_MIN_MS, delay * REPEAT_ACCELERATION);
-      timer = window.setTimeout(tick, delay);
+      // The next step waits for this one to be painted: chained faster than the screen renders them, they pile up until React gives up.
+      frame = window.requestAnimationFrame(() => { timer = window.setTimeout(tick, delay); });
     };
     timer = window.setTimeout(tick, delay);
   }, REPEAT_DELAY_MS);
   // Released anywhere (a button that has become inactive at the end of the game no longer receives the event).
   const stop = () => {
     window.clearTimeout(timer);
+    window.cancelAnimationFrame(frame);
     setHold({ held: false, repeating: false });
     window.removeEventListener("pointerup", stop, true);
     window.removeEventListener("pointercancel", stop, true);

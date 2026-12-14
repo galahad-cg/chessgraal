@@ -9,6 +9,7 @@ import { pruneOrphanAnalyses } from './lib/library';
 import { requestPersistentStorage } from './lib/persistentStorage';
 import { quietTouchPrevent } from './lib/quietTouchPrevent';
 import { noContextMenu } from './lib/noContextMenu';
+import { paceHeldArrows } from './lib/press';
 
 const GalahadGallery = React.lazy(() => import('./components/dev/GalahadGallery'));
 // Galahad animation viewer page: development only (`/?galahad`), absent from the build, outside the language choice.
@@ -20,6 +21,7 @@ const showBubbles = import.meta.env.DEV && new URLSearchParams(window.location.s
 
 quietTouchPrevent();
 noContextMenu();
+paceHeldArrows();
 
 // The analyses are loaded in memory before the first render (storage is still read synchronously).
 initAnalysisStore().finally(() => {

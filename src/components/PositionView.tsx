@@ -182,7 +182,7 @@ export default function PositionView({ depth, playBoardSound }: PositionViewProp
   // End of the open variation: nothing follows in it, so the engine's best move from that position is shown (played by hand, it carries on the game).
   const lineEndFen = inVariant && candidates.selectedLine && candidates.ply >= candidates.selectedLine.pv.length ? candidates.lineFen : null;
   // As many arrows as the “Lignes Stockfish” setting asks for, like the position's own arrows.
-  const lineEndMoves = useLineEndMoves(lineEndFen, depth, bestLines);
+  const lineEndMoves = useLineEndMoves(lineEndFen, depth, bestLines).map((line) => line.pv[0]);
   const lineEndSide = lineEndFen?.split(" ")[1] === "b" ? "b" : "w";
   // “Next” past the last known move carries on with the engine's best one, once computed: line 1 of the position, or of the end of the open variation.
   const canContinue = inVariant ? lineEndMoves.length > 0 : analysing && redo.length === 0 && Boolean(candidates.lines[0]?.pv.length);
@@ -670,7 +670,7 @@ export default function PositionView({ depth, playBoardSound }: PositionViewProp
                 {analysing && <CandidateExplorer fen={fen ?? START_FEN} candidates={candidates} onBeforeStart={stepBeforeVariant} onAfterEnd={continueLine} />}
                 {/* Without Galahad: the opening name is written in his place (above the board). */}
                 {openingInSlot && <p className="position-opening position-opening-slot">{gameOpening}</p>}
-                {coachShown && <LifeReactionContext.Provider value={mateReaction}><PositionCoach info={coachInfo} thinking={candidates.loading} coachStyle={coachStyle} white={(fen ?? START_FEN).split(" ")[1] === "w"} avatarAction={avatarAction} opening={openingByCoach ? gameOpening : null} tablebase={playedNow ? { fen: playedNow.fenBefore, playedUci: playedNow.uci } : { fen: fen ?? START_FEN }} /></LifeReactionContext.Provider>}
+                {coachShown && <LifeReactionContext.Provider value={mateReaction}><PositionCoach info={coachInfo} thinking={candidates.loading} idle coachStyle={coachStyle} white={(fen ?? START_FEN).split(" ")[1] === "w"} avatarAction={avatarAction} opening={openingByCoach ? gameOpening : null} tablebase={playedNow ? { fen: playedNow.fenBefore, playedUci: playedNow.uci } : { fen: fen ?? START_FEN }} /></LifeReactionContext.Provider>}
                   </>
                 )}
                 </>

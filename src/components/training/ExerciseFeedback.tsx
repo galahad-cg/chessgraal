@@ -317,13 +317,16 @@ export function TypedText({ text: raw, className, delay = 0, after }: { text: st
   const skips = useContext(TypingSkips);
   const remember = useContext(RememberRead);
   const seenSkips = useRef(skips);
+  // Writing off: the text is there from the first render, with no extra rendering (they add up while a held ‹ scrolls through the moves).
+  const still = !textTyping || prefersReducedMotion();
   // A text already started is not erased if the voice restarts for a line added to the bubble.
-  const waiting = useContext(TypingHeld) && begun !== text;
+  const waiting = useContext(TypingHeld) && !still && begun !== text;
   // Before display: a new text must not appear a whole frame before being written.
   useLayoutEffect(() => {
     const skipped = seenSkips.current !== skips;
     seenSkips.current = skips;
-    const instant = !textTyping || skipped || (remember && readTexts.has(text)) || prefersReducedMotion();
+    if (still) return;
+    const instant = skipped || (remember && readTexts.has(text));
     if (instant) { setBegun(text); setCount(text.length); return; }
     setCount(0);
     if (waiting) return;
@@ -340,13 +343,14 @@ export function TypedText({ text: raw, className, delay = 0, after }: { text: st
       }, TYPING_TICK_MS);
     }, delay);
     return () => { window.clearTimeout(start); window.clearInterval(timer); };
-  }, [text, delay, skips, waiting]);
-  const [openTerm, setOpenTerm] = useState<string | null>(null);
-  // New text (another move): the open term does not follow it, otherwise its illustration reopens on every move and freezes the board.
-  useLayoutEffect(() => setOpenTerm(null), [text]);
+  }, [text, delay, skips, waiting, still]);
+  // The open term belongs to its text: a new one (another move) has none from its first render, otherwise the illustration reopens and freezes the board.
+  const [opened, setOpened] = useState<{ term: string; text: string } | null>(null);
+  if (opened && opened.text !== text) setOpened(null);
+  const openTerm = opened?.text === text ? opened.term : null;
   const segments = useMemo(() => glossarySegments(text), [text]);
   const motifFlags = useMemo(() => motifTerms(segments), [segments]);
-  const written = count >= text.length;
+  const written = still || count >= text.length;
   const reportWriting = useContext(TypingReport);
   useLayoutEffect(() => {
     if (written || !reportWriting) return;
@@ -369,7 +373,7 @@ export function TypedText({ text: raw, className, delay = 0, after }: { text: st
       <>
         <p className={className}>
           {segments.map((segment, i) => typeof segment === "string" ? segment : (
-            <button key={i} type="button" className={motifFlags[i] ? "gloss-term" : "gloss-term gloss-chip"} aria-expanded={openTerm === segment.entry.name} onClick={(event) => { event.stopPropagation(); setOpenTerm(openTerm === segment.entry.name ? null : segment.entry.name); }}>{segment.text}</button>
+            <button key={i} type="button" className={motifFlags[i] ? "gloss-term" : "gloss-term gloss-chip"} aria-expanded={openTerm === segment.entry.name} onClick={(event) => { event.stopPropagation(); setOpened(openTerm === segment.entry.name ? null : { term: segment.entry.name, text }); }}>{segment.text}</button>
           ))}
           {after}
         </p>
@@ -384,7 +388,7 @@ export function TypedText({ text: raw, className, delay = 0, after }: { text: st
     const part = typeof segment === "string" ? segment : segment.text;
     const start = offset;
     offset += part.length;
-    const shown = part.slice(0, Math.max(0, count - start));
+    const shown = part.slice(0, Math.max(0, (still ? text.length : count) - start));
     const rest = part.slice(shown.length);
     const content = <>{shown}<span className="coach-rest">{rest}</span></>;
     return typeof segment === "string" ? <Fragment key={i}>{content}</Fragment> : <span key={i} className={motifFlags[i] ? "gloss-term-pending" : "gloss-term-pending gloss-chip"}>{content}</span>;

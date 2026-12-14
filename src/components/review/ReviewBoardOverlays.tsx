@@ -39,6 +39,7 @@ export default function ReviewBoardOverlays({
   coachInfo,
   lineCount,
   resignedKing = null,
+  endArrows,
 }: {
   showArrows: boolean;
   /** Best-move arrows; the red arrows (refutation, threats, reply) do not depend on this setting. */
@@ -61,6 +62,8 @@ export default function ReviewBoardOverlays({
   lineCount: number;
   /** Resigned game, king laid down: square of the king that receives the white flag in place of the mate's “#”. */
   resignedKing?: string | null;
+  /** End of a line: the engine's ways to carry on, best first. */
+  endArrows: { moves: string[]; side: "w" | "b" };
 }) {
   const explorationFen = exploration.fen;
   const lastExplorationMove = exploration.lastMove;
@@ -104,6 +107,9 @@ export default function ReviewBoardOverlays({
       )}
       {showArrows && lineArrow && (
         <BestMovesArrows orientation={orientation} highlightedRank={null} color={ARROW_COLORS[lineArrow.side]} arrows={[{ uci: lineArrow.uci, rank: 0 }]} />
+      )}
+      {showArrows && endArrows.moves.length > 0 && !forkArrows && (
+        <BestMovesArrows orientation={orientation} highlightedRank={null} color={ARROW_COLORS[endArrows.side]} arrows={endArrows.moves.map((uci, rank) => ({ uci, rank }))} />
       )}
       {matedKing && <VerdictBadge square={matedKing} orientation={orientation} classification="checkmate" />}
       {!matedKing && resignedKing && <VerdictBadge square={resignedKing} orientation={orientation} classification="resignation" />}

@@ -11,12 +11,14 @@ import type { BranchOrigin } from "./useReviewExploration";
  * Navigation of the Review: ‹ › (buttons, keyboard arrows) advance in the game, in the open Stockfish variation,
  * in the free exploration or in the explored move's continuation; long press and space bar.
  */
-export function useReviewNavigation({ candidates, exploration, explorationPly, setExplorationPly, explorationReplayLength, branchOrigin, shownLine, inVariation, lineFen, index, moveCount, firstPly, goTo, toggleGuess }: {
+export function useReviewNavigation({ candidates, exploration, explorationPly, setExplorationPly, explorationReplayLength, continueLine, branchOrigin, shownLine, inVariation, lineFen, index, moveCount, firstPly, goTo, toggleGuess }: {
   candidates: ReturnType<typeof useCandidateLines>;
   exploration: ReturnType<typeof useBoardExploration>;
   explorationPly: number | null;
   setExplorationPly: (ply: number | null) => void;
   explorationReplayLength: number;
+  /** › with nothing left to show: carries on with the engine's best move, once computed (not on a held press or key). */
+  continueLine: () => void;
   branchOrigin: MutableRefObject<BranchOrigin | null>;
   shownLine: ReturnType<typeof useCandidateLines>["selectedLine"] | null;
   inVariation: boolean;
@@ -50,14 +52,16 @@ export function useReviewNavigation({ candidates, exploration, explorationPly, s
     swipeTo.current = (step, held = false) => {
       // Explored move's continuation open: it is browsed half-move by half-move; going back at the first move closes it (explored position).
       if (explorationPly !== null) {
-        if (step > 0) setExplorationPly(Math.min(explorationReplayLength, explorationPly + 1));
+        if (step > 0 && explorationPly < explorationReplayLength) setExplorationPly(explorationPly + 1);
+        else if (step > 0) { if (!held) continueLine(); }
         else if (explorationPly > 1) setExplorationPly(explorationPly - 1);
         else if (!held) setExplorationPly(null);
       } else if (line && candidates.selected !== null) {
         if (lineTarget(step) !== candidates.ply) candidates.showLine(candidates.selected, lineTarget(step));
+        else if (step > 0 && !held) continueLine();
       } else if (undoesExploration) {
         if (step < 0 && backToLine && origin) { exploration.reset(); candidates.showLine(origin.line, origin.ply); }
-        else if (step > 0) exploration.redo();
+        else if (step > 0) { if (exploration.canRedo) exploration.redo(); else if (!held) continueLine(); }
         else if (exploration.moves.length > 1) exploration.undo();
       } else stepGame.current(step);
     };
@@ -83,7 +87,7 @@ export function useReviewNavigation({ candidates, exploration, explorationPly, s
       if (candidates.selected !== null) return; // the arrows then drive the variation (CandidateExplorer)
       if (explorationPly !== null) {
         if (event.key === "ArrowLeft") { event.preventDefault(); swipeTo.current(-1); }
-        else if (event.key === "ArrowRight") { event.preventDefault(); swipeTo.current(1); }
+        else if (event.key === "ArrowRight") { event.preventDefault(); swipeTo.current(1, event.repeat); }
         return;
       }
       if (event.key === "ArrowLeft" && exploration.moves.length > 0) {
@@ -94,7 +98,7 @@ export function useReviewNavigation({ candidates, exploration, explorationPly, s
         goTo(index - 1);
       } else if (event.key === "ArrowRight" && exploration.moves.length > 0) {
         event.preventDefault();
-        exploration.redo();
+        swipeTo.current(1, event.repeat);
       } else if (event.key === "ArrowRight" && index < moveCount) {
         event.preventDefault();
         goTo(index + 1);

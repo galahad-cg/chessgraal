@@ -52,6 +52,7 @@ import { loadSeenTips, markTipSeen, nextTip, type GestureTip } from "../../lib/g
 import { useForkIllustration } from "./useForkIllustration";
 import { useMoveStripScroll } from "./useMoveStripScroll";
 import { useReviewCoach } from "./useReviewCoach";
+import { useReviewContinuation } from "./useReviewContinuation";
 import { useReviewExploration } from "./useReviewExploration";
 import { useReviewNavigation } from "./useReviewNavigation";
 import { variationView } from "./variationView";
@@ -192,7 +193,7 @@ export default function ReviewView({ result, pgn, index, onIndexChange: setIndex
   const beforeMoveCaptured = useMemo(() => getCapturedPieces(result, Math.max(0, index - 1)), [result, index]);
   const gameFen = currentMove?.fenAfter ?? currentFen;
   const { forkArrows, onTermOpen } = useForkIllustration({ currentMove, gameFen, index, lineSelected: candidates.selected, linePly: candidates.ply, playBoardSound });
-  const { exploration, explorationPly, setExplorationPly, branchOrigin, explorationLine, explorationAfterFen, explorationReplay, previewPly, previewFen } = useReviewExploration({
+  const { exploration, explorationPly, setExplorationPly, branchOrigin, explorationLine, explorationAfterFen, explorationReplay, previewPly, previewFen, extendExploration } = useReviewExploration({
     currentMove, currentFen, mainLineCaptured, beforeMoveCaptured, depth, candidates, positionKey, playBoardSound, onChange: resetGuess, setExploring,
   });
   const explorationFen = exploration.fen;
@@ -303,9 +304,12 @@ export default function ReviewView({ result, pgn, index, onIndexChange: setIndex
     window.setTimeout(() => playBoardSound(kind), 0);
   }, [index, result, playBoardSound]);
 
+  const { canContinue, continueLine, endArrows } = useReviewContinuation({
+    candidates, exploration, explorationPly, setExplorationPly, explorationReplay, previewPly, previewFen, extendExploration, masked: guessMasked, depth, count: lineCount,
+  });
   const { swipeTo, backBlocked } = useReviewNavigation({
     candidates, exploration, explorationPly, setExplorationPly,
-    explorationReplayLength: explorationReplay?.moves.length ?? 0, branchOrigin, shownLine, inVariation, lineFen,
+    explorationReplayLength: explorationReplay?.moves.length ?? 0, continueLine, branchOrigin, shownLine, inVariation, lineFen,
     index, moveCount: result.moves.length, firstPly, goTo, toggleGuess,
   });
 
@@ -489,6 +493,7 @@ export default function ReviewView({ result, pgn, index, onIndexChange: setIndex
                 coachInfo={skipOpponent && !lastExplorationMove ? null : coachInfo}
                 lineCount={lineCount}
                 resignedKing={kingDown ? fallenKing : null}
+                endArrows={endArrows}
               />
           </>}
           inspector={
@@ -524,6 +529,7 @@ export default function ReviewView({ result, pgn, index, onIndexChange: setIndex
               explorationStrip={explorationStrip}
               inVariation={inVariation}
               backBlocked={backBlocked}
+              canContinue={canContinue}
               controlsRef={controlsRef}
               step={(step, held) => swipeTo.current(step, held)}
               shownClass={shownClass}
@@ -540,7 +546,7 @@ export default function ReviewView({ result, pgn, index, onIndexChange: setIndex
               <ReviewMoveList moves={result.moves} index={index} masked={guessMasked} variationTrail={variationTrail} tab={inspectorTab} shownClass={shownClass} noted={noted} onSelect={(ply) => goTo(ply)} />
               {/* Stays available in a variation: the note attaches to the game move from which the variation starts (its label names it). */}
               {!mobile && !guessMasked && inspectorTab === "coup" && <MoveNote gameId={gameId} ply={index} label={noteLabel} onEdit={() => setNoteDialogPly(index)} />}
-              {currentMove && !guessMasked && <CandidateExplorer fen={reviewPositionFen} candidates={candidates} playedUci={currentMove.uci} playedClass={currentClass} idle={quietOpponent} />}
+              {currentMove && !guessMasked && <CandidateExplorer fen={reviewPositionFen} candidates={candidates} playedUci={currentMove.uci} playedClass={currentClass} idle={quietOpponent} onAfterEnd={continueLine} />}
               {/* One element for the comment, the typing dots while scrolling and the idle Galahad before the first move: the avatar is never remounted (no flash between move 0 and move 1). */}
               {inspectorTab === "coup" && (coachInfo && !coachScrubbing || (coachScrubbing || currentMove === null || !coachInfo && !coachFresh) && !guessMasked) && <LifeReactionContext.Provider value={around.reaction}><TermOpenContext.Provider value={onTermOpen}><PositionCoach info={coachScrubbing ? null : coachInfo} silent={around.silent} thinking={coachInfo && !coachScrubbing ? candidates.loading : coachScrubbing || currentMove !== null} idle={currentMove === null} delta={around.delta} muteWhileHeld coachStyle={settings.coachStyle} white={playerColor === "w"} badge={around.badge} motif={around.motif} avatarAction={avatarAction} tablebase={around.tablebase} /></TermOpenContext.Provider></LifeReactionContext.Provider>}
               {/* Without a comment, Galahad's slot stays: otherwise the move list rises under the finger and a click lands on another move. */}

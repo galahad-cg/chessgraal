@@ -138,7 +138,16 @@ export function useCandidateLines({ fen, depth, enabled, resetKey, autoSelect = 
   // Moves played outside the variations: extra lines computed on demand, explorable like the others.
   const [extra, setExtra] = useState<{ key: string; items: EngineEval[]; pending: number | null }>({ key: "", items: [], pending: null });
   const extraItems = extra.key === currentKey ? extra.items : NO_LINES;
-  const lines = useMemo(() => (extraItems.length ? [...baseLines, ...extraItems] : baseLines), [baseLines, extraItems]);
+  // Variations carried on past their end: the full line, which replaces the one it starts with.
+  const [extended, setExtended] = useState<{ key: string; pvs: string[][] }>({ key: "", pvs: [] });
+  const lines = useMemo(() => {
+    const all = extraItems.length ? [...baseLines, ...extraItems] : baseLines;
+    if (extended.key !== currentKey || !extended.pvs.length) return all;
+    return all.map((line) => {
+      const pv = extended.pvs.find((full) => full.length > line.pv.length && line.pv.every((move, i) => full[i] === move));
+      return pv ? { ...line, pv } : line;
+    });
+  }, [baseLines, extraItems, extended, currentKey]);
   const extraEngineRef = useRef<EngineLease | null>(null);
   const setLines = (next: EngineEval[]) => setComputed({ key: currentKey, lines: next });
   const [loading, setLoading] = useState(false);
@@ -162,6 +171,7 @@ export function useCandidateLines({ fen, depth, enabled, resetKey, autoSelect = 
     setLines([]);
     setError("");
     setExtra({ key: "", items: [], pending: null });
+    setExtended({ key: "", pvs: [] });
     extraEngineRef.current?.release();
     extraEngineRef.current = null;
   }, [resetKey]);
@@ -361,6 +371,17 @@ export function useCandidateLines({ fen, depth, enabled, resetKey, autoSelect = 
     showLine(index, plies);
   }
 
+  /** At the end of the open variation: carries it on with `more` and shows the first of these moves. */
+  function extendLine(more: string[]) {
+    if (!selectedLine || lineFen === null || ply < selectedLine.pv.length || !more.length) return;
+    const chess = new Chess(lineFen);
+    if (!applyUci(chess, more[0])) return;
+    // The longest one comes first: it is the one found above.
+    setExtended((old) => ({ key: currentKey, pvs: [[...selectedLine.pv, ...more], ...(old.key === currentKey ? old.pvs : [])] }));
+    setPly(selectedLine.pv.length + 1);
+    setLineFen(chess.fen());
+  }
+
   function exitLine() {
     window.clearTimeout(stageTimer.current);
     setLineFen(null);
@@ -421,6 +442,7 @@ export function useCandidateLines({ fen, depth, enabled, resetKey, autoSelect = 
     hovered,
     setHovered,
     showLine,
+    extendLine,
     returnTo,
     /** Successive positions of the open variation (null without a variation). */
     lineFens,

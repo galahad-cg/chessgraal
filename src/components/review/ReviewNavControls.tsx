@@ -34,6 +34,7 @@ export default function ReviewNavControls({
   explorationStrip,
   inVariation,
   backBlocked,
+  canContinue,
   controlsRef,
   step,
   shownClass,
@@ -63,6 +64,8 @@ export default function ReviewNavControls({
   explorationStrip: StripItems | null;
   inVariation: boolean;
   backBlocked: boolean;
+  /** At the end of a line, › carries on with the engine's best move. */
+  canContinue: boolean;
   controlsRef: Ref<HTMLDivElement>;
   /** Step in the game, the variation or the exploration; `held`: button kept pressed. */
   step: (step: number, held?: boolean) => void;
@@ -88,7 +91,7 @@ export default function ReviewNavControls({
         label={tr("rv.variationMoves", { n: (candidates.selected ?? 0) + 1 })}
         items={lineStrip}
         previous={previous}
-        next={{ disabled: candidates.ply >= lineLength, onStep: () => step(1), repeat: () => step(1, true), cue: cueNext }}
+        next={{ disabled: candidates.ply >= lineLength && !canContinue, onStep: () => step(1), repeat: () => step(1, true), cue: cueNext }}
       />
     );
   }
@@ -99,7 +102,7 @@ export default function ReviewNavControls({
         items={explorationStrip}
         leading={coachCloses ? undefined : lineBack}
         previous={previous}
-        next={{ disabled: !(explorationPly !== null ? explorationPly < explorationReplayLength : exploration.canRedo), onStep: () => step(1), repeat: () => step(1, true) }}
+        next={{ disabled: !(explorationPly !== null ? explorationPly < explorationReplayLength : exploration.canRedo) && !canContinue, onStep: () => step(1), repeat: () => step(1, true) }}
       />
     );
   }
@@ -112,7 +115,7 @@ export default function ReviewNavControls({
           onNext={() => step(1)}
           repeatNext={() => step(1, true)}
           canPrevious={!backBlocked}
-          canNext={explorationPly !== null ? explorationPly < explorationReplayLength : lineLength !== null ? candidates.ply < lineLength : exploration.canRedo}
+          canNext={canContinue || (explorationPly !== null ? explorationPly < explorationReplayLength : lineLength !== null ? candidates.ply < lineLength : exploration.canRedo)}
           cueNext={cueNext}
           returnLabel={tr("rv.backToGame")}
           onReturn={coachCloses ? undefined : () => (lineLength !== null ? candidates.exitLine() : exploration.reset())}
