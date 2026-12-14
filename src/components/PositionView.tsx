@@ -16,6 +16,7 @@ import LineNavBar from "./review/LineNavBar";
 import BoardWorkspace from "./review/BoardWorkspace";
 import PositionCatalog from "./PositionCatalog";
 import { PositionMoveStrip } from "./PositionMoveStrip";
+import { useLineVerdicts } from "../hooks/useLineVerdicts";
 import { MoveStripBar } from "./MoveStrip";
 import { usePositionOpening } from "../lib/useOpeningMatch";
 import { addPosition, loadPositions, removePosition, restorePosition, updatePosition, type SavedPosition } from "../lib/positionCatalog";
@@ -246,6 +247,17 @@ export default function PositionView({ depth, playBoardSound }: PositionViewProp
     const key = moveKey(judgedFrom, judgedTo);
     setVerdicts((known) => (known[key] === verdict ? known : { ...known, [key]: verdict }));
   }, [judgedFrom, judgedTo, coachInfo]);
+  // The other moves of the table (computer only) are judged while the engine has nothing else to do; in a variation, up to the move reached.
+  const walkedLine = useMemo(() => (inVariant ? variantFens.slice(0, candidates.ply + 1) : moveLine), [inVariant, variantFens, candidates.ply, moveLine]);
+  useLineVerdicts({
+    fens: walkedLine,
+    index: inVariant ? candidates.ply : history.length,
+    verdicts,
+    setVerdicts,
+    skip: (inVariant ? candidates.ply === 1 : Boolean(playedNow)) && judgedFrom && judgedTo ? moveKey(judgedFrom, judgedTo) : null,
+    depth,
+    enabled: !mobile && analysing && !candidates.loading,
+  });
   // Variation open: the opening is read on the variation's line, up to the displayed half-move.
   const gameOpening = usePositionOpening(inVariant ? variantFens : moveLine, inVariant ? candidates.ply : history.length);
   // Phone without Galahad: the opening name takes his place above the board.

@@ -1,37 +1,15 @@
 import { useMemo, type ReactNode } from "react";
-import { Chess } from "chess.js";
 import { MoveStripBar, type StepControl } from "./MoveStrip";
 import MoveTable, { type MoveRowData } from "./MoveTable";
-import { fenPositionKey } from "../lib/openings";
+import { lineMoves, type LineMove } from "../lib/lineMoves";
 import { frenchSan } from "../lib/reviewFormat";
 import { moveKey } from "../lib/positionSession";
 import type { MoveClass } from "../lib/types";
 import { usePositionOpening } from "../lib/useOpeningMatch";
 import { useI18n } from "../hooks/useI18n";
 
-type Entry = { san: string; number: string | null; fen: string; before: string };
-
-/** Moves (SAN) that link two successive positions; an impossible jump (edited position) cuts the list. */
-function lineEntries(fens: string[]): Entry[] {
-  const entries: Entry[] = [];
-  for (let i = 1; i < fens.length; i += 1) {
-    try {
-      const before = new Chess(fens[i - 1]);
-      const target = fenPositionKey(fens[i]);
-      const move = before.moves({ verbose: true }).find((candidate) => fenPositionKey(candidate.after) === target);
-      if (!move) break;
-      const white = before.turn() === "w";
-      const full = Number(fens[i - 1].split(" ")[5]) || 1;
-      entries.push({ san: move.san, number: white ? `${full}.` : i === 1 ? `${full}…` : null, fen: fens[i], before: fens[i - 1] });
-    } catch {
-      break;
-    }
-  }
-  return entries;
-}
-
 /** The line's entries as rows of the move table; the numbering follows the first position (which may be Black to move). */
-function tableRows(entries: Entry[], verdicts: Record<string, MoveClass>): MoveRowData[] {
+function tableRows(entries: LineMove[], verdicts: Record<string, MoveClass>): MoveRowData[] {
   if (entries.length === 0) return [];
   const [, turn, , , , full] = entries[0].before.split(" ");
   const offset = turn === "b" ? 1 : 0;
@@ -47,7 +25,7 @@ function tableRows(entries: Entry[], verdicts: Record<string, MoveClass>): MoveR
 /** The exploration's moves: the Review's table on a computer, the move strip on a phone; click to return to a move, opening name above. */
 export function PositionMoveStrip({ fens, index, onJump, bar, verdicts = {}, hideOpening = false }: { fens: string[]; index: number; onJump: (index: number) => void; /** Verdicts of the moves judged so far, by `moveKey`. */ verdicts?: Record<string, MoveClass>; /** Galahad announces the opening himself: no dedicated line. */ hideOpening?: boolean; bar?: { previous: StepControl; next: StepControl; leading?: ReactNode; trailing?: ReactNode } }) {
   const { t } = useI18n();
-  const entries = useMemo(() => lineEntries(fens), [fens]);
+  const entries = useMemo(() => lineMoves(fens), [fens]);
   const found = usePositionOpening(fens, index);
   const opening = hideOpening ? null : found;
 
