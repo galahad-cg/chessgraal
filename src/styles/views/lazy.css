@@ -2314,6 +2314,8 @@ button.step-button:not(#_):disabled { opacity: .35; cursor: not-allowed; }
   .app-shell:has(.review-layout) .review-layout.game-review-layout .review-live-workspace { overflow: visible; }
   /* Same for an exercise's button rows (free play, solved): without it the next arrow wraps onto a second line and the labels spill out. A row holding the move strip is left alone: its bar does this itself. */
   .app-shell .exercise-panel-workspace .exercise-actions:is(.is-finished, :has(> .step-button)):not(:has(> .move-strip-bar)) { width: auto; margin-left: calc((100% - 100vw) / 2 + var(--edge, 8px)); }
+  /* The Catalogue has no board to follow: it takes the full width, like the Training home. */
+  .app-shell:has(.review-layout) .review-layout.position-layout.highlights-mode.catalogue-open { --board-reserve: 0px; }
 }
 /* Very small phone (320 px): Position's three variations in narrow columns, as in the Review. */
 @media (max-width: 340px) {
@@ -2441,7 +2443,10 @@ button.step-button:not(#_):disabled { opacity: .35; cursor: not-allowed; }
   .position-layout .review-live-player.bottom-player:has(> .position-palette) { border-radius: 0 0 var(--app-radius-lg) var(--app-radius-lg); }
   .review-live-player > .position-palette .position-tool > svg { height: 36px; }
   .review-live-player > .position-palette .position-tool > div { height: 36px !important; }
-  .review-live-player > .position-palette .position-tool { display: grid; place-items: center; }
+  .review-live-player > .position-palette .position-tool { display: grid; grid-template-columns: minmax(0, 1fr); place-items: center; }
+  /* A short phone narrows the column to its board: the pieces to place shrink to their slot instead of being cut off. */
+  .review-live-player > .position-palette .position-tool > svg { max-width: 100%; }
+  .review-live-player > .position-palette .position-tool > div { height: auto !important; width: min(36px, 100%) !important; }
 }
 /* Desktop: the previous / next arrows are side by side (as on phone), on the left; the counter or the current move comes after, the menu closes the row. Less mouse travel. */
 @media (--desktop) {
