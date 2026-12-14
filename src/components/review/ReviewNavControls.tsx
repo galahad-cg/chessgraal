@@ -44,6 +44,7 @@ export default function ReviewNavControls({
   onShowReport,
   onNote,
   coachCloses,
+  onLeave,
 }: {
   moves: ReviewMove[];
   index: number;
@@ -79,10 +80,12 @@ export default function ReviewNavControls({
   onNote?: { open: (ply: number) => void; has: (ply: number) => boolean };
   /** The variation was opened by Galahad: its cross (✕) closes it, the bar's “back” button would be redundant. */
   coachCloses?: boolean;
+  /** “Back to game”: leaves the variation and the exploration. */
+  onLeave: () => void;
 }) {
   const cueNext = useFirstStepCue(lineLength !== null, candidates.ply <= 0);
   const lineBack = (
-    <button type="button" className="strip-return" title={tr("rv.withBackspace", { label: tr("rv.leaveLine") })} aria-label={tr("rv.leaveLine")} aria-keyshortcuts="Backspace" onClick={() => (lineLength !== null ? candidates.exitLine() : exploration.reset())}><Undo2 size={20} aria-hidden="true" /></button>
+    <button type="button" className="strip-return" title={tr("rv.withBackspace", { label: tr("rv.leaveLine") })} aria-label={tr("rv.leaveLine")} aria-keyshortcuts="Backspace" onClick={onLeave}><Undo2 size={20} aria-hidden="true" /></button>
   );
   const previous = { disabled: backBlocked, onStep: () => step(-1), repeat: () => step(-1, true) };
   if (lineStrip && lineLength !== null) {
@@ -118,7 +121,7 @@ export default function ReviewNavControls({
           canNext={canContinue || (explorationPly !== null ? explorationPly < explorationReplayLength : lineLength !== null ? candidates.ply < lineLength : exploration.canRedo)}
           cueNext={cueNext}
           returnLabel={tr("rv.backToGame")}
-          onReturn={coachCloses ? undefined : () => (lineLength !== null ? candidates.exitLine() : exploration.reset())}
+          onReturn={coachCloses ? undefined : onLeave}
           counter={lineLength !== null ? `${candidates.ply}/${lineLength}` : undefined}
         />
         {guessMode && exploration.moves.length > 0 && !guessValidated && (

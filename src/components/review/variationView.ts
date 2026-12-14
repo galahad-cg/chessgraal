@@ -21,8 +21,10 @@ export function variationView({ candidates, exploration, previewPly, exploration
   const inVariation = shownLine !== null || exploration.moves.length > 0;
   const variationTrail = ((): VariationTrail | null => {
     if (shownLine && candidates.selected !== null) {
-      const played = replayLine(candidates.fen, shownLine.pv.slice(0, candidates.ply)) ?? [];
-      return { label: tr("rv.variation", { n: candidates.selected + 1 }), sans: played.map((move) => move.san) };
+      const played = (replayLine(candidates.fen, shownLine.pv.slice(0, candidates.ply)) ?? []).map((move) => move.san);
+      // A variation of the explored position carries the exploration on.
+      if (exploration.moves.length > 0) return { label: tr("rv.exploration"), sans: [...exploration.moves.map((move) => move.san), ...played] };
+      return { label: tr("rv.variation", { n: candidates.selected + 1 }), sans: played };
     }
     if (exploration.moves.length > 0) {
       const sans = exploration.moves.map((move) => move.san);

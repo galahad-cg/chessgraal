@@ -15,7 +15,7 @@ const COACH_QUIET_MS = 160;
  * Galahad in the Review: what he comments on (open variation, otherwise explored move, otherwise game move),
  * the comment computed off the board's path, the background preparation and the click on his avatar that plays the variation.
  */
-export function useReviewCoach({ skipMove, guessMasked, index, depth, moves, currentMove, playerColor, reviewPositionFen, candidates, exploration, explorationLine, explorationAfterFen, explorationPly, setExplorationPly, previewPly }: {
+export function useReviewCoach({ skipMove, guessMasked, index, depth, moves, currentMove, playerColor, candidates, exploration, explorationLine, explorationAfterFen, explorationPly, setExplorationPly, previewPly }: {
   /** Game move by an opponent (depending on the setting): Galahad only reacts to it (the Review shows his avatar alone): no variations or arrows, the clickable variation on his avatar is cut. Free exploration from that position is still commented. */
   skipMove: boolean;
   guessMasked: boolean;
@@ -24,7 +24,6 @@ export function useReviewCoach({ skipMove, guessMasked, index, depth, moves, cur
   moves: ReviewMove[];
   currentMove: ReviewMove | null;
   playerColor: "w" | "b";
-  reviewPositionFen: string;
   candidates: ReturnType<typeof useCandidateLines>;
   exploration: ReturnType<typeof useBoardExploration>;
   explorationLine: NonNullable<ReturnType<typeof useBoardExploration>["lastMove"]>["evalAfter"] | null;
@@ -39,14 +38,14 @@ export function useReviewCoach({ skipMove, guessMasked, index, depth, moves, cur
   const coachInput = useMemo(() => {
     const silent = { fen: "", lines: [], selected: null };
     if (guessMasked) return silent;
-    if (candidates.selected !== null) return { fen: reviewPositionFen, lines: candidates.lines, selected: candidates.selected, ply: candidates.ply, playerColor };
+    if (candidates.selected !== null) return { fen: candidates.fen, lines: candidates.lines, selected: candidates.selected, ply: candidates.ply, playerColor };
     if (previewPly !== null && explorationLine && lastExplorationMove) return { fen: lastExplorationMove.fenAfter, lines: [explorationLine], selected: 0, ply: previewPly, playerColor };
     if (lastExplorationMove) {
       const { fenBefore, fenAfter, uci, evalBefore, evalAfter, classification } = lastExplorationMove;
       return { fen: fenAfter, lines: evalAfter ? [evalAfter] : [], reference: evalBefore, selected: null, played: { fenBefore, uci, classification } };
     }
     return currentMove ? reviewCoachInput(currentMove, depth, playerColor, moves[moves.indexOf(currentMove) - 1]) : silent;
-  }, [guessMasked, candidates.selected, candidates.lines, candidates.ply, reviewPositionFen, playerColor, lastExplorationMove, explorationLine, previewPly, currentMove, depth, moves]);
+  }, [guessMasked, candidates.selected, candidates.lines, candidates.ply, candidates.fen, playerColor, lastExplorationMove, explorationLine, previewPly, currentMove, depth, moves]);
   // The board changes move right away; the comment (heavier computation) follows in a non-blocking render,
   // and only once navigation has stopped when moves are scrolled quickly.
   const coachKey = `${index}|${candidates.selected}|${candidates.ply}|${lastExplorationMove?.fenAfter ?? ""}|${previewPly ?? ""}`;
@@ -82,7 +81,7 @@ export function useReviewCoach({ skipMove, guessMasked, index, depth, moves, cur
     returnTo: (index: number | null, ply: number) => setExplorationPly(index === null ? null : ply),
   }), [explorationLine, explorationPly, explorationAfterFen, setExplorationPly]);
   const avatarAction = useLineAutoplay({
-    candidates: hasExplorationMoves ? explorationSource : candidates, coachInfo, available: Boolean(currentMove) && !skipMove && !guessMasked,
+    candidates: hasExplorationMoves && candidates.selected === null ? explorationSource : candidates, coachInfo, available: Boolean(currentMove) && !skipMove && !guessMasked,
   });
   return { coachInfo, coachScrubbing, coachFresh, avatarAction };
 }

@@ -47,6 +47,8 @@ type CandidateExplorerProps = {
   playedClass?: string | null;
   /** Lines not computed on purpose (opponent's move left uncommented): line 1 (game analysis) is shown, the others stay as an empty skeleton, so the block does not vanish and reappear from one move to the next. */
   idle?: boolean;
+  /** Position without a move played (free exploration): each line carries its ranking against the best. */
+  ranked?: boolean;
   /** ← at the start of the variation, where moves were played before it: leaves it and steps back. */
   onBeforeStart?: () => void;
   /** → at the end of the variation: carries on past it (not on a held key). */
@@ -59,7 +61,7 @@ function readOpen(): boolean {
 }
 
 /** Stockfish's top 3 for the position, replayable half-move by half-move on the board. On desktop, the list is folded by default (Galahad first); the choice is remembered. */
-export default function CandidateExplorer({ fen, candidates, playedUci = null, playedClass = null, idle = false, onBeforeStart, onAfterEnd }: CandidateExplorerProps) {
+export default function CandidateExplorer({ fen, candidates, playedUci = null, playedClass = null, idle = false, ranked = false, onBeforeStart, onAfterEnd }: CandidateExplorerProps) {
   // The engine gives scores from the point of view of the side that is playing; they are shown from White's point of view, like the evaluation bar (lichess, chess.com): +4.86 here is +4.86 on the bar.
   const whiteSign = fen.split(" ")[1] === "b" ? -1 : 1;
   const { lines, count, loading, error, retry, selected, selectedLine, ply, showLine, exitLine, setHovered, extraFrom, pendingIndex, evaluating } = candidates;
@@ -158,7 +160,7 @@ export default function CandidateExplorer({ fen, candidates, playedUci = null, p
               // Review: each line carries its badge (the move played, its real verdict in the game; the others, their ranking against the best).
               const isPlayed = !!playedUci && line.pv[0] === playedUci;
               // A single star per position: the move played that is not the 1st line is “Meilleur” only in the game's verdict, not in this ranking.
-              const badgeClass = isPlayed ? (playedClass === "best" && lineIndex > 0 ? lineClasses[lineIndex] ?? playedClass : playedClass) : playedUci ? lineClasses[lineIndex] ?? null : null;
+              const badgeClass = isPlayed ? (playedClass === "best" && lineIndex > 0 ? lineClasses[lineIndex] ?? playedClass : playedClass) : playedUci || ranked ? lineClasses[lineIndex] ?? null : null;
               return (
                 <button
                   type="button"

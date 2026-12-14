@@ -10,23 +10,28 @@ import type { ReviewMove } from "../../lib/types";
 /** Variation from which the first move played by hand started (to return to it when going back). */
 export type BranchOrigin = { line: number; ply: number; fen: string };
 
+/** Position reached by the moves played on the board, and whether its last move has been judged. */
+export type Explored = { fen: string; judged: boolean };
+
 /**
  * Free exploration of the Review (moves played on the board) and computed continuation of the explored move, which is opened by clicking on Galahad.
  * A move played in a Stockfish variation starts from it: the variation becomes an exploration.
  */
-export function useReviewExploration({ currentMove, currentFen, mainLineCaptured, beforeMoveCaptured, depth, candidates, positionKey, playBoardSound, onChange, setExploring }: {
+export function useReviewExploration({ currentMove, currentFen, mainLineCaptured, beforeMoveCaptured, depth, candidates, onExploredLine, positionKey, playBoardSound, onChange, setExplored }: {
   currentMove: ReviewMove | null;
   currentFen: string;
   mainLineCaptured: ReturnType<typeof getCapturedPieces>;
   beforeMoveCaptured: ReturnType<typeof getCapturedPieces>;
   depth: number;
   candidates: ReturnType<typeof useCandidateLines>;
+  /** The variations on screen are those of the explored position, no longer those of the game. */
+  onExploredLine: boolean;
   positionKey: object;
   playBoardSound: (kind?: BoardSoundKind) => void;
   /** An explored move changes the position: “Masquer les coups” mode starts again from zero. */
   onChange: () => void;
-  /** During an exploration, the computation of the game's variations is suspended. */
-  setExploring: Dispatch<SetStateAction<boolean>>;
+  /** The variations follow the explored position (null: the game's). */
+  setExplored: Dispatch<SetStateAction<Explored | null>>;
 }) {
   const lineFen = candidates.lineFen;
   // Click on Galahad during exploration: the continuation of the explored move (its computed variation) opens; displayed half-move, null outside a variation.
@@ -42,12 +47,13 @@ export function useReviewExploration({ currentMove, currentFen, mainLineCaptured
     branch: lineFen !== null && candidates.selectedLine ? {
       fen: lineFen,
       captured: beforeMoveCaptured,
+      append: onExploredLine,
       moves: () => (replayLine(candidates.fen, candidates.selectedLine!.pv.slice(0, candidates.ply)) ?? []).map((move) => ({
         uci: `${move.from}${move.to}${move.promotion ?? ""}`, san: move.san, from: move.from, to: move.to, color: move.color, fenBefore: move.before, fenAfter: move.after,
       })),
     } : null,
     onBranch: () => {
-      if (candidates.selected !== null) branchOrigin.current = { line: candidates.selected, ply: candidates.ply, fen: candidates.fen };
+      if (!onExploredLine && candidates.selected !== null) branchOrigin.current = { line: candidates.selected, ply: candidates.ply, fen: candidates.fen };
       candidates.exitLine();
     },
     resetKey: positionKey,
@@ -56,7 +62,11 @@ export function useReviewExploration({ currentMove, currentFen, mainLineCaptured
   });
   const lastExplorationMove = exploration.lastMove;
   const hasExplorationMoves = exploration.moves.length > 0;
-  useEffect(() => setExploring(hasExplorationMoves), [hasExplorationMoves, setExploring]);
+  const exploredFen = exploration.fen;
+  const judged = !lastExplorationMove?.isCalculating;
+  useEffect(() => setExplored(exploredFen ? { fen: exploredFen, judged } : null), [exploredFen, judged, setExplored]);
+  // A variation opened from the explored position takes the place of the explored move's continuation.
+  useEffect(() => { if (lineFen !== null) setExplorationPly(null); }, [lineFen]);
   useEffect(() => { if (!hasExplorationMoves) branchOrigin.current = null; }, [hasExplorationMoves]);
   const computedLine = lastExplorationMove?.evalAfter?.pv.length ? lastExplorationMove.evalAfter : null;
   const explorationAfterFen = lastExplorationMove?.fenAfter;
