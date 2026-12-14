@@ -33,7 +33,8 @@ export function PositionMoveStrip({ fens, index, onJump, bar, verdicts = {}, the
   if (entries.length === 0 && !opening && !bar) return null;
   return (
     <div className="position-moves" aria-label={t("position.explorationMoves")}>
-      {opening && <p className="position-opening">{opening}</p>}
+      {/* Computer: the name's line is held even with no opening yet, so the table does not move when it appears. */}
+      {(opening || (!bar && !hideOpening && entries.length > 0)) && <p className="position-opening">{opening ?? "\u00a0"}</p>}
       {/* Phone: the line is read between the previous / next arrows, as in the Review. */}
       {bar && (
         <MoveStripBar
