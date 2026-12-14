@@ -35,6 +35,16 @@ describe("first launch: a single language screen, Galahad's voice off", () => {
     expect(localStorage.getItem("chessgraal-language-v1")).toBeNull();
   });
 
+  it("gives the tab the title of the applied language", () => {
+    browserLanguages(["fr-FR"]);
+    render(app());
+    expect(document.title).toBe("Chessgraal · Progresser aux échecs");
+    cleanup();
+    localStorage.setItem("chessgraal-language-v1", "en");
+    render(app());
+    expect(document.title).toBe("Chessgraal · Improve at chess");
+  });
+
   it("detects the first supported language, ignoring region and unsupported ones", () => {
     browserLanguages(["de-DE", "FR-be", "en-US"]);
     expect(detectBrowserLanguage()).toBe("fr");

@@ -8,6 +8,9 @@ export const en: Record<MessageKey, string> = {
   "language.label": "Language",
   "language.hint": "Language of the interface.",
 
+  // Browser tab
+  "app.tabTitle": "Chessgraal · Improve at chess",
+
   // Navigation
   "nav.workspace": "WORKSPACE",
   "nav.main": "Main navigation",

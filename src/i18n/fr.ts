@@ -9,6 +9,9 @@ export const fr = {
   "language.label": "Langue",
   "language.hint": "Langue de l’interface.",
 
+  // Browser tab (the static <title> of index.html and fr/index.html says the same before the app starts)
+  "app.tabTitle": "Chessgraal · Progresser aux échecs",
+
   // Navigation
   "nav.workspace": "ESPACE DE TRAVAIL",
   "nav.main": "Navigation principale",

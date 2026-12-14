@@ -13,8 +13,21 @@ const crossOriginIsolation: Plugin = {
   configurePreviewServer: (server) => { server.middlewares.use(isolate); },
 };
 
+// Cloudflare Pages redirects /fr to /fr/; without this, the dev and preview servers answer /fr with the English root page.
+const frenchSlash: Connect.NextHandleFunction = (request, response, next) => {
+  const [path, query] = (request.url ?? "").split("?");
+  if (path !== "/fr") return next();
+  response.writeHead(308, { Location: query ? `/fr/?${query}` : "/fr/" });
+  response.end();
+};
+const frenchRedirect: Plugin = {
+  name: "french-page-redirect",
+  configureServer: (server) => { server.middlewares.use(frenchSlash); },
+  configurePreviewServer: (server) => { server.middlewares.use(frenchSlash); },
+};
+
 export default defineConfig({
-  plugins: [react(), crossOriginIsolation],
+  plugins: [react(), crossOriginIsolation, frenchRedirect],
   server: { port: 5173 },
   worker: { format: "es" },
   // Lightning CSS reads the named media queries of src/styles/media.css (`@media (--phone)`), written once instead of in every file.
