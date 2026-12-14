@@ -117,21 +117,25 @@ export default function PositionView({ depth, playBoardSound }: PositionViewProp
   const orientation = flipped ? "black" : "white";
   /** Side shown at the top of the board; captured pieces are deduced from the position (exploration only: in editing, the position is free). */
   const topColor = flipped ? "w" : "b";
+  /** The player sits at the bottom of the board: Galahad keeps that side whoever is to move. */
+  const playerColor = flipped ? "b" : "w";
   const shownCaptured = useMemo(() => (playing ? capturedPiecesFromFen(shownFen) : { w: [], b: [] }), [shownFen, playing]);
   const playedNow = analysing && playing && lastPlayed && lastPlayed.fenAfter === fen && (candidates.selected === null || candidates.ply === 0) ? lastPlayed : null;
   const reference = useReferenceEval(playedNow?.fenBefore ?? null, depth);
+  // A move of the other side is commented as the opponent's, as in the Review.
+  const commented = useMemo(() => playedNow && { ...playedNow, byOpponent: playedNow.fenBefore.split(" ")[1] !== playerColor }, [playedNow, playerColor]);
   const coachInfo = usePositionCoach({
     reference,
     fen: analysing && fen ? fen : "",
     lines: analysing && fen ? candidates.lines : [],
     selected: candidates.selected,
     ply: candidates.ply,
-    played: playedNow,
-    playerColor: orientation === "white" ? "w" : "b",
+    played: commented,
+    playerColor,
   });
   // Square of the mated king of the displayed position (“#” badge like the Review's verdicts).
   const matedKing = useMemo(() => matedKingSquare(shownFen), [shownFen]);
-  const mateReaction = useMateReaction(Boolean(matedKing) && playing, shownFen, orientation === "white" ? "w" : "b");
+  const mateReaction = useMateReaction(Boolean(matedKing) && playing, shownFen, playerColor);
 
   const editable = !candidates.lineFen;
   const current: FenParts = parts ?? parseFenParts(EMPTY_FEN)!;
@@ -670,7 +674,7 @@ export default function PositionView({ depth, playBoardSound }: PositionViewProp
                 {analysing && <CandidateExplorer fen={fen ?? START_FEN} candidates={candidates} onBeforeStart={stepBeforeVariant} onAfterEnd={continueLine} />}
                 {/* Without Galahad: the opening name is written in his place (above the board). */}
                 {openingInSlot && <p className="position-opening position-opening-slot">{gameOpening}</p>}
-                {coachShown && <LifeReactionContext.Provider value={mateReaction}><PositionCoach info={coachInfo} thinking={candidates.loading} idle coachStyle={coachStyle} white={(fen ?? START_FEN).split(" ")[1] === "w"} avatarAction={avatarAction} opening={openingByCoach ? gameOpening : null} tablebase={playedNow ? { fen: playedNow.fenBefore, playedUci: playedNow.uci } : { fen: fen ?? START_FEN }} /></LifeReactionContext.Provider>}
+                {coachShown && <LifeReactionContext.Provider value={mateReaction}><PositionCoach info={coachInfo} thinking={candidates.loading} idle coachStyle={coachStyle} white={playerColor === "w"} avatarAction={avatarAction} opening={openingByCoach ? gameOpening : null} tablebase={playedNow ? { fen: playedNow.fenBefore, playedUci: playedNow.uci } : { fen: fen ?? START_FEN }} /></LifeReactionContext.Provider>}
                   </>
                 )}
                 </>
