@@ -966,6 +966,10 @@ body.arrow-dragging [data-piece][style*="grabbing"] { opacity: 0 !important; }
 .training-progress-fresh { margin:0; padding:12px 14px; border:1px dashed var(--app-border); border-radius: var(--app-radius-md); color:var(--c-mut); font-size: var(--fs-m); line-height:1.5; }
 .training-board-empty { display:flex; flex-direction:column; align-items:center; justify-content:center; min-width:0; min-height:0; padding:28px; border:1px solid var(--app-border); border-radius:var(--app-radius-lg); background:var(--app-surface); text-align:center; }
 .review-live-board > .training-board-empty { box-sizing:border-box; width:100%; height:100%; min-height:0; }
+/* The title stays at the same height on every hub tab, however many rows of buttons follow it: a spacer of fixed size
+   above instead of centring the content (138 px is half of the tallest content, so that one is still centred). */
+.training-board-empty::before { content:""; flex:0 1 calc(50% - 138px); }
+.training-board-empty::after { content:""; flex:1 1 0; }
 /* The board's light background must not overflow the empty card's rounded corners. */
 .review-live-board:has(> .training-board-empty) { background:transparent; }
 .training-board-empty h2 { margin:12px 0 5px; color:var(--c-text); font-size: var(--fs-2xl); }
