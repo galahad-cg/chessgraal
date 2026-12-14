@@ -347,8 +347,8 @@ for (const [device, mode] of RUNS) {
   await session(browser, device, async (page, toDevice) => {
     const ctx = await toDevice();
     await step("opening", async () => {
-      await open(page, ...ateliers(page), button(page, /Ouvertures/), button(page, /Choisir/), button(page, "Blancs", true).or(page.getByRole("radio", { name: "Blancs" })), button(page, "Jouer", true));
-      // As White, the first listed family takes 1.e4 as theory.
+      // The first row opens its opening page; as White, that family takes 1.e4 as theory.
+      await open(page, ...ateliers(page), button(page, /Ouvertures/), button(page, /^Jouer · /), button(page, "Blancs", true).or(page.getByRole("radio", { name: "Blancs" })), button(page, "Jouer", true));
       await page.waitForTimeout(2500);
       const move = await pickMoves(page);
       await goesBack(ctx, "opening", move.from, move.illegal);
@@ -359,11 +359,14 @@ for (const [device, mode] of RUNS) {
   await session(browser, device, async (page, toDevice) => {
     const ctx = await toDevice();
     await step("my training", async () => {
-      // The only favourite is a White trap starting with 1.e4, so the first move is known.
-      await open(page, ...ateliers(page), button(page, /Pièges/), button(page, "Ajouter à mes favoris : Mat du berger"), button(page, "Lancer", true));
+      // The only favourite is the scholar's mate, so the first moves are known: the series has it set (White, 1.e4) or avoided (Black, 1...e5).
+      await open(page, ...ateliers(page), button(page, /Pièges/), button(page, "Ajouter à mes favoris : Mat du berger"),
+        // The series of the favourite traps: "Mes favoris" on its card on a touch screen, the button of the middle panel on desktop.
+        button(page, "Mes favoris", true).or(button(page, "Pièges d’ouverture", true)));
       await page.waitForTimeout(1500);
-      await goesBack(ctx, "my-training", "e2", "e5");
-      await lands(ctx, "my-training", "e2", "e4");
+      const [from, to, illegal] = (await readBoard(page)).bottom === "w" ? ["e2", "e4", "e5"] : ["e7", "e5", "d5"];
+      await goesBack(ctx, "my-training", from, illegal);
+      await lands(ctx, "my-training", from, to);
     });
   });
 
