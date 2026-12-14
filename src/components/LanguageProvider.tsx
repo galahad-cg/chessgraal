@@ -5,7 +5,7 @@ import { loadReviewSettings, saveReviewSettings } from "../lib/reviewSettings";
 import LanguageChoice from "./LanguageChoice";
 
 /**
- * Provides the language to the whole application and updates `<html lang>` and the tab title.
+ * Provides the language to the whole application and updates `<html lang>`, the tab title and the address.
  * As long as no language is saved (first launch, including for data from before the translation), the browser's language is applied
  * when supported; otherwise the language choice replaces the application.
  * Galahad's voice is not asked: it starts off and is switched on in Settings. Nothing is saved before the choice: an interrupted welcome starts over.
@@ -22,6 +22,15 @@ export default function LanguageProvider({ children }: { children: ReactNode }) 
     document.documentElement.lang = language;
     // The choice made in the app wins over the address: /fr/ read in English gets the English title.
     document.title = translate(language, "app.tabTitle");
+    if (language === "fr") return;
+    // /fr/ announces French: in English the address becomes the root, without reloading and on the same screen.
+    // Also on going back, which can reach an entry written before the language changed.
+    const leaveFrenchAddress = () => {
+      if (/^\/fr(\/|$)/.test(location.pathname)) history.replaceState(history.state, "", `/${location.search}${location.hash}`);
+    };
+    leaveFrenchAddress();
+    window.addEventListener("popstate", leaveFrenchAddress);
+    return () => window.removeEventListener("popstate", leaveFrenchAddress);
   }, [language]);
 
   const setLanguage = useCallback((next: Language) => { saveLanguage(next); setStored(next); }, []);
