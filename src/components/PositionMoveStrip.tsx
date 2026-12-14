@@ -2,14 +2,14 @@ import { useMemo, type ReactNode } from "react";
 import { MoveStripBar, type StepControl } from "./MoveStrip";
 import MoveTable, { type MoveRowData } from "./MoveTable";
 import { lineMoves, type LineMove } from "../lib/lineMoves";
-import { frenchSan } from "../lib/reviewFormat";
+import { displayClassification, frenchSan } from "../lib/reviewFormat";
 import { moveKey } from "../lib/positionSession";
 import type { MoveClass } from "../lib/types";
 import { usePositionOpening } from "../lib/useOpeningMatch";
 import { useI18n } from "../hooks/useI18n";
 
 /** The line's entries as rows of the move table; the numbering follows the first position (which may be Black to move). */
-function tableRows(entries: LineMove[], verdicts: Record<string, MoveClass>): MoveRowData[] {
+function tableRows(entries: LineMove[], verdicts: Record<string, MoveClass>, theoryPlies: number): MoveRowData[] {
   if (entries.length === 0) return [];
   const [, turn, , , , full] = entries[0].before.split(" ");
   const offset = turn === "b" ? 1 : 0;
@@ -17,13 +17,14 @@ function tableRows(entries: LineMove[], verdicts: Record<string, MoveClass>): Mo
   entries.forEach((entry, i) => {
     const slot = i + offset;
     const row = rows[Math.floor(slot / 2)] ??= { number: (Number(full) || 1) + Math.floor(slot / 2), white: null, black: null };
-    row[slot % 2 === 0 ? "white" : "black"] = { ply: i + 1, san: entry.san, cls: verdicts[moveKey(entry.before, entry.fen)] ?? null };
+    const verdict = verdicts[moveKey(entry.before, entry.fen)];
+    row[slot % 2 === 0 ? "white" : "black"] = { ply: i + 1, san: entry.san, cls: verdict ? displayClassification({ classification: verdict }, i < theoryPlies) : null };
   });
   return rows;
 }
 
 /** The exploration's moves: the Review's table on a computer, the move strip on a phone; click to return to a move, opening name above. */
-export function PositionMoveStrip({ fens, index, onJump, bar, verdicts = {}, hideOpening = false }: { fens: string[]; index: number; onJump: (index: number) => void; /** Verdicts of the moves judged so far, by `moveKey`. */ verdicts?: Record<string, MoveClass>; /** Galahad announces the opening himself: no dedicated line. */ hideOpening?: boolean; bar?: { previous: StepControl; next: StepControl; leading?: ReactNode; trailing?: ReactNode } }) {
+export function PositionMoveStrip({ fens, index, onJump, bar, verdicts = {}, theoryPlies = 0, hideOpening = false }: { fens: string[]; index: number; onJump: (index: number) => void; /** Verdicts of the moves judged so far, by `moveKey`. */ verdicts?: Record<string, MoveClass>; /** Moves of the line, from its first, that are opening theory. */ theoryPlies?: number; /** Galahad announces the opening himself: no dedicated line. */ hideOpening?: boolean; bar?: { previous: StepControl; next: StepControl; leading?: ReactNode; trailing?: ReactNode } }) {
   const { t } = useI18n();
   const entries = useMemo(() => lineMoves(fens), [fens]);
   const found = usePositionOpening(fens, index);
@@ -44,7 +45,7 @@ export function PositionMoveStrip({ fens, index, onJump, bar, verdicts = {}, hid
           trailing={bar.trailing}
         />
       )}
-      {!bar && entries.length > 0 && <MoveTable rows={tableRows(entries, verdicts)} index={index} onSelect={onJump} />}
+      {!bar && entries.length > 0 && <MoveTable rows={tableRows(entries, verdicts, theoryPlies)} index={index} onSelect={onJump} />}
     </div>
   );
 }

@@ -26,6 +26,12 @@ describe("PositionMoveStrip", () => {
     expect(screen.getByText("Cf3")).toBeInTheDocument();
   });
 
+  it("badges theory moves as such, unless they lose points", () => {
+    const fens = [START, AFTER_E4, AFTER_C5];
+    const { container } = render(<PositionMoveStrip fens={fens} index={2} onJump={() => undefined} theoryPlies={2} verdicts={{ [moveKey(START, AFTER_E4)]: "best", [moveKey(AFTER_E4, AFTER_C5)]: "mistake" }} />);
+    expect([...container.querySelectorAll(".live-move-cell .classification-dot")].map((dot) => dot.classList[2])).toEqual(["book", "mistake"]);
+  });
+
   it("numbers the table from the first position and badges the judged moves", () => {
     const { container } = render(<PositionMoveStrip fens={[AFTER_E4, AFTER_C5]} index={1} onJump={() => undefined} verdicts={{ [moveKey(AFTER_E4, AFTER_C5)]: "best" }} />);
     const row = container.querySelectorAll(".live-move-row")[1];

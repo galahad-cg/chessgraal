@@ -18,7 +18,8 @@ import PositionCatalog from "./PositionCatalog";
 import { PositionMoveStrip } from "./PositionMoveStrip";
 import { useLineVerdicts } from "../hooks/useLineVerdicts";
 import { MoveStripBar } from "./MoveStrip";
-import { usePositionOpening } from "../lib/useOpeningMatch";
+import { usePositionOpening, useTheoryPlies } from "../lib/useOpeningMatch";
+import { displayClassification } from "../lib/reviewFormat";
 import { addPosition, loadPositions, removePosition, restorePosition, updatePosition, type SavedPosition } from "../lib/positionCatalog";
 import UndoToast from "./UndoToast";
 import { useCandidateLines } from "../hooks/useCandidateLines";
@@ -258,6 +259,9 @@ export default function PositionView({ depth, playBoardSound }: PositionViewProp
     depth,
     enabled: !mobile && analysing && !candidates.loading,
   });
+  // As in the Review, a move of opening theory is badged as such unless it loses points: on the board and in the table.
+  const theoryPlies = useTheoryPlies(useMemo(() => (inVariant ? [...history, ...variantFens] : moveLine), [inVariant, history, variantFens, moveLine]));
+  const boardPly = history.length + (inVariant ? candidates.ply : 0);
   // Variation open: the opening is read on the variation's line, up to the displayed half-move.
   const gameOpening = usePositionOpening(inVariant ? variantFens : moveLine, inVariant ? candidates.ply : history.length);
   // Phone without Galahad: the opening name takes his place above the board.
@@ -528,7 +532,7 @@ export default function PositionView({ depth, playBoardSound }: PositionViewProp
               {lineArrow && <BestMovesArrows orientation={orientation} highlightedRank={null} color={ARROW_COLORS[lineArrow.side]} arrows={[{ uci: lineArrow.uci, rank: 0 }]} />}
               {lineEndMoves.length > 0 && <BestMovesArrows orientation={orientation} highlightedRank={null} color={ARROW_COLORS[lineEndSide]} arrows={lineEndMoves.map((uci, rank) => ({ uci, rank }))} />}
               {coachInfo?.moveUci && rootArrows.length === 0 && !inVariant &&<BestMovesArrows orientation={orientation} highlightedRank={null} color={ARROW_COLORS[rootSide]} arrows={[{ uci: coachInfo.moveUci, rank: 0 }]} />}
-              {!matedKing && coachInfo?.verdict && coachInfo.verdictUci && <VerdictBadge square={coachInfo.verdictUci.slice(2, 4)} orientation={orientation} classification={coachInfo.verdict} />}
+              {!matedKing && coachInfo?.verdict && coachInfo.verdictUci && <VerdictBadge square={coachInfo.verdictUci.slice(2, 4)} orientation={orientation} classification={displayClassification({ classification: coachInfo.verdict }, boardPly <= theoryPlies)} />}
               {matedKing && <VerdictBadge square={matedKing} orientation={orientation} classification="checkmate" />}
               {input.pendingPromotion && (
                 <PromotionPicker square={input.pendingPromotion.to} color={input.pendingPromotion.color} orientation={orientation} pieces={pieces} onSelect={input.choosePromotion} onCancel={input.cancelPromotion} />
@@ -585,6 +589,7 @@ export default function PositionView({ depth, playBoardSound }: PositionViewProp
                       ? <PositionMoveStrip
                           fens={variantFens}
                           verdicts={verdicts}
+                          theoryPlies={theoryPlies - history.length}
                           index={candidates.ply}
                           onJump={(ply) => candidates.showLine(candidates.selected!, ply)}
                           hideOpening={mobile}
@@ -594,7 +599,7 @@ export default function PositionView({ depth, playBoardSound }: PositionViewProp
                             next: { disabled: candidates.ply >= variantTotal, onStep: () => candidates.showLine(candidates.selected!, candidates.ply + 1), repeat: () => variantStepRef.current(1) },
                                           } : undefined}
                         />
-                      : <PositionMoveStrip verdicts={verdicts} fens={moveLine} index={history.length} onJump={jumpTo} hideOpening={mobile && !inVariant} bar={mobile ? { previous: { disabled: history.length === 0, onStep: () => jumpTo(history.length - 1), repeat: () => jumpStepsRef.current.prev() }, next: { disabled: redo.length === 0, onStep: () => jumpTo(history.length + 1), repeat: () => jumpStepsRef.current.next() }, leading: menu } : undefined} />}
+                      : <PositionMoveStrip verdicts={verdicts} theoryPlies={theoryPlies} fens={moveLine} index={history.length} onJump={jumpTo} hideOpening={mobile && !inVariant} bar={mobile ? { previous: { disabled: history.length === 0, onStep: () => jumpTo(history.length - 1), repeat: () => jumpStepsRef.current.prev() }, next: { disabled: redo.length === 0, onStep: () => jumpTo(history.length + 1), repeat: () => jumpStepsRef.current.next() }, leading: menu } : undefined} />}
                     {/* Previous / next arrows without a label, as in the rest of the app; the menu groups the analysis, Galahad, Restart and Flip. */}
                     {inVariant ? (mobile ? null : (
                       /* Variation open: the same bar as the Review and Training (variation number and current half-move), then the menu. */
