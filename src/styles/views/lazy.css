@@ -1249,6 +1249,9 @@ details.settings-column[open]::details-content { block-size: auto; }
 .position-icon-button:hover, .position-icon-button[aria-expanded="true"] { background: color-mix(in srgb, var(--c-text) 10%, transparent); }
 .position-icon-button[aria-pressed="true"] { border-color: var(--c-acc); background: color-mix(in srgb, var(--c-text) 14%, transparent); box-shadow: inset 0 0 0 1px var(--c-acc); }
 .position-menu { position: relative; }
+/* The ⋯ button is tertiary everywhere: no frame or fill. `:not(#_)` outranks the sizes and fills set per bar. */
+.position-menu .position-icon-button:not(#_) { border-color: transparent; background: transparent; color: var(--c-mut); box-shadow: none; }
+.position-menu .position-icon-button:not(#_):is(:hover, [aria-expanded="true"]) { background: color-mix(in srgb, var(--c-text) 8%, transparent); color: var(--c-text); }
 .popup-menu .position-castling { padding: 4px 10px; }
 .position-tool { min-width: 0; aspect-ratio: 1; padding: 2px; border: 1px solid var(--app-border); border-radius: var(--app-radius-sm); background: transparent; cursor: pointer; }
 .position-tool[aria-pressed="true"] { border-color: var(--c-acc); background: color-mix(in srgb, var(--c-text) 10%, transparent); }
@@ -1455,7 +1458,7 @@ details.settings-column[open]::details-content { block-size: auto; }
      The buttons (“See the best move”…) stay stuck at the bottom of the bubble, visible even if the text scrolls. */
   .highlights-mode .position-coach .coach-bubble { display: flex; flex-wrap: wrap; align-items: center; align-content: flex-start; column-gap: 6px; }
   .highlights-mode .position-coach .coach-bubble > * { order: 2; flex: 0 1 100%; }
-  .highlights-mode .position-coach .coach-message:not(.plain) .coach-step-body { padding-left: 46px; }
+  .highlights-mode .position-coach .coach-message:not(.plain) :is(.coach-opening, .coach-step-body) { padding-left: 46px; }
   .highlights-mode .position-coach .coach-message { min-height: 0; max-height: 100%; }
   .highlights-mode .position-coach .coach-bubble { max-height: 100%; }
   .highlights-mode .position-coach .coach-engine, .highlights-mode .position-coach .coach-note-extra { font-size: var(--fs-s); line-height: 1.4; }
@@ -1621,7 +1624,7 @@ details.settings-column[open]::details-content { block-size: auto; }
   .game-review-layout .position-coach .coach-message:not(.plain) { --coach-gap: 12px; display: flex; align-items: flex-end; padding: 4px 2px 6px; margin-bottom: -2px; overflow: visible; }
   .game-review-layout .position-coach .coach-message:not(.plain) .coach-avatar { position: relative; inset: auto; flex: 0 0 auto; width: 68px; height: 68px; }
   .game-review-layout .position-coach .coach-message:not(.plain) .coach-bubble { flex: 1 1 0; min-width: 0; max-width: none; max-height: 100%; }
-  .game-review-layout .position-coach .coach-message:not(.plain) .coach-step-body { margin-left: 0; padding-left: 0; }
+  .game-review-layout .position-coach .coach-message:not(.plain) :is(.coach-opening, .coach-step-body) { margin-left: 0; padding-left: 0; }
 }
 @media (--phone) {
   /* The tab content shows the app background like the Games and Position tabs, not a full-width surface sheet. */
