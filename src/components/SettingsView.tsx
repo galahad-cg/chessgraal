@@ -8,6 +8,7 @@ import { getDefaultPlayer, getOwnPlayer, setDefaultPlayer } from "../lib/default
 import { SAMPLE_PLAYER } from "../lib/samplePgn";
 import { choosePhoneVoice, chosenPhoneVoice, listPhoneVoices, speak, type PhoneVoice } from "../lib/speech";
 import ConfirmDialog from "./ConfirmDialog";
+import PersistentStorageRow from "./PersistentStorageRow";
 import { Capacitor } from "@capacitor/core";
 import { downloadBackup, restoreBackup } from "../lib/backup";
 import { daysSinceBackup, loadReminderState } from "../lib/backupReminder";
@@ -306,6 +307,7 @@ export default function SettingsView({
             <input ref={fileInput} type="file" accept="application/json,.json" hidden onChange={chooseBackup} />
           </span>
         </div>
+        <PersistentStorageRow />
         {!Capacitor.isNativePlatform() && (
           <label className="review-setting-row">
             <span><strong>{t("settings.backupReminder")}</strong><small>{t("settings.backupReminderHint")}</small></span>

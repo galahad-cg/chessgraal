@@ -1,0 +1,28 @@
+import { useEffect, useState } from "react";
+import { Capacitor } from "@capacitor/core";
+import { useI18n } from "../hooks/useI18n";
+import { isStoragePersistent, requestPersistentStorage } from "../lib/persistentStorage";
+
+/** Settings row: is the browser allowed to keep the games for good? If not, a button asks again and the steps are given when it refuses. */
+export default function PersistentStorageRow() {
+  const { t } = useI18n();
+  const [persistent, setPersistent] = useState<boolean | null>(null);
+  const [refused, setRefused] = useState(false);
+  useEffect(() => { void isStoragePersistent().then(setPersistent); }, []);
+  if (persistent === null || Capacitor.isNativePlatform()) return null;
+  const protect = async () => {
+    const granted = await requestPersistentStorage();
+    setPersistent(granted === true);
+    setRefused(granted !== true);
+  };
+  return (
+    <div className="review-setting-row">
+      <span>
+        <strong>{t("settings.persist")}</strong>
+        <small>{persistent ? t("settings.persistOn") : t("settings.persistOff")}</small>
+        {refused && !persistent && <small role="note">{t("settings.persistSteps")}</small>}
+      </span>
+      {!persistent && <button type="button" className="secondary-button" onClick={() => void protect()}>{t("settings.persistAsk")}</button>}
+    </div>
+  );
+}

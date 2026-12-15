@@ -13,6 +13,15 @@ export async function requestPersistentStorage(): Promise<boolean | null> {
   }
 }
 
+/** Whether the browser already keeps the data (`null`: it cannot say). */
+export async function isStoragePersistent(): Promise<boolean | null> {
+  try {
+    return typeof navigator === "undefined" || !navigator.storage?.persisted ? null : await navigator.storage.persisted();
+  } catch {
+    return null;
+  }
+}
+
 /** Set once the question has been put, so that a refusal is not asked again on every visit. Specific to the device. */
 export const PERSIST_ASKED_KEY = "chessgraal-persist-asked-v1";
 
