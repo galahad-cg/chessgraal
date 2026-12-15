@@ -12,6 +12,7 @@ const NOT_BACKED_UP: Record<string, string> = {
   "chessgraal-variants-open-v1": "variantes Stockfish dépliées ou non, préférence d'affichage sans valeur",
   "chessgraal-native-voice-v1": "voix choisie sur ce téléphone : ses identifiants changent d'un appareil à l'autre",
   "chessgraal-voice-engine-v1": "ancien moteur de voix, effacé au lancement",
+  "chessgraal-persist-asked-v1": "question du stockage persistant déjà posée, propre à l'appareil",
   "chessgraal-backup-reminder-v1": "date de sauvegarde, propre à l'appareil",
   "chessgraal-galahad-voice-v1": "ancien cache du modèle vocal (Cache Storage), effacé au lancement",
   "chessgraal-voice-v1": "ancienne base IndexedDB du modèle vocal, effacée au lancement",

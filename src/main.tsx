@@ -6,7 +6,6 @@ import LanguageProvider from './components/LanguageProvider';
 import './styles/index.css';
 import { initAnalysisStore } from './lib/analysisStore';
 import { pruneOrphanAnalyses } from './lib/library';
-import { requestPersistentStorage } from './lib/persistentStorage';
 import { quietTouchPrevent } from './lib/quietTouchPrevent';
 import { noContextMenu } from './lib/noContextMenu';
 import { paceHeldArrows } from './lib/press';
@@ -38,9 +37,6 @@ initAnalysisStore().finally(() => {
     </React.StrictMode>,
   );
 });
-
-// The games and analyses live only in the browser: we ask it not to purge them when space runs short.
-void requestPersistentStorage();
 
 // Offline / installable: production only (the service worker would hinder hot reload in development).
 if (import.meta.env.PROD && 'serviceWorker' in navigator) {
