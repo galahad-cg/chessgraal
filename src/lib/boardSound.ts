@@ -35,6 +35,16 @@ export function needsWarmStream(userAgent: string = typeof navigator === "undefi
   return /firefox/i.test(userAgent);
 }
 
+/**
+ * Firefox reads `currentTime` on the main thread a little behind the audio thread (measured: a sound scheduled "now" can
+ * already be 10 ms into its envelope when it is rendered). The click (8 ms) and the high resonances (12 to 40 ms) are then
+ * skipped and only the bass is heard: a muffled, distant clack, or nothing at all. Scheduling slightly ahead cures it.
+ */
+const FIREFOX_LEAD = 0.05;
+export function schedulingLead(userAgent: string = typeof navigator === "undefined" ? "" : navigator.userAgent): number {
+  return needsWarmStream(userAgent) ? FIREFOX_LEAD : 0;
+}
+
 /** -80 dB: far below audibility, yet not digital silence, so the output is never put to sleep. */
 const WARM_LEVEL = 0.0001;
 
@@ -115,8 +125,8 @@ function playMode(context: AudioContext, start: number, freq: number, gain: numb
 }
 
 /** Wooden clack: a very short noise click (the contact) + the piece's resonances + the board's. */
-function playKnock(context: AudioContext, volume: number, { delay = 0, pitch = 1, body = 0.7, decay: ring = 1, click: clickGain = 0.35, clickHz = 2500 }: Knock = {}): void {
-  const start = context.currentTime + delay;
+function playKnock(context: AudioContext, origin: number, volume: number, { delay = 0, pitch = 1, body = 0.7, decay: ring = 1, click: clickGain = 0.35, clickHz = 2500 }: Knock = {}): void {
+  const start = origin + delay;
   const source = context.createBufferSource();
   source.buffer = noiseBuffer(context);
   const filter = context.createBiquadFilter();
@@ -136,11 +146,11 @@ function playKnock(context: AudioContext, volume: number, { delay = 0, pitch = 1
 }
 
 /** Check: the capture's “tac”, three times, closer and closer together. Returns the instant (s) of the last one. */
-function playCheck(context: AudioContext, volume: number): number {
+function playCheck(context: AudioContext, origin: number, volume: number): number {
   let time = 0;
   let gap = 0.17;
   for (let tick = 0; tick < 3; tick++) {
-    playKnock(context, volume * CAPTURE_GAIN * (1 - tick * 0.06), { ...CAPTURE_KNOCK, pitch: CAPTURE_PITCH, delay: time });
+    playKnock(context, origin, volume * CAPTURE_GAIN * (1 - tick * 0.06), { ...CAPTURE_KNOCK, pitch: CAPTURE_PITCH, delay: time });
     if (tick < 2) time += gap;
     gap *= 0.65;
   }
@@ -148,9 +158,9 @@ function playCheck(context: AudioContext, volume: number): number {
 }
 
 /** Mate: the check's three “tac”, then, after a short pause, a single dry, louder and higher “clac” (no bass: it would sound like a “boom”). */
-function playMate(context: AudioContext, volume: number): void {
-  const last = playCheck(context, volume);
-  playKnock(context, volume * 1.5, { body: 0.1, decay: 0.45, click: 1.2, clickHz: 3800, pitch: 1.7, delay: last + MATE_CLAC_GAP });
+function playMate(context: AudioContext, origin: number, volume: number): void {
+  const last = playCheck(context, origin, volume);
+  playKnock(context, origin, volume * 1.5, { body: 0.1, decay: 0.45, click: 1.2, clickHz: 3800, pitch: 1.7, delay: last + MATE_CLAC_GAP });
 }
 
 /** Delay (s) between the check's last “tac” and the mate's “clac”. */
@@ -159,10 +169,10 @@ const MATE_CLAC_GAP = 0.38;
 export const MATE_CLAC_MS = Math.round((0.17 + 0.17 * 0.65 + MATE_CLAC_GAP) * 1000);
 
 /** Resignation: the lying king touches the board at the end of its fall, a heavy, dull shock then a single small rebound. */
-function playResign(context: AudioContext, volume: number): void {
+function playResign(context: AudioContext, origin: number, volume: number): void {
   const impact = RESIGN_FALL_MS / 1000;
-  playKnock(context, volume * 1.4, { body: 1.6, decay: 0.5, click: 0.1, clickHz: 900, pitch: 0.62, delay: impact });
-  playKnock(context, volume * MOVE_GAIN * 0.35, { ...MOVE_KNOCK, delay: impact + 0.11, pitch: 0.95 });
+  playKnock(context, origin, volume * 1.4, { body: 1.6, decay: 0.5, click: 0.1, clickHz: 900, pitch: 0.62, delay: impact });
+  playKnock(context, origin, volume * MOVE_GAIN * 0.35, { ...MOVE_KNOCK, delay: impact + 0.11, pitch: 0.95 });
 }
 
 export async function playBoardSoundOn(
@@ -174,34 +184,35 @@ export async function playBoardSoundOn(
 
   // Each placement varies slightly in pitch and volume: a burst of moves sounds like pieces
   // following one another, not like the same sound repeated.
+  const origin = context.currentTime + schedulingLead();
   const pitch = 0.94 + Math.random() * 0.12;
   const level = volume * (0.86 + Math.random() * 0.14);
   switch (kind) {
     case "move":
-      playKnock(context, level * MOVE_GAIN, { ...MOVE_KNOCK, pitch: pitch * 0.9 });
+      playKnock(context, origin, level * MOVE_GAIN, { ...MOVE_KNOCK, pitch: pitch * 0.9 });
       break;
     case "capture":
       // A single dry “tac”: resonances twice as short, more marked click, little bass.
-      playKnock(context, level * CAPTURE_GAIN, { ...CAPTURE_KNOCK, pitch: pitch * CAPTURE_PITCH });
+      playKnock(context, origin, level * CAPTURE_GAIN, { ...CAPTURE_KNOCK, pitch: pitch * CAPTURE_PITCH });
       break;
     // Castling: the king is set down, then the rook, two clacks of the same weight.
     // The long-castling rook travels further: longer gap and a slightly lower placement.
     case "castle":
-      playKnock(context, level * MOVE_GAIN, { ...MOVE_KNOCK, pitch: pitch * 0.9 });
-      playKnock(context, level * MOVE_GAIN * 0.95, { ...MOVE_KNOCK, delay: 0.09, pitch: pitch * 0.86 });
+      playKnock(context, origin, level * MOVE_GAIN, { ...MOVE_KNOCK, pitch: pitch * 0.9 });
+      playKnock(context, origin, level * MOVE_GAIN * 0.95, { ...MOVE_KNOCK, delay: 0.09, pitch: pitch * 0.86 });
       break;
     case "castleLong":
-      playKnock(context, level * MOVE_GAIN, { ...MOVE_KNOCK, pitch: pitch * 0.9 });
-      playKnock(context, level * MOVE_GAIN * 0.95, { ...MOVE_KNOCK, delay: 0.13, pitch: pitch * 0.81 });
+      playKnock(context, origin, level * MOVE_GAIN, { ...MOVE_KNOCK, pitch: pitch * 0.9 });
+      playKnock(context, origin, level * MOVE_GAIN * 0.95, { ...MOVE_KNOCK, delay: 0.13, pitch: pitch * 0.81 });
       break;
     case "check":
-      playCheck(context, volume);
+      playCheck(context, origin, volume);
       break;
     case "mate":
-      playMate(context, volume);
+      playMate(context, origin, volume);
       break;
     case "resign":
-      playResign(context, volume);
+      playResign(context, origin, volume);
       break;
   }
 }

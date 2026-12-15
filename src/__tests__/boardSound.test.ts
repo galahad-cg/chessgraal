@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { needsWarmStream, soundKindForMove, startWarmStream } from "../lib/boardSound";
+import { needsWarmStream, schedulingLead, soundKindForMove, startWarmStream } from "../lib/boardSound";
 
 describe("soundKindForMove", () => {
   it("distingue petit et grand roque", () => {
@@ -43,5 +43,12 @@ describe("keeping the audio output awake (Firefox)", () => {
     expect(calls).toContain("source.start");
     stop();
     expect(calls).toEqual(expect.arrayContaining(["source.stop", "source.disconnect", "gain.disconnect"]));
+  });
+});
+
+describe("scheduling lead", () => {
+  it("schedules Firefox sounds ahead of its lagging clock, and others right away", () => {
+    expect(schedulingLead("Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:128.0) Gecko/20100101 Firefox/128.0")).toBeGreaterThanOrEqual(0.04);
+    expect(schedulingLead("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Safari/537.36")).toBe(0);
   });
 });
