@@ -35,7 +35,7 @@ export function useAnalysisRunner({ pgn, depth, setLibrary, setPgn, setResult, s
   const [busy, setBusy] = useState(false);
   const analysisAbortRef = useRef<AbortController | null>(null);
   const [analyzingGameId, setAnalyzingGameId] = useState<string | null>(null);
-  const [bulkAnalysis, setBulkAnalysis] = useState<{ current: number; total: number; gameId: string } | null>(null);
+  const [bulkAnalysis, setBulkAnalysis] = useState<{ current: number; total: number; gameId: string; games?: LibraryGame[] } | null>(null);
   const [bulkStatus, setBulkStatus] = useState("");
   const bulkCancelRef = useRef(false);
   const inBulkRef = useRef(false);
@@ -202,13 +202,13 @@ export function useAnalysisRunner({ pgn, depth, setLibrary, setPgn, setResult, s
     setError("");
     setBulkStatus("");
     setFinished(null);
-    setBulkAnalysis({ current: 0, total: games.length, gameId: "" });
+    setBulkAnalysis({ current: 0, total: games.length, gameId: "", games });
     inBulkRef.current = true;
 
     for (let index = 0; index < games.length; index += 1) {
       if (bulkCancelRef.current) break;
       const game = games[index];
-      setBulkAnalysis({ current: index + 1, total: games.length, gameId: game.id });
+      setBulkAnalysis({ current: index + 1, total: games.length, gameId: game.id, games });
       const failure = await analyze(game, { openResult: false, queued: games.slice(index + 1).map((next) => next.id) });
       if (bulkCancelRef.current) break;
       if (failure) failedGames.push(tr("an.gameFailure", { white: game.white, black: game.black, failure }));

@@ -1,5 +1,16 @@
 export const DAY_MS = 24 * 60 * 60 * 1000;
 
+/** “about 25 min”, “about 1 h 20”: rounded on purpose, since it is an estimate. */
+export function formatApproxDuration(ms: number, language: string): string {
+  const minutes = Math.max(1, Math.round(ms / 60000));
+  const about = language === 'fr' ? 'environ' : 'about';
+  if (minutes < 60) return `${about} ${minutes} min`;
+  const rounded = minutes < 180 ? Math.round(minutes / 5) * 5 : Math.round(minutes / 30) * 30;
+  const hours = Math.floor(rounded / 60);
+  const rest = rounded % 60;
+  return `${about} ${rest ? `${hours} h ${String(rest).padStart(2, '0')}` : `${hours} h`}`;
+}
+
 /** Rounding to one decimal. */
 export function round1(value: number): number {
   return Math.round(value * 10) / 10;

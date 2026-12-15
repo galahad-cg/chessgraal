@@ -234,7 +234,7 @@ export default function App() {
     else if (games.length > 1) { setActiveTab("library"); setFocusGame({ id: games[games.length - 1].id, at: Date.now() }); }
   }
   const dockRunning = activeTab !== "results" && (bulkAnalysis || analyzingGameId)
-    ? { gameId: bulkAnalysis?.gameId || analyzingGameId || "", current: bulkAnalysis?.current ?? 1, total: bulkAnalysis?.total ?? 1 }
+    ? { gameId: bulkAnalysis?.gameId || analyzingGameId || "", current: bulkAnalysis?.current ?? 1, total: bulkAnalysis?.total ?? 1, games: bulkAnalysis?.games }
     : null;
   const dockFinished = activeTab !== "library" && !dockRunning && !busy ? finished : null;
 
@@ -445,7 +445,7 @@ export default function App() {
         />
       )}
       {(dockRunning || dockFinished) && (
-        <AnalysisDock running={dockRunning} finished={dockFinished} games={library} progress={progress} onStop={cancelBulkAnalysis} onOpen={openFinished} onDismiss={dismissFinished} />
+        <AnalysisDock running={dockRunning} finished={dockFinished} games={library} progress={progress} depth={depth} onStop={cancelBulkAnalysis} onOpen={openFinished} onDismiss={dismissFinished} />
       )}
       <AppNavigation
         activeTab={settingsOpen && !settingsClosing ? "settings" : activeTab}

@@ -49,6 +49,21 @@ export function recordAnalysisSpeed(depth: number, elapsedMs: number, plies: num
   }
 }
 
+/** out[i] = half-moves of games[i..]: lets the banner price what is left of a series without re-reading every game at each refresh. */
+export function pliesFromEnd(games: LibraryGame[]): number[] {
+  const out = new Array<number>(games.length + 1).fill(0);
+  for (let i = games.length - 1; i >= 0; i -= 1) out[i] = out[i + 1] + countPlies(games[i].pgn);
+  return out;
+}
+
+/** What is left of a series, in milliseconds: the unfinished part of game `index` (fraction 0 to 1 done) and the games after it. */
+export function remainingSeriesMs(fromEnd: number[], index: number, fraction: number, depth: number): number | null {
+  const perPly = load()[String(depth)];
+  if (!perPly || !Number.isFinite(perPly) || index < 0 || index >= fromEnd.length - 1) return null;
+  const current = fromEnd[index] - fromEnd[index + 1];
+  return (current * (1 - Math.min(1, Math.max(0, fraction))) + fromEnd[index + 1]) * perPly;
+}
+
 /** Estimated duration of a series in milliseconds, or null while this device has not analysed a game at this depth. */
 export function estimateSeriesMs(games: LibraryGame[], depth: number): number | null {
   const perPly = load()[String(depth)];
