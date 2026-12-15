@@ -427,6 +427,8 @@ export function useCandidateLines({ fen, depth, enabled, resetKey, autoSelect = 
     /** Number of lines requested from the engine (settings): used to reserve room for those not yet computed. */
     count,
     loading,
+    /** The lines shown are those of a search still running: they may yet change (the arrows are drawn as provisional). */
+    provisional: Boolean(computed.partial) && computed.key === currentKey,
     error,
     retry: () => setRetryCount((count) => count + 1),
     selected,

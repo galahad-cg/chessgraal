@@ -90,12 +90,12 @@ export function avoidOverlaps(ucis: string[], taken: Map<string, number> = new M
   return { bend, offsets };
 }
 
-export function BestMovesArrows({ arrows, orientation, highlightedRank, color = "var(--arrow-w, #f59e0b)", opacity = 1 }: { arrows: { uci: string; rank: number; offset?: number; bend?: boolean }[]; orientation: "white" | "black"; highlightedRank: number | null; color?: string; opacity?: number }) {
+export function BestMovesArrows({ arrows, orientation, highlightedRank, color = "var(--arrow-w, #f59e0b)", opacity = 1, provisional = false }: { provisional?: boolean; arrows: { uci: string; rank: number; offset?: number; bend?: boolean }[]; orientation: "white" | "black"; highlightedRank: number | null; color?: string; opacity?: number }) {
   const center = (square: string) => squareCenter(square, orientation);
   const spread = spreadOffsets(arrows);
   const avoid = avoidOverlaps(arrows.map((arrow) => arrow.uci), spread);
   return (
-    <svg className="best-moves-arrows" viewBox="0 0 8 8" aria-hidden="true" style={opacity < 1 ? { opacity } : undefined}>
+    <svg className="best-moves-arrows" data-provisional={provisional ? "" : undefined} viewBox="0 0 8 8" aria-hidden="true" style={opacity < 1 ? { opacity } : undefined}>
       {/* The longest arrows first, the short ones on top: two aligned moves (Bd6 and Bc5) both stay visible. */}
       {arrows.map((arrow) => {
         const a = center(arrow.uci.slice(0, 2));
@@ -133,7 +133,7 @@ export function BestMovesArrows({ arrows, orientation, highlightedRank, color = 
         return (
           <g key={uci} opacity={highlightedRank === null || highlightedRank === rank ? 1 : 0.18}>
             <g className="best-arrow-shape">
-              <polyline fill="none" style={{ stroke: tint }} strokeWidth={width} points={shaft} />
+              <polyline fill="none" style={{ stroke: tint }} strokeWidth={width} points={shaft} strokeDasharray={provisional ? `${width * 1.6} ${width * 0.7}` : undefined} />
               <polygon style={{ fill: tint }} points={head} />
             </g>
           </g>
