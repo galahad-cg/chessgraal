@@ -270,7 +270,7 @@ export function useCandidateLines({ fen, depth, enabled, resetKey, autoSelect = 
       for (const nextFen of prefetchKey.split("|")) {
         const key = `${nextFen}|${depth}`;
         if (cachedFor(key)) continue;
-        const engine = acquireArrowEngine();
+        const engine = acquireArrowEngine(true);
         activeEngine = engine;
         try {
           const result = (await engine.evaluateMultiPV(nextFen, depth, count, CANDIDATE_BUDGET_MS)).filter((line) => line.pv.length > 0);

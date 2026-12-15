@@ -13,7 +13,9 @@
 .coach-message.asleep .coach-tail::after { background: color-mix(in srgb, var(--sleep) 12%, #1b1d22); }
 .coach-message:not(.plain) .coach-bubble { order: 2; }
 .coach-avatar { position: relative; display: grid; flex: none; place-items: center; padding: 7px; border-radius: 50%; background: radial-gradient(circle at 50% 40%, color-mix(in srgb, var(--coach-tint) 20%, #0d1417), #0d1417 70%); color: var(--coach-tint); box-shadow: 0 0 0 1px color-mix(in srgb, var(--coach-tint) 50%, transparent), 0 0 14px color-mix(in srgb, var(--coach-tint) 40%, transparent); }
-.coach-ring { transform-box: fill-box; transform-origin: center; animation: coach-spin 16s linear infinite; }
+/* The ring rests, and turns while Stockfish works for what is on screen: its stillness says the verdict is final. */
+.coach-ring { transform-box: fill-box; transform-origin: center; animation: coach-spin 16s linear infinite paused; }
+.coach-avatar[data-thinking]:not([data-mood="sleeping"]) .coach-ring { animation-duration: 3s; animation-play-state: running; }
 .coach-avatar[data-talking] .coach-ring { animation-play-state: paused; }
 .coach-avatar[data-offscreen], .coach-avatar[data-offscreen] * { animation-play-state: paused !important; }
 .coach-avatar[data-robot] .coach-ring { animation-duration: 40s; }

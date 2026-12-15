@@ -1,3 +1,4 @@
+import { trackEngineWork } from "./engineActivity";
 import { arrowThreads } from "./engineThreads";
 import { StockfishEngine } from "./stockfish";
 import type { EngineEval } from "./types";
@@ -40,7 +41,8 @@ function putIdle(engine: StockfishEngine): void {
 export class EngineLease {
   private engine: StockfishEngine | null;
 
-  constructor(threads = 1) {
+  /** `background`: work the user is not waiting on (series analysis, computing ahead): it does not set Galahad's ring turning. */
+  constructor(threads = 1, private readonly background = false) {
     this.engine = takeIdle(threads > 1) ?? new StockfishEngine(threads);
   }
 
@@ -50,11 +52,15 @@ export class EngineLease {
   }
 
   evaluate(fen: string, depth: number, timeoutMs?: number, fresh?: boolean): Promise<EngineEval> {
-    return this.active().evaluate(fen, depth, timeoutMs, fresh);
+    return this.watched(this.active().evaluate(fen, depth, timeoutMs, fresh));
   }
 
   evaluateMultiPV(fen: string, depth: number, count?: number, budgetMs?: number, onProgress?: (lines: EngineEval[]) => void): Promise<EngineEval[]> {
-    return this.active().evaluateMultiPV(fen, depth, count, budgetMs, onProgress);
+    return this.watched(this.active().evaluateMultiPV(fen, depth, count, budgetMs, onProgress));
+  }
+
+  private watched<T>(work: Promise<T>): Promise<T> {
+    return this.background ? work : trackEngineWork(work);
   }
 
   stop(): void {
@@ -72,7 +78,7 @@ export class EngineLease {
   }
 }
 
-export const acquireEngine = () => new EngineLease();
+export const acquireEngine = (background = false) => new EngineLease(1, background);
 
 /** The engine of the arrows: several threads where the machine allows it (a desktop browser), otherwise the usual one. */
-export const acquireArrowEngine = () => new EngineLease(arrowThreads());
+export const acquireArrowEngine = (background = false) => new EngineLease(arrowThreads(), background);

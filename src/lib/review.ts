@@ -75,7 +75,7 @@ async function evaluatePositions(
   if (indices.length === 0) return;
   // The positions are independent: several single-threaded engines analyse them in parallel.
   const workerCount = Math.min(indices.length, maxParallelEngines(), Math.max(1, (globalThis.navigator?.hardwareConcurrency ?? 2) - 1));
-  const engines = Array.from({ length: workerCount }, () => acquireEngine());
+  const engines = Array.from({ length: workerCount }, () => acquireEngine(true));
   let nextStep = 0;
   let done = 0;
   let slowPositions = 0;
