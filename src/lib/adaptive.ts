@@ -37,6 +37,8 @@ export const LOWER_SHARE = 0.2;
 export const HABIT_SHARE = 0.5;
 /** Positions examined per level when looking for the favoured ones (a few milliseconds each). */
 const FLAG_SCAN_LIMIT = 50;
+/** Reading the flags is capped in time too: on a slow phone, the draw falls back on chance rather than freezing the screen. */
+const FLAG_SCAN_BUDGET_MS = 150;
 
 
 /* ------------------------------------------------------------------ types */
@@ -340,13 +342,14 @@ export function buildAdaptiveSession<T extends SessionCandidate>(
   const mix: SessionMix = { review: reviews.length, current: 0, lower: 0, higher: 0 };
   const picks: T[] = [...reviews];
 
+  const scanEnds = performance.now() + FLAG_SCAN_BUDGET_MS;
   const take = (group: keyof typeof pools, count: number) => {
     const quota = Math.round(count * HABIT_SHARE);
     const favoured: T[] = [];
     // The flags may be costly to compute: they are read only until the places are filled, on a limited draw.
     for (const flag of ["missed", "habit"] as const) {
       for (const item of pools[group].slice(0, FLAG_SCAN_LIMIT)) {
-        if (favoured.length >= quota) break;
+        if (favoured.length >= quota || performance.now() > scanEnds) break;
         if (!favoured.includes(item) && item[flag]) favoured.push(item);
       }
     }

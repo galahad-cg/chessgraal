@@ -664,7 +664,12 @@ describe("ExercisePanel : trouve la réfutation", () => {
   // Nc3 leaves the knight without a defender: Bxc3 wins it.
   const hangs = { ...move, fenBefore: "4k3/8/8/8/1b6/8/P4PPP/3N1K2 w - - 0 1", bestUci: "d1e3", bestSan: "Ne3", pv: ["d1e3"] } as ReviewMove;
 
-  const quiz = refutationQuestion("4k3/8/8/8/1b6/2N5/P4PPP/5K2 b - - 1 1", "b4c3")!;
+  // Drawn with the same fixed randomness as the panel (the file's `beforeEach` is not active while the suite is collected): the
+  // decoys, and their order, then match the ones the panel shows.
+  const quiz = (() => {
+    const random = vi.spyOn(Math, "random").mockReturnValue(0.99);
+    try { return refutationQuestion("4k3/8/8/8/1b6/2N5/P4PPP/5K2 b - - 1 1", "b4c3")!; } finally { random.mockRestore(); }
+  })();
   const right = quiz.choices.findIndex((choice) => choice.correct);
   const buttonName = (index: number) => (quiz.choices[index].uci ? "ABC"[index] : "Autre réponse");
 

@@ -548,6 +548,7 @@ export const en: Record<MessageKey, string> = {
   "rv.exportSuffix": "analysis",
   "rv.leftTheory": "out of known theory at move {move} {san}, played by {name}.",
   "rv.moveBreakdown": "Move breakdown",
+  "rv.openFirstMove": "Open the first move by {name}",
   "rv.analysedAtDepth": "Analysed at depth {depth}",
   "rv.analysisDepth": "Analysis depth {depth}",
   "rv.classification": "Classification",

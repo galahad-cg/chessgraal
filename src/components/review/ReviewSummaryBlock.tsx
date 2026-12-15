@@ -47,6 +47,7 @@ export default function ReviewSummaryBlock({
       criticalCount={stats.criticalCount}
       depth={result.depth}
       tacticalCount={stats.tacticalCount}
+      onSelectMove={onSelect}
       chart={(
         <figure className="review-intro-chart">
           <EvaluationChart scores={result.evaluationsWhitePov} index={index} moves={result.moves} onSelect={onSelect} deferSelect={deferSelect} onAim={onAim} renderPreview={deferSelect ? preview : undefined} />

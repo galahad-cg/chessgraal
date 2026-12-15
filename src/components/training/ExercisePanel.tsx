@@ -285,7 +285,6 @@ export default function ExercisePanel({
 
   // Presentation of the line: driven by a click on Galahad, like a Review variation — no separate strip on screen,
   // and no automatic reading: each half-move waits for the ‹ › arrows (or ← / →), as in the Review.
-  // The invitation to click is in the tooltip under the avatar (once, see coachHint.ts): not also in Galahad's bubble.
   // Clickable Galahad: he opens the line on its first half-move; a second click closes it.
   const avatarAction: CoachAvatarAction | undefined = lineSteps && !asksRefutation && !why.asking && !asksSignal ? {
     active: lineIndex !== null,
