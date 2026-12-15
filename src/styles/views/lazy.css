@@ -299,7 +299,7 @@ body.arrow-dragging [data-piece][style*="grabbing"] { opacity: 0 !important; }
 .candidate-list { display:grid; gap:7px; position: relative; }
 /* Search still running (JS adds .is-filling after a delay and sets --search, the share of the depth reached): a tint of the accent grows behind each line, left to right, and fades out when the verdict is final (--search then stays at its last value). Under the content (z-index -1 in the line's own stacking context), so the text keeps its contrast. */
 .candidate-item { position: relative; isolation: isolate; }
-.candidate-item::before, .candidate-fold::before { content: ""; position: absolute; inset: 0; z-index: -1; width: var(--search, 100%); border-radius: inherit; background: color-mix(in srgb, var(--c-acc) 24%, transparent); box-shadow: inset -2px 0 0 color-mix(in srgb, var(--c-acc) 55%, transparent); opacity: 0; transition: width .3s ease-out, opacity .25s ease-out; pointer-events: none; }
+.candidate-item::before, .candidate-fold::before { content: ""; position: absolute; inset: 0; z-index: -1; width: var(--search, 100%); border-radius: inherit; background: color-mix(in srgb, var(--c-acc) 24%, transparent); opacity: 0; transition: width .3s ease-out, opacity .25s ease-out; pointer-events: none; }
 .is-filling .candidate-item::before { opacity: 1; }
 .candidate-fold { display: none; }
 @media (prefers-reduced-motion: reduce) { .candidate-item::before, .candidate-fold::before { transition: opacity .25s; } }
