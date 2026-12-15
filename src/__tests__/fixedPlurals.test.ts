@@ -40,6 +40,8 @@ const NEVER_ONE: Record<string, string> = {
     "src/lib/hints/question.ts ${captures} captures",
   ]),
   ...because("a constant above 1", [
+    "src/components/library/BulkAnalysisConfirm.tsx ${count} parties",
+    "src/components/library/BulkAnalysisConfirm.tsx ${count} games",
     "src/components/training/TimedPuzzles.tsx ${TIMED_MAX_ERRORS} erreurs",
     "src/components/training/TimedPuzzles.tsx ${TIMED_MAX_ERRORS} mistakes",
     "src/components/training/TrainingProgressPanel.tsx {DAILY_GOAL} positions",

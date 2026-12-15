@@ -107,8 +107,9 @@
 .library-bulk-toolbar button svg { flex-shrink: 0; }
 .library-bulk-toolbar button.secondary { background: transparent; color: var(--c-text2); }
 .library-bulk-toolbar button.library-bulk-delete { margin-left: auto; }
-.library-bulk-toolbar button.library-bulk-delete { border-color: var(--c-danger-line); background: transparent; color: var(--c-danger-text); }
-.library-bulk-toolbar button.library-bulk-delete:hover:not(:disabled) { background: var(--c-danger-bg); border-color: var(--c-danger-line-hover); }
+/* Over the frosted bar the plain danger line vanishes (dark green on Broceliande): a filled button with a border drawn from the text colour holds in every theme. */
+.library-bulk-toolbar button.library-bulk-delete { border-color: color-mix(in srgb, var(--c-danger-text) 55%, transparent); background: var(--c-danger-bg); color: var(--c-danger-text); }
+.library-bulk-toolbar button.library-bulk-delete:hover:not(:disabled) { background: var(--c-danger-bg-hover); border-color: var(--c-danger-text); }
 .library-bulk-toolbar button:disabled { opacity: .5; cursor: not-allowed; }
 .library-bulk-status,
 .library-bulk-error { display: flex; flex: 1 1 260px; flex-wrap: wrap; align-items: center; gap: 4px 8px; min-width: 0; color: var(--c-text2); }

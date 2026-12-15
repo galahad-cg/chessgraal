@@ -6,6 +6,7 @@ import { loadLibrary, addPgnToLibrary, splitPgnGames, findLibraryGame, type Libr
 import { saveAnalysis, hasValidAnalysis } from "../lib/analysisStore";
 import { clampReviewPly } from "../lib/route";
 import { keepScreenOn } from "../lib/screenWake";
+import { recordAnalysisSpeed } from "../lib/analysisSpeed";
 import { clearAnalysisRunning, markAnalysisRunning } from "../lib/analysisResume";
 import type { AnalysisDepth } from "../lib/analysisDepth";
 import type { AppTab } from "../components/AppNavigation";
@@ -122,6 +123,8 @@ export function useAnalysisRunner({ pgn, depth, setLibrary, setPgn, setResult, s
       }
       markAnalysisRunning({ gameIds: [libraryGame.id, ...(options.queued ?? [])], openResult: options.openResult !== false });
 
+      const startedAt = Date.now();
+      const firstPass = !hasValidAnalysis(libraryGame.id);
       const data = await reviewPgn(
         gamePgn,
         depth,
@@ -131,6 +134,8 @@ export function useAnalysisRunner({ pgn, depth, setLibrary, setPgn, setResult, s
         controller.signal,
         hasValidAnalysis(libraryGame.id),
       );
+
+      if (firstPass && data && Array.isArray(data.moves)) recordAnalysisSpeed(depth, Date.now() - startedAt, data.moves.length);
 
       if (!data || !data.game || !Array.isArray(data.moves)) {
         throw new Error(tr("an.invalidResult"));
