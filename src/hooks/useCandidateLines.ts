@@ -427,8 +427,6 @@ export function useCandidateLines({ fen, depth, enabled, resetKey, autoSelect = 
     /** Number of lines requested from the engine (settings): used to reserve room for those not yet computed. */
     count,
     loading,
-    /** The lines shown are those of a search still running: they may yet change (the arrows are drawn as provisional). */
-    provisional: Boolean(computed.partial) && computed.key === currentKey,
     error,
     retry: () => setRetryCount((count) => count + 1),
     selected,
@@ -453,8 +451,8 @@ export function useCandidateLines({ fen, depth, enabled, resetKey, autoSelect = 
     whiteEval,
     /** Displayed variation half-move: arrival square and verdict (null until it is computed, and on a mate). */
     lineMove,
-    /** Score of the displayed half-move not yet known: the bar shows a calculation in progress. */
-    computing: lineEval.busy && ply > 0 && lineEval.score === undefined,
+    /** Score of the displayed half-move not yet known, or lines of a search still running (they may yet change): the bar shows a calculation in progress. */
+    computing: (lineEval.busy && ply > 0 && lineEval.score === undefined) || (Boolean(computed.partial) && computed.key === currentKey),
     /** Progress of the calculation of the open variation's half-moves. */
     evaluating: lineEval.busy ? { done: lineEval.done, total: lineEval.total } : undefined,
   };

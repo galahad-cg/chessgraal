@@ -116,10 +116,10 @@ export default function ReviewBoardOverlays({
       )}
       {forkArrows && <BestMovesArrows orientation={orientation} highlightedRank={null} color="#e5484d" arrows={forkArrows.arrows.map((uci) => ({ uci, rank: 0 }))} />}
       {showArrows && showBestArrows && showMoveVerdicts && bestArrows.length > 0 && !forkArrows && (
-        <BestMovesArrows orientation={orientation} highlightedRank={candidates.hovered} arrows={bestArrowsShifted} provisional={candidates.provisional} color={currentMove ? ARROW_COLORS[currentMove.color] : undefined} />
+        <BestMovesArrows orientation={orientation} highlightedRank={candidates.hovered} arrows={bestArrowsShifted} color={currentMove ? ARROW_COLORS[currentMove.color] : undefined} />
       )}
       {showArrows && showExploredArrows && exploredArrows.length > 0 && (
-        <BestMovesArrows orientation={orientation} highlightedRank={candidates.hovered} arrows={exploredArrows} provisional={candidates.provisional} color={ARROW_COLORS[rootSide]} />
+        <BestMovesArrows orientation={orientation} highlightedRank={candidates.hovered} arrows={exploredArrows} color={ARROW_COLORS[rootSide]} />
       )}
       {showArrows && lineArrow && (
         <BestMovesArrows orientation={orientation} highlightedRank={null} color={ARROW_COLORS[lineArrow.side]} arrows={[{ uci: lineArrow.uci, rank: 0 }]} />
