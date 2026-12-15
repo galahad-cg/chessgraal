@@ -125,8 +125,6 @@ export class StockfishEngine {
   private onStopped: (() => void) | null = null;
   /** Queue: concurrent calls run one after another. */
   private queue: Promise<unknown> = Promise.resolve();
-  /** Position of the last variations search, when nothing else has run on this worker since: its transposition table is then still the one of that search. */
-  private lastMultiFen: string | null = null;
   /** Incremented by `cancel()`: computations queued before the cancellation are abandoned. */
   private generation = 0;
 
@@ -142,7 +140,6 @@ export class StockfishEngine {
   private start(): Promise<void> {
     this.broken = false;
     this.hashMb = 16;
-    this.lastMultiFen = null;
     this.staleSearches = 0;
     this.worker = new Worker(`${import.meta.env.BASE_URL}engine/${this.threads > 1 ? 'mt/' : ''}stockfish.js`);
 
@@ -372,7 +369,6 @@ export class StockfishEngine {
       this.pending = pending;
 
       try {
-        this.lastMultiFen = null;
         if (fresh) this.worker.postMessage('ucinewgame');
         this.worker.postMessage(`position fen ${fen}`);
         this.worker.postMessage(`go depth ${depth}`);
@@ -421,11 +417,8 @@ export class StockfishEngine {
         if (this.hashMb !== hash) { this.hashMb = hash; this.worker.postMessage(`setoption name Hash value ${hash}`); }
         this.worker.postMessage(`setoption name MultiPV value ${multipv}`);
         this.worker.postMessage('isready');
-        // Deepening the position just searched (depth 25, then 30) keeps its transposition table, so the depths already done are replayed quickly instead of starting again.
-        // Any other position starts from an empty table: a search then gives the same lines whatever ran before it (a warm table changes the scores by a few centipawns and can swap two near-equal moves).
         // UCI accepts position/go after isready; the engine serialises the commands.
-        if (this.lastMultiFen !== fen) this.worker.postMessage('ucinewgame');
-        this.lastMultiFen = fen;
+        this.worker.postMessage('ucinewgame');
         this.worker.postMessage(`position fen ${fen}`);
         this.worker.postMessage(`go depth ${depth}`);
       } catch (error) {
