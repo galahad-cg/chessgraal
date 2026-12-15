@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { gameOpening, sideErrors } from "../lib/gameOpening";
+import { gameOpening, openingMatchesQuery, sideErrors } from "../lib/gameOpening";
 import { loadOpeningTable } from "../lib/openings";
 
 describe("sideErrors", () => {
@@ -34,5 +34,23 @@ describe("gameOpening", () => {
   it("returns null for an unreadable game", async () => {
     const table = await loadOpeningTable();
     expect(gameOpening("test-broken", "not a pgn at all", table)).toBeNull();
+  });
+});
+
+describe("openingMatchesQuery", () => {
+  it("matches the name (any case, accents optional) and the ECO code", async () => {
+    const table = await loadOpeningTable();
+    const found = gameOpening("test-match", "1. e4 c5 2. Nf3 d6 3. d4 cxd4 4. Nxd4 Nf6 5. Nc3 a6", table);
+    expect(openingMatchesQuery(found, "sicilian")).toBe(true);
+    expect(openingMatchesQuery(found, "SICILIAN")).toBe(true);
+    expect(openingMatchesQuery(found, found!.eco)).toBe(true);
+    expect(openingMatchesQuery(found, "najdorf zzz")).toBe(false);
+  });
+
+  it("never matches an unknown opening or an empty query", async () => {
+    const table = await loadOpeningTable();
+    const found = gameOpening("test-match-2", "1. e4 c5 2. Nf3 d6 3. d4 cxd4 4. Nxd4 Nf6 5. Nc3 a6", table);
+    expect(openingMatchesQuery(null, "sicilian")).toBe(false);
+    expect(openingMatchesQuery(found, "  ")).toBe(false);
   });
 });

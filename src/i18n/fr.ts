@@ -150,7 +150,7 @@ export const fr = {
   "library.filterAnalyzed": "Analysées",
   "library.filterNew": "Nouvelles",
   "library.filterNoted": "Annotées",
-  "library.searchPlaceholder": "Joueur, date, note…",
+  "library.searchPlaceholder": "Joueur, date, note, ouverture…",
   "library.searchLabel": "Rechercher une partie",
   "library.clearSearch": "Effacer la recherche",
   "library.filterResult": "Filtrer par résultat",

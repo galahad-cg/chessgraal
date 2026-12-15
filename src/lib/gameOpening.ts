@@ -1,5 +1,5 @@
 import { Chess } from "chess.js";
-import { matchOpening, type OpeningTable } from "./openings";
+import { matchOpening, openingName, type OpeningTable } from "./openings";
 
 /** Opening recognised in a game: ECO code and Lichess (English) name, translated at display time with `openingName`. */
 export type GameOpening = { eco: string; name: string };
@@ -22,6 +22,18 @@ export function gameOpening(id: string, pgn: string, table: OpeningTable): GameO
   }
   cache.set(id, found);
   return found;
+}
+
+/** Lower-case, accent-free text. */
+export function plainText(text: string): string {
+  return text.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+}
+
+/** Whether a search query (any case, accents optional) matches an opening: its name in the active language, its English name or its ECO code. */
+export function openingMatchesQuery(opening: GameOpening | null, query: string): boolean {
+  if (!opening || !query) return false;
+  const wanted = plainText(query);
+  return plainText(`${opening.eco} ${openingName(opening.name)} ${opening.name}`).includes(wanted);
 }
 
 /** Blunders and mistakes made by one side in an analysis (inaccuracies are left out: too many to be worth a line in a list). */

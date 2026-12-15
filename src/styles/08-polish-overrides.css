@@ -160,9 +160,11 @@
   font-optical-sizing: auto;
 }
 :is(.library-card b, .library-welcome-steps b) { font-family: var(--font-display); font-weight: 600; }
-/* A single amber action per screen: in the Games header, “Import” keeps the accent, “Fetch the new games” becomes neutral. */
-.library-sync-button { border-color: var(--c-line2); background: var(--c-surf2); color: var(--c-text); box-shadow: none; }
-.library-sync-button:hover { border-color: var(--c-acc-line); background: var(--c-surf3); }
+/* A single amber action per screen: the next step. Games waiting for analysis: “Analyse all”; otherwise “Import”. “Fetch the new games” and the ⋯ menu are always neutral, and so is “Import” while games wait. */
+.library-sync-button,
+.library-import-button.is-quiet { border-color: var(--c-line2); background: var(--c-surf2); color: var(--c-text); box-shadow: none; }
+.library-sync-button:hover:not(:disabled),
+.library-import-button.is-quiet:hover:not(:disabled) { border-color: var(--c-acc-line); background: var(--c-surf3); }
 /* Review: accuracy and summary counters in serif, like the other key figures. */
 :is(.summary-accuracy-row td, .inspector-stat-pair strong) { font-family: var(--font-display); font-weight: 600; }
 /* Import and Settings: card and group titles in serif, text at 13 px minimum (except small screens, already handled above). */

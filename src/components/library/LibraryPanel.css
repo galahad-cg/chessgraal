@@ -253,17 +253,20 @@
   .library-header-actions { display: flex; gap: 8px; width: 100%; margin-left: 0; }
   .library-header-actions > .library-import-button { flex: 1 1 0; min-width: 0; height: 44px; justify-content: center; }
   .library-menu { flex: 0 0 44px; }
-  .library-menu-trigger { width: 44px; height: 44px; border-color: var(--c-acc-line); color: var(--c-acc-text); background: var(--c-acc-soft); }
+  .library-menu-trigger { width: 44px; height: 44px; }
   .library-summary { grid-template-columns: 1fr 1fr; gap: 8px; }
   .library-summary { gap: 8px; }
   .library-stat,
-  .library-stat + .library-stat { gap: 6px; align-content: center; padding: 10px 12px; border: 1px solid var(--c-line); border-radius: var(--app-radius-lg); background: var(--c-surf); }
+  .library-stat + .library-stat { gap: 6px; align-content: center; padding: 8px 12px; border: 1px solid var(--c-line); border-radius: var(--app-radius-lg); background: var(--c-surf); }
   .library-record { font-size: var(--fs-2xl); }
+  /* The dots say “the last games” by themselves (their label for screen readers keeps the count): the card gives its height back. */
+  .library-stat-sub { display: none; }
   .library-summary > .library-stat:only-child { grid-column: 1 / -1; }
-  .library-summary > .library-stat.is-analyzed { order: 2; }
-  .library-summary > .library-stat:nth-child(2):nth-last-child(2) { display: flex; grid-column: 1 / -1; align-items: center; gap: 12px; order: 3; }
-  .library-summary > .library-stat:nth-child(2):nth-last-child(2) .library-stat-label { flex: 0 0 auto; }
-  .library-summary > .library-stat:nth-child(2):nth-last-child(2) .library-form { flex: 1; height: 18px; margin-top: 0; }
+  /* Record and form stacked on the left, the analysed count (taller, with its button) on the right: three cards in two rows of height, not three. */
+  .library-summary > .library-stat:nth-child(1):nth-last-child(3) { grid-column: 1; grid-row: 1; }
+  .library-summary > .library-stat:nth-child(2):nth-last-child(2) { grid-column: 1; grid-row: 2; gap: 6px; }
+  .library-summary > .library-stat:nth-child(2):nth-last-child(2) .library-form { height: 14px; margin-top: 0; }
+  .library-summary > .library-stat.is-analyzed:nth-child(3) { grid-column: 2; grid-row: 1 / span 2; }
   .library-toolbar { gap: 6px; padding-bottom: 8px; }
   .library-segmented { width: 100%; }
   /* The number goes under the label: 4 tabs with 3 digits fit without overflowing. */
@@ -330,6 +333,9 @@
 /* Narrow phones (320 px): the name must stay readable, so the opponent's Elo and the accuracy icon give way, and the thumbnail shrinks. */
 @media (max-width: 380px) {
   .library-card { --thumb: 40px; padding-left: 14px; }
+  /* The record (“4 V 3 D 3 N”) stays on one line in its half-width card. */
+  .library-record { gap: 8px; font-size: var(--fs-xl, 20px); }
+  .library-record small { margin-left: -2px; }
   .library-list.has-selection .library-card { --sel: 28px; padding-left: 4px; }
   .library-opponent { margin-left: 10px; }
   .library-analyze-all svg { display: none; }

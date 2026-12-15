@@ -10,7 +10,7 @@ import { loadOpenedGames } from '../../lib/openedGames';
 import { monthKey, monthLabel, recordOf, summarizeGame, type GameSummary } from '../../lib/gameSummary';
 import { inputPending } from '../../lib/inputPending';
 import { useOpeningTable } from '../../lib/useOpeningMatch';
-import { sideErrors } from '../../lib/gameOpening';
+import { gameOpening, openingMatchesQuery, sideErrors } from '../../lib/gameOpening';
 import { useI18n } from '../../hooks/useI18n';
 import { useSettings } from '../../hooks/useSettings';
 import { CoachAvatarBadge } from '../training/ExerciseFeedback';
@@ -130,6 +130,8 @@ export default function LibraryPanel({
   const newCount = useMemo(() => games.filter((game) => analyses.has(game.id) && !opened.has(game.id)).length, [games, analyses, opened]);
 
   const summaries = useMemo(() => new Map(games.map((game) => [game.id, summarizeGame(game, player)])), [games, player, language]);
+  /** Table of openings, null while it loads: the middle of the rows and the search by opening fill in once it is there. */
+  const openingTable = useOpeningTable();
 
   const filteredGames = useMemo(() => {
     const query = search.trim().toLowerCase();
@@ -142,7 +144,8 @@ export default function LibraryPanel({
           game.black.toLowerCase().includes(query) ||
           game.date.toLowerCase().includes(query) ||
           game.result.toLowerCase().includes(query) ||
-          noteSearchText(notes, game.id).includes(query);
+          noteSearchText(notes, game.id).includes(query) ||
+          (openingTable !== null && openingMatchesQuery(gameOpening(game.id, game.pgn, openingTable), query));
 
         const matchesResult =
           resultFilter === 'all' ||
@@ -176,7 +179,7 @@ export default function LibraryPanel({
 
         return b.date.localeCompare(a.date);
       });
-  }, [games, summaries, search, resultFilter, analysisFilter, sortOrder, notes]);
+  }, [games, summaries, search, resultFilter, analysisFilter, sortOrder, notes, openingTable, language]);
   // In the order of the displayed list (top to bottom); a game hidden by a filter comes after.
   const selectedGames = useMemo(() => {
     const shown = filteredGames.filter((game) => selectedGameIds.has(game.id));
@@ -209,8 +212,6 @@ export default function LibraryPanel({
   }
 
   const summaryOf = (game: LibraryGame) => summaries.get(game.id) as GameSummary;
-  /** Table of openings, null while it loads: the middle of the rows fills in once it is there. */
-  const openingTable = useOpeningTable();
 
   /** Accuracy of the tracked player; nothing if they did not play this game. */
   function accuracyOf(game: LibraryGame) {
@@ -358,7 +359,7 @@ export default function LibraryPanel({
         {games.length > 0 && <div className="library-header-actions">
           {onSync && <LibrarySyncButton sync={sync} syncing={syncing} />}
           {onImport && (
-            <button type="button" className="library-import-button" onClick={onImport}>
+            <button type="button" className={`library-import-button${games.length > analyzedCount ? ' is-quiet' : ''}`} onClick={onImport}>
               <FileUp size={16} aria-hidden="true" />{t("library.import")}
             </button>
           )}

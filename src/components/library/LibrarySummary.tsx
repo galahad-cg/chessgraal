@@ -49,7 +49,7 @@ export default function LibrarySummary({
               </div>
             </div>
             <div className="library-stat">
-              <span className="library-stat-label">{L('Forme', 'Form')} · {L(recentForm.length === 1 ? 'dernière partie' : `${recentForm.length} dernières`, recentForm.length === 1 ? 'last game' : `last ${recentForm.length}`)}</span>
+              <span className="library-stat-label">{L('Forme', 'Form')}<span className="library-stat-sub"> · {L(recentForm.length === 1 ? 'dernière partie' : `${recentForm.length} dernières`, recentForm.length === 1 ? 'last game' : `last ${recentForm.length}`)}</span></span>
               <div className="library-form" role="img" aria-label={L(recentForm.length === 1 ? 'Sur ta dernière partie : ' : `Sur les ${recentForm.length} dernières parties : `, recentForm.length === 1 ? 'Over your last game: ' : `Over the last ${recentForm.length} games: `) + recordText(recordOf(recentForm.map((game) => summaryOf(game).outcome)))}>
                 {recentForm.map((game) => <i key={game.id} className={`is-${summaryOf(game).outcome}`} title={`${outcomeLabel(summaryOf(game).outcome)} · ${summaryOf(game).opponent} · ${dayLabel(game.date, true)}`} />)}
               </div>
