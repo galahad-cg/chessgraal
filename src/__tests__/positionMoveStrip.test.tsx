@@ -44,4 +44,16 @@ describe("PositionMoveStrip", () => {
     const { container } = render(<PositionMoveStrip fens={[START]} index={0} onJump={() => undefined} />);
     expect(container.querySelector(".position-moves")).toBeNull();
   });
+
+  it("offers to leave the variation by a right click on its table, only when it is a variation", () => {
+    const onLeave = vi.fn();
+    const fens = [START, AFTER_E4, AFTER_C5];
+    const { container, rerender } = render(<PositionMoveStrip fens={fens} index={1} onJump={() => undefined} onLeave={onLeave} />);
+    fireEvent.contextMenu(container.querySelector(".live-move-cell")!, { clientX: 30, clientY: 30 });
+    fireEvent.click(screen.getByRole("menuitem", { name: /Quitter la variante/ }));
+    expect(onLeave).toHaveBeenCalledTimes(1);
+    rerender(<PositionMoveStrip fens={fens} index={1} onJump={() => undefined} />);
+    fireEvent.contextMenu(container.querySelector(".live-move-cell")!);
+    expect(screen.queryByRole("menu")).toBeNull();
+  });
 });

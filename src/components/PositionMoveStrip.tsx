@@ -24,7 +24,7 @@ function tableRows(entries: LineMove[], verdicts: Record<string, MoveClass>, the
 }
 
 /** The exploration's moves: the Review's table on a computer, the move strip on a phone; click to return to a move, opening name above. */
-export function PositionMoveStrip({ fens, index, onJump, bar, verdicts = {}, theoryPlies = 0, hideOpening = false }: { fens: string[]; index: number; onJump: (index: number) => void; /** Verdicts of the moves judged so far, by `moveKey`. */ verdicts?: Record<string, MoveClass>; /** Moves of the line, from its first, that are opening theory. */ theoryPlies?: number; /** Galahad announces the opening himself: no dedicated line. */ hideOpening?: boolean; bar?: { previous: StepControl; next: StepControl; leading?: ReactNode; trailing?: ReactNode } }) {
+export function PositionMoveStrip({ fens, index, onJump, bar, verdicts = {}, theoryPlies = 0, hideOpening = false, onLeave }: { fens: string[]; index: number; onJump: (index: number) => void; /** Verdicts of the moves judged so far, by `moveKey`. */ verdicts?: Record<string, MoveClass>; /** Moves of the line, from its first, that are opening theory. */ theoryPlies?: number; /** Galahad announces the opening himself: no dedicated line. */ hideOpening?: boolean; /** The line is a variation: a right click on the table offers to leave it. */ onLeave?: () => void; bar?: { previous: StepControl; next: StepControl; leading?: ReactNode; trailing?: ReactNode } }) {
   const { t } = useI18n();
   const entries = useMemo(() => lineMoves(fens), [fens]);
   const found = usePositionOpening(fens, index);
@@ -46,7 +46,7 @@ export function PositionMoveStrip({ fens, index, onJump, bar, verdicts = {}, the
           trailing={bar.trailing}
         />
       )}
-      {!bar && entries.length > 0 && <MoveTable rows={tableRows(entries, verdicts, theoryPlies)} index={index} onSelect={onJump} />}
+      {!bar && entries.length > 0 && <MoveTable rows={tableRows(entries, verdicts, theoryPlies)} index={index} onSelect={onJump} onLeave={onLeave} leaveAnywhere />}
     </div>
   );
 }

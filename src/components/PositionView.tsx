@@ -626,6 +626,7 @@ export default function PositionView({ depth, playBoardSound }: PositionViewProp
                           index={candidates.ply}
                           onJump={(ply) => candidates.showLine(candidates.selected!, ply)}
                           hideOpening={mobile}
+                          onLeave={leaveVariant}
                           bar={mobile ? {
                             leading: menu,
                             previous: { disabled: !canVariantBack, onStep: variantBack, repeat: () => variantStepRef.current(-1) },

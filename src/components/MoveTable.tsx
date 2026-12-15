@@ -16,7 +16,7 @@ export type MoveCell = { ply: number; san: string; cls: DisplayClass | null; not
 export type MoveRowData = { number: number; white: MoveCell | null; black: MoveCell | null };
 
 /** Table of moves (number / White / Black), shared by the Review and Position: scrolls inside its box, the selected move stays visible. */
-export default function MoveTable({ rows, index, trail = null, scrollKey, onSelect, onLeave }: {
+export default function MoveTable({ rows, index, trail = null, scrollKey, onSelect, onLeave, leaveAnywhere = false }: {
   rows: MoveRowData[];
   /** Ply of the selected move. */
   index: number;
@@ -26,6 +26,8 @@ export default function MoveTable({ rows, index, trail = null, scrollKey, onSele
   onSelect: (ply: number) => void;
   /** Leaves the variation: offered in the menu of a right click on the variation row. */
   onLeave?: () => void;
+  /** The table is itself the variation (Position): a right click anywhere on it offers the exit, not only on a variation row. */
+  leaveAnywhere?: boolean;
 }) {
   const listRef = useRef<HTMLDivElement | null>(null);
   const { language } = useI18n();
@@ -36,6 +38,8 @@ export default function MoveTable({ rows, index, trail = null, scrollKey, onSele
   const onLeaveRef = useRef(onLeave);
   useEffect(() => { onLeaveRef.current = onLeave; });
   const leave = useCallback(() => onLeaveRef.current?.(), []);
+  const [menu, setMenu] = useState<MenuPoint | null>(null);
+  const closeMenu = useCallback(() => setMenu(null), []);
   const trailKey = trail ? `${trail.label} ${trail.sans.join(" ")}` : "";
   // Keeps the selected move, and the variation written under it, visible in the move list (internal scroll, without touching the page).
   useEffect(() => {
@@ -64,14 +68,24 @@ export default function MoveTable({ rows, index, trail = null, scrollKey, onSele
   }, [index, scrollKey, rows.length, trailKey]);
 
   return (
-    <div className="live-movelist" ref={listRef} role="list" aria-label={tr("rv.moveList")}>
+    <div className="live-movelist" ref={listRef} role="list" aria-label={tr("rv.moveList")} onContextMenu={leaveAnywhere && onLeave ? (event) => { event.preventDefault(); setMenu({ x: event.clientX, y: event.clientY }); } : undefined}>
       <div className="live-move-row live-move-head" aria-hidden="true"><span className="live-move-number">{tr("rv.colNumber")}</span><span>{tr("player.whites")}</span><span>{tr("player.blacks")}</span></div>
       {rows.map((row) => {
         // Only the row left and the row reached change props: the others do not re-render.
         const active = row.white?.ply === index || row.black?.ply === index;
         return <MoveRow key={row.number} row={row} selectedPly={active ? index : 0} trail={active ? trail : null} language={language} onSelect={select} onLeave={onLeave ? leave : undefined} />;
       })}
+      {menu && <LeaveVariationMenu point={menu} onClose={closeMenu} onLeave={leave} />}
     </div>
+  );
+}
+
+/** One-row menu opened by a right click: leaves the variation. */
+function LeaveVariationMenu({ point, onClose, onLeave }: { point: MenuPoint; onClose: () => void; onLeave: () => void }) {
+  return (
+    <ContextMenu point={point} label={tr("rv.leaveLine")} onClose={onClose}>
+      {(close) => <button type="button" role="menuitem" className="popup-menu-item" onClick={() => { close(); onLeave(); }}><Undo2 size={18} aria-hidden="true" />{tr("rv.leaveLine")}</button>}
+    </ContextMenu>
   );
 }
 
@@ -113,11 +127,7 @@ const MoveRow = memo(function MoveRow({ row, selectedPly, trail, onSelect, onLea
           <span className="live-variation-moves">{trail.sans.length ? `${trail.sans.length > 8 ? "… " : ""}${trail.sans.slice(-8).map(frenchSan).join(" ")}` : tr("rv.start")}</span>
         </div>
       )}
-      {menu && onLeave && (
-        <ContextMenu point={menu} label={trail?.label ?? tr("rv.leaveLine")} onClose={closeMenu}>
-          {(close) => <button type="button" role="menuitem" className="popup-menu-item" onClick={() => { close(); onLeave(); }}><Undo2 size={18} aria-hidden="true" />{tr("rv.leaveLine")}</button>}
-        </ContextMenu>
-      )}
+      {menu && onLeave && <LeaveVariationMenu point={menu} onClose={closeMenu} onLeave={onLeave} />}
     </>
   );
 }, (a, b) => a.row.number === b.row.number && sameCell(a.row.white, b.row.white) && sameCell(a.row.black, b.row.black)
