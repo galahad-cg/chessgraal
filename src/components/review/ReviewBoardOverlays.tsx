@@ -81,11 +81,11 @@ export default function ReviewBoardOverlays({
   // Opponent's mistake: the red arrow shows what their move threatens (not your reply, which the comment gives) next to their best move.
   const opponentFault = faulty && !!currentMove && currentMove.color !== playerColor;
   const playedThreats = useMemo(() => (opponentFault && currentMove ? playedThreatArrows(currentMove.fenBefore, currentMove.uci) : []), [opponentFault, currentMove]);
-  // A line worse than the move played has no arrow (its card stays, greyed out).
+  // A line worse than the move played has no arrow (its card stays, greyed out), except while its card is hovered.
   const weakLines = weakCandidateLines(candidates.lines, currentMove?.uci);
   const bestArrows = topMoves
     .map((uci, rank) => ({ uci, rank }))
-    .filter((arrow, i, all) => arrow.uci && !weakLines[arrow.rank] && all.findIndex((other) => other.uci === arrow.uci) === i);
+    .filter((arrow, i, all) => arrow.uci && (!weakLines[arrow.rank] || candidates.hovered === arrow.rank) && all.findIndex((other) => other.uci === arrow.uci) === i);
   // A red arrow (threat, reply) and a best-move arrow that follow each other in opposite directions would overlap: they are shifted.
   const redUcis = [currentMove?.refutationUci, ...playedThreats.slice(0, 2), coachInfo?.replyUci].filter((uci): uci is string => Boolean(uci));
   const bestUcis = bestArrows.map((arrow) => arrow.uci);

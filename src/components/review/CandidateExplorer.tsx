@@ -185,12 +185,14 @@ export default function CandidateExplorer({ fen, candidates, playedUci = null, p
                   type="button"
                   key={`${line.pv[0]}-${lineIndex}`}
                   className={`candidate-item ${selected === lineIndex ? "active" : ""}${selected === lineIndex && evaluating ? " evaluating" : ""}${weak ? " is-weak" : ""}${isPlayed ? " is-played" : ""}`}
-                  disabled={weak}
+                  aria-disabled={weak || undefined}
                   style={{
                     ...(isPlayed ? { "--played": `var(--cls-${badgeClass ?? "book"})` } : null),
                     ...(selected === lineIndex && evaluating ? { "--progress": String(evaluating.done / Math.max(1, evaluating.total)) } : null),
                   } as CSSProperties}
                   {...onPress(() => {
+                    // A greyed-out card cannot be opened, but stays hoverable (its arrow shows on the board).
+                    if (weak) return;
                     if (selected !== lineIndex) { showLine(lineIndex, 1); return; }
                     // Leaving: the line must no longer stay highlighted (focus, highlighted arrow on the board).
                     exitLine();
