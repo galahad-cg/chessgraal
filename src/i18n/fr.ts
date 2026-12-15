@@ -111,7 +111,7 @@ export const fr = {
   "settings.arrows": "Flèches",
   "settings.lastMove": "Surligner le dernier coup",
   "settings.lastMoveHint": "Colore la case de départ et la case d’arrivée du dernier coup joué.",
-  "settings.arrowsHint": "Galahad montre ses flèches sur le plateau : meilleur coup, menace, réponse de l’adversaire. Désactivées, il écrit ses réponses au lieu de les dessiner. Tes propres flèches restent libres.",
+  "settings.arrowsHint": "Dessine sur le plateau le meilleur coup, la menace et la réponse de l’adversaire. Désactivées, les réponses sont écrites au lieu d’être dessinées, et seule la flèche d’une variante survolée reste visible. Tes propres flèches restent libres.",
   "settings.evalBar": "Barre d’évaluation",
   "settings.hideMoves": "Masquer les coups",
   "settings.hideMovesHint": "Dans le Bilan, cache les coups et le verdict : on joue d’abord son coup",

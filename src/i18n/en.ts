@@ -110,7 +110,7 @@ export const en: Record<MessageKey, string> = {
   "settings.arrows": "Arrows",
   "settings.lastMove": "Highlight last move",
   "settings.lastMoveHint": "Colours the departure and arrival squares of the last move played.",
-  "settings.arrowsHint": "Galahad shows his arrows on the board: best move, threat, the opponent's reply. Turned off, he writes his answers instead of drawing them. Your own arrows stay free.",
+  "settings.arrowsHint": "Draws the best move, the threat and the opponent's reply on the board. Turned off, the answers are written instead of drawn, and only the arrow of a hovered variation stays visible. Your own arrows stay free.",
   "settings.evalBar": "Evaluation bar",
   "settings.hideMoves": "Hide moves",
   "settings.hideMovesHint": "In the Review, hides the moves and the verdict: you play your move first",

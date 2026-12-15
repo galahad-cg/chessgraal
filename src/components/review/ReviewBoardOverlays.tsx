@@ -102,8 +102,19 @@ export default function ReviewBoardOverlays({
     .filter((arrow, i, all) => arrow.uci && arrow.uci !== replyShown && all.findIndex((other) => other.uci === arrow.uci) === i)
     .map((arrow) => ({ ...arrow, offset: clashOffset(arrow.uci, replyShown ? [replyShown] : []) }));
 
+  // Hovering a variation card always shows its first move, even with the arrows turned off (or on a line the arrows leave out).
+  const hoveredUci = candidates.hovered !== null ? candidates.lines[candidates.hovered]?.pv[0] : undefined;
+  const listArrows = [
+    ...(showArrows && showBestArrows && showMoveVerdicts && !forkArrows ? bestArrowsShifted : []),
+    ...(showArrows && showExploredArrows ? exploredArrows : []),
+  ];
+  const hoverArrow = hoveredUci && candidates.hovered !== null && !lineFen && previewPly === null && !forkArrows && !guessMasked
+    && (explorationFen ? showExploredArrows : true) && !listArrows.some((arrow) => arrow.uci === hoveredUci)
+    ? { uci: hoveredUci, rank: candidates.hovered } : null;
+
   return (
     <>
+      {hoverArrow && <BestMovesArrows orientation={orientation} highlightedRank={hoverArrow.rank} color={ARROW_COLORS[rootSide]} arrows={[hoverArrow]} />}
       {showArrows && showMoveVerdicts && currentMove?.refutationUci && !explorationBestUci && !forkArrows && !opponentFault && (
         <BestMovesArrows orientation={orientation} highlightedRank={null} color="#e5484d" arrows={[redArrow(currentMove.refutationUci)]} />
       )}

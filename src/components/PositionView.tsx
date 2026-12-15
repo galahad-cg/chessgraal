@@ -176,6 +176,9 @@ export default function PositionView({ depth, playBoardSound }: PositionViewProp
     () => (analysing && fen && !inVariant ? candidates.lines.slice(0, Math.min(bestLines, candidates.extraFrom)).flatMap((line, rank) => (line.pv[0] ? [{ uci: line.pv[0], rank }] : [])) : []),
     [analysing, fen, inVariant, candidates.lines, candidates.extraFrom, bestLines],
   );
+  // Hovering a variation card always shows its first move, including a line beyond the arrows' count.
+  const hoveredUci = candidates.hovered !== null && !inVariant && analysing ? candidates.lines[candidates.hovered]?.pv[0] : undefined;
+  const hoverArrow = hoveredUci && candidates.hovered !== null && !rootArrows.some((arrow) => arrow.uci === hoveredUci) ? { uci: hoveredUci, rank: candidates.hovered } : null;
   const variantTotal = candidates.selectedLine?.pv.length ?? 0;
   const leaveVariant = () => candidates.exitLine();
   // Side to move at the start of the variations: its arrows have its colour (ARROW_COLORS, as in the Review), the opponent's replies have the other.
@@ -554,6 +557,7 @@ export default function PositionView({ depth, playBoardSound }: PositionViewProp
             <>
               <Chessboard />
               {rootArrows.length > 0 && <BestMovesArrows orientation={orientation} highlightedRank={candidates.hovered} color={ARROW_COLORS[rootSide]} arrows={rootArrows} />}
+              {hoverArrow && <BestMovesArrows orientation={orientation} highlightedRank={hoverArrow.rank} color={ARROW_COLORS[rootSide]} arrows={[hoverArrow]} />}
               {lineArrow && <BestMovesArrows orientation={orientation} highlightedRank={null} color={ARROW_COLORS[lineArrow.side]} arrows={[{ uci: lineArrow.uci, rank: 0 }]} />}
               {lineEndMoves.length > 0 && <BestMovesArrows orientation={orientation} highlightedRank={null} color={ARROW_COLORS[lineEndSide]} arrows={lineEndMoves.map((uci, rank) => ({ uci, rank }))} />}
               {coachInfo?.moveUci && rootArrows.length === 0 && !inVariant &&<BestMovesArrows orientation={orientation} highlightedRank={null} color={ARROW_COLORS[rootSide]} arrows={[{ uci: coachInfo.moveUci, rank: 0 }]} />}

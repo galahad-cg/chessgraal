@@ -328,10 +328,6 @@ export default function SettingsView({
           <span><strong>{t("settings.opponentMoves")}</strong><small>{t("settings.opponentMovesHint")}</small></span>
           <input type="checkbox" className="switch" checked={settings.opponentMoves} onChange={(event) => update({ opponentMoves: event.target.checked })} />
         </label>
-        <label className="review-setting-row">
-          <span><strong>{t("settings.arrows")}</strong><small>{t("settings.arrowsHint")}</small></span>
-          <input type="checkbox" className="switch" checked={settings.showArrows} onChange={(event) => update({ showArrows: event.target.checked })} />
-        </label>
         </details>
         <details className="settings-column" name="settings-section" {...section("board")}>
         <summary><h3 className="review-eyebrow settings-group-title"><Grid3x3 size={18} aria-hidden="true" />{t("settings.board")}</h3></summary>
@@ -342,6 +338,10 @@ export default function SettingsView({
         <label className="review-setting-row">
           <span><strong>{t("settings.lastMove")}</strong><small>{t("settings.lastMoveHint")}</small></span>
           <input type="checkbox" className="switch" checked={settings.lastMoveHighlight} onChange={(event) => update({ lastMoveHighlight: event.target.checked })} />
+        </label>
+        <label className="review-setting-row">
+          <span><strong>{t("settings.arrows")}</strong><small>{t("settings.arrowsHint")}</small></span>
+          <input type="checkbox" className="switch" checked={settings.showArrows} onChange={(event) => update({ showArrows: event.target.checked })} />
         </label>
         <label className="review-setting-row">
           <span><strong>{t("settings.sounds")}</strong></span>
