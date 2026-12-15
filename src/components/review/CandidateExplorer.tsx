@@ -1,4 +1,5 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from "react";
+import { createPortal } from "react-dom";
 import { ChevronDown, ChevronRight, Loader2, RotateCcw } from "lucide-react";
 import { Chess } from "chess.js";
 import { applyUci } from "../../lib/exerciseSequence";
@@ -129,10 +130,18 @@ export default function CandidateExplorer({ fen, candidates, playedUci = null, p
     }
   }, [selected, ply, lines]);
 
-  // Depth reached by the search still running, as a thin bar: under the fold title on a computer, on top of the lines on a phone (CSS shows one of the two).
-  const progressBar = searchProgress && (
-    <span className="candidate-progress" aria-hidden="true"><span style={{ width: `${Math.min(100, Math.round((100 * searchProgress.depth) / searchProgress.target))}%` }} /></span>
+  // Depth reached by the search still running, as a thin bar along the bottom edge of the board (the arrows being computed are drawn there), the same on every screen and device.
+  // A screen whose board is not found keeps it in the panel: under the fold title on a computer, on top of the lines on a phone (CSS shows one of the two).
+  const rootRef = useRef<HTMLElement>(null);
+  const [boardHost, setBoardHost] = useState<Element | null>(null);
+  const searching = searchProgress !== undefined;
+  useLayoutEffect(() => {
+    setBoardHost(searching ? rootRef.current?.closest(".review-live-workspace")?.querySelector(".review-live-board") ?? null : null);
+  }, [searching]);
+  const bar = searchProgress && (
+    <span className={`candidate-progress${boardHost ? " is-board" : ""}`} aria-hidden="true"><span style={{ width: `${Math.min(100, Math.round((100 * searchProgress.depth) / searchProgress.target))}%` }} /></span>
   );
+  const progressBar = boardHost ? null : bar;
 
   const [open, setOpen] = useState(readOpen);
   const unfolded = open || selected !== null; // an open variation stays visible
@@ -142,7 +151,8 @@ export default function CandidateExplorer({ fen, candidates, playedUci = null, p
   };
 
   return (
-    <section className={`candidate-explorer${unfolded ? "" : " is-folded"}${idle ? " is-idle" : ""}`} aria-label={tr("rv.compareLines")} aria-busy={searchProgress ? true : undefined}>
+    <section ref={rootRef} className={`candidate-explorer${unfolded ? "" : " is-folded"}${idle ? " is-idle" : ""}`} aria-label={tr("rv.compareLines")} aria-busy={searchProgress ? true : undefined}>
+      {boardHost && bar && createPortal(bar, boardHost)}
       <button type="button" className="candidate-fold" aria-expanded={unfolded} onClick={toggle} disabled={selected !== null && !open}>
         {unfolded ? <ChevronDown size={14} aria-hidden="true" /> : <ChevronRight size={14} aria-hidden="true" />}
         {tr("rv.stockfishLines")}
