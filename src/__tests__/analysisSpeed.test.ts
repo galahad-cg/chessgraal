@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it } from "vitest";
-import { BULK_CONFIRM_FROM, countPlies, estimateSeriesMs, pliesFromEnd, recordAnalysisSpeed, remainingSeriesMs } from "../lib/analysisSpeed";
+import { BULK_CONFIRM_FROM, countPlies, estimateSeriesMs, livePerPly, pliesFromEnd, recordAnalysisSpeed, remainingSeriesMs } from "../lib/analysisSpeed";
 import type { LibraryGame } from "../lib/library";
 
 const game = (pgn: string): LibraryGame => ({ id: "g", date: "", white: "A", black: "B", result: "*", pgn });
@@ -45,5 +45,26 @@ describe("time left in a series", () => {
     expect(remainingSeriesMs(fromEnd, 0, 0.5, 15)).toBeCloseTo(600);
     expect(remainingSeriesMs(fromEnd, 1, 1, 15)).toBeCloseTo(0);
     expect(remainingSeriesMs(fromEnd, 2, 0, 15)).toBeNull();
+  });
+});
+
+describe("live speed of the game in progress", () => {
+  beforeEach(() => localStorage.clear());
+
+  it("waits for enough progress, then prices the series without any stored measure", () => {
+    expect(livePerPly(1000, 0.5, 40)).toBeNull();
+    expect(livePerPly(3000, 0.02, 40)).toBeNull();
+    expect(livePerPly(3000, 0.5, 5)).toBeNull();
+    const perPly = livePerPly(3000, 0.5, 40);
+    expect(perPly).toBeCloseTo(150);
+    const fromEnd = pliesFromEnd([game("1. e4 e5 2. Nf3 Nc6"), game("1. d4 d5 2. c4 e6")]);
+    expect(remainingSeriesMs(fromEnd, 0, 0.5, 15, null)).toBeNull();
+    expect(remainingSeriesMs(fromEnd, 0, 0.5, 15, perPly)).toBeCloseTo((4 * 0.5 + 4) * 150, 0);
+  });
+
+  it("prefers the stored measure to the live one", () => {
+    recordAnalysisSpeed(15, 4000, 40);
+    const fromEnd = pliesFromEnd([game("1. e4 e5 2. Nf3 Nc6"), game("1. d4 d5 2. c4 e6")]);
+    expect(remainingSeriesMs(fromEnd, 0, 0, 15, 9999)).toBeCloseTo(800);
   });
 });

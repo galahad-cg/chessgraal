@@ -56,12 +56,21 @@ export function pliesFromEnd(games: LibraryGame[]): number[] {
   return out;
 }
 
-/** What is left of a series, in milliseconds: the unfinished part of game `index` (fraction 0 to 1 done) and the games after it. */
-export function remainingSeriesMs(fromEnd: number[], index: number, fraction: number, depth: number): number | null {
-  const perPly = load()[String(depth)];
+/**
+ * What is left of a series, in milliseconds: the unfinished part of game `index` (fraction 0 to 1 done) and the games after it.
+ * Priced from the speed measured on this device at that depth; `livePerPly` (read on the game in progress) stands in until one exists.
+ */
+export function remainingSeriesMs(fromEnd: number[], index: number, fraction: number, depth: number, livePerPly?: number | null): number | null {
+  const perPly = load()[String(depth)] || livePerPly;
   if (!perPly || !Number.isFinite(perPly) || index < 0 || index >= fromEnd.length - 1) return null;
   const current = fromEnd[index] - fromEnd[index + 1];
   return (current * (1 - Math.min(1, Math.max(0, fraction))) + fromEnd[index + 1]) * perPly;
+}
+
+/** Speed read on the game in progress: null until enough of it is done for the figure to mean something. */
+export function livePerPly(elapsedMs: number, fraction: number, plies: number): number | null {
+  if (elapsedMs < 1500 || fraction < 0.05 || plies < 10) return null;
+  return elapsedMs / (Math.min(1, fraction) * plies);
 }
 
 /** Estimated duration of a series in milliseconds, or null while this device has not analysed a game at this depth. */
