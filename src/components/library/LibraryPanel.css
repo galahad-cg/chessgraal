@@ -99,7 +99,7 @@
 .library-bulk-toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; width: min(100%, 680px); padding: 10px 14px; border: 1px solid var(--c-acc-line); border-radius: var(--app-radius-lg); background: var(--c-acc-soft2); font-size: var(--fs-s); pointer-events: auto; }
 .library-list.has-selection { padding-bottom: 88px; }
 /* Widths of the right-hand columns of a row, shared with the legend of the column header. */
-.library-list { --mid: 20rem; --acc-w: 4.5rem; --open-w: 6.5rem; }
+.library-list { --mid: 20rem; --acc-w: 4.5rem; --open-w: 8.5rem; }
 .library-bulk-toolbar { font-variant-numeric: tabular-nums; }
 /* Fixed width: “1 sélectionnée” → “2 sélectionnées” must not push “Effacer la sélection” sideways. */
 .library-bulk-count { min-width: 15ch; color: var(--c-text); font-size: var(--fs-sm); }
