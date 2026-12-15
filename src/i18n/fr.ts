@@ -43,6 +43,8 @@ export const fr = {
   "app.importAdded": "{count} partie(s) ajoutée(s) dans Parties.",
   "app.importNone": "Aucune nouvelle partie ajoutée : elle est peut-être déjà présente.",
   "app.importFailed": "L’import du fichier PGN a échoué.",
+  "app.persistAsk": "Tes parties restent sur cet appareil. Autorise le stockage dans la fenêtre du navigateur pour qu’il ne les efface pas.",
+  "app.persistDenied": "Stockage non protégé : exporte une sauvegarde de temps en temps (Réglages).",
   "app.noDuplicates": "Aucun doublon dans Parties.",
   "app.duplicateRemoved": "1 doublon retiré.",
   "app.duplicatesRemoved": "{count} doublons retirés.",

@@ -9,6 +9,7 @@ import { openPositionSession } from "./lib/positionSession";
 import type { ReviewResult } from "./lib/types";
 import { SAMPLE_PGN } from "./lib/samplePgn";
 import { adoptSamplePlayer } from "./lib/defaultPlayer";
+import { askPersistentStorageOnce } from "./lib/persistentStorage";
 import { loadLibrary, findLibraryGame,importPgnFile, addPgnToLibrary, removeLibraryDuplicates, removeLibraryGames, restoreLibraryGames, clearAllData, type LibraryGame } from "./lib/library";
 import { getAnalysis, hasValidAnalysis, clearAnalyses, loadAnalyses, removeAnalyses, saveAnalysis, type StoredAnalysis } from "./lib/analysisStore";
 import { clearEvaluationCache } from "./lib/evaluationCache";
@@ -80,6 +81,12 @@ export default function App() {
   // Result of a library action that leaves no trace on screen (duplicates, game already present): brief banner, without Undo.
   const [infoToast, setInfoToast] = useState<string | null>(null);
   const dismissInfoToast = useCallback(() => setInfoToast(null), []);
+  // The games and analyses live only in the browser: once there are some, we ask it (once) not to purge them when space runs short.
+  const hasGames = library.length > 0;
+  useEffect(() => {
+    if (!hasGames) return;
+    void askPersistentStorageOnce(() => setInfoToast(t("app.persistAsk"))).then((granted) => { if (granted === false) setInfoToast(t("app.persistDenied")); });
+  }, [hasGames, t]);
   // Remembered Chess.com / Lichess accounts: their new games arrive on their own in the library.
   const sync = useGameSync((fetched) => { const added = addPgnToLibrary(fetched); setLibrary(loadLibrary()); return added; });
   const [trainingBack, setTrainingBack] = useState<{ label: string; go: () => void } | null>(null);

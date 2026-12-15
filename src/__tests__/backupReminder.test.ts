@@ -1,5 +1,5 @@
 import { BACKUP_REMINDER_KEY, daysSinceBackup, forgetBackupReminder, isBackupReminderDue, loadReminderState, markBackupDone, snoozeBackupReminder } from "../lib/backupReminder";
-import { requestPersistentStorage } from "../lib/persistentStorage";
+import { PERSIST_ASKED_KEY, askPersistentStorageOnce, requestPersistentStorage } from "../lib/persistentStorage";
 
 const day = (n: number) => new Date(Date.UTC(2026, 0, 1) + n * 86_400_000);
 
@@ -60,6 +60,22 @@ describe("stockage persistant", () => {
   it("demande la persistance sinon", async () => {
     withStorage({ persisted: async () => false, persist: async () => true });
     expect(await requestPersistentStorage()).toBe(true);
+  });
+
+  it("ne pose la question qu'une fois, et prévient seulement si le navigateur va la poser", async () => {
+    localStorage.removeItem(PERSIST_ASKED_KEY);
+    const persist = vi.fn(async () => false);
+    withStorage({ persisted: async () => false, persist });
+    const explain = vi.fn();
+    expect(await askPersistentStorageOnce(explain)).toBe(false);
+    expect(explain).toHaveBeenCalledOnce();
+    expect(await askPersistentStorageOnce(explain)).toBeNull();
+    expect(persist).toHaveBeenCalledOnce();
+    localStorage.removeItem(PERSIST_ASKED_KEY);
+    withStorage({ persisted: async () => true, persist });
+    expect(await askPersistentStorageOnce(explain)).toBe(true);
+    expect(explain).toHaveBeenCalledOnce();
+    localStorage.removeItem(PERSIST_ASKED_KEY);
   });
 
   it("renvoie null sans API ou en cas d'erreur", async () => {
