@@ -11,6 +11,13 @@ description: Periodic whole-project clean-up of Chessgraal. Runs simplify, code-
 - No sub-agents unless the user asks. Read only the useful ranges of large files, do not re-read a file just edited.
 - Never build the APK, never bump the version, never touch `main`.
 
+## 0b. Autonomy (the default for `psr`)
+Run the whole sweep without asking for confirmation, from the baseline to the push to `dev` and the final report. The rules below are the decisions already taken: apply them instead of asking. In a doubtful case, take the conservative choice (leave the code as it is, note it in the report) rather than stopping.
+Stop and ask only when:
+- the baseline is red (do not refactor on a red base), or a pass cannot be brought back to green;
+- continuing would need something these rules forbid (behaviour change, schema change, new dependency, touching `main`).
+Do not ask to confirm a plan, a commit, a rebase or the push to `dev`: they are part of the sweep.
+
 ## 1. Baseline (before touching anything)
 ```bash
 npx tsc -b && npx vitest run          # full suite: a refactor is where its ~45 s are worth it
