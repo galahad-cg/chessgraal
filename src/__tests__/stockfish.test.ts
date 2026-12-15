@@ -93,7 +93,7 @@ describe('StockfishEngine', () => {
     expect(worker.sent.slice(-3)).toEqual(['ucinewgame', 'position fen fen1', 'go depth 5']);
   });
 
-  it('vide la table de transposition avant les variantes', async () => {
+  it('vide la table de transposition avant les variantes d’une autre position', async () => {
     const engine = new StockfishEngine();
     const worker = FakeWorker.last;
     const run = engine.evaluateMultiPV('fen1', 5, 3);
@@ -102,6 +102,33 @@ describe('StockfishEngine', () => {
     worker.emit('bestmove e2e4');
     await run;
     expect(worker.sent.slice(worker.sent.indexOf('position fen fen1') - 1)).toEqual(['ucinewgame', 'position fen fen1', 'go depth 5', 'setoption name MultiPV value 1']);
+  });
+
+  it('garde la table de transposition quand on approfondit la même position, et seulement alors', async () => {
+    const engine = new StockfishEngine();
+    const worker = FakeWorker.last;
+    const search = async (fen: string, depth: number) => {
+      const run = engine.evaluateMultiPV(fen, depth, 3);
+      await flush();
+      worker.emit(`info depth ${depth} multipv 1 score cp 1 pv e2e4`);
+      worker.emit('bestmove e2e4');
+      await run;
+    };
+    const resets = () => worker.sent.filter((m) => m === 'ucinewgame').length;
+    await search('fen1', 5);
+    const afterFirst = resets();
+    await search('fen1', 8);
+    expect(resets()).toBe(afterFirst);
+    await search('fen2', 8);
+    expect(resets()).toBe(afterFirst + 1);
+    // Any other search in between leaves the table to somebody else's position.
+    const single = engine.evaluate('fen2', 5);
+    await flush();
+    worker.emit('info depth 5 score cp 10 pv e2e4');
+    worker.emit('bestmove e2e4');
+    await single;
+    await search('fen2', 8);
+    expect(resets()).toBe(afterFirst + 2);
   });
 
   it('annonce les variantes dès qu’une profondeur assez stable est complète, puis le résultat final', async () => {

@@ -53,6 +53,26 @@ function store(): Map<string, EngineEval[]> {
 /** Cache key per number of lines requested (the 3-line key stays `fen|depth`, as before). */
 const countKey = (key: string, n: number) => (n === CANDIDATE_COUNT ? key : `${key}|${n}`);
 
+/**
+ * A deeper search of the same position satisfies a shallower request, as for `evaluationCache`: going back from depth 30 to 25 shows the lines at 30 straight away.
+ * What counts is the depth the lines really reached (the time budget may have cut a search short), never the depth that was asked for.
+ */
+function deeperLines(key: string, count: number): EngineEval[] | undefined {
+  const split = key.lastIndexOf("|");
+  const prefix = key.slice(0, split + 1);
+  const depth = Number(key.slice(split + 1));
+  let best: EngineEval[] | undefined;
+  let bestDepth = depth - 1;
+  for (const [stored, lines] of store()) {
+    if (!stored.startsWith(prefix) || lines.length === 0) continue;
+    const [askedDepth, askedCount] = stored.slice(prefix.length).split("|").map(Number);
+    if (askedDepth <= depth || (askedCount ?? CANDIDATE_COUNT) < count) continue;
+    const reached = Math.min(...lines.map((line) => line.depth));
+    if (reached > bestDepth) { best = lines; bestDepth = reached; }
+  }
+  return best?.slice(0, count);
+}
+
 /** Lines computed elsewhere for a position: its variations are then shown straight away. */
 export function rememberCandidateLines(fen: string, depth: number, count: number, lines: EngineEval[]) {
   if (lines.length > 0) rememberLines(countKey(`${fen}|${depth}`, count), lines);
@@ -117,7 +137,7 @@ export function useCandidateLines({ fen, depth, enabled, resetKey, autoSelect = 
       const cached = store().get(countKey(key, n));
       if (cached) return cached.slice(0, count);
     }
-    return undefined;
+    return deeperLines(key, count);
   };
   const [computed, setComputed] = useState<{ key: string; lines: EngineEval[]; partial?: boolean }>(() => ({ key: currentKey, lines: cachedFor(currentKey) || [] }));
   // Depth reached by the search still running: it only feeds the counter and the progress bar, never the lines.

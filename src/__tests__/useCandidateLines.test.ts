@@ -196,3 +196,40 @@ describe("useCandidateLines : variantes d'une recherche en cours", () => {
     expect(hook.result.current.searchProgress).toBeUndefined();
   });
 });
+
+describe("useCandidateLines : variantes plus profondes déjà calculées", () => {
+  const at = (depth: number, scoreCp: number): EngineEval => ({ scoreCp, mate: null, depth, pv: ["e2e4", "e7e5"] });
+  const hookAt = (depth: number, count?: number) => renderHook(() => useCandidateLines({ fen: START, depth, enabled: true, resetKey: START, count }));
+
+  it("sert une profondeur moindre avec les lignes déjà calculées plus profond, sans relancer le moteur", async () => {
+    multiPv = [at(30, 25)];
+    const deep = renderHook(() => useCandidateLines({ fen: START, depth: 30, enabled: true, resetKey: START }));
+    await waitFor(() => expect(deep.result.current.lines.length).toBeGreaterThan(0));
+    deep.unmount();
+    const shallower = hookAt(25);
+    expect(shallower.result.current.lines).toEqual(multiPv);
+    expect(shallower.result.current.loading).toBe(false);
+    expect(multiPvCalls).toBe(1);
+  });
+
+  it("ne sert pas des lignes qui n'ont pas atteint la profondeur demandée, même cherchées plus profond", async () => {
+    // A search for depth 30 cut short by the time budget at depth 22.
+    multiPv = [at(22, 25)];
+    const h = renderHook(() => useCandidateLines({ fen: START, depth: 30, enabled: true, resetKey: START }));
+    await waitFor(() => expect(h.result.current.lines.length).toBeGreaterThan(0));
+    h.unmount();
+    const request = hookAt(25);
+    await waitFor(() => expect(request.result.current.lines.length).toBeGreaterThan(0));
+    expect(multiPvCalls).toBe(2);
+  });
+
+  it("ne sert pas moins de lignes que demandé", async () => {
+    multiPv = [at(30, 25)];
+    const h = renderHook(() => useCandidateLines({ fen: START, depth: 30, enabled: true, resetKey: START }));
+    await waitFor(() => expect(h.result.current.lines.length).toBeGreaterThan(0));
+    h.unmount();
+    const more = hookAt(25, 5);
+    await waitFor(() => expect(more.result.current.lines.length).toBeGreaterThan(0));
+    expect(multiPvCalls).toBe(2);
+  });
+});
