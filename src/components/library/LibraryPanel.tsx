@@ -434,7 +434,7 @@ export default function LibraryPanel({
             />
           </label>
           <span className="library-columns-count">
-            {filteredGames.length === games.length ? t(games.length !== 1 ? 'library.countMany' : 'library.countOne', { count: games.length }) : t('library.countOf', { shown: filteredGames.length, total: games.length })}
+            {filteredGames.length === games.length ? t('library.selectAllTitle') : t('library.countOf', { shown: filteredGames.length, total: games.length })}
           </span>
         </div>}
 
@@ -488,7 +488,7 @@ export default function LibraryPanel({
                     <button type="button" aria-expanded={!collapsed} onClick={() => toggleMonth(section.key)}>
                       {collapsed ? <ChevronRight size={14} aria-hidden="true" /> : <ChevronDown size={14} aria-hidden="true" />}
                       {section.title}
-                      <small>{t(section.games.length !== 1 ? "library.countMany" : "library.countOne", { count: section.games.length })}{hasRecord ? ` · ${recordText(monthRecord)}` : ''}</small>
+                      {sections.length > 1 && <small>{t(section.games.length !== 1 ? "library.countMany" : "library.countOne", { count: section.games.length })}{hasRecord ? ` · ${recordText(monthRecord)}` : ''}</small>}
                     </button>
                   </h3>
                 )}
