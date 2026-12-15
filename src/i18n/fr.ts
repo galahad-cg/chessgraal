@@ -101,6 +101,7 @@ export const fr = {
   "settings.persistOn": "Oui : le navigateur n’efface pas tes parties de lui-même.",
   "settings.persistOff": "Non : le navigateur peut effacer tes parties si le disque est plein. Pense à exporter une sauvegarde.",
   "settings.persistAsk": "Protéger",
+  "settings.persistStill": "Toujours refusé.",
   "settings.persistSteps": "Refusé par le navigateur, qui ne pose pas de question ici. Chrome et Edge l’accordent aux sites installés comme application ou ajoutés aux favoris : fais-le, puis clique à nouveau sur Protéger.",
   "settings.persistStepsFirefox": "Refusé par le navigateur. Dans Firefox : Ctrl+I, onglet Permissions, “Conserver les données dans le stockage persistant”, puis Autoriser.",
   "settings.backupReminder": "Rappel de sauvegarde",

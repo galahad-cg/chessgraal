@@ -8,20 +8,20 @@ import { isStoragePersistent, requestPersistentStorage } from "../lib/persistent
 export default function PersistentStorageRow() {
   const { t } = useI18n();
   const [persistent, setPersistent] = useState<boolean | null>(null);
-  const [refused, setRefused] = useState(false);
+  const [refusals, setRefusals] = useState(0);
   useEffect(() => { void isStoragePersistent().then(setPersistent); }, []);
   if (persistent === null || Capacitor.isNativePlatform()) return null;
   const protect = async () => {
     const granted = await requestPersistentStorage();
     setPersistent(granted === true);
-    setRefused(granted !== true);
+    if (granted !== true) setRefusals((n) => n + 1);
   };
   return (
     <div className="review-setting-row">
       <span>
         <strong>{t("settings.persist")}</strong>
         <small>{persistent ? t("settings.persistOn") : t("settings.persistOff")}</small>
-        {refused && !persistent && <small role="note">{t(/Firefox\//.test(navigator.userAgent) ? "settings.persistStepsFirefox" : "settings.persistSteps")}</small>}
+        {refusals > 0 && !persistent && <small role="note">{refusals > 1 && <strong>{t("settings.persistStill")} </strong>}{t(/Firefox\//.test(navigator.userAgent) ? "settings.persistStepsFirefox" : "settings.persistSteps")}</small>}
       </span>
       {!persistent && <button type="button" className="secondary-button" onClick={() => void protect()}><ShieldCheck size={16} aria-hidden="true" />{t("settings.persistAsk")}</button>}
     </div>

@@ -100,6 +100,7 @@ export const en: Record<MessageKey, string> = {
   "settings.persistOn": "Yes: the browser does not clear your games on its own.",
   "settings.persistOff": "No: the browser may clear your games if the disk is full. Remember to export a backup.",
   "settings.persistAsk": "Protect",
+  "settings.persistStill": "Still refused.",
   "settings.persistSteps": "Refused by the browser, which does not ask here. Chrome and Edge grant it to sites installed as an app or bookmarked: do that, then click Protect again.",
   "settings.persistStepsFirefox": "Refused by the browser. In Firefox: Ctrl+I, Permissions tab, “Maintain persistent storage”, then Allow.",
   "settings.backupReminder": "Backup reminder",

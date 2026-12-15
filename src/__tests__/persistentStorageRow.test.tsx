@@ -30,6 +30,9 @@ describe("PersistentStorageRow", () => {
     await waitFor(() => expect(screen.getByRole("note")).toHaveTextContent(/installés|installed/));
     expect(screen.getByRole("note")).not.toHaveTextContent(/Ctrl\+I/);
     expect(persist).toHaveBeenCalledOnce();
+    expect(screen.getByRole("note")).not.toHaveTextContent(/Toujours refusé|Still refused/);
+    fireEvent.click(protectButton()!);
+    await waitFor(() => expect(screen.getByRole("note")).toHaveTextContent(/Toujours refusé|Still refused/));
   });
 
   it("donne les étapes de Firefox seulement sous Firefox", async () => {
