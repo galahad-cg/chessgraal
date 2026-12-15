@@ -117,7 +117,7 @@ export function useCandidateLines({ fen, depth, enabled, resetKey, autoSelect = 
     }
     return undefined;
   };
-  const [computed, setComputed] = useState<{ key: string; lines: EngineEval[] }>(() => ({ key: currentKey, lines: cachedFor(currentKey) || [] }));
+  const [computed, setComputed] = useState<{ key: string; lines: EngineEval[]; partial?: boolean }>(() => ({ key: currentKey, lines: cachedFor(currentKey) || [] }));
   // The variations of another position (render just after a move change) are never exposed;
   // those already cached are, from this first render (no passage through an empty list, hence a single calculation of the comment).
   const sliced = useMemo(() => computed.lines.slice(0, count), [computed.lines, count]);
@@ -199,7 +199,12 @@ export function useCandidateLines({ fen, depth, enabled, resetKey, autoSelect = 
       const engine = acquireEngine();
       activeEngine = engine;
       try {
-        const result = (await engine.evaluateMultiPV(fen, candidateDepth, count, CANDIDATE_BUDGET_MS)).filter((line) => line.pv.length > 0);
+        // The arrows appear from the first stable depth and sharpen as the search goes deeper; everything that reasons on the lines waits for the end.
+        const showProgress = (partial: EngineEval[]) => {
+          const shown = partial.filter((line) => line.pv.length > 0);
+          if (!cancelled && shown.length > 0) setComputed({ key: currentKey, lines: shown.slice(0, count), partial: true });
+        };
+        const result = (await engine.evaluateMultiPV(fen, candidateDepth, count, CANDIDATE_BUDGET_MS, showProgress)).filter((line) => line.pv.length > 0);
         if (cancelled) return;
         rememberLines(countKey(key, count), result);
         if (result[0]) cacheEvaluation(fen, candidateDepth, result[0]);
@@ -228,7 +233,7 @@ export function useCandidateLines({ fen, depth, enabled, resetKey, autoSelect = 
   useEffect(() => {
     // The mate announced on screen is that of the move played (score of the game's analysis), not necessarily that of this calculation.
     const announced = (line: EngineEval): EngineEval => (playedScore && line.pv[0] === playedScore.uci ? { ...line, scoreCp: playedScore.scoreCp, mate: playedScore.mate } : line);
-    if (!enabled || computed.key !== currentKey || !computed.lines.some((line) => matePvIsShort(fen, announced(line)))) return;
+    if (!enabled || computed.partial || computed.key !== currentKey || !computed.lines.some((line) => matePvIsShort(fen, announced(line)))) return;
     const key = countKey(currentKey, count);
     if (completed.current.has(key)) return;
     completed.current.add(key);
@@ -292,8 +297,8 @@ export function useCandidateLines({ fen, depth, enabled, resetKey, autoSelect = 
 
   // After the reset and the calculation: only when new variations arrive (X then leaves the selection empty).
   useEffect(() => {
-    if (autoSelect && baseLines.length > 0) setSelected(0);
-  }, [autoSelect, baseLines]);
+    if (autoSelect && baseLines.length > 0 && !computed.partial) setSelected(0);
+  }, [autoSelect, baseLines, computed.partial]);
 
   /** Replays the first `plies` half-moves of variation `index` on the board. */
   function showLine(index: number, plies: number) {

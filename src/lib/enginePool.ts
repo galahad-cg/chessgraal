@@ -47,8 +47,8 @@ export class EngineLease {
     return this.active().evaluate(fen, depth, timeoutMs, fresh);
   }
 
-  evaluateMultiPV(fen: string, depth: number, count?: number, budgetMs?: number): Promise<EngineEval[]> {
-    return this.active().evaluateMultiPV(fen, depth, count, budgetMs);
+  evaluateMultiPV(fen: string, depth: number, count?: number, budgetMs?: number, onProgress?: (lines: EngineEval[]) => void): Promise<EngineEval[]> {
+    return this.active().evaluateMultiPV(fen, depth, count, budgetMs, onProgress);
   }
 
   stop(): void {
