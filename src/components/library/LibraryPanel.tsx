@@ -13,6 +13,7 @@ import { useI18n } from '../../hooks/useI18n';
 import { useSettings } from '../../hooks/useSettings';
 import { CoachAvatarBadge } from '../training/ExerciseFeedback';
 import { LibraryCard, NO_PROGRESS } from './LibraryCard';
+import { GameThumbSprite } from './GameThumb';
 import LibrarySummary, { recordText } from './LibrarySummary';
 import LibraryBulkToolbar from './LibraryBulkToolbar';
 import LibrarySyncButton from './LibrarySyncButton';
@@ -333,6 +334,7 @@ export default function LibraryPanel({
 
   return (
     <section className="library-panel">
+      <GameThumbSprite />
       <header className="library-header">
         <h2 className="library-title">{t("library.title")}</h2>
 

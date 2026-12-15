@@ -128,7 +128,7 @@
 /* One game = one row: thumbnail of the final position, opponent and one grey line, accuracy, action. The result is the coloured edge (and a word in the grey line). One grid at every width: only the sizes change. */
 .library-grid { display: grid; grid-template-columns: 1fr; gap: 6px; padding-bottom: 6px; }
 
-.library-card { --rc: var(--c-mut); --thumb: 56px; position: relative; display: grid; grid-template-columns: var(--thumb) minmax(0, 1fr) auto auto; align-items: center; column-gap: 0; min-height: 76px; padding: 10px 14px 10px 20px; overflow: hidden; border: 1px solid var(--c-line); border-radius: var(--app-radius-lg); background: var(--c-surf); cursor: pointer; transition: border-color .14s ease, background-color .14s ease; }
+.library-card { --rc: var(--c-mut); --thumb: 64px; --sel: 28px; position: relative; display: grid; grid-template-columns: var(--sel) var(--thumb) minmax(0, 1fr) auto auto; align-items: center; column-gap: 0; min-height: 76px; padding: 10px 14px 10px 8px; overflow: hidden; border: 1px solid var(--c-line); border-radius: var(--app-radius-lg); background: var(--c-surf); cursor: pointer; transition: border-color .14s ease, background-color .14s ease; }
 .library-card::before { content: ""; position: absolute; inset: 0 auto 0 0; width: 4px; background: var(--rc); }
 .library-card.is-win { --rc: var(--lib-win); }
 .library-card.is-loss { --rc: var(--lib-loss); }
@@ -140,19 +140,23 @@
 .library-card { scroll-margin-block: 96px 120px; }
 .library-card.is-focused { border-color: var(--c-acc); background: var(--c-acc-soft2); box-shadow: 0 0 0 2px var(--c-acc-line); }
 
-.library-thumb { grid-column: 1; grid-row: 1; justify-self: start; width: var(--thumb); height: var(--thumb); border-radius: var(--app-radius-sm); box-shadow: 0 0 0 1px color-mix(in srgb, var(--c-text) 14%, transparent); }
+.library-thumb { grid-column: 2; grid-row: 1; justify-self: start; width: var(--thumb); height: var(--thumb); border-radius: var(--app-radius-sm); box-shadow: 0 0 0 1px color-mix(in srgb, var(--c-text) 14%, transparent); }
 .library-thumb-light { fill: var(--board-light); }
 .library-thumb-dark { fill: var(--board-dark); }
-/* Discs in the theme's piece colours, ringed in the piece outline colour so that white stays visible on a light square. */
-.library-thumb-w { fill: var(--pc-w-fill, #93aec5); stroke: var(--pc-outline, #0a1018); stroke-opacity: .75; stroke-width: .1; }
-.library-thumb-b { fill: var(--pc-b-fill, #1a212b); stroke: var(--pc-b-rim, #8fb4d6); stroke-width: .1; }
-.library-opponent { grid-column: 2; grid-row: 1; margin-left: 16px; }
-.library-accuracy { grid-column: 3; grid-row: 1; margin-left: 16px; }
-.library-open { grid-column: 4; grid-row: 1; justify-self: end; margin-left: 12px; }
+/* Piece silhouettes (symbols of GameThumbSprite) in the theme's piece colours; a dark halo keeps white pieces visible on light squares. */
+.library-thumb-sprite { position: absolute; width: 0; height: 0; overflow: hidden; }
+.library-thumb-halo { fill: none; stroke: var(--pc-outline, #0a1018); stroke-width: 3.6; stroke-linejoin: round; }
+.library-thumb-w { fill: var(--pc-w-fill, #93aec5); stroke: var(--pc-w-rim, #e9f3fa); stroke-width: 1.2; stroke-linejoin: round; }
+.library-thumb-b { fill: var(--pc-b-fill, #1a212b); stroke: var(--pc-b-rim, #8fb4d6); stroke-width: 1.2; stroke-linejoin: round; }
+.library-opponent { grid-column: 3; grid-row: 1; margin-left: 16px; }
+.library-accuracy { grid-column: 4; grid-row: 1; margin-left: 16px; }
+.library-open { grid-column: 5; grid-row: 1; justify-self: end; margin-left: 12px; }
 
 .library-row-select { display: grid; place-items: center; width: 20px; height: 24px; cursor: pointer; }
-/* On a card the square is a small plate over the thumbnail's corner (the “select all” of the header keeps its own place). */
-.library-card .library-row-select { position: absolute; top: 14px; left: 24px; z-index: 1; width: 24px; border-radius: var(--app-radius-xs); background: color-mix(in srgb, var(--c-bg) 72%, transparent); }
+/* On a card the square has its own column, left of the thumbnail, under the “select all” of the header; phones, short of width, put it back over the thumbnail (below). */
+/* Same box as the card's column (card border and padding, then 28 px), so the two squares sit on one vertical line. */
+.library-columns .library-row-select { width: var(--sel-w, 28px); margin-left: 9px; }
+.library-card .library-row-select { grid-column: 1; grid-row: 1; justify-self: center; width: 24px; }
 .library-check { appearance: none; -webkit-appearance: none; display: grid; place-items: center; width: 16px; height: 16px; margin: 0; border: 1.5px solid var(--c-line2); border-radius: var(--app-radius-xs); background: transparent; cursor: pointer; }
 .library-check::after { content: ""; width: 8px; height: 4px; margin-top: -2px; border-bottom: 2px solid var(--c-on-acc); border-left: 2px solid var(--c-on-acc); opacity: 0; transform: rotate(-45deg); }
 .library-check:checked { border-color: var(--c-acc); background: var(--c-acc); }
@@ -291,8 +295,14 @@
   .library-month button { padding: 8px 0 6px; }
   .library-grid { grid-template-columns: 1fr; gap: 8px; padding-bottom: 4px; }
 
-  .library-card { --thumb: 48px; min-height: 68px; padding: 10px 10px 10px 16px; }
-  .library-card .library-row-select { top: 11px; left: 19px; }
+  .library-card { --thumb: 48px; --sel: 0px; min-height: 68px; padding: 10px 10px 10px 16px; }
+  .library-columns .library-row-select { width: 20px; margin-left: 0; }
+  /* Phones: no room for a permanent column, so the square appears only while selecting (long press), and then takes a column of its own, pushing the row right, never over the board. */
+  .library-list.has-selection .library-card { --sel: 30px; padding-left: 6px; }
+  .library-list.has-selection .library-accuracy { display: none; }
+  .library-card .library-row-select { position: absolute; top: 11px; left: 19px; z-index: 1; opacity: 0; pointer-events: none; border-radius: var(--app-radius-xs); background: color-mix(in srgb, var(--c-bg) 72%, transparent); }
+  .library-card .library-row-select:has(.library-check:focus-visible) { opacity: 1; }
+  .library-list.has-selection .library-card .library-row-select { position: static; opacity: 1; pointer-events: auto; background: none; }
   .library-opponent { margin-left: 12px; }
   .library-accuracy { margin-left: 8px; }
   .library-open { margin-left: 8px; }
@@ -307,7 +317,7 @@
 /* Narrow phones (320 px): the name must stay readable, so the opponent's Elo and the accuracy icon give way, and the thumbnail shrinks. */
 @media (max-width: 380px) {
   .library-card { --thumb: 40px; padding-left: 14px; }
-  .library-card .library-row-select { left: 17px; }
+  .library-list.has-selection .library-card { --sel: 28px; padding-left: 4px; }
   .library-opponent { margin-left: 10px; }
   .library-analyze-all svg { display: none; }
   .library-analyze-all { padding: 0 8px; }

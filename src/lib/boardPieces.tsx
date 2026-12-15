@@ -33,6 +33,11 @@ const CYBER_SHAPES: Record<string, { body: string; details?: string; shine?: str
   N: { body: KNIGHT_PATH, details: "M16 14L20.5 12M12.6 19.8L18 18 24.4 20M11 25h13M13 22.4h11", shine: "M13 8.2C12.4 10.6 11.2 12.6 9.4 14.6M11.6 17.4c.8-1 1.6-1.8 2.6-2.4", shade: "M19.6 8.4C22.6 10.2 23.8 16 22.4 22.2", extra: "eye" },
 };
 
+/** Full outline of each piece (base included), for miniatures: they draw the same silhouettes as the board, so the two never diverge. */
+export const PIECE_OUTLINES: Record<string, string> = Object.fromEntries(
+  Object.entries(CYBER_SHAPES).map(([kind, shape]) => [kind, kind === "N" ? shape.body : `${shape.body}${CYBER_BASE}`]),
+);
+
 const CYBER_PALETTE = {
   w: { fill: "#93aec5", rim: "#e9f3fa", shine: "#dfe7ee", shade: "#849db1", detail: "#eff3f6" },
 
