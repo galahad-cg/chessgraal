@@ -6,7 +6,10 @@ import { isFirefox, isStoragePersistent, requestPersistentStorage } from "../lib
 
 const FIREFOX_STEPS = ["settings.persistStep1", "settings.persistStep2", "settings.persistStep3"] as const;
 
-/** Settings row: is the browser allowed to keep the games for good? If not, a button asks again and the steps are given when it refuses. */
+/**
+ * Settings row: is the browser allowed to keep the games for good? Firefox is the one browser that asks the user, so only
+ * there a button asks again (and the steps are given when it refuses). The others decide on their own: a hint is shown instead.
+ */
 export default function PersistentStorageRow() {
   const { t } = useI18n();
   const [persistent, setPersistent] = useState<boolean | null>(null);
@@ -24,14 +27,14 @@ export default function PersistentStorageRow() {
       <span>
         <strong>{t("settings.persist")}</strong>
         <small>{persistent ? t("settings.persistOn") : t("settings.persistOff")}</small>
-        {refusals > 0 && !persistent && (
+        {!persistent && (firefox ? refusals > 0 : true) && (
           <div role="note" className="setting-note">
             <small>{refusals > 1 && <strong>{t("settings.persistStill")} </strong>}{t(firefox ? "settings.persistStepsFirefox" : "settings.persistSteps")}</small>
             {firefox && <ol>{FIREFOX_STEPS.map((key) => <li key={key}>{t(key)}</li>)}</ol>}
           </div>
         )}
       </span>
-      {!persistent && <button type="button" className="secondary-button" onClick={() => void protect()}><ShieldCheck size={16} aria-hidden="true" />{t("settings.persistAsk")}</button>}
+      {!persistent && firefox && <button type="button" className="secondary-button" onClick={() => void protect()}><ShieldCheck size={16} aria-hidden="true" />{t("settings.persistAsk")}</button>}
     </div>
   );
 }
