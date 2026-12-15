@@ -39,4 +39,17 @@ source = source.replaceAll(path.basename(wasm), 'stockfish.wasm');
 source = source.replaceAll(path.basename(js).replace(/\.js$/i, '.wasm'), 'stockfish.wasm');
 fs.writeFileSync(path.join(out, 'stockfish.js'), source);
 
+// Multi-threaded lite build (needs a cross-origin isolated page): its own folder, because it spawns workers from its own script and
+// looks for stockfish.wasm next to it. Optional: without it the app simply keeps the single-threaded engine.
+const mtJs = files.find((f) => /stockfish-19-lite\.js$/i.test(f));
+const mtWasm = files.find((f) => /stockfish-19-lite\.wasm$/i.test(f));
+if (mtJs && mtWasm) {
+  const mtOut = path.join(out, 'mt');
+  fs.mkdirSync(mtOut, { recursive: true });
+  fs.copyFileSync(mtJs, path.join(mtOut, 'stockfish.js'));
+  fs.copyFileSync(mtWasm, path.join(mtOut, 'stockfish.wasm'));
+} else {
+  console.warn('Multi-threaded Stockfish 19 lite not found: arrows stay single-threaded.');
+}
+
 console.log('Stockfish 19 prepared:', path.relative(process.cwd(), js));

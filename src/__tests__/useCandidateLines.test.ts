@@ -13,13 +13,14 @@ let multiPv: EngineEval[] = [];
 let multiPvCalls = 0;
 let scoreAfter: (fen: string) => EngineEval = () => ev(0, []);
 
-vi.mock("../lib/enginePool", () => ({
-  acquireEngine: () => ({
+vi.mock("../lib/enginePool", () => {
+  const fakeEngine = () => ({
     evaluateMultiPV: async () => { multiPvCalls += 1; return multiPv; },
     evaluate: async (fen: string) => scoreAfter(fen),
     release() {},
-  }),
-}));
+  });
+  return { acquireEngine: fakeEngine, acquireArrowEngine: fakeEngine };
+});
 
 async function openLine(fen: string) {
   const hook = renderHook(() => useCandidateLines({ fen, depth: 10, enabled: true, resetKey: fen }));

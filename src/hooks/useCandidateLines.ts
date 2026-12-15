@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Chess } from "chess.js";
 import { L } from "../lib/hints/core";
-import { acquireEngine, type EngineLease } from "../lib/enginePool";
+import { acquireArrowEngine, acquireEngine, type EngineLease } from "../lib/enginePool";
 import { EngineCrashError } from "../lib/stockfish";
 import { cacheEvaluation } from "../lib/evaluationCache";
 import { asLineFromBefore } from "../lib/engineScore";
@@ -196,7 +196,7 @@ export function useCandidateLines({ fen, depth, enabled, resetKey, autoSelect = 
     setLoading(true);
     setError("");
     const timer = window.setTimeout(async () => {
-      const engine = acquireEngine();
+      const engine = acquireArrowEngine();
       activeEngine = engine;
       try {
         // The arrows appear from the first stable depth and sharpen as the search goes deeper; everything that reasons on the lines waits for the end.
@@ -270,7 +270,7 @@ export function useCandidateLines({ fen, depth, enabled, resetKey, autoSelect = 
       for (const nextFen of prefetchKey.split("|")) {
         const key = `${nextFen}|${depth}`;
         if (cachedFor(key)) continue;
-        const engine = acquireEngine();
+        const engine = acquireArrowEngine();
         activeEngine = engine;
         try {
           const result = (await engine.evaluateMultiPV(nextFen, depth, count, CANDIDATE_BUDGET_MS)).filter((line) => line.pv.length > 0);

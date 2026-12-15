@@ -2,6 +2,7 @@ import { L } from './hints/core';
 
 import { mateToComparableScore } from './engineScore';
 import { isTouchDevice } from './analysisDepth';
+import { markThreadsUnavailable } from './engineThreads';
 import type { EngineEval } from './types';
 
 /** Timeout exceeded during a computation: the caller can retry with a longer timeout (slow machine). */
@@ -127,28 +128,39 @@ export class StockfishEngine {
   /** Incremented by `cancel()`: computations queued before the cancellation are abandoned. */
   private generation = 0;
 
-  constructor() {
+  /** `threads` > 1: the multi-thread build (own folder, its `.wasm` has the same name), for the engine that draws the arrows. */
+  constructor(private threads = 1) {
     this.readyPromise = this.start();
+  }
+
+  get threadCount(): number {
+    return this.threads;
   }
 
   private start(): Promise<void> {
     this.broken = false;
     this.hashMb = 16;
     this.staleSearches = 0;
-    this.worker = new Worker(`${import.meta.env.BASE_URL}engine/stockfish.js`);
+    this.worker = new Worker(`${import.meta.env.BASE_URL}engine/${this.threads > 1 ? 'mt/' : ''}stockfish.js`);
 
     this.worker.onmessage = (event: MessageEvent) => {
       this.handleLine(String(event.data).trim());
     };
 
     this.worker.onerror = (event: ErrorEvent) => {
+      // A threaded build that cannot run here is not retried: the engine restarts as a single-thread one.
+      if (this.threads > 1) { markThreadsUnavailable(); this.threads = 1; }
       this.broken = true;
       this.onStopped?.();
       this.rejectPending(new EngineCrashError(event.message ?? ''));
     };
 
     // A single reset per worker: keeping the transposition table speeds up chained searches. The Review empties it itself (`fresh`).
-    return this.waitReady().then(() => this.worker.postMessage('ucinewgame'));
+    const threads = this.threads;
+    return this.waitReady().then(() => {
+      if (threads > 1) this.worker.postMessage(`setoption name Threads value ${threads}`);
+      this.worker.postMessage('ucinewgame');
+    });
   }
 
   /** Restarts the worker if it crashed, so that a one-off failure does not make the engine unusable. */

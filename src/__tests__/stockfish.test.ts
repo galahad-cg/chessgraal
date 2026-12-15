@@ -173,6 +173,39 @@ describe('StockfishEngine', () => {
     expect(worker.sent.filter((line) => line.startsWith('setoption name Hash'))).toEqual(['setoption name Hash value 64']);
   });
 
+  it('le moteur à plusieurs threads charge son propre build et règle Threads', async () => {
+    const engine = new StockfishEngine(4);
+    const worker = FakeWorker.last;
+    await flush();
+    expect(worker.url).toMatch(/engine\/mt\/stockfish\.js$/);
+    expect(worker.sent).toContain('setoption name Threads value 4');
+    const run = engine.evaluateMultiPV('fen1', 5, 1);
+    await flush();
+    worker.emit('info depth 5 multipv 1 score cp 1 pv e2e4');
+    worker.emit('bestmove e2e4');
+    await run;
+    expect(worker.sent).toContain('setoption name Hash value 64');
+  });
+
+  it('un build à plusieurs threads qui plante repart en un seul thread, et le signale', async () => {
+    const { arrowThreads } = await import('../lib/engineThreads');
+    const engine = new StockfishEngine(4);
+    const crashed = FakeWorker.last;
+    await flush();
+    crashed.onerror?.({ message: 'no SharedArrayBuffer' } as ErrorEvent);
+    const run = engine.evaluateMultiPV('fen1', 5, 1);
+    await flush();
+    const restarted = FakeWorker.last;
+    expect(restarted).not.toBe(crashed);
+    expect(restarted.url).toMatch(/engine\/stockfish\.js$/);
+    expect(restarted.sent.some((line) => line.startsWith('setoption name Threads'))).toBe(false);
+    expect(engine.threadCount).toBe(1);
+    expect(arrowThreads()).toBe(1);
+    restarted.emit('info depth 5 multipv 1 score cp 1 pv e2e4');
+    restarted.emit('bestmove e2e4');
+    await run;
+  });
+
   it('relance le worker après un plantage', async () => {
     const engine = new StockfishEngine();
     const crashed = FakeWorker.last;
