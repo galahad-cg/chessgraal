@@ -27,6 +27,37 @@ function noiseBuffer(context: AudioContext): AudioBuffer {
   return buffer;
 }
 
+/**
+ * Firefox puts its audio output to sleep after a few seconds of silence; waking it takes longer than a clack lasts, so
+ * the first move after a pause was played into the void. Keeping an inaudible signal running keeps the output awake.
+ */
+export function needsWarmStream(userAgent: string = typeof navigator === "undefined" ? "" : navigator.userAgent): boolean {
+  return /firefox/i.test(userAgent);
+}
+
+/** -80 dB: far below audibility, yet not digital silence, so the output is never put to sleep. */
+const WARM_LEVEL = 0.0001;
+
+/** Starts the inaudible looping signal; returns the function that stops it. */
+export function startWarmStream(context: AudioContext): () => void {
+  const buffer = context.createBuffer(1, context.sampleRate, context.sampleRate);
+  const samples = buffer.getChannelData(0);
+  for (let i = 0; i < samples.length; i++) samples[i] = Math.random() * 2 - 1;
+  const source = context.createBufferSource();
+  source.buffer = buffer;
+  source.loop = true;
+  const level = context.createGain();
+  level.gain.value = WARM_LEVEL;
+  source.connect(level);
+  level.connect(context.destination);
+  source.start();
+  return () => {
+    try { source.stop(); } catch { /* already stopped */ }
+    source.disconnect();
+    level.disconnect();
+  };
+}
+
 export function soundKindForMove(san: string, captured?: boolean): BoardSoundKind {
   if (san.endsWith("#")) return "mate";
   if (san.endsWith("+")) return "check";
