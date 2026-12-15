@@ -296,7 +296,12 @@ body.arrow-dragging [data-piece][style*="grabbing"] { opacity: 0 !important; }
 /* Iteration 3 — MultiPV engine and exploration on the main board */
 /* Endgame tablebase verdict, above the Stockfish lines (visible even when collapsed). */
 .candidate-explorer { margin-top: 18px; padding: 14px; border: 1px solid var(--app-border); border-radius: var(--app-radius-lg); background: var(--app-surface); }
-.candidate-list { display:grid; gap:7px; }
+.candidate-list { display:grid; gap:7px; position: relative; }
+/* Search still running: a thin bar fills as the depth grows (on a phone, on top of the lines; on a computer, under the fold title, see below). */
+.candidate-progress { position: absolute; inset: 0 0 auto 0; height: 2px; border-radius: 1px; background: var(--app-border); z-index: 2; overflow: hidden; pointer-events: none; }
+.candidate-progress > span { display: block; height: 100%; background: var(--c-acc); transition: width .3s ease-out; }
+@media (prefers-reduced-motion: reduce) { .candidate-progress > span { transition: none; } }
+.candidate-fold .candidate-progress { display: none; }
 .candidate-item { display:grid; grid-template-columns:26px minmax(0,1fr) auto auto; align-items:center; gap:10px; width:100%; text-align:left; padding:10px; border:1px solid var(--app-border); border-radius: var(--app-radius-md); color:inherit; background:color-mix(in srgb, var(--c-text) 3%, transparent); cursor:pointer; }
 .candidate-item.active { border-color:var(--app-green-border); background:var(--app-green-soft); }
 /* Hover with the mouse only: on touch, :hover stays stuck after the tap and would look “selected”. */
@@ -1365,6 +1370,9 @@ details.settings-column[open]::details-content { block-size: auto; }
   .review-live-inspector .candidate-fold:hover:not(:disabled) { color: var(--c-text); }
   .review-live-inspector .candidate-fold:disabled { cursor: default; }
   /* Depth reached by the search still running: it counts up, then goes once the verdict is final. */
+  .review-live-inspector .candidate-fold { position: relative; }
+  .review-live-inspector .candidate-fold .candidate-progress { display: block; inset: auto 0 0 0; }
+  .review-live-inspector .candidate-list > .candidate-progress { display: none; }
   .candidate-depth { margin-left: auto; font-weight: 600; font-variant-numeric: tabular-nums; color: var(--c-mut); }
   /* Same place as in Position: Galahad right under the tabs, before the controls (Games) or the exercise buttons (Training). */
   .review-layout:not(.position-layout) .review-live-inspector { overflow-y: auto; scrollbar-width: thin; }

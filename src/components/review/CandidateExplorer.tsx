@@ -129,6 +129,11 @@ export default function CandidateExplorer({ fen, candidates, playedUci = null, p
     }
   }, [selected, ply, lines]);
 
+  // Depth reached by the search still running, as a thin bar: under the fold title on a computer, on top of the lines on a phone (CSS shows one of the two).
+  const progressBar = searchProgress && (
+    <span className="candidate-progress" aria-hidden="true"><span style={{ width: `${Math.min(100, Math.round((100 * searchProgress.depth) / searchProgress.target))}%` }} /></span>
+  );
+
   const [open, setOpen] = useState(readOpen);
   const unfolded = open || selected !== null; // an open variation stays visible
   const toggle = () => {
@@ -143,6 +148,7 @@ export default function CandidateExplorer({ fen, candidates, playedUci = null, p
         {tr("rv.stockfishLines")}
         {/* Desktop only (the fold title is): the search takes seconds there, a second on a phone. */}
         {searchProgress && <span className="candidate-depth" aria-hidden="true">{searchProgress.depth}/{searchProgress.target}</span>}
+        {searchProgress && progressBar}
       </button>
       {error && <p className="candidate-error" role="alert">{error} <button type="button" className="secondary-button" onClick={retry}><RotateCcw size={16} aria-hidden="true" />{tr("rv.retry")}</button></p>}
       {lines.length === 0 && (idle || !error) && (
@@ -156,6 +162,7 @@ export default function CandidateExplorer({ fen, candidates, playedUci = null, p
         <>
           {/* Mobile: all the variations fit on a single row (one column per line, compact version beyond 3). */}
           <div ref={listRef} {...listLayout}>
+            {searchProgress && progressBar}
             {lines.map((line, lineIndex) => {
               const sanLine = sanLines[lineIndex];
                             // Index of the last half-move played on the board in this variation (-1 if none).
