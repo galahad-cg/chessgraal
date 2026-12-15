@@ -5,6 +5,7 @@ import SelectField from '../SelectField';
 
 import type { LibraryGame } from '../../lib/library';
 import { loadAnalyses } from '../../lib/analysisStore';
+import { loadAnalysisDepth } from '../../lib/analysisDepth';
 import { getDefaultPlayer } from '../../lib/defaultPlayer';
 import { loadOpenedGames } from '../../lib/openedGames';
 import { monthKey, monthLabel, recordOf, summarizeGame, type GameSummary } from '../../lib/gameSummary';
@@ -231,6 +232,13 @@ export default function LibraryPanel({
     return review && side ? sideErrors(review.moves, side) : null;
   }
 
+  /** Depth the game was analysed at when it is shallower than the current setting (its verdicts are the least reliable); nothing for an old analysis that did not record it. */
+  const currentDepth = loadAnalysisDepth();
+  function shallowDepthOf(game: LibraryGame) {
+    const depth = analyses.get(game.id)?.depth;
+    return depth !== undefined && depth < currentDepth ? depth : null;
+  }
+
   const groupedByMonth = sortOrder === 'newest' || sortOrder === 'oldest';
   const [rowLimit, setRowLimit] = useState(FIRST_ROWS);
   useEffect(() => {
@@ -332,6 +340,8 @@ export default function LibraryPanel({
         isNewGame={isNew(game.id)}
         accuracy={accuracyOf(game)}
         errors={errorsOf(game)}
+        shallowDepth={shallowDepthOf(game)}
+        currentDepth={currentDepth}
         openings={openingTable}
         selected={selectedGameIds.has(game.id)}
         fullDate={!groupedByMonth}

@@ -24,6 +24,9 @@ export type LibraryCardProps = {
   accuracy: number | null;
   /** Blunders and mistakes of the tracked player; null while the game is not analysed. */
   errors: { blunders: number; mistakes: number } | null;
+  /** Depth of an analysis shallower than the current setting (null otherwise), and the current setting, for the tooltip. */
+  shallowDepth: number | null;
+  currentDepth: number;
   /** Table of openings, null while it loads. */
   openings: OpeningTable | null;
   selected: boolean;
@@ -50,7 +53,7 @@ function errorsText({ blunders, mistakes }: { blunders: number; mistakes: number
 }
 
 /** A game card. Memoised: a list of several hundred games is not redone at every render of the panel. */
-export const LibraryCard = memo(function LibraryCard({ game, summary, analyzed, isAnalyzing, isNewGame, accuracy, errors, openings, selected, fullDate, analysisBusy, progress, notes, selecting, onAnalyze, onToggle, focused = false }: LibraryCardProps) {
+export const LibraryCard = memo(function LibraryCard({ game, summary, analyzed, isAnalyzing, isNewGame, accuracy, errors, shallowDepth, currentDepth, openings, selected, fullDate, analysisBusy, progress, notes, selecting, onAnalyze, onToggle, focused = false }: LibraryCardProps) {
   useI18n(); // memoised card: it must redraw when the language changes
   const white = game.white || L('Blancs', 'White');
   const black = game.black || L('Noirs', 'Black');
@@ -115,6 +118,7 @@ export const LibraryCard = memo(function LibraryCard({ game, summary, analyzed, 
           {summary.cadence ? <span className="library-meta-extra">{summary.cadence}</span> : null}
           {summary.moves ? <span className="library-meta-extra">{summary.moves} {L('coups', 'moves')}</span> : null}
           {summary.ending ? <span>{summary.ending}</span> : null}
+          {shallowDepth !== null ? <span className="is-shallow" title={L(`Analysée à la profondeur ${shallowDepth}, moins que ton réglage actuel (${currentDepth}) : les gaffes peuvent être moins fiables`, `Analysed at depth ${shallowDepth}, below your current setting (${currentDepth}): blunders may be less reliable`)}>{L('Prof.', 'Depth')} {shallowDepth}</span> : null}
           {notes ? <span className="is-noted" title={L('Tes notes sur cette partie', 'Your notes on this game')}>✎ {notes} {notes > 1 ? L('notes', 'notes') : L('note', 'note')}</span> : null}
         </div>
       </div>

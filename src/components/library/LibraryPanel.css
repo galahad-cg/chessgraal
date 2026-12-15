@@ -213,6 +213,7 @@
 .library-meta > span + span::before { content: "·"; margin: 0 7px; color: var(--c-line2); }
 .library-meta-result { color: color-mix(in srgb, var(--rc) 70%, var(--c-text)); font-weight: 800; }
 .library-meta .is-noted { color: var(--c-acc-text); }
+.library-meta .is-shallow { color: var(--c-mut); font-style: italic; }
 
 /* Accuracy: a ring, filled to the percentage. */
 /* Opening in the text colour, the player's errors under it in the grey of the meta line (same two-line rhythm as the name and its meta). */
