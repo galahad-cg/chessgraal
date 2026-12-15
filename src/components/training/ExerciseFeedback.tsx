@@ -2,13 +2,11 @@ import { createContext, Fragment, useCallback, useContext, useEffect, useId, use
 import { prefersReducedMotion } from "../../lib/mobile";
 import { FRESH_MS, LifeReactionContext } from "../review/GalahadReactions";
 import { MATE_CLAC_MS } from "../../lib/boardSound";
-import { createPortal } from "react-dom";
 import { ChevronDown, Play, RotateCcw, X } from "lucide-react";
 import { useSettings } from "../../hooks/useSettings";
 import { useEngineBusy } from "../../hooks/useEngineBusy";
 import { useMoreBelow } from "./useMoreBelow";
 import { glossarySegments, type GlossaryEntry } from "../../lib/glossary";
-import { avatarHintSeen, markAvatarHintSeen } from "../../lib/coachHint";
 import { frenchSan } from "../../lib/reviewFormat";
 import type { CoachStyle } from "../../lib/reviewSettings";
 import { isTypingTarget } from "../../lib/keyboard";
@@ -574,41 +572,6 @@ export function CoachBubble({ bare = false, keepSize = false, silent = false, to
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   }, [avatarToggle]);
-  // First-use tooltip: only once, as long as the avatar invites playing the move.
-  const [hint, setHint] = useState(() => !avatarHintSeen());
-  const hintShown = hint && avatarAction?.state === "play" && !asleep && !typing;
-  const dismissHint = () => { if (hint) { setHint(false); markAvatarHintSeen(); } };
-  // It stays until Galahad has been activated (click, touch or Enter: the variation then opens).
-  const activated = avatarAction?.state === "playing";
-  useEffect(() => { if (activated) dismissHint(); }, [activated]);
-  // Positioned on the window (portal): no container with `overflow` can clip it.
-  const [hintPos, setHintPos] = useState<{ left: number; top: number; below: boolean; tint: string; arrow: number } | null>(null);
-  useLayoutEffect(() => {
-    if (!hintShown) { setHintPos(null); return; }
-    const place = () => {
-      const rect = avatar.current?.getBoundingClientRect();
-      if (!rect) return;
-      const width = Math.min(240, window.innerWidth - 16);
-      const left = Math.max(8, Math.min(rect.left, window.innerWidth - width - 8));
-      // Always under the avatar (never above, where it would cover Galahad's text): the only exception,
-      // at the very bottom of a screen, where “below” would go out of the window.
-      const below = rect.bottom + 52 < window.innerHeight;
-      const tint = avatar.current ? getComputedStyle(avatar.current).getPropertyValue("--coach-tint").trim() || getComputedStyle(avatar.current).color : "";
-      setHintPos({ left, top: below ? rect.bottom + 10 : rect.top - 10, below, tint, arrow: Math.max(10, Math.min(width - 22, rect.left + rect.width / 2 - left - 6)) });
-    };
-    place();
-    window.addEventListener("resize", place);
-    window.addEventListener("scroll", place, true);
-    // The bubble slides in (coach-pop): at the first computation, the avatar is not yet at rest (translateY),
-    // which resize/scroll do not signal. It is therefore also recomputed at the end of that animation, and if the bubble
-    // then grows (text typed letter by letter) without this (the exercise screen does not scroll), a ResizeObserver follows.
-    const message = avatar.current?.closest(".coach-message");
-    message?.addEventListener("animationend", place);
-    const observer = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(place);
-    observer?.observe(document.body);
-    if (message) observer?.observe(message);
-    return () => { window.removeEventListener("resize", place); window.removeEventListener("scroll", place, true); message?.removeEventListener("animationend", place); observer?.disconnect(); };
-  }, [hintShown]);
   // Expression of the eye: deduced from the move's class (inaccuracy → sceptical, mistake → annoyed, blunder → furious, as in the exercise), otherwise from the tone (success → delighted); imposed if `mood` is given; asleep takes precedence over everything.
   const expression: CoachMood = asleep ? "sleeping" : typing ? "thinking" : mood ?? moodForVerdict(verdict, tone);
   // Mate or victory: Galahad first reads his bubble; the animation starts only a moment after the end of writing.
@@ -642,8 +605,8 @@ export function CoachBubble({ bare = false, keepSize = false, silent = false, to
           role: "button", tabIndex: 0, "aria-label": avatarAction.label, title: `${avatarAction.label} (${L("Entrée", "Enter")})`
 , "aria-keyshortcuts": "Enter", "data-action": avatarAction.state,
           // The 5th click puts Galahad to sleep instead of toggling the variation (the 4 previous ones opened and closed it).
-          onClick: () => { dismissHint(); if (!tapAvatar()) avatarAction.onToggle(); },
-          onKeyDown: (event: KeyboardEvent<HTMLSpanElement>) => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); dismissHint(); avatarAction.onToggle(); } },
+          onClick: () => { if (!tapAvatar()) avatarAction.onToggle(); },
+          onKeyDown: (event: KeyboardEvent<HTMLSpanElement>) => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); avatarAction.onToggle(); } },
         } : { "aria-hidden": true, onClick: tapAvatar })}>
         <CoachAvatarFor style={avatarStyle} white={white} />
         {asleep && <span className="coach-zzz"><i>z</i><i>Z</i><i>Z</i></span>}
@@ -654,10 +617,6 @@ export function CoachBubble({ bare = false, keepSize = false, silent = false, to
           </>
         )}
       </span>
-      {hintShown && hintPos && createPortal(
-        <span className="coach-avatar-hint" role="status" data-below={hintPos.below ? "" : undefined} style={{ left: hintPos.left, top: hintPos.top, "--arrow": `${hintPos.arrow}px`, "--coach-tint": hintPos.tint } as CSSProperties}>{L("Touche Galahad pour voir ce coup", "Tap Galahad to see this move")}</span>,
-        document.body,
-      )}
       <span className="coach-tail" aria-hidden="true" />
       <div className="coach-bubble" ref={bubbleRef} style={holdsSize && lastTextBubbleSize ? { minWidth: lastTextBubbleSize.width, minHeight: lastTextBubbleSize.height } : undefined} data-skipped={skips > 0 ? "" : undefined} data-held={held ? "" : undefined} onClick={() => { setVoiced(spoken); setSkips((count) => count + 1); }}>
         {/* No more “Galahad · Entraîneur” label (the avatar is enough): only the useful information about the voice remains (loading, failure…). */}

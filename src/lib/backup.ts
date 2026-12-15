@@ -31,7 +31,6 @@ export const BACKUP_KEYS = [
   "chessgraal-library-filters-v1",
   "chessgraal-library-collapsed-months-v1",
   "chessgraal-opened-games-v1",
-  "chessgraal-coach-avatar-hint-v1",
   "chessgraal-arrow-gesture-taught-v1",
   "chessgraal-review-settings-v1",
   "chessgraal-analysis-depth-v1",

@@ -187,7 +187,6 @@ export function clearAllData(): void {
   localStorage.removeItem("chessgraal-library-filters-v1");
   localStorage.removeItem("chessgraal-library-collapsed-months-v1");
   localStorage.removeItem("chessgraal-opened-games-v1");
-  localStorage.removeItem("chessgraal-coach-avatar-hint-v1");
   localStorage.removeItem("chessgraal-arrow-gesture-taught-v1");
   localStorage.removeItem("chessgraal-default-player-v1");
   localStorage.removeItem("chessgraal-positions-v1");
