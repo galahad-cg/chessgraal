@@ -336,9 +336,10 @@ body.arrow-dragging [data-piece][style*="grabbing"] { opacity: 0 !important; }
 .training-queue-item span { color:var(--app-muted); font-size: var(--fs-sm); margin-top:4px; }
 .theme-exercises { display:grid; gap:8px; }
 /* The opening search stays at the top of the panel while the list scrolls under it. */
-.theme-exercises > .opening-search { position:sticky; top:-6px; z-index:4; background:var(--c-surf); box-shadow:0 -8px 0 var(--c-surf), 0 4px 0 var(--c-surf); } /* Opaque, with bands of 8px above (= the grid gap: the counters' outline stays intact at rest) and 4px below hiding what scrolls under; -6px puts the field 8px under the panel's top edge. No padding: the icon stays centred on the field */
+.training-inspector-content:has(> .theme-exercises > .opening-search) { mask-image: linear-gradient(to bottom, transparent 14px, #000 14px); } /* Nothing shows above the stuck field: the list is cut at the panel's own top padding (14px), where the field sticks (a flat band behind the field did not match the panel's tinted background and showed as a strip) */
+.theme-exercises > .opening-search { position:sticky; top:0; z-index:4; border-radius:var(--app-radius-md); background:var(--c-surf); } /* Sticks at the content edge, right under the cut. The fill follows the field's own rounded corners (a square fill showed a dark rectangle behind them) */
 /* Phone: the page scrolls, not the panel (it never scrolls itself): an “auto” overflow there would make it the sticky reference and the field would not stick. */
-@media (max-width: 900px), (pointer: coarse) { .app-shell:has(.review-layout) .review-layout.highlights-mode.training-home { overflow: visible; } .theme-exercises > .opening-search { top: 0; background: none; box-shadow: none; } } /* on a phone the page behind is a gradient: a flat band would show above and below the field */
+@media (max-width: 900px), (pointer: coarse) { .app-shell:has(.review-layout) .review-layout.highlights-mode.training-home { overflow: visible; } .theme-exercises > .opening-search { top: 0; } .training-inspector-content:has(> .theme-exercises > .opening-search) { mask-image: none; } }
 /* Group cards: a theme's exercises, and an opening with its folded traps (one block; the list shows where it ends). */
 .theme-group, .opening-group { border:1px solid var(--app-border); border-radius:var(--app-radius-md); background:var(--app-surface-2); }
 .theme-group.is-open { border-color:var(--app-border-strong); }
@@ -489,6 +490,8 @@ body.arrow-dragging [data-piece][style*="grabbing"] { opacity: 0 !important; }
 .review-setting-row strong{font-size: var(--fs-m)}
 
 .review-setting-row small{color:var(--c-text2);line-height:1.45}
+.setting-note{display:flex;flex-direction:column;gap:5px}
+.setting-note ol{margin:0;padding-left:20px;font-size:smaller;color:var(--c-text2);line-height:1.45}
 
 .review-setting-row input{accent-color:var(--c-acc-hover);width:18px;height:18px;flex-shrink:0}
 
@@ -999,7 +1002,7 @@ body.arrow-dragging [data-piece][style*="grabbing"] { opacity: 0 !important; }
 .game-settings-panel { width:100%; max-height:none; padding:clamp(20px,4vw,32px); border-color:var(--app-border); border-radius:var(--app-radius-lg); background:var(--app-surface); color:var(--app-text); box-shadow:none; }
 .game-settings-panel>p { color:var(--app-muted); }
 .game-settings-panel .review-setting-row { border-color:var(--app-border); }
-.game-settings-panel .review-setting-row small { color:var(--app-muted); }
+.game-settings-panel .review-setting-row small, .game-settings-panel .setting-note ol { color:var(--app-muted); }
 .game-settings-panel .review-setting-row input { accent-color:var(--app-green); }
 @media (max-width: 1000px), (--phone-touch) {
  .training-workspace { grid-template-columns:minmax(300px,1.2fr) minmax(280px,.8fr); gap:12px; }

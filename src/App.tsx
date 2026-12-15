@@ -83,10 +83,14 @@ export default function App() {
   const dismissInfoToast = useCallback(() => setInfoToast(null), []);
   // The games and analyses live only in the browser: once there are some, we ask it (once) not to purge them when space runs short.
   const hasGames = library.length > 0;
+  // It waits for the banner of the import (“3 games added”) to go away, so its message does not replace that result.
   useEffect(() => {
-    if (!hasGames) return;
-    void askPersistentStorageOnce(() => setInfoToast(t("app.persistAsk"))).then((granted) => { if (granted === false) setInfoToast(t("app.persistDenied")); });
-  }, [hasGames, t]);
+    if (!hasGames || infoToast) return;
+    const timer = window.setTimeout(() => {
+      void askPersistentStorageOnce(() => setInfoToast(t("app.persistAsk"))).then((granted) => { if (granted === false) setInfoToast(t("app.persistDenied")); });
+    }, 500);
+    return () => window.clearTimeout(timer);
+  }, [hasGames, infoToast, t]);
   // Remembered Chess.com / Lichess accounts: their new games arrive on their own in the library.
   const sync = useGameSync((fetched) => { const added = addPgnToLibrary(fetched); setLibrary(loadLibrary()); return added; });
   const [trainingBack, setTrainingBack] = useState<{ label: string; go: () => void } | null>(null);
