@@ -1028,9 +1028,9 @@ body.arrow-dragging [data-piece][style*="grabbing"] { opacity: 0 !important; }
 /* Stockfish lines: integrated into the panel, without a nested frame */
 .review-live-inspector .candidate-explorer { margin-top:0; padding:12px 0 14px; border:0; border-radius:0; background:transparent; }
 :is(.review-live-inspector, .exercise-inspector-body) .candidate-list { gap:4px; }
-:is(.review-live-inspector, .exercise-inspector-body) .candidate-item { grid-template-columns:22px minmax(0,1fr); align-items:start; gap:10px; padding:8px 10px; border:0; border-radius: var(--app-radius-sm); background:var(--c-surf2); }
-:is(.review-live-inspector, .exercise-inspector-body) .candidate-item.active { background:var(--app-green-soft); box-shadow:inset 3px 0 0 var(--app-green-border); }
-@media (hover: hover) { :is(.review-live-inspector, .exercise-inspector-body) .candidate-item:hover { background:var(--app-green-soft); box-shadow:inset 3px 0 0 var(--app-green-border); } }
+:is(.review-live-inspector, .exercise-inspector-body) .candidate-item { grid-template-columns:22px minmax(0,1fr); align-items:start; gap:10px; padding:8px 10px; border:0; border-radius: var(--app-radius-sm); background:color-mix(in srgb, var(--c-text) 6%, var(--c-surf)); box-shadow:inset 0 0 0 1px color-mix(in srgb, var(--c-text) 10%, transparent); }
+:is(.review-live-inspector, .exercise-inspector-body) .candidate-item.active { background:var(--app-green-soft); box-shadow:inset 0 0 0 1px var(--app-green-border), inset 3px 0 0 var(--app-green-border); }
+@media (hover: hover) { :is(.review-live-inspector, .exercise-inspector-body) .candidate-item:hover { background:var(--app-green-soft); box-shadow:inset 0 0 0 1px var(--app-green-border), inset 3px 0 0 var(--app-green-border); } }
 :is(.review-live-inspector, .exercise-inspector-body) .candidate-rank { width:22px; height:22px; font-size: var(--fs-s); }
 :is(.review-live-inspector, .exercise-inspector-body) .candidate-head { display:flex; align-items:center; min-height:22px; justify-content:space-between; gap:10px; }
 :is(.review-live-inspector, .exercise-inspector-body) .candidate-main { gap:2px; }
@@ -1992,11 +1992,12 @@ details.settings-column[open]::details-content { block-size: auto; }
 @media (prefers-reduced-motion: reduce) { .step-cue:not(:disabled) { animation: none; box-shadow: 0 0 0 3px color-mix(in srgb, var(--c-acc) 28%, transparent); } }
 
 /* from 08-polish-overrides.css */
-/* ── Cards' surface relief (Review and exercise panels, Position cards, Settings panel), the Games cards' treatment; removing this block gives the flat look ──
+/* ── Cards' surface relief (right-hand panels of Review, Position, Training and exercise, Position cards, Settings panel), the Games cards' treatment; removing this block gives the flat look ──
    A selector list, not one :is(): each card keeps its own specificity, so its later hover and active rules still win. */
 :is(
   .highlights-mode .review-live-inspector,
-  .exercise-panel-workspace .exercise-inspector-content
+  .exercise-panel-workspace .exercise-inspector-content,
+  .training-inspector
 ), .position-card, .game-settings-panel {
   border-color: transparent;
   background:
@@ -2008,6 +2009,7 @@ details.settings-column[open]::details-content { block-size: auto; }
 :root[data-app-scheme="light"] :where(
   .highlights-mode .review-live-inspector,
   .exercise-panel-workspace .exercise-inspector-content,
+  .training-inspector,
   .position-card,
   .game-settings-panel
 ) {
