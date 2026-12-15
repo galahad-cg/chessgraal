@@ -77,7 +77,17 @@
 /* The field itself is the shared SearchField component: here only its place in the bar. */
 .library-search { flex: 1 1 200px; min-width: 160px; }
 /* Visual: SelectField (shared). Here only its place in the bar. */
-.library-select { flex: 0 0 auto; width: auto; max-width: 190px; }
+.library-filters { flex: 0 0 auto; }
+.library-filters-trigger { display: inline-flex; align-items: center; gap: 7px; box-sizing: border-box; height: 38px; padding: 0 12px; border: 1px solid var(--c-line); border-radius: var(--app-radius-md); background: var(--c-surf); color: var(--c-text); font: inherit; font-size: var(--fs-sm); font-weight: 600; cursor: pointer; }
+.library-filters-trigger:hover, .library-filters-trigger[aria-expanded="true"] { border-color: var(--c-acc-line); }
+.library-filters-trigger svg { color: var(--c-mut); }
+/* A setting differs from the default: the button says so by its border and its number, not by colour alone. */
+.library-filters-trigger.is-active { border-color: var(--c-acc-line); background: var(--c-acc-soft); }
+.library-filters-count { display: grid; place-items: center; min-width: 18px; height: 18px; padding: 0 5px; border-radius: 9px; background: var(--c-acc); color: var(--c-on-acc, #1a1208); font-size: var(--fs-xs, 12px); font-weight: 800; line-height: 1; }
+.library-filters-panel { display: grid; gap: 12px; padding: 6px; min-width: 240px; }
+.library-filters-field { display: grid; gap: 4px; }
+.library-filters-field > span { color: var(--c-text2); font-size: var(--fs-s); font-weight: 700; }
+.library-filters-field .select-field { width: 100%; }
 .library-player-hint { flex: 0 0 100%; justify-self: start; width: fit-content; padding: 0; border: 0; background: none; color: var(--c-acc); font: inherit; font-size: var(--fs-s); font-weight: 600; text-align: left; text-decoration: underline; cursor: pointer; order: 1; }
 .library-player-hint:hover { color: var(--c-text); }
 
@@ -272,8 +282,8 @@
   /* The number goes under the label: 4 tabs with 3 digits fit without overflowing. */
   .segmented.library-segmented { grid-auto-columns: 1fr; }
   .segmented.library-segmented button { flex-direction: column; align-items: center; justify-content: center; gap: 0; padding: 2px 4px; line-height: 1.25; }
-  .library-search { flex-basis: 100%; }
-  .library-select { flex: 1 1 0; max-width: none; min-width: 0; }
+  .library-search { flex: 1 1 0; }
+  .library-filters-trigger { height: 44px; }
   /* On phone the bar is tall: it sits above the navigation so as not to hide the games to tick. */
   .library-bulk-anchor { position: fixed; left: 12px; right: 12px; bottom: calc(72px + env(safe-area-inset-bottom)); }
   /* Two columns: the count and “Effacer” at the top, then “Supprimer” and “Analyser” at equal width. */
@@ -332,6 +342,10 @@
 
 /* Narrow phones (320 px): the name must stay readable, so the opponent's Elo and the accuracy icon give way, and the thumbnail shrinks. */
 @media (max-width: 380px) {
+  /* The search field needs the room: “Filters” keeps its icon and its number (the accessible name stays). */
+  .library-filters-trigger > span:not(.library-filters-count) { display: none; }
+  .library-filters-trigger { width: 44px; justify-content: center; padding: 0; position: relative; }
+  .library-filters-count { position: absolute; top: -6px; right: -6px; }
   .library-card { --thumb: 40px; padding-left: 14px; }
   /* The record (“4 V 3 D 3 N”) stays on one line in its half-width card. */
   .library-record { gap: 8px; font-size: var(--fs-xl, 20px); }

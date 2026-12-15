@@ -154,6 +154,8 @@ export const fr = {
   "library.searchLabel": "Rechercher une partie",
   "library.clearSearch": "Effacer la recherche",
   "library.filterResult": "Filtrer par résultat",
+  "library.filters": "Filtres",
+  "library.filtersActive": "Filtres ({count} modifié)",
   "library.resultAll": "Tous les résultats",
   "library.resultWon": "Victoires",
   "library.resultWonNoPlayer": "Victoires (pseudo à régler)",

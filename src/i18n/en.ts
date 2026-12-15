@@ -153,6 +153,8 @@ export const en: Record<MessageKey, string> = {
   "library.searchLabel": "Search a game",
   "library.clearSearch": "Clear the search",
   "library.filterResult": "Filter by result",
+  "library.filters": "Filters",
+  "library.filtersActive": "Filters ({count} changed)",
   "library.resultAll": "All results",
   "library.resultWon": "Wins",
   "library.resultWonNoPlayer": "Wins (set your username)",

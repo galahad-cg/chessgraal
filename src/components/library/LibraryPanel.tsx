@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Search, ChevronRight, ChevronDown, FileUp, MoreHorizontal, Play, CloudDownload, CopyMinus, Trash2 } from 'lucide-react';
+import { Search, ChevronRight, ChevronDown, FileUp, MoreHorizontal, Play, SlidersHorizontal, CloudDownload, CopyMinus, Trash2 } from 'lucide-react';
 import SearchField from '../SearchField';
 import SelectField from '../SelectField';
 
@@ -104,6 +104,8 @@ export default function LibraryPanel({
   const setResultFilter = (value: string) => updateFilter('resultFilter', value);
   const setAnalysisFilter = (value: AnalysisFilter) => updateFilter('analysisFilter', value);
   const setSortOrder = (value: string) => updateFilter('sortOrder', value);
+  /** Settings behind the “Filters” button that differ from the default (result, sort): shown as a badge on it. */
+  const changedSettings = (resultFilter !== 'all' ? 1 : 0) + (sortOrder !== 'newest' ? 1 : 0);
   const sync = useSyncAction(onSync ?? (() => undefined), onImport, onNotice);
   const [collapsedMonths, setCollapsedMonths] = useState(loadCollapsedMonths);
   const toggleMonth = (title: string) => setCollapsedMonths((current) => {
@@ -386,27 +388,32 @@ export default function LibraryPanel({
 
         <SearchField id="library-search" className="library-search" value={search} onChange={setSearch} placeholder={t("library.searchPlaceholder")} label={t("library.searchLabel")} clearLabel={t("library.clearSearch")} />
 
-        <SelectField className="library-select" label={t("library.filterResult")} value={resultFilter} onChange={setResultFilter} options={[
-          { value: "all", label: t("library.resultAll") },
-          { value: "won", label: player ? t("library.resultWon") : t("library.resultWonNoPlayer"), disabled: !player },
-          { value: "lost", label: player ? t("library.resultLost") : t("library.resultLostNoPlayer"), disabled: !player },
-          { value: "1/2-1/2", label: t("library.resultDraw") },
-          { value: "1-0", label: t("library.resultWhiteWins") },
-          { value: "0-1", label: t("library.resultBlackWins") },
-          { value: "*", label: t("library.resultUnfinished") },
-        ]} />
+        <PopupMenu className="library-filters" triggerClassName={`library-filters-trigger${changedSettings > 0 ? ' is-active' : ''}`} icon={<><SlidersHorizontal size={16} aria-hidden="true" /><span>{t("library.filters")}</span>{changedSettings > 0 && <b className="library-filters-count" aria-hidden="true">{changedSettings}</b>}</>} label={changedSettings > 0 ? t("library.filtersActive", { count: changedSettings }) : t("library.filters")}>{() => <div className="library-filters-panel">
+          <label className="library-filters-field"><span>{t("library.filterResult")}</span>
+            <SelectField label={t("library.filterResult")} value={resultFilter} onChange={setResultFilter} options={[
+              { value: "all", label: t("library.resultAll") },
+              { value: "won", label: player ? t("library.resultWon") : t("library.resultWonNoPlayer"), disabled: !player },
+              { value: "lost", label: player ? t("library.resultLost") : t("library.resultLostNoPlayer"), disabled: !player },
+              { value: "1/2-1/2", label: t("library.resultDraw") },
+              { value: "1-0", label: t("library.resultWhiteWins") },
+              { value: "0-1", label: t("library.resultBlackWins") },
+              { value: "*", label: t("library.resultUnfinished") },
+            ]} />
+          </label>
+          <label className="library-filters-field"><span>{t("library.sortLabel")}</span>
+            <SelectField label={t("library.sortLabel")} value={sortOrder} onChange={setSortOrder} options={[
+              { value: "newest", label: t("library.sortNewest") },
+              { value: "oldest", label: t("library.sortOldest") },
+              { value: "white", label: t("library.sortWhite") },
+              { value: "black", label: t("library.sortBlack") },
+            ]} />
+          </label>
+        </div>}</PopupMenu>
         {!player && onOpenSettings && (
           <button type="button" className="library-player-hint" onClick={onOpenSettings}>
             {t("library.setPlayer")}
           </button>
         )}
-
-        <SelectField className="library-select" label={t("library.sortLabel")} value={sortOrder} onChange={setSortOrder} options={[
-          { value: "newest", label: t("library.sortNewest") },
-          { value: "oldest", label: t("library.sortOldest") },
-          { value: "white", label: t("library.sortWhite") },
-          { value: "black", label: t("library.sortBlack") },
-        ]} />
       </div>}
 
       {((selectedGames.length > 0 && !bulkProgress && !analyzingGameId) || bulkStatus || analysisError) && (
