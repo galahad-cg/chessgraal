@@ -38,7 +38,7 @@ type LibraryPanelProps = {
   analysisBusy: boolean;
   bulkProgress: { current: number; total: number; gameId: string } | null;
   bulkStatus: string;
-  positionProgress: { done: number; total: number; label: string; deep?: boolean };
+  positionProgress: { done: number; total: number; label: string };
   analysisError: string;
   analyzingGameId: string | null;
   onImport?: () => void;

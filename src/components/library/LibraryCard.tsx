@@ -33,7 +33,7 @@ export type LibraryCardProps = {
   fullDate: boolean;
   analysisBusy: boolean;
   /** Analysis progress, filled in only for the game being analysed. */
-  progress: { done: number; total: number; deep?: boolean };
+  progress: { done: number; total: number };
   /** Number of personal notes on the game. */
   notes: number;
   onAnalyze: (game: LibraryGame) => void;

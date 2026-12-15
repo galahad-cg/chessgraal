@@ -32,8 +32,6 @@ const NEVER_ONE: Record<string, string> = {
     "src/i18n/fr.ts settings.backupDaysMany",
     "src/i18n/en.ts library.countMany",
     "src/i18n/fr.ts library.countMany",
-    "src/i18n/en.ts rv.deepScopeMany",
-    "src/i18n/fr.ts rv.deepScopeMany",
     "src/i18n/en.ts an.slowMany",
     "src/i18n/fr.ts an.slowMany",
     "src/lib/hints/question.ts ${checks} échecs",

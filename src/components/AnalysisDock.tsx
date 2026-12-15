@@ -6,7 +6,7 @@ import { useI18n } from "../hooks/useI18n";
 import { livePerPly, pliesFromEnd, remainingSeriesMs } from "../lib/analysisSpeed";
 import { formatApproxDuration } from "../lib/numbers";
 
-type Progress = { done: number; total: number; label: string; deep?: boolean };
+type Progress = { done: number; total: number; label: string };
 
 /**
  * Analysis banner present on all tabs (the library has its own): progress and “Arrêter” during the computation,
@@ -62,7 +62,7 @@ export default function AnalysisDock({ running, finished, games, progress, depth
     return (
       <div className="undo-toast analysis-dock" role="status" aria-live="polite">
         <span className={`analysis-dock-text${lead && timed ? " is-series" : ""}`}>{lead && <><span className="analysis-dock-lead">{lead}</span><span className="analysis-dock-sep"> · </span></>}<span className="analysis-dock-versus">{versus(running.gameId)}</span></span>
-        {progress.total > 0 && <strong className="analysis-dock-pct">{progress.deep ? `${L("Approfondissement", "Deepening")} · ` : ""}{pct} %</strong>}
+        {progress.total > 0 && <strong className="analysis-dock-pct">{pct} %</strong>}
         <button type="button" className="analysis-dock-close" onClick={() => setCollapsed(true)} aria-label={L("Réduire", "Minimise")} title={L("Réduire", "Minimise")}><Minus size={14} aria-hidden="true" /></button>
         <button type="button" className="analysis-dock-stop" onClick={onStop} aria-label={stop} title={stop}><Square size={12} fill="currentColor" aria-hidden="true" /></button>
         <span className="analysis-dock-bar" aria-hidden="true" style={{ transform: `scaleX(${progress.total > 0 ? progress.done / progress.total : 0})` }} />
