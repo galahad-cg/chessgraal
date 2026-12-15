@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { Capacitor } from "@capacitor/core";
 import { ShieldCheck } from "lucide-react";
 import { useI18n } from "../hooks/useI18n";
-import { isStoragePersistent, requestPersistentStorage } from "../lib/persistentStorage";
+import { isFirefox, isStoragePersistent, requestPersistentStorage } from "../lib/persistentStorage";
 
 const FIREFOX_STEPS = ["settings.persistStep1", "settings.persistStep2", "settings.persistStep3"] as const;
 
@@ -13,7 +13,7 @@ export default function PersistentStorageRow() {
   const [refusals, setRefusals] = useState(0);
   useEffect(() => { void isStoragePersistent().then(setPersistent); }, []);
   if (persistent === null || Capacitor.isNativePlatform()) return null;
-  const firefox = /Firefox\//.test(navigator.userAgent);
+  const firefox = isFirefox();
   const protect = async () => {
     const granted = await requestPersistentStorage();
     setPersistent(granted === true);

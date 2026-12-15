@@ -13,6 +13,9 @@ export async function requestPersistentStorage(): Promise<boolean | null> {
   }
 }
 
+/** Firefox is the one browser that puts a question to the user (the others decide silently). */
+export const isFirefox = (): boolean => typeof navigator !== "undefined" && /Firefox\//.test(navigator.userAgent);
+
 /** Whether the browser already keeps the data (`null`: it cannot say). */
 export async function isStoragePersistent(): Promise<boolean | null> {
   try {

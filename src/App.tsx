@@ -9,7 +9,7 @@ import { openPositionSession } from "./lib/positionSession";
 import type { ReviewResult } from "./lib/types";
 import { SAMPLE_PGN } from "./lib/samplePgn";
 import { adoptSamplePlayer } from "./lib/defaultPlayer";
-import { askPersistentStorageOnce } from "./lib/persistentStorage";
+import { askPersistentStorageOnce, isFirefox } from "./lib/persistentStorage";
 import { loadLibrary, findLibraryGame,importPgnFile, addPgnToLibrary, removeLibraryDuplicates, removeLibraryGames, restoreLibraryGames, clearAllData, type LibraryGame } from "./lib/library";
 import { getAnalysis, hasValidAnalysis, clearAnalyses, loadAnalyses, removeAnalyses, saveAnalysis, type StoredAnalysis } from "./lib/analysisStore";
 import { clearEvaluationCache } from "./lib/evaluationCache";
@@ -87,7 +87,7 @@ export default function App() {
   useEffect(() => {
     if (!hasGames || infoToast) return;
     const timer = window.setTimeout(() => {
-      void askPersistentStorageOnce(() => setInfoToast(t("app.persistAsk"))).then((granted) => { if (granted === false) setInfoToast(t("app.persistDenied")); });
+      void askPersistentStorageOnce(isFirefox() ? () => setInfoToast(t("app.persistAsk")) : undefined).then((granted) => { if (granted === false) setInfoToast(t("app.persistDenied")); });
     }, 500);
     return () => window.clearTimeout(timer);
   }, [hasGames, infoToast, t]);
