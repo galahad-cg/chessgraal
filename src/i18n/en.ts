@@ -102,7 +102,7 @@ export const en: Record<MessageKey, string> = {
   "settings.persistAsk": "Enable",
   "settings.persistStill": "Still refused.",
   "settings.persistSteps": "Refused by the browser, which does not ask here. Chrome and Edge grant it to sites installed as an app or bookmarked: do that, then click Enable again.",
-  "settings.persistStepsFirefox": "Refused by the browser. In Firefox: Ctrl+I, Permissions tab, “Maintain persistent storage”, then Allow.",
+  "settings.persistStepsFirefox": "Refused by the browser. In Firefox: Ctrl+I, Permissions tab, “Store data in Persistent Storage”, then Allow.",
   "settings.backupReminder": "Backup reminder",
   "settings.backupReminderHint": "Banner above the games when the last backup is more than 30 days old.",
   "settings.coachStyle": "Style",

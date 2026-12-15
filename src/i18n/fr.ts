@@ -103,7 +103,7 @@ export const fr = {
   "settings.persistAsk": "Activer",
   "settings.persistStill": "Toujours refusé.",
   "settings.persistSteps": "Refusé par le navigateur, qui ne pose pas de question ici. Chrome et Edge l’accordent aux sites installés comme application ou ajoutés aux favoris : fais-le, puis clique à nouveau sur Activer.",
-  "settings.persistStepsFirefox": "Refusé par le navigateur. Dans Firefox : Ctrl+I, onglet Permissions, “Conserver les données dans le stockage persistant”, puis Autoriser.",
+  "settings.persistStepsFirefox": "Refusé par le navigateur. Dans Firefox : Ctrl+I, onglet Permissions, “Stocker des données dans le stockage persistant”, puis Autoriser.",
   "settings.backupReminder": "Rappel de sauvegarde",
   "settings.backupReminderHint": "Bandeau en haut des parties quand la dernière sauvegarde date de plus de 30 jours.",
   "settings.coachStyle": "Style",
