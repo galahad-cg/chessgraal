@@ -99,7 +99,7 @@ export const fr = {
   "settings.restoreBody": "Les données du fichier “{name}” remplaceront celles de cet appareil, puis la page sera rechargée.",
   "settings.persist": "Stockage protégé",
   "settings.persistOn": "Oui : le navigateur n’efface pas tes parties de lui-même.",
-  "settings.persistOff": "Non : le navigateur peut effacer tes parties si le disque est plein. Pense à exporter une sauvegarde.",
+  "settings.persistOff": "Non, mais tes parties restent sur cet appareil. Pense à exporter une sauvegarde de temps en temps.",
   "settings.persistAsk": "Protéger",
   "settings.persistStill": "Toujours refusé.",
   "settings.persistSteps": "Refusé par le navigateur, qui ne pose pas de question ici. Chrome et Edge l’accordent aux sites installés comme application ou ajoutés aux favoris : fais-le, puis clique à nouveau sur Protéger.",

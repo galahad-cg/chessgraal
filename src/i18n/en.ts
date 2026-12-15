@@ -98,7 +98,7 @@ export const en: Record<MessageKey, string> = {
   "settings.restoreBody": "The data in the file “{name}” will replace the data on this device, then the page will reload.",
   "settings.persist": "Protected storage",
   "settings.persistOn": "Yes: the browser does not clear your games on its own.",
-  "settings.persistOff": "No: the browser may clear your games if the disk is full. Remember to export a backup.",
+  "settings.persistOff": "No, but your games stay on this device. Remember to export a backup now and then.",
   "settings.persistAsk": "Protect",
   "settings.persistStill": "Still refused.",
   "settings.persistSteps": "Refused by the browser, which does not ask here. Chrome and Edge grant it to sites installed as an app or bookmarked: do that, then click Protect again.",
