@@ -1,4 +1,4 @@
-import { memo, useEffect, useRef } from 'react';
+import { memo, useEffect, useMemo, useRef } from 'react';
 import { Check, ChevronRight, ScanSearch, Sparkles, Target } from 'lucide-react';
 
 import type { LibraryGame } from '../../lib/library';
@@ -6,6 +6,8 @@ import { dayLabel, outcomeLabel, type GameSummary } from '../../lib/gameSummary'
 import { L } from '../../lib/hints/core';
 import { useI18n } from '../../hooks/useI18n';
 import { GameThumb } from './GameThumb';
+import { gameOpening } from '../../lib/gameOpening';
+import { openingName, type OpeningTable } from '../../lib/openings';
 
 /** Progress passed to the cards that are not being analysed (constant: the memoised card is not redone). */
 export const NO_PROGRESS = { done: 0, total: 0 };
@@ -20,6 +22,10 @@ export type LibraryCardProps = {
   isAnalyzing: boolean;
   isNewGame: boolean;
   accuracy: number | null;
+  /** Blunders and mistakes of the tracked player; null while the game is not analysed. */
+  errors: { blunders: number; mistakes: number } | null;
+  /** Table of openings, null while it loads. */
+  openings: OpeningTable | null;
   selected: boolean;
   fullDate: boolean;
   analysisBusy: boolean;
@@ -35,14 +41,23 @@ export type LibraryCardProps = {
   focused?: boolean;
 };
 
+/** “2 blunders · 3 mistakes”: Lichess terms (the labels of the Review), a class that did not happen is left out. */
+function errorsText({ blunders, mistakes }: { blunders: number; mistakes: number }): string {
+  const parts: string[] = [];
+  if (blunders) parts.push(`${blunders} ${blunders > 1 ? L('gaffes', 'blunders') : L('gaffe', 'blunder')}`);
+  if (mistakes) parts.push(`${mistakes} ${mistakes > 1 ? L('erreurs', 'mistakes') : L('erreur', 'mistake')}`);
+  return parts.length ? parts.join(' · ') : L('Ni gaffe ni erreur', 'No blunders or mistakes');
+}
+
 /** A game card. Memoised: a list of several hundred games is not redone at every render of the panel. */
-export const LibraryCard = memo(function LibraryCard({ game, summary, analyzed, isAnalyzing, isNewGame, accuracy, selected, fullDate, analysisBusy, progress, notes, selecting, onAnalyze, onToggle, focused = false }: LibraryCardProps) {
+export const LibraryCard = memo(function LibraryCard({ game, summary, analyzed, isAnalyzing, isNewGame, accuracy, errors, openings, selected, fullDate, analysisBusy, progress, notes, selecting, onAnalyze, onToggle, focused = false }: LibraryCardProps) {
   useI18n(); // memoised card: it must redraw when the language changes
   const white = game.white || L('Blancs', 'White');
   const black = game.black || L('Noirs', 'Black');
   const toggleLabel = selected ? L('Désélectionner', 'Deselect') : L('Sélectionner', 'Select');
   const toggleShort = selected ? L('Retirer', 'Remove') : toggleLabel;
   const open = () => (selecting ? onToggle(game.id) : onAnalyze(game));
+  const opening = useMemo(() => (openings ? gameOpening(game.id, game.pgn, openings) : null), [openings, game.id, game.pgn]);
   const versus = L(`${game.white} contre ${game.black}`, `${game.white} vs ${game.black}`);
   // Long press with a finger: (de)selects the card, as in a gallery; the “click” that follows the release is ignored.
   const press = useRef<{ timer: number; x: number; y: number; fired: boolean } | null>(null);
@@ -102,6 +117,11 @@ export const LibraryCard = memo(function LibraryCard({ game, summary, analyzed, 
           {summary.ending ? <span>{summary.ending}</span> : null}
           {notes ? <span className="is-noted" title={L('Tes notes sur cette partie', 'Your notes on this game')}>✎ {notes} {notes > 1 ? L('notes', 'notes') : L('note', 'note')}</span> : null}
         </div>
+      </div>
+      {/* Desktop only (the phone has no room): the opening played, then how many blunders and mistakes the player made in it. */}
+      <div className="library-middle">
+        {opening ? <span className="library-opening" title={`${opening.eco} ${openingName(opening.name)}`}>{openingName(opening.name)}</span> : null}
+        {errors ? <span className="library-errors">{errorsText(errors)}</span> : null}
       </div>
       {accuracy !== null && (
         <span className="library-accuracy" role="img" aria-label={L(`Précision : ${accuracy} %`, `Accuracy: ${accuracy}%`)} title={L(`Précision : ${accuracy} %`, `Accuracy: ${accuracy}%`)}>

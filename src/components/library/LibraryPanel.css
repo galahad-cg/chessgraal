@@ -128,7 +128,7 @@
 /* One game = one row: thumbnail of the final position, opponent and one grey line, accuracy, action. The result is the coloured edge (and a word in the grey line). One grid at every width: only the sizes change. */
 .library-grid { display: grid; grid-template-columns: 1fr; gap: 6px; padding-bottom: 6px; }
 
-.library-card { --rc: var(--c-mut); --thumb: 64px; --sel: 28px; position: relative; display: grid; grid-template-columns: var(--sel) var(--thumb) minmax(0, 1fr) auto auto; align-items: center; column-gap: 0; min-height: 76px; padding: 10px 14px 10px 8px; overflow: hidden; border: 1px solid var(--c-line); border-radius: var(--app-radius-lg); background: var(--c-surf); cursor: pointer; transition: border-color .14s ease, background-color .14s ease; }
+.library-card { --rc: var(--c-mut); --thumb: 64px; --sel: 28px; --mid: 20rem; --acc-w: 4.5rem; --open-w: 6.5rem; position: relative; display: grid; grid-template-columns: var(--sel) var(--thumb) minmax(0, 1fr) var(--mid) var(--acc-w) var(--open-w); align-items: center; column-gap: 0; min-height: 76px; padding: 10px 14px 10px 8px; overflow: hidden; border: 1px solid var(--c-line); border-radius: var(--app-radius-lg); background: var(--c-surf); cursor: pointer; transition: border-color .14s ease, background-color .14s ease; }
 .library-card::before { content: ""; position: absolute; inset: 0 auto 0 0; width: 4px; background: var(--rc); }
 .library-card.is-win { --rc: var(--lib-win); }
 .library-card.is-loss { --rc: var(--lib-loss); }
@@ -149,8 +149,9 @@
 .library-thumb-w { fill: var(--pc-w-fill, #93aec5); stroke: var(--pc-w-rim, #e9f3fa); stroke-width: 1.2; stroke-linejoin: round; }
 .library-thumb-b { fill: var(--pc-b-fill, #1a212b); stroke: var(--pc-b-rim, #8fb4d6); stroke-width: 1.2; stroke-linejoin: round; }
 .library-opponent { grid-column: 3; grid-row: 1; margin-left: 16px; }
-.library-accuracy { grid-column: 4; grid-row: 1; margin-left: 16px; }
-.library-open { grid-column: 5; grid-row: 1; justify-self: end; margin-left: 12px; }
+.library-middle { grid-column: 4; grid-row: 1; display: grid; gap: 4px; min-width: 0; margin-left: 16px; }
+.library-accuracy { grid-column: 5; grid-row: 1; justify-self: end; margin-left: 16px; }
+.library-open { grid-column: 6; grid-row: 1; justify-self: end; margin-left: 12px; }
 
 .library-row-select { display: grid; place-items: center; width: 20px; height: 24px; cursor: pointer; }
 /* On a card the square has its own column, left of the thumbnail, under the “select all” of the header; phones, short of width, put it back over the thumbnail (below). */
@@ -191,6 +192,11 @@
 .library-meta .is-noted { color: var(--c-acc-text); }
 
 /* Accuracy: a ring, filled to the percentage. */
+/* Opening in the text colour, the player's errors under it in the grey of the meta line (same two-line rhythm as the name and its meta). */
+.library-opening,
+.library-errors { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.library-opening { color: var(--c-text2); font-size: var(--fs-m, 14px); font-weight: 500; }
+.library-errors { color: var(--c-mut); font-size: var(--fs-s); font-variant-numeric: tabular-nums; }
 .library-accuracy { display: inline-flex; flex: 0 0 auto; align-items: center; justify-content: center; gap: 5px; line-height: 1; }
 .library-accuracy svg { flex: 0 0 auto; color: var(--c-mut); }
 .library-accuracy b { white-space: nowrap; color: var(--c-acc-text); font-size: var(--fs-l); font-weight: 800; font-variant-numeric: tabular-nums; }
@@ -295,7 +301,7 @@
   .library-month button { padding: 8px 0 6px; }
   .library-grid { grid-template-columns: 1fr; gap: 8px; padding-bottom: 4px; }
 
-  .library-card { --thumb: 48px; --sel: 0px; min-height: 68px; padding: 10px 10px 10px 16px; }
+  .library-card { --thumb: 48px; --sel: 0px; --mid: 0px; --acc-w: auto; --open-w: auto; min-height: 68px; padding: 10px 10px 10px 16px; }
   .library-columns .library-row-select { width: 20px; margin-left: 0; }
   /* Phones: no room for a permanent column, so the square appears only while selecting (long press), and then takes a column of its own, pushing the row right, never over the board. */
   .library-list.has-selection .library-card { --sel: 30px; padding-left: 6px; }
@@ -304,7 +310,8 @@
   .library-card .library-row-select:has(.library-check:focus-visible) { opacity: 1; }
   .library-list.has-selection .library-card .library-row-select { position: static; opacity: 1; pointer-events: auto; background: none; }
   .library-opponent { margin-left: 12px; }
-  .library-accuracy { margin-left: 8px; }
+  .library-middle { display: none; }
+  .library-accuracy { grid-column: 5; margin-left: 8px; }
   .library-open { margin-left: 8px; }
   /* The cadence and the number of moves are for the desktop: the phone keeps the result, the date and the ending. */
   .library-meta-extra { display: none; }
@@ -312,6 +319,12 @@
   .library-open.is-toggle .library-open-label { display: none; }
   /* Re-analysing an analysed game: the row looks like an unanalysed one, the old accuracy makes room for the progress. */
   .library-card.is-running .library-accuracy { display: none; }
+}
+
+/* Under 1200 px (tablets, small windows) the name and its grey line need the room: the opening and the errors leave the row. */
+@media (max-width: 1200px) {
+  .library-card { --mid: 0px; }
+  .library-middle { display: none; }
 }
 
 /* Narrow phones (320 px): the name must stay readable, so the opponent's Elo and the accuracy icon give way, and the thumbnail shrinks. */

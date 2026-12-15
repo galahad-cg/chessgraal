@@ -9,6 +9,8 @@ import { getDefaultPlayer } from '../../lib/defaultPlayer';
 import { loadOpenedGames } from '../../lib/openedGames';
 import { monthKey, monthLabel, recordOf, summarizeGame, type GameSummary } from '../../lib/gameSummary';
 import { inputPending } from '../../lib/inputPending';
+import { useOpeningTable } from '../../lib/useOpeningMatch';
+import { sideErrors } from '../../lib/gameOpening';
 import { useI18n } from '../../hooks/useI18n';
 import { useSettings } from '../../hooks/useSettings';
 import { CoachAvatarBadge } from '../training/ExerciseFeedback';
@@ -207,6 +209,8 @@ export default function LibraryPanel({
   }
 
   const summaryOf = (game: LibraryGame) => summaries.get(game.id) as GameSummary;
+  /** Table of openings, null while it loads: the middle of the rows fills in once it is there. */
+  const openingTable = useOpeningTable();
 
   /** Accuracy of the tracked player; nothing if they did not play this game. */
   function accuracyOf(game: LibraryGame) {
@@ -215,6 +219,13 @@ export default function LibraryPanel({
     if (!review || !side) return null;
     const value = side === 'w' ? review.whiteAccuracy : review.blackAccuracy;
     return Number.isFinite(value) ? Math.round(value) : null;
+  }
+
+  /** Blunders and mistakes of the tracked player; nothing until the game is analysed. */
+  function errorsOf(game: LibraryGame) {
+    const review = analyses.get(game.id);
+    const { side } = summaryOf(game);
+    return review && side ? sideErrors(review.moves, side) : null;
   }
 
   const groupedByMonth = sortOrder === 'newest' || sortOrder === 'oldest';
@@ -317,6 +328,8 @@ export default function LibraryPanel({
         isAnalyzing={analyzing}
         isNewGame={isNew(game.id)}
         accuracy={accuracyOf(game)}
+        errors={errorsOf(game)}
+        openings={openingTable}
         selected={selectedGameIds.has(game.id)}
         fullDate={!groupedByMonth}
         analysisBusy={analysisBusy}
