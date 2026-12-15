@@ -42,8 +42,6 @@ export type ReviewSettings = {
   /** Review: Galahad, the best-move arrows and the variations also follow the opponent's moves. Unticked, they cover only the player's moves (the red arrows stay). */
   opponentMoves: boolean;
   appTheme: AppTheme;
-  /** Phone: evaluation bar to the left of the board (vertical) or at the very top of the screen (horizontal). */
-  evalBarPosition: "left" | "top";
   /** Evaluation bar displayed (Review, exercises, Position); unticked, it disappears everywhere. */
   showEvalBar: boolean;
   /** Phone: Review in “Hide the moves” mode (on a large screen, the button stays in the page). */
@@ -66,7 +64,6 @@ const DEFAULT_SETTINGS: ReviewSettings = {
   coachVoice: true,
   opponentMoves: true,
   appTheme: "sienne",
-  evalBarPosition: "top",
   showEvalBar: true,
   hideMoves: false,
   bestLines: 3,
@@ -103,7 +100,6 @@ export function loadReviewSettings(): ReviewSettings {
     coachVoice: typeof saved.coachVoice === "boolean" ? saved.coachVoice : DEFAULT_SETTINGS.coachVoice,
     opponentMoves: typeof saved.opponentMoves === "boolean" ? saved.opponentMoves : DEFAULT_SETTINGS.opponentMoves,
     appTheme: isAppTheme(appTheme) ? appTheme : DEFAULT_SETTINGS.appTheme,
-    evalBarPosition: saved.evalBarPosition === "left" ? "left" : "top",
     showEvalBar: typeof saved.showEvalBar === "boolean" ? saved.showEvalBar : DEFAULT_SETTINGS.showEvalBar,
     hideMoves: typeof saved.hideMoves === "boolean" ? saved.hideMoves : DEFAULT_SETTINGS.hideMoves,
     bestLines: saved.bestLines === 1 || saved.bestLines === 2 || saved.bestLines === 3 || saved.bestLines === 4 || saved.bestLines === 5 ? saved.bestLines : defaultBestLines(),
