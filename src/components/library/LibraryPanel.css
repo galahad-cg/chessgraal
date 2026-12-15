@@ -104,6 +104,7 @@
 /* Fixed width: “1 sélectionnée” → “2 sélectionnées” must not push “Effacer la sélection” sideways. */
 .library-bulk-count { min-width: 15ch; color: var(--c-text); font-size: var(--fs-sm); }
 .library-bulk-toolbar button { display: inline-flex; align-items: center; gap: 6px; min-height: 30px; padding: 0 12px; border: 1px solid var(--c-acc-line); border-radius: var(--app-radius-md); background: var(--c-acc); color: var(--c-on-acc); font: inherit; font-size: var(--fs-s); font-weight: 700; cursor: pointer; }
+.library-bulk-toolbar button svg { flex-shrink: 0; }
 .library-bulk-toolbar button.secondary { background: transparent; color: var(--c-text2); }
 .library-bulk-toolbar button.library-bulk-delete { margin-left: auto; }
 .library-bulk-toolbar button.library-bulk-delete { border-color: var(--c-danger-line); background: transparent; color: var(--c-danger-text); }

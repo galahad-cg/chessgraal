@@ -22,8 +22,8 @@ const NEVER_ONE: Record<string, string> = {
   ...because("one is worded apart", [
     "src/components/AnalysisDock.tsx ${finished.gameIds.length} parties",
     "src/components/AnalysisDock.tsx ${finished.gameIds.length} games",
-    "src/components/library/LibraryBulkToolbar.tsx ${selectedGames.length} parties",
-    "src/components/library/LibraryBulkToolbar.tsx ${selectedGames.length} games",
+    "src/components/library/LibraryBulkToolbar.tsx ${count} parties",
+    "src/components/library/LibraryBulkToolbar.tsx ${count} games",
     "src/components/library/LibrarySummary.tsx ${recentForm.length} dernières parties",
     "src/components/library/LibrarySummary.tsx ${recentForm.length} games",
     "src/i18n/en.ts app.gamesDeleted",
