@@ -68,7 +68,7 @@ const session = positionSession;
 
 /** Editor and Stockfish analysis of an isolated position: pieces placed by hand or pasted FEN, three best variations. */
 export default function PositionView({ depth, playBoardSound }: PositionViewProps) {
-  const { showTips, coachStyle, pieceTheme, bestLines, opponentMoves: commentsOpponent } = useSettings();
+  const { coachStyle, pieceTheme, bestLines, opponentMoves: commentsOpponent } = useSettings();
   const { t, language } = useI18n();
   const [text, setText] = useState(session.text);
   const [flipped, setFlipped] = useState(session.flipped);
@@ -667,9 +667,9 @@ export default function PositionView({ depth, playBoardSound }: PositionViewProp
                   {tool === ERASE_TOOL ? t("position.hintErase") : toolLetter ? t("position.hintPlace") : t("position.hintChoose")}
                 </p>
                 {"error" in parsed && <p className="import-feedback is-error" role="alert">{parsed.error}</p>}
-                {showTips && <p className="key-hint" role="note" aria-label={t("position.tipRingLabel")}><KeyCap>P</KeyCap>{t("position.tipRing")}</p>}
-                {showTips && <p className="key-hint" role="note"><KeyCap>{ALT_KEY}</KeyCap>{t("position.tipCopy")}</p>}
-                {showTips && <p className="key-hint" role="note"><KeyCap>{CTRL_KEY}</KeyCap>{t("position.tipRepose")}</p>}
+                <p className="key-hint" role="note" aria-label={t("position.tipRingLabel")}><KeyCap>P</KeyCap>{t("position.tipRing")}</p>
+                <p className="key-hint" role="note"><KeyCap>{ALT_KEY}</KeyCap>{t("position.tipCopy")}</p>
+                <p className="key-hint" role="note"><KeyCap>{CTRL_KEY}</KeyCap>{t("position.tipRepose")}</p>
                   </>
                 )}
                 {playing && (

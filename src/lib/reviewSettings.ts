@@ -35,8 +35,6 @@ export type ReviewSettings = {
   /** Last move’s from/to squares coloured on every board. */
   lastMoveHighlight: boolean;
   showBoardSounds: boolean;
-  /** Keyboard tips displayed under the variations and in the position editor. */
-  showTips: boolean;
   pieceTheme: BoardPieceTheme;
   coachStyle: CoachStyle;
   /** Galahad reads his bubbles aloud (the browser's speech synthesis). */
@@ -63,7 +61,6 @@ const DEFAULT_SETTINGS: ReviewSettings = {
   showArrows: true,
   lastMoveHighlight: true,
   showBoardSounds: true,
-  showTips: true,
   pieceTheme: "excalibur",
   coachStyle: "cyber",
   coachVoice: true,
@@ -100,7 +97,6 @@ export function loadReviewSettings(): ReviewSettings {
   return {
     lastMoveHighlight: typeof saved.lastMoveHighlight === "boolean" ? saved.lastMoveHighlight : DEFAULT_SETTINGS.lastMoveHighlight,
     showBoardSounds: typeof saved.showBoardSounds === "boolean" ? saved.showBoardSounds : DEFAULT_SETTINGS.showBoardSounds,
-    showTips: typeof saved.showTips === "boolean" ? saved.showTips : DEFAULT_SETTINGS.showTips,
     pieceTheme: isBoardPieceTheme(pieceTheme) ? pieceTheme : DEFAULT_SETTINGS.pieceTheme,
     showArrows: typeof saved.showArrows === "boolean" ? saved.showArrows : DEFAULT_SETTINGS.showArrows,
     coachStyle: isCoachStyle(coachStyle) ? coachStyle : DEFAULT_SETTINGS.coachStyle,

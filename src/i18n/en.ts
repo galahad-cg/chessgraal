@@ -116,7 +116,6 @@ export const en: Record<MessageKey, string> = {
   "settings.hideMovesHint": "In the Review, hides the moves and the verdict: you play your move first",
   "settings.stockfishLines": "Stockfish lines",
   "settings.stockfishLinesHint": "Variations and arrows.",
-  "settings.keyTips": "Keyboard tips",
   "settings.notifications": "Notifications",
   "settings.trainingReminder": "Training reminder",
   "settings.trainingReminderHint": "One notification a day to invite you to train with Galahad.",

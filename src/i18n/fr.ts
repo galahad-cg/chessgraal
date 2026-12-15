@@ -117,7 +117,6 @@ export const fr = {
   "settings.hideMovesHint": "Dans le Bilan, cache les coups et le verdict : on joue d’abord son coup",
   "settings.stockfishLines": "Lignes Stockfish",
   "settings.stockfishLinesHint": "Variantes et flèches.",
-  "settings.keyTips": "Astuces clavier",
   "settings.notifications": "Notifications",
   "settings.trainingReminder": "Rappel d’entraînement",
   "settings.trainingReminderHint": "Une notification par jour pour t’inviter à t’entraîner avec Galahad.",

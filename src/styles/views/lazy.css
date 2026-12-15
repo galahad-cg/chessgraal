@@ -1627,7 +1627,7 @@ details.settings-column[open]::details-content { block-size: auto; }
 .key-hint { display: flex; align-items: center; gap: 6px; margin: 6px 0 0; color: var(--app-muted, #9a9eb0); font-size: var(--fs-s); }
 /* No keyboard on mobile (narrow or touch screen): no keys in the buttons, no shortcut help, no matching setting. */
 @media (pointer: coarse), (max-width: 900px) {
-  .key-cap, .key-hint, .key-hint-setting { display: none !important; }
+  .key-cap, .key-hint { display: none !important; }
 }
 @media (--phone) and (min-height: 640px) {
   .game-review-layout .position-coach .coach-tail { display: block; }

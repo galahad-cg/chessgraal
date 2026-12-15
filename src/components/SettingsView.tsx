@@ -357,10 +357,6 @@ export default function SettingsView({
             <input type="checkbox" className="switch" checked={settings.hideMoves} onChange={(event) => update({ hideMoves: event.target.checked })} />
           </label>
         )}
-        <label className="review-setting-row key-hint-setting">
-          <span><strong>{t("settings.keyTips")}</strong></span>
-          <input type="checkbox" className="switch" checked={settings.showTips} onChange={(event) => update({ showTips: event.target.checked })} />
-        </label>
         </details>
         {canRemindTraining() && (
           <details className="settings-column" name="settings-section" {...section("notifications")}>

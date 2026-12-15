@@ -10,7 +10,7 @@ vi.mock("../lib/stockfish", () => ({ StockfishEngine: class { evaluate() { retur
 describe("PositionView: editing after a variation", () => {
   it("frees the board when the variation was stepped back to its first position", () => {
     localStorage.setItem("chessgraal-candidate-lines-v1", JSON.stringify([[`${START_FEN}|10`, [{ scoreCp: 30, mate: null, depth: 10, pv: ["e2e4", "e7e5"] }]]]));
-    const { container } = render(<SettingsContext.Provider value={{ ...loadReviewSettings(), showTips: false, coachStyle: "merlin" }}><PositionView depth={10} playBoardSound={() => {}} /></SettingsContext.Provider>);
+    const { container } = render(<SettingsContext.Provider value={{ ...loadReviewSettings(), coachStyle: "merlin" }}><PositionView depth={10} playBoardSound={() => {}} /></SettingsContext.Provider>);
     const square = (name: string) => container.querySelector(`[data-square="${name}"]`) as HTMLElement;
     const piece = (name: string) => square(name).querySelector("svg, [data-piece]");
 
