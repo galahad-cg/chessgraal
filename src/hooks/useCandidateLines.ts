@@ -19,6 +19,8 @@ const MAX_CANDIDATES = 5;
 const START_DELAY_MS = 300;
 /** Maximum processor time per position for the variations: beyond it, we keep the last finished depth (depth 22: tens of seconds). */
 export const CANDIDATE_BUDGET_MS = 15000;
+/** The arrows are drawn once from a search still running, at the first report this deep (about 3 s on a computer): the best move is already right most of the time. They then stay put until the verdict is final. */
+export const FIRST_ARROWS_DEPTH = 16;
 const NO_LINES: EngineEval[] = [];
 const NO_FENS: string[] = [];
 const SESSION_LINES_LIMIT = 300;
@@ -118,6 +120,8 @@ export function useCandidateLines({ fen, depth, enabled, resetKey, autoSelect = 
     return undefined;
   };
   const [computed, setComputed] = useState<{ key: string; lines: EngineEval[]; partial?: boolean }>(() => ({ key: currentKey, lines: cachedFor(currentKey) || [] }));
+  // Depth reached by the search still running: it only feeds the counter and the progress bar, never the lines.
+  const [reached, setReached] = useState<{ key: string; depth: number } | null>(null);
   // The variations of another position (render just after a move change) are never exposed;
   // those already cached are, from this first render (no passage through an empty list, hence a single calculation of the comment).
   const sliced = useMemo(() => computed.lines.slice(0, count), [computed.lines, count]);
@@ -193,16 +197,23 @@ export function useCandidateLines({ fen, depth, enabled, resetKey, autoSelect = 
 
     let cancelled = false;
     let activeEngine: EngineLease | null = null;
+    setReached(null);
     setLoading(true);
     setError("");
     const timer = window.setTimeout(async () => {
       const engine = acquireArrowEngine();
       activeEngine = engine;
       try {
-        // The arrows appear from the first stable depth and sharpen as the search goes deeper; everything that reasons on the lines waits for the end.
+        // The arrows appear once, at the first report deep enough, then change only with the final verdict (they would otherwise flicker at every depth); everything that reasons on the lines waits for the end.
+        let firstShown = false;
         const showProgress = (partial: EngineEval[]) => {
           const shown = partial.filter((line) => line.pv.length > 0);
-          if (!cancelled && shown.length > 0) setComputed({ key: currentKey, lines: shown.slice(0, count), partial: true });
+          if (cancelled || shown.length === 0) return;
+          const reachedDepth = Math.min(...shown.map((line) => line.depth));
+          setReached({ key: currentKey, depth: reachedDepth });
+          if (firstShown || reachedDepth < FIRST_ARROWS_DEPTH) return;
+          firstShown = true;
+          setComputed({ key: currentKey, lines: shown.slice(0, count), partial: true });
         };
         const result = (await engine.evaluateMultiPV(fen, candidateDepth, count, CANDIDATE_BUDGET_MS, showProgress)).filter((line) => line.pv.length > 0);
         if (cancelled) return;
@@ -428,9 +439,7 @@ export function useCandidateLines({ fen, depth, enabled, resetKey, autoSelect = 
     count,
     loading,
     /** Depth reached so far by a search still running (the lines shown may yet change) against the depth asked for; undefined once the verdict is final. */
-    searchProgress: computed.partial && computed.key === currentKey && computed.lines.length > 0
-      ? { depth: Math.min(depth, ...computed.lines.map((line) => line.depth)), target: depth }
-      : undefined,
+    searchProgress: loading && reached?.key === currentKey ? { depth: Math.min(depth, reached.depth), target: depth } : undefined,
     error,
     retry: () => setRetryCount((count) => count + 1),
     selected,

@@ -12,10 +12,18 @@ const ev = (scoreCp: number, pv: string[]): EngineEval => ({ scoreCp, mate: null
 let multiPv: EngineEval[] = [];
 let multiPvCalls = 0;
 let scoreAfter: (fen: string) => EngineEval = () => ev(0, []);
+/** Reports a search still running makes, one by one, and the gate that holds its final verdict. */
+let reports: EngineEval[][] = [];
+let gate: Promise<void> = Promise.resolve();
 
 vi.mock("../lib/enginePool", () => {
   const fakeEngine = () => ({
-    evaluateMultiPV: async () => { multiPvCalls += 1; return multiPv; },
+    evaluateMultiPV: async (_fen: string, _depth: number, _count: number, _budget: number, onProgress?: (lines: EngineEval[]) => void) => {
+      multiPvCalls += 1;
+      for (const report of reports) { onProgress?.(report); await Promise.resolve(); }
+      await gate;
+      return multiPv;
+    },
     evaluate: async (fen: string) => scoreAfter(fen),
     release() {},
   });
@@ -31,6 +39,8 @@ async function openLine(fen: string) {
 beforeEach(() => {
   clearSessionLines();
   multiPvCalls = 0;
+  reports = [];
+  gate = Promise.resolve();
 });
 
 describe("useCandidateLines : retour sur un onglet", () => {
@@ -166,5 +176,23 @@ describe("useCandidateLines : suite au bout d'une variante", () => {
     expect(hook.result.current.ply).toBe(2);
     expect(hook.result.current.lineFen).toContain("4p3/4P3");
     expect(hook.result.current.lines[1].pv).toEqual(["d2d4", "d7d5"]);
+  });
+});
+
+describe("useCandidateLines : variantes d'une recherche en cours", () => {
+  it("pose les lignes une seule fois, à la première profondeur assez grande, puis les change au verdict final", async () => {
+    const at = (depth: number, pv: string[]): EngineEval => ({ ...ev(20, pv), depth });
+    reports = [[at(12, ["a2a3"])], [at(16, ["e2e4"])], [at(20, ["d2d4"])]];
+    multiPv = [at(25, ["g1f3"])];
+    let release = () => {};
+    gate = new Promise<void>((resolve) => { release = resolve; });
+    const hook = renderHook(() => useCandidateLines({ fen: START, depth: 25, enabled: true, resetKey: START }));
+    await waitFor(() => expect(hook.result.current.lines[0]?.pv[0]).toBe("e2e4"));
+    // The counter follows the search, the lines do not: the report at depth 20 changed neither the arrows nor the cards.
+    await waitFor(() => expect(hook.result.current.searchProgress?.depth).toBe(20));
+    expect(hook.result.current.lines[0].pv[0]).toBe("e2e4");
+    await act(async () => { release(); });
+    await waitFor(() => expect(hook.result.current.lines[0].pv[0]).toBe("g1f3"));
+    expect(hook.result.current.searchProgress).toBeUndefined();
   });
 });
