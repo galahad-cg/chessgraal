@@ -438,7 +438,7 @@ export default function App() {
           onDismiss={dismissUndoDelete}
         />
       )}
-      {infoToast && !undoDelete && <UndoToast message={infoToast} onDismiss={dismissInfoToast} duration={4000} />}
+      {infoToast && !undoDelete && <UndoToast message={infoToast} onDismiss={dismissInfoToast} duration={Math.min(10000, Math.max(4000, infoToast.length * 80))} />}
       {sync.notice && !undoDelete && !infoToast && !busy && (
         <UndoToast
           message={[
