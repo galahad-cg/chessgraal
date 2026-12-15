@@ -12,4 +12,11 @@ describe('formatCount', () => {
     expect(formatCount(52400, 'en')).toBe('52 k');
     expect(formatCount(100000, 'fr')).toBe('100 k');
   });
+  it('reaches millions without ever showing 1000 k', () => {
+    expect(formatCount(999499, 'fr')).toBe('999 k');
+    expect(formatCount(999500, 'fr')).toBe('1 M');
+    expect(formatCount(1000000, 'en')).toBe('1 M');
+    expect(formatCount(1234567, 'fr')).toBe('1.2 M');
+    expect(formatCount(12345678, 'en')).toBe('12 M');
+  });
 });

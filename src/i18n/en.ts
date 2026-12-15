@@ -149,7 +149,7 @@ export const en: Record<MessageKey, string> = {
   "library.filterAnalyzed": "Analysed",
   "library.filterNew": "New",
   "library.filterNoted": "Annotated",
-  "library.searchPlaceholder": "Player, date, note, opening…",
+  "library.searchPlaceholder": "Player, date, note, opening",
   "library.searchLabel": "Search a game",
   "library.clearSearch": "Clear the search",
   "library.filterResult": "Filter by result",

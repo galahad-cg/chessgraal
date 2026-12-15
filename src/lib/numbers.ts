@@ -12,9 +12,14 @@ export function average(values: number[]): number {
 
 /**
  * A whole count for a tight spot (a stat card, a button): grouped digits up to 9 999 ("1 240"),
- * then thousands ("52 k"), so that 100 000 games still fit in a 320 px card.
+ * then thousands ("52 k") and millions ("1.2 M", decimal point in both languages), so that 100 000 games
+ * or a million still fit in a 320 px card.
  */
 export function formatCount(value: number, language: string): string {
-  if (value >= 10000) return `${Math.round(value / 1000)} k`;
+  if (value >= 999500) {
+    const millions = value / 1e6;
+    return `${millions < 10 ? Number(millions.toFixed(1)) : Math.round(millions)}\u202FM`;
+  }
+  if (value >= 10000) return `${Math.round(value / 1000)}\u202Fk`;
   return new Intl.NumberFormat(language === 'fr' ? 'fr-FR' : 'en-US').format(value);
 }
