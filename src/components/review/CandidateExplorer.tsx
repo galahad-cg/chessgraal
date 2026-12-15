@@ -1,5 +1,4 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from "react";
-import { createPortal } from "react-dom";
 import { ChevronDown, ChevronRight, Loader2, RotateCcw } from "lucide-react";
 import { Chess } from "chess.js";
 import { applyUci } from "../../lib/exerciseSequence";
@@ -60,6 +59,9 @@ const FOLD_KEY = "chessgraal-variants-open-v1";
 function readOpen(): boolean {
   try { return localStorage.getItem(FOLD_KEY) === "1"; } catch { return false; }
 }
+
+/** Delay before the search fill shows: shorter searches would only flash. */
+const FILL_DELAY_MS = 900;
 
 /** Stockfish's top 3 for the position, replayable half-move by half-move on the board. On desktop, the list is folded by default (Galahad first); the choice is remembered. */
 export default function CandidateExplorer({ fen, candidates, playedUci = null, playedClass = null, idle = false, ranked = false, onBeforeStart, onAfterEnd }: CandidateExplorerProps) {
@@ -130,18 +132,16 @@ export default function CandidateExplorer({ fen, candidates, playedUci = null, p
     }
   }, [selected, ply, lines]);
 
-  // Depth reached by the search still running, as a thin bar along the bottom edge of the board (the arrows being computed are drawn there), the same on every screen and device.
-  // A screen whose board is not found keeps it in the panel: under the fold title on a computer, on top of the lines on a phone (CSS shows one of the two).
-  const rootRef = useRef<HTMLElement>(null);
-  const [boardHost, setBoardHost] = useState<Element | null>(null);
+  // Depth reached by the search still running, as a tint that fills each line from left to right (CSS: --search). A quick search (a phone at the default depth)
+  // would only make it flash, so it appears, faded in, once the search has lasted FILL_DELAY_MS.
   const searching = searchProgress !== undefined;
-  useLayoutEffect(() => {
-    setBoardHost(searching ? rootRef.current?.closest(".review-live-workspace")?.querySelector(".review-live-board") ?? null : null);
+  const [filling, setFilling] = useState(false);
+  useEffect(() => {
+    if (!searching) { setFilling(false); return; }
+    const timer = window.setTimeout(() => setFilling(true), FILL_DELAY_MS);
+    return () => window.clearTimeout(timer);
   }, [searching]);
-  const bar = searchProgress && (
-    <span className={`candidate-progress${boardHost ? " is-board" : ""}`} aria-hidden="true"><span style={{ width: `${Math.min(100, Math.round((100 * searchProgress.depth) / searchProgress.target))}%` }} /></span>
-  );
-  const progressBar = boardHost ? null : bar;
+  const fillStyle = searchProgress ? ({ "--search": `${Math.min(100, Math.round((100 * searchProgress.depth) / searchProgress.target))}%` } as CSSProperties) : undefined;
 
   const [open, setOpen] = useState(readOpen);
   const unfolded = open || selected !== null; // an open variation stays visible
@@ -151,14 +151,12 @@ export default function CandidateExplorer({ fen, candidates, playedUci = null, p
   };
 
   return (
-    <section ref={rootRef} className={`candidate-explorer${unfolded ? "" : " is-folded"}${idle ? " is-idle" : ""}`} aria-label={tr("rv.compareLines")} aria-busy={searchProgress ? true : undefined}>
-      {boardHost && bar && createPortal(bar, boardHost)}
+    <section className={`candidate-explorer${unfolded ? "" : " is-folded"}${idle ? " is-idle" : ""}${filling ? " is-filling" : ""}`} style={fillStyle} aria-label={tr("rv.compareLines")} aria-busy={searchProgress ? true : undefined}>
       <button type="button" className="candidate-fold" aria-expanded={unfolded} onClick={toggle} disabled={selected !== null && !open}>
         {unfolded ? <ChevronDown size={14} aria-hidden="true" /> : <ChevronRight size={14} aria-hidden="true" />}
         {tr("rv.stockfishLines")}
         {/* Desktop only (the fold title is): the search takes seconds there, a second on a phone. */}
         {searchProgress && <span className="candidate-depth" aria-hidden="true">{searchProgress.depth}/{searchProgress.target}</span>}
-        {searchProgress && progressBar}
       </button>
       {error && <p className="candidate-error" role="alert">{error} <button type="button" className="secondary-button" onClick={retry}><RotateCcw size={16} aria-hidden="true" />{tr("rv.retry")}</button></p>}
       {lines.length === 0 && (idle || !error) && (
@@ -172,7 +170,6 @@ export default function CandidateExplorer({ fen, candidates, playedUci = null, p
         <>
           {/* Mobile: all the variations fit on a single row (one column per line, compact version beyond 3). */}
           <div ref={listRef} {...listLayout}>
-            {searchProgress && progressBar}
             {lines.map((line, lineIndex) => {
               const sanLine = sanLines[lineIndex];
                             // Index of the last half-move played on the board in this variation (-1 if none).
