@@ -1,3 +1,4 @@
+import { ScanSearch } from 'lucide-react';
 import type { LibraryGame } from '../../lib/library';
 import { dayLabel, outcomeLabel, recordLetters, recordOf, type GameSummary, type Record3 } from '../../lib/gameSummary';
 import { L } from '../../lib/hints/core';
@@ -15,6 +16,9 @@ export default function LibrarySummary({
   recentForm,
   analyzedCount,
   summaryOf,
+  pendingCount,
+  analysisBusy,
+  onAnalyzeAll,
 }: {
   games: LibraryGame[];
   /** Games in which the tracked player played. */
@@ -22,6 +26,11 @@ export default function LibrarySummary({
   recentForm: LibraryGame[];
   analyzedCount: number;
   summaryOf: (game: LibraryGame) => GameSummary;
+  /** Games not analysed yet. */
+  pendingCount: number;
+  analysisBusy: boolean;
+  /** Queues every game not analysed yet (same bulk run as the selection). */
+  onAnalyzeAll?: () => void;
 }) {
   useI18n(); // redraws when the language changes
   const letter = recordLetters();
@@ -53,6 +62,11 @@ export default function LibrarySummary({
           <div className="library-record-bar" aria-hidden="true">
             <i className="is-accent" style={{ flexGrow: analyzedCount }} /><i style={{ flexGrow: games.length - analyzedCount }} />
           </div>
+          {onAnalyzeAll && pendingCount > 0 && (
+            <button type="button" className="library-import-button library-analyze-all" onClick={onAnalyzeAll} disabled={analysisBusy}>
+              <ScanSearch size={16} aria-hidden="true" />{pendingCount === 1 ? L('Analyser la partie', 'Analyse the game') : L(`Analyser les ${pendingCount}`, `Analyse all ${pendingCount}`)}
+            </button>
+          )}
         </div>
       </div>
   );

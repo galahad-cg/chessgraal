@@ -337,7 +337,7 @@ export default function LibraryPanel({
         <h2 className="library-title">{t("library.title")}</h2>
 
         {games.length > 0 && (
-          <LibrarySummary games={games} playedGames={playedGames} recentForm={recentForm} analyzedCount={analyzedCount} summaryOf={summaryOf} />
+          <LibrarySummary games={games} playedGames={playedGames} recentForm={recentForm} analyzedCount={analyzedCount} summaryOf={summaryOf} pendingCount={games.length - analyzedCount} analysisBusy={analysisBusy} onAnalyzeAll={() => onAnalyzeSelected(games.filter((game) => !analyses.has(game.id)))} />
         )}
 
         {games.length > 0 && <div className="library-header-actions">

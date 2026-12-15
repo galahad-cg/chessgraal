@@ -247,7 +247,7 @@
   .library-summary { grid-template-columns: 1fr 1fr; gap: 8px; }
   .library-summary { gap: 8px; }
   .library-stat,
-  .library-stat + .library-stat { gap: 6px; padding: 10px 12px; border: 1px solid var(--c-line); border-radius: var(--app-radius-lg); background: var(--c-surf); }
+  .library-stat + .library-stat { gap: 6px; align-content: center; padding: 10px 12px; border: 1px solid var(--c-line); border-radius: var(--app-radius-lg); background: var(--c-surf); }
   .library-record { font-size: var(--fs-2xl); }
   .library-summary > .library-stat:only-child { grid-column: 1 / -1; }
   .library-summary > .library-stat.is-analyzed { order: 2; }
@@ -309,6 +309,8 @@
   .library-card { --thumb: 40px; padding-left: 14px; }
   .library-card .library-row-select { left: 17px; }
   .library-opponent { margin-left: 10px; }
+  .library-analyze-all svg { display: none; }
+  .library-analyze-all { padding: 0 8px; }
   .library-elo,
   .library-accuracy svg { display: none; }
   .library-open.is-open { margin-left: 0; }
@@ -343,7 +345,9 @@
   background: linear-gradient(180deg, color-mix(in srgb, var(--c-acc-soft) 88%, white), var(--c-acc-soft));
   box-shadow: 0 1px 0 color-mix(in srgb, white 7%, transparent) inset;
 }
-.library-import-button:hover { background: linear-gradient(180deg, color-mix(in srgb, var(--c-acc-soft2) 88%, white), var(--c-acc-soft2)); }
+.library-analyze-all { justify-content: center; margin-top: 4px; }
+.library-analyze-all:disabled { opacity: .55; cursor: default; }
+.library-import-button:hover:not(:disabled) { background: linear-gradient(180deg, color-mix(in srgb, var(--c-acc-soft2) 88%, white), var(--c-acc-soft2)); }
 .library-card { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
 /* Tablet: Fetch and Import no longer stretch over the full width (340 px each), they keep a button width and sit on the right as on desktop. */
 @media (min-width: 561px) and (max-width: 900px) {
