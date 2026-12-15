@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { Capacitor } from "@capacitor/core";
+import { ShieldCheck } from "lucide-react";
 import { useI18n } from "../hooks/useI18n";
 import { isStoragePersistent, requestPersistentStorage } from "../lib/persistentStorage";
 
@@ -22,7 +23,7 @@ export default function PersistentStorageRow() {
         <small>{persistent ? t("settings.persistOn") : t("settings.persistOff")}</small>
         {refused && !persistent && <small role="note">{t("settings.persistSteps")}</small>}
       </span>
-      {!persistent && <button type="button" className="secondary-button" onClick={() => void protect()}>{t("settings.persistAsk")}</button>}
+      {!persistent && <button type="button" className="secondary-button" onClick={() => void protect()}><ShieldCheck size={16} aria-hidden="true" />{t("settings.persistAsk")}</button>}
     </div>
   );
 }
