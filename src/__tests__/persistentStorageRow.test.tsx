@@ -6,7 +6,7 @@ const withStorage = (storage: unknown) => Object.defineProperty(navigator, "stor
 const protectButton = () => screen.queryByRole("button", { name: /Prot(é|e)ger|Protect/ });
 
 describe("PersistentStorageRow", () => {
-  afterEach(() => withStorage(undefined));
+  afterEach(() => { withStorage(undefined); vi.restoreAllMocks(); });
 
   it("ne montre rien quand le navigateur ne sait pas répondre", async () => {
     withStorage(undefined);
@@ -27,8 +27,17 @@ describe("PersistentStorageRow", () => {
     withStorage({ persisted: async () => false, persist });
     render(<PersistentStorageRow />);
     fireEvent.click(await screen.findByRole("button", { name: /Prot(é|e)ger|Protect/ }));
-    await waitFor(() => expect(screen.getByRole("note")).toHaveTextContent(/Ctrl\+I/));
+    await waitFor(() => expect(screen.getByRole("note")).toHaveTextContent(/installés|installed/));
+    expect(screen.getByRole("note")).not.toHaveTextContent(/Ctrl\+I/);
     expect(persist).toHaveBeenCalledOnce();
+  });
+
+  it("donne les étapes de Firefox seulement sous Firefox", async () => {
+    vi.spyOn(navigator, "userAgent", "get").mockReturnValue("Mozilla/5.0 (Windows NT 10.0; rv:130.0) Gecko/20100101 Firefox/130.0");
+    withStorage({ persisted: async () => false, persist: async () => false });
+    render(<PersistentStorageRow />);
+    fireEvent.click(await screen.findByRole("button", { name: /Prot(é|e)ger|Protect/ }));
+    await waitFor(() => expect(screen.getByRole("note")).toHaveTextContent(/Ctrl\+I/));
   });
 
   it("passe à protégé quand le navigateur accepte", async () => {

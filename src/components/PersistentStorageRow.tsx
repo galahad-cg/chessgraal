@@ -21,7 +21,7 @@ export default function PersistentStorageRow() {
       <span>
         <strong>{t("settings.persist")}</strong>
         <small>{persistent ? t("settings.persistOn") : t("settings.persistOff")}</small>
-        {refused && !persistent && <small role="note">{t("settings.persistSteps")}</small>}
+        {refused && !persistent && <small role="note">{t(/Firefox\//.test(navigator.userAgent) ? "settings.persistStepsFirefox" : "settings.persistSteps")}</small>}
       </span>
       {!persistent && <button type="button" className="secondary-button" onClick={() => void protect()}><ShieldCheck size={16} aria-hidden="true" />{t("settings.persistAsk")}</button>}
     </div>
