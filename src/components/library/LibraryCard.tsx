@@ -106,7 +106,7 @@ export const LibraryCard = memo(function LibraryCard({ game, summary, analyzed, 
           ) : (
             <strong>{white} - {black}</strong>
           )}
-          {isNewGame && <Sparkles className="library-new" size={15} role="img" aria-label={L('Nouvelle', 'New')} />}
+          {isNewGame && <Sparkles className="library-new" size={15} role="img" aria-label={L('Nouvelle', 'New')}><title>{L('Nouvelle : analyse prête, pas encore ouverte', 'New: analysis ready, not opened yet')}</title></Sparkles>}
         </div>
         {/* One grey line: the result in words (colour alone would not tell it), then what is worth knowing about the game. */}
         <div className="library-meta">

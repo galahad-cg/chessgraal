@@ -443,6 +443,7 @@ export default function LibraryPanel({
           <span className="library-columns-count">
             {filteredGames.length === games.length ? t('library.selectAllTitle') : t('library.countOf', { shown: filteredGames.length, total: games.length })}
           </span>
+          <span className="library-columns-legend" aria-hidden="true"><span>{t("library.colOpening")}</span><span>{t("library.colAccuracy")}</span></span>
         </div>}
 
         {games.length === 0 ? (

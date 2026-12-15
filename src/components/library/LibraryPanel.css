@@ -38,7 +38,8 @@
 .library-stat-label { color: var(--c-mut); font-size: var(--fs-s); font-weight: 800; letter-spacing: .09em; text-transform: uppercase; }
 
 .library-record { display: flex; align-items: baseline; gap: 12px; color: var(--c-text); font-size: 22px; font-variant-numeric: tabular-nums; line-height: 1; }
-.library-record b { font-weight: 800; }
+.library-record { flex-wrap: wrap; row-gap: 4px; }
+.library-record b { font-weight: 800; white-space: nowrap; } /* a figure and its letter never split; very large records wrap by whole figure */
 /* Text (not backgrounds): the result colour is mixed with the text to keep ≥ 4.5:1 in both light and dark. */
 .library-record b.is-win { color: color-mix(in srgb, var(--lib-win) 62%, var(--c-text)); }
 .library-record b.is-loss { color: color-mix(in srgb, var(--lib-loss) 62%, var(--c-text)); }
@@ -97,6 +98,8 @@
 .library-bulk-anchor { position: absolute; left: 28px; right: 28px; bottom: 18px; z-index: 5; display: flex; justify-content: center; pointer-events: none; }
 .library-bulk-toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; width: min(100%, 680px); padding: 10px 14px; border: 1px solid var(--c-acc-line); border-radius: var(--app-radius-lg); background: var(--c-acc-soft2); font-size: var(--fs-s); pointer-events: auto; }
 .library-list.has-selection { padding-bottom: 88px; }
+/* Widths of the right-hand columns of a row, shared with the legend of the column header. */
+.library-list { --mid: 20rem; --acc-w: 4.5rem; --open-w: 6.5rem; }
 .library-bulk-toolbar { font-variant-numeric: tabular-nums; }
 /* Fixed width: “1 sélectionnée” → “2 sélectionnées” must not push “Effacer la sélection” sideways. */
 .library-bulk-count { min-width: 15ch; color: var(--c-text); font-size: var(--fs-sm); }
@@ -128,6 +131,14 @@
 .library-columns[data-stuck],
 .library-month[data-stuck] { background: var(--app-bg-fx), var(--c-bg); background-attachment: fixed; }
 
+/* Desktop only (where the middle column exists): names the two columns whose content is a figure or an icon. */
+.library-columns-legend { display: none; }
+@media (min-width: 1201px) {
+  .library-columns-legend { display: grid; grid-template-columns: var(--mid) var(--acc-w) var(--open-w); margin-left: auto; padding-right: 15px; font-weight: 600; }
+  .library-columns-legend > span:first-child { padding-left: 16px; }
+  .library-columns-legend > span:nth-child(2) { grid-column: 2; justify-self: end; }
+}
+
 .library-month { position: sticky; top: 34px; z-index: 2; margin: 0; padding: 0; }
 .library-month button { display: flex; align-items: center; gap: 8px; width: 100%; padding: 12px 0 8px; border: 0; background: transparent; color: var(--c-acc-text); font: inherit; font-size: var(--fs-s); font-weight: 800; letter-spacing: .09em; text-align: left; text-transform: uppercase; cursor: pointer; }
 .library-month button::after { content: ""; flex: 1; height: 1px; background: var(--c-line); }
@@ -138,7 +149,7 @@
 /* One game = one row: thumbnail of the final position, opponent and one grey line, accuracy, action. The result is the coloured edge (and a word in the grey line). One grid at every width: only the sizes change. */
 .library-grid { display: grid; grid-template-columns: 1fr; gap: 6px; padding-bottom: 6px; }
 
-.library-card { --rc: var(--c-mut); --thumb: 64px; --sel: 28px; --mid: 20rem; --acc-w: 4.5rem; --open-w: 6.5rem; position: relative; display: grid; grid-template-columns: var(--sel) var(--thumb) minmax(0, 1fr) var(--mid) var(--acc-w) var(--open-w); align-items: center; column-gap: 0; min-height: 76px; padding: 10px 14px 10px 8px; overflow: hidden; border: 1px solid var(--c-line); border-radius: var(--app-radius-lg); background: var(--c-surf); cursor: pointer; transition: border-color .14s ease, background-color .14s ease; }
+.library-card { --rc: var(--c-mut); --thumb: 64px; --sel: 28px; position: relative; display: grid; grid-template-columns: var(--sel) var(--thumb) minmax(0, 1fr) var(--mid) var(--acc-w) var(--open-w); align-items: center; column-gap: 0; min-height: 76px; padding: 10px 14px 10px 8px; overflow: hidden; border: 1px solid var(--c-line); border-radius: var(--app-radius-lg); background: var(--c-surf); cursor: pointer; transition: border-color .14s ease, background-color .14s ease; }
 .library-card::before { content: ""; position: absolute; inset: 0 auto 0 0; width: 4px; background: var(--rc); }
 .library-card.is-win { --rc: var(--lib-win); }
 .library-card.is-loss { --rc: var(--lib-loss); }
@@ -388,7 +399,7 @@
   background: linear-gradient(180deg, color-mix(in srgb, var(--c-acc-soft) 88%, white), var(--c-acc-soft));
   box-shadow: 0 1px 0 color-mix(in srgb, white 7%, transparent) inset;
 }
-.library-analyze-all { justify-content: center; margin-top: 4px; }
+.library-analyze-all { justify-content: center; margin-top: 4px; white-space: nowrap; }
 .library-analyze-all:disabled { opacity: .55; cursor: default; }
 .library-import-button:hover:not(:disabled) { background: linear-gradient(180deg, color-mix(in srgb, var(--c-acc-soft2) 88%, white), var(--c-acc-soft2)); }
 .library-card { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }

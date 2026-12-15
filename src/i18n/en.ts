@@ -175,6 +175,8 @@ export const en: Record<MessageKey, string> = {
   "library.countOne": "{count} game",
   "library.countMany": "{count} games",
   "library.countOf": "{shown} of {total}",
+  "library.colOpening": "Opening · errors",
+  "library.colAccuracy": "Accuracy",
   "library.welcome": "Welcome to Chessgraal",
   "library.welcomeText": "Galahad finds what costs you points in your games, explains why, then has you find the right move yourself.",
   "library.step1": "Import your games (Chess.com, Lichess or PGN)",

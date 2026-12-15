@@ -176,6 +176,8 @@ export const fr = {
   "library.countOne": "{count} partie",
   "library.countMany": "{count} parties",
   "library.countOf": "{shown} sur {total}",
+  "library.colOpening": "Ouverture · erreurs",
+  "library.colAccuracy": "Précision",
   "library.welcome": "Bienvenue sur Chessgraal",
   "library.welcomeText": "Galahad repère dans tes parties ce qui te coûte des points, t’explique pourquoi, puis te fait retrouver le bon coup par toi-même.",
   "library.step1": "Importe tes parties (Chess.com, Lichess ou PGN)",
