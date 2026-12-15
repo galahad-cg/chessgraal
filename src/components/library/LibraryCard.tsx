@@ -2,11 +2,11 @@ import { memo, useEffect, useRef } from 'react';
 import { Check, ChevronRight, ScanSearch, Sparkles, Target } from 'lucide-react';
 
 import type { LibraryGame } from '../../lib/library';
-import { dayLabel, outcomeLabel, recordLetters, type GameSummary, type Outcome } from '../../lib/gameSummary';
+import { dayLabel, outcomeLabel, type GameSummary } from '../../lib/gameSummary';
 import { L } from '../../lib/hints/core';
 import { useI18n } from '../../hooks/useI18n';
+import { GameThumb } from './GameThumb';
 
-const outcomeMark = (outcome: Outcome): string => { const letter = recordLetters(); return outcome === 'win' ? letter.win : outcome === 'loss' ? letter.loss : outcome === 'draw' ? letter.draw : outcome === 'open' ? '…' : ''; };
 /** Progress passed to the cards that are not being analysed (constant: the memoised card is not redone). */
 export const NO_PROGRESS = { done: 0, total: 0 };
 /** Long press: delay before selection, and movement (px) beyond which the gesture is a scroll. */
@@ -51,7 +51,7 @@ export const LibraryCard = memo(function LibraryCard({ game, summary, analyzed, 
   return (
     <article
       data-game-id={game.id}
-      className={`library-card is-${summary.outcome} ${selected ? 'is-selected' : ''} ${isAnalyzing ? 'is-running' : ''}${focused ? ' is-focused' : ''}`}
+      className={`library-card is-${summary.outcome} ${selected ? 'is-selected' : ''} ${isAnalyzing ? 'is-running' : ''}${analyzed ? '' : ' is-unanalyzed'}${focused ? ' is-focused' : ''}`}
       onPointerDown={(event) => {
         endPress();
         press.current = null;
@@ -69,77 +69,72 @@ export const LibraryCard = memo(function LibraryCard({ game, summary, analyzed, 
         if (!analysisBusy && !(event.target as HTMLElement).closest('button, label, input')) open();
       }}
     >
-      <div className="library-card-head">
-        <span className="library-mark" role="img" aria-label={outcomeLabel(summary.outcome)} title={outcomeLabel(summary.outcome)}>
-          {summary.outcome === 'finished' ? game.result : outcomeMark(summary.outcome)}
-        </span>
-        <span className="library-chip">{outcomeLabel(summary.outcome)}</span>
-        <span className="library-card-date">{dayLabel(game.date, fullDate)}</span>
-        <label className="library-row-select">
-          <input
-            type="checkbox"
-            className="library-check"
-            checked={selected}
-            disabled={analysisBusy}
-            onChange={() => onToggle(game.id)}
-            aria-label={L(`Sélectionner ${game.white} contre ${game.black}`, `Select ${game.white} vs ${game.black}`)}
-          />
-        </label>
-      </div>
+      <GameThumb id={game.id} pgn={game.pgn} flipped={summary.side === 'b'} />
+      <label className="library-row-select">
+        <input
+          type="checkbox"
+          className="library-check"
+          checked={selected}
+          disabled={analysisBusy}
+          onChange={() => onToggle(game.id)}
+          aria-label={L(`Sélectionner ${game.white} contre ${game.black}`, `Select ${game.white} vs ${game.black}`)}
+        />
+      </label>
       <div className="library-opponent">
         <div className="library-opponent-name">
           {summary.side ? (
             <>
               <i className={`library-side is-${summary.side}`} role="img" aria-label={summary.side === 'w' ? L('Tu jouais les Blancs', 'You played White') : L('Tu jouais les Noirs', 'You played Black')} title={summary.side === 'w' ? L('Tu jouais les Blancs', 'You played White') : L('Tu jouais les Noirs', 'You played Black')} />
               <strong>{summary.opponent || (summary.side === 'w' ? L('Noirs', 'Black') : L('Blancs', 'White'))}</strong>
+              {summary.opponentElo ? <small className="library-elo" title={L("Elo de l'adversaire", "Opponent's Elo")}>{summary.opponentElo}</small> : null}
             </>
           ) : (
             <strong>{white} - {black}</strong>
           )}
           {isNewGame && <Sparkles className="library-new" size={15} role="img" aria-label={L('Nouvelle', 'New')} />}
         </div>
-        {summary.ending && <span className="library-row-details">{summary.ending}</span>}
-      </div>
-      <div className="library-card-foot">
-        <div className="library-chips">
-          {summary.opponentElo ? <span className="library-chip" title={L("Elo de l'adversaire", "Opponent's Elo")}>{summary.opponentElo}</span> : null}
-          {summary.cadence ? <span className="library-chip">{summary.cadence}</span> : null}
-          {summary.moves ? <span className="library-chip">{summary.moves} {L('coups', 'moves')}</span> : null}
-          {notes ? <span className="library-chip is-noted" title={L('Tes notes sur cette partie', 'Your notes on this game')}>✎ {notes} {notes > 1 ? L('notes', 'notes') : L('note', 'note')}</span> : null}
+        {/* One grey line: the result in words (colour alone would not tell it), then what is worth knowing about the game. */}
+        <div className="library-meta">
+          <span className="library-meta-result">{outcomeLabel(summary.outcome)}</span>
+          <span>{dayLabel(game.date, fullDate)}</span>
+          {summary.cadence ? <span className="library-meta-extra">{summary.cadence}</span> : null}
+          {summary.moves ? <span className="library-meta-extra">{summary.moves} {L('coups', 'moves')}</span> : null}
+          {summary.ending ? <span>{summary.ending}</span> : null}
+          {notes ? <span className="is-noted" title={L('Tes notes sur cette partie', 'Your notes on this game')}>✎ {notes} {notes > 1 ? L('notes', 'notes') : L('note', 'note')}</span> : null}
         </div>
-        {accuracy !== null && (
-          <span className="library-accuracy" role="img" aria-label={L(`Précision : ${accuracy} %`, `Accuracy: ${accuracy}%`)} title={L(`Précision : ${accuracy} %`, `Accuracy: ${accuracy}%`)}>
-            <Target size={14} aria-hidden="true" /><b>{accuracy} %</b>
-          </span>
-        )}
-        <button
-          type="button"
-          className={`library-open ${analyzed && !selecting && !isAnalyzing ? 'is-open' : ''}${analyzed && selecting && !isAnalyzing ? ' is-toggle' : ''}`}
-          onClick={open}
-          disabled={analysisBusy}
-          title={selecting && !isAnalyzing ? toggleLabel : analyzed ? L("Ouvrir l'analyse", 'Open the analysis') : L('Analyser la partie', 'Analyse the game')}
-          aria-label={
-            isAnalyzing
-              ? L(`Analyse de ${versus} en cours`, `Analysis of ${versus} in progress`)
-              : selecting
-                ? `${toggleLabel} ${versus}`
-                : analyzed
-                ? L(`Ouvrir l'analyse de ${versus}`, `Open the analysis of ${versus}`)
-                : L(`Analyser ${versus}`, `Analyse ${versus}`)
-          }
-        >
-          {isAnalyzing ? (
-            <><span className="button-spinner" aria-hidden="true" />{progress.total > 0 ? `${Math.floor((progress.done / progress.total) * 100)} %` : L('Analyse…', 'Analysing…')}</>
-          ) : selecting ? (
-            <><Check size={13} aria-hidden="true" /><span className="library-open-label">{toggleShort}</span></>
-          ) : analyzed ? (
-            <ChevronRight size={16} aria-hidden="true" />
-          ) : (
-            <><ScanSearch size={13} aria-hidden="true" />{L('Analyser', 'Analyse')}</>
-
-          )}
-        </button>
       </div>
+      {accuracy !== null && (
+        <span className="library-accuracy" role="img" aria-label={L(`Précision : ${accuracy} %`, `Accuracy: ${accuracy}%`)} title={L(`Précision : ${accuracy} %`, `Accuracy: ${accuracy}%`)}>
+          <Target size={14} aria-hidden="true" /><b>{accuracy} %</b>
+        </span>
+      )}
+      <button
+        type="button"
+        className={`library-open ${analyzed && !selecting && !isAnalyzing ? 'is-open' : ''}${analyzed && selecting && !isAnalyzing ? ' is-toggle' : ''}`}
+        onClick={open}
+        disabled={analysisBusy}
+        title={selecting && !isAnalyzing ? toggleLabel : analyzed ? L("Ouvrir l'analyse", 'Open the analysis') : L('Analyser la partie', 'Analyse the game')}
+        aria-label={
+          isAnalyzing
+            ? L(`Analyse de ${versus} en cours`, `Analysis of ${versus} in progress`)
+            : selecting
+              ? `${toggleLabel} ${versus}`
+              : analyzed
+              ? L(`Ouvrir l'analyse de ${versus}`, `Open the analysis of ${versus}`)
+              : L(`Analyser ${versus}`, `Analyse ${versus}`)
+        }
+      >
+        {isAnalyzing ? (
+          <><span className="button-spinner" aria-hidden="true" />{progress.total > 0 ? `${Math.floor((progress.done / progress.total) * 100)} %` : L('Analyse…', 'Analysing…')}</>
+        ) : selecting ? (
+          <><Check size={13} aria-hidden="true" /><span className="library-open-label">{toggleShort}</span></>
+        ) : analyzed ? (
+          <ChevronRight size={16} aria-hidden="true" />
+        ) : (
+          <><ScanSearch size={13} aria-hidden="true" />{L('Analyser', 'Analyse')}</>
+
+        )}
+      </button>
     </article>
   );
 });

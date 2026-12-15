@@ -125,12 +125,11 @@
 .library-month button:hover svg { color: var(--c-text); }
 .library-month small { flex: 0 0 auto; height: 22px; white-space: nowrap; padding: 0 8px; border-radius: var(--radius-pill); background: var(--c-surf3); color: var(--c-text2); font-size: var(--fs-s); font-weight: 700; letter-spacing: 0; line-height: 22px; text-transform: none; font-variant-numeric: tabular-nums; }
 
-/* One game = one row: result chip, opponent, details, date, accuracy, action. Colour only serves the result and the accent. */
+/* One game = one row: thumbnail of the final position, opponent and one grey line, accuracy, action. The result is the coloured edge (and a word in the grey line). One grid at every width: only the sizes change. */
 .library-grid { display: grid; grid-template-columns: 1fr; gap: 6px; padding-bottom: 6px; }
 
-/* One gap everywhere; the free space is shared equally by the player, details, date and accuracy columns (details, date and accuracy centred in theirs), so no hole opens after the player's name. The tick and the result share the first cell. */
-.library-card { --lib-gap: 16px; --lib-lead: calc(22px + var(--lib-gap) + 40px); --rc: var(--c-mut); position: relative; display: grid; grid-template-columns: var(--lib-lead) minmax(140px, 1fr) minmax(176px, 1fr) minmax(48px, 1fr) minmax(60px, 1fr) 100px; align-items: center; gap: 0 var(--lib-gap); min-height: 60px; padding: 8px 12px 8px 14px; overflow: hidden; border: 1px solid var(--c-line); border-radius: var(--app-radius-lg); background: var(--c-surf); cursor: pointer; transition: border-color .14s ease, background-color .14s ease; }
-.library-card::before { display: none; content: ""; position: absolute; inset: 0 auto 0 0; width: 4px; background: var(--rc); }
+.library-card { --rc: var(--c-mut); --thumb: 56px; position: relative; display: grid; grid-template-columns: var(--thumb) minmax(0, 1fr) auto auto; align-items: center; column-gap: 0; min-height: 76px; padding: 10px 14px 10px 20px; overflow: hidden; border: 1px solid var(--c-line); border-radius: var(--app-radius-lg); background: var(--c-surf); cursor: pointer; transition: border-color .14s ease, background-color .14s ease; }
+.library-card::before { content: ""; position: absolute; inset: 0 auto 0 0; width: 4px; background: var(--rc); }
 .library-card.is-win { --rc: var(--lib-win); }
 .library-card.is-loss { --rc: var(--lib-loss); }
 .library-card.is-draw { --rc: var(--c-text2); }
@@ -141,18 +140,19 @@
 .library-card { scroll-margin-block: 96px 120px; }
 .library-card.is-focused { border-color: var(--c-acc); background: var(--c-acc-soft2); box-shadow: 0 0 0 2px var(--c-acc-line); }
 
-.library-card-head,
-.library-card-foot { display: contents; }
-.library-card-head > .library-chip { display: none; }
-.library-row-select { grid-column: 1; grid-row: 1; justify-self: start; }
-.library-mark { grid-column: 1; grid-row: 1; justify-self: end; }
-.library-opponent { grid-column: 2; grid-row: 1; }
-.library-chips { grid-column: 3; grid-row: 1; justify-self: center; }
-.library-card-date { grid-column: 4; justify-self: center; grid-row: 1; justify-self: end; margin: 0; color: var(--c-mut); font-size: var(--fs-s); white-space: nowrap; }
-.library-accuracy { grid-column: 5; grid-row: 1; justify-self: center; }
-.library-open { grid-column: 6; grid-row: 1; justify-self: end; }
+.library-thumb { grid-column: 1; grid-row: 1; justify-self: start; width: var(--thumb); height: var(--thumb); border-radius: var(--app-radius-sm); box-shadow: 0 0 0 1px color-mix(in srgb, var(--c-text) 14%, transparent); }
+.library-thumb-light { fill: var(--board-light); }
+.library-thumb-dark { fill: var(--board-dark); }
+/* Discs in the theme's piece colours, ringed in the piece outline colour so that white stays visible on a light square. */
+.library-thumb-w { fill: var(--pc-w-fill, #93aec5); stroke: var(--pc-outline, #0a1018); stroke-opacity: .75; stroke-width: .1; }
+.library-thumb-b { fill: var(--pc-b-fill, #1a212b); stroke: var(--pc-b-rim, #8fb4d6); stroke-width: .1; }
+.library-opponent { grid-column: 2; grid-row: 1; margin-left: 16px; }
+.library-accuracy { grid-column: 3; grid-row: 1; margin-left: 16px; }
+.library-open { grid-column: 4; grid-row: 1; justify-self: end; margin-left: 12px; }
 
 .library-row-select { display: grid; place-items: center; width: 20px; height: 24px; cursor: pointer; }
+/* On a card the square is a small plate over the thumbnail's corner (the “select all” of the header keeps its own place). */
+.library-card .library-row-select { position: absolute; top: 14px; left: 24px; z-index: 1; width: 24px; border-radius: var(--app-radius-xs); background: color-mix(in srgb, var(--c-bg) 72%, transparent); }
 .library-check { appearance: none; -webkit-appearance: none; display: grid; place-items: center; width: 16px; height: 16px; margin: 0; border: 1.5px solid var(--c-line2); border-radius: var(--app-radius-xs); background: transparent; cursor: pointer; }
 .library-check::after { content: ""; width: 8px; height: 4px; margin-top: -2px; border-bottom: 2px solid var(--c-on-acc); border-left: 2px solid var(--c-on-acc); opacity: 0; transform: rotate(-45deg); }
 .library-check:checked { border-color: var(--c-acc); background: var(--c-acc); }
@@ -163,18 +163,13 @@
 
 /* The cards' squares show on hover: without that, 122 squares would be noisier than the results. */
 @media (hover: hover) {
-  .library-card .library-check { opacity: 0; }
-  .library-card:hover .library-check,
-  .library-card .library-check:checked,
-  .library-card .library-check:focus-visible,
-  .library-list.has-selection .library-card .library-check { opacity: 1; }
+  .library-card .library-row-select { opacity: 0; }
+  .library-card:hover .library-row-select,
+  .library-card .library-row-select:has(.library-check:checked, .library-check:focus-visible),
+  .library-list.has-selection .library-card .library-row-select { opacity: 1; }
 }
 
-.library-mark { display: grid; place-items: center; min-width: 38px; height: 26px; padding: 0 8px; border-radius: var(--app-radius-sm); background: color-mix(in srgb, var(--rc) 15%, transparent); color: color-mix(in srgb, var(--rc) 62%, var(--c-text)); font-size: var(--fs-s); font-weight: 800; font-variant-numeric: tabular-nums; }
-.library-chip { display: inline-flex; align-items: center; height: 22px; padding: 0 8px; border-radius: var(--radius-pill); background: var(--c-surf3); color: var(--c-text2); font-size: var(--fs-s); font-weight: 700; white-space: nowrap; font-variant-numeric: tabular-nums; }
-.library-chip.is-noted { color: var(--c-acc-text); }
-
-.library-opponent { display: grid; gap: 3px; min-width: 0; }
+.library-opponent { display: grid; gap: 4px; min-width: 0; }
 .library-opponent-name { display: flex; align-items: center; gap: 8px; min-width: 0; }
 .library-opponent-name strong { overflow: hidden; color: var(--c-text); font-size: var(--fs-l); font-weight: 700; text-overflow: ellipsis; white-space: nowrap; }
 /* “New” game (analysed, not yet opened in the Review): the Sparkles icon after the name; the wording is its accessible name. */
@@ -182,11 +177,14 @@
 .library-side { flex: 0 0 auto; width: 11px; height: 11px; border: 1.5px solid var(--c-text2); border-radius: 50%; }
 .library-side.is-w { background: #eceff8; }
 .library-side.is-b { background: #0c0d13; }
-.library-row-details { overflow: hidden; color: var(--c-mut); font-size: var(--fs-s); text-overflow: ellipsis; white-space: nowrap; }
-
-.library-chips { display: flex; flex-wrap: nowrap; align-items: center; min-width: 0; overflow: hidden; color: var(--c-text2); font-size: var(--fs-s); white-space: nowrap; }
-.library-chips .library-chip { height: auto; padding: 0; border-radius: 0; background: none; color: inherit; font-size: inherit; font-weight: 600; }
-.library-chips .library-chip + .library-chip::before { content: "·"; margin: 0 7px; color: var(--c-line2); }
+.library-elo { flex: 0 0 auto; color: var(--c-mut); font-size: var(--fs-s); font-weight: 600; font-variant-numeric: tabular-nums; }
+/* The grey line: result, date, cadence, moves, ending, notes. It gives way by the end (ellipsis), never by wrapping. */
+.library-meta { display: flex; min-width: 0; overflow: hidden; color: var(--c-mut); font-size: var(--fs-s); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.library-meta > span { flex: 0 0 auto; }
+.library-meta > span:last-child { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.library-meta > span + span::before { content: "·"; margin: 0 7px; color: var(--c-line2); }
+.library-meta-result { color: color-mix(in srgb, var(--rc) 70%, var(--c-text)); font-weight: 800; }
+.library-meta .is-noted { color: var(--c-acc-text); }
 
 /* Accuracy: a ring, filled to the percentage. */
 .library-accuracy { display: inline-flex; flex: 0 0 auto; align-items: center; justify-content: center; gap: 5px; line-height: 1; }
@@ -235,14 +233,6 @@
 
 @media (max-width: 1000px), (--phone-touch) {
   .library-panel { padding: 18px 18px 0; }
-}
-
-@media (min-width: 561px) and (max-width: 860px) {
-  .library-card { grid-template-columns: var(--lib-lead) minmax(0, 1fr) minmax(48px, .6fr) minmax(60px, .6fr) 100px; }
-  .library-chips { display: none; }
-  .library-card-date { grid-column: 3; }
-  .library-accuracy { grid-column: 4; }
-  .library-open { grid-column: 5; }
 }
 
 @media (max-width: 560px), (--phone-touch) {
@@ -301,31 +291,36 @@
   .library-month button { padding: 8px 0 6px; }
   .library-grid { grid-template-columns: 1fr; gap: 8px; padding-bottom: 4px; }
 
-  .library-card { grid-template-columns: auto minmax(0, 1fr) minmax(0, 1fr) minmax(98px, auto); align-items: center; gap: 0 10px; padding: 10px 10px 10px 16px; border-radius: var(--app-radius-lg); }
-  .library-card::before { display: block; }
-  .library-card-head,
-  .library-card-foot,
-  .library-opponent { display: contents; }
-  .library-mark,
-  .library-card-head > .library-chip,
-  .library-chips { display: none; }
-  /* Second row in three equal thirds: date, ending reason, then the accuracy or the button. */
-  .library-row-select { grid-column: 1; grid-row: 1 / 3; align-self: center; width: 22px; }
-  .library-opponent-name { grid-column: 2 / 4; grid-row: 1; }
-  .library-card-date { grid-column: 2; grid-row: 2; justify-self: start; margin: 0; white-space: nowrap; }
-  .library-row-details { grid-column: 3; grid-row: 2; }
-  .library-accuracy { grid-column: 4; grid-row: 1 / 3; align-self: center; justify-self: start; min-width: 0; }
-  .library-open { grid-column: 4; grid-row: 1 / 3; min-height: 34px; }
-  /* Analysed game: the accuracy keeps its own column, the opening arrow has its own (“ACCURACY” used to slide under the button). */
-  .library-card:has(.library-open.is-open, .library-open.is-toggle) { grid-template-columns: auto minmax(0, 1fr) minmax(0, 1fr) auto 40px; }
-  .library-card:has(.library-open.is-open, .library-open.is-toggle) .library-accuracy { justify-self: end; }
-  .library-open.is-open,
-  .library-open.is-toggle { grid-column: 5; justify-self: end; margin-left: 0; }
-  /* Selecting an analysed game: only the check mark (the label is in aria-label), the accuracy keeps its column. */
+  .library-card { --thumb: 48px; min-height: 68px; padding: 10px 10px 10px 16px; }
+  .library-card .library-row-select { top: 11px; left: 19px; }
+  .library-opponent { margin-left: 12px; }
+  .library-accuracy { margin-left: 8px; }
+  .library-open { margin-left: 8px; }
+  /* The cadence and the number of moves are for the desktop: the phone keeps the result, the date and the ending. */
+  .library-meta-extra { display: none; }
   .library-open.is-toggle { width: 34px; padding: 0; }
   .library-open.is-toggle .library-open-label { display: none; }
   /* Re-analysing an analysed game: the row looks like an unanalysed one, the old accuracy makes room for the progress. */
   .library-card.is-running .library-accuracy { display: none; }
+}
+
+/* Narrow phones (320 px): the name must stay readable, so the opponent's Elo and the accuracy icon give way, and the thumbnail shrinks. */
+@media (max-width: 380px) {
+  .library-card { --thumb: 40px; padding-left: 14px; }
+  .library-card .library-row-select { left: 17px; }
+  .library-opponent { margin-left: 10px; }
+  .library-elo,
+  .library-accuracy svg { display: none; }
+  .library-open.is-open { margin-left: 0; }
+}
+
+/* Games not analysed yet: a quieter row and a ghost “Analyser”. Hover, selection and analysis bring the row back to full strength. */
+.library-card.is-unanalyzed:not(:hover, .is-selected, .is-running, .is-focused) { border-color: color-mix(in srgb, var(--c-line) 55%, transparent); background: color-mix(in srgb, var(--c-surf) 45%, transparent); }
+.library-card.is-unanalyzed:not(:hover, .is-selected, .is-running, .is-focused) .library-thumb { opacity: .7; }
+.library-card.is-unanalyzed .library-opponent-name strong { color: var(--c-text2); font-weight: 600; }
+:root[data-app-scheme="light"] .library-card.is-unanalyzed:not(:hover, .is-selected, .is-running, .is-focused) { box-shadow: none; }
+@media (hover: hover) {
+  .library-card.is-unanalyzed:not(:hover, :focus-within, .is-running) .library-open:not(:focus-visible) { border-color: transparent; }
 }
 
 /* Bulk-actions bar: frosted glass, the content scrolls behind it */
