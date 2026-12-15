@@ -175,6 +175,8 @@
   --rim-hi: color-mix(in srgb, var(--c-surf) 22%, #b3b6ba); --rim-mid: color-mix(in srgb, var(--c-surf) 30%, #5c6064); --rim-lo: color-mix(in srgb, var(--c-surf) 20%, #050505);
   --plate-1: color-mix(in srgb, var(--coach-tint) 6%, color-mix(in srgb, var(--c-surf) 84%, #fff)); --plate-2: color-mix(in srgb, var(--coach-tint) 4%, color-mix(in srgb, var(--c-surf) 40%, #000));
   --bub-edge: color-mix(in srgb, var(--rim-hi) 42%, var(--rim-mid)); --bub-fill: color-mix(in srgb, var(--plate-1) 24%, var(--plate-2));
+  /* Plate colour along the bubble's bottom edge (radial gradient below): the “more below” veil takes it. */
+  --fade-l: color-mix(in srgb, var(--plate-1) 10%, var(--plate-2)); --fade-r: var(--plate-2);
   --bub-halo: color-mix(in srgb, var(--coach-tint) 38%, transparent); --bub-out: rgb(0 0 0 / .75); --bub-in: rgb(0 0 0 / .7); --bub-drop: rgb(0 0 0 / .55);
 }
 :root[data-app-scheme="light"] .coach-message:not(.plain) {

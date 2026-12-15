@@ -96,10 +96,15 @@
 .coach-message.bare .coach-bubble, .coach-message.bare .coach-tail { visibility: hidden; }
 .coach-message.silent .coach-typing i { animation: none; opacity: .4; }
 .coach-bubble { position: relative; min-width: 0; max-width: calc(100% - var(--coach-size) - 12px); padding: 11px 14px 12px; border: 1px solid color-mix(in srgb, var(--coach-tint) 50%, transparent); border-radius: 18px; background: linear-gradient(150deg, color-mix(in srgb, var(--coach-tint) 18%, var(--c-surf)), color-mix(in srgb, var(--coach-tint) 9%, var(--c-surf))); box-shadow: 0 8px 20px rgba(0, 0, 0, .35); color: var(--c-text); font-size: var(--fs-sm); line-height: 1.55; }
+/* Scrolling bubble: transparent track (the system one is a neutral grey, darker than the tinted plate, and shows as a band beside the text). */
+.coach-bubble { scrollbar-color: color-mix(in srgb, var(--c-text2) 55%, transparent) transparent; }
 /* A bubble whose text goes on below (useMoreBelow): the cut line fades out and a chevron says there is more. */
 .coach-bubble > .coach-more-below { display: none; }
 .coach-bubble[data-more] > .coach-more-below { display: block; position: sticky; bottom: 0; order: 3 !important; flex: 0 0 100%; height: 0; margin: 0; padding: 0; }
-.coach-more-below > span { position: absolute; left: calc(-1 * var(--more-side, 0px)); right: calc(-1 * var(--more-side, 0px)); bottom: calc(-1 * var(--more-pad, 0px)); display: flex; justify-content: center; align-items: flex-end; height: 40px; --fade: var(--bub-fill, var(--c-surf)); background: linear-gradient(transparent, color-mix(in srgb, var(--fade) 30%, transparent) 25%, color-mix(in srgb, var(--fade) 68%, transparent) 50%, color-mix(in srgb, var(--fade) 92%, transparent) 68%, var(--fade) 80%); color: var(--c-strong); pointer-events: none; }
+.coach-more-below > span { position: absolute; left: calc(-1 * var(--more-side, 0px)); right: calc(-1 * var(--more-side, 0px)); bottom: calc(-1 * var(--more-pad, 0px)); display: flex; justify-content: center; align-items: flex-end; height: 40px; --fade: var(--bub-fill, var(--c-surf)); color: var(--c-strong); pointer-events: none; }
+/* The veil is the plate's own colour at the bottom edge (--fade-l at the left, --fade-r from 83 % on, see the bubble plate in 08-polish-overrides.css): a flat colour would show as a lighter band against the plate, and as a darker column beside it where the scrollbar is. */
+.coach-more-below > span::before { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, var(--fade-l, var(--fade)), var(--fade-r, var(--fade)) 83%); -webkit-mask-image: linear-gradient(transparent, rgb(0 0 0 / .3) 25%, rgb(0 0 0 / .68) 50%, rgb(0 0 0 / .92) 68%, #000 80%); mask-image: linear-gradient(transparent, rgb(0 0 0 / .3) 25%, rgb(0 0 0 / .68) 50%, rgb(0 0 0 / .92) 68%, #000 80%); }
+.coach-more-below > span > * { position: relative; }
 .coach-bubble p { margin: 0; }
 .coach-bubble strong + p { margin-top: 4px; }
 .coach-rest { visibility: hidden; }
