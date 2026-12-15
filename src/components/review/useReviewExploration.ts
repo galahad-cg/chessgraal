@@ -104,5 +104,5 @@ export function useReviewExploration({ currentMove, currentFen, mainLineCaptured
     setExtended({ at: explorationAfterFen, pv: [...explorationLine.pv.slice(0, explorationReplay.moves.length), ...more] });
     setExplorationPly(explorationReplay.moves.length + 1);
   };
-  return { exploration, explorationPly, setExplorationPly, branchOrigin, explorationLine, explorationAfterFen, explorationReplay, previewPly, previewFen, previewMove, previewArrow, extendExploration };
+  return { exploration, explorationPly, setExplorationPly, branchOrigin, explorationLine, explorationReplay, previewPly, previewFen, previewMove, previewArrow, extendExploration };
 }

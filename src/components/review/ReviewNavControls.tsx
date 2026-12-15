@@ -43,7 +43,6 @@ export default function ReviewNavControls({
   onSelectPly,
   onShowReport,
   onNote,
-  coachCloses,
   onLeave,
 }: {
   moves: ReviewMove[];
@@ -78,8 +77,6 @@ export default function ReviewNavControls({
   /** Mobile: opens the move's note (the desktop note area has no room in the phone's tight layout). */
   /** Mobile: long press on a strip move → note of that move. */
   onNote?: { open: (ply: number) => void; has: (ply: number) => boolean };
-  /** The variation was opened by Galahad: its cross (✕) closes it, the bar's “back” button would be redundant. */
-  coachCloses?: boolean;
   /** “Back to game”: leaves the variation and the exploration. */
   onLeave: () => void;
 }) {
@@ -103,7 +100,7 @@ export default function ReviewNavControls({
       <MoveStripBar
         label={tr("position.explorationMoves")}
         items={explorationStrip}
-        leading={coachCloses ? undefined : lineBack}
+        leading={lineBack}
         previous={previous}
         next={{ disabled: !(explorationPly !== null ? explorationPly < explorationReplayLength : exploration.canRedo) && !canContinue, onStep: () => step(1), repeat: () => step(1, true) }}
       />
@@ -121,7 +118,7 @@ export default function ReviewNavControls({
           canNext={canContinue || (explorationPly !== null ? explorationPly < explorationReplayLength : lineLength !== null ? candidates.ply < lineLength : exploration.canRedo)}
           cueNext={cueNext}
           returnLabel={tr("rv.backToGame")}
-          onReturn={coachCloses ? undefined : onLeave}
+          onReturn={onLeave}
           counter={lineLength !== null ? `${candidates.ply}/${lineLength}` : undefined}
         />
         {guessMode && exploration.moves.length > 0 && !guessValidated && (

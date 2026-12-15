@@ -27,7 +27,6 @@ import { useMoveInput } from "../hooks/useMoveInput";
 import { useSquareAnnotations } from "../hooks/useSquareAnnotations";
 import { ReviewPlayerProfile } from "./board/ReviewPlayerProfile";
 import { capturedPiecesFromFen } from "../lib/captured";
-import { useLineAutoplay } from "../hooks/useLineAutoplay";
 import { useModeSlide } from "../hooks/useModeSlide";
 import KeyCap from "./KeyCap";
 import PopupMenu from "./PopupMenu";
@@ -167,11 +166,7 @@ export default function PositionView({ depth, playBoardSound }: PositionViewProp
   const mobile = useIsMobile();
   const layoutRef = useRef<HTMLElement>(null);
   useModeSlide(layoutRef, !mobile ? "desktop" : view === "catalogue" ? "catalogue" : playing ? "explore" : "edit");
-  // Click on Galahad: the best line (or the one that is open) plays by itself, at the pace of his explanations.
-  const avatarAction = useLineAutoplay({
-    candidates, coachInfo, available: galahad && analysing && playing && fen !== null,
-  });
-  // Variation open (click on a line or on Galahad): as in the Review, no more arrows of the best moves, only the variation's next move.
+  // Variation open (click on a line): as in the Review, no more arrows of the best moves, only the variation's next move.
   const inVariant = candidates.lineFen !== null && candidates.selected !== null;
   /** Phone: it is Galahad who announces the opening (at the head of his bubble), not one more line under the board. */
   const coachShown = galahad && analysing;
@@ -182,8 +177,7 @@ export default function PositionView({ depth, playBoardSound }: PositionViewProp
     [analysing, fen, inVariant, candidates.lines, candidates.extraFrom, bestLines],
   );
   const variantTotal = candidates.selectedLine?.pv.length ?? 0;
-  // Leaving the variation: after a click on Galahad, restores the state from before it was opened; otherwise, a simple return to the position.
-  const leaveVariant = () => { if (avatarAction?.step) avatarAction.onToggle(); else candidates.exitLine(); };
+  const leaveVariant = () => candidates.exitLine();
   // Side to move at the start of the variations: its arrows have its colour (ARROW_COLORS, as in the Review), the opponent's replies have the other.
   const rootSide = (fen ?? START_FEN).split(" ")[1] === "b" ? "b" : "w";
   const lineArrow = inVariant ? nextLineArrow(candidates.selectedLine?.pv, candidates.ply, rootSide) : null;
@@ -361,8 +355,6 @@ export default function PositionView({ depth, playBoardSound }: PositionViewProp
     allowDragging: (editable || playing) && !erasing,
     allowDragOffBoard: !playing,
     showAnimations: (!editable || playing) && boardIsMeasurable("position"),
-    // Click on Galahad: return of the previous move then 1st move of the variation, more gently.
-    ...(avatarAction?.active && candidates.ply <= 1 ? { animationDurationInMs: 380 } : {}),
     squareStyles: mergeSquareStyles(mergeSquareStyles(checkSquareStyles(shownFen), threatSquareStyles(coachInfo?.marks ?? [])), interactionSquareStyles(annotatedSquares, input.selectedSquare, input.legalTargets, input.captureTargets)),
     // Play: grabbing a piece of the side to move shows its legal moves, like a click.
     onPieceDrag: ({ isSparePiece, square }) => { clearAnnotations(); setCopyDrag(editable && pressed.current.alt); if (!isSparePiece && square) input.showLegalMoves(square); },
@@ -681,7 +673,7 @@ export default function PositionView({ depth, playBoardSound }: PositionViewProp
                 {analysing && <CandidateExplorer fen={fen ?? START_FEN} candidates={candidates} onBeforeStart={stepBeforeVariant} onAfterEnd={continueLine} />}
                 {/* Without Galahad: the opening name is written in his place (above the board). */}
                 {openingInSlot && <p className="position-opening position-opening-slot">{gameOpening}</p>}
-                {coachShown && <LifeReactionContext.Provider value={mateReaction}><PositionCoach info={coachInfo} thinking={candidates.loading} idle coachStyle={coachStyle} white={playerColor === "w"} avatarAction={avatarAction} silent={!commentsOpponent && (playedNow !== null || (handFen !== null && handFen === candidates.lineFen))} opening={openingByCoach ? gameOpening : null} tablebase={playedNow ? { fen: playedNow.fenBefore, playedUci: playedNow.uci } : { fen: fen ?? START_FEN }} /></LifeReactionContext.Provider>}
+                {coachShown && <LifeReactionContext.Provider value={mateReaction}><PositionCoach info={coachInfo} thinking={candidates.loading} idle coachStyle={coachStyle} white={playerColor === "w"} silent={!commentsOpponent && (playedNow !== null || (handFen !== null && handFen === candidates.lineFen))} opening={openingByCoach ? gameOpening : null} tablebase={playedNow ? { fen: playedNow.fenBefore, playedUci: playedNow.uci } : { fen: fen ?? START_FEN }} /></LifeReactionContext.Provider>}
                   </>
                 )}
                 </>

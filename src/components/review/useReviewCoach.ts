@@ -1,10 +1,8 @@
 import { useDeferredValue, useEffect, useMemo, useSyncExternalStore } from "react";
-import type { Dispatch, SetStateAction } from "react";
 import { prepareReviewCoach, reviewCoachInput, usePositionCoach } from "../PositionCoach";
 import type { useBoardExploration } from "../../hooks/useBoardExploration";
 import type { useCandidateLines } from "../../hooks/useCandidateLines";
 import { useCalmValue } from "../../hooks/useCalmValue";
-import { useLineAutoplay } from "../../hooks/useLineAutoplay";
 import { isRepeating, subscribeHold } from "../../lib/press";
 import type { ReviewMove } from "../../lib/types";
 
@@ -13,11 +11,9 @@ const COACH_QUIET_MS = 160;
 
 /**
  * Galahad in the Review: what he comments on (open variation, otherwise explored move, otherwise game move),
- * the comment computed off the board's path, the background preparation and the click on his avatar that plays the variation.
+ * the comment computed off the board's path, and the background preparation.
  */
-export function useReviewCoach({ skipMove, guessMasked, index, depth, moves, currentMove, playerColor, candidates, exploration, explorationLine, explorationAfterFen, explorationPly, setExplorationPly, previewPly }: {
-  /** Game move by an opponent (depending on the setting): Galahad only reacts to it (the Review shows his avatar alone): no variations or arrows, the clickable variation on his avatar is cut. Free exploration from that position is still commented. */
-  skipMove: boolean;
+export function useReviewCoach({ guessMasked, index, depth, moves, currentMove, playerColor, candidates, exploration, explorationLine, previewPly }: {
   guessMasked: boolean;
   index: number;
   depth: number;
@@ -27,13 +23,9 @@ export function useReviewCoach({ skipMove, guessMasked, index, depth, moves, cur
   candidates: ReturnType<typeof useCandidateLines>;
   exploration: ReturnType<typeof useBoardExploration>;
   explorationLine: NonNullable<ReturnType<typeof useBoardExploration>["lastMove"]>["evalAfter"] | null;
-  explorationAfterFen: string | undefined;
-  explorationPly: number | null;
-  setExplorationPly: Dispatch<SetStateAction<number | null>>;
   previewPly: number | null;
 }) {
   const lastExplorationMove = exploration.lastMove;
-  const hasExplorationMoves = exploration.moves.length > 0;
   // Galahad comments on the open variation, otherwise the explored move, otherwise the game move.
   const coachInput = useMemo(() => {
     const silent = { fen: "", lines: [], selected: null };
@@ -68,20 +60,5 @@ export function useReviewCoach({ skipMove, guessMasked, index, depth, moves, cur
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [moves, depth, playerColor]);
 
-  // Click on Galahad: the first move of the variation is played, the rest is browsed with the ‹ › arrows; the cross closes it.
-  // In free exploration, the variation is that of the explored move (what Galahad comments on), not those of the game position.
-  const explorationSource = useMemo(() => ({
-    lines: explorationLine ? [explorationLine] : [],
-    selected: explorationPly === null ? null : 0,
-    ply: explorationPly ?? 0,
-    fen: explorationAfterFen ?? "",
-    pendingIndex: null,
-    rootShown: true,
-    showLine: (_index: number, ply: number) => setExplorationPly(ply),
-    returnTo: (index: number | null, ply: number) => setExplorationPly(index === null ? null : ply),
-  }), [explorationLine, explorationPly, explorationAfterFen, setExplorationPly]);
-  const avatarAction = useLineAutoplay({
-    candidates: hasExplorationMoves && candidates.selected === null ? explorationSource : candidates, coachInfo, available: Boolean(currentMove) && !skipMove && !guessMasked,
-  });
-  return { coachInfo, coachScrubbing, coachFresh, avatarAction };
+  return { coachInfo, coachScrubbing, coachFresh };
 }
