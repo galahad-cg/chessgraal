@@ -549,6 +549,7 @@ export const fr = {
   "rv.exportSuffix": "analyse",
   "rv.leftTheory": "sortie de la théorie connue au coup {move} {san}, jouée par {name}.",
   "rv.moveBreakdown": "Répartition des coups",
+  "rv.openFirstMove": "Ouvrir le premier coup de {name}",
   "rv.analysedAtDepth": "Analysé à la profondeur {depth}",
   "rv.analysisDepth": "Analyse prof. {depth}",
   "rv.classification": "Classification",

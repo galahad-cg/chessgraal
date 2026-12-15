@@ -22,6 +22,8 @@ type ReviewSummaryProps = {
   chart?: ReactNode;
   /** Depth of the analysis (absent from old analyses: nothing is shown). */
   depth?: number;
+  /** A count of the table was activated: opens the game on the first move of that side and class. */
+  onSelectMove?: (ply: number) => void;
 };
 
 const CLASS_ORDER: DisplayClass[] = ["brilliant", "great", "book", "best", "excellent", "good", "inaccuracy", "miss", "mistake", "blunder"];
@@ -31,11 +33,13 @@ const OPTIONAL_CLASSES: DisplayClass[] = ["brilliant", "great", "book"];
 type SideStats = {
   losses: number[];
   counts: Partial<Record<DisplayClass, number>>;
+  /** Half-move (`ply`) of the first move of each class. */
+  firstPly: Partial<Record<DisplayClass, number>>;
   phaseLosses: Record<GamePhase, number[]>;
 };
 
 function emptySide(): SideStats {
-  return { losses: [], counts: {}, phaseLosses: { opening: [], middlegame: [], endgame: [] } };
+  return { losses: [], counts: {}, firstPly: {}, phaseLosses: { opening: [], middlegame: [], endgame: [] } };
 }
 
 /** Percentage suffix: “92.3 %” in French, “92.3%” in English. */
@@ -55,6 +59,7 @@ export default function ReviewSummary({
   tacticalCount,
   chart,
   depth,
+  onSelectMove,
 }: ReviewSummaryProps) {
   const opening = useOpeningMatch(moves);
   const lastTheoryPly = opening?.lastTheoryPly ?? 0;
@@ -70,6 +75,7 @@ export default function ReviewSummary({
       side.losses.push(loss);
       const shown = displayClassification(move, move.ply <= lastTheoryPly);
       side.counts[shown] = (side.counts[shown] ?? 0) + 1;
+      side.firstPly[shown] ??= move.ply;
       side.phaseLosses[phases[i]].push(loss);
       const range = ranges[phases[i]];
       ranges[phases[i]] = range ? { from: range.from, to: move.moveNumber } : { from: move.moveNumber, to: move.moveNumber };
@@ -108,6 +114,18 @@ export default function ReviewSummary({
   /** Thin gauge under the accuracy: fills when the summary opens. */
   const accuracyMeter = (value: number) => <span className="accuracy-meter" aria-hidden="true"><span style={{ width: `${Math.max(0, Math.min(100, value))}%` }} /></span>;
 
+  /** Count of a class: a button that opens the first such move of that player. */
+  const countCell = (side: Side, classification: DisplayClass) => {
+    const count = stats.bySide[side].counts[classification] ?? 0;
+    const ply = stats.bySide[side].firstPly[classification];
+    if (!onSelectMove || ply === undefined) return count;
+    return (
+      <button type="button" className="summary-count" title={tr("rv.openFirstMove", { name: names[side] })} onClick={() => onSelectMove(ply)}>
+        {count}
+      </button>
+    );
+  };
+
   const classTable = (
     <table className="summary-table summary-class-table" aria-label={tr("rv.moveBreakdown")}>
         <thead>
@@ -131,9 +149,9 @@ export default function ReviewSummary({
           {visibleClasses.map((classification) => (
             <tr key={classification}>
               <th scope="row">{classificationLabel(classification)}</th>
-              <td style={{ color: `var(--cls-${classification})` }}>{stats.bySide[sides[0]].counts[classification] ?? 0}</td>
+              <td className={onSelectMove ? "has-link" : undefined} style={{ color: `var(--cls-${classification})` }}>{countCell(sides[0], classification)}</td>
               <td className="summary-dot-cell"><span className={`classification-dot ${classification}`} aria-hidden="true" /></td>
-              <td style={{ color: `var(--cls-${classification})` }}>{stats.bySide[sides[1]].counts[classification] ?? 0}</td>
+              <td className={onSelectMove ? "has-link" : undefined} style={{ color: `var(--cls-${classification})` }}>{countCell(sides[1], classification)}</td>
             </tr>
           ))}
         </tbody>
