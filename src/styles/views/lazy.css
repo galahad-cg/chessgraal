@@ -490,6 +490,8 @@ body.arrow-dragging [data-piece][style*="grabbing"] { opacity: 0 !important; }
 .review-setting-row strong{font-size: var(--fs-m)}
 
 .review-setting-row small{color:var(--c-text2);line-height:1.45}
+.setting-note{display:flex;flex-direction:column;gap:5px}
+.setting-note ol{margin:0;padding-left:20px;font-size:smaller;color:var(--c-text2);line-height:1.45}
 
 .review-setting-row input{accent-color:var(--c-acc-hover);width:18px;height:18px;flex-shrink:0}
 
@@ -1000,7 +1002,7 @@ body.arrow-dragging [data-piece][style*="grabbing"] { opacity: 0 !important; }
 .game-settings-panel { width:100%; max-height:none; padding:clamp(20px,4vw,32px); border-color:var(--app-border); border-radius:var(--app-radius-lg); background:var(--app-surface); color:var(--app-text); box-shadow:none; }
 .game-settings-panel>p { color:var(--app-muted); }
 .game-settings-panel .review-setting-row { border-color:var(--app-border); }
-.game-settings-panel .review-setting-row small { color:var(--app-muted); }
+.game-settings-panel .review-setting-row small, .game-settings-panel .setting-note ol { color:var(--app-muted); }
 .game-settings-panel .review-setting-row input { accent-color:var(--app-green); }
 @media (max-width: 1000px), (--phone-touch) {
  .training-workspace { grid-template-columns:minmax(300px,1.2fr) minmax(280px,.8fr); gap:12px; }

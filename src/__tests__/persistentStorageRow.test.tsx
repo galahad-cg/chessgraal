@@ -41,6 +41,7 @@ describe("PersistentStorageRow", () => {
     render(<PersistentStorageRow />);
     fireEvent.click(await screen.findByRole("button", { name: /Activer|Enable/ }));
     await waitFor(() => expect(screen.getByRole("note")).toHaveTextContent(/Ctrl\+I/));
+    expect(screen.getAllByRole("listitem")).toHaveLength(3);
   });
 
   it("passe à protégé quand le navigateur accepte", async () => {
