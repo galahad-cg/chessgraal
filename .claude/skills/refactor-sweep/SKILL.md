@@ -1,9 +1,9 @@
 ---
 name: refactor-sweep
-description: Periodic whole-project clean-up of Chessgraal. Runs simplify, code-review --fix, splits oversized files into components and hooks, removes duplication (DRY) and applies best practices, without changing behaviour or looks. Use when the user asks for a refactor, a clean-up, a simplify or code-review --fix of the whole project, to split big files, to reuse components, or to "make the code as clean as possible".
+description: Periodic whole-project clean-up of Chessgraal. Runs simplify, code-review --fix, splits oversized files into components and hooks, removes duplication (DRY) and applies best practices, without changing behaviour or looks. Use when the user types `psr` (their shortcut for "Proceed Simplify and Review": the whole sweep, not only simplify and review), or asks for a refactor, a clean-up, a simplify or code-review --fix of the whole project, to split big files, to reuse components, or to "make the code as clean as possible".
 ---
 
-A sweep changes structure, never behaviour or appearance. It is run every week or two, often with a limited quota: work in passes, each one finished, verified and committed, so that stopping at any point leaves a clean repository. Start it from an empty context (`/clear` in the thread); this skill carries the method.
+`psr` means this whole skill, from the baseline to the final report. A sweep changes structure, never behaviour or appearance. It is run every week or two, often with a limited quota: work in passes, each one finished, verified and committed, so that stopping at any point leaves a clean repository. Start it from an empty context (`/clear` in the thread); this skill carries the method.
 
 ## 0. Ground rules (from CLAUDE.md, restated because a sweep breaks them easily)
 - Work in a worktree, never in the main folder. Already in one (the usual case for the Deep thread): stay in it, and start with `git fetch origin && git rebase origin/dev` so the sweep begins on the latest `dev`. Otherwise create one (`git worktree add -b wt/sweep ../Chessgraal-worktrees/sweep origin/dev`). End of the sweep: commit, `git fetch origin`, `git rebase origin/dev`, verify, `git push origin HEAD:dev`, then clean up as CLAUDE.md says.
