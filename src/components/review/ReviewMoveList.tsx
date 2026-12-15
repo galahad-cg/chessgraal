@@ -16,6 +16,7 @@ export default function ReviewMoveList({
   shownClass,
   noted,
   onSelect,
+  onLeave,
 }: {
   moves: ReviewMove[];
   index: number;
@@ -28,6 +29,8 @@ export default function ReviewMoveList({
   /** Half-moves that carry a personal note. */
   noted?: Set<number>;
   onSelect: (ply: number) => void;
+  /** Leaves the current variation (right click on its row). */
+  onLeave?: () => void;
 }) {
   useI18n(); // rewrites the placeholder when the language changes
   if (masked) {
@@ -39,5 +42,5 @@ export default function ReviewMoveList({
   }
   const cell = (move: ReviewMove | undefined): MoveCell | null => move ? { ply: move.ply, san: move.san, cls: shownClass(move), noted: noted?.has(move.ply) ?? false } : null;
   const rows = Array.from({ length: Math.ceil(moves.length / 2) }, (_, row) => ({ number: row + 1, white: cell(moves[row * 2]), black: cell(moves[row * 2 + 1]) }));
-  return <MoveTable rows={rows} index={index} trail={variationTrail} scrollKey={tab} onSelect={onSelect} />;
+  return <MoveTable rows={rows} index={index} trail={variationTrail} scrollKey={tab} onSelect={onSelect} onLeave={onLeave} />;
 }

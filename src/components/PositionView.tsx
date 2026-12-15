@@ -27,7 +27,6 @@ import { useMoveInput } from "../hooks/useMoveInput";
 import { useSquareAnnotations } from "../hooks/useSquareAnnotations";
 import { ReviewPlayerProfile } from "./board/ReviewPlayerProfile";
 import { capturedPiecesFromFen } from "../lib/captured";
-import { useLineAutoplay } from "../hooks/useLineAutoplay";
 import { useModeSlide } from "../hooks/useModeSlide";
 import KeyCap from "./KeyCap";
 import PopupMenu from "./PopupMenu";
@@ -69,7 +68,7 @@ const session = positionSession;
 
 /** Editor and Stockfish analysis of an isolated position: pieces placed by hand or pasted FEN, three best variations. */
 export default function PositionView({ depth, playBoardSound }: PositionViewProps) {
-  const { showTips, coachStyle, pieceTheme, bestLines, opponentMoves: commentsOpponent } = useSettings();
+  const { coachStyle, pieceTheme, bestLines, opponentMoves: commentsOpponent } = useSettings();
   const { t, language } = useI18n();
   const [text, setText] = useState(session.text);
   const [flipped, setFlipped] = useState(session.flipped);
@@ -167,11 +166,7 @@ export default function PositionView({ depth, playBoardSound }: PositionViewProp
   const mobile = useIsMobile();
   const layoutRef = useRef<HTMLElement>(null);
   useModeSlide(layoutRef, !mobile ? "desktop" : view === "catalogue" ? "catalogue" : playing ? "explore" : "edit");
-  // Click on Galahad: the best line (or the one that is open) plays by itself, at the pace of his explanations.
-  const avatarAction = useLineAutoplay({
-    candidates, coachInfo, available: galahad && analysing && playing && fen !== null,
-  });
-  // Variation open (click on a line or on Galahad): as in the Review, no more arrows of the best moves, only the variation's next move.
+  // Variation open (click on a line): as in the Review, no more arrows of the best moves, only the variation's next move.
   const inVariant = candidates.lineFen !== null && candidates.selected !== null;
   /** Phone: it is Galahad who announces the opening (at the head of his bubble), not one more line under the board. */
   const coachShown = galahad && analysing;
@@ -181,9 +176,11 @@ export default function PositionView({ depth, playBoardSound }: PositionViewProp
     () => (analysing && fen && !inVariant ? candidates.lines.slice(0, Math.min(bestLines, candidates.extraFrom)).flatMap((line, rank) => (line.pv[0] ? [{ uci: line.pv[0], rank }] : [])) : []),
     [analysing, fen, inVariant, candidates.lines, candidates.extraFrom, bestLines],
   );
+  // Hovering a variation card always shows its first move, including a line beyond the arrows' count.
+  const hoveredUci = candidates.hovered !== null && !inVariant && analysing ? candidates.lines[candidates.hovered]?.pv[0] : undefined;
+  const hoverArrow = hoveredUci && candidates.hovered !== null && !rootArrows.some((arrow) => arrow.uci === hoveredUci) ? { uci: hoveredUci, rank: candidates.hovered } : null;
   const variantTotal = candidates.selectedLine?.pv.length ?? 0;
-  // Leaving the variation: after a click on Galahad, restores the state from before it was opened; otherwise, a simple return to the position.
-  const leaveVariant = () => { if (avatarAction?.step) avatarAction.onToggle(); else candidates.exitLine(); };
+  const leaveVariant = () => candidates.exitLine();
   // Side to move at the start of the variations: its arrows have its colour (ARROW_COLORS, as in the Review), the opponent's replies have the other.
   const rootSide = (fen ?? START_FEN).split(" ")[1] === "b" ? "b" : "w";
   const lineArrow = inVariant ? nextLineArrow(candidates.selectedLine?.pv, candidates.ply, rootSide) : null;
@@ -361,8 +358,6 @@ export default function PositionView({ depth, playBoardSound }: PositionViewProp
     allowDragging: (editable || playing) && !erasing,
     allowDragOffBoard: !playing,
     showAnimations: (!editable || playing) && boardIsMeasurable("position"),
-    // Click on Galahad: return of the previous move then 1st move of the variation, more gently.
-    ...(avatarAction?.active && candidates.ply <= 1 ? { animationDurationInMs: 380 } : {}),
     squareStyles: mergeSquareStyles(mergeSquareStyles(checkSquareStyles(shownFen), threatSquareStyles(coachInfo?.marks ?? [])), interactionSquareStyles(annotatedSquares, input.selectedSquare, input.legalTargets, input.captureTargets)),
     // Play: grabbing a piece of the side to move shows its legal moves, like a click.
     onPieceDrag: ({ isSparePiece, square }) => { clearAnnotations(); setCopyDrag(editable && pressed.current.alt); if (!isSparePiece && square) input.showLegalMoves(square); },
@@ -562,6 +557,7 @@ export default function PositionView({ depth, playBoardSound }: PositionViewProp
             <>
               <Chessboard />
               {rootArrows.length > 0 && <BestMovesArrows orientation={orientation} highlightedRank={candidates.hovered} color={ARROW_COLORS[rootSide]} arrows={rootArrows} />}
+              {hoverArrow && <BestMovesArrows orientation={orientation} highlightedRank={hoverArrow.rank} color={ARROW_COLORS[rootSide]} arrows={[hoverArrow]} />}
               {lineArrow && <BestMovesArrows orientation={orientation} highlightedRank={null} color={ARROW_COLORS[lineArrow.side]} arrows={[{ uci: lineArrow.uci, rank: 0 }]} />}
               {lineEndMoves.length > 0 && <BestMovesArrows orientation={orientation} highlightedRank={null} color={ARROW_COLORS[lineEndSide]} arrows={lineEndMoves.map((uci, rank) => ({ uci, rank }))} />}
               {coachInfo?.moveUci && rootArrows.length === 0 && !inVariant &&<BestMovesArrows orientation={orientation} highlightedRank={null} color={ARROW_COLORS[rootSide]} arrows={[{ uci: coachInfo.moveUci, rank: 0 }]} />}
@@ -626,6 +622,7 @@ export default function PositionView({ depth, playBoardSound }: PositionViewProp
                           index={candidates.ply}
                           onJump={(ply) => candidates.showLine(candidates.selected!, ply)}
                           hideOpening={mobile}
+                          onLeave={leaveVariant}
                           bar={mobile ? {
                             leading: menu,
                             previous: { disabled: !canVariantBack, onStep: variantBack, repeat: () => variantStepRef.current(-1) },
@@ -670,9 +667,9 @@ export default function PositionView({ depth, playBoardSound }: PositionViewProp
                   {tool === ERASE_TOOL ? t("position.hintErase") : toolLetter ? t("position.hintPlace") : t("position.hintChoose")}
                 </p>
                 {"error" in parsed && <p className="import-feedback is-error" role="alert">{parsed.error}</p>}
-                {showTips && <p className="key-hint" role="note" aria-label={t("position.tipRingLabel")}><KeyCap>P</KeyCap>{t("position.tipRing")}</p>}
-                {showTips && <p className="key-hint" role="note"><KeyCap>{ALT_KEY}</KeyCap>{t("position.tipCopy")}</p>}
-                {showTips && <p className="key-hint" role="note"><KeyCap>{CTRL_KEY}</KeyCap>{t("position.tipRepose")}</p>}
+                <p className="key-hint" role="note" aria-label={t("position.tipRingLabel")}><KeyCap>P</KeyCap>{t("position.tipRing")}</p>
+                <p className="key-hint" role="note"><KeyCap>{ALT_KEY}</KeyCap>{t("position.tipCopy")}</p>
+                <p className="key-hint" role="note"><KeyCap>{CTRL_KEY}</KeyCap>{t("position.tipRepose")}</p>
                   </>
                 )}
                 {playing && (
@@ -680,7 +677,7 @@ export default function PositionView({ depth, playBoardSound }: PositionViewProp
                 {analysing && <CandidateExplorer fen={fen ?? START_FEN} candidates={candidates} onBeforeStart={stepBeforeVariant} onAfterEnd={continueLine} />}
                 {/* Without Galahad: the opening name is written in his place (above the board). */}
                 {openingInSlot && <p className="position-opening position-opening-slot">{gameOpening}</p>}
-                {coachShown && <LifeReactionContext.Provider value={mateReaction}><PositionCoach info={coachInfo} thinking={candidates.loading} idle coachStyle={coachStyle} white={playerColor === "w"} avatarAction={avatarAction} silent={!commentsOpponent && (playedNow !== null || (handFen !== null && handFen === candidates.lineFen))} opening={openingByCoach ? gameOpening : null} tablebase={playedNow ? { fen: playedNow.fenBefore, playedUci: playedNow.uci } : { fen: fen ?? START_FEN }} /></LifeReactionContext.Provider>}
+                {coachShown && <LifeReactionContext.Provider value={mateReaction}><PositionCoach info={coachInfo} thinking={candidates.loading} idle coachStyle={coachStyle} white={playerColor === "w"} silent={!commentsOpponent && (playedNow !== null || (handFen !== null && handFen === candidates.lineFen))} opening={openingByCoach ? gameOpening : null} tablebase={playedNow ? { fen: playedNow.fenBefore, playedUci: playedNow.uci } : { fen: fen ?? START_FEN }} /></LifeReactionContext.Provider>}
                   </>
                 )}
                 </>

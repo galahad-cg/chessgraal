@@ -35,8 +35,6 @@ export type ReviewSettings = {
   /** Last move’s from/to squares coloured on every board. */
   lastMoveHighlight: boolean;
   showBoardSounds: boolean;
-  /** Keyboard tips displayed under the variations and in the position editor. */
-  showTips: boolean;
   pieceTheme: BoardPieceTheme;
   coachStyle: CoachStyle;
   /** Galahad reads his bubbles aloud (the browser's speech synthesis). */
@@ -44,8 +42,6 @@ export type ReviewSettings = {
   /** Review: Galahad, the best-move arrows and the variations also follow the opponent's moves. Unticked, they cover only the player's moves (the red arrows stay). */
   opponentMoves: boolean;
   appTheme: AppTheme;
-  /** Phone: evaluation bar to the left of the board (vertical) or at the very top of the screen (horizontal). */
-  evalBarPosition: "left" | "top";
   /** Evaluation bar displayed (Review, exercises, Position); unticked, it disappears everywhere. */
   showEvalBar: boolean;
   /** Phone: Review in “Hide the moves” mode (on a large screen, the button stays in the page). */
@@ -63,13 +59,11 @@ const DEFAULT_SETTINGS: ReviewSettings = {
   showArrows: true,
   lastMoveHighlight: true,
   showBoardSounds: true,
-  showTips: true,
   pieceTheme: "excalibur",
   coachStyle: "cyber",
   coachVoice: true,
   opponentMoves: true,
   appTheme: "sienne",
-  evalBarPosition: "top",
   showEvalBar: true,
   hideMoves: false,
   bestLines: 3,
@@ -100,14 +94,12 @@ export function loadReviewSettings(): ReviewSettings {
   return {
     lastMoveHighlight: typeof saved.lastMoveHighlight === "boolean" ? saved.lastMoveHighlight : DEFAULT_SETTINGS.lastMoveHighlight,
     showBoardSounds: typeof saved.showBoardSounds === "boolean" ? saved.showBoardSounds : DEFAULT_SETTINGS.showBoardSounds,
-    showTips: typeof saved.showTips === "boolean" ? saved.showTips : DEFAULT_SETTINGS.showTips,
     pieceTheme: isBoardPieceTheme(pieceTheme) ? pieceTheme : DEFAULT_SETTINGS.pieceTheme,
     showArrows: typeof saved.showArrows === "boolean" ? saved.showArrows : DEFAULT_SETTINGS.showArrows,
     coachStyle: isCoachStyle(coachStyle) ? coachStyle : DEFAULT_SETTINGS.coachStyle,
     coachVoice: typeof saved.coachVoice === "boolean" ? saved.coachVoice : DEFAULT_SETTINGS.coachVoice,
     opponentMoves: typeof saved.opponentMoves === "boolean" ? saved.opponentMoves : DEFAULT_SETTINGS.opponentMoves,
     appTheme: isAppTheme(appTheme) ? appTheme : DEFAULT_SETTINGS.appTheme,
-    evalBarPosition: saved.evalBarPosition === "left" ? "left" : "top",
     showEvalBar: typeof saved.showEvalBar === "boolean" ? saved.showEvalBar : DEFAULT_SETTINGS.showEvalBar,
     hideMoves: typeof saved.hideMoves === "boolean" ? saved.hideMoves : DEFAULT_SETTINGS.hideMoves,
     bestLines: saved.bestLines === 1 || saved.bestLines === 2 || saved.bestLines === 3 || saved.bestLines === 4 || saved.bestLines === 5 ? saved.bestLines : defaultBestLines(),
