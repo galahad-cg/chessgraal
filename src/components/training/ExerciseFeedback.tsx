@@ -177,7 +177,7 @@ function RobotFrame({ children }: { children: (shapeClip: string) => ReactNode }
 }
 
 /** Robot knights' eye: looks away at random intervals (pivot simulated by a compression in width) and blinks at random intervals (sometimes twice in a row). */
-function RobotEye({ children, range = 0.9, symmetric = false, roaming = true }: { children: ReactNode; range?: number; symmetric?: boolean; roaming?: boolean }) {
+function RobotEye({ children, range = 0.9, symmetric = false, roaming = true, pivot = [16, 16] }: { children: ReactNode; range?: number; symmetric?: boolean; roaming?: boolean; pivot?: readonly [number, number] }) {
   const [gaze, setGaze] = useState({ x: 0, y: 0 });
   useEffect(() => {
     if (!roaming || prefersReducedMotion()) return;
@@ -206,11 +206,16 @@ function RobotEye({ children, range = 0.9, symmetric = false, roaming = true }: 
     schedule();
     return () => timers.forEach(window.clearTimeout);
   }, []);
-  const style = { transform: `translate(${(gaze.x * range).toFixed(2)}px, ${(gaze.y * range).toFixed(2)}px) scale(${(1 - Math.abs(gaze.x) * 0.5).toFixed(2)}, 1)` };
-  return <g className="coach-robot-look" style={style}><g className="coach-robot-blink" style={{ transform: `scale(1, ${blink ? 0.04 : 1})` }}>{children}</g></g>;
+  const [px, py] = pivot;
+  // Scales around the eye's own point (see `.coach-robot-look`), never around the box of the group.
+  const around = (sx: number, sy: number) => `translate(${px}px, ${py}px) scale(${sx}, ${sy}) translate(${-px}px, ${-py}px)`;
+  const style = { "--eye-x": `${px}px`, "--eye-y": `${py}px`, transform: `translate(${(gaze.x * range).toFixed(2)}px, ${(gaze.y * range).toFixed(2)}px) ${around(+(1 - Math.abs(gaze.x) * 0.5).toFixed(2), 1)}` } as CSSProperties;
+  return <g className="coach-robot-look" style={style}><g className="coach-robot-blink" style={{ transform: around(1, blink ? 0.04 : 1) }}>{children}</g></g>;
 }
 
 const KNIGHT_EYE = "M9.9 16.2L12.4 13.1 18 14 16.9 15.8 12.1 16.3Z";
+/** Centre of the knight's eye (middle of its box), the fixed pivot of the blink and of the gaze. */
+const KNIGHT_EYE_PIVOT = [13.95, 14.7] as const;
 
 /** “Cyber” robot knight: the board's knight in the player's colour, only the eye stays Galahad's. */
 function CoachCyberAvatar({ white = false }: { white?: boolean }) {
@@ -226,7 +231,7 @@ function CoachCyberAvatar({ white = false }: { white?: boolean }) {
       <path d={shape.shade} style={{ stroke: c("shade"), strokeWidth: "var(--pc-shade-w, 2.4)" }} />
       <path d={shape.shine} style={{ stroke: c("shine"), strokeWidth: "var(--pc-shine-w, 1.8)" }} />
       <path d={shape.details} style={{ stroke: c("detail") }} strokeWidth=".8" />
-      <RobotEye roaming={false}><path className="coach-knight-eye" d={KNIGHT_EYE} /></RobotEye>
+      <RobotEye roaming={false} pivot={KNIGHT_EYE_PIVOT}><path className="coach-knight-eye" d={KNIGHT_EYE} /></RobotEye>
       {/* Mate suffered: the eye turns into a cross (displayed by the CSS only in that state). */}
       <path className="coach-ko" d="M11.5 12.7L16.5 16.7M16.5 12.7L11.5 16.7" strokeWidth="1.6" />
       <path className="coach-mouth" d="M11.8 18.9L6.2 18.9 7.5 20.7Z" />
