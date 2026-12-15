@@ -1755,7 +1755,7 @@ details.settings-column[open]::details-content { block-size: auto; }
   .exercise-panel-workspace .training-inspector:has(.drill-session) :is(.inspector-tabs, [role="tablist"]) { display: none; }
   /* No scrollbar gutter in the exercise panel (it still scrolls): it would take 10 px on the right and make the bubble narrower than in Review and Position. */
   .exercise-panel-workspace:not(.training-home) .training-inspector-content { scrollbar-gutter: auto; scrollbar-width: none; }
-  .exercise-panel-workspace:not(.training-home) .training-inspector .inspector-session, .exercise-panel-workspace .training-inspector:has(.drill-session) .inspector-session { position: absolute; z-index: 1; top: 0; left: 14px; right: 14px; height: 49px; display: flex; flex-direction: row; align-items: center; gap: 12px; width: auto; margin: 0; pointer-events: none; }
+  .exercise-panel-workspace:not(.training-home) .training-inspector .inspector-session, .exercise-panel-workspace .training-inspector:has(.drill-session) .inspector-session { position: absolute; z-index: 1; top: 0; left: 14px; right: 14px; height: 49px; display: flex; flex-direction: row; align-items: center; gap: 12px; width: auto; margin: 0; background: none; pointer-events: none; }
 }
 /* “Exercise N/M” and its gauge on one row, same look on phone and computer: plain muted text, a secondary piece of information. */
 .exercise-panel-workspace .training-inspector .inspector-session > div:first-child { flex: 0 1 auto; min-width: 0; }
