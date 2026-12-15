@@ -1364,6 +1364,8 @@ details.settings-column[open]::details-content { block-size: auto; }
   .review-live-inspector .candidate-fold { display: flex; align-items: center; gap: 6px; width: 100%; padding: 4px 0; border: 0; background: none; color: var(--c-text2); font-size: var(--fs-s); font-weight: 700; cursor: pointer; }
   .review-live-inspector .candidate-fold:hover:not(:disabled) { color: var(--c-text); }
   .review-live-inspector .candidate-fold:disabled { cursor: default; }
+  /* Depth reached by the search still running: it counts up, then goes once the verdict is final. */
+  .candidate-depth { margin-left: auto; font-weight: 600; font-variant-numeric: tabular-nums; color: var(--c-mut); }
   /* Same place as in Position: Galahad right under the tabs, before the controls (Games) or the exercise buttons (Training). */
   .review-layout:not(.position-layout) .review-live-inspector { overflow-y: auto; scrollbar-width: thin; }
   .review-layout:not(.position-layout) .review-live-inspector > .review-inspector-bar { order: -3; }

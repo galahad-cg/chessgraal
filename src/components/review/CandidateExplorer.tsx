@@ -64,7 +64,7 @@ function readOpen(): boolean {
 export default function CandidateExplorer({ fen, candidates, playedUci = null, playedClass = null, idle = false, ranked = false, onBeforeStart, onAfterEnd }: CandidateExplorerProps) {
   // The engine gives scores from the point of view of the side that is playing; they are shown from White's point of view, like the evaluation bar (lichess, chess.com): +4.86 here is +4.86 on the bar.
   const whiteSign = fen.split(" ")[1] === "b" ? -1 : 1;
-  const { lines, count, loading, error, retry, selected, selectedLine, ply, showLine, exitLine, setHovered, extraFrom, pendingIndex, evaluating } = candidates;
+  const { lines, count, loading, searchProgress, error, retry, selected, selectedLine, ply, showLine, exitLine, setHovered, extraFrom, pendingIndex, evaluating } = candidates;
   /** Line waiting for the engine: skeleton in the place it will take (same height, no jump in the list). */
   const skeletonRow = (rank: number) => (
     <div className="candidate-item candidate-skeleton" key={`sk${rank}`} aria-hidden="true">
@@ -137,10 +137,12 @@ export default function CandidateExplorer({ fen, candidates, playedUci = null, p
   };
 
   return (
-    <section className={`candidate-explorer${unfolded ? "" : " is-folded"}${idle ? " is-idle" : ""}`} aria-label={tr("rv.compareLines")}>
+    <section className={`candidate-explorer${unfolded ? "" : " is-folded"}${idle ? " is-idle" : ""}`} aria-label={tr("rv.compareLines")} aria-busy={searchProgress ? true : undefined}>
       <button type="button" className="candidate-fold" aria-expanded={unfolded} onClick={toggle} disabled={selected !== null && !open}>
         {unfolded ? <ChevronDown size={14} aria-hidden="true" /> : <ChevronRight size={14} aria-hidden="true" />}
         {tr("rv.stockfishLines")}
+        {/* Desktop only (the fold title is): the search takes seconds there, a second on a phone. */}
+        {searchProgress && <span className="candidate-depth" aria-hidden="true">{searchProgress.depth}/{searchProgress.target}</span>}
       </button>
       {error && <p className="candidate-error" role="alert">{error} <button type="button" className="secondary-button" onClick={retry}><RotateCcw size={16} aria-hidden="true" />{tr("rv.retry")}</button></p>}
       {lines.length === 0 && (idle || !error) && (

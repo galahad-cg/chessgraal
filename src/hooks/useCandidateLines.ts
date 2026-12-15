@@ -427,6 +427,10 @@ export function useCandidateLines({ fen, depth, enabled, resetKey, autoSelect = 
     /** Number of lines requested from the engine (settings): used to reserve room for those not yet computed. */
     count,
     loading,
+    /** Depth reached so far by a search still running (the lines shown may yet change) against the depth asked for; undefined once the verdict is final. */
+    searchProgress: computed.partial && computed.key === currentKey && computed.lines.length > 0
+      ? { depth: Math.min(depth, ...computed.lines.map((line) => line.depth)), target: depth }
+      : undefined,
     error,
     retry: () => setRetryCount((count) => count + 1),
     selected,
