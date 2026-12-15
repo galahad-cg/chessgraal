@@ -148,6 +148,7 @@ function TrainingCenter({ active = true, sessionRequest = null, onOpenGame, onBa
   const [sessionName, setSessionName] = useState<string | null>(null);
   /** Session of problems, endgames or repertoire (and not of your mistakes): no line about the daily goal nor comment at the end. */
   const [sessionBank, setSessionBank] = useState(false);
+  const [starting, setStarting] = useState(false);
   const [sessionActive, setSessionActive] = useState(false);  const [sessionFinished, setSessionFinished] = useState<SessionRecord | null>(null);
   const [sessionStartedAt, setSessionStartedAt] = useState("");
   const [sessionProgress, setSessionProgress] = useState({ attempts: 0, successes: 0, held: 0, completed: 0 });
@@ -339,6 +340,12 @@ function TrainingCenter({ active = true, sessionRequest = null, onOpenGame, onBa
     if (!paused || !pausedItems.length) return;
     setAdaptive(loadAdaptive());
     beginSession(pausedItems, paused.flaw, undefined, paused);
+  }
+  /** Draws the session after a paint: the button shows it was pressed while the selection and the first exercise are built. */
+  function startSessionAfterPaint() {
+    if (starting) return;
+    setStarting(true);
+    requestAnimationFrame(() => setTimeout(() => { setStarting(false); startSession(); }, 0));
   }
   function startSession(only?: WeaknessId) {
     launchSession(items.filter((item) => !only || hasTheme(themesByKey, item, only)), undefined, undefined, only ? WEAKNESS_META[only]?.title : undefined);
@@ -608,7 +615,7 @@ function TrainingCenter({ active = true, sessionRequest = null, onOpenGame, onBa
       {resumeRow("games")}
       {/* Resuming replaces “Mes erreurs”: both would launch the same queue. */}
       {!resuming && items.length > 0 && <div className="training-home-actions">
-        <button type="button" className="primary-button" onClick={() => startSession()} disabled={sessionActive}><Play size={16} aria-hidden="true" />{t("training.start", { count: Math.min(items.length, 10) })}</button>
+        <button type="button" className="primary-button" onClick={startSessionAfterPaint} disabled={sessionActive} aria-busy={starting}>{starting ? <span className="button-spinner" aria-hidden="true" /> : <Play size={16} aria-hidden="true" />}{t("training.start", { count: Math.min(items.length, 10) })}</button>
       </div>}
       <div className="training-focus-sessions">
         {FOCUS_SESSIONS.filter(({ id }) => (focusCounts.get(id) ?? 0) > 0).map(({ id }) => {
