@@ -43,7 +43,7 @@ export const en: Record<MessageKey, string> = {
   "app.importNone": "No new game added: it may already be in Games.",
   "app.importFailed": "Importing the PGN file failed.",
   "app.persistAsk": "Your games stay on this device. Allow storage in the browser prompt so it never clears them.",
-  "app.persistDenied": "Storage not protected. Remember to export a backup.",
+  "app.persistDenied": "Remember to export a backup now and then (Settings).",
   "app.noDuplicates": "No duplicates in Games.",
   "app.duplicateRemoved": "1 duplicate removed.",
   "app.duplicatesRemoved": "{count} duplicates removed.",
