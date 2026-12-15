@@ -60,11 +60,14 @@ function readOpen(): boolean {
   try { return localStorage.getItem(FOLD_KEY) === "1"; } catch { return false; }
 }
 
+/** Delay before the search fill shows: shorter searches would only flash. */
+const FILL_DELAY_MS = 900;
+
 /** Stockfish's top 3 for the position, replayable half-move by half-move on the board. On desktop, the list is folded by default (Galahad first); the choice is remembered. */
 export default function CandidateExplorer({ fen, candidates, playedUci = null, playedClass = null, idle = false, ranked = false, onBeforeStart, onAfterEnd }: CandidateExplorerProps) {
   // The engine gives scores from the point of view of the side that is playing; they are shown from White's point of view, like the evaluation bar (lichess, chess.com): +4.86 here is +4.86 on the bar.
   const whiteSign = fen.split(" ")[1] === "b" ? -1 : 1;
-  const { lines, count, loading, error, retry, selected, selectedLine, ply, showLine, exitLine, setHovered, extraFrom, pendingIndex, evaluating } = candidates;
+  const { lines, count, loading, searchProgress, error, retry, selected, selectedLine, ply, showLine, exitLine, setHovered, extraFrom, pendingIndex, evaluating } = candidates;
   /** Line waiting for the engine: skeleton in the place it will take (same height, no jump in the list). */
   const skeletonRow = (rank: number) => (
     <div className="candidate-item candidate-skeleton" key={`sk${rank}`} aria-hidden="true">
@@ -129,6 +132,17 @@ export default function CandidateExplorer({ fen, candidates, playedUci = null, p
     }
   }, [selected, ply, lines]);
 
+  // Depth reached by the search still running, as a tint that fills each line from left to right (CSS: --search). A quick search (a phone at the default depth)
+  // would only make it flash, so it appears, faded in, once the search has lasted FILL_DELAY_MS.
+  const searching = searchProgress !== undefined;
+  const [filling, setFilling] = useState(false);
+  useEffect(() => {
+    if (!searching) { setFilling(false); return; }
+    const timer = window.setTimeout(() => setFilling(true), FILL_DELAY_MS);
+    return () => window.clearTimeout(timer);
+  }, [searching]);
+  const fillStyle = searchProgress ? ({ "--search": `${Math.min(100, Math.round((100 * searchProgress.depth) / searchProgress.target))}%` } as CSSProperties) : undefined;
+
   const [open, setOpen] = useState(readOpen);
   const unfolded = open || selected !== null; // an open variation stays visible
   const toggle = () => {
@@ -137,10 +151,12 @@ export default function CandidateExplorer({ fen, candidates, playedUci = null, p
   };
 
   return (
-    <section className={`candidate-explorer${unfolded ? "" : " is-folded"}${idle ? " is-idle" : ""}`} aria-label={tr("rv.compareLines")}>
+    <section className={`candidate-explorer${unfolded ? "" : " is-folded"}${idle ? " is-idle" : ""}${filling ? " is-filling" : ""}`} style={fillStyle} aria-label={tr("rv.compareLines")} aria-busy={searchProgress ? true : undefined}>
       <button type="button" className="candidate-fold" aria-expanded={unfolded} onClick={toggle} disabled={selected !== null && !open}>
         {unfolded ? <ChevronDown size={14} aria-hidden="true" /> : <ChevronRight size={14} aria-hidden="true" />}
         {tr("rv.stockfishLines")}
+        {/* Desktop only (the fold title is): the search takes seconds there, a second on a phone. */}
+        {searchProgress && <span className="candidate-depth" aria-hidden="true">{searchProgress.depth}/{searchProgress.target}</span>}
       </button>
       {error && <p className="candidate-error" role="alert">{error} <button type="button" className="secondary-button" onClick={retry}><RotateCcw size={16} aria-hidden="true" />{tr("rv.retry")}</button></p>}
       {lines.length === 0 && (idle || !error) && (
@@ -169,12 +185,14 @@ export default function CandidateExplorer({ fen, candidates, playedUci = null, p
                   type="button"
                   key={`${line.pv[0]}-${lineIndex}`}
                   className={`candidate-item ${selected === lineIndex ? "active" : ""}${selected === lineIndex && evaluating ? " evaluating" : ""}${weak ? " is-weak" : ""}${isPlayed ? " is-played" : ""}`}
-                  disabled={weak}
+                  aria-disabled={weak || undefined}
                   style={{
                     ...(isPlayed ? { "--played": `var(--cls-${badgeClass ?? "book"})` } : null),
                     ...(selected === lineIndex && evaluating ? { "--progress": String(evaluating.done / Math.max(1, evaluating.total)) } : null),
                   } as CSSProperties}
                   {...onPress(() => {
+                    // A greyed-out card cannot be opened, but stays hoverable (its arrow shows on the board).
+                    if (weak) return;
                     if (selected !== lineIndex) { showLine(lineIndex, 1); return; }
                     // Leaving: the line must no longer stay highlighted (focus, highlighted arrow on the board).
                     exitLine();

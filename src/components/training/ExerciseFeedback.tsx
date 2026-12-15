@@ -5,6 +5,7 @@ import { MATE_CLAC_MS } from "../../lib/boardSound";
 import { createPortal } from "react-dom";
 import { ChevronDown, Play, RotateCcw, X } from "lucide-react";
 import { useSettings } from "../../hooks/useSettings";
+import { useEngineBusy } from "../../hooks/useEngineBusy";
 import { useMoreBelow } from "./useMoreBelow";
 import { glossarySegments, type GlossaryEntry } from "../../lib/glossary";
 import { avatarHintSeen, markAvatarHintSeen } from "../../lib/coachHint";
@@ -244,9 +245,10 @@ export function CoachAvatarFor({ style, white = false }: { style: CoachStyle; wh
 
 /** Galahad's avatar alone (without a bubble), for the settings: follows the chosen style. */
 export function CoachAvatarBadge({ style, size = 56, white = false }: { style: CoachStyle; size?: number; white?: boolean }) {
+  const thinking = useEngineBusy();
   return (
     <span className="coach-message coach-avatar-badge" data-style={style} style={{ "--coach-size": `${size}px`, animation: "none" } as CSSProperties} aria-hidden="true">
-      <span className="coach-avatar" data-mood="neutral" data-style={style} data-white={white && style === "cyber" ? "" : undefined} data-robot={style !== "merlin" ? "" : undefined}>
+      <span className="coach-avatar" data-thinking={thinking ? "" : undefined} data-mood="neutral" data-style={style} data-white={white && style === "cyber" ? "" : undefined} data-robot={style !== "merlin" ? "" : undefined}>
         <CoachAvatarFor style={style} white={white} />
       </span>
     </span>
@@ -528,6 +530,7 @@ export function CoachBubble({ bare = false, keepSize = false, silent = false, to
   const spoken = coachVoice && !typing && !asleep ? speech : undefined;
   const avatar = useTalkingMotion(Boolean(spoken));
   usePauseWhenHidden(avatar);
+  const thinking = useEngineBusy();
   const [voiced, setVoiced] = useState<string>();
   // The bubble displayed when the voice is given back: Galahad resumes at the next message, the Listen again button serves to reread this one.
   const unmuted = useRef<string | undefined>(undefined);
@@ -634,7 +637,7 @@ export function CoachBubble({ bare = false, keepSize = false, silent = false, to
   const settled = lifeShown === "won" && shownRef.current.asleep;
   return (
     <div className={`coach-message ${asleep ? "asleep" : tone}${silent ? " silent" : ""}${bare ? " bare" : ""}`} data-verdict={asleep ? undefined : verdict ?? undefined} data-mood={expression} data-style={avatarStyle} data-robot={avatarStyle !== "merlin" ? "" : undefined}>
-      <span ref={avatar} className="coach-avatar" onMouseDown={(event) => { if (event.detail > 1) event.preventDefault(); }} onAnimationEnd={({ animationName }) => { if (animationName === "coach-startle") setStartled(false); }} data-startled={startled ? "" : undefined} data-white={white && avatarStyle === "cyber" ? "" : undefined} data-mood={expression} data-style={avatarStyle} data-robot={avatarStyle !== "merlin" ? "" : undefined} data-winning={lifeState === "won" && !asleep ? "" : undefined} data-life={lifeShown} data-settled={settled ? "" : undefined}
+      <span ref={avatar} className="coach-avatar" data-thinking={thinking ? "" : undefined} onMouseDown={(event) => { if (event.detail > 1) event.preventDefault(); }} onAnimationEnd={({ animationName }) => { if (animationName === "coach-startle") setStartled(false); }} data-startled={startled ? "" : undefined} data-white={white && avatarStyle === "cyber" ? "" : undefined} data-mood={expression} data-style={avatarStyle} data-robot={avatarStyle !== "merlin" ? "" : undefined} data-winning={lifeState === "won" && !asleep ? "" : undefined} data-life={lifeShown} data-settled={settled ? "" : undefined}
         {...(avatarAction && !asleep ? {
           role: "button", tabIndex: 0, "aria-label": avatarAction.label, title: `${avatarAction.label} (${L("Entrée", "Enter")})`
 , "aria-keyshortcuts": "Enter", "data-action": avatarAction.state,

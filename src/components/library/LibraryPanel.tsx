@@ -1,18 +1,22 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Search, ChevronRight, ChevronDown, FileUp, MoreHorizontal, Play, CloudDownload, CopyMinus, Trash2 } from 'lucide-react';
+import { Search, ChevronRight, ChevronDown, FileUp, MoreHorizontal, Play, SlidersHorizontal, CloudDownload, CopyMinus, Trash2 } from 'lucide-react';
 import SearchField from '../SearchField';
 import SelectField from '../SelectField';
 
 import type { LibraryGame } from '../../lib/library';
 import { loadAnalyses } from '../../lib/analysisStore';
+import { loadAnalysisDepth } from '../../lib/analysisDepth';
 import { getDefaultPlayer } from '../../lib/defaultPlayer';
 import { loadOpenedGames } from '../../lib/openedGames';
 import { monthKey, monthLabel, recordOf, summarizeGame, type GameSummary } from '../../lib/gameSummary';
 import { inputPending } from '../../lib/inputPending';
+import { useOpeningTable } from '../../lib/useOpeningMatch';
+import { gameOpening, openingMatchesQuery, sideErrors } from '../../lib/gameOpening';
 import { useI18n } from '../../hooks/useI18n';
 import { useSettings } from '../../hooks/useSettings';
 import { CoachAvatarBadge } from '../training/ExerciseFeedback';
 import { LibraryCard, NO_PROGRESS } from './LibraryCard';
+import { GameThumbSprite } from './GameThumb';
 import LibrarySummary, { recordText } from './LibrarySummary';
 import LibraryBulkToolbar from './LibraryBulkToolbar';
 import LibrarySyncButton from './LibrarySyncButton';
@@ -34,7 +38,7 @@ type LibraryPanelProps = {
   analysisBusy: boolean;
   bulkProgress: { current: number; total: number; gameId: string } | null;
   bulkStatus: string;
-  positionProgress: { done: number; total: number; label: string; deep?: boolean };
+  positionProgress: { done: number; total: number; label: string };
   analysisError: string;
   analyzingGameId: string | null;
   onImport?: () => void;
@@ -101,6 +105,8 @@ export default function LibraryPanel({
   const setResultFilter = (value: string) => updateFilter('resultFilter', value);
   const setAnalysisFilter = (value: AnalysisFilter) => updateFilter('analysisFilter', value);
   const setSortOrder = (value: string) => updateFilter('sortOrder', value);
+  /** Settings behind the “Filters” button that differ from the default (result, sort): shown as a badge on it. */
+  const changedSettings = (resultFilter !== 'all' ? 1 : 0) + (sortOrder !== 'newest' ? 1 : 0);
   const sync = useSyncAction(onSync ?? (() => undefined), onImport, onNotice);
   const [collapsedMonths, setCollapsedMonths] = useState(loadCollapsedMonths);
   const toggleMonth = (title: string) => setCollapsedMonths((current) => {
@@ -127,6 +133,8 @@ export default function LibraryPanel({
   const newCount = useMemo(() => games.filter((game) => analyses.has(game.id) && !opened.has(game.id)).length, [games, analyses, opened]);
 
   const summaries = useMemo(() => new Map(games.map((game) => [game.id, summarizeGame(game, player)])), [games, player, language]);
+  /** Table of openings, null while it loads: the middle of the rows and the search by opening fill in once it is there. */
+  const openingTable = useOpeningTable();
 
   const filteredGames = useMemo(() => {
     const query = search.trim().toLowerCase();
@@ -139,7 +147,8 @@ export default function LibraryPanel({
           game.black.toLowerCase().includes(query) ||
           game.date.toLowerCase().includes(query) ||
           game.result.toLowerCase().includes(query) ||
-          noteSearchText(notes, game.id).includes(query);
+          noteSearchText(notes, game.id).includes(query) ||
+          (openingTable !== null && openingMatchesQuery(gameOpening(game.id, game.pgn, openingTable), query));
 
         const matchesResult =
           resultFilter === 'all' ||
@@ -173,7 +182,7 @@ export default function LibraryPanel({
 
         return b.date.localeCompare(a.date);
       });
-  }, [games, summaries, search, resultFilter, analysisFilter, sortOrder, notes]);
+  }, [games, summaries, search, resultFilter, analysisFilter, sortOrder, notes, openingTable, language]);
   // In the order of the displayed list (top to bottom); a game hidden by a filter comes after.
   const selectedGames = useMemo(() => {
     const shown = filteredGames.filter((game) => selectedGameIds.has(game.id));
@@ -214,6 +223,20 @@ export default function LibraryPanel({
     if (!review || !side) return null;
     const value = side === 'w' ? review.whiteAccuracy : review.blackAccuracy;
     return Number.isFinite(value) ? Math.round(value) : null;
+  }
+
+  /** Blunders and mistakes of the tracked player; nothing until the game is analysed. */
+  function errorsOf(game: LibraryGame) {
+    const review = analyses.get(game.id);
+    const { side } = summaryOf(game);
+    return review && side ? sideErrors(review.moves, side) : null;
+  }
+
+  /** Depth the game was analysed at when it is shallower than the current setting (its verdicts are the least reliable); nothing for an old analysis that did not record it. */
+  const currentDepth = loadAnalysisDepth();
+  function shallowDepthOf(game: LibraryGame) {
+    const depth = analyses.get(game.id)?.depth;
+    return depth !== undefined && depth < currentDepth ? depth : null;
   }
 
   const groupedByMonth = sortOrder === 'newest' || sortOrder === 'oldest';
@@ -316,6 +339,10 @@ export default function LibraryPanel({
         isAnalyzing={analyzing}
         isNewGame={isNew(game.id)}
         accuracy={accuracyOf(game)}
+        errors={errorsOf(game)}
+        shallowDepth={shallowDepthOf(game)}
+        currentDepth={currentDepth}
+        openings={openingTable}
         selected={selectedGameIds.has(game.id)}
         fullDate={!groupedByMonth}
         analysisBusy={analysisBusy}
@@ -333,17 +360,18 @@ export default function LibraryPanel({
 
   return (
     <section className="library-panel">
+      <GameThumbSprite />
       <header className="library-header">
         <h2 className="library-title">{t("library.title")}</h2>
 
         {games.length > 0 && (
-          <LibrarySummary games={games} playedGames={playedGames} recentForm={recentForm} analyzedCount={analyzedCount} summaryOf={summaryOf} />
+          <LibrarySummary games={games} playedGames={playedGames} recentForm={recentForm} analyzedCount={analyzedCount} summaryOf={summaryOf} pendingCount={games.length - analyzedCount} analysisBusy={analysisBusy} onAnalyzeAll={() => onAnalyzeSelected(games.filter((game) => !analyses.has(game.id)))} />
         )}
 
         {games.length > 0 && <div className="library-header-actions">
           {onSync && <LibrarySyncButton sync={sync} syncing={syncing} />}
           {onImport && (
-            <button type="button" className="library-import-button" onClick={onImport}>
+            <button type="button" className={`library-import-button${games.length > analyzedCount ? ' is-quiet' : ''}`} onClick={onImport}>
               <FileUp size={16} aria-hidden="true" />{t("library.import")}
             </button>
           )}
@@ -370,27 +398,32 @@ export default function LibraryPanel({
 
         <SearchField id="library-search" className="library-search" value={search} onChange={setSearch} placeholder={t("library.searchPlaceholder")} label={t("library.searchLabel")} clearLabel={t("library.clearSearch")} />
 
-        <SelectField className="library-select" label={t("library.filterResult")} value={resultFilter} onChange={setResultFilter} options={[
-          { value: "all", label: t("library.resultAll") },
-          { value: "won", label: player ? t("library.resultWon") : t("library.resultWonNoPlayer"), disabled: !player },
-          { value: "lost", label: player ? t("library.resultLost") : t("library.resultLostNoPlayer"), disabled: !player },
-          { value: "1/2-1/2", label: t("library.resultDraw") },
-          { value: "1-0", label: t("library.resultWhiteWins") },
-          { value: "0-1", label: t("library.resultBlackWins") },
-          { value: "*", label: t("library.resultUnfinished") },
-        ]} />
+        <PopupMenu className="library-filters" triggerClassName={`library-filters-trigger${changedSettings > 0 ? ' is-active' : ''}`} icon={<><SlidersHorizontal size={16} aria-hidden="true" /><span>{t("library.filters")}</span>{changedSettings > 0 && <b className="library-filters-count" aria-hidden="true">{changedSettings}</b>}</>} label={changedSettings > 0 ? t("library.filtersActive", { count: changedSettings }) : t("library.filters")}>{() => <div className="library-filters-panel">
+          <label className="library-filters-field"><span>{t("library.filterResult")}</span>
+            <SelectField label={t("library.filterResult")} value={resultFilter} onChange={setResultFilter} options={[
+              { value: "all", label: t("library.resultAll") },
+              { value: "won", label: player ? t("library.resultWon") : t("library.resultWonNoPlayer"), disabled: !player },
+              { value: "lost", label: player ? t("library.resultLost") : t("library.resultLostNoPlayer"), disabled: !player },
+              { value: "1/2-1/2", label: t("library.resultDraw") },
+              { value: "1-0", label: t("library.resultWhiteWins") },
+              { value: "0-1", label: t("library.resultBlackWins") },
+              { value: "*", label: t("library.resultUnfinished") },
+            ]} />
+          </label>
+          <label className="library-filters-field"><span>{t("library.sortLabel")}</span>
+            <SelectField label={t("library.sortLabel")} value={sortOrder} onChange={setSortOrder} options={[
+              { value: "newest", label: t("library.sortNewest") },
+              { value: "oldest", label: t("library.sortOldest") },
+              { value: "white", label: t("library.sortWhite") },
+              { value: "black", label: t("library.sortBlack") },
+            ]} />
+          </label>
+        </div>}</PopupMenu>
         {!player && onOpenSettings && (
           <button type="button" className="library-player-hint" onClick={onOpenSettings}>
             {t("library.setPlayer")}
           </button>
         )}
-
-        <SelectField className="library-select" label={t("library.sortLabel")} value={sortOrder} onChange={setSortOrder} options={[
-          { value: "newest", label: t("library.sortNewest") },
-          { value: "oldest", label: t("library.sortOldest") },
-          { value: "white", label: t("library.sortWhite") },
-          { value: "black", label: t("library.sortBlack") },
-        ]} />
       </div>}
 
       {((selectedGames.length > 0 && !bulkProgress && !analyzingGameId) || bulkStatus || analysisError) && (
@@ -418,8 +451,9 @@ export default function LibraryPanel({
             />
           </label>
           <span className="library-columns-count">
-            {filteredGames.length === games.length ? t(games.length !== 1 ? 'library.countMany' : 'library.countOne', { count: games.length }) : t('library.countOf', { shown: filteredGames.length, total: games.length })}
+            {filteredGames.length === games.length ? t('library.selectAllTitle') : t('library.countOf', { shown: filteredGames.length, total: games.length })}
           </span>
+          <span className="library-columns-legend" aria-hidden="true"><span>{t("library.colOpening")}</span><span>{t("library.colAccuracy")}</span></span>
         </div>}
 
         {games.length === 0 ? (
@@ -472,7 +506,7 @@ export default function LibraryPanel({
                     <button type="button" aria-expanded={!collapsed} onClick={() => toggleMonth(section.key)}>
                       {collapsed ? <ChevronRight size={14} aria-hidden="true" /> : <ChevronDown size={14} aria-hidden="true" />}
                       {section.title}
-                      <small>{t(section.games.length !== 1 ? "library.countMany" : "library.countOne", { count: section.games.length })}{hasRecord ? ` · ${recordText(monthRecord)}` : ''}</small>
+                      {sections.length > 1 && <small>{t(section.games.length !== 1 ? "library.countMany" : "library.countOne", { count: section.games.length })}{hasRecord ? ` · ${recordText(monthRecord)}` : ''}</small>}
                     </button>
                   </h3>
                 )}

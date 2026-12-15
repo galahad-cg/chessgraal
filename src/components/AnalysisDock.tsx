@@ -1,37 +1,52 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { ChevronUp, Minus, Square, X } from "lucide-react";
 import type { LibraryGame } from "../lib/library";
 import { L } from "../lib/hints/core";
 import { useI18n } from "../hooks/useI18n";
+import { livePerPly, pliesFromEnd, remainingSeriesMs } from "../lib/analysisSpeed";
+import { formatApproxDuration } from "../lib/numbers";
 
-type Progress = { done: number; total: number; label: string; deep?: boolean };
+type Progress = { done: number; total: number; label: string };
 
 /**
  * Analysis banner present on all tabs (the library has its own): progress and “Arrêter” during the computation,
  * then “terminée” until it is opened or closed. A single game: it opens it; several: it goes back to the list, at the last one.
  */
-export default function AnalysisDock({ running, finished, games, progress, onStop, onOpen, onDismiss }: {
+export default function AnalysisDock({ running, finished, games, progress, depth, onStop, onOpen, onDismiss }: {
   /** Game in progress (and its rank in the batch); null outside a computation. */
-  running: { gameId: string; current: number; total: number } | null;
+  running: { gameId: string; current: number; total: number; games?: LibraryGame[] } | null;
   finished: { gameIds: string[] } | null;
   games: LibraryGame[];
   progress: Progress;
+  /** Analysis depth: the time left is priced from what this device measured at that depth. */
+  depth: number;
   onStop: () => void;
   onOpen: () => void;
   onDismiss: () => void;
 }) {
-  useI18n(); // redraws when the language changes
+  const { language } = useI18n();
   // Collapsed to a pill in the corner so as not to hide the board; unfolds again as soon as the analysis stops.
   const [collapsed, setCollapsed] = useState(false);
   const isRunning = running !== null;
   useEffect(() => { if (!isRunning) setCollapsed(false); }, [isRunning]);
+  const startedAt = useRef({ id: "", at: 0 });
+  const series = running?.games;
+  const fromEnd = useMemo(() => (series && series.length > 1 ? pliesFromEnd(series) : null), [series]);
   const versus = (id: string) => {
     const game = games.find((entry) => entry.id === id);
     return game ? L(`${game.white} contre ${game.black}`, `${game.white} vs ${game.black}`) : "";
   };
   if (running) {
     const pct = progress.total > 0 ? Math.floor((progress.done / progress.total) * 100) : 0;
-    const label = running.total > 1 ? `${L("Partie", "Game")} ${running.current}/${running.total} · ` : "";
+    if (startedAt.current.id !== running.gameId) startedAt.current = { id: running.gameId, at: Date.now() };
+    const index = running.current - 1;
+    const fraction = progress.total > 0 ? progress.done / progress.total : 0;
+    const live = fromEnd && index >= 0 && index < fromEnd.length - 1 ? livePerPly(Date.now() - startedAt.current.at, fraction, fromEnd[index] - fromEnd[index + 1]) : null;
+    const left = fromEnd && index >= 0 ? remainingSeriesMs(fromEnd, index, fraction, depth, live) : null;
+    const leftText = left === null ? "" : ` · ${language === "fr" ? `reste ${formatApproxDuration(left, language)}` : `${formatApproxDuration(left, language)} left`}`;
+    const lead = running.total > 1 ? `${L("Partie", "Game")} ${running.current}/${running.total}${leftText}` : "";
+    // The player names give way on a phone only when the time left takes their place.
+    const timed = left !== null;
     const stop = running.total > 1 ? L("Arrêter la série", "Stop the batch") : L("Arrêter l'analyse", "Stop the analysis");
     const fill = { transform: `scaleX(${progress.total > 0 ? progress.done / progress.total : 0})` };
     if (collapsed) {
@@ -46,8 +61,8 @@ export default function AnalysisDock({ running, finished, games, progress, onSto
     }
     return (
       <div className="undo-toast analysis-dock" role="status" aria-live="polite">
-        <span className="analysis-dock-text">{label}{versus(running.gameId)}</span>
-        {progress.total > 0 && <strong className="analysis-dock-pct">{progress.deep ? `${L("Approfondissement", "Deepening")} · ` : ""}{pct} %</strong>}
+        <span className={`analysis-dock-text${lead && timed ? " is-series" : ""}`}>{lead && <><span className="analysis-dock-lead">{lead}</span><span className="analysis-dock-sep"> · </span></>}<span className="analysis-dock-versus">{versus(running.gameId)}</span></span>
+        {progress.total > 0 && <strong className="analysis-dock-pct">{pct} %</strong>}
         <button type="button" className="analysis-dock-close" onClick={() => setCollapsed(true)} aria-label={L("Réduire", "Minimise")} title={L("Réduire", "Minimise")}><Minus size={14} aria-hidden="true" /></button>
         <button type="button" className="analysis-dock-stop" onClick={onStop} aria-label={stop} title={stop}><Square size={12} fill="currentColor" aria-hidden="true" /></button>
         <span className="analysis-dock-bar" aria-hidden="true" style={{ transform: `scaleX(${progress.total > 0 ? progress.done / progress.total : 0})` }} />

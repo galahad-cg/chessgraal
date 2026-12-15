@@ -5,6 +5,8 @@
 /* Global analysis banner: same place and template as the undo banner; the progress bar runs along its bottom edge. */
 .analysis-dock { gap: 12px; }
 .analysis-dock-text { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* A phone has no room for both: during a series the count and the time left win over the player names. */
+@media (max-width: 520px) { .analysis-dock-text.is-series { white-space: normal; } .analysis-dock-text.is-series .analysis-dock-sep, .analysis-dock-text.is-series .analysis-dock-versus { display: none; } }
 .analysis-dock-pct { flex: 0 0 auto; font-variant-numeric: tabular-nums; }
 .analysis-dock-bar { position: absolute; left: 0; right: 0; bottom: 0; height: 4px; background: var(--c-acc); transform-origin: left; transition: transform .3s linear; }
 .analysis-dock-stop, .analysis-dock-close { display: inline-flex; flex: 0 0 auto; align-items: center; justify-content: center; border-radius: 50%; cursor: pointer; font: inherit; }

@@ -98,7 +98,7 @@ describe("CandidateExplorer", () => {
       <CandidateExplorer fen={START} playedUci="e2e4" playedClass="best" candidates={candidates({ lines: [line(["e2e4"], 30), line(["d2d4"], 20), line(["a2a3"], -300)] as never })} />,
     );
     const cards = [...container.querySelectorAll<HTMLButtonElement>(".candidate-item")];
-    expect(cards.map((card) => card.disabled)).toEqual([false, false, true]);
+    expect(cards.map((card) => card.getAttribute("aria-disabled") === "true")).toEqual([false, false, true]);
   });
 
   it("→ at the end of the open variation carries on once per press, not on a held key", () => {

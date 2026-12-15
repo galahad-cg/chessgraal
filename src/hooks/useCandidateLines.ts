@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Chess } from "chess.js";
 import { L } from "../lib/hints/core";
-import { acquireEngine, type EngineLease } from "../lib/enginePool";
+import { acquireArrowEngine, acquireEngine, type EngineLease } from "../lib/enginePool";
 import { EngineCrashError } from "../lib/stockfish";
 import { cacheEvaluation } from "../lib/evaluationCache";
 import { asLineFromBefore } from "../lib/engineScore";
@@ -19,6 +19,8 @@ const MAX_CANDIDATES = 5;
 const START_DELAY_MS = 300;
 /** Maximum processor time per position for the variations: beyond it, we keep the last finished depth (depth 22: tens of seconds). */
 export const CANDIDATE_BUDGET_MS = 15000;
+/** The arrows are drawn once from a search still running, at the first report this deep (about 3 s on a computer): the best move is already right most of the time. They then stay put until the verdict is final. */
+export const FIRST_ARROWS_DEPTH = 16;
 const NO_LINES: EngineEval[] = [];
 const NO_FENS: string[] = [];
 const SESSION_LINES_LIMIT = 300;
@@ -50,6 +52,26 @@ function store(): Map<string, EngineEval[]> {
 
 /** Cache key per number of lines requested (the 3-line key stays `fen|depth`, as before). */
 const countKey = (key: string, n: number) => (n === CANDIDATE_COUNT ? key : `${key}|${n}`);
+
+/**
+ * A deeper search of the same position satisfies a shallower request, as for `evaluationCache`: going back from depth 30 to 25 shows the lines at 30 straight away.
+ * What counts is the depth the lines really reached (the time budget may have cut a search short), never the depth that was asked for.
+ */
+function deeperLines(key: string, count: number): EngineEval[] | undefined {
+  const split = key.lastIndexOf("|");
+  const prefix = key.slice(0, split + 1);
+  const depth = Number(key.slice(split + 1));
+  let best: EngineEval[] | undefined;
+  let bestDepth = depth - 1;
+  for (const [stored, lines] of store()) {
+    if (!stored.startsWith(prefix) || lines.length === 0) continue;
+    const [askedDepth, askedCount] = stored.slice(prefix.length).split("|").map(Number);
+    if (askedDepth <= depth || (askedCount ?? CANDIDATE_COUNT) < count) continue;
+    const reached = Math.min(...lines.map((line) => line.depth));
+    if (reached > bestDepth) { best = lines; bestDepth = reached; }
+  }
+  return best?.slice(0, count);
+}
 
 /** Lines computed elsewhere for a position: its variations are then shown straight away. */
 export function rememberCandidateLines(fen: string, depth: number, count: number, lines: EngineEval[]) {
@@ -115,9 +137,11 @@ export function useCandidateLines({ fen, depth, enabled, resetKey, autoSelect = 
       const cached = store().get(countKey(key, n));
       if (cached) return cached.slice(0, count);
     }
-    return undefined;
+    return deeperLines(key, count);
   };
-  const [computed, setComputed] = useState<{ key: string; lines: EngineEval[] }>(() => ({ key: currentKey, lines: cachedFor(currentKey) || [] }));
+  const [computed, setComputed] = useState<{ key: string; lines: EngineEval[]; partial?: boolean }>(() => ({ key: currentKey, lines: cachedFor(currentKey) || [] }));
+  // Depth reached by the search still running: it only feeds the counter and the progress bar, never the lines.
+  const [reached, setReached] = useState<{ key: string; depth: number } | null>(null);
   // The variations of another position (render just after a move change) are never exposed;
   // those already cached are, from this first render (no passage through an empty list, hence a single calculation of the comment).
   const sliced = useMemo(() => computed.lines.slice(0, count), [computed.lines, count]);
@@ -193,13 +217,25 @@ export function useCandidateLines({ fen, depth, enabled, resetKey, autoSelect = 
 
     let cancelled = false;
     let activeEngine: EngineLease | null = null;
+    setReached(null);
     setLoading(true);
     setError("");
     const timer = window.setTimeout(async () => {
-      const engine = acquireEngine();
+      const engine = acquireArrowEngine();
       activeEngine = engine;
       try {
-        const result = (await engine.evaluateMultiPV(fen, candidateDepth, count, CANDIDATE_BUDGET_MS)).filter((line) => line.pv.length > 0);
+        // The arrows appear once, at the first report deep enough, then change only with the final verdict (they would otherwise flicker at every depth); everything that reasons on the lines waits for the end.
+        let firstShown = false;
+        const showProgress = (partial: EngineEval[]) => {
+          const shown = partial.filter((line) => line.pv.length > 0);
+          if (cancelled || shown.length === 0) return;
+          const reachedDepth = Math.min(...shown.map((line) => line.depth));
+          setReached({ key: currentKey, depth: reachedDepth });
+          if (firstShown || reachedDepth < FIRST_ARROWS_DEPTH) return;
+          firstShown = true;
+          setComputed({ key: currentKey, lines: shown.slice(0, count), partial: true });
+        };
+        const result = (await engine.evaluateMultiPV(fen, candidateDepth, count, CANDIDATE_BUDGET_MS, showProgress)).filter((line) => line.pv.length > 0);
         if (cancelled) return;
         rememberLines(countKey(key, count), result);
         if (result[0]) cacheEvaluation(fen, candidateDepth, result[0]);
@@ -228,7 +264,7 @@ export function useCandidateLines({ fen, depth, enabled, resetKey, autoSelect = 
   useEffect(() => {
     // The mate announced on screen is that of the move played (score of the game's analysis), not necessarily that of this calculation.
     const announced = (line: EngineEval): EngineEval => (playedScore && line.pv[0] === playedScore.uci ? { ...line, scoreCp: playedScore.scoreCp, mate: playedScore.mate } : line);
-    if (!enabled || computed.key !== currentKey || !computed.lines.some((line) => matePvIsShort(fen, announced(line)))) return;
+    if (!enabled || computed.partial || computed.key !== currentKey || !computed.lines.some((line) => matePvIsShort(fen, announced(line)))) return;
     const key = countKey(currentKey, count);
     if (completed.current.has(key)) return;
     completed.current.add(key);
@@ -265,7 +301,7 @@ export function useCandidateLines({ fen, depth, enabled, resetKey, autoSelect = 
       for (const nextFen of prefetchKey.split("|")) {
         const key = `${nextFen}|${depth}`;
         if (cachedFor(key)) continue;
-        const engine = acquireEngine();
+        const engine = acquireArrowEngine(true);
         activeEngine = engine;
         try {
           const result = (await engine.evaluateMultiPV(nextFen, depth, count, CANDIDATE_BUDGET_MS)).filter((line) => line.pv.length > 0);
@@ -292,8 +328,8 @@ export function useCandidateLines({ fen, depth, enabled, resetKey, autoSelect = 
 
   // After the reset and the calculation: only when new variations arrive (X then leaves the selection empty).
   useEffect(() => {
-    if (autoSelect && baseLines.length > 0) setSelected(0);
-  }, [autoSelect, baseLines]);
+    if (autoSelect && baseLines.length > 0 && !computed.partial) setSelected(0);
+  }, [autoSelect, baseLines, computed.partial]);
 
   /** Replays the first `plies` half-moves of variation `index` on the board. */
   function showLine(index: number, plies: number) {
@@ -422,6 +458,8 @@ export function useCandidateLines({ fen, depth, enabled, resetKey, autoSelect = 
     /** Number of lines requested from the engine (settings): used to reserve room for those not yet computed. */
     count,
     loading,
+    /** Depth reached so far by a search still running (the lines shown may yet change) against the depth asked for; undefined once the verdict is final. */
+    searchProgress: loading && reached?.key === currentKey ? { depth: Math.min(depth, reached.depth), target: depth } : undefined,
     error,
     retry: () => setRetryCount((count) => count + 1),
     selected,

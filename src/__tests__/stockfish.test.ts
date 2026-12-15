@@ -104,6 +104,108 @@ describe('StockfishEngine', () => {
     expect(worker.sent.slice(worker.sent.indexOf('position fen fen1') - 1)).toEqual(['ucinewgame', 'position fen fen1', 'go depth 5', 'setoption name MultiPV value 1']);
   });
 
+  it('annonce les variantes dès qu’une profondeur assez stable est complète, puis le résultat final', async () => {
+    const engine = new StockfishEngine();
+    const worker = FakeWorker.last;
+    const seen: number[] = [];
+    // Each report comes well after the previous one.
+    let clock = 0;
+    vi.spyOn(Date, 'now').mockImplementation(() => (clock += 1000));
+    const run = engine.evaluateMultiPV('fen1', 20, 2, undefined, (lines) => seen.push(lines[0].depth));
+    await flush();
+    for (const depth of [8, 12, 13, 14, 15, 16]) {
+      worker.emit(`info depth ${depth} multipv 1 score cp 10 pv e2e4 e7e5`);
+      // A report waits for the second line to reach the same depth.
+      worker.emit(`info depth ${depth} multipv 2 score cp 5 pv d2d4 d7d5`);
+    }
+    worker.emit('info depth 17 multipv 1 score cp 12 pv e2e4 e7e5');
+    expect(seen).toEqual([12, 14, 16]);
+    worker.emit('info depth 17 multipv 2 score cp 6 pv d2d4 d7d5');
+    expect(seen).toEqual([12, 14, 16]);
+    worker.emit('bestmove e2e4');
+    const result = await run;
+    expect(result.map((line) => line.depth)).toEqual([17, 17]);
+    vi.restoreAllMocks();
+  });
+
+  it('saute une annonce trop proche de la précédente', async () => {
+    const engine = new StockfishEngine();
+    const worker = FakeWorker.last;
+    const seen: number[] = [];
+    vi.spyOn(Date, 'now').mockReturnValue(1000);
+    const run = engine.evaluateMultiPV('fen1', 20, 1, undefined, (lines) => seen.push(lines[0].depth));
+    await flush();
+    for (const depth of [12, 14, 16]) worker.emit(`info depth ${depth} multipv 1 score cp 10 pv e2e4`);
+    expect(seen).toEqual([12]);
+    vi.mocked(Date.now).mockReturnValue(2000);
+    worker.emit('info depth 18 multipv 1 score cp 10 pv e2e4');
+    expect(seen).toEqual([12, 18]);
+    worker.emit('bestmove e2e4');
+    await run;
+    vi.restoreAllMocks();
+  });
+
+  it('n’annonce rien à la profondeur demandée : le résultat final suffit', async () => {
+    const engine = new StockfishEngine();
+    const worker = FakeWorker.last;
+    const seen: number[] = [];
+    vi.spyOn(Date, 'now').mockImplementation(() => Math.random() * 1e9 + 1e10);
+    const run = engine.evaluateMultiPV('fen1', 14, 1, undefined, (lines) => seen.push(lines[0].depth));
+    await flush();
+    worker.emit('info depth 12 multipv 1 score cp 10 pv e2e4');
+    worker.emit('info depth 14 multipv 1 score cp 10 pv e2e4');
+    worker.emit('bestmove e2e4');
+    await run;
+    expect(seen).toEqual([12]);
+    vi.restoreAllMocks();
+  });
+
+  it('agrandit la table de transposition une seule fois pour les variantes', async () => {
+    const engine = new StockfishEngine();
+    const worker = FakeWorker.last;
+    for (let i = 0; i < 2; i++) {
+      const run = engine.evaluateMultiPV('fen1', 5, 1);
+      await flush();
+      worker.emit('info depth 5 multipv 1 score cp 1 pv e2e4');
+      worker.emit('bestmove e2e4');
+      await run;
+    }
+    expect(worker.sent.filter((line) => line.startsWith('setoption name Hash'))).toEqual(['setoption name Hash value 64']);
+  });
+
+  it('le moteur à plusieurs threads charge son propre build et règle Threads', async () => {
+    const engine = new StockfishEngine(4);
+    const worker = FakeWorker.last;
+    await flush();
+    expect(worker.url).toMatch(/engine\/mt\/stockfish\.js$/);
+    expect(worker.sent).toContain('setoption name Threads value 4');
+    const run = engine.evaluateMultiPV('fen1', 5, 1);
+    await flush();
+    worker.emit('info depth 5 multipv 1 score cp 1 pv e2e4');
+    worker.emit('bestmove e2e4');
+    await run;
+    expect(worker.sent).toContain('setoption name Hash value 64');
+  });
+
+  it('un build à plusieurs threads qui plante repart en un seul thread, et le signale', async () => {
+    const { arrowThreads } = await import('../lib/engineThreads');
+    const engine = new StockfishEngine(4);
+    const crashed = FakeWorker.last;
+    await flush();
+    crashed.onerror?.({ message: 'no SharedArrayBuffer' } as ErrorEvent);
+    const run = engine.evaluateMultiPV('fen1', 5, 1);
+    await flush();
+    const restarted = FakeWorker.last;
+    expect(restarted).not.toBe(crashed);
+    expect(restarted.url).toMatch(/engine\/stockfish\.js$/);
+    expect(restarted.sent.some((line) => line.startsWith('setoption name Threads'))).toBe(false);
+    expect(engine.threadCount).toBe(1);
+    expect(arrowThreads()).toBe(1);
+    restarted.emit('info depth 5 multipv 1 score cp 1 pv e2e4');
+    restarted.emit('bestmove e2e4');
+    await run;
+  });
+
   it('relance le worker après un plantage', async () => {
     const engine = new StockfishEngine();
     const crashed = FakeWorker.last;

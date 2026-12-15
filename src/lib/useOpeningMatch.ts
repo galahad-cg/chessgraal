@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { openingName, loadOpeningTable, matchOpening, type OpeningMatch, type OpeningTable } from "./openings";
 
 /** The table of openings, null while it loads. */
-function useOpeningTable(): OpeningTable | null {
+export function useOpeningTable(): OpeningTable | null {
   const [table, setTable] = useState<OpeningTable | null>(null);
   useEffect(() => {
     let cancelled = false;

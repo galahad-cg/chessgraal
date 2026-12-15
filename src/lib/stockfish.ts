@@ -1,6 +1,8 @@
 import { L } from './hints/core';
 
 import { mateToComparableScore } from './engineScore';
+import { isTouchDevice } from './analysisDepth';
+import { markThreadsUnavailable } from './engineThreads';
 import type { EngineEval } from './types';
 
 /** Timeout exceeded during a computation: the caller can retry with a longer timeout (slow machine). */
@@ -76,7 +78,30 @@ type MultiPending = {
   reject: (reason?: unknown) => void;
   lastByPv: Map<number, EngineEval>;
   timeoutId: number;
+  /** Requested depth, and what to tell the caller when a shallower depth is complete (all the lines at the same depth). */
+  depth: number;
+  onProgress?: (lines: EngineEval[]) => void;
+  notifiedDepth: number;
+  notifiedAt: number;
 };
+
+/** Below this depth the lines are too unstable to show; then one report every two depths, so the arrows do not flicker. */
+export const PROGRESS_FROM_DEPTH = 12;
+const PROGRESS_STEP = 2;
+/** The first depths come within a few ms of each other: a report closer than this to the previous one is skipped (the next depth takes over). */
+export const PROGRESS_MIN_GAP_MS = 400;
+
+/** Transposition table of a deep multi-line search (the 16 MB default fills up at depth 25). Only the engine serving the arrows grows: the Review's parallel engines keep the default. */
+export const multiPvHashMb = () => (isTouchDevice() ? 32 : 64);
+
+/** The depth a progress report is due for: every line at one depth, deep enough, past the last report, short of the final result. */
+export function progressDepth(lines: EngineEval[], requested: number, notified: number): number | null {
+  if (!lines.length) return null;
+  const depth = lines[0].depth;
+  if (lines.some((line) => line.depth !== depth)) return null;
+  if (depth < PROGRESS_FROM_DEPTH || depth >= requested || depth < notified + PROGRESS_STEP) return null;
+  return depth;
+}
 
 type Pending = {
   resolve: (value: EngineEval) => void;
@@ -89,6 +114,8 @@ export class StockfishEngine {
   private worker!: Worker;
   private pending: Pending | null = null;
   private multiPending: MultiPending | null = null;
+  /** Hash size the worker currently has (UCI default 16): a restarted worker goes back to it. */
+  private hashMb = 16;
   private readyPromise!: Promise<void>;
   /** The worker crashed: it is recreated at the next computation. */
   private broken = false;
@@ -101,27 +128,39 @@ export class StockfishEngine {
   /** Incremented by `cancel()`: computations queued before the cancellation are abandoned. */
   private generation = 0;
 
-  constructor() {
+  /** `threads` > 1: the multi-thread build (own folder, its `.wasm` has the same name), for the engine that draws the arrows. */
+  constructor(private threads = 1) {
     this.readyPromise = this.start();
+  }
+
+  get threadCount(): number {
+    return this.threads;
   }
 
   private start(): Promise<void> {
     this.broken = false;
+    this.hashMb = 16;
     this.staleSearches = 0;
-    this.worker = new Worker(`${import.meta.env.BASE_URL}engine/stockfish.js`);
+    this.worker = new Worker(`${import.meta.env.BASE_URL}engine/${this.threads > 1 ? 'mt/' : ''}stockfish.js`);
 
     this.worker.onmessage = (event: MessageEvent) => {
       this.handleLine(String(event.data).trim());
     };
 
     this.worker.onerror = (event: ErrorEvent) => {
+      // A threaded build that cannot run here is not retried: the engine restarts as a single-thread one.
+      if (this.threads > 1) { markThreadsUnavailable(); this.threads = 1; }
       this.broken = true;
       this.onStopped?.();
       this.rejectPending(new EngineCrashError(event.message ?? ''));
     };
 
     // A single reset per worker: keeping the transposition table speeds up chained searches. The Review empties it itself (`fresh`).
-    return this.waitReady().then(() => this.worker.postMessage('ucinewgame'));
+    const threads = this.threads;
+    return this.waitReady().then(() => {
+      if (threads > 1) this.worker.postMessage(`setoption name Threads value ${threads}`);
+      this.worker.postMessage('ucinewgame');
+    });
   }
 
   /** Restarts the worker if it crashed, so that a one-off failure does not make the engine unusable. */
@@ -223,8 +262,19 @@ export class StockfishEngine {
         depth: depthMatch ? Number(depthMatch[1]) : previous?.depth ?? 0,
         pv: pvMatch ? pvMatch[1].trim().split(/\s+/) : previous?.pv ?? [],
       };
-      if (multiPending) multiPending.lastByPv.set(pvIndex, evaluation);
-      else if (pending) pending.last = evaluation;
+      if (multiPending) {
+        multiPending.lastByPv.set(pvIndex, evaluation);
+        if (multiPending.onProgress) {
+          const lines = [...multiPending.lastByPv.entries()].sort((a, b) => a[0] - b[0]).map(([, value]) => value);
+          const depth = progressDepth(lines, multiPending.depth, multiPending.notifiedDepth);
+          const now = Date.now();
+          if (depth !== null && now - multiPending.notifiedAt >= PROGRESS_MIN_GAP_MS) {
+            multiPending.notifiedDepth = depth;
+            multiPending.notifiedAt = now;
+            multiPending.onProgress(lines);
+          }
+        }
+      } else if (pending) pending.last = evaluation;
       return;
     }
 
@@ -252,8 +302,8 @@ export class StockfishEngine {
   }
 
   /** `budgetMs`: after this time, the search stops and returns what the last completed depth gave. */
-  evaluateMultiPV(fen: string, depth: number, count = 3, budgetMs?: number): Promise<EngineEval[]> {
-    return this.enqueue((generation) => this.evaluateMultiPVNow(fen, depth, count, generation, budgetMs));
+  evaluateMultiPV(fen: string, depth: number, count = 3, budgetMs?: number, onProgress?: (lines: EngineEval[]) => void): Promise<EngineEval[]> {
+    return this.enqueue((generation) => this.evaluateMultiPVNow(fen, depth, count, generation, budgetMs, onProgress));
   }
 
   /** A computation cancelled while the worker is starting sends nothing. */
@@ -335,7 +385,7 @@ export class StockfishEngine {
   }
 
 
-  private async evaluateMultiPVNow(fen: string, depth: number, count: number, generation: number, budgetMs?: number): Promise<EngineEval[]> {
+  private async evaluateMultiPVNow(fen: string, depth: number, count: number, generation: number, budgetMs?: number, onProgress?: (lines: EngineEval[]) => void): Promise<EngineEval[]> {
     await this.ready(generation);
     if (this.pending || this.multiPending) throw new Error(L('Le moteur Stockfish est déjà occupé.', 'The Stockfish engine is already busy.'));
     if (!Number.isInteger(depth) || depth < 1) throw new Error(L('La profondeur doit être un entier positif.', 'The depth must be a positive integer.'));
@@ -347,6 +397,10 @@ export class StockfishEngine {
         reject: (reason) => { window.clearTimeout(budgetId); reject(reason); },
         lastByPv: new Map(),
         timeoutId: 0,
+        depth,
+        onProgress,
+        notifiedDepth: 0,
+        notifiedAt: 0,
       };
       // The `stop` is not an abandonment: the engine returns the lines of the last completed depth.
       if (budgetMs) budgetId = window.setTimeout(() => { if (this.multiPending === pending) this.worker.postMessage('stop'); }, budgetMs);
@@ -359,6 +413,8 @@ export class StockfishEngine {
       }, Math.max(30000, depth * 6000));
       this.multiPending = pending;
       try {
+        const hash = multiPvHashMb();
+        if (this.hashMb !== hash) { this.hashMb = hash; this.worker.postMessage(`setoption name Hash value ${hash}`); }
         this.worker.postMessage(`setoption name MultiPV value ${multipv}`);
         this.worker.postMessage('isready');
         // UCI accepts position/go after isready; the engine serialises the commands.

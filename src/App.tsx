@@ -31,6 +31,8 @@ import { BackTitleSlot } from "./components/training/SessionHeading";
 import LibraryPanel from "./components/library/LibraryPanel";
 import { markGameOpened } from "./lib/openedGames";
 import ConfirmDialog from "./components/ConfirmDialog";
+import BulkAnalysisConfirm from "./components/library/BulkAnalysisConfirm";
+import { BULK_CONFIRM_FROM } from "./lib/analysisSpeed";
 import UndoToast from "./components/UndoToast";
 import AnalysisDock from "./components/AnalysisDock";
 import BackupReminder from "./components/BackupReminder";
@@ -72,6 +74,7 @@ export default function App() {
   const [initial] = useState(() => initialView(library));
   const [pgn, setPgn] = useState(initial.game?.pgn ?? "");
   const [confirmingReset, setConfirmingReset] = useState(false);
+  const [pendingSeries, setPendingSeries] = useState<LibraryGame[] | null>(null);
   const [undoDelete, setUndoDelete] = useState<{ games: LibraryGame[]; analyses: StoredAnalysis[]; label?: string } | null>(null);
   const dismissUndoDelete = useCallback(() => setUndoDelete(null), []);
   // Result of a library action that leaves no trace on screen (duplicates, game already present): brief banner, without Undo.
@@ -231,7 +234,7 @@ export default function App() {
     else if (games.length > 1) { setActiveTab("library"); setFocusGame({ id: games[games.length - 1].id, at: Date.now() }); }
   }
   const dockRunning = activeTab !== "results" && (bulkAnalysis || analyzingGameId)
-    ? { gameId: bulkAnalysis?.gameId || analyzingGameId || "", current: bulkAnalysis?.current ?? 1, total: bulkAnalysis?.total ?? 1 }
+    ? { gameId: bulkAnalysis?.gameId || analyzingGameId || "", current: bulkAnalysis?.current ?? 1, total: bulkAnalysis?.total ?? 1, games: bulkAnalysis?.games }
     : null;
   const dockFinished = activeTab !== "library" && !dockRunning && !busy ? finished : null;
 
@@ -407,6 +410,9 @@ export default function App() {
     <main className="app-shell">
       <button type="button" className="skip-link" onClick={() => document.getElementById("app-view")?.focus()}>{t("nav.skip")}</button>
       <h1 className="sr-only">Chessgraal</h1>
+      {pendingSeries && (
+        <BulkAnalysisConfirm games={pendingSeries} depth={depth} onCancel={() => setPendingSeries(null)} onConfirm={() => { const games = pendingSeries; setPendingSeries(null); void analyzeSelectedGames(games); }} />
+      )}
       {confirmingReset && (
         <ConfirmDialog title={t("app.resetTitle")} confirmLabel={t("app.resetConfirm")} onConfirm={performReset} onCancel={() => setConfirmingReset(false)}>
           <p>{t("app.resetIntro")}</p>
@@ -439,7 +445,7 @@ export default function App() {
         />
       )}
       {(dockRunning || dockFinished) && (
-        <AnalysisDock running={dockRunning} finished={dockFinished} games={library} progress={progress} onStop={cancelBulkAnalysis} onOpen={openFinished} onDismiss={dismissFinished} />
+        <AnalysisDock running={dockRunning} finished={dockFinished} games={library} progress={progress} depth={depth} onStop={cancelBulkAnalysis} onOpen={openFinished} onDismiss={dismissFinished} />
       )}
       <AppNavigation
         activeTab={settingsOpen && !settingsClosing ? "settings" : activeTab}
@@ -474,7 +480,7 @@ export default function App() {
               onRemoveDuplicates={handleRemoveDuplicates}
               onDeleteGames={handleDeleteGames}
               onResetAll={() => setConfirmingReset(true)}
-              onAnalyzeSelected={(games) => void analyzeSelectedGames(games)}
+              onAnalyzeSelected={(games) => (games.length > BULK_CONFIRM_FROM ? setPendingSeries(games) : void analyzeSelectedGames(games))}
               focusGame={focusGame}
               analysisBusy={busy || bulkAnalysis !== null}
               bulkProgress={bulkAnalysis}

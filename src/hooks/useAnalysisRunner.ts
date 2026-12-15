@@ -6,6 +6,7 @@ import { loadLibrary, addPgnToLibrary, splitPgnGames, findLibraryGame, type Libr
 import { saveAnalysis, hasValidAnalysis } from "../lib/analysisStore";
 import { clampReviewPly } from "../lib/route";
 import { keepScreenOn } from "../lib/screenWake";
+import { recordAnalysisSpeed } from "../lib/analysisSpeed";
 import { clearAnalysisRunning, markAnalysisRunning } from "../lib/analysisResume";
 import type { AnalysisDepth } from "../lib/analysisDepth";
 import type { AppTab } from "../components/AppNavigation";
@@ -30,11 +31,11 @@ export function useAnalysisRunner({ pgn, depth, setLibrary, setPgn, setResult, s
   setActiveTab: Dispatch<SetStateAction<AppTab>>;
   openGameIdRef: MutableRefObject<string | null>;
 }) {
-  const [progress, setProgress] = useState<{ done: number; total: number; label: string; deep?: boolean }>({ done: 0, total: 0, label: "" });
+  const [progress, setProgress] = useState<{ done: number; total: number; label: string }>({ done: 0, total: 0, label: "" });
   const [busy, setBusy] = useState(false);
   const analysisAbortRef = useRef<AbortController | null>(null);
   const [analyzingGameId, setAnalyzingGameId] = useState<string | null>(null);
-  const [bulkAnalysis, setBulkAnalysis] = useState<{ current: number; total: number; gameId: string } | null>(null);
+  const [bulkAnalysis, setBulkAnalysis] = useState<{ current: number; total: number; gameId: string; games?: LibraryGame[] } | null>(null);
   const [bulkStatus, setBulkStatus] = useState("");
   const bulkCancelRef = useRef(false);
   const inBulkRef = useRef(false);
@@ -122,15 +123,19 @@ export function useAnalysisRunner({ pgn, depth, setLibrary, setPgn, setResult, s
       }
       markAnalysisRunning({ gameIds: [libraryGame.id, ...(options.queued ?? [])], openResult: options.openResult !== false });
 
+      const startedAt = Date.now();
+      const firstPass = !hasValidAnalysis(libraryGame.id);
       const data = await reviewPgn(
         gamePgn,
         depth,
-        (done: number, total: number, label: string, deep?: boolean) => {
-          setProgress({ done, total, label, deep });
+        (done: number, total: number, label: string) => {
+          setProgress({ done, total, label });
         },
         controller.signal,
         hasValidAnalysis(libraryGame.id),
       );
+
+      if (firstPass && data && Array.isArray(data.moves)) recordAnalysisSpeed(depth, Date.now() - startedAt, data.moves.length);
 
       if (!data || !data.game || !Array.isArray(data.moves)) {
         throw new Error(tr("an.invalidResult"));
@@ -197,13 +202,13 @@ export function useAnalysisRunner({ pgn, depth, setLibrary, setPgn, setResult, s
     setError("");
     setBulkStatus("");
     setFinished(null);
-    setBulkAnalysis({ current: 0, total: games.length, gameId: "" });
+    setBulkAnalysis({ current: 0, total: games.length, gameId: "", games });
     inBulkRef.current = true;
 
     for (let index = 0; index < games.length; index += 1) {
       if (bulkCancelRef.current) break;
       const game = games[index];
-      setBulkAnalysis({ current: index + 1, total: games.length, gameId: game.id });
+      setBulkAnalysis({ current: index + 1, total: games.length, gameId: game.id, games });
       const failure = await analyze(game, { openResult: false, queued: games.slice(index + 1).map((next) => next.id) });
       if (bulkCancelRef.current) break;
       if (failure) failedGames.push(tr("an.gameFailure", { white: game.white, black: game.black, failure }));
