@@ -19,15 +19,11 @@
 }
 .position-play-actions .secondary-button:disabled { opacity: .45; }
 .position-play-actions { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto; gap: 6px; align-items: stretch; }
-/* Clickable Galahad (variation playback): ▶ / ✕ (cancel) / ↻ badge on the avatar, halo that pulses as long as there is a line to look at. */
+/* Clickable Galahad (variation playback): ▶ / ✕ (cancel) / ↻ badge on the avatar (no halo around it). */
 .coach-avatar[role="button"] { cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .coach-avatar[role="button"]:focus-visible { outline: 2px solid var(--coach-tint); outline-offset: 3px; }
 .coach-avatar-badge-action { position: absolute; right: -3px; bottom: -3px; z-index: 2; display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: var(--coach-tint); color: #0d1417; box-shadow: 0 0 0 2px #0d1417; pointer-events: none; transition: transform .15s ease; }
 /* The Play icon's triangle has its centre of gravity to the left of the icon's box: shifted by half a pixel to look centred in the badge. */
 .coach-badge-play { transform: translateX(.7px); }
 .coach-avatar[role="button"]:active .coach-avatar-badge-action { transform: scale(.92); }
-.coach-avatar-halo { position: absolute; inset: -4px; border-radius: 50%; border: 2px solid var(--coach-tint); opacity: 0; pointer-events: none; }
-.coach-avatar[data-action="play"] .coach-avatar-halo { animation: coach-halo 2.2s ease-out infinite; }
-@keyframes coach-halo { 0% { opacity: .75; transform: scale(.94); } 70%, 100% { opacity: 0; transform: scale(1.28); } }
-@media (prefers-reduced-motion: reduce) { .coach-avatar[data-action="play"] .coach-avatar-halo { animation: none; opacity: .5; } }
 @keyframes step-cue-pulse { 0%, 100% { box-shadow: 0 0 0 0 transparent; } 50% { box-shadow: 0 0 0 4px color-mix(in srgb, var(--c-acc) 28%, transparent); } }

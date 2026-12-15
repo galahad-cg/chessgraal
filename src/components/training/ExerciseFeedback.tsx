@@ -612,7 +612,6 @@ export function CoachBubble({ bare = false, keepSize = false, silent = false, to
         {asleep && <span className="coach-zzz"><i>z</i><i>Z</i><i>Z</i></span>}
         {avatarAction && !asleep && (
           <>
-            <span className="coach-avatar-halo" aria-hidden="true" />
             <span className="coach-avatar-badge-action" aria-hidden="true">{avatarAction.state === "playing" ? <X size={11} /> : avatarAction.state === "replay" ? <RotateCcw size={11} /> : <Play size={11} className="coach-badge-play" />}</span>
           </>
         )}
