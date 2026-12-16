@@ -1,6 +1,5 @@
 import { Chess } from "chess.js";
 import { clearAnalyses, loadAnalyses, removeAnalyses } from "./analysisStore";
-import { forgetBackupReminder } from "./backupReminder";
 import { readStoredJson } from "./storageSafety";
 import { L } from "./hints/core";
 
@@ -175,22 +174,27 @@ export function saveLibrary(items: LibraryGame[]): void {
   libraryCache = { raw, games: items.map((game) => ({ ...game })) };
 }
 
-export function clearAllData(): void {
-  clearAnalyses();
-  localStorage.removeItem(KEY);
-  localStorage.removeItem("chessgraal-history");
-  localStorage.removeItem("chessgraal-coach-exercises-v1");
-  localStorage.removeItem("chessgraal-training-sessions-v1");
-  localStorage.removeItem("chessgraal-training-player-v1");
-  localStorage.removeItem("chessgraal-training-plan-v1");
-  localStorage.removeItem("chessgraal-adaptive-v1");
-  localStorage.removeItem("chessgraal-library-filters-v1");
-  localStorage.removeItem("chessgraal-library-collapsed-months-v1");
-  localStorage.removeItem("chessgraal-opened-games-v1");
-  localStorage.removeItem("chessgraal-arrow-gesture-taught-v1");
-  localStorage.removeItem("chessgraal-default-player-v1");
-  localStorage.removeItem("chessgraal-positions-v1");
-  forgetBackupReminder();
+/** Settings, display choices and facts about this device. Every other `chessgraal-…` key holds the user's data, so a new one is erased without being listed anywhere. */
+const KEPT_ON_RESET = [
+  "chessgraal-review-settings-v1",
+  "chessgraal-analysis-depth-v1",
+  "chessgraal-language-v1",
+  "chessgraal-position-galahad-v1",
+  "chessgraal-opening-vary-v1",
+  "chessgraal-variants-open-v1",
+  "chessgraal-training-tab",
+  "chessgraal-persist-asked-v1",
+  "chessgraal-analysis-speed-v1",
+];
+
+/** Erases everything but the settings. Resolves once the analyses (IndexedDB) are gone too. */
+export function clearAllData(): Promise<void> {
+  const analysesGone = clearAnalyses();
+  for (const key of Object.keys(localStorage)) {
+    // The phone voice is one key per language.
+    if (key.startsWith("chessgraal-") && !/^chessgraal-native-voice-/.test(key) && !KEPT_ON_RESET.includes(key)) localStorage.removeItem(key);
+  }
+  return analysesGone;
 }
 
 /** `content`: PGN text, or games already split by `splitPgnGames`. */

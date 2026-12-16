@@ -1192,7 +1192,7 @@ body.arrow-dragging [data-piece][style*="grabbing"] { opacity: 0 !important; }
 .settings-group-title > svg { flex: none; }
 /* In the settings, Galahad is at rest: eye and mouth in the theme's dominant colour (--c-acc via --coach-tint), as on the favicon. */
 .review-setting-row + .settings-group-title { margin-top: 14px; }
-.settings-grid .review-setting-row { padding: 11px 0; }
+.settings-grid .review-setting-row { padding: 8px 0; }
 .settings-grid .review-setting-row input[type="time"] { min-height: var(--tap-s); padding: 6px 10px; border: 1px solid var(--app-border); border-radius: var(--app-radius-md); background: var(--app-surface-2); color: inherit; font: inherit; }
 .settings-grid .review-setting-row input[type="text"] { width: 160px; height: auto; min-height: var(--tap-s); padding: 6px 10px; border: 1px solid var(--app-border); border-radius: var(--app-radius-md); background: var(--app-surface-2); color: inherit; font: inherit; }
 /* Drawer: the settings slide in from the left (92% of the width on mobile, 460 px on desktop); it is closed by dragging it to the left (touch), with Esc or by touching the rest of the darkened screen. */
@@ -1566,7 +1566,7 @@ details.settings-column[open]::details-content { block-size: auto; }
   /* Review with Galahad: the engine line and the three variations are displayed, centred and compact, in the free space above the arrows. */
   .app-shell .review-layout.game-review-layout.review-spare.review-tab-coup .candidate-explorer { display: block; grid-row: 4; grid-column: 1 / -1; align-self: start; justify-self: center; width: calc(100% - 2 * var(--edge, 8px)); box-sizing: border-box; margin: 10px 0 0; padding: 0; }
   .app-shell .review-layout.game-review-layout.review-spare.review-tab-coup .candidate-list { display: grid; grid-template-columns: repeat(var(--candidate-count, 3), minmax(0, 1fr)); gap: 6px; padding: 0; overflow: visible; }
-  .app-shell .review-layout.game-review-layout.review-spare.review-tab-coup .candidate-item { grid-template-columns: 14px minmax(0, 1fr); gap: 3px; align-items: center; min-height: 38px; padding: 2px 4px; font-size: var(--fs-s); }
+  .app-shell .review-layout.game-review-layout.review-spare.review-tab-coup .candidate-item { grid-template-columns: 14px minmax(0, 1fr); gap: 3px; align-items: center; min-height: var(--tap-l); padding: 2px 4px; font-size: var(--fs-s); }
   .app-shell .review-layout.game-review-layout.review-spare.review-tab-coup .candidate-rank { width: 14px; height: 20px; border-radius: var(--app-radius-xs); font-size: var(--fs-s); }
   .app-shell .review-layout.game-review-layout.review-spare.review-tab-coup .candidate-main small { display: none; }
   .app-shell .review-layout.game-review-layout.review-spare.review-tab-coup .candidate-head { gap: 3px; }
@@ -1869,6 +1869,10 @@ details.settings-column[open]::details-content { block-size: auto; }
   .position-layout .inspector-coach-tab .candidate-main small { display: none; }
   .position-layout .inspector-coach-tab > .position-actions .secondary-button { min-height: var(--tap-s); }
 }
+/* Short phones: the 44 px lines of the Review take their extra height from the gap above, not from the move strip. */
+@media (--phone) and (max-height: 800px) {
+  .app-shell .review-layout.game-review-layout.review-spare.review-tab-coup .candidate-explorer { margin-top: 4px; }
+}
 /* Same layout as the Review, on all phones: Galahad then board, the arrows stuck at the bottom near the thumb and the three variations, centred and compact, in the free space above. */
 @media (--phone) {
   .app-shell:has(.review-layout) .review-layout.position-layout.game-review-layout:not(.slot-pages) .review-live-workspace:not(:has(.analysis-off)) { grid-template-rows: auto minmax(0, calc(var(--pos-board-top) - var(--pos-tabs-h) - 16px)) auto minmax(0, 1fr) auto auto auto; align-content: stretch; }
@@ -1876,7 +1880,7 @@ details.settings-column[open]::details-content { block-size: auto; }
   .position-layout.game-review-layout:not(.slot-pages) .inspector-coach-tab > .position-actions { grid-row: 6; }
   .position-layout.game-review-layout:not(.slot-pages) .inspector-coach-tab > .candidate-explorer { grid-row: 4; align-self: end; justify-self: center; width: calc(100% - 2 * var(--edge, 8px)); box-sizing: border-box; margin: 0 0 9px; padding: 0; }
   .position-layout.game-review-layout:not(.slot-pages) .inspector-coach-tab .candidate-list { display: grid; grid-template-columns: repeat(var(--candidate-count, 3), minmax(0, 1fr)); gap: 6px; padding: 0; overflow: visible; }
-  .position-layout.game-review-layout:not(.slot-pages) .inspector-coach-tab .candidate-item { grid-template-columns: 14px minmax(0, 1fr); gap: 3px; align-items: center; min-height: 38px; padding: 2px 4px; font-size: var(--fs-s); }
+  .position-layout.game-review-layout:not(.slot-pages) .inspector-coach-tab .candidate-item { grid-template-columns: 14px minmax(0, 1fr); gap: 3px; align-items: center; min-height: var(--tap-l); padding: 2px 4px; font-size: var(--fs-s); }
   .position-layout.game-review-layout:not(.slot-pages) .inspector-coach-tab .candidate-rank { width: 14px; height: 20px; border-radius: var(--app-radius-xs); font-size: var(--fs-s); }
   .position-layout.game-review-layout:not(.slot-pages) .inspector-coach-tab .candidate-main small { display: none; }
   .position-layout.game-review-layout:not(.slot-pages) .inspector-coach-tab .candidate-head { gap: 3px; }
@@ -1897,7 +1901,7 @@ details.settings-column[open]::details-content { block-size: auto; }
 /* Short screen (≈ 375×667): the space under the board is counted to the pixel; the badges squeeze together there to keep a real gap from the board. */
 @media (--phone) and (max-height: 700px) {
   .position-layout.game-review-layout:not(.slot-pages) .inspector-coach-tab > .candidate-explorer { margin-bottom: 0; }
-  .position-layout.game-review-layout:not(.slot-pages) .inspector-coach-tab .candidate-item { min-height: 34px; }
+  .position-layout.game-review-layout:not(.slot-pages) .inspector-coach-tab .candidate-item { min-height: var(--tap-l); }
 }
 @media (max-width: 380px) { .position-layout .inspector-coach-tab > .position-actions .secondary-button svg { display: none; } }
 /* Position editor on phone: compact action bar (icon above the label), larger tools, hint hidden. */
@@ -2185,7 +2189,7 @@ button.step-button:not(#_):disabled { opacity: .35; cursor: not-allowed; }
 /* Margins of half a strip: the first as well as the last move can reach the centre (move chosen by scrolling). */
 :is(.game-review-layout, .move-strip-bar) .review-move-strip::before, :is(.game-review-layout, .move-strip-bar) .review-move-strip::after { content: ""; flex: 0 0 calc(50% - 24px); }
 :is(.game-review-layout, .move-strip-bar) .review-move-strip li { display: flex; flex: 0 0 auto; align-items: center; }
-:is(.game-review-layout, .move-strip-bar) .review-strip-number { padding: 0 2px 0 6px; color: var(--c-text3, #8b98a5); font-size: var(--fs-s); font-weight: 600; opacity: .7; }
+:is(.game-review-layout, .move-strip-bar) .review-strip-number { padding: 0 2px 0 6px; color: var(--c-text2, #b6c2ce); font-size: var(--fs-s); font-weight: 600; }
 :is(.game-review-layout, .move-strip-bar) .review-move-strip button { display: inline-flex; align-items: center; gap: 4px; height: 40px; min-width: 40px; justify-content: center; padding: 0 7px; border: 0; border-radius: var(--app-radius-xs); background: transparent; color: var(--c-text2); font-size: var(--fs-sm); font-weight: 750; white-space: nowrap; }
 :is(.game-review-layout, .move-strip-bar) .review-move-strip button.selected { background: color-mix(in srgb, var(--c-acc) 22%, var(--app-surface-raised)); color: var(--c-strong); box-shadow: inset 0 -2px 0 var(--c-acc); }
 .review-strip-noted { margin-left: 2px; font-size: var(--fs-xs); color: var(--c-acc-text); }
@@ -2604,6 +2608,13 @@ button.step-button:not(#_):disabled { opacity: .35; cursor: not-allowed; }
   :is(.settings-grid, .settings-overlay) .review-setting-row input:is([type="text"], [type="time"]) { min-height: var(--tap-l); }
   :is(.library-sample-link, .pgn-toggle) { display: inline-flex; align-items: center; min-height: var(--tap-l); }
   .summary-fold > summary { display: flex; align-items: center; min-height: var(--tap-l); }
+  .theme-group-head.has-chevron { min-height: var(--tap-l); }
+  .favorite-button { min-width: var(--tap-l); }
+  /* Controls with no room to grow (trap chips, Hide moves): the drawing stays, the area that reacts reaches 44 px. */
+  :is(.trap-session .trap-line-chips .app-theme-chip, .live-engine-bar .guess-toggle) { position: relative; }
+  :is(.trap-session .trap-line-chips .app-theme-chip, .live-engine-bar .guess-toggle)::after { content: ""; position: absolute; inset: min(0px, (100% - var(--tap-l)) / 2) 0; }
+  /* The chips scroll sideways on a phone: the padding keeps that row from clipping the reach. */
+  .exercise-panel-workspace .trap-session .trap-line-chips { padding-block: 7px; margin-block: -7px; }
 }
 /* Move strip (Review, Position): 44 px buttons on a touch screen. Not in the training sessions, whose coach slot is computed from the strip's height. */
 @media (pointer: coarse) {

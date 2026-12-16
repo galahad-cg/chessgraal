@@ -1,5 +1,6 @@
 import type { LibraryGame } from "./library";
 import { L, inFrench } from "./hints/core";
+import { plainText } from "./gameOpening";
 
 /**
  * What a line of the Games page shows of a game, read from the PGN headers without replaying the moves:
@@ -146,4 +147,18 @@ export function dayLabel(date: string, withYear = false): string {
   const parsed = parseDate(date);
   if (!parsed) return "-";
   return formatter(withYear ? { day: "numeric", month: "short", year: "numeric" } : { day: "numeric", month: "short" }).format(parsed);
+}
+
+/** “1er nov.” and “1 nov”, “13-11” and “13/11” are the same search: no accent, no abbreviation dot, no “1er”, one separator. */
+const searchForm = (text: string) => plainText(text).replace(/\./g, "").replace(/\b1er\b/g, "1").replace(/(\d)-(?=\d)/g, "$1/").replace(/\s+/g, " ").trim();
+
+/** Does the search name this date as it is read (“13 nov”, “novembre 2026”, “13/11”)? The PGN spelling (2026.11.13) is left to the plain text search. */
+export function dateMatchesQuery(date: string, query: string): boolean {
+  const parsed = parseDate(date);
+  const wanted = searchForm(query);
+  if (!parsed || !wanted) return false;
+  const words = [dayLabel(date, true), formatter({ day: "numeric", month: "long", year: "numeric" }).format(parsed)];
+  const numbers = [`${parsed.getUTCDate()}/${parsed.getUTCMonth() + 1}/${parsed.getUTCFullYear()}`, formatter({ day: "2-digit", month: "2-digit", year: "numeric" }).format(parsed)];
+  // From the start of a word or of a number only: “3 nov” is not the 13th, “1/11” is not 11/11.
+  return words.some((form) => ` ${searchForm(form)}`.includes(` ${wanted}`)) || numbers.some((form) => `/${form}`.includes(`/${wanted}`));
 }

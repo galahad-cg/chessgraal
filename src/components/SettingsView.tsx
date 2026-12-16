@@ -11,7 +11,7 @@ import ConfirmDialog from "./ConfirmDialog";
 import PersistentStorageRow from "./PersistentStorageRow";
 import { Capacitor } from "@capacitor/core";
 import { downloadBackup, restoreBackup } from "../lib/backup";
-import { daysSinceBackup, loadReminderState } from "../lib/backupReminder";
+import { daysSinceBackup } from "../lib/lastBackup";
 import { BOARD_PIECE_THEME_OPTIONS, boardPiecesForTheme, isBoardPieceTheme, type BoardPieceTheme } from "../lib/boardPieces";
 import { APP_THEME_OPTIONS, COACH_STYLE_OPTIONS, isAppTheme, isCoachStyle, isLightAppTheme, type ReviewSettings } from "../lib/reviewSettings";
 import ChoiceChips from "./ChoiceChips";
@@ -110,13 +110,13 @@ export default function SettingsView({
   }, [highlightPlayer]);
   const [player, setPlayer] = useState(getOwnPlayer);
   const [backupMessage, setBackupMessage] = useState("");
-  const [lastBackupDays, setLastBackupDays] = useState(() => daysSinceBackup(loadReminderState()));
+  const [lastBackupDays, setLastBackupDays] = useState(() => daysSinceBackup());
   const lastBackupText = lastBackupDays === null ? t("settings.backupNever") : lastBackupDays === 0 ? t("settings.backupToday") : t(lastBackupDays > 1 ? "settings.backupDaysMany" : "settings.backupDaysOne", { days: lastBackupDays });
 
   const exportData = async () => {
     try {
       await downloadBackup();
-      setLastBackupDays(daysSinceBackup(loadReminderState()));
+      setLastBackupDays(daysSinceBackup());
       setBackupMessage(t(Capacitor.isNativePlatform() ? "settings.backupShared" : "settings.backupDownloaded"));
     } catch {
       setBackupMessage(t("settings.backupCancelled"));
@@ -308,12 +308,6 @@ export default function SettingsView({
           </span>
         </div>
         <PersistentStorageRow />
-        {!Capacitor.isNativePlatform() && (
-          <label className="review-setting-row">
-            <span><strong>{t("settings.backupReminder")}</strong><small>{t("settings.backupReminderHint")}</small></span>
-            <input type="checkbox" className="switch" checked={settings.backupReminder} onChange={(event) => update({ backupReminder: event.target.checked })} />
-          </label>
-        )}
         </details>
         <details className="settings-column" name="settings-section" {...section("coach")}>
         <summary><h3 className="review-eyebrow settings-group-title"><MessageCircle size={18} aria-hidden="true" />Galahad</h3></summary>

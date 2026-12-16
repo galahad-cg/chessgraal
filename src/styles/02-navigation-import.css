@@ -64,26 +64,6 @@
   overflow: hidden;
 }
 
-/* Backup reminder: discreet banner above the list of games. */
-
-.backup-reminder {
-  display: flex;
-  flex: 0 0 auto;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px 14px;
-  margin: 10px 16px 0;
-  padding: 8px 12px;
-  border: 1px solid var(--c-acc-line);
-  border-radius: var(--app-radius-md);
-  background: var(--c-acc-soft2);
-  color: var(--c-text2);
-  font-size: var(--fs-sm);
-}
-
-.backup-reminder p { flex: 1 1 260px; margin: 0; }
-
 .pgn-editor-header {
   display: flex;
   align-items: center;

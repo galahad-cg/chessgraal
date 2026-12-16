@@ -25,17 +25,21 @@ export async function isStoragePersistent(): Promise<boolean | null> {
   }
 }
 
-/** Set once the question has been put, so that a refusal is not asked again on every visit. Specific to the device. */
+/** Set once the question has been put, so that Firefox does not put it again after a refusal. Specific to the device. */
 export const PERSIST_ASKED_KEY = "chessgraal-persist-asked-v1";
 
 /**
- * Asks for persistent storage a single time, when the user has data worth keeping (not at the first launch, where
- * Firefox's question would come out of nowhere). `beforePrompt` runs only if the browser is about to be asked, so the
- * app can explain why. Returns the answer, or `null` if the question was already put or cannot be.
+ * Asks for persistent storage once the user has data worth keeping (not at the first launch, where Firefox's question
+ * would come out of nowhere). `beforePrompt` runs only if the browser is about to be asked, so the app can explain why.
+ * Returns the first answer, then `null`: later calls stay silent. They still ask the browsers that decide on their own,
+ * which may say yes later (site bookmarked or installed) but only when asked again.
  */
 export async function askPersistentStorageOnce(beforePrompt?: () => void): Promise<boolean | null> {
   try {
-    if (localStorage.getItem(PERSIST_ASKED_KEY)) return null;
+    if (localStorage.getItem(PERSIST_ASKED_KEY)) {
+      if (!isFirefox()) await requestPersistentStorage();
+      return null;
+    }
     localStorage.setItem(PERSIST_ASKED_KEY, "1");
     const storage = navigator.storage;
     if (storage?.persisted && !(await storage.persisted())) beforePrompt?.();

@@ -46,10 +46,10 @@ describe("réglages enregistrés avant les noms chevaleresques", () => {
     }
   });
 
-  it("notifications : sauvegarde active, rappel d'entraînement à midi par défaut (l’ancien 19:00 aussi) ; heure invalide ignorée", () => {
-    expect(loadReviewSettings()).toMatchObject({ backupReminder: true, trainingReminder: true, trainingReminderTime: "12:00" });
-    localStorage.setItem(KEY, JSON.stringify({ backupReminder: false, trainingReminder: true, trainingReminderTime: "07:30" }));
-    expect(loadReviewSettings()).toMatchObject({ backupReminder: false, trainingReminder: true, trainingReminderTime: "07:30" });
+  it("notifications : rappel d'entraînement à midi par défaut (l’ancien 19:00 aussi) ; heure invalide ignorée", () => {
+    expect(loadReviewSettings()).toMatchObject({ trainingReminder: true, trainingReminderTime: "12:00" });
+    localStorage.setItem(KEY, JSON.stringify({ trainingReminder: true, trainingReminderTime: "07:30" }));
+    expect(loadReviewSettings()).toMatchObject({ trainingReminder: true, trainingReminderTime: "07:30" });
     localStorage.setItem(KEY, JSON.stringify({ trainingReminderTime: "25h" }));
     expect(loadReviewSettings().trainingReminderTime).toBe("12:00");
     localStorage.setItem(KEY, JSON.stringify({ trainingReminderTime: "19:00" }));

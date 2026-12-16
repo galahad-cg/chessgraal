@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { countMoves, dayLabel, formatCadence, formatEnding, monthLabel, recordOf, resignedKingSquare, summarizeGame } from "../lib/gameSummary";
+import { countMoves, dateMatchesQuery, dayLabel, formatCadence, formatEnding, monthLabel, recordOf, resignedKingSquare, summarizeGame } from "../lib/gameSummary";
 import type { LibraryGame } from "../lib/library";
 
 const pgn = `[Event "Live Chess"]
@@ -64,6 +64,15 @@ describe("formats", () => {
     expect(dayLabel("2025.03.15")).toBe("15 mars");
     expect(dayLabel("2025.03.15", true)).toBe("15 mars 2025");
     expect(dayLabel("????.??.??")).toBe("-");
+  });
+
+  it("trouve une date cherchée comme elle se lit", () => {
+    const matches = (query: string, date = "2026.11.13") => dateMatchesQuery(date, query);
+    for (const query of ["13 nov", "13 nov.", "13 Novembre", "novembre", "nov 2026", "novembre 2026", "13/11", "13-11", "13/11/2026", "13-11-2026", "11/2026"]) expect(matches(query), query).toBe(true);
+    for (const query of ["3 nov", "3/11", "3-11", "1-0", "0-1", "14 nov", "13/10", "octobre", "2025"]) expect(matches(query), query).toBe(false);
+    for (const query of ["1er févr", "1 fevrier", "1/2", "01/02/2026"]) expect(matches(query, "2026.02.01"), query).toBe(true);
+    expect(matches("aout", "2026-08-05")).toBe(true);
+    expect(matches("nov", "????.??.??")).toBe(false);
   });
 
   it("additionne le bilan", () => {

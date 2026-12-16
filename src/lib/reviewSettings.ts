@@ -48,8 +48,6 @@ export type ReviewSettings = {
   hideMoves: boolean;
   /** Number of Stockfish lines (and arrows) in the Review. */
   bestLines: 1 | 2 | 3 | 4 | 5;
-  /** Backup reminder banner (list of games). */
-  backupReminder: boolean;
   /** Android: daily training notification, at the time `trainingReminderTime` (“HH:MM”). */
   trainingReminder: boolean;
   trainingReminderTime: string;
@@ -67,7 +65,6 @@ const DEFAULT_SETTINGS: ReviewSettings = {
   showEvalBar: true,
   hideMoves: false,
   bestLines: 3,
-  backupReminder: true,
   trainingReminder: true,
   trainingReminderTime: "12:00",
 };
@@ -103,7 +100,6 @@ export function loadReviewSettings(): ReviewSettings {
     showEvalBar: typeof saved.showEvalBar === "boolean" ? saved.showEvalBar : DEFAULT_SETTINGS.showEvalBar,
     hideMoves: typeof saved.hideMoves === "boolean" ? saved.hideMoves : DEFAULT_SETTINGS.hideMoves,
     bestLines: saved.bestLines === 1 || saved.bestLines === 2 || saved.bestLines === 3 || saved.bestLines === 4 || saved.bestLines === 5 ? saved.bestLines : defaultBestLines(),
-    backupReminder: typeof saved.backupReminder === "boolean" ? saved.backupReminder : DEFAULT_SETTINGS.backupReminder,
     trainingReminder: typeof saved.trainingReminder === "boolean" ? saved.trainingReminder : DEFAULT_SETTINGS.trainingReminder,
     // “19:00” was the old default setting, judged too late: it moves to noon.
     trainingReminderTime: typeof saved.trainingReminderTime === "string" && /^\d{1,2}:\d{2}$/.test(saved.trainingReminderTime) && saved.trainingReminderTime !== "19:00" ? saved.trainingReminderTime : DEFAULT_SETTINGS.trainingReminderTime,

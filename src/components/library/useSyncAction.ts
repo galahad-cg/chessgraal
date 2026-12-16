@@ -34,7 +34,9 @@ export function useSyncAction(onSync: (choice: SyncChoice) => void, onImport?: (
   }
   /** Nothing to fetch and no import to send the user to: no button. */
   const available = accounts.length > 0 || Boolean(defaultPlayer) || Boolean(onImport);
-  return { run, hintOf, available };
+  /** An account is remembered: fetching is then the everyday gesture, ahead of importing. */
+  const linked = accounts.length > 0;
+  return { run, hintOf, available, linked };
 }
 
 export type SyncAction = ReturnType<typeof useSyncAction>;
