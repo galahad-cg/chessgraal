@@ -1,4 +1,4 @@
-import { BACKUP_REMINDER_KEY, daysSinceBackup, forgetBackupReminder, isBackupReminderDue, loadReminderState, markBackupDone, snoozeBackupReminder } from "../lib/backupReminder";
+import { BACKUP_REMINDER_KEY, daysSinceBackup, isBackupReminderDue, loadReminderState, markBackupDone, snoozeBackupReminder } from "../lib/backupReminder";
 import { PERSIST_ASKED_KEY, askPersistentStorageOnce, requestPersistentStorage } from "../lib/persistentStorage";
 
 const day = (n: number) => new Date(Date.UTC(2026, 0, 1) + n * 86_400_000);
@@ -37,12 +37,6 @@ describe("rappel de sauvegarde", () => {
     expect(loadReminderState()).toEqual({});
     localStorage.setItem(BACKUP_REMINDER_KEY, JSON.stringify({ lastBackupAt: "n'importe quoi", since: 3 }));
     expect(loadReminderState()).toEqual({});
-  });
-
-  it("l'oubli de l'état (réinitialisation des données) relance le décompte", () => {
-    isBackupReminderDue(true, day(0));
-    forgetBackupReminder();
-    expect(isBackupReminderDue(true, day(60))).toBe(false);
   });
 });
 

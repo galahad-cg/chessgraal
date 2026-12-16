@@ -48,10 +48,6 @@ export function snoozeBackupReminder(now = new Date()): void {
   saveReminderState({ ...loadReminderState(), snoozedUntil: new Date(now.getTime() + SNOOZE_DAYS * DAY_MS).toISOString() });
 }
 
-export function forgetBackupReminder(): void {
-  try { localStorage.removeItem(BACKUP_REMINDER_KEY); } catch { /* stockage indisponible */ }
-}
-
 /** Number of whole days since the last backup, `null` if none was made on this device. */
 export function daysSinceBackup(state: BackupReminderState, now = new Date()): number | null {
   return state.lastBackupAt ? Math.floor((now.getTime() - Date.parse(state.lastBackupAt)) / DAY_MS) : null;

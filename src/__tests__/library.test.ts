@@ -1,4 +1,5 @@
 import { clearAnalyses, hasValidAnalysis, saveAnalysis, type StoredAnalysis } from "../lib/analysisStore";
+import { BACKUP_KEYS } from "../lib/backup";
 import { addPgnToLibrary, clearAllData, findLibraryGame, loadLibrary, pruneOrphanAnalyses, removeLibraryDuplicates } from "../lib/library";
 import type { ReviewResult } from "../lib/types";
 
@@ -73,10 +74,22 @@ describe("library", () => {
     expect(loadLibrary().map((game) => game.id)).toEqual(["new"]);
   });
 
-  it("clearAllData vide la bibliothèque", () => {
-    addPgnToLibrary(GAME_A);
-    clearAllData();
+  it("clearAllData erases every saved key but the settings, analyses included", async () => {
+    const [game] = addPgnToLibrary(GAME_A);
+    saveAnalysis(analysisOf(game.id));
+    for (const key of BACKUP_KEYS) if (key !== "chessgraal-library" && key !== "chessgraal-analyses") localStorage.setItem(key, "x");
+    localStorage.setItem("chessgraal-library-corrupt", "x");
+    localStorage.setItem("chessgraal-native-voice-en-v1", "x");
+    await clearAllData();
     expect(loadLibrary()).toEqual([]);
+    expect(hasValidAnalysis(game.id)).toBe(false);
+    expect(Object.keys(localStorage).filter((key) => key.startsWith("chessgraal-")).sort()).toEqual([
+      "chessgraal-analysis-depth-v1",
+      "chessgraal-native-voice-en-v1",
+      "chessgraal-opening-vary-v1",
+      "chessgraal-position-galahad-v1",
+      "chessgraal-review-settings-v1",
+    ]);
   });
 
   it("pruneOrphanAnalyses retire les analyses de parties disparues (localStorage vidé) et garde les autres", () => {

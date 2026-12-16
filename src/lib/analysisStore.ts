@@ -269,6 +269,6 @@ export function removeAnalyses(gameIds: string[]): void {
   writeRaw(raw).catch(() => undefined);
 }
 
-export function clearAnalyses(): void {
-  writeRaw(null).catch(() => undefined);
+export function clearAnalyses(): Promise<void> {
+  return writeRaw(null).catch(() => undefined);
 }

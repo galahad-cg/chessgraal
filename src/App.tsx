@@ -11,8 +11,7 @@ import { SAMPLE_PGN } from "./lib/samplePgn";
 import { adoptSamplePlayer } from "./lib/defaultPlayer";
 import { askPersistentStorageOnce, isFirefox } from "./lib/persistentStorage";
 import { loadLibrary, findLibraryGame,importPgnFile, addPgnToLibrary, removeLibraryDuplicates, removeLibraryGames, restoreLibraryGames, clearAllData, type LibraryGame } from "./lib/library";
-import { getAnalysis, hasValidAnalysis, clearAnalyses, loadAnalyses, removeAnalyses, saveAnalysis, type StoredAnalysis } from "./lib/analysisStore";
-import { clearEvaluationCache } from "./lib/evaluationCache";
+import { getAnalysis, hasValidAnalysis, loadAnalyses, removeAnalyses, saveAnalysis, type StoredAnalysis } from "./lib/analysisStore";
 import { useTouchBoardArrows } from "./hooks/useTouchBoardArrows";
 import { useTrainingMount } from "./hooks/useTrainingMount";
 import { useRouteSync } from "./hooks/useRouteSync";
@@ -387,20 +386,11 @@ export default function App() {
     }
   }
 
-  function performReset() {
+  async function performReset() {
     setConfirmingReset(false);
-
-    clearAllData();
-    clearAnalyses();
-    clearEvaluationCache();
-
-    setLibrary(loadLibrary());
-    setResult(null);
-    setIndex(0);
-    setPgn("");
-    setError("");
-    setProgress({ done: 0, total: 0, label: "" });
-    setActiveTab("library");
+    await clearAllData();
+    // Screens that stay mounted still hold the erased data and could save it again: reload to read everything afresh.
+    window.location.reload();
   }
 
   // Stable callbacks: Training (memoised, kept mounted) does not re-render on every move of the Review.
@@ -430,6 +420,8 @@ export default function App() {
           <ul>
             <li>{t("app.resetLibrary", { count: library.length })}</li>
             <li>{t("app.resetHistory")}</li>
+            <li>{t("app.resetProgress")}</li>
+            <li>{t("app.resetSaved")}</li>
           </ul>
           <p><strong>{t("app.resetWarning")}</strong>{t("app.resetWarningRest")}</p>
         </ConfirmDialog>
