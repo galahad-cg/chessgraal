@@ -10,7 +10,7 @@ import { afterFirstMove } from "../lib/engineScore";
 import { compareCandidate } from "../lib/exerciseCompare";
 import { acquireEngine, type EngineLease } from "../lib/enginePool";
 import { cacheEvaluation, getCachedEvaluation } from "../lib/evaluationCache";
-import { concession, lineReplyExplanation, lineWalkthrough, replyThreatMarks, scoreSentence, solutionExplanation, type ThreatMark } from "../lib/hints";
+import { concession, lineReplyExplanation, lineWalkthrough, replyThreatMarks, replyThreatens, scoreSentence, solutionExplanation, type ThreatMark } from "../lib/hints";
 import type { CoachStyle } from "../lib/reviewSettings";
 import { evaluateMoveClassification } from "../lib/exploration";
 import type { DisplayClass, EngineEval, MoveClass, ReviewMove } from "../lib/types";
@@ -59,6 +59,8 @@ export type PositionCoachInfo = {
   /** First move of the commented line and the opponent's reply (arrows on the board). */
   moveUci: string | null;
   replyUci: string | null;
+  /** The reply to the move played threatens nothing: it is only the likely one. */
+  quietReply?: boolean;
   marks: ThreatMark[];
   /** Verdict of the move played (badge on the arrival square), as in the exercises. */
   verdict: MoveClass | null;
@@ -93,6 +95,7 @@ function remembered<A extends unknown[], R>(compute: (...args: A) => R, keyOf: (
 }
 const explain = remembered(solutionExplanation, (fen: string, uci: string, pv?: string[], neutral?: boolean, exchange?: string | null) => `${fen}|${uci}|${pv?.join(" ") ?? "-"}|${neutral}|${exchange ?? "-"}`);
 const explainReply = remembered(lineReplyExplanation, (fen, uci, pv, captured) => `${fen}|${uci}|${pv?.join(" ") ?? "-"}|${captured ?? "-"}`);
+const threatens = remembered(replyThreatens, (fen, uci, exchange) => `${fen}|${uci}|${exchange ?? "-"}`);
 const threatMarks = remembered(replyThreatMarks, (fen, uci) => `${fen}|${uci}`);
 
 /**
@@ -232,6 +235,7 @@ export function coachInfoFor({ fen, lines, selected, ply = 0, played, reference,
     let gapText: string | null = null;
     let verdict: MoveClass | null = played?.classification ?? null;
     let verdictUci: string | null = null;
+    const quietReply = played && pv?.[0] ? !threatens(fen, pv[0], capturedSquare(played)) : undefined;
     if (played && reference && reference.pv[0] && lines[0]) {
       verdict = played.classification ?? evaluateMoveClassification(reference, lines[0], played.uci, played.fenBefore).classification;
       verdictUci = played.uci;
@@ -312,7 +316,7 @@ export function coachInfoFor({ fen, lines, selected, ply = 0, played, reference,
     if (step > 1) gapText = null;
     // Beyond the first move, the variation is the engine's main line: its moves are its best moves.
     if (!first && playedText === null) return null;
-    return { index, step, opponentMoves, playedByOpponent, mateIn, playedText, gapText, gapPending: Boolean(played) && reference === null, first, reply, moveUci, replyUci, marks, verdict: step > 1 ? "best" : verdict, verdictUci: step > 1 ? pv[step - 1] : verdictUci, tally };
+    return { index, step, opponentMoves, playedByOpponent, mateIn, playedText, gapText, gapPending: Boolean(played) && reference === null, first, reply, moveUci, replyUci, quietReply, marks, verdict: step > 1 ? "best" : verdict, verdictUci: step > 1 ? pv[step - 1] : verdictUci, tally };
   }
 }
 
@@ -342,12 +346,12 @@ export function prepareReviewCoach(moves: ReviewMove[], from: number, depth: num
 }
 
 /** After your move: the reply that punishes a mistake, or the threat that follows. After an opponent's move, nothing: your best reply will be shown at your next move if you deviate. */
-function followUpLine({ first, playedByOpponent, mateIn, verdict }: PositionCoachInfo): string | null {
+function followUpLine({ first, playedByOpponent, mateIn, verdict, quietReply }: PositionCoachInfo): string | null {
   if (playedByOpponent) return null;
   // A quiet reply with no motive (“a3.”) says nothing: announced as the reply, it would make the move look like an inexplicable blunder. The best move and the score follow.
   if (first && !withoutMove(first)) return null;
   const punished = verdict === "inaccuracy" || verdict === "mistake" || verdict === "blunder";
-  const label = punished ? L("Mais l’adversaire peut répondre : ", "But the opponent can reply: ") : L("Menace de l’adversaire : ", "The opponent threatens: ");
+  const label = punished ? L("Mais l’adversaire peut répondre : ", "But the opponent can reply: ") : quietReply ? L("Réponse probable : ", "Likely reply: ") : L("Menace de l’adversaire : ", "The opponent threatens: ");
   return first ? `${label}${afterLabel(first)}${mateIn && !/mat en|mate in/.test(first) ? L(` (mat en ${mateIn})`, ` (mate in ${mateIn})`) : ""}` : null;
 }
 /** Label of the best alternative, in the active language (the line is found again by its start, see `bestMoveLine`). */
@@ -388,12 +392,12 @@ const afterLabel = (text: string) => forkSentence(text.replace(/ : |: /, ", "), 
 /** `badge`: displayed class of the commented game move (“Théorique”, “Manqué”…), whose colour Galahad takes. */
 /** `muted`: Galahad writes without speaking (he speaks when it goes back to false). */
 /** `muteWhileHeld`: he also keeps quiet while a navigation button is held down (local subscription: the Review does not re-render on press). */
-export default function PositionCoach({ info, coachStyle, white, thinking = false, badge = null, motif = null, muted = false, muteWhileHeld = false, idle = false, opening = null, tablebase = null, delta = null, silent = false }: { info: PositionCoachInfo | null; coachStyle: CoachStyle; white: boolean; thinking?: boolean; badge?: DisplayClass | null; motif?: string | null; muted?: boolean; muteWhileHeld?: boolean; /** Nothing to comment yet (before the first move): Galahad is placed, avatar alone. */ idle?: boolean; /** Name of the recognised opening, announced at the head of the bubble. */ opening?: string | null; /** Position (before the commented move, if there is one) to which Galahad adds the verdict of the endgame tablebases; `playedUci`: the move played from it. */ tablebase?: { fen: string; playedUci?: string | null } | null; /** Change in the evaluation of the commented move, as a badge next to the title. */ delta?: MoveDelta | null; /** The opponent's moves are not commented (setting): on one of them, Galahad stays without a word and reacts only to their blunder (delighted). */ silent?: boolean }) {
+export default function PositionCoach({ info, coachStyle, white, thinking = false, badge = null, motif = null, muted = false, muteWhileHeld = false, idle = false, opening = null, tablebase = null, delta = null, silent = false, prompt = null }: { info: PositionCoachInfo | null; coachStyle: CoachStyle; white: boolean; thinking?: boolean; badge?: DisplayClass | null; motif?: string | null; muted?: boolean; muteWhileHeld?: boolean; /** Nothing to comment yet (before the first move): Galahad is placed, avatar alone. */ idle?: boolean; /** Name of the recognised opening, announced at the head of the bubble. */ opening?: string | null; /** Position (before the commented move, if there is one) to which Galahad adds the verdict of the endgame tablebases; `playedUci`: the move played from it. */ tablebase?: { fen: string; playedUci?: string | null } | null; /** Change in the evaluation of the commented move, as a badge next to the title. */ delta?: MoveDelta | null; /** The opponent's moves are not commented (setting): on one of them, Galahad stays without a word and reacts only to their blunder (delighted). */ silent?: boolean; /** Without a comment, an invitation written in the bubble (“Masquer les coups”: play your move). */ prompt?: string | null }) {
   const held = useSyncExternalStore(subscribeHold, muteWhileHeld ? isHeld : notHeld);
   // Only at the root: browsing a variation changes the position.
   const tablebaseResult = useTablebase(info && info.step === 0 ? tablebase?.fen ?? null : null);
   const tablebaseText = tablebase ? tablebaseLines(tablebaseResult, tablebase.fen, tablebase.playedUci) : [];
-  if (!info) return thinking || idle ? <div className="coach-chat position-coach" role="log" aria-live="polite" aria-label={tr("position.coachLog")}><CoachBubble key="coach" typing={thinking} bare={idle && !thinking} keepSize avatarStyle={coachStyle} white={white} /></div> : null;
+  if (!info) return thinking || idle || prompt ? <div className="coach-chat position-coach" role="log" aria-live="polite" aria-label={tr("position.coachLog")}><CoachBubble key="coach" typing={thinking} bare={idle && !thinking && !prompt} keepSize avatarStyle={coachStyle} white={white}>{prompt && <TypedText className="coach-step-body" text={prompt} delay={0} />}</CoachBubble></div> : null;
   const { opponentMoves, playedText, gapText, gapPending, first, reply, verdict, tally = [] } = info;
   // The opponent's move is read from my point of view: their mistake delights Galahad, their good move leaves him neutral.
   // Its class therefore does not tint Galahad (an opposing blunder does not make him red): only the tone (green / neutral) colours him.

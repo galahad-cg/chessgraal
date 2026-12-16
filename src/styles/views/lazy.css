@@ -601,8 +601,6 @@ body.arrow-dragging [data-piece][style*="grabbing"] { opacity: 0 !important; }
 .review-board-swipe{display:contents}
 .review-board-swipe>*{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
 .review-live-controls button,.review-move-strip button{touch-action:manipulation;-webkit-touch-callout:none;user-select:none}
-.live-movelist-masked{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:150px;gap:8px;padding:14px;color:var(--app-muted);font-size: var(--fs-s);text-align:center;background:var(--app-surface-2);border:1px dashed var(--app-border);border-radius:var(--app-radius-md)}
-.moves-list-placeholder{font-weight:750;color:var(--app-text)}
 .classification-dot.masked{opacity:.35}
 .review-live-inspector{padding:18px;display:flex;flex-direction:column;gap:14px}
 .live-inspector-heading{display:flex;align-items:center;justify-content:space-between;gap:14px;padding-bottom:13px;border-bottom:1px solid color-mix(in srgb, var(--c-text) 8%, transparent)}
@@ -771,7 +769,7 @@ body.arrow-dragging [data-piece][style*="grabbing"] { opacity: 0 !important; }
 .inspector-tabs button { min-height: var(--tap-xl); border:0; border-bottom:3px solid transparent; border-radius:0; color:var(--c-mut); font-size: var(--fs-sm); font-weight:700; }
 @media (hover: hover) { .inspector-tabs button:hover { background:var(--app-surface-2); color:var(--c-strong); } }
 .inspector-tabs button.active { border-color:transparent; border-bottom-color:var(--app-green); background:transparent; color:var(--c-strong); }
-.live-engine-bar { display:flex; flex-wrap:wrap; align-items:center; flex:0 0 auto; gap:6px 10px; padding:9px 14px; border-bottom:1px solid var(--c-line); background:var(--c-surf2); color:var(--c-mut); font-size: var(--fs-s); }
+.live-engine-bar { display:flex; flex-wrap:wrap; align-items:center; flex:0 0 auto; gap:6px 8px; padding:9px 14px; border-bottom:1px solid var(--c-line); background:var(--c-surf2); color:var(--c-mut); font-size: var(--fs-s); }
 .live-engine-name { display:inline-flex; align-items:center; gap:6px; margin-left:auto; }
 .live-engine-depth { color:var(--c-mut); font-size: var(--fs-s); font-weight:700; white-space:nowrap; }
 .live-engine-status { width:8px; height:8px; border-radius:50%; background:var(--c-acc); }
@@ -794,10 +792,10 @@ body.arrow-dragging [data-piece][style*="grabbing"] { opacity: 0 !important; }
 .live-move-cell .classification-dot { flex:none; margin:0; }
 .classification-dot.unjudged { visibility: hidden; }
 .live-move-skipped { padding:0 10px; color:var(--c-mut); }
-/* Position: the same table, inset like the Review's, giving up height before the Stockfish lines. */
+/* Position: the same table, edge to edge like the Review's, giving up height before the Stockfish lines. */
 @media (--desktop) {
   .position-layout .inspector-coach-tab > .position-moves { flex: 0 1 auto; min-height: 110px; }
-  .position-layout .position-moves > .live-movelist { flex: 0 1 auto; min-height: 0; margin: 0; }
+  .position-layout .position-moves > .live-movelist { flex: 0 1 auto; min-height: 0; margin: 0 -14px; }
 }
 .live-move-label { font-size: var(--fs-s); font-weight:500; white-space:nowrap; }
 .live-move-noted { margin-left:4px; font-size: var(--fs-s); color:var(--c-acc-text); }
@@ -815,8 +813,8 @@ body.arrow-dragging [data-piece][style*="grabbing"] { opacity: 0 !important; }
 .live-inspector-heading { border-bottom-color:var(--c-line); }
 .inspector-stat-pair article { border:0; border-radius: var(--app-radius-sm); background:var(--c-surf2); }
 @media (--phone) { .live-movelist { max-height:190px; } }
-/* A single sharp gradient (white | black) on the bar, clipped only once by its rounding: no more black layer under the white, hence no dark pixel in the corners. The white share comes from --eval-share (set on the bar). */
-.review-eval-bar { position:relative; align-self:center; width:30px; height:var(--board-size, 560px); margin:0; overflow:hidden; border-radius: var(--app-radius-xs); background:linear-gradient(to top, var(--eval-white) var(--eval-share), var(--eval-black, var(--c-line)) 0); transition:--eval-share .25s ease; }
+/* A single sharp gradient (white | black) on the bar, clipped only once by its rounding: no more black layer under the white, hence no dark pixel in the corners. The white share comes from --eval-share (set on the bar). The ring draws the same outline in both states, so the dark half never melts into the page. */
+.review-eval-bar { position:relative; align-self:center; width:30px; height:var(--board-size, 560px); margin:0; overflow:hidden; border-radius: var(--app-radius-xs); background:linear-gradient(to top, var(--eval-white) var(--eval-share), var(--eval-black, var(--c-line)) 0); box-shadow:inset 0 0 0 1px color-mix(in srgb, var(--c-mut) 45%, transparent); transition:--eval-share .25s ease; }
 .review-eval-bar.flipped { background:linear-gradient(to bottom, var(--eval-white) var(--eval-share), var(--eval-black, var(--c-line)) 0); }
 .review-eval-fill { display:none; }
 /* Graduations (equality, ±1, ±2, ±3, ±5 pawns): translucent grey lines, legible on white as on black, under the figure. Vertical by default, White's side at the bottom. */
@@ -829,6 +827,12 @@ body.arrow-dragging [data-piece][style*="grabbing"] { opacity: 0 !important; }
 .review-eval-label.black-side { top:4px; color:#fff; }
 .review-eval-bar.flipped .review-eval-label.white-side { top:4px; bottom:auto; }
 .review-eval-bar.flipped .review-eval-label.black-side { top:auto; bottom:4px; }
+/* Hidden evaluation: the same bar faded, quieter than the live one. Its greys are light veils of the muted text colour over whatever lies behind. */
+.review-eval-bar.is-masked { --eval-white:color-mix(in srgb, var(--c-mut) 26%, transparent); --eval-black:color-mix(in srgb, var(--c-mut) 10%, transparent); }
+/* Light themes: the muted colour is dark, the stronger veil goes to Black's half. */
+:root[data-app-scheme="light"] .review-eval-bar.is-masked { --eval-white:color-mix(in srgb, var(--c-mut) 6%, transparent); --eval-black:color-mix(in srgb, var(--c-mut) 22%, transparent); }
+.review-eval-bar.is-masked .review-eval-ticks i { background:color-mix(in srgb, var(--c-mut) 30%, transparent); }
+.review-eval-bar.is-masked.computing { animation:none; }
 @media (--phone) { .review-eval-bar { display:none; } }
 .summary-table { width:100%; margin:16px 0 4px; border-collapse:collapse; font-size: var(--fs-sm); }
 .summary-table caption { padding:0 0 8px; color:var(--c-strong); font-size: var(--fs-m); font-weight:800; text-align:left; }
@@ -1022,17 +1026,11 @@ body.arrow-dragging [data-piece][style*="grabbing"] { opacity: 0 !important; }
 /* Button under the controls: on its own row but at its natural width, centred */
 .review-live-controls .secondary-button { grid-column:1/-1; justify-self:center; }
 .live-engine-bar .guess-toggle { display:flex; align-items:center; gap:8px; height:30px; padding:0; border:0; background:transparent; color:var(--c-text2); font-size: var(--fs-s); font-weight:700; cursor:pointer; }
-.live-engine-bar .guess-toggle:hover:not(:disabled) { color:var(--c-strong); }
-.live-engine-bar .guess-toggle:disabled { opacity:.5; cursor:not-allowed; }
+.live-engine-bar .guess-toggle:hover { color:var(--c-strong); }
 .live-engine-bar .live-engine-hint { flex:1 1 0; min-width:0; display:flex; align-items:center; min-height: 30px; font-size: var(--fs-s); line-height:1.2; font-style:italic; color:var(--c-text2); }
-.live-engine-bar .guess-toggle .guess-toggle-icon { display:inline-flex; align-items:center; line-height:1; }
-.guess-toggle-switch { position:relative; flex:0 0 auto; width:32px; height:18px; border-radius: var(--radius-pill); background:color-mix(in srgb, var(--c-text) 14%, transparent); transition:background .15s; }
-.guess-toggle-switch::after { content:""; position:absolute; top:2px; left:2px; width:14px; height:14px; border-radius:50%; background:#fff; transition:transform .15s; }
-.guess-toggle.active .guess-toggle-switch { background:var(--app-green-border); }
-.guess-toggle.active .guess-toggle-switch::after { transform:translateX(14px); }
 .review-live-controls .secondary-button { grid-column:1/-1; justify-self:center; }
 .highlights-mode .review-live-controls { gap:12px 8px; margin:14px 14px 12px; }
-.highlights-mode .live-engine-bar { padding:8px 16px 10px; }
+.highlights-mode .live-engine-bar { padding:8px 14px 10px; }
 /* Stockfish lines: integrated into the panel, without a nested frame */
 .review-live-inspector .candidate-explorer { margin-top:0; padding:12px 0 14px; border:0; border-radius:0; background:transparent; }
 :is(.review-live-inspector, .exercise-inspector-body) .candidate-list { gap:4px; }
@@ -1414,8 +1412,8 @@ details.settings-column[open]::details-content { block-size: auto; }
   .review-layout .review-live-inspector .coach-chat .coach-message, .exercise-inspector-body > .coach-chat .coach-message, .trap-session > .coach-chat .coach-message { align-items: flex-start; }
   /* The bubble's tail stays at the bottom of the bubble, as in a comic bubble, even when the bubble grows (the head stays at the top): bubble and tail both settle at the bottom of the row. */
   .review-layout .review-live-inspector .coach-chat .coach-message:not(.plain) > .coach-bubble, .exercise-inspector-body > .coach-chat .coach-message:not(.plain) > .coach-bubble, .trap-session > .coach-chat .coach-message:not(.plain) > .coach-bubble { align-self: flex-end; }
-  /* Review: the move list gives up the height the Stockfish lines need (up to 5 lines) instead of pushing the last one out of the panel; it then scrolls in its box. */
-  .review-layout:not(.position-layout) .review-live-inspector > .inspector-coach-tab > .live-movelist { flex-shrink: 1; min-height: 110px; }
+  /* Review: the move list gives up the height the Stockfish lines need (up to 5 lines) instead of pushing the last one out of the panel; it then scrolls in its box. It runs edge to edge, like the rows above it. */
+  .review-layout:not(.position-layout) .review-live-inspector > .inspector-coach-tab > .live-movelist { flex-shrink: 1; min-height: 110px; margin-inline: 0; }
   .candidate-explorer.is-folded > :not(.candidate-fold) { display: none; }
   .candidate-explorer.is-folded { padding-bottom: 6px; }
   /* Stockfish lines folded or absent (initial position): the list takes the room they leave. */
@@ -1511,7 +1509,7 @@ details.settings-column[open]::details-content { block-size: auto; }
   .game-review-layout .review-live-controls.move-strip-bar > .strip-return { order: -2; }
   /* Large previous / next buttons, easy to hit with the thumb; “next” in the accent colour. */
   .game-review-layout .review-live-controls > button:not(.review-nav-edge) { height: 40px; padding: 0; display: inline-flex; align-items: center; justify-content: center; border-radius: var(--app-radius-md); font-size: var(--fs-3xl); line-height: 1; }
-  .game-review-layout .review-live-controls > .review-nav-edge, .game-review-layout .review-live-controls > .review-move-label { display: none; }
+  .game-review-layout .review-live-controls > .review-nav-edge { display: none; }
   .game-review-layout .review-move-strip { display: flex; }
   /* Galahad's bubble rests on the board, edge-to-edge like it, 4 px above, at the bottom of its place (which absorbs
      the gap with the board). The board does not move. */
@@ -2479,7 +2477,6 @@ button.step-button:not(#_):disabled { opacity: .35; cursor: not-allowed; }
   .trap-session .trap-heading { order: 0; }
   .training-inspector-content:has(.trap-session) { scrollbar-gutter: auto; }
   .game-review-layout .review-live-controls:not(.in-variation, .move-strip-bar) { grid-template-columns: 52px 52px minmax(0, 1fr); column-gap: 6px; }
-  .game-review-layout .review-live-controls:not(.in-variation, .move-strip-bar) > .review-move-label { order: 3; padding-left: 4px; text-align: left; }
   /* Workshops (traps, exercises): same row, arrows together on the left and the move strip after them. */
   .exercise-panel-workspace :is(.exercise-actions > .move-strip-bar, .trap-session .move-strip-bar):not(.no-steps) { grid-template-columns: 52px 52px minmax(0, 1fr); }
   .exercise-panel-workspace :is(.exercise-actions > .move-strip-bar, .trap-session .move-strip-bar) > .review-move-strip { order: 3; }

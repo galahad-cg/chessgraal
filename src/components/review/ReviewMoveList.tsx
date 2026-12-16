@@ -1,4 +1,3 @@
-import { tr } from "../../i18n";
 import { useI18n } from "../../hooks/useI18n";
 import { displayClassification } from "../../lib/reviewFormat";
 import type { ReviewMove } from "../../lib/types";
@@ -10,7 +9,7 @@ export type { VariationTrail };
 export default function ReviewMoveList({
   moves,
   index,
-  masked,
+  unjudged = false,
   variationTrail,
   tab,
   shownClass,
@@ -20,8 +19,8 @@ export default function ReviewMoveList({
 }: {
   moves: ReviewMove[];
   index: number;
-  /** “Masquer les coups” mode: the list is hidden. */
-  masked: boolean;
+  /** “Masquer les coups” mode: moves are listed without their verdict. */
+  unjudged?: boolean;
   variationTrail: VariationTrail | null;
   /** Tab open: the scroll readjusts when it changes. */
   tab: string;
@@ -32,15 +31,8 @@ export default function ReviewMoveList({
   /** Leaves the current variation (right click on its row). */
   onLeave?: () => void;
 }) {
-  useI18n(); // rewrites the placeholder when the language changes
-  if (masked) {
-    return (
-      <div className="live-movelist live-movelist-masked" role="list" aria-label={tr("rv.moveList")}>
-        <div className="moves-list-placeholder">{tr("rv.maskedMoves")}</div>
-      </div>
-    );
-  }
-  const cell = (move: ReviewMove | undefined): MoveCell | null => move ? { ply: move.ply, san: move.san, cls: shownClass(move), noted: noted?.has(move.ply) ?? false } : null;
+  useI18n(); // rewrites the moves when the language changes
+  const cell = (move: ReviewMove | undefined): MoveCell | null => move ? { ply: move.ply, san: move.san, cls: unjudged ? null : shownClass(move), noted: noted?.has(move.ply) ?? false } : null;
   const rows = Array.from({ length: Math.ceil(moves.length / 2) }, (_, row) => ({ number: row + 1, white: cell(moves[row * 2]), black: cell(moves[row * 2 + 1]) }));
   return <MoveTable rows={rows} index={index} trail={variationTrail} scrollKey={tab} onSelect={onSelect} onLeave={onLeave} />;
 }

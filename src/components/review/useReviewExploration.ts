@@ -12,14 +12,14 @@ import type { ReviewMove } from "../../lib/types";
 /** Variation from which the first move played by hand started (to return to it when going back). */
 export type BranchOrigin = { line: number; ply: number; fen: string };
 
-/** Position reached by the moves played on the board, and whether its last move has been judged. */
-export type Explored = { fen: string; judged: boolean };
+/** Position reached by the moves played on the board, the one its last move was played from, and whether that move has been judged. */
+export type Explored = { fen: string; from: string; judged: boolean };
 
 /**
  * Free exploration of the Review (moves played on the board) and computed continuation of the explored move, which is opened by clicking on Galahad.
  * A move played in a Stockfish variation starts from it: the variation becomes an exploration.
  */
-export function useReviewExploration({ currentMove, currentFen, mainLineCaptured, beforeMoveCaptured, depth, candidates, onExploredLine, positionKey, playBoardSound, onChange, setExplored }: {
+export function useReviewExploration({ currentMove, currentFen, mainLineCaptured, beforeMoveCaptured, depth, candidates, onExploredLine, positionKey, playBoardSound, setExplored, follow }: {
   currentMove: ReviewMove | null;
   currentFen: string;
   mainLineCaptured: ReturnType<typeof getCapturedPieces>;
@@ -30,10 +30,10 @@ export function useReviewExploration({ currentMove, currentFen, mainLineCaptured
   onExploredLine: boolean;
   positionKey: object;
   playBoardSound: (kind?: BoardSoundKind) => void;
-  /** An explored move changes the position: “Masquer les coups” mode starts again from zero. */
-  onChange: () => void;
   /** The variations follow the explored position (null: the game's). */
   setExplored: Dispatch<SetStateAction<Explored | null>>;
+  /** Takes the game's next move played on the board: the game goes on. */
+  follow: (uci: string) => boolean;
 }) {
   const lineFen = candidates.lineFen;
   // Click on Galahad during exploration: the continuation of the explored move (its computed variation) opens; displayed half-move, null outside a variation.
@@ -58,15 +58,16 @@ export function useReviewExploration({ currentMove, currentFen, mainLineCaptured
       if (!onExploredLine && candidates.selected !== null) branchOrigin.current = { line: candidates.selected, ply: candidates.ply, fen: candidates.fen };
       candidates.exitLine();
     },
+    follow,
     resetKey: positionKey,
     playBoardSound,
-    onChange,
   });
   const lastExplorationMove = exploration.lastMove;
   const hasExplorationMoves = exploration.moves.length > 0;
   const exploredFen = exploration.fen;
   const judged = !lastExplorationMove?.isCalculating;
-  useEffect(() => setExplored(exploredFen ? { fen: exploredFen, judged } : null), [exploredFen, judged, setExplored]);
+  const exploredFrom = lastExplorationMove?.fenBefore ?? "";
+  useEffect(() => setExplored(exploredFen ? { fen: exploredFen, from: exploredFrom, judged } : null), [exploredFen, exploredFrom, judged, setExplored]);
   // A variation opened from the explored position takes the place of the explored move's continuation.
   useEffect(() => { if (lineFen !== null) setExplorationPly(null); }, [lineFen]);
   useEffect(() => { if (!hasExplorationMoves) branchOrigin.current = null; }, [hasExplorationMoves]);

@@ -65,6 +65,18 @@ describe("back button", () => {
     expect(exitLine).toHaveBeenCalledTimes(1);
   });
 
+  it("takes a try back with ‹, its first move included, but not on a held press", () => {
+    const undo = vi.fn();
+    const props = { candidates: { exitLine: vi.fn(), selected: null, ply: 0 }, exploration: { reset: vi.fn(), undo, moves: [{}] }, explorationPly: null, branchOrigin: { current: null }, gameLines: { fen: "" }, shownLine: null, inVariation: true } as unknown as Parameters<typeof useReviewNavigation>[0];
+    const view = renderHook(useReviewNavigation, { initialProps: props });
+    expect(view.result.current.backBlocked).toBe(false);
+    view.result.current.swipeTo.current(-1, true);
+    expect(undo).not.toHaveBeenCalled();
+    view.result.current.swipeTo.current(-1);
+    expect(undo).toHaveBeenCalledTimes(1);
+    view.unmount();
+  });
+
   it("closes the window on top first", () => {
     const below = vi.fn();
     const above = vi.fn();

@@ -49,6 +49,8 @@ type CandidateExplorerProps = {
   idle?: boolean;
   /** Position without a move played (free exploration): each line carries its ranking against the best. */
   ranked?: boolean;
+  /** “Masquer les coups”: on desktop, folded to start with whatever the saved choice, which comes back once the moves are shown. */
+  optIn?: boolean;
   /** ← at the start of the variation, where moves were played before it: leaves it and steps back. */
   onBeforeStart?: () => void;
   /** → at the end of the variation: carries on past it (not on a held key). */
@@ -64,7 +66,7 @@ function readOpen(): boolean {
 const FILL_DELAY_MS = 900;
 
 /** Stockfish's top 3 for the position, replayable half-move by half-move on the board. On desktop, the list is folded by default (Galahad first); the choice is remembered. */
-export default function CandidateExplorer({ fen, candidates, playedUci = null, playedClass = null, idle = false, ranked = false, onBeforeStart, onAfterEnd }: CandidateExplorerProps) {
+export default function CandidateExplorer({ fen, candidates, playedUci = null, playedClass = null, idle = false, ranked = false, optIn = false, onBeforeStart, onAfterEnd }: CandidateExplorerProps) {
   // The engine gives scores from the point of view of the side that is playing; they are shown from White's point of view, like the evaluation bar (lichess, chess.com): +4.86 here is +4.86 on the bar.
   const whiteSign = fen.split(" ")[1] === "b" ? -1 : 1;
   const { lines, count, loading, searchProgress, error, retry, selected, selectedLine, ply, showLine, exitLine, setHovered, extraFrom, pendingIndex, evaluating } = candidates;
@@ -144,15 +146,20 @@ export default function CandidateExplorer({ fen, candidates, playedUci = null, p
   const fillStyle = searchProgress ? ({ "--search": `${Math.min(100, Math.round((100 * searchProgress.depth) / searchProgress.target))}%` } as CSSProperties) : undefined;
 
   const [open, setOpen] = useState(readOpen);
-  const unfolded = open || selected !== null; // an open variation stays visible
+  // Opened by hand while the moves are hidden: for this position only, the saved choice is left alone.
+  const [asked, setAsked] = useState(false);
+  if (!optIn && asked) setAsked(false);
+  const wanted = optIn ? asked : open;
+  const unfolded = wanted || selected !== null; // an open variation stays visible
   const toggle = () => {
+    if (optIn) { setAsked(!asked); return; }
     setOpen(!open);
     try { localStorage.setItem(FOLD_KEY, open ? "0" : "1"); } catch { /* stockage indisponible */ }
   };
 
   return (
     <section className={`candidate-explorer${unfolded ? "" : " is-folded"}${idle ? " is-idle" : ""}${filling ? " is-filling" : ""}`} style={fillStyle} aria-label={tr("rv.compareLines")} aria-busy={searchProgress ? true : undefined}>
-      <button type="button" className="candidate-fold" aria-expanded={unfolded} onClick={toggle} disabled={selected !== null && !open}>
+      <button type="button" className="candidate-fold" aria-expanded={unfolded} onClick={toggle} disabled={selected !== null && !wanted}>
         {unfolded ? <ChevronDown size={14} aria-hidden="true" /> : <ChevronRight size={14} aria-hidden="true" />}
         {tr("rv.stockfishLines")}
         {/* Desktop only (the fold title is): the search takes seconds there, a second on a phone. */}

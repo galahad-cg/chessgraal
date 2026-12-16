@@ -1,5 +1,5 @@
 import type { ComponentProps, Ref } from "react";
-import { Undo2, FileText } from "lucide-react";
+import { Undo2 } from "lucide-react";
 import MoveStrip, { MoveStripBar } from "../MoveStrip";
 import LineNavBar from "./LineNavBar";
 import ClassificationIcon from "./ClassificationIcon";
@@ -15,16 +15,13 @@ type StripItems = ComponentProps<typeof MoveStripBar>["items"];
 
 /**
  * Navigation bar of the Review: move strip of the variation or exploration (mobile), ‹ › controls of a variation,
- * or ‹ move › with the game's move strip.
+ * or ‹ › with the game's move strip.
  */
 export default function ReviewNavControls({
   moves,
   index,
   firstPly,
-  currentMove,
-  guessMasked,
   guessMode,
-  guessValidated,
   candidates,
   exploration,
   explorationPly,
@@ -41,17 +38,14 @@ export default function ReviewNavControls({
   setMoveStrip,
   onStripScroll,
   onSelectPly,
-  onShowReport,
   onNote,
   onLeave,
 }: {
   moves: ReviewMove[];
   index: number;
   firstPly: number;
-  currentMove: ReviewMove | null;
-  guessMasked: boolean;
+  /** “Masquer les coups”: the strip stops at the current move and shows no verdict. */
   guessMode: boolean;
-  guessValidated: boolean;
   candidates: ReturnType<typeof useCandidateLines>;
   exploration: ReturnType<typeof useBoardExploration>;
   /** Displayed half-move of the explored move's continuation, null outside that continuation. */
@@ -73,7 +67,6 @@ export default function ReviewNavControls({
   setMoveStrip: Ref<HTMLOListElement>;
   onStripScroll: () => void;
   onSelectPly: (ply: number) => void;
-  onShowReport: () => void;
   /** Mobile: opens the move's note (the desktop note area has no room in the phone's tight layout). */
   /** Mobile: long press on a strip move → note of that move. */
   onNote?: { open: (ply: number) => void; has: (ply: number) => boolean };
@@ -95,7 +88,7 @@ export default function ReviewNavControls({
       />
     );
   }
-  if (explorationStrip && !(guessMode && !guessValidated)) {
+  if (explorationStrip) {
     return (
       <MoveStripBar
         label={tr("position.explorationMoves")}
@@ -121,32 +114,25 @@ export default function ReviewNavControls({
           onReturn={onLeave}
           counter={lineLength !== null ? `${candidates.ply}/${lineLength}` : undefined}
         />
-        {guessMode && exploration.moves.length > 0 && !guessValidated && (
-          <button type="button" className="secondary-button" title={tr("rv.showReportTitle")} onClick={onShowReport}>
-            <FileText size={16} aria-hidden="true" />{tr("rv.showReport")}
-          </button>
-        )}
       </div>
     );
   }
   return (
     <div className="review-live-controls" ref={controlsRef}>
       <StepButton direction="previous" {...previous} disabled={index <= firstPly} />
-      <span className="review-move-label">{currentMove ? `${currentMove.moveNumber}${currentMove.color === "w" ? "." : "..."}${guessMasked ? "" : ` ${frenchSan(currentMove.san)}`}` : tr("rv.startPosition")}</span>
-      {/* Mobile: scrolling move strip (the label above is only for desktop). In guessing mode, neither the move to find nor what follows. */}
+      {/* Phone only (on a computer the move table below names the current move). In guessing mode: nothing of what follows, and no verdict. */}
       <MoveStrip
         label={tr("rv.gameMoves")}
         listRef={setMoveStrip}
         onScroll={onStripScroll}
-        items={moves.slice(0, guessMasked ? index : moves.length).map((move) => {
+        items={moves.slice(0, guessMode ? index : moves.length).map((move) => {
           const selected = index === move.ply;
-          const hidden = guessMasked && selected;
           return {
             ply: move.ply,
             number: move.color === "w" || move.ply === 1 ? `${move.moveNumber}.${move.color === "b" ? ".." : ""}` : undefined,
-            label: hidden ? "?" : frenchSan(move.san),
+            label: frenchSan(move.san),
             selected,
-            badge: !hidden && <span className={`classification-dot badge ${shownClass(move)}`} title={classificationLabel(shownClass(move))} aria-hidden="true"><ClassificationIcon classification={shownClass(move)} /></span>,
+            badge: !guessMode && <span className={`classification-dot badge ${shownClass(move)}`} title={classificationLabel(shownClass(move))} aria-hidden="true"><ClassificationIcon classification={shownClass(move)} /></span>,
             onSelect: () => onSelectPly(move.ply),
             onLongPress: onNote ? () => { onSelectPly(move.ply); onNote.open(move.ply); } : undefined,
             noted: onNote?.has(move.ply),

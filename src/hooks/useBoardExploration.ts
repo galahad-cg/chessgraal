@@ -35,13 +35,13 @@ type Options = {
    * so that the “best move” verdict agrees with the darkest arrow (two searches may rank nearly equal moves differently).
    */
   reference?: { fen: string; line: EngineEval } | null;
+  /** A first move the caller takes as its own (the game's next move): no exploration starts with it. */
+  follow?: (uci: string) => boolean;
   /** Called when a move played in a variation has turned it into an exploration. */
   onBranch?: () => void;
   /** Changes at each new displayed position: the exploration is then abandoned. */
   resetKey: unknown;
   playBoardSound: (kind: BoardSoundKind) => void;
-  /** Called when the explored variation changes (move played, undone, exploration left). */
-  onChange: () => void;
 };
 
 const copyCaptured = (captured: CapturedPiecesByColor): CapturedPiecesByColor => ({ w: [...captured.w], b: [...captured.b] });
@@ -61,7 +61,7 @@ export function capturedAfter(base: CapturedPiecesByColor, moves: Pick<Explorati
 }
 
 /** Free exploration on the Review board: moves played from the game, evaluated by Stockfish. */
-export function useBoardExploration({ baseFen, baseCaptured, depth, disabled, branch = null, reference = null, onBranch, resetKey, playBoardSound, onChange }: Options) {
+export function useBoardExploration({ baseFen, baseCaptured, depth, disabled, branch = null, reference = null, follow, onBranch, resetKey, playBoardSound }: Options) {
   const referenceRef = useRef(reference);
   referenceRef.current = reference;
   const [fen, setFen] = useState<string | null>(null);
@@ -124,7 +124,6 @@ export function useBoardExploration({ baseFen, baseCaptured, depth, disabled, br
     setMoves([]);
     setUndone([]);
     setSeedCaptured(null);
-    onChange();
   }
 
   function undo() {
@@ -136,7 +135,6 @@ export function useBoardExploration({ baseFen, baseCaptured, depth, disabled, br
     setUndone((previous) => [...previous, moves[moves.length - 1]]);
     setMoves(nextMoves);
     setFen(nextMoves[nextMoves.length - 1].fenAfter);
-    onChange();
 
     const nextCaptured = copyCaptured(captureBase);
     for (const move of nextMoves) {
@@ -167,7 +165,6 @@ export function useBoardExploration({ baseFen, baseCaptured, depth, disabled, br
       }
       return next;
     });
-    onChange();
     // Undone before the end of the calculation, the verdict could not be placed on this move: we relaunch it.
     if (move.isCalculating) analyzeMove(move.uci, move.fenBefore, move.fenAfter);
   }
@@ -241,6 +238,7 @@ export function useBoardExploration({ baseFen, baseCaptured, depth, disabled, br
 
       const fenAfter = chess.fen();
       const uci = `${move.from}${move.to}${move.promotion ?? ""}`;
+      if (!branching && !moves.length && follow?.(uci)) return true;
       setFen(fenAfter);
       setUndone([]);
       setMoves((previous) => [
@@ -249,7 +247,6 @@ export function useBoardExploration({ baseFen, baseCaptured, depth, disabled, br
         { uci, san: move.san, from: move.from, to: move.to, color: move.color, fenBefore: currentFen, fenAfter, isCalculating: true },
       ]);
       if (branching && !branching.append) setSeedCaptured(branching.captured);
-      onChange();
       setCaptured((previous) => {
         const before = previous ?? captureBase;
         const next = copyCaptured(branching ? capturedAfter(branching.append ? before : branching.captured, seed) : before);

@@ -1,3 +1,5 @@
+import { Chess } from "chess.js";
+import { replyThreatens } from "../lib/hints";
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { createElement } from "react";
 import { act, fireEvent, render, renderHook } from "@testing-library/react";
@@ -257,6 +259,22 @@ describe("Galahad : erreur de l'adversaire", () => {
   it("garde le but du coup quand ce n'est pas une erreur", () => {
     const info = coachInfoFor({ fen: after, lines: [line], selected: null, played: { fenBefore: before, uci: "e6d5", byOpponent: true, classification: "good" }, reference: null, playerColor: "w" });
     expect(info?.playedText).not.toMatch(/gagner/);
+  });
+});
+
+describe("replyThreatens: threat or likely reply", () => {
+  const afterMoves = (...sans: string[]) => { const chess = new Chess(); sans.forEach((san) => chess.move(san)); return chess.fen(); };
+  it("is a threat when a piece is newly left to take", () => {
+    // After 4.dxe5, ...Nc6 is the second attacker of a pawn defended once.
+    expect(replyThreatens(afterMoves("e4", "e5", "Nf3", "d6", "d4", "Bg4", "dxe5"), "b8c6", "e5")).toBe(true);
+  });
+  it("is not one for a developing move, nor for taking back an exchange", () => {
+    expect(replyThreatens(afterMoves("e4"), "b8c6")).toBe(false);
+    expect(replyThreatens(afterMoves("e4", "d5", "exd5"), "d8d5", "d5")).toBe(false);
+  });
+  it("is a threat for a check, or a capture that wins material", () => {
+    expect(replyThreatens(afterMoves("e4", "d5"), "f1b5")).toBe(true);
+    expect(replyThreatens("4k3/8/4b3/3R4/8/8/8/4K3 b - - 1 1", "e6d5")).toBe(true);
   });
 });
 

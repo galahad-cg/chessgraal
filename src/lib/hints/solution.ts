@@ -75,6 +75,37 @@ function threatenedSquares(chess: Chess, me: "w" | "b"): Square[] {
   });
 }
 
+/** Pieces that `attacker`, to move, would win: attacked by a cheaper one, or more often than they are defended. */
+function winnableSquares(chess: Chess, attacker: "w" | "b"): Square[] {
+  return SQUARES.filter((square) => {
+    const piece = chess.get(square);
+    if (!piece || piece.color === attacker || piece.type === "k") return false;
+    return chess.attackers(square, attacker).some((from) => PIECE_VALUES[chess.get(from)!.type] < PIECE_VALUES[piece.type] || captureReason(chess, square, attacker, from) !== null);
+  });
+}
+
+/**
+ * Does the reply `uci`, played on `fen`, threaten something: a check, a capture that wins material, a piece newly left to take,
+ * a mate in view? `exchangeSquare`: where the move before it captured; taking back there only completes the exchange.
+ */
+export function replyThreatens(fen: string, uci: string, exchangeSquare: string | null = null): boolean {
+  const parts = parseUci(uci);
+  if (!parts) return false;
+  try {
+    const before = new Chess(fen);
+    const chess = new Chess(fen);
+    const move = chess.move(parts);
+    if (!move) return false;
+    if (chess.isCheck() || move.promotion) return true;
+    if (move.captured && move.to !== exchangeSquare && (PIECE_VALUES[move.captured] > PIECE_VALUES[move.piece] || captureReason(before, move.to, move.color, move.from))) return true;
+    const already = new Set(winnableSquares(before, move.color));
+    return winnableSquares(withTurn(chess.fen(), move.color), move.color).some((square) => !already.has(square))
+      || mateThreatSquare(chess.fen(), move.color === "w" ? "b" : "w") !== null;
+  } catch {
+    return false;
+  }
+}
+
 /**
  * Why `bestUci` is the best move: mate, piece brought to safety, capture (free or not), threats created
  * (fork, pin…) and material gain in the engine line; failing that, the honest finding of a positional move.

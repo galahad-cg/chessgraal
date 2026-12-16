@@ -38,9 +38,9 @@ export default function BoardWorkspace({ orientation, evaluation, computing = fa
     <div className="review-live-workspace" data-eval-bar="top" data-no-eval-bar={evalBarSetting ? undefined : ""} ref={rootRef}>
       {/* Screen without a bar but setting on: its column stays reserved, so that changing tab moves neither the board nor the panel. */}
       {noEvalBar && evalBarSetting && <div className="review-eval-bar is-reserved" aria-hidden="true" />}
-      {showEvalBar && <div className={`review-eval-bar ${orientation === "white" ? "" : "flipped"} ${computing ? "computing" : ""}`} aria-busy={computing || undefined} role="img" aria-label={masked ? maskedLabel : tr("rv.evalLabel", { value: formatEvaluation(evaluation) })} style={{ "--eval-share": `${share}%` } as CSSProperties}>
+      {showEvalBar && <div className={`review-eval-bar ${orientation === "white" ? "" : "flipped"} ${computing ? "computing" : ""}${masked ? " is-masked" : ""}`} aria-busy={computing || undefined} role="img" aria-label={masked ? maskedLabel : tr("rv.evalLabel", { value: formatEvaluation(evaluation) })} style={{ "--eval-share": `${share}%` } as CSSProperties}>
         <div className="review-eval-fill" />
-        {/* Masked or not, the bar keeps its graduations: it is the same bar, only its level (and figure) is hidden. */}
+        {/* Same bar masked or not. Masked, it keeps its graduations but is faded (see CSS), at an even level and without figure. */}
         <div className="review-eval-ticks" aria-hidden="true">
           {EVAL_TICKS.map(({ at, mid }) => <i key={at} className={mid ? "mid" : undefined} style={{ "--tick": `${at}%` } as CSSProperties} />)}
         </div>

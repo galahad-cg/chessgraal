@@ -13,8 +13,9 @@ const COACH_QUIET_MS = 160;
  * Galahad in the Review: what he comments on (open variation, otherwise explored move, otherwise game move),
  * the comment computed off the board's path, and the background preparation.
  */
-export function useReviewCoach({ guessMasked, index, depth, moves, currentMove, playerColor, candidates, exploration, explorationLine, previewPly }: {
-  guessMasked: boolean;
+export function useReviewCoach({ silenced, index, depth, moves, currentMove, playerColor, candidates, exploration, explorationLine, previewPly }: {
+  /** “Masquer les coups”: nothing to comment on. */
+  silenced: boolean;
   index: number;
   depth: number;
   moves: ReviewMove[];
@@ -29,7 +30,7 @@ export function useReviewCoach({ guessMasked, index, depth, moves, currentMove, 
   // Galahad comments on the open variation, otherwise the explored move, otherwise the game move.
   const coachInput = useMemo(() => {
     const silent = { fen: "", lines: [], selected: null };
-    if (guessMasked) return silent;
+    if (silenced) return silent;
     if (candidates.selected !== null) return { fen: candidates.fen, lines: candidates.lines, selected: candidates.selected, ply: candidates.ply, playerColor };
     if (previewPly !== null && explorationLine && lastExplorationMove) return { fen: lastExplorationMove.fenAfter, lines: [explorationLine], selected: 0, ply: previewPly, playerColor };
     if (lastExplorationMove) {
@@ -37,7 +38,7 @@ export function useReviewCoach({ guessMasked, index, depth, moves, currentMove, 
       return { fen: fenAfter, lines: evalAfter ? [evalAfter] : [], reference: evalBefore, selected: null, played: { fenBefore, uci, classification } };
     }
     return currentMove ? reviewCoachInput(currentMove, depth, playerColor, moves[moves.indexOf(currentMove) - 1]) : silent;
-  }, [guessMasked, candidates.selected, candidates.lines, candidates.ply, candidates.fen, playerColor, lastExplorationMove, explorationLine, previewPly, currentMove, depth, moves]);
+  }, [silenced, candidates.selected, candidates.lines, candidates.ply, candidates.fen, playerColor, lastExplorationMove, explorationLine, previewPly, currentMove, depth, moves]);
   // The board changes move right away; the comment (heavier computation) follows in a non-blocking render,
   // and only once navigation has stopped when moves are scrolled quickly.
   const coachKey = `${index}|${candidates.selected}|${candidates.ply}|${lastExplorationMove?.fenAfter ?? ""}|${previewPly ?? ""}`;

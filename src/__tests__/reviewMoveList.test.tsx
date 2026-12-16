@@ -9,7 +9,7 @@ const moves = SANS.map((san, i) => ({ ply: i + 1, moveNumber: Math.floor(i / 2) 
 const shownClass = (move: ReviewMove) => displayClassification(move);
 
 function list(index: number, onSelect: (ply: number) => void, variationTrail: { label: string; sans: string[] } | null = null, onLeave?: () => void) {
-  return <ReviewMoveList moves={moves} index={index} masked={false} variationTrail={variationTrail} tab="coup" shownClass={shownClass} onSelect={onSelect} onLeave={onLeave} />;
+  return <ReviewMoveList moves={moves} index={index} variationTrail={variationTrail} tab="coup" shownClass={shownClass} onSelect={onSelect} onLeave={onLeave} />;
 }
 const selected = (container: HTMLElement) => [...container.querySelectorAll(".live-move-cell.selected")].map((cell) => cell.textContent);
 

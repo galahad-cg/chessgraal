@@ -116,4 +116,18 @@ describe("CandidateExplorer", () => {
     fireEvent.click(screen.getByRole("button", { name: "Réessayer" }));
     expect(retry).toHaveBeenCalled();
   });
+  it("folds while the moves are hidden, and gives the saved choice back afterwards", () => {
+    localStorage.setItem("chessgraal-variants-open-v1", "1");
+    const props = { fen: START, candidates: candidates({ lines: [line(["e2e4"], 30)] as never }) };
+    const view = render(<CandidateExplorer {...props} optIn />);
+    const title = screen.getByRole("button", { name: "Variantes Stockfish" });
+    expect(title).toHaveAttribute("aria-expanded", "false");
+    fireEvent.click(title);
+    expect(title).toHaveAttribute("aria-expanded", "true");
+    fireEvent.click(title);
+    expect(localStorage.getItem("chessgraal-variants-open-v1")).toBe("1");
+    view.rerender(<CandidateExplorer {...props} />);
+    expect(title).toHaveAttribute("aria-expanded", "true");
+    localStorage.removeItem("chessgraal-variants-open-v1");
+  });
 });
