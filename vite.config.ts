@@ -33,6 +33,8 @@ export default defineConfig({
   // Lightning CSS reads the named media queries of src/styles/media.css (`@media (--phone)`), written once instead of in every file.
   css: { transformer: "lightningcss", lightningcss: { drafts: { customMedia: true } } },
   build: {
+    // Published next to the files (the code is public anyway): Sentry reads them to name the function and line of a crash.
+    sourcemap: true,
     rollupOptions: {
       // Two entry pages sharing the same application: the root (English) and the static French page /fr/ (what French searches land on).
       input: { main: "index.html", fr: "fr/index.html" },

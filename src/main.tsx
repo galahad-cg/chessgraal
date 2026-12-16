@@ -3,6 +3,7 @@ import ReactDOM from 'react-dom/client';
 import App from './App';
 import ErrorBoundary from './components/ErrorBoundary';
 import LanguageProvider from './components/LanguageProvider';
+import { initErrorReport, reactErrorHooks } from './lib/errorReport';
 import './styles/index.css';
 import { initAnalysisStore } from './lib/analysisStore';
 import { pruneOrphanAnalyses } from './lib/library';
@@ -18,6 +19,7 @@ const BubbleGallery = React.lazy(() => import('./components/dev/BubbleGallery'))
 // Galahad bubble prototypes: development only (`/?bulles`).
 const showBubbles = import.meta.env.DEV && new URLSearchParams(window.location.search).has('bulles');
 
+initErrorReport();
 quietTouchPrevent();
 noContextMenu();
 paceHeldArrows();
@@ -25,7 +27,7 @@ paceHeldArrows();
 // The analyses are loaded in memory before the first render (storage is still read synchronously).
 initAnalysisStore().finally(() => {
   pruneOrphanAnalyses();
-  ReactDOM.createRoot(document.getElementById('root')!).render(
+  ReactDOM.createRoot(document.getElementById('root')!, reactErrorHooks).render(
     <React.StrictMode>
       {showBubbles ? <React.Suspense fallback={null}><BubbleGallery /></React.Suspense> : showGallery ? <React.Suspense fallback={null}><GalahadGallery /></React.Suspense> : (
         <LanguageProvider>

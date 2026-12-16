@@ -16,6 +16,7 @@ React 19, TypeScript, Vite, chess.js, Stockfish 19 (Web Worker), react-chessboar
 
 ## Delivery
 - Web: offline PWA (`public/sw.js`, cache `chessgraal-v1`, `public/manifest.webmanifest`).
+- Crash reports: Sentry (`src/lib/errorReport.ts`), DSN in `VITE_SENTRY_DSN` (Cloudflare Pages production variable, never in the repository), `chessgraal.pages.dev` only (also enforced by the project's Allowed Domains, so not the APK or a dev server), errors only, no personal data.
 - Android: Capacitor (`capacitor.config.ts`, `android/` folder, `applicationId` `com.chessgraal.app`). `npm run android:build` (`scripts/build-android.mjs`) produces `android-apk/Chessgraal.apk` (ignored by git). Version: `versionName` / `versionCode` in `android/app/build.gradle`, kept in line with `package.json`; a delivered APK bumps the version by 0.01 and `versionCode` by 1.
 
 ## Architecture (check the files)
