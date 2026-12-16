@@ -8,7 +8,7 @@ import { loadAnalyses } from '../../lib/analysisStore';
 import { loadAnalysisDepth } from '../../lib/analysisDepth';
 import { getDefaultPlayer } from '../../lib/defaultPlayer';
 import { loadOpenedGames } from '../../lib/openedGames';
-import { monthKey, monthLabel, recordOf, summarizeGame, type GameSummary } from '../../lib/gameSummary';
+import { dateMatchesQuery, monthKey, monthLabel, recordOf, summarizeGame, type GameSummary } from '../../lib/gameSummary';
 import { inputPending } from '../../lib/inputPending';
 import { useOpeningTable } from '../../lib/useOpeningMatch';
 import { gameOpening, openingMatchesQuery, sideErrors } from '../../lib/gameOpening';
@@ -146,6 +146,7 @@ export default function LibraryPanel({
           game.white.toLowerCase().includes(query) ||
           game.black.toLowerCase().includes(query) ||
           game.date.toLowerCase().includes(query) ||
+          dateMatchesQuery(game.date, query) ||
           game.result.toLowerCase().includes(query) ||
           noteSearchText(notes, game.id).includes(query) ||
           (openingTable !== null && openingMatchesQuery(gameOpening(game.id, game.pgn, openingTable), query));
