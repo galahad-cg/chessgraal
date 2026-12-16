@@ -138,10 +138,12 @@
 }
 /* 44 px touch targets (WCAG 2.5.5) on a touch or narrow screen; desktop density does not change. */
 @media (pointer: coarse), (max-width: 900px) {
-  :is(.inspector-tabs button, .theme-group-body button, .library-open, .search-field-input, .select-field, .library-menu-trigger, .position-loaded-close, .close-button, .back-bar-button, .library-import-button, .library-month button, .chesscom-fetch input, .position-icon-button) { min-height: var(--tap-l); }
+  :is(.inspector-tabs button, .theme-group-body button, .library-open, .search-field-input, .library-filters-trigger, .select-field, .library-menu-trigger, .position-loaded-close, .close-button, .back-bar-button, .library-import-button, .library-month button, .chesscom-fetch input, .position-icon-button) { min-height: var(--tap-l); }
   :is(.library-open.is-open, .library-import-button, .position-icon-button, .library-menu-trigger, .position-loaded-close, .close-button, .back-bar-button) { min-width: 44px; }
   .library-check { position: relative; }
-  .library-check::before { content: ""; position: absolute; inset: -14px; }
+  .library-check::before { content: ""; position: absolute; inset: calc((100% - var(--tap-l)) / 2); }
+  /* “Select all” sits at the top of the scrolling list, which clips what goes above it: its area reaches down instead. */
+  .library-columns .library-check::before { translate: 0 6px; }
 }
 @media (max-width: 900px) {
   :is(.training-home-actions, .training-focus-sessions) > button { min-height: var(--tap-l); }
