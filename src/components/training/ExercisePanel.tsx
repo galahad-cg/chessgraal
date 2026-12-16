@@ -136,6 +136,8 @@ export default function ExercisePanel({
     recordAdaptiveAttempt(positionKeyOf(move), difficulty, outcome);
     return null;
   };
+  // Finished then started over: a replay, which counts nowhere (statistics, session, Galahad’s theme question).
+  const [replayed, setReplayed] = useState(false);
   // “Que veut l'adversaire ?”: once per exercise, without preventing direct play.
   const dragArrow = useDragArrow();
   const arrowFrom = useRef<string | null>(null);
@@ -149,7 +151,7 @@ export default function ExercisePanel({
   const dismissArrowTip = () => { if (!arrowTipSeen) setArrowTipSeen(markTipSeen("arrows").has("arrows")); };
   const tipTaught = useMemo(() => mobile && !arrowTipSeen, [move]); // eslint-disable-line react-hooks/exhaustive-deps
   const candidates = useCandidateMoves({ move, fen, message, setMessage, touch, tipTaught, skip: signalOnPath, cued: !!(question || signal), ready: !free && !asksQuestion && !asksSignal && hintLevel === 0 && !checking && !finished && !showSolution && !wrong && !exploring && stepIndex === 0 && !tentative });
-  const why = useWhyQuiz({ move, announced: context?.theme?.id, signalled: signalAnswered ? signal?.theme : null, finished, exploring, showSolution, hintLevel, verdict, message });
+  const why = useWhyQuiz({ move, replayed, announced: context?.theme?.id, signalled: signalAnswered ? signal?.theme : null, finished, exploring, showSolution, hintLevel, verdict, message });
   // As long as the refutation is to be found, the board does not show it: no red arrow, no marked squares, no exchange tally.
   const shownWrong = wrong && asksRefutation ? { ...wrong, refutationUci: null, marks: [], balance: null } : wrong;
   // After “Réessayer”, the player already knows the position: no need to present it again.
@@ -237,6 +239,7 @@ export default function ExercisePanel({
     setExploring(false);
     setQuestionAnswered(false);
     setRetried(false);
+    setReplayed(false);
     setAttemptScore(null);
     attemptStartedRef.current = Date.now();
     attemptRecordedRef.current = false;
@@ -250,9 +253,9 @@ export default function ExercisePanel({
 
   const [lessonTip, setLessonTip] = useState<string | null>(null);
   useEffect(() => { if (!wrong) setLessonTip(null); }, [wrong]);
-  const { submitMove } = useExerciseSubmit({ move, context, locked, showSolution, lineIndex, exploring, explorePlay: explore.play, currentStepFen, stepIndex, stepExpectedUci, inMateSequence, hintLevel, question, questionAnswered, revealUnused: revealFor === null, tentative, attemptStartedRef, attemptRecordedRef, opponentReplyTimeoutRef, recordPractice, recordAdaptive, onAttemptRecorded, scheduleOpponentReply, playSound, setShowSolution, setFen, setBoardKey, setTentative, setChecking, setMessage, setVerdict, setAttemptScore, setFinished, setWrong, setPlayedPv, setLessonTip });
+  const { submitMove } = useExerciseSubmit({ move, context, replayed, locked, showSolution, lineIndex, exploring, explorePlay: explore.play, currentStepFen, stepIndex, stepExpectedUci, inMateSequence, hintLevel, question, questionAnswered, revealUnused: revealFor === null, tentative, attemptStartedRef, attemptRecordedRef, opponentReplyTimeoutRef, recordPractice, recordAdaptive, onAttemptRecorded, scheduleOpponentReply, playSound, setShowSolution, setFen, setBoardKey, setTentative, setChecking, setMessage, setVerdict, setAttemptScore, setFinished, setWrong, setPlayedPv, setLessonTip });
 
-  const { revealSolution, restartExercise, undoWrongMove } = useExerciseControls({ move, resetStart, finished, hintLevel, currentStepFen, stepExpectedUci, opponentReplyTimeoutRef, attemptStartedRef, attemptRecordedRef, recordAdaptive, clearAnnotations, setFen, setBoardKey, setMessage, setFinished, setExploring, setVerdict, setWrong, setAttemptScore, setPlayedPv, setShowSolution, setHintLevel, setTentative, setRetried });
+  const { revealSolution, restartExercise, undoWrongMove } = useExerciseControls({ move, resetStart, finished, hintLevel, currentStepFen, stepExpectedUci, opponentReplyTimeoutRef, attemptStartedRef, attemptRecordedRef, recordAdaptive, clearAnnotations, setFen, setBoardKey, setMessage, setFinished, setExploring, setVerdict, setWrong, setAttemptScore, setPlayedPv, setShowSolution, setHintLevel, setTentative, setRetried, setReplayed });
 
   // Phone back while exploring: same as ↩. Armed one render later, to stay above the exercise’s own back when the screen is shown again.
   const [backArmed, setBackArmed] = useState(false);

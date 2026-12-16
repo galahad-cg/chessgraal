@@ -11,7 +11,7 @@ export function useExerciseControls({
   move, resetStart, finished, hintLevel, currentStepFen, stepExpectedUci, opponentReplyTimeoutRef, attemptStartedRef, attemptRecordedRef,
   recordAdaptive, clearAnnotations,
   setFen, setBoardKey, setMessage, setFinished, setExploring,
-  setVerdict, setWrong, setAttemptScore, setPlayedPv, setShowSolution, setHintLevel, setTentative, setRetried,
+  setVerdict, setWrong, setAttemptScore, setPlayedPv, setShowSolution, setHintLevel, setTentative, setRetried, setReplayed,
 }: {
   move: ReviewMove;
   /** Restores the starting position (possibly faded), the mate counter, the last-move arrow and the welcome message. */
@@ -38,6 +38,7 @@ export function useExerciseControls({
   setHintLevel: (level: HintLevel) => void;
   setTentative: (tentative: Tentative | null) => void;
   setRetried: (retried: boolean) => void;
+  setReplayed: (replayed: boolean) => void;
 }) {
   function revealSolution() {
     // Seeing the solution without having succeeded counts as a failure for review scheduling.
@@ -59,6 +60,10 @@ export function useExerciseControls({
     if (opponentReplyTimeoutRef.current !== null) {
       window.clearTimeout(opponentReplyTimeoutRef.current);
       opponentReplyTimeoutRef.current = null;
+    }
+    if (finished) {
+      setReplayed(true);
+      attemptRecordedRef.current = true;
     }
     resetStart();
     setBoardKey((key) => key + 1);

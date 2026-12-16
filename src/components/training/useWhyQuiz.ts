@@ -10,8 +10,10 @@ import { whyQuestion } from "../../lib/whyQuestion";
  * “Quel est le thème tactique ?”: the best move found alone (without the hint that names the theme, without the solution),
  * Galahad asks for the motif before showing his message; the motif and the idea to remember follow the answer.
  */
-export function useWhyQuiz({ move, announced, signalled, finished, exploring, showSolution, hintLevel, verdict, message }: {
+export function useWhyQuiz({ move, replayed = false, announced, signalled, finished, exploring, showSolution, hintLevel, verdict, message }: {
   move: ReviewMove;
+  /** Exercise played again: the theme has just been given, it is not asked twice. */
+  replayed?: boolean;
   /** Theme announced at the top of the exercise: already known, it is not asked. */
   announced?: string;
   /** Theme the answered signal question gave: naming it again would repeat it. */
@@ -37,7 +39,7 @@ export function useWhyQuiz({ move, announced, signalled, finished, exploring, sh
     setCounted(false);
   }
   // Hint 2 names the theme: the question would teach nothing more.
-  const earned = finished && !exploring && !showSolution && hintLevel < 2 && (verdict === "best" || !verdict);
+  const earned = finished && !replayed && !exploring && !showSolution && hintLevel < 2 && (verdict === "best" || !verdict);
   const quiz = earned ? question : null;
   const answered = answer && answer.message === message ? answer.choice : null;
   return {
