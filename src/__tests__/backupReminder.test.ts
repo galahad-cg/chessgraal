@@ -69,12 +69,25 @@ describe("stockage persistant", () => {
     const explain = vi.fn();
     expect(await askPersistentStorageOnce(explain)).toBe(false);
     expect(explain).toHaveBeenCalledOnce();
+    // Later calls ask again in silence: Chrome may grant it once the site is bookmarked or installed.
     expect(await askPersistentStorageOnce(explain)).toBeNull();
-    expect(persist).toHaveBeenCalledOnce();
+    expect(explain).toHaveBeenCalledOnce();
+    expect(persist).toHaveBeenCalledTimes(2);
     localStorage.removeItem(PERSIST_ASKED_KEY);
     withStorage({ persisted: async () => true, persist });
     expect(await askPersistentStorageOnce(explain)).toBe(true);
     expect(explain).toHaveBeenCalledOnce();
+    localStorage.removeItem(PERSIST_ASKED_KEY);
+  });
+
+  it("ne repose jamais la question de Firefox", async () => {
+    localStorage.setItem(PERSIST_ASKED_KEY, "1");
+    vi.spyOn(navigator, "userAgent", "get").mockReturnValue("Mozilla/5.0 Firefox/140.0");
+    const persist = vi.fn(async () => true);
+    withStorage({ persisted: async () => false, persist });
+    expect(await askPersistentStorageOnce()).toBeNull();
+    expect(persist).not.toHaveBeenCalled();
+    vi.restoreAllMocks();
     localStorage.removeItem(PERSIST_ASKED_KEY);
   });
 

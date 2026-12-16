@@ -14,7 +14,8 @@ export default function PersistentStorageRow() {
   const { t } = useI18n();
   const [persistent, setPersistent] = useState<boolean | null>(null);
   const [refusals, setRefusals] = useState(0);
-  useEffect(() => { void isStoragePersistent().then(setPersistent); }, []);
+  // Outside Firefox, asking is silent: opening the Settings asks again, so a new bookmark counts at once.
+  useEffect(() => { void (isFirefox() ? isStoragePersistent() : requestPersistentStorage()).then(setPersistent); }, []);
   if (persistent === null || Capacitor.isNativePlatform()) return null;
   const firefox = isFirefox();
   const protect = async () => {
