@@ -542,7 +542,6 @@ export const fr = {
   "rv.chartEnd": "Fin",
   "rv.variationMoves": "Coups de la variante {n}",
   "rv.gameMoves": "Coups de la partie",
-  "rv.startPosition": "Position initiale",
   "rv.gameSummary": "Résumé de la partie",
   "rv.startReview": "Démarrer",
   "rv.startReviewTitle": "Démarrer le Bilan",

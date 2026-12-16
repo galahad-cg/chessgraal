@@ -541,7 +541,6 @@ export const en: Record<MessageKey, string> = {
   "rv.chartEnd": "End",
   "rv.variationMoves": "Moves of variation {n}",
   "rv.gameMoves": "Game moves",
-  "rv.startPosition": "Starting position",
   "rv.gameSummary": "Game summary",
   "rv.startReview": "Start",
   "rv.startReviewTitle": "Start the review",

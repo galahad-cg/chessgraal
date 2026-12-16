@@ -1509,7 +1509,7 @@ details.settings-column[open]::details-content { block-size: auto; }
   .game-review-layout .review-live-controls.move-strip-bar > .strip-return { order: -2; }
   /* Large previous / next buttons, easy to hit with the thumb; “next” in the accent colour. */
   .game-review-layout .review-live-controls > button:not(.review-nav-edge) { height: 40px; padding: 0; display: inline-flex; align-items: center; justify-content: center; border-radius: var(--app-radius-md); font-size: var(--fs-3xl); line-height: 1; }
-  .game-review-layout .review-live-controls > .review-nav-edge, .game-review-layout .review-live-controls > .review-move-label { display: none; }
+  .game-review-layout .review-live-controls > .review-nav-edge { display: none; }
   .game-review-layout .review-move-strip { display: flex; }
   /* Galahad's bubble rests on the board, edge-to-edge like it, 4 px above, at the bottom of its place (which absorbs
      the gap with the board). The board does not move. */
@@ -2477,7 +2477,6 @@ button.step-button:not(#_):disabled { opacity: .35; cursor: not-allowed; }
   .trap-session .trap-heading { order: 0; }
   .training-inspector-content:has(.trap-session) { scrollbar-gutter: auto; }
   .game-review-layout .review-live-controls:not(.in-variation, .move-strip-bar) { grid-template-columns: 52px 52px minmax(0, 1fr); column-gap: 6px; }
-  .game-review-layout .review-live-controls:not(.in-variation, .move-strip-bar) > .review-move-label { order: 3; padding-left: 4px; text-align: left; }
   /* Workshops (traps, exercises): same row, arrows together on the left and the move strip after them. */
   .exercise-panel-workspace :is(.exercise-actions > .move-strip-bar, .trap-session .move-strip-bar):not(.no-steps) { grid-template-columns: 52px 52px minmax(0, 1fr); }
   .exercise-panel-workspace :is(.exercise-actions > .move-strip-bar, .trap-session .move-strip-bar) > .review-move-strip { order: 3; }

@@ -555,7 +555,6 @@ export default function ReviewView({ result, pgn, index, onIndexChange: setIndex
               moves={result.moves}
               index={index}
               firstPly={firstPly}
-              currentMove={currentMove}
               guessMode={guessMode}
               candidates={candidates}
               exploration={exploration}

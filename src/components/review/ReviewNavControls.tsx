@@ -15,13 +15,12 @@ type StripItems = ComponentProps<typeof MoveStripBar>["items"];
 
 /**
  * Navigation bar of the Review: move strip of the variation or exploration (mobile), ‹ › controls of a variation,
- * or ‹ move › with the game's move strip.
+ * or ‹ › with the game's move strip.
  */
 export default function ReviewNavControls({
   moves,
   index,
   firstPly,
-  currentMove,
   guessMode,
   candidates,
   exploration,
@@ -45,7 +44,6 @@ export default function ReviewNavControls({
   moves: ReviewMove[];
   index: number;
   firstPly: number;
-  currentMove: ReviewMove | null;
   /** “Masquer les coups”: the strip stops at the current move and shows no verdict. */
   guessMode: boolean;
   candidates: ReturnType<typeof useCandidateLines>;
@@ -122,8 +120,7 @@ export default function ReviewNavControls({
   return (
     <div className="review-live-controls" ref={controlsRef}>
       <StepButton direction="previous" {...previous} disabled={index <= firstPly} />
-      <span className="review-move-label">{currentMove ? `${currentMove.moveNumber}${currentMove.color === "w" ? "." : "..."} ${frenchSan(currentMove.san)}` : tr("rv.startPosition")}</span>
-      {/* Mobile: scrolling move strip (the label above is only for desktop). In guessing mode: nothing of what follows, and no verdict. */}
+      {/* Phone only (on a computer the move table below names the current move). In guessing mode: nothing of what follows, and no verdict. */}
       <MoveStrip
         label={tr("rv.gameMoves")}
         listRef={setMoveStrip}
