@@ -12,7 +12,7 @@ import { nextLineArrow } from "../../lib/lineArrow";
 import type { displayClassification } from "../../lib/reviewFormat";
 import type { TacticIllustration } from "../../lib/tacticIllustration";
 import type { ReviewMove } from "../../lib/types";
-import type { usePositionCoach } from "../PositionCoach";
+import { namedReplyUci, type usePositionCoach } from "../PositionCoach";
 
 /** Gap given to two arrows that follow each other in opposite directions (they would overlap). */
 const ARROW_CLASH_OFFSET = 0.2;
@@ -87,20 +87,23 @@ export default function ReviewBoardOverlays({
     .map((uci, rank) => ({ uci, rank }))
     .filter((arrow, i, all) => arrow.uci && (!weakLines[arrow.rank] || candidates.hovered === arrow.rank) && all.findIndex((other) => other.uci === arrow.uci) === i);
   // A red arrow (threat, reply) and a best-move arrow that follow each other in opposite directions would overlap: they are shifted.
-  const redUcis = [currentMove?.refutationUci, ...playedThreats.slice(0, 2), coachInfo?.replyUci].filter((uci): uci is string => Boolean(uci));
+  // A try with your own pieces shows one red arrow, the reply Galahad names, next to the board's green one (the better move).
+  const ownTry = lastExplorationMove?.fenBefore.split(" ")[1] === playerColor;
+  const replyUci = ownTry ? namedReplyUci(coachInfo) : coachInfo?.opponentMoves ? null : coachInfo?.replyUci ?? null;
+  const redUcis = [currentMove?.refutationUci, ...playedThreats.slice(0, 2), replyUci].filter((uci): uci is string => Boolean(uci));
   const bestUcis = bestArrows.map((arrow) => arrow.uci);
   const bestArrowsShifted = bestArrows.map((arrow) => ({ ...arrow, offset: clashOffset(arrow.uci, redUcis) }));
-  const redArrow = (uci: string) => ({ uci, rank: 0, offset: clashOffset(uci, bestUcis) });
+  const redArrow = (uci: string) => ({ uci, rank: 0, offset: clashOffset(uci, explorationBestUci ? [...bestUcis, explorationBestUci] : bestUcis) });
   // Open variation: its first move is that of the side to move where the variations start.
   const rootSide = candidates.fen.split(" ")[1] === "b" ? "b" : "w";
   const lineArrow = lineFen ? nextLineArrow(candidates.selectedLine?.pv, candidates.ply, rootSide) : null;
   // Free exploration: arrows of the explored position's variations (not those of the position just left), without doubling the red reply.
+  // After a try with your own pieces, they are the opponent's moves: only drawn when a variation card is hovered.
   const showExploredArrows = !guessMasked && Boolean(explorationFen) && candidates.fen === explorationFen && !lineFen && previewPly === null && !forkArrows;
-  const replyShown = coachInfo?.opponentMoves ? null : coachInfo?.replyUci;
-  const exploredArrows = topMoves
+  const exploredArrows = (ownTry ? [] : topMoves)
     .map((uci, rank) => ({ uci, rank }))
-    .filter((arrow, i, all) => arrow.uci && arrow.uci !== replyShown && all.findIndex((other) => other.uci === arrow.uci) === i)
-    .map((arrow) => ({ ...arrow, offset: clashOffset(arrow.uci, replyShown ? [replyShown] : []) }));
+    .filter((arrow, i, all) => arrow.uci && arrow.uci !== replyUci && all.findIndex((other) => other.uci === arrow.uci) === i)
+    .map((arrow) => ({ ...arrow, offset: clashOffset(arrow.uci, replyUci ? [replyUci] : []) }));
 
   // Hovering a variation card always shows its first move, even with the arrows turned off (or on a line the arrows leave out).
   const hoveredUci = candidates.hovered !== null ? candidates.lines[candidates.hovered]?.pv[0] : undefined;
@@ -122,8 +125,8 @@ export default function ReviewBoardOverlays({
         <BestMovesArrows orientation={orientation} highlightedRank={null} color="#e5484d" arrows={playedThreats.slice(0, 2).map(redArrow)} />
       )}
       {/* Move played by hand: the reply that Galahad announces (“l'adversaire peut répondre…”) is drawn in red. */}
-      {showArrows && explorationFen && !lineFen && previewPly === null && !guessMasked && !forkArrows && coachInfo?.replyUci && !coachInfo.opponentMoves && (
-        <BestMovesArrows orientation={orientation} highlightedRank={null} color="#e5484d" arrows={[redArrow(coachInfo.replyUci)]} />
+      {showArrows && explorationFen && !lineFen && previewPly === null && !guessMasked && !forkArrows && replyUci && (
+        <BestMovesArrows orientation={orientation} highlightedRank={null} color="#e5484d" arrows={[redArrow(replyUci)]} />
       )}
       {forkArrows && <BestMovesArrows orientation={orientation} highlightedRank={null} color="#e5484d" arrows={forkArrows.arrows.map((uci) => ({ uci, rank: 0 }))} />}
       {showArrows && showBestArrows && showMoveVerdicts && bestArrows.length > 0 && !forkArrows && (

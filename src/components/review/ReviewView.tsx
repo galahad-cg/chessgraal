@@ -506,7 +506,7 @@ export default function ReviewView({ result, pgn, index, onIndexChange: setIndex
                 previewPly={previewPly}
                 previewMove={previewMove}
                 previewArrow={previewArrow}
-                coachInfo={skipOpponent && !lastExplorationMove ? null : coachInfo}
+                coachInfo={(skipOpponent && !lastExplorationMove) || (lastExplorationMove && !coachFresh) ? null : coachInfo}
                 lineCount={lineCount}
                 resignedKing={kingDown ? fallenKing : null}
                 endArrows={endArrows}

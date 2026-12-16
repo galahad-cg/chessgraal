@@ -350,6 +350,10 @@ function followUpLine({ first, playedByOpponent, mateIn, verdict }: PositionCoac
   const label = punished ? L("Mais l’adversaire peut répondre : ", "But the opponent can reply: ") : L("Menace de l’adversaire : ", "The opponent threatens: ");
   return first ? `${label}${afterLabel(first)}${mateIn && !/mat en|mate in/.test(first) ? L(` (mat en ${mateIn})`, ` (mate in ${mateIn})`) : ""}` : null;
 }
+/** Opponent's reply that the bubble of a played move names, for the board's red arrow; null when it names none. */
+export function namedReplyUci(info: PositionCoachInfo | null): string | null {
+  return info && info.playedText !== null && followUpLine(info) ? info.moveUci : null;
+}
 /** Label of the best alternative, in the active language (the line is found again by its start, see `bestMoveLine`). */
 const BEST_MOVE_LABEL = () => L("Meilleur coup : ", "Best move: ");
 const bestMoveLine = (gapText: string | null | undefined) => gapText?.split("\n").find((line) => line.startsWith("Meilleur coup") || line.startsWith("Best move"));
