@@ -545,7 +545,7 @@ export const en: Record<MessageKey, string> = {
   "rv.startReview": "Start",
   "rv.startReviewTitle": "Start the review",
   "rv.startReviewAt": "Start at move {move}",
-  "rv.captionMobile": "Tap the graph to open the review at that move, or slide your finger along it to aim at a move, then tap the thumbnail. Pinch with two fingers to zoom.",
+  "rv.captionMobile": "Tap the graph to go to a move, or slide your finger along it. Pinch to zoom.",
   "rv.openThisMove": "Open this move",
   "rv.captionChart": "Evaluation from White’s point of view. Select a point to examine that position.",
   "rv.gameReview": "Game review",
