@@ -35,7 +35,6 @@ import BulkAnalysisConfirm from "./components/library/BulkAnalysisConfirm";
 import { BULK_CONFIRM_FROM } from "./lib/analysisSpeed";
 import UndoToast from "./components/UndoToast";
 import AnalysisDock from "./components/AnalysisDock";
-import BackupReminder from "./components/BackupReminder";
 import { canRemindTraining, onTrainingReminderOpened, syncTrainingReminder, type ReminderFocus } from "./lib/trainingReminder";
 import { clampReviewPly, formatRoute, parseRoute, type Route } from "./lib/route";
 import { forgetModelVoice } from "./lib/speech";
@@ -470,7 +469,6 @@ export default function App() {
         {back && <BackBar label={back.label} onBack={back.go} covered={settingsOpen} titleRef={setBackTitle} />}
         {activeTab === "library" && (
           <section className="library-view">
-            {reviewSettings.backupReminder && <BackupReminder hasData={library.length > 0} />}
             <LibraryPanel
               games={library}
               analyzingGameId={analyzingGameId}

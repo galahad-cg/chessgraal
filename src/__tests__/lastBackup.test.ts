@@ -1,42 +1,22 @@
-import { BACKUP_REMINDER_KEY, daysSinceBackup, isBackupReminderDue, loadReminderState, markBackupDone, snoozeBackupReminder } from "../lib/backupReminder";
+import { LAST_BACKUP_KEY, daysSinceBackup, markBackupDone } from "../lib/lastBackup";
 import { PERSIST_ASKED_KEY, askPersistentStorageOnce, requestPersistentStorage } from "../lib/persistentStorage";
 
 const day = (n: number) => new Date(Date.UTC(2026, 0, 1) + n * 86_400_000);
 
 beforeEach(() => localStorage.clear());
 
-describe("rappel de sauvegarde", () => {
-  it("ne rappelle rien sans données", () => {
-    expect(isBackupReminderDue(false, day(100))).toBe(false);
-    expect(localStorage.getItem(BACKUP_REMINDER_KEY)).toBeNull();
-  });
-
-  it("démarre le décompte à la première vue de données non sauvegardées", () => {
-    expect(isBackupReminderDue(true, day(0))).toBe(false);
-    expect(isBackupReminderDue(true, day(29))).toBe(false);
-    expect(isBackupReminderDue(true, day(30))).toBe(true);
-  });
-
-  it("repart de zéro après une sauvegarde", () => {
-    isBackupReminderDue(true, day(0));
+describe("last backup date", () => {
+  it("counts the days since the last backup, none before the first one", () => {
+    expect(daysSinceBackup(day(0))).toBeNull();
     markBackupDone(day(40));
-    expect(isBackupReminderDue(true, day(69))).toBe(false);
-    expect(isBackupReminderDue(true, day(70))).toBe(true);
-    expect(daysSinceBackup(loadReminderState(), day(45))).toBe(5);
+    expect(daysSinceBackup(day(45))).toBe(5);
   });
 
-  it("“Plus tard” repousse le rappel de 7 jours", () => {
-    isBackupReminderDue(true, day(0));
-    snoozeBackupReminder(day(31));
-    expect(isBackupReminderDue(true, day(37))).toBe(false);
-    expect(isBackupReminderDue(true, day(38))).toBe(true);
-  });
-
-  it("ignore un état illisible", () => {
-    localStorage.setItem(BACKUP_REMINDER_KEY, "{pas du json");
-    expect(loadReminderState()).toEqual({});
-    localStorage.setItem(BACKUP_REMINDER_KEY, JSON.stringify({ lastBackupAt: "n'importe quoi", since: 3 }));
-    expect(loadReminderState()).toEqual({});
+  it("ignores an unreadable value", () => {
+    for (const value of ["{not json", "null", JSON.stringify({ lastBackupAt: "whenever" })]) {
+      localStorage.setItem(LAST_BACKUP_KEY, value);
+      expect(daysSinceBackup(day(0))).toBeNull();
+    }
   });
 });
 

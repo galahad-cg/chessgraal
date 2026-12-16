@@ -1,6 +1,6 @@
 import { L } from "./hints/core";
 import { exportRawAnalyses, importRawAnalyses } from "./analysisStore";
-import { markBackupDone } from "./backupReminder";
+import { markBackupDone } from "./lastBackup";
 import { downloadTextFile } from "./download";
 
 const ANALYSES_KEY = "chessgraal-analyses";

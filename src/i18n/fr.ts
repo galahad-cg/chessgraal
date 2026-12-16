@@ -61,12 +61,6 @@ export const fr = {
   "app.addPgnFailed": "Impossible d'ajouter ce PGN dans Parties.",
 
   // Sauvegarde
-  "backup.noneYet": "Tes données ne sont enregistrées que dans ce navigateur.",
-  "backup.daysAgo": "Ta dernière sauvegarde date de {days} jours.",
-  "backup.protect": " Un fichier de sauvegarde les protège si le navigateur les efface.",
-  "backup.now": "Sauvegarder",
-  "backup.nowTitle": "Sauvegarder maintenant",
-  "backup.later": "Plus tard",
 
   // Settings
   "settings.title": "Réglages",
@@ -109,8 +103,6 @@ export const fr = {
   "settings.persistStep1": "Décoche “Permissions par défaut”.",
   "settings.persistStep2": "Choisis Autoriser.",
   "settings.persistStep3": "Ferme la fenêtre.",
-  "settings.backupReminder": "Rappel de sauvegarde",
-  "settings.backupReminderHint": "Bandeau en haut des parties quand la dernière sauvegarde date de plus de 30 jours.",
   "settings.coachStyle": "Style",
   "settings.coachStyleLabel": "Style de Galahad",
   "settings.coachVoice": "Voix",

@@ -60,12 +60,6 @@ export const en: Record<MessageKey, string> = {
   "app.addPgnFailed": "Could not add this PGN to Games.",
 
   // Backup
-  "backup.noneYet": "Your data is only stored in this browser.",
-  "backup.daysAgo": "Your last backup is {days} days old.",
-  "backup.protect": " A backup file protects it if the browser clears it.",
-  "backup.now": "Back up",
-  "backup.nowTitle": "Back up now",
-  "backup.later": "Later",
 
   // Settings
   "settings.title": "Settings",
@@ -108,8 +102,6 @@ export const en: Record<MessageKey, string> = {
   "settings.persistStep1": "Untick “Use Default”.",
   "settings.persistStep2": "Choose Allow.",
   "settings.persistStep3": "Close the window.",
-  "settings.backupReminder": "Backup reminder",
-  "settings.backupReminderHint": "Banner above the games when the last backup is more than 30 days old.",
   "settings.coachStyle": "Style",
   "settings.coachStyleLabel": "Galahad’s style",
   "settings.coachVoice": "Voice",
