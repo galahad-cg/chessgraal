@@ -342,7 +342,8 @@ export default function ReviewView({ result, pgn, index, onIndexChange: setIndex
     candidates, exploration, explorationPly, setExplorationPly, explorationReplay, previewPly, previewFen, extendExploration, masked: guessMasked, depth, count: lineCount,
   });
   // Hiding the moves again starts from the game position: a move already tried would reveal them at once.
-  const toggleGuess = () => { if (!guessMode) { exploration.reset(); setFound(null); } setGuessMode((prev) => !prev); };
+  // The moves tried on the board stay: masking only hides what is still to be found.
+  const toggleGuess = () => { if (!guessMode) setFound(null); setGuessMode((prev) => !prev); };
   const { swipeTo, backBlocked, leaveVariation } = useReviewNavigation({
     candidates, gameLines, exploration, explorationPly, setExplorationPly,
     explorationReplayLength: explorationReplay?.moves.length ?? 0, continueLine, branchOrigin, shownLine, inVariation, lineFen,
