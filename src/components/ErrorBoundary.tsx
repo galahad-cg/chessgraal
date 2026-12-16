@@ -1,10 +1,28 @@
-import { Copy, RotateCw } from "lucide-react";
+import { RotateCw } from "lucide-react";
 import { Component, type ErrorInfo, type ReactNode } from "react";
+import { useSettings } from "../hooks/useSettings";
 import { L } from "../lib/hints/core";
+import { CoachAvatarBadge } from "./training/ExerciseFeedback";
 
 type State = { error: Error | null; componentStack: string };
 
-/** Safety net: without it, a rendering error unmounts the whole application (black screen with no explanation). Shows the detail so that it can be copied. */
+/** Galahad on the first-launch card, one way out: reload. The error itself is only shown to the developer. */
+function ErrorScreen({ detail }: { detail: string }) {
+  const { coachStyle } = useSettings();
+  return (
+    <main className="error-boundary">
+      <div className="error-boundary-card" role="alert">
+        <CoachAvatarBadge style={coachStyle} size={96} />
+        <h1>{L("Un petit souci d’affichage", "A small display problem")}</h1>
+        <p>{L("Essaie de recharger l’application, nous travaillons sur le sujet. Tes données sont intactes.", "Try reloading the app, we are working on it. Your data is safe.")}</p>
+        <button type="button" className="primary-button" onClick={() => window.location.reload()}><RotateCw size={18} aria-hidden="true" />{L("Recharger", "Reload")}</button>
+        {import.meta.env.DEV && <pre>{detail}</pre>}
+      </div>
+    </main>
+  );
+}
+
+/** Safety net: without it, a rendering error unmounts the whole application (black screen with no explanation). */
 export default class ErrorBoundary extends Component<{ children: ReactNode }, State> {
   state: State = { error: null, componentStack: "" };
 
@@ -25,23 +43,6 @@ export default class ErrorBoundary extends Component<{ children: ReactNode }, St
 
   render() {
     if (!this.state.error) return this.props.children;
-    const detail = this.detail();
-    return (
-      <div className="error-boundary" role="alert">
-        <h1>{L("Une erreur est survenue", "Something went wrong")}</h1>
-        <p>{L("L’affichage s’est arrêté. Tes données sont intactes. Recharge l’application. Si l’erreur revient, copie le détail ci-dessous.", "The display stopped. Your data is safe. Reload the app. If the error comes back, copy the details below.")}</p>
-        <div className="error-boundary-actions">
-          <button type="button" className="primary-button" onClick={() => window.location.reload()}><RotateCw size={16} aria-hidden="true" />{L("Recharger", "Reload")}</button>
-          <button type="button" className="tertiary-button" title={L("Copier le détail", "Copy the details")} onClick={() => { void navigator.clipboard?.writeText(detail).catch(() => undefined); }}><Copy size={16} aria-hidden="true" />{L("Copier", "Copy")}</button>
-        </div>
-        {/* In development, the detail is shown outright; in production (site, APK), it stays folded: “Copier” is enough to report it. */}
-        {import.meta.env.DEV ? <pre>{detail}</pre> : (
-          <details>
-            <summary>{L("Détails techniques", "Technical details")}</summary>
-            <pre>{detail}</pre>
-          </details>
-        )}
-      </div>
-    );
+    return <ErrorScreen detail={this.detail()} />;
   }
 }

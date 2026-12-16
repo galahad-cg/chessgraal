@@ -89,12 +89,14 @@
   /* The navigation bar stays full width, but its buttons align on the board's column. */
   .app-sidebar { padding-inline: max(6px, calc((100% - var(--col-max)) / 2)); border-right: 0; }
 }
-/* Fallback screen (ErrorBoundary): readable, copyable error detail instead of a black screen. */
-.error-boundary { box-sizing:border-box; min-height:100dvh; padding:calc(20px + env(safe-area-inset-top, 0px)) 16px 24px; background:var(--app-bg, #1f1b19); color:var(--app-text, #f4eee8); }
-.error-boundary h1 { margin:0 0 8px; font-size: var(--fs-xl); }
-.error-boundary p { margin:0 0 14px; font-size: var(--fs-sm); line-height:1.5; }
-.error-boundary-actions { display:flex; flex-wrap:wrap; gap:8px; margin-bottom:14px; }
-.error-boundary pre { margin:0; padding:10px; max-height:55dvh; overflow:auto; border:1px solid var(--app-border, #4a403a); border-radius: var(--app-radius-md); background:var(--app-surface, #2a2522); font:11px/1.5 ui-monospace, Consolas, monospace; white-space:pre-wrap; word-break:break-word; user-select:text; }
+/* Fallback screen (ErrorBoundary): a way out instead of a black screen. The error detail is only there in development. */
+.error-boundary { box-sizing:border-box; padding:calc(24px + env(safe-area-inset-top, 0px)) 16px calc(24px + env(safe-area-inset-bottom, 0px)); }
+.error-boundary-card { box-sizing:border-box; grid-template-columns:minmax(0, 1fr); justify-items:center; gap:14px; }
+.error-boundary p { margin:0; font-size: var(--fs-l); line-height:1.55; color:var(--c-text2); text-wrap:balance; }
+.error-boundary .primary-button { justify-self:stretch; min-height:var(--tap-xl); margin-top:8px; font-size: var(--fs-l); }
+.error-boundary pre { box-sizing:border-box; justify-self:stretch; margin:0; padding:10px; max-height:22dvh; overflow:auto; border:1px solid var(--c-line); border-radius: var(--app-radius-md); background:var(--c-surf2); font:11px/1.5 ui-monospace, Consolas, monospace; text-align:left; white-space:pre-wrap; word-break:break-word; user-select:text; }
+/* Phone held sideways: the reload button stays on screen without scrolling. */
+@media (max-height:420px) { .error-boundary-card { gap:8px; padding-block:18px 20px; } }
 /* Corner on Galahad's side rounded under the comic tail, as in the `?bulles` prototype (the tail sits 9 px above the bottom). Last because the compact layouts (desktop) redefine border-radius. */
 .coach-message:not(.plain) .coach-bubble { border-bottom-left-radius: 14px !important; }
 /* Even a single line keeps a bubble tall enough for the tail to look good, the text staying centred (“safe”: if it overflows, the top stays legible). */
@@ -153,7 +155,7 @@
 }
 @keyframes step-pulse { 0%, 100% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--c-acc) 55%, transparent); } 50% { box-shadow: 0 0 0 5px transparent; } }
 /* Illumination: display serif (Fraunces) for card titles and key figures; labels, tables and body text stay in Inter. */
-:is(.training-board-empty h2, .library-welcome > strong, .library-title, .live-inspector-heading h3, .training-card-heading h3, .settings-licenses-heading h2) {
+:is(.training-board-empty h2, .library-welcome > strong, .library-title, .live-inspector-heading h3, .training-card-heading h3, .settings-licenses-heading h2, .error-boundary h1) {
   font-family: var(--font-display);
   font-weight: 600;
   letter-spacing: -.01em;
@@ -169,7 +171,6 @@
 :is(.summary-accuracy-row td, .inspector-stat-pair strong) { font-family: var(--font-display); font-weight: 600; }
 /* Import and Settings: card and group titles in serif, text at 13 px minimum (except small screens, already handled above). */
 :is(.pgn-editor-header h3, .import-sources .chesscom-fetch h3, .settings-group-title) { font-family: var(--font-display); font-weight: 600; letter-spacing: 0; }
-.error-boundary summary { cursor:pointer; margin-bottom:8px; font-size: var(--fs-sm); opacity:.8; }
 /* Galahad's bubble = the avatar's badge, same frame (dark outer ring, bevelled hairline light at top left and dark at bottom right, thin dark inner line), in relief: gradient steel plate, bevelled hairline (light at top left, dark at bottom right), halo in the verdict's colour. In a light theme, the same drawing in warm paper. Asleep too (same frame, dimmer halo): the bubble must not look like another object than the avatar. Last in the sheet: it goes in front of the flat colours of 06 and 01. */
 :root .coach-message:not(.plain) {
   --rim-hi: color-mix(in srgb, var(--c-surf) 22%, #b3b6ba); --rim-mid: color-mix(in srgb, var(--c-surf) 30%, #5c6064); --rim-lo: color-mix(in srgb, var(--c-surf) 20%, #050505);
