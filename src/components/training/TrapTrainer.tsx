@@ -3,7 +3,7 @@ import { DrillStage } from "./DrillStage";
 import { Play, RotateCcw } from "lucide-react";
 import QueueRowOpen from "./QueueRowOpen";
 import { Chessboard } from "react-chessboard";
-import InspectorTabs from "../InspectorTabs";
+import { LabelledSegmented } from "../SegmentedControl";
 import { MoveStripBar, lineStripItems } from "../MoveStrip";
 import CoachSays from "./CoachSays";
 import HintButton from "./HintButton";
@@ -355,7 +355,7 @@ export default function TrapTrainer({ stage = null, busy = false, autoStart = fa
   // Hearted traps first: those worth a review, then the others, each group alphabetical; the rest keeps the book's order.
   const favoriteRank = (trap: Trap) => listed.traps.includes(trap.id) ? (trapToReview(trap, progress) ? 0 : 1) : 2;
   const byFavorite = (a: Trap, b: Trap) => favoriteRank(a) - favoriteRank(b) || (favoriteRank(a) < 2 ? trapText(a).name.localeCompare(trapText(b).name, undefined, { sensitivity: "base" }) : 0);
-  // A search looks through both sides (the side tabs are hidden meanwhile): the name or the first moves.
+  // A search looks through both sides (the side selector is hidden meanwhile): the name or the first moves.
   const query = plain(search.trim());
   const shown = (query ? TRAPS.filter((trap) => plain(trapText(trap).name).includes(query) || plain(trap.id).includes(query)) : TRAPS.filter((trap) => trap.side === listSide)).sort(byFavorite);
   return (
@@ -371,11 +371,11 @@ export default function TrapTrainer({ stage = null, busy = false, autoStart = fa
       </div>
       <SearchField className="opening-search" value={search} onChange={setSearch} label={L("Chercher un piège", "Search a trap")} placeholder={L("Chercher un piège…", "Search a trap…")} clearLabel={L("Effacer la recherche", "Clear the search")} />
       {!query && <DrillEntry favorites={favorites} kind="traps" busy={busy} onStart={setDrilling} />}
-      {!query && <InspectorTabs
-        label={L("Camp des pièges", "Side of the traps")}
+      {!query && <LabelledSegmented
+        label={L("Ton camp", "Your side")}
         value={listSide}
         onChange={setListSide}
-        tabs={(["w", "b"] as const).map((side) => ({ id: side, label: `${camp(side)} · ${TRAPS.filter((trap) => trap.side === side).length}` }))}
+        options={(["w", "b"] as const).map((side) => ({ value: side, label: `${camp(side)} · ${TRAPS.filter((trap) => trap.side === side).length}` }))}
       />}
       <div className="training-queue">
         {/* The favourites come first, those worth a review before the others, each group alphabetical. */}

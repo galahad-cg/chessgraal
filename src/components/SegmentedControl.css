@@ -7,3 +7,5 @@
 @media (pointer: coarse), (max-width: 900px) {
   .segmented button { min-height: var(--tap-l); }
 }
+.labelled-segmented { display: flex; flex: 1 1 100%; flex-wrap: wrap; align-items: center; gap: 8px; }
+.labelled-segmented > span:first-child { margin: 0; color: var(--app-muted); font-size: var(--fs-s); }

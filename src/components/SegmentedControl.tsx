@@ -23,3 +23,13 @@ export function SegmentedControl<T extends string | number | null>({ label, valu
     </div>
   );
 }
+
+/** The same control with its name written beside it, on one row. */
+export function LabelledSegmented<T extends string | number | null>(props: SegmentedControlProps<T>) {
+  return (
+    <div className="labelled-segmented">
+      <span>{props.label}</span>
+      <SegmentedControl {...props} />
+    </div>
+  );
+}
