@@ -154,6 +154,8 @@ export default function ReviewView({ result, pgn, index, onIndexChange: setIndex
   // Position reached by the moves played on the board (free exploration), and whether its last move has been judged.
   const [explored, setExplored] = useState<Explored | null>(null);
   const guessMasked = guessMode && !explored;
+  // A try reveals its verdict, not the game from this position on: those moves are still to be found.
+  const listedMoves = guessMode ? result.moves.slice(0, index) : result.moves;
   const lineCount = settings.bestLines;
   const whitePlayer = getPlayerName(result.game.headers, "White");
   const blackPlayer = getPlayerName(result.game.headers, "Black");
@@ -554,7 +556,7 @@ export default function ReviewView({ result, pgn, index, onIndexChange: setIndex
             {!mobile && <LiveEngineBar guessMode={guessMode} hint={lineFen !== null ? tr("rv.leaveLineHint") : null} disabled={lineFen !== null} depth={depth} onToggleGuess={toggleGuess} />}
             </>}
             {moveTab && <div className="inspector-tab-content inspector-coach-tab">
-              <ReviewMoveList moves={result.moves} index={index} masked={guessMasked} variationTrail={variationTrail} tab={inspectorTab} shownClass={shownClass} noted={noted} onSelect={(ply) => { if (inVariation && ply === index) leaveVariation(); else goTo(ply); }} onLeave={leaveVariation} />
+              <ReviewMoveList moves={listedMoves} index={index} masked={guessMasked} variationTrail={variationTrail} tab={inspectorTab} shownClass={shownClass} noted={noted} onSelect={(ply) => { if (inVariation && ply === index) leaveVariation(); else goTo(ply); }} onLeave={leaveVariation} />
               {/* Stays available in a variation: the note attaches to the game move from which the variation starts (its label names it). */}
               {!mobile && !guessMasked && inspectorTab === "coup" && <MoveNote gameId={gameId} ply={index} label={noteLabel} onEdit={() => setNoteDialogPly(index)} />}
               {(currentMove || explored) && !guessMasked && !exploredOver && <CandidateExplorer fen={candidates.fen} candidates={candidates} playedUci={explored ? null : currentMove?.uci} playedClass={currentClass} ranked={explored !== null} idle={!explored && quietOpponent} onBeforeStart={explored ? candidates.exitLine : undefined} onAfterEnd={continueLine} />}
