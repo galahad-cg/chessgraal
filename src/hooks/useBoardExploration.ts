@@ -35,6 +35,8 @@ type Options = {
    * so that the “best move” verdict agrees with the darkest arrow (two searches may rank nearly equal moves differently).
    */
   reference?: { fen: string; line: EngineEval } | null;
+  /** A first move the caller takes as its own (the game's next move): no exploration starts with it. */
+  follow?: (uci: string) => boolean;
   /** Called when a move played in a variation has turned it into an exploration. */
   onBranch?: () => void;
   /** Changes at each new displayed position: the exploration is then abandoned. */
@@ -59,7 +61,7 @@ export function capturedAfter(base: CapturedPiecesByColor, moves: Pick<Explorati
 }
 
 /** Free exploration on the Review board: moves played from the game, evaluated by Stockfish. */
-export function useBoardExploration({ baseFen, baseCaptured, depth, disabled, branch = null, reference = null, onBranch, resetKey, playBoardSound }: Options) {
+export function useBoardExploration({ baseFen, baseCaptured, depth, disabled, branch = null, reference = null, follow, onBranch, resetKey, playBoardSound }: Options) {
   const referenceRef = useRef(reference);
   referenceRef.current = reference;
   const [fen, setFen] = useState<string | null>(null);
@@ -236,6 +238,7 @@ export function useBoardExploration({ baseFen, baseCaptured, depth, disabled, br
 
       const fenAfter = chess.fen();
       const uci = `${move.from}${move.to}${move.promotion ?? ""}`;
+      if (!branching && !moves.length && follow?.(uci)) return true;
       setFen(fenAfter);
       setUndone([]);
       setMoves((previous) => [

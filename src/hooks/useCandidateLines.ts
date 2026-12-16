@@ -455,6 +455,8 @@ export function useCandidateLines({ fen, depth, enabled, resetKey, autoSelect = 
 
   return {
     lines,
+    /** The engine's own variations are there (cached, finished, or past the first report of the search), not just the seed. */
+    ready: computedLines.length > 0,
     /** Number of lines requested from the engine (settings): used to reserve room for those not yet computed. */
     count,
     loading,

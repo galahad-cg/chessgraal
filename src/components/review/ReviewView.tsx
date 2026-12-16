@@ -10,6 +10,7 @@ import { getCapturedPieces } from "../../lib/captured";
 import { asLineFromBefore } from "../../lib/engineScore";
 import PositionCoach from "../PositionCoach";
 import CandidateExplorer from "./CandidateExplorer";
+import { useTryLines } from "./useTryLines";
 import { exerciseThemes, motifNote, punishNote } from "../../lib/tacticThemes";
 
 /** “Coup défensif” alone would repeat the best move, already explained in the bubble (“Tf1, protège le pion f2”). */
@@ -153,7 +154,9 @@ export default function ReviewView({ result, pgn, index, onIndexChange: setIndex
   );
   // Position reached by the moves played on the board (free exploration), and whether its last move has been judged.
   const [explored, setExplored] = useState<Explored | null>(null);
-  const guessMasked = guessMode && !explored;
+  // Move of the game found by hand: the game's own move, shown with its verdict like a try.
+  const [found, setFound] = useState<ReviewMove | null>(null);
+  const guessMasked = guessMode && !explored && !(currentMove && found === currentMove);
   // A try reveals its verdict, not the game from this position on: those moves are still to be found.
   const listedMoves = guessMode ? result.moves.slice(0, index) : result.moves;
   const lineCount = settings.bestLines;
@@ -187,13 +190,15 @@ export default function ReviewView({ result, pgn, index, onIndexChange: setIndex
     openFrom: currentMove?.fenAfter,
     lazy: quietOpponent,
   });
-  // In a free exploration the variations are those of the explored position. They wait for the verdict of the move that led there:
-  // one search at a time.
+  // In a free exploration the variations are those of the explored position. They wait for the verdict of the move that led there,
+  // then for the arrows of that move: one search at a time.
+  const [tryReady, setTryReady] = useState("");
   const exploredOver = useMemo(() => Boolean(explored) && new Chess(explored!.fen).moves().length === 0, [explored]);
   const exploredLines = useCandidateLines({
     fen: explored?.fen ?? reviewPositionFen,
     depth,
     enabled: Boolean(explored?.judged) && !exploredOver && !busy && !guessMasked,
+    lazy: explored !== null && explored.from !== tryReady,
     resetKey: explored?.fen ?? positionKey,
     playBoardSound,
     count: lineCount,
@@ -208,9 +213,21 @@ export default function ReviewView({ result, pgn, index, onIndexChange: setIndex
   const { forkArrows, onTermOpen } = useForkIllustration({ currentMove, gameFen, index, lineSelected: candidates.selected, linePly: candidates.ply, playBoardSound });
   const { exploration, explorationPly, setExplorationPly, branchOrigin, explorationLine, explorationReplay, previewPly, previewFen, previewMove, previewArrow, extendExploration } = useReviewExploration({
     currentMove, currentFen, mainLineCaptured, beforeMoveCaptured, depth, candidates, onExploredLine: explored !== null, positionKey, playBoardSound, setExplored,
+    follow: (uci) => {
+      const next = result.moves[index];
+      if (next?.uci !== uci) return false;
+      goTo(index + 1);
+      setFound(next);
+      return true;
+    },
   });
   const explorationFen = exploration.fen;
   const lastExplorationMove = exploration.lastMove;
+  // The last try's arrows, like a game move's: not for an opponent's one left uncommented.
+  const quietTry = !settings.opponentMoves && lastExplorationMove !== null && lastExplorationMove.color !== playerColor;
+  const tried = useTryLines({ exploration, depth, count: lineCount, enabled: !busy && !guessMasked && !quietTry });
+  const triedFen = tried.move && (quietTry || tried.lines.ready || tried.lines.error) ? tried.move.fenBefore : "";
+  useEffect(() => { if (triedFen) setTryReady(triedFen); }, [triedFen]);
   const liveBoardFen = forkArrows?.fen ?? lineFen ?? previewFen ?? explorationFen ?? currentMove?.fenAfter ?? currentFen;
 
   // Resigned game: at the last move, 200 ms after it is placed, the resigning side's king is laid down; the sound of the impact falls at the end of its fall.
@@ -265,8 +282,6 @@ export default function ReviewView({ result, pgn, index, onIndexChange: setIndex
     if (index === 0) return 0;
     return result.evaluationsWhitePov[index];
   }, [lineFen, candidates.whiteEval, explorationFen, lastExplorationMove, result, index]);
-  // Best move of the explored position, when the move played is not that one.
-  const explorationBestUci = explorationFen && !lineFen && previewPly === null && lastExplorationMove?.bestUci && lastExplorationMove.bestUci !== lastExplorationMove.uci ? lastExplorationMove.bestUci : null;
   const opening = useOpeningMatch(result.moves);
   const lastTheoryPly = opening?.lastTheoryPly ?? 0;
   // The verdict of the game's analysis is authoritative: the live computation of the variations does not revise it.
@@ -302,6 +317,7 @@ export default function ReviewView({ result, pgn, index, onIndexChange: setIndex
   function goTo(ply: number, silent = false) {
     ply = clampReviewPly(ply, result.moves.length);
     setIndex(ply);
+    setFound(null);
     pendingMoveSound.current = silent ? null : ply;
   }
   const moveSoundKind = (ply: number) => (ply > 0 ? soundKindForMove(result.moves[ply - 1].san) : "move");
@@ -321,7 +337,7 @@ export default function ReviewView({ result, pgn, index, onIndexChange: setIndex
     candidates, exploration, explorationPly, setExplorationPly, explorationReplay, previewPly, previewFen, extendExploration, masked: guessMasked, depth, count: lineCount,
   });
   // Hiding the moves again starts from the game position: a move already tried would reveal them at once.
-  const toggleGuess = () => { if (!guessMode) exploration.reset(); setGuessMode((prev) => !prev); };
+  const toggleGuess = () => { if (!guessMode) { exploration.reset(); setFound(null); } setGuessMode((prev) => !prev); };
   const { swipeTo, backBlocked, leaveVariation } = useReviewNavigation({
     candidates, gameLines, exploration, explorationPly, setExplorationPly,
     explorationReplayLength: explorationReplay?.moves.length ?? 0, continueLine, branchOrigin, shownLine, inVariation, lineFen,
@@ -398,7 +414,6 @@ export default function ReviewView({ result, pgn, index, onIndexChange: setIndex
   useLayoutEffect(() => {
     boardActions.current = { exploration, clearAnnotations, toggleSquareAnnotation, candidates, onExploredLine };
   });
-  const greenArrowUci = settings.showArrows && !guessMasked ? explorationBestUci : null;
   const stuckPieceKey = useStuckPieceGuard();
   const pieceDroppedAt = useRef(-Infinity);
   const dropPiece = useMemo(() => withPieceReturn<{ sourceSquare: string; targetSquare: string | null }>(({ sourceSquare, targetSquare }) => {
@@ -444,9 +459,8 @@ export default function ReviewView({ result, pgn, index, onIndexChange: setIndex
       },
       onSquareRightClick: ({ square }) => boardActions.current.toggleSquareAnnotation(square),
       squareStyles: boardSquareStyles,
-      arrows: greenArrowUci ? [{ startSquare: greenArrowUci.slice(0, 2), endSquare: greenArrowUci.slice(2, 4), color: "#86d66f" }] : [],
     }} />
-  ), [stuckPieceKey, boardEpoch, pieces, liveBoardFen, animateBoard, orientation, forkShown, previewPly, boardSquareStyles, greenArrowUci, dropPiece]);
+  ), [stuckPieceKey, boardEpoch, pieces, liveBoardFen, animateBoard, orientation, forkShown, previewPly, boardSquareStyles, dropPiece]);
   // The review opens on the move aimed on the curve: the button says so instead of a bare "Start".
   // What surrounds Galahad's comment (motif, badge, reaction…) follows the move at once, the comment one render later: for that frame, it keeps what matches the comment still shown.
   const bubbleAround = { reaction: guessMasked || skipOpponent ? null : reaction, silent: skipOpponent && !lastExplorationMove, delta: lastExplorationMove || guessMasked ? null : reaction.delta, badge: lastExplorationMove ? null : currentClass, motif: lastExplorationMove || guessMasked ? null : motif, tablebase: lastExplorationMove || guessMasked ? null : { fen: reviewPositionFen, playedUci: currentMove?.uci ?? null } };
@@ -490,7 +504,7 @@ export default function ReviewView({ result, pgn, index, onIndexChange: setIndex
               </div>
               <ReviewBoardOverlays
                 showArrows={settings.showArrows}
-                showBestArrows={!quietOpponent}
+                showBestArrows={lastExplorationMove ? !quietTry : !quietOpponent}
                 orientation={orientation}
                 pieces={pieces}
                 boardFen={liveBoardFen}
@@ -501,12 +515,11 @@ export default function ReviewView({ result, pgn, index, onIndexChange: setIndex
                 forkArrows={forkArrows}
                 candidates={candidates}
                 exploration={exploration}
-                explorationBestUci={explorationBestUci}
+                tried={tried}
                 lineFen={lineFen}
                 previewPly={previewPly}
                 previewMove={previewMove}
                 previewArrow={previewArrow}
-                coachInfo={(skipOpponent && !lastExplorationMove) || (lastExplorationMove && !coachFresh) ? null : coachInfo}
                 lineCount={lineCount}
                 resignedKing={kingDown ? fallenKing : null}
                 endArrows={endArrows}
