@@ -813,8 +813,8 @@ body.arrow-dragging [data-piece][style*="grabbing"] { opacity: 0 !important; }
 .live-inspector-heading { border-bottom-color:var(--c-line); }
 .inspector-stat-pair article { border:0; border-radius: var(--app-radius-sm); background:var(--c-surf2); }
 @media (--phone) { .live-movelist { max-height:190px; } }
-/* A single sharp gradient (white | black) on the bar, clipped only once by its rounding: no more black layer under the white, hence no dark pixel in the corners. The white share comes from --eval-share (set on the bar). */
-.review-eval-bar { position:relative; align-self:center; width:30px; height:var(--board-size, 560px); margin:0; overflow:hidden; border-radius: var(--app-radius-xs); background:linear-gradient(to top, var(--eval-white) var(--eval-share), var(--eval-black, var(--c-line)) 0); transition:--eval-share .25s ease; }
+/* A single sharp gradient (white | black) on the bar, clipped only once by its rounding: no more black layer under the white, hence no dark pixel in the corners. The white share comes from --eval-share (set on the bar). The ring draws the same outline in both states, so the dark half never melts into the page. */
+.review-eval-bar { position:relative; align-self:center; width:30px; height:var(--board-size, 560px); margin:0; overflow:hidden; border-radius: var(--app-radius-xs); background:linear-gradient(to top, var(--eval-white) var(--eval-share), var(--eval-black, var(--c-line)) 0); box-shadow:inset 0 0 0 1px color-mix(in srgb, var(--c-mut) 45%, transparent); transition:--eval-share .25s ease; }
 .review-eval-bar.flipped { background:linear-gradient(to bottom, var(--eval-white) var(--eval-share), var(--eval-black, var(--c-line)) 0); }
 .review-eval-fill { display:none; }
 /* Graduations (equality, ±1, ±2, ±3, ±5 pawns): translucent grey lines, legible on white as on black, under the figure. Vertical by default, White's side at the bottom. */
@@ -827,11 +827,11 @@ body.arrow-dragging [data-piece][style*="grabbing"] { opacity: 0 !important; }
 .review-eval-label.black-side { top:4px; color:#fff; }
 .review-eval-bar.flipped .review-eval-label.white-side { top:4px; bottom:auto; }
 .review-eval-bar.flipped .review-eval-label.black-side { top:auto; bottom:4px; }
-/* Hidden evaluation: the same bar faded. Its greys are veils of the muted text colour over whatever lies behind, so neither half melts into the page in any theme; the ring draws its full outline. */
-.review-eval-bar.is-masked { --eval-white:color-mix(in srgb, var(--c-mut) 48%, transparent); --eval-black:color-mix(in srgb, var(--c-mut) 20%, transparent); box-shadow:inset 0 0 0 1px color-mix(in srgb, var(--c-mut) 55%, transparent); }
+/* Hidden evaluation: the same bar faded, quieter than the live one. Its greys are light veils of the muted text colour over whatever lies behind. */
+.review-eval-bar.is-masked { --eval-white:color-mix(in srgb, var(--c-mut) 26%, transparent); --eval-black:color-mix(in srgb, var(--c-mut) 10%, transparent); }
 /* Light themes: the muted colour is dark, the stronger veil goes to Black's half. */
-:root[data-app-scheme="light"] .review-eval-bar.is-masked { --eval-white:color-mix(in srgb, var(--c-mut) 8%, transparent); --eval-black:color-mix(in srgb, var(--c-mut) 38%, transparent); }
-.review-eval-bar.is-masked .review-eval-ticks i { background:color-mix(in srgb, var(--c-mut) 40%, transparent); }
+:root[data-app-scheme="light"] .review-eval-bar.is-masked { --eval-white:color-mix(in srgb, var(--c-mut) 6%, transparent); --eval-black:color-mix(in srgb, var(--c-mut) 22%, transparent); }
+.review-eval-bar.is-masked .review-eval-ticks i { background:color-mix(in srgb, var(--c-mut) 30%, transparent); }
 .review-eval-bar.is-masked.computing { animation:none; }
 @media (--phone) { .review-eval-bar { display:none; } }
 .summary-table { width:100%; margin:16px 0 4px; border-collapse:collapse; font-size: var(--fs-sm); }
