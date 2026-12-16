@@ -2,8 +2,11 @@ import * as Sentry from "@sentry/react";
 import type { RootOptions } from "react-dom/client";
 import { version } from "../../package.json";
 
-/** Public key of the Sentry project (EU region): it only allows sending events. */
-const DSN = "https://bbc344d1dbba56714e96f8abb721496f@o4512613118705664.ingest.de.sentry.io/4512613149114448";
+/**
+ * DSN of the Sentry project, set at build time in the Cloudflare Pages production variables: without it nothing is sent.
+ * It only allows sending events, and can be read in the built site: it is kept out of the public repository, not secret.
+ */
+const DSN: string | undefined = import.meta.env.VITE_SENTRY_DSN;
 const PRODUCTION_HOST = "chessgraal.pages.dev";
 
 /**
@@ -12,7 +15,7 @@ const PRODUCTION_HOST = "chessgraal.pages.dev";
  * Errors only, with no breadcrumbs (their request URLs carry the Chess.com or Lichess username), no IP address and no session ping.
  */
 export function initErrorReport(): void {
-  if (window.location.hostname !== PRODUCTION_HOST) return;
+  if (!DSN || window.location.hostname !== PRODUCTION_HOST) return;
   Sentry.init({
     dsn: DSN,
     environment: "production",
