@@ -148,6 +148,12 @@ export function drillSummary(items: readonly DrillItem[]): { white: number; blac
   return { white: items.filter((item) => item.color === "w").length, black: items.filter((item) => item.color === "b").length };
 }
 
+/** The families kept as White that the series also plays against, with Black (see `favoriteColors`). */
+export function facedWithBlack(items: readonly DrillItem[], favorites: Favorites): string[] {
+  const kept = new Set(favorites.openings.map(favoriteId));
+  return [...new Set(items.flatMap((item) => (item.kind === "opening" && item.color === "b" && !kept.has(item.id) ? [item.favorite.family] : [])))];
+}
+
 /** A round on `item` that goes on from the moves already played (`sans`). */
 export function startRound(item: DrillItem, rng: Rng = Math.random, sans: readonly string[] = []): DrillRound {
   if (item.kind === "opening") return { item, line: null, parade: null };

@@ -172,6 +172,13 @@ export function frenchOpeningName(name: string): string {
   return variation.length ? `${start} : ${variation.join(": ").split(", ").map(frenchSegment).join(", ")}` : start;
 }
 
+/** French name with its article (“la Partie italienne”, “l’Ouverture anglaise”); a name of another shape is left bare. */
+export function withFrenchArticle(name: string): string {
+  if (/^(Ouverture|Attaque)\b/.test(name)) return `l’${name}`;
+  if (/^(Défense|Partie)\b/.test(name)) return `la ${name}`;
+  return /^(Gambit|Système)\b/.test(name) ? `le ${name}` : name;
+}
+
 /** A variation alone (picker of the openings workshop), in the active language. */
 export function variationName(segment: string): string {
   return getActiveLanguage() === "fr" ? capitalized(FRENCH_FAMILIES[segment] ?? frenchSegment(segment)) : britishSpelling(segment);

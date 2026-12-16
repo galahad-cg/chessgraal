@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { Chess } from "chess.js";
-import { DRILL_MAX_PLIES, acceptedMoves, drawRound, drillItems, drillSummary, favoritesToReview, linkedTraps, opponentMove, retarget, roundOver, startRound, trapDrillItems, type DrillItem } from "../lib/drill";
+import { DRILL_MAX_PLIES, acceptedMoves, drawRound, drillItems, drillSummary, facedWithBlack, favoritesToReview, linkedTraps, opponentMove, retarget, roundOver, startRound, trapDrillItems, type DrillItem } from "../lib/drill";
+import { favoriteId } from "../lib/favorites";
 import { buildFamilies, nodeAt, withCollections, type OpeningStudy } from "../lib/openingBook";
 import { TRAPS } from "../lib/traps";
 
@@ -176,5 +177,17 @@ describe("Replies to 1.d4", () => {
     const seen = new Set<string>();
     for (let step = 0; step < 30; step += 1) seen.add(opponentMove(startRound(drill[0]), ["d4"], () => step / 30)!);
     expect([...seen].sort()).toEqual(["Nf6", "d5", "f5"]);
+  });
+});
+
+describe("facedWithBlack", () => {
+  const white = { color: "w" as const, family: "Italian Game", variation: null };
+  const black = { color: "b" as const, family: "Italian Game", variation: null };
+  const item = (color: "w" | "b") => ({ kind: "opening" as const, id: favoriteId({ ...white, color }), color, favorite: { ...white, color }, tree: { children: [] } as never, weight: 1 });
+
+  it("names the openings kept as White only", () => {
+    const items = [item("w"), item("b")];
+    expect(facedWithBlack(items, { openings: [white], traps: [] })).toEqual(["Italian Game"]);
+    expect(facedWithBlack(items, { openings: [white, black], traps: [] })).toEqual([]);
   });
 });

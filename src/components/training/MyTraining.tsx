@@ -27,12 +27,12 @@ import { withPieceReturn } from "../../lib/pieceReturn";
 import { L } from "../../lib/hints/core";
 import { givenMove } from "../../lib/hints/moveIdea";
 import { loadFavorites, type Favorites } from "../../lib/favorites";
-import { openingName } from "../../lib/openings";
+import { openingName, withFrenchArticle } from "../../lib/openings";
 import { gambitNote, openingIdea } from "../../lib/openingIdeas";
 import { buildFamilies, familyOf, loadOpeningLines, loadOpeningStudy, loadOpeningVary, nameAt, nodeAt, recordOpeningStudy, withCollections, type BookFamily } from "../../lib/openingBook";
 import { loadTrapProgress, recordTrapResult } from "../../lib/traps";
 import { paradeNote, trapText } from "../../lib/trapsEn";
-import { DRILL_ROUNDS, acceptedMoves, drawRound, drillItems, drillSummary, isSprung, opponentMove, retarget, roundOver, roundTree, trapDrillItems, varyRound, type DrillItem, type DrillRound } from "../../lib/drill";
+import { DRILL_ROUNDS, acceptedMoves, drawRound, drillItems, drillSummary, facedWithBlack, isSprung, opponentMove, retarget, roundOver, roundTree, trapDrillItems, varyRound, type DrillItem, type DrillRound } from "../../lib/drill";
 import { SessionHeading } from "./SessionHeading";
 import { ExploreButton } from "./ExploreButton";
 
@@ -78,7 +78,10 @@ export function DrillEntry({ favorites, kind, busy, onStart, vary = false, onVar
     void loadOpeningLines().then((lines) => { if (!cancelled) setFamilies(withCollections(buildFamilies(lines))); }).catch(() => undefined);
     return () => { cancelled = true; };
   }, []);
-  const summary = useMemo(() => drillSummary(drillItems(own ? { ...favorites, [kind === "openings" ? "traps" : "openings"]: [] } : favorites, families, loadOpeningStudy(), loadTrapProgress(), Date.now())), [favorites, families, kind, own]);
+  const items = useMemo(() => drillItems(own ? { ...favorites, [kind === "openings" ? "traps" : "openings"]: [] } : favorites, families, loadOpeningStudy(), loadTrapProgress(), Date.now()), [favorites, families, kind, own]);
+  const summary = drillSummary(items);
+  // Why Black can count more than the openings kept: those kept as White are also faced.
+  const faced = facedWithBlack(items, favorites);
   if (!count) return <p className="training-footnote">{L("Touche l’étoile d’une ouverture ou d’un piège pour composer ton entraînement.", "Tap the star of an opening or a trap to build your training.")}</p>;
   return (
     <div className="training-queue">
@@ -86,7 +89,10 @@ export function DrillEntry({ favorites, kind, busy, onStart, vary = false, onVar
         <div style={{ flex: "1 1 220px" }}>
           <strong>{L("Mes favoris", "My favourites")}</strong>
           <span>{[favorites.openings.length > 0 && L(`${favorites.openings.length} ouverture(s)`, `${favorites.openings.length} opening(s)`), favorites.traps.length > 0 && L(`${favorites.traps.length} piège(s)`, `${favorites.traps.length} trap(s)`)].filter(Boolean).join(" · ")}{L(` · série de ${DRILL_ROUNDS}, sans annoncer ce que tu affrontes`, ` · a series of ${DRILL_ROUNDS}, without saying what you are facing`)}</span>
-          <span>{L(`Blancs : ${summary.white} · Noirs : ${summary.black}`, `White: ${summary.white} · Black: ${summary.black}`)}</span>
+          <span>{L(`Avec les Blancs : ${summary.white} · avec les Noirs : ${summary.black}`, `As White: ${summary.white} · as Black: ${summary.black}`)}</span>
+          {faced.length > 0 && <span>{faced.length === 1
+            ? L(`Tu joueras aussi contre ${withFrenchArticle(openingName(faced[0]))}, avec les Noirs.`, `You will also play against the ${openingName(faced[0])}, as Black.`)
+            : L("Tu joueras aussi contre tes ouvertures blanches, avec les Noirs.", "You will also play against your White openings, as Black.")}</span>}
         </div>
         <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
           {/* On a phone the workshop hub is not on screen: the series stay reachable from the card (on a large display the hub launches them). */}
