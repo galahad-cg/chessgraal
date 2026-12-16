@@ -370,14 +370,15 @@ export default function LibraryPanel({
         )}
 
         {games.length > 0 && <div className="library-header-actions">
-          {onSync && <LibrarySyncButton sync={sync} syncing={syncing} />}
+          {/* One accent at most: none while games wait for analysis, else “Fetch” with a remembered account, else “Import”. */}
+          {onSync && <LibrarySyncButton sync={sync} syncing={syncing} quiet={games.length > analyzedCount || !sync.linked} />}
           {onImport && (
-            <button type="button" className={`library-import-button${games.length > analyzedCount ? ' is-quiet' : ''}`} onClick={onImport}>
+            <button type="button" className={`library-import-button${games.length > analyzedCount || (onSync && sync.linked) ? ' is-quiet' : ''}`} onClick={onImport}>
               <FileUp size={16} aria-hidden="true" />{t("library.import")}
             </button>
           )}
           {(onRemoveDuplicates || onResetAll || (onSync && sync.available)) && (
-            <PopupMenu className="library-menu" triggerClassName="library-menu-trigger" icon={<MoreHorizontal size={18} aria-hidden="true" />} label={t("library.manage")} role="menu">{(closeMenu) => <>
+            <PopupMenu className="library-menu" triggerClassName="library-menu-trigger" icon={<MoreHorizontal size={18} aria-hidden="true" />} label={t("library.manage")} title={t("library.manage")} role="menu">{(closeMenu) => <>
               {onSync && sync.available && (["chesscom", "lichess"] as const).map((site) => (
                 <button key={site} type="button" role="menuitem" className="popup-menu-item" disabled={syncing} title={sync.hintOf(site)} onClick={() => { closeMenu(); sync.run(site); }}><CloudDownload size={16} aria-hidden="true" />{t("library.syncFrom", { site: SITE_LABEL[site] })}</button>
               ))}
