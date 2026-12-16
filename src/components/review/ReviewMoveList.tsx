@@ -9,7 +9,7 @@ export type { VariationTrail };
 export default function ReviewMoveList({
   moves,
   index,
-  unjudgedFrom = null,
+  unjudged = false,
   variationTrail,
   tab,
   shownClass,
@@ -19,8 +19,8 @@ export default function ReviewMoveList({
 }: {
   moves: ReviewMove[];
   index: number;
-  /** “Masquer les coups” mode: from this half-move on, moves are listed without their verdict. */
-  unjudgedFrom?: number | null;
+  /** “Masquer les coups” mode: moves are listed without their verdict. */
+  unjudged?: boolean;
   variationTrail: VariationTrail | null;
   /** Tab open: the scroll readjusts when it changes. */
   tab: string;
@@ -32,7 +32,7 @@ export default function ReviewMoveList({
   onLeave?: () => void;
 }) {
   useI18n(); // rewrites the moves when the language changes
-  const cell = (move: ReviewMove | undefined): MoveCell | null => move ? { ply: move.ply, san: move.san, cls: unjudgedFrom !== null && move.ply >= unjudgedFrom ? null : shownClass(move), noted: noted?.has(move.ply) ?? false } : null;
+  const cell = (move: ReviewMove | undefined): MoveCell | null => move ? { ply: move.ply, san: move.san, cls: unjudged ? null : shownClass(move), noted: noted?.has(move.ply) ?? false } : null;
   const rows = Array.from({ length: Math.ceil(moves.length / 2) }, (_, row) => ({ number: row + 1, white: cell(moves[row * 2]), black: cell(moves[row * 2 + 1]) }));
   return <MoveTable rows={rows} index={index} trail={variationTrail} scrollKey={tab} onSelect={onSelect} onLeave={onLeave} />;
 }

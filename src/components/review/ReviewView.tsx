@@ -114,7 +114,7 @@ export default function ReviewView({ result, pgn, index, onIndexChange: setIndex
   const inspectorTab: InspectorTab = mobile ? "coup" : chosenTab;
   const moveTab = inspectorTab === "coup";
   // “Masquer les coups” mode: the next moves stay hidden until the player has played their own move on the board,
-  // and no verdict is given on any move from there on until the mode is switched off.
+  // and no move gets a verdict until the mode is switched off.
   // Phone: the mode comes from the Settings (the page's button was removed to save height); elsewhere, it is the page's button.
   const [pageGuessMode, setGuessMode] = useState(false);
   const guessMode = mobile ? settings.hideMoves : pageGuessMode;
@@ -162,10 +162,6 @@ export default function ReviewView({ result, pgn, index, onIndexChange: setIndex
   const guessMasked = guessMode && !noMoveLeft && !explored && !(currentMove && found === currentMove);
   // A try does not reveal the game from this position on: those moves are still to be found.
   const listedMoves = guessMode ? result.moves.slice(0, index) : result.moves;
-  // First half-move without a verdict: the one on screen when the moves were hidden, or an earlier one gone back to.
-  const [lowest, setLowest] = useState<{ result: ReviewResult; ply: number } | null>(null);
-  const hiddenFrom = !guessMode || (mobile && !started) ? null : Math.min(lowest?.result === result ? lowest.ply : index, index);
-  if (hiddenFrom === null ? lowest !== null : lowest?.result !== result || lowest.ply !== hiddenFrom) setLowest(hiddenFrom === null ? null : { result, ply: hiddenFrom });
   /** No verdict cue on screen (bar, badges, arrows, Galahad), even once the move has been played; a finished game has nothing left to find. */
   const blind = guessMode && !noMoveLeft;
   const lineCount = settings.bestLines;
@@ -559,7 +555,7 @@ export default function ReviewView({ result, pgn, index, onIndexChange: setIndex
               index={index}
               firstPly={firstPly}
               currentMove={currentMove}
-              hiddenFrom={hiddenFrom}
+              guessMode={guessMode}
               candidates={candidates}
               exploration={exploration}
               explorationPly={explorationPly}
@@ -581,10 +577,10 @@ export default function ReviewView({ result, pgn, index, onIndexChange: setIndex
             {!mobile && <LiveEngineBar guessMode={guessMode} hint={lineFen !== null ? tr("rv.leaveLineHint") : null} disabled={lineFen !== null} depth={depth} onToggleGuess={toggleGuess} />}
             </>}
             {moveTab && <div className="inspector-tab-content inspector-coach-tab">
-              <ReviewMoveList moves={listedMoves} index={index} unjudgedFrom={hiddenFrom} variationTrail={variationTrail} tab={inspectorTab} shownClass={shownClass} noted={noted} onSelect={(ply) => { if (inVariation && ply === index) leaveVariation(); else goTo(ply); }} onLeave={leaveVariation} />
+              <ReviewMoveList moves={listedMoves} index={index} unjudged={guessMode} variationTrail={variationTrail} tab={inspectorTab} shownClass={shownClass} noted={noted} onSelect={(ply) => { if (inVariation && ply === index) leaveVariation(); else goTo(ply); }} onLeave={leaveVariation} />
               {/* Stays available in a variation: the note attaches to the game move from which the variation starts (its label names it). */}
               {!mobile && !guessMasked && inspectorTab === "coup" && <MoveNote gameId={gameId} ply={index} label={noteLabel} onEdit={() => setNoteDialogPly(index)} />}
-              {(currentMove || explored) && !guessMasked && !exploredOver && <CandidateExplorer fen={candidates.fen} candidates={candidates} playedUci={explored ? null : currentMove?.uci} playedClass={currentClass} ranked={explored !== null} idle={!explored && quietOpponent} onBeforeStart={explored ? candidates.exitLine : undefined} onAfterEnd={continueLine} />}
+              {(currentMove || explored) && !guessMasked && !exploredOver && <CandidateExplorer fen={candidates.fen} candidates={candidates} playedUci={explored ? null : currentMove?.uci} playedClass={currentClass} ranked={explored !== null} optIn={blind} idle={!explored && quietOpponent} onBeforeStart={explored ? candidates.exitLine : undefined} onAfterEnd={continueLine} />}
               {/* One element for the comment, the typing dots while scrolling and the idle Galahad before the first move: the avatar is never remounted (no flash between move 0 and move 1). */}
               {inspectorTab === "coup" && coachShown && <LifeReactionContext.Provider value={blind ? null : around.reaction}><TermOpenContext.Provider value={onTermOpen}><PositionCoach info={coachScrubbing || blind ? null : coachInfo} prompt={guessMasked ? tr("rv.guessPrompt") : blind ? tr("rv.blindPlayed") : null} silent={around.silent} thinking={!blind && (coachInfo && !coachScrubbing ? candidates.loading : coachScrubbing || currentMove !== null)} idle={currentMove === null} delta={around.delta} muteWhileHeld coachStyle={settings.coachStyle} white={playerColor === "w"} badge={around.badge} motif={around.motif} tablebase={around.tablebase} /></TermOpenContext.Provider></LifeReactionContext.Provider>}
               {/* Without a comment, Galahad's slot stays: otherwise the move list rises under the finger and a click lands on another move. */}

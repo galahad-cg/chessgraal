@@ -22,7 +22,7 @@ export default function ReviewNavControls({
   index,
   firstPly,
   currentMove,
-  hiddenFrom,
+  guessMode,
   candidates,
   exploration,
   explorationPly,
@@ -46,8 +46,8 @@ export default function ReviewNavControls({
   index: number;
   firstPly: number;
   currentMove: ReviewMove | null;
-  /** “Masquer les coups”: first half-move without a verdict, the strip stopping at the current move; null when nothing is hidden. */
-  hiddenFrom: number | null;
+  /** “Masquer les coups”: the strip stops at the current move and shows no verdict. */
+  guessMode: boolean;
   candidates: ReturnType<typeof useCandidateLines>;
   exploration: ReturnType<typeof useBoardExploration>;
   /** Displayed half-move of the explored move's continuation, null outside that continuation. */
@@ -123,20 +123,19 @@ export default function ReviewNavControls({
     <div className="review-live-controls" ref={controlsRef}>
       <StepButton direction="previous" {...previous} disabled={index <= firstPly} />
       <span className="review-move-label">{currentMove ? `${currentMove.moveNumber}${currentMove.color === "w" ? "." : "..."} ${frenchSan(currentMove.san)}` : tr("rv.startPosition")}</span>
-      {/* Mobile: scrolling move strip (the label above is only for desktop). In guessing mode: nothing of what follows, and no verdict since the moves were hidden. */}
+      {/* Mobile: scrolling move strip (the label above is only for desktop). In guessing mode: nothing of what follows, and no verdict. */}
       <MoveStrip
         label={tr("rv.gameMoves")}
         listRef={setMoveStrip}
         onScroll={onStripScroll}
-        items={moves.slice(0, hiddenFrom === null ? moves.length : index).map((move) => {
+        items={moves.slice(0, guessMode ? index : moves.length).map((move) => {
           const selected = index === move.ply;
-          const unjudged = hiddenFrom !== null && move.ply >= hiddenFrom;
           return {
             ply: move.ply,
             number: move.color === "w" || move.ply === 1 ? `${move.moveNumber}.${move.color === "b" ? ".." : ""}` : undefined,
             label: frenchSan(move.san),
             selected,
-            badge: !unjudged &&<span className={`classification-dot badge ${shownClass(move)}`} title={classificationLabel(shownClass(move))} aria-hidden="true"><ClassificationIcon classification={shownClass(move)} /></span>,
+            badge: !guessMode && <span className={`classification-dot badge ${shownClass(move)}`} title={classificationLabel(shownClass(move))} aria-hidden="true"><ClassificationIcon classification={shownClass(move)} /></span>,
             onSelect: () => onSelectPly(move.ply),
             onLongPress: onNote ? () => { onSelectPly(move.ply); onNote.open(move.ply); } : undefined,
             noted: onNote?.has(move.ply),
