@@ -792,10 +792,10 @@ body.arrow-dragging [data-piece][style*="grabbing"] { opacity: 0 !important; }
 .live-move-cell .classification-dot { flex:none; margin:0; }
 .classification-dot.unjudged { visibility: hidden; }
 .live-move-skipped { padding:0 10px; color:var(--c-mut); }
-/* Position: the same table, inset like the Review's, giving up height before the Stockfish lines. */
+/* Position: the same table, edge to edge like the Review's, giving up height before the Stockfish lines. */
 @media (--desktop) {
   .position-layout .inspector-coach-tab > .position-moves { flex: 0 1 auto; min-height: 110px; }
-  .position-layout .position-moves > .live-movelist { flex: 0 1 auto; min-height: 0; margin: 0; }
+  .position-layout .position-moves > .live-movelist { flex: 0 1 auto; min-height: 0; margin: 0 -14px; }
 }
 .live-move-label { font-size: var(--fs-s); font-weight:500; white-space:nowrap; }
 .live-move-noted { margin-left:4px; font-size: var(--fs-s); color:var(--c-acc-text); }
@@ -1417,8 +1417,8 @@ details.settings-column[open]::details-content { block-size: auto; }
   .review-layout .review-live-inspector .coach-chat .coach-message, .exercise-inspector-body > .coach-chat .coach-message, .trap-session > .coach-chat .coach-message { align-items: flex-start; }
   /* The bubble's tail stays at the bottom of the bubble, as in a comic bubble, even when the bubble grows (the head stays at the top): bubble and tail both settle at the bottom of the row. */
   .review-layout .review-live-inspector .coach-chat .coach-message:not(.plain) > .coach-bubble, .exercise-inspector-body > .coach-chat .coach-message:not(.plain) > .coach-bubble, .trap-session > .coach-chat .coach-message:not(.plain) > .coach-bubble { align-self: flex-end; }
-  /* Review: the move list gives up the height the Stockfish lines need (up to 5 lines) instead of pushing the last one out of the panel; it then scrolls in its box. */
-  .review-layout:not(.position-layout) .review-live-inspector > .inspector-coach-tab > .live-movelist { flex-shrink: 1; min-height: 110px; }
+  /* Review: the move list gives up the height the Stockfish lines need (up to 5 lines) instead of pushing the last one out of the panel; it then scrolls in its box. It runs edge to edge, like the rows above it. */
+  .review-layout:not(.position-layout) .review-live-inspector > .inspector-coach-tab > .live-movelist { flex-shrink: 1; min-height: 110px; margin-inline: 0; }
   .candidate-explorer.is-folded > :not(.candidate-fold) { display: none; }
   .candidate-explorer.is-folded { padding-bottom: 6px; }
   /* Stockfish lines folded or absent (initial position): the list takes the room they leave. */
