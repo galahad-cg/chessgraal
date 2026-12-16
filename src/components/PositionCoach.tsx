@@ -10,7 +10,7 @@ import { afterFirstMove } from "../lib/engineScore";
 import { compareCandidate } from "../lib/exerciseCompare";
 import { acquireEngine, type EngineLease } from "../lib/enginePool";
 import { cacheEvaluation, getCachedEvaluation } from "../lib/evaluationCache";
-import { concession, lineReplyExplanation, lineWalkthrough, replyThreatMarks, scoreSentence, solutionExplanation, type ThreatMark } from "../lib/hints";
+import { concession, lineReplyExplanation, lineWalkthrough, replyThreatMarks, replyThreatens, scoreSentence, solutionExplanation, type ThreatMark } from "../lib/hints";
 import type { CoachStyle } from "../lib/reviewSettings";
 import { evaluateMoveClassification } from "../lib/exploration";
 import type { DisplayClass, EngineEval, MoveClass, ReviewMove } from "../lib/types";
@@ -59,6 +59,8 @@ export type PositionCoachInfo = {
   /** First move of the commented line and the opponent's reply (arrows on the board). */
   moveUci: string | null;
   replyUci: string | null;
+  /** The reply to the move played threatens nothing: it is only the likely one. */
+  quietReply?: boolean;
   marks: ThreatMark[];
   /** Verdict of the move played (badge on the arrival square), as in the exercises. */
   verdict: MoveClass | null;
@@ -93,6 +95,7 @@ function remembered<A extends unknown[], R>(compute: (...args: A) => R, keyOf: (
 }
 const explain = remembered(solutionExplanation, (fen: string, uci: string, pv?: string[], neutral?: boolean, exchange?: string | null) => `${fen}|${uci}|${pv?.join(" ") ?? "-"}|${neutral}|${exchange ?? "-"}`);
 const explainReply = remembered(lineReplyExplanation, (fen, uci, pv, captured) => `${fen}|${uci}|${pv?.join(" ") ?? "-"}|${captured ?? "-"}`);
+const threatens = remembered(replyThreatens, (fen, uci, exchange) => `${fen}|${uci}|${exchange ?? "-"}`);
 const threatMarks = remembered(replyThreatMarks, (fen, uci) => `${fen}|${uci}`);
 
 /**
@@ -232,6 +235,7 @@ export function coachInfoFor({ fen, lines, selected, ply = 0, played, reference,
     let gapText: string | null = null;
     let verdict: MoveClass | null = played?.classification ?? null;
     let verdictUci: string | null = null;
+    const quietReply = played && pv?.[0] ? !threatens(fen, pv[0], capturedSquare(played)) : undefined;
     if (played && reference && reference.pv[0] && lines[0]) {
       verdict = played.classification ?? evaluateMoveClassification(reference, lines[0], played.uci, played.fenBefore).classification;
       verdictUci = played.uci;
@@ -312,7 +316,7 @@ export function coachInfoFor({ fen, lines, selected, ply = 0, played, reference,
     if (step > 1) gapText = null;
     // Beyond the first move, the variation is the engine's main line: its moves are its best moves.
     if (!first && playedText === null) return null;
-    return { index, step, opponentMoves, playedByOpponent, mateIn, playedText, gapText, gapPending: Boolean(played) && reference === null, first, reply, moveUci, replyUci, marks, verdict: step > 1 ? "best" : verdict, verdictUci: step > 1 ? pv[step - 1] : verdictUci, tally };
+    return { index, step, opponentMoves, playedByOpponent, mateIn, playedText, gapText, gapPending: Boolean(played) && reference === null, first, reply, moveUci, replyUci, quietReply, marks, verdict: step > 1 ? "best" : verdict, verdictUci: step > 1 ? pv[step - 1] : verdictUci, tally };
   }
 }
 
@@ -342,17 +346,13 @@ export function prepareReviewCoach(moves: ReviewMove[], from: number, depth: num
 }
 
 /** After your move: the reply that punishes a mistake, or the threat that follows. After an opponent's move, nothing: your best reply will be shown at your next move if you deviate. */
-function followUpLine({ first, playedByOpponent, mateIn, verdict }: PositionCoachInfo): string | null {
+function followUpLine({ first, playedByOpponent, mateIn, verdict, quietReply }: PositionCoachInfo): string | null {
   if (playedByOpponent) return null;
   // A quiet reply with no motive (“a3.”) says nothing: announced as the reply, it would make the move look like an inexplicable blunder. The best move and the score follow.
   if (first && !withoutMove(first)) return null;
   const punished = verdict === "inaccuracy" || verdict === "mistake" || verdict === "blunder";
-  const label = punished ? L("Mais l’adversaire peut répondre : ", "But the opponent can reply: ") : L("Menace de l’adversaire : ", "The opponent threatens: ");
+  const label = punished ? L("Mais l’adversaire peut répondre : ", "But the opponent can reply: ") : quietReply ? L("Réponse probable : ", "Likely reply: ") : L("Menace de l’adversaire : ", "The opponent threatens: ");
   return first ? `${label}${afterLabel(first)}${mateIn && !/mat en|mate in/.test(first) ? L(` (mat en ${mateIn})`, ` (mate in ${mateIn})`) : ""}` : null;
-}
-/** Opponent's reply that the bubble of a played move names, for the board's red arrow; null when it names none. */
-export function namedReplyUci(info: PositionCoachInfo | null): string | null {
-  return info && info.playedText !== null && followUpLine(info) ? info.moveUci : null;
 }
 /** Label of the best alternative, in the active language (the line is found again by its start, see `bestMoveLine`). */
 const BEST_MOVE_LABEL = () => L("Meilleur coup : ", "Best move: ");

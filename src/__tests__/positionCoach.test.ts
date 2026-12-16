@@ -1,7 +1,9 @@
+import { Chess } from "chess.js";
+import { replyThreatens } from "../lib/hints";
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { createElement } from "react";
 import { act, fireEvent, render, renderHook } from "@testing-library/react";
-import PositionCoach, { coachInfoFor, isMateText, namedReplyUci, reviewCoachInput, usePositionCoach, withoutMove, type PositionCoachInfo } from "../components/PositionCoach";
+import PositionCoach, { coachInfoFor, isMateText, reviewCoachInput, usePositionCoach, withoutMove, type PositionCoachInfo } from "../components/PositionCoach";
 import type { EngineEval, ReviewMove } from "../lib/types";
 import { forgetReadTexts, setTextTyping } from "../components/training/ExerciseFeedback";
 
@@ -260,19 +262,19 @@ describe("Galahad : erreur de l'adversaire", () => {
   });
 });
 
-describe("namedReplyUci: red arrow after a try", () => {
-  // White leaves the rook en prise on d5: the black bishop takes it.
-  const before = "4k3/8/4b3/8/8/8/8/3RK3 w - - 0 1";
-  const after = "4k3/8/4b3/3R4/8/8/8/4K3 b - - 1 1";
-  const line = { depth: 18, scoreCp: 500, mate: null, pv: ["e6d5"] } as unknown as EngineEval;
-  const tried = { fen: after, lines: [line], selected: null, played: { fenBefore: before, uci: "d1d5", classification: "blunder" as const }, reference: null, playerColor: "w" as const };
-  it("is the reply named by the bubble", () => {
-    expect(namedReplyUci(coachInfoFor(tried))).toBe("e6d5");
+describe("replyThreatens: threat or likely reply", () => {
+  const afterMoves = (...sans: string[]) => { const chess = new Chess(); sans.forEach((san) => chess.move(san)); return chess.fen(); };
+  it("is a threat when a piece is newly left to take", () => {
+    // After 4.dxe5, ...Nc6 is the second attacker of a pawn defended once.
+    expect(replyThreatens(afterMoves("e4", "e5", "Nf3", "d6", "d4", "Bg4", "dxe5"), "b8c6", "e5")).toBe(true);
   });
-  it("is absent after an opponent's move, or before the engine has answered", () => {
-    expect(namedReplyUci(coachInfoFor({ ...tried, played: { ...tried.played, byOpponent: true }, playerColor: "b" }))).toBeNull();
-    expect(namedReplyUci(coachInfoFor({ ...tried, lines: [] }))).toBeNull();
-    expect(namedReplyUci(null)).toBeNull();
+  it("is not one for a developing move, nor for taking back an exchange", () => {
+    expect(replyThreatens(afterMoves("e4"), "b8c6")).toBe(false);
+    expect(replyThreatens(afterMoves("e4", "d5", "exd5"), "d8d5", "d5")).toBe(false);
+  });
+  it("is a threat for a check, or a capture that wins material", () => {
+    expect(replyThreatens(afterMoves("e4", "d5"), "f1b5")).toBe(true);
+    expect(replyThreatens("4k3/8/4b3/3R4/8/8/8/4K3 b - - 1 1", "e6d5")).toBe(true);
   });
 });
 
