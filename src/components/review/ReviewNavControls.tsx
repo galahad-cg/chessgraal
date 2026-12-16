@@ -1,5 +1,5 @@
 import type { ComponentProps, Ref } from "react";
-import { Undo2, FileText } from "lucide-react";
+import { Undo2 } from "lucide-react";
 import MoveStrip, { MoveStripBar } from "../MoveStrip";
 import LineNavBar from "./LineNavBar";
 import ClassificationIcon from "./ClassificationIcon";
@@ -23,8 +23,6 @@ export default function ReviewNavControls({
   firstPly,
   currentMove,
   guessMasked,
-  guessMode,
-  guessValidated,
   candidates,
   exploration,
   explorationPly,
@@ -41,7 +39,6 @@ export default function ReviewNavControls({
   setMoveStrip,
   onStripScroll,
   onSelectPly,
-  onShowReport,
   onNote,
   onLeave,
 }: {
@@ -50,8 +47,6 @@ export default function ReviewNavControls({
   firstPly: number;
   currentMove: ReviewMove | null;
   guessMasked: boolean;
-  guessMode: boolean;
-  guessValidated: boolean;
   candidates: ReturnType<typeof useCandidateLines>;
   exploration: ReturnType<typeof useBoardExploration>;
   /** Displayed half-move of the explored move's continuation, null outside that continuation. */
@@ -73,7 +68,6 @@ export default function ReviewNavControls({
   setMoveStrip: Ref<HTMLOListElement>;
   onStripScroll: () => void;
   onSelectPly: (ply: number) => void;
-  onShowReport: () => void;
   /** Mobile: opens the move's note (the desktop note area has no room in the phone's tight layout). */
   /** Mobile: long press on a strip move → note of that move. */
   onNote?: { open: (ply: number) => void; has: (ply: number) => boolean };
@@ -95,7 +89,7 @@ export default function ReviewNavControls({
       />
     );
   }
-  if (explorationStrip && !(guessMode && !guessValidated)) {
+  if (explorationStrip) {
     return (
       <MoveStripBar
         label={tr("position.explorationMoves")}
@@ -121,11 +115,6 @@ export default function ReviewNavControls({
           onReturn={onLeave}
           counter={lineLength !== null ? `${candidates.ply}/${lineLength}` : undefined}
         />
-        {guessMode && exploration.moves.length > 0 && !guessValidated && (
-          <button type="button" className="secondary-button" title={tr("rv.showReportTitle")} onClick={onShowReport}>
-            <FileText size={16} aria-hidden="true" />{tr("rv.showReport")}
-          </button>
-        )}
       </div>
     );
   }

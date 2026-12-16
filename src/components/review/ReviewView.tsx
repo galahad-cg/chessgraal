@@ -112,15 +112,10 @@ export default function ReviewView({ result, pgn, index, onIndexChange: setIndex
   // Mobile: no tabs, the variations are shown under Galahad, near the arrows.
   const inspectorTab: InspectorTab = mobile ? "coup" : chosenTab;
   const moveTab = inspectorTab === "coup";
-  // “Masquer les coups” mode: move list and verdict hidden until the player has played and confirmed their move.
+  // “Masquer les coups” mode: move list and verdict hidden until the player has played their own move on the board.
   // Phone: the mode comes from the Settings (the page's button was removed to save height); elsewhere, it is the page's button.
   const [pageGuessMode, setGuessMode] = useState(false);
   const guessMode = mobile ? settings.hideMoves : pageGuessMode;
-  const [guessValidated, setGuessValidated] = useState(false);
-  useEffect(() => { setGuessValidated(false); }, [settings.hideMoves]);
-  const guessMasked = guessMode && !guessValidated;
-  const resetGuess = () => setGuessValidated(false);
-  const toggleGuess = () => { resetGuess(); setGuessMode((prev) => !prev); };
   const { annotatedSquares, toggleSquareAnnotation, clearAnnotations } = useSquareAnnotations();
 
   const currentMove = result.moves[index - 1] ?? null;
@@ -158,6 +153,7 @@ export default function ReviewView({ result, pgn, index, onIndexChange: setIndex
   );
   // Position reached by the moves played on the board (free exploration), and whether its last move has been judged.
   const [explored, setExplored] = useState<Explored | null>(null);
+  const guessMasked = guessMode && !explored;
   const lineCount = settings.bestLines;
   const whitePlayer = getPlayerName(result.game.headers, "White");
   const blackPlayer = getPlayerName(result.game.headers, "Black");
@@ -209,7 +205,7 @@ export default function ReviewView({ result, pgn, index, onIndexChange: setIndex
   const gameFen = currentMove?.fenAfter ?? currentFen;
   const { forkArrows, onTermOpen } = useForkIllustration({ currentMove, gameFen, index, lineSelected: candidates.selected, linePly: candidates.ply, playBoardSound });
   const { exploration, explorationPly, setExplorationPly, branchOrigin, explorationLine, explorationReplay, previewPly, previewFen, previewMove, previewArrow, extendExploration } = useReviewExploration({
-    currentMove, currentFen, mainLineCaptured, beforeMoveCaptured, depth, candidates, onExploredLine: explored !== null, positionKey, playBoardSound, onChange: resetGuess, setExplored,
+    currentMove, currentFen, mainLineCaptured, beforeMoveCaptured, depth, candidates, onExploredLine: explored !== null, positionKey, playBoardSound, setExplored,
   });
   const explorationFen = exploration.fen;
   const lastExplorationMove = exploration.lastMove;
@@ -244,7 +240,6 @@ export default function ReviewView({ result, pgn, index, onIndexChange: setIndex
   }, [inVariation]);
 
   useEffect(() => {
-    resetGuess();
     clearAnnotations();
   }, [positionKey, clearAnnotations]);
 
@@ -323,6 +318,8 @@ export default function ReviewView({ result, pgn, index, onIndexChange: setIndex
   const { canContinue, continueLine, endArrows } = useReviewContinuation({
     candidates, exploration, explorationPly, setExplorationPly, explorationReplay, previewPly, previewFen, extendExploration, masked: guessMasked, depth, count: lineCount,
   });
+  // Hiding the moves again starts from the game position: a move already tried would reveal them at once.
+  const toggleGuess = () => { if (!guessMode) exploration.reset(); setGuessMode((prev) => !prev); };
   const { swipeTo, backBlocked, leaveVariation } = useReviewNavigation({
     candidates, gameLines, exploration, explorationPly, setExplorationPly,
     explorationReplayLength: explorationReplay?.moves.length ?? 0, continueLine, branchOrigin, shownLine, inVariation, lineFen,
@@ -536,8 +533,6 @@ export default function ReviewView({ result, pgn, index, onIndexChange: setIndex
               firstPly={firstPly}
               currentMove={currentMove}
               guessMasked={guessMasked}
-              guessMode={guessMode}
-              guessValidated={guessValidated}
               candidates={candidates}
               exploration={exploration}
               explorationPly={explorationPly}
@@ -555,7 +550,6 @@ export default function ReviewView({ result, pgn, index, onIndexChange: setIndex
               onStripScroll={handleStripScroll}
               onSelectPly={(ply) => goTo(ply)}
               onNote={mobile && !guessMasked ? { open: () => { setNoteSheet(true); dismissTip("note"); }, has: (ply) => noted.has(ply) } : undefined}
-              onShowReport={() => setGuessValidated(true)}
             />
             {!mobile && <LiveEngineBar guessMode={guessMode} hint={lineFen !== null ? tr("rv.leaveLineHint") : null} disabled={lineFen !== null} depth={depth} onToggleGuess={toggleGuess} />}
             </>}

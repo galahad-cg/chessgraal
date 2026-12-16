@@ -24,7 +24,6 @@ function explore(reference: { fen: string; line: EngineEval } | null) {
     reference,
     resetKey: 0,
     playBoardSound: () => {},
-    onChange: () => {},
   }));
 }
 

@@ -19,7 +19,7 @@ export type Explored = { fen: string; judged: boolean };
  * Free exploration of the Review (moves played on the board) and computed continuation of the explored move, which is opened by clicking on Galahad.
  * A move played in a Stockfish variation starts from it: the variation becomes an exploration.
  */
-export function useReviewExploration({ currentMove, currentFen, mainLineCaptured, beforeMoveCaptured, depth, candidates, onExploredLine, positionKey, playBoardSound, onChange, setExplored }: {
+export function useReviewExploration({ currentMove, currentFen, mainLineCaptured, beforeMoveCaptured, depth, candidates, onExploredLine, positionKey, playBoardSound, setExplored }: {
   currentMove: ReviewMove | null;
   currentFen: string;
   mainLineCaptured: ReturnType<typeof getCapturedPieces>;
@@ -30,8 +30,6 @@ export function useReviewExploration({ currentMove, currentFen, mainLineCaptured
   onExploredLine: boolean;
   positionKey: object;
   playBoardSound: (kind?: BoardSoundKind) => void;
-  /** An explored move changes the position: “Masquer les coups” mode starts again from zero. */
-  onChange: () => void;
   /** The variations follow the explored position (null: the game's). */
   setExplored: Dispatch<SetStateAction<Explored | null>>;
 }) {
@@ -60,7 +58,6 @@ export function useReviewExploration({ currentMove, currentFen, mainLineCaptured
     },
     resetKey: positionKey,
     playBoardSound,
-    onChange,
   });
   const lastExplorationMove = exploration.lastMove;
   const hasExplorationMoves = exploration.moves.length > 0;

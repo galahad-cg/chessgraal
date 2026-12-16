@@ -62,13 +62,13 @@ export function LiveEngineBar({
   depth: number;
   onToggleGuess: () => void;
 }) {
-  const label = guessMode ? tr("rv.showMovesVerdict") : tr("rv.hideMovesVerdict");
+  const label = tr("rv.hideMovesVerdict");
   return (
     <div className="live-engine-bar">
       {hint ? <span className="live-engine-hint" role="status">{hint}</span> : (
         <button type="button" className={`guess-toggle ${guessMode ? "active" : ""}`} onClick={onToggleGuess} disabled={disabled} aria-pressed={guessMode} aria-keyshortcuts="Space" aria-label={label} title={label}>
           <span className="guess-toggle-icon" aria-hidden="true">{guessMode ? <EyeOff size={16} /> : <Eye size={16} />}</span>
-          <span className="guess-toggle-label">{guessMode ? tr("rv.showMoves") : tr("rv.hideMoves")}</span>
+          <span className="guess-toggle-label">{tr("rv.hideMoves")}</span>
           <span className="guess-toggle-switch" aria-hidden="true" />
         </button>
       )}
