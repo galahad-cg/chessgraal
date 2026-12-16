@@ -22,7 +22,7 @@ export default function ReviewNavControls({
   index,
   firstPly,
   currentMove,
-  guessMasked,
+  hiddenFrom,
   candidates,
   exploration,
   explorationPly,
@@ -46,7 +46,8 @@ export default function ReviewNavControls({
   index: number;
   firstPly: number;
   currentMove: ReviewMove | null;
-  guessMasked: boolean;
+  /** “Masquer les coups”: first half-move without a verdict, the strip stopping at the current move; null when nothing is hidden. */
+  hiddenFrom: number | null;
   candidates: ReturnType<typeof useCandidateLines>;
   exploration: ReturnType<typeof useBoardExploration>;
   /** Displayed half-move of the explored move's continuation, null outside that continuation. */
@@ -122,14 +123,14 @@ export default function ReviewNavControls({
     <div className="review-live-controls" ref={controlsRef}>
       <StepButton direction="previous" {...previous} disabled={index <= firstPly} />
       <span className="review-move-label">{currentMove ? `${currentMove.moveNumber}${currentMove.color === "w" ? "." : "..."} ${frenchSan(currentMove.san)}` : tr("rv.startPosition")}</span>
-      {/* Mobile: scrolling move strip (the label above is only for desktop). In guessing mode: nothing of what follows, and no verdict on the last move yet. */}
+      {/* Mobile: scrolling move strip (the label above is only for desktop). In guessing mode: nothing of what follows, and no verdict since the moves were hidden. */}
       <MoveStrip
         label={tr("rv.gameMoves")}
         listRef={setMoveStrip}
         onScroll={onStripScroll}
-        items={moves.slice(0, guessMasked ? index : moves.length).map((move) => {
+        items={moves.slice(0, hiddenFrom === null ? moves.length : index).map((move) => {
           const selected = index === move.ply;
-          const unjudged = guessMasked && selected;
+          const unjudged = hiddenFrom !== null && move.ply >= hiddenFrom;
           return {
             ply: move.ply,
             number: move.color === "w" || move.ply === 1 ? `${move.moveNumber}.${move.color === "b" ? ".." : ""}` : undefined,

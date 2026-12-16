@@ -30,6 +30,7 @@ export default function ReviewBoardOverlays({
   currentClass,
   playerColor,
   guessMasked,
+  blind,
   forkArrows,
   candidates,
   exploration,
@@ -53,6 +54,8 @@ export default function ReviewBoardOverlays({
   currentClass: ReturnType<typeof displayClassification> | null;
   playerColor: "w" | "b";
   guessMasked: boolean;
+  /** “Masquer les coups”: no verdict badge and no arrow about the move played; a variation opened from its card keeps its own. */
+  blind: boolean;
   forkArrows: TacticIllustration | null;
   candidates: ReturnType<typeof useCandidateLines>;
   exploration: ReturnType<typeof useBoardExploration>;
@@ -71,7 +74,7 @@ export default function ReviewBoardOverlays({
 }) {
   const explorationFen = exploration.fen;
   const lastExplorationMove = exploration.lastMove;
-  const showMoveVerdicts = !guessMasked && !explorationFen && !lineFen;
+  const showMoveVerdicts = !blind && !explorationFen && !lineFen;
   const matedKing = useMemo(() => (guessMasked ? null : matedKingSquare(boardFen)), [guessMasked, boardFen]);
   // The move the arrows are about: the last try, or else the game's. Both get the same arrows.
   const judged = !explorationFen
@@ -86,7 +89,7 @@ export default function ReviewBoardOverlays({
           lines: tried.lines,
         }
       : null;
-  const showJudged = judged !== null && !guessMasked && !lineFen && !forkArrows;
+  const showJudged = judged !== null && !blind && !lineFen && !forkArrows;
   // The variation cards are those of the judged move, except after a try (they then list what can be played next).
   const cardsMatch = judged?.lines === candidates;
   // Best-move arrows: always shown, even when the move played is part of the top 3; the move played also has its arrow.
@@ -145,14 +148,14 @@ export default function ReviewBoardOverlays({
       {matedKing && <VerdictBadge square={matedKing} orientation={orientation} classification="checkmate" />}
       {!matedKing && resignedKing && <VerdictBadge square={resignedKing} orientation={orientation} classification="resignation" />}
       {!matedKing && !resignedKing && !forkArrows && showMoveVerdicts && currentMove?.uci && currentClass && <VerdictBadge square={currentMove.uci.slice(2, 4)} orientation={orientation} classification={currentClass} san={currentMove.san} />}
-      {!matedKing && !guessMasked && lineFen && candidates.lineMove && (candidates.lineMove.classification || candidates.lineMove.calculating) && (
+      {!matedKing && !blind && lineFen && candidates.lineMove && (candidates.lineMove.classification || candidates.lineMove.calculating) && (
         <VerdictBadge square={candidates.lineMove.square} orientation={orientation} classification={candidates.lineMove.classification} calculating={candidates.lineMove.calculating} />
       )}
-      {!matedKing && !guessMasked && !forkArrows && previewMove && (previewMove.classification || previewMove.calculating) && (
+      {!matedKing && !blind && !forkArrows && previewMove && (previewMove.classification || previewMove.calculating) && (
         <VerdictBadge square={previewMove.square} orientation={orientation} classification={previewMove.classification} calculating={previewMove.calculating} />
       )}
       {/* On a mate, only the mating move's badge gives way to the “#”; the other explored moves keep theirs. */}
-      {!guessMasked && explorationFen && !lineFen && previewPly === null && exploration.badges.filter((badge) => !matedKing || badge.square !== lastExplorationMove?.to).map((badge) => (
+      {!blind && explorationFen && !lineFen && previewPly === null && exploration.badges.filter((badge) => !matedKing || badge.square !== lastExplorationMove?.to).map((badge) => (
         <VerdictBadge key={`badge-${badge.square}-${badge.san}`} square={badge.square} orientation={orientation} classification={badge.classification ?? null} san={badge.san} calculating={badge.isCalculating} />
       ))}
       {exploration.pendingPromotion && (

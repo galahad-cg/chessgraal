@@ -36,7 +36,7 @@ export function useReviewNavigation({ candidates, gameLines, exploration, explor
   const backToLine = !shownLine && explorationPly === null && origin !== null && origin.fen === gameLines.fen && exploration.moves.length === origin.ply + 1;
   // A variation of the explored position: at its start, ‹ closes it and the exploration goes on.
   const onExploredLine = shownLine !== null && exploration.moves.length > 0;
-  const backBlocked = shownLine ? candidates.ply <= 0 && !onExploredLine : explorationPly === null && exploration.moves.length === 1 && !backToLine;
+  const backBlocked = shownLine !== null && candidates.ply <= 0 && !onExploredLine;
   const swipeTo = useRef<(step: number, held?: boolean) => void>(() => {});
   const stepGame = useRef<(step: number) => void>(() => {});
   const leaveVariation = () => {
@@ -48,14 +48,14 @@ export function useReviewNavigation({ candidates, gameLines, exploration, explor
   useLayoutEffect(() => {
     const line = shownLine;
     const lineTarget = (step: number) => Math.max(0, Math.min(line?.pv.length ?? 0, candidates.ply + step));
-    // Going back at the start of a variation (or undoing the last move of an exploration) resumes the game where it was;
-    // in exploration, › replays the undone moves and, with nothing to replay, does nothing (we stay in the variation).
+    // ‹ takes back one move of an exploration, the first one included: the game is then back where it was (from the
+    // first move played in a variation, ‹ returns to that variation). In exploration, › replays the undone moves and, with nothing to replay, does nothing (we stay in the variation).
     const undoesExploration = !line && exploration.moves.length > 0;
     stepGame.current = (step) => {
       const target = clampReviewPly(index + step, moveCount);
       if (target !== index) goTo(target);
     };
-    // `held`: button kept pressed, which does not leave the variation (the game's next move would be stepped back one move).
+    // `held`: button kept pressed, which does not leave the variation (the press would go on stepping back in the game).
     swipeTo.current = (step, held = false) => {
       // Explored move's continuation open: it is browsed half-move by half-move; going back at the first move closes it (explored position).
       if (explorationPly !== null) {
@@ -70,7 +70,7 @@ export function useReviewNavigation({ candidates, gameLines, exploration, explor
       } else if (undoesExploration) {
         if (step < 0 && backToLine && origin) { exploration.reset(); gameLines.showLine(origin.line, origin.ply); }
         else if (step > 0) { if (exploration.canRedo) exploration.redo(); else if (!held) continueLine(); }
-        else if (exploration.moves.length > 1) exploration.undo();
+        else if (exploration.moves.length > 1 || !held) exploration.undo();
       } else stepGame.current(step);
     };
   });
@@ -100,7 +100,7 @@ export function useReviewNavigation({ candidates, gameLines, exploration, explor
       }
       if (event.key === "ArrowLeft" && exploration.moves.length > 0) {
         event.preventDefault();
-        swipeTo.current(-1); // same as ‹: the first move is undone only with “Retour à la partie”
+        swipeTo.current(-1, event.repeat); // same as ‹
       } else if (event.key === "ArrowLeft" && index > firstPly) {
         event.preventDefault();
         goTo(index - 1);
