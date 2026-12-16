@@ -23,14 +23,14 @@ describe("PersistentStorageRow", () => {
     expect(protectButton()).toBeNull();
   });
 
-  it("hors Firefox : pas de bouton, juste le conseil d’installer ou d’ajouter aux favoris", async () => {
+  it("hors Firefox : pas de bouton, demande en silence et juste le conseil d’installer ou de mettre en favori", async () => {
     const persist = vi.fn(async () => false);
     withStorage({ persisted: async () => false, persist });
     render(<PersistentStorageRow />);
-    await waitFor(() => expect(screen.getByRole("note")).toHaveTextContent(/installés|installed/));
+    await screen.findByText(/Installer l’appli|Installing the app/);
     expect(protectButton()).toBeNull();
-    expect(screen.getByRole("note")).not.toHaveTextContent(/Ctrl\+I/);
-    expect(persist).not.toHaveBeenCalled();
+    expect(screen.queryByRole("note")).toBeNull();
+    expect(persist).toHaveBeenCalledOnce(); // asked in silence
   });
 
   it("sous Firefox : propose d’activer, puis donne les étapes si le navigateur refuse", async () => {
