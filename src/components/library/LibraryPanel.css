@@ -73,7 +73,7 @@
 
 /* Two classes: SegmentedControl.css may load after this sheet. */
 .segmented.library-segmented { flex-shrink: 0; grid-auto-columns: auto; }
-.segmented.library-segmented button { display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 0 14px; line-height: 1.25; }
+.segmented.library-segmented button { display: inline-flex; flex-direction: row; align-items: center; justify-content: center; gap: 6px; padding: 0 14px; line-height: 1.25; }
 
 /* The field itself is the shared SearchField component: here only its place in the bar. */
 .library-search { flex: 1 1 200px; min-width: 160px; }
@@ -295,7 +295,7 @@
   .library-segmented { width: 100%; }
   /* The number goes under the label: 4 tabs with 3 digits fit without overflowing. */
   .segmented.library-segmented { grid-auto-columns: 1fr; }
-  .segmented.library-segmented button { flex-direction: column; align-items: center; justify-content: center; gap: 0; padding: 2px 4px; line-height: 1.25; }
+  .segmented.library-segmented button { flex-direction: column; align-items: center; justify-content: center; gap: 0; padding: 2px 0; line-height: 1.25; }
   .library-search { flex: 1 1 0; }
   .library-filters-trigger { height: 44px; }
   /* On phone the bar is tall: it sits above the navigation so as not to hide the games to tick. */

@@ -39,7 +39,7 @@ import HintButton from "./HintButton";
 import { useActionShortcuts } from "../../hooks/useActionShortcuts";
 import SearchField from "../SearchField";
 import SelectField from "../SelectField";
-import { LabelledSegmented } from "../SegmentedControl";
+import SideSelector from "./SideSelector";
 import FavoriteButton from "./FavoriteButton";
 import LinkedTraps from "./LinkedTraps";
 import { favoriteLines, openingToReview, reachableTraps } from "../../lib/drill";
@@ -521,12 +521,12 @@ allowDragging: userTurn,
       {!selected && !query && <DrillEntry favorites={favorites} kind="openings" busy={busy} onStart={setDrilling} vary={vary} onVary={chooseVary} />}
       {selected ? (
         <div className="training-queue">
-          <article className="training-queue-item is-selected" style={{ flexWrap: "wrap" }}>
+          <article className="training-queue-item" style={{ flexWrap: "wrap" }}>
             <div style={{ flex: "1 1 220px" }}>
               <strong>{openingName(selected.family.id)} · {camp(listColor)}</strong>
               <span>{selected.family.collection ? L(`Tu joues 1.${selected.family.collection} : l'adversaire choisit une défense au hasard (jamais la même deux fois de suite) et Galahad ne l'annonce pas avant son premier coup. Choisis une variante pour t'entraîner contre une seule défense.`, `You play 1.${selected.family.collection}: the opponent picks a defence at random (never the same twice in a row) and Galahad does not announce it before the first reply. Pick a variation to train against a single defence.`) : openingIdea(selected.family.id) ?? L(`${selected.family.lines.length} ligne(s) dans la base : Galahad annonce le nom, le coup attendu et l'évaluation de Stockfish.`, `${selected.family.lines.length} line(s) in the base: Galahad gives the name, the expected move and Stockfish's evaluation.`)}</span>
             </div>
-            {!selected.family.collection && <LabelledSegmented label={L("Ton camp", "Your side")} value={listColor} onChange={setListColor} options={(["w", "b"] as const).map((side) => ({ value: side, label: camp(side) }))} />}
+            {!selected.family.collection && <SideSelector value={listColor} onChange={setListColor} />}
             {!selected.family.collection && <OpponentVary value={vary} onChange={chooseVary} />}
             <label style={{ display: "grid", gap: 4, flex: "1 1 100%" }}>
               <span>{L("Variante", "Variation")}</span>

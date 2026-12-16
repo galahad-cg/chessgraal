@@ -77,7 +77,7 @@ export function DrillEntry({ favorites, kind, busy, onStart, vary = false, onVar
   const idle = own > 0 && !(kind === "openings" && onVary);
   return (
     <div className={`training-queue${idle ? " drill-entry-idle" : ""}`}>
-      <article className="training-queue-item is-selected drill-entry" style={{ flexWrap: "wrap" }}>
+      <article className="training-queue-item drill-entry" style={{ flexWrap: "wrap" }}>
         <div className="drill-entry-head" style={{ flex: "1 1 220px" }}>
           <strong>{L("Mes favoris", "My favourites")}</strong>
           <span>{favorites.traps.length > 0

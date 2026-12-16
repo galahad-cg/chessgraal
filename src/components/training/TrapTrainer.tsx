@@ -3,7 +3,7 @@ import { DrillStage } from "./DrillStage";
 import { Play, RotateCcw } from "lucide-react";
 import QueueRowOpen from "./QueueRowOpen";
 import { Chessboard } from "react-chessboard";
-import { LabelledSegmented } from "../SegmentedControl";
+import SideSelector from "./SideSelector";
 import { MoveStripBar, lineStripItems } from "../MoveStrip";
 import CoachSays from "./CoachSays";
 import HintButton from "./HintButton";
@@ -371,12 +371,7 @@ export default function TrapTrainer({ stage = null, busy = false, autoStart = fa
       </div>
       <SearchField className="opening-search" value={search} onChange={setSearch} label={L("Chercher un piège", "Search a trap")} placeholder={L("Chercher un piège…", "Search a trap…")} clearLabel={L("Effacer la recherche", "Clear the search")} />
       {!query && <DrillEntry favorites={favorites} kind="traps" busy={busy} onStart={setDrilling} />}
-      {!query && <LabelledSegmented
-        label={L("Ton camp", "Your side")}
-        value={listSide}
-        onChange={setListSide}
-        options={(["w", "b"] as const).map((side) => ({ value: side, label: `${camp(side)} · ${TRAPS.filter((trap) => trap.side === side).length}` }))}
-      />}
+      {!query && <SideSelector value={listSide} onChange={setListSide} counts={{ w: TRAPS.filter((trap) => trap.side === "w").length, b: TRAPS.filter((trap) => trap.side === "b").length }} />}
       <div className="training-queue">
         {/* The favourites come first, those worth a review before the others, each group alphabetical. */}
         {shown.map((trap) => {
