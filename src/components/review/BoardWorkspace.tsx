@@ -40,7 +40,7 @@ export default function BoardWorkspace({ orientation, evaluation, computing = fa
       {noEvalBar && evalBarSetting && <div className="review-eval-bar is-reserved" aria-hidden="true" />}
       {showEvalBar && <div className={`review-eval-bar ${orientation === "white" ? "" : "flipped"} ${computing ? "computing" : ""}${masked ? " is-masked" : ""}`} aria-busy={computing || undefined} role="img" aria-label={masked ? maskedLabel : tr("rv.evalLabel", { value: formatEvaluation(evaluation) })} style={{ "--eval-share": `${share}%` } as CSSProperties}>
         <div className="review-eval-fill" />
-        {/* Same bar masked or not. Masked, it keeps its graduations but is faded out, at an even level and without figure. */}
+        {/* Same bar masked or not. Masked, it is switched off (hatched track in CSS, no level, figure nor graduations). */}
         <div className="review-eval-ticks" aria-hidden="true">
           {EVAL_TICKS.map(({ at, mid }) => <i key={at} className={mid ? "mid" : undefined} style={{ "--tick": `${at}%` } as CSSProperties} />)}
         </div>

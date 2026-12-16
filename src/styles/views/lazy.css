@@ -827,8 +827,10 @@ body.arrow-dragging [data-piece][style*="grabbing"] { opacity: 0 !important; }
 .review-eval-label.black-side { top:4px; color:#fff; }
 .review-eval-bar.flipped .review-eval-label.white-side { top:4px; bottom:auto; }
 .review-eval-bar.flipped .review-eval-label.black-side { top:auto; bottom:4px; }
-/* Hidden evaluation: the same bar switched off, faded and colourless. */
-.review-eval-bar.is-masked { opacity:.3; filter:grayscale(1); }
+/* Hidden evaluation: an empty hatched track, the usual look of something switched off. No level: two halves at 50% would read as an equal position. */
+.review-eval-bar.is-masked { --eval-white:transparent; --eval-black:transparent; box-shadow:inset 0 0 0 1px color-mix(in srgb, var(--c-mut) 45%, transparent); }
+.review-eval-bar.is-masked::after { content:""; position:absolute; inset:0; background:repeating-linear-gradient(135deg, color-mix(in srgb, var(--c-mut) 55%, transparent) 0 2px, transparent 2px 7px); }
+.review-eval-bar.is-masked .review-eval-ticks { display:none; }
 .review-eval-bar.is-masked.computing { animation:none; }
 @media (--phone) { .review-eval-bar { display:none; } }
 .summary-table { width:100%; margin:16px 0 4px; border-collapse:collapse; font-size: var(--fs-sm); }
