@@ -827,6 +827,9 @@ body.arrow-dragging [data-piece][style*="grabbing"] { opacity: 0 !important; }
 .review-eval-label.black-side { top:4px; color:#fff; }
 .review-eval-bar.flipped .review-eval-label.white-side { top:4px; bottom:auto; }
 .review-eval-bar.flipped .review-eval-label.black-side { top:auto; bottom:4px; }
+/* Hidden evaluation: the same bar switched off, faded and colourless. */
+.review-eval-bar.is-masked { opacity:.3; filter:grayscale(1); }
+.review-eval-bar.is-masked.computing { animation:none; }
 @media (--phone) { .review-eval-bar { display:none; } }
 .summary-table { width:100%; margin:16px 0 4px; border-collapse:collapse; font-size: var(--fs-sm); }
 .summary-table caption { padding:0 0 8px; color:var(--c-strong); font-size: var(--fs-m); font-weight:800; text-align:left; }
