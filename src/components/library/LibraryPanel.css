@@ -139,6 +139,7 @@
   .library-columns-legend { display: grid; grid-template-columns: var(--mid) var(--acc-w) var(--open-w); margin-left: auto; padding-right: 15px; font-weight: 600; }
   .library-columns-legend > span:first-child { padding-left: 16px; }
   .library-columns-legend > span:nth-child(2) { grid-column: 2; justify-self: end; }
+  .library-accuracy svg { display: none; } /* the column title already says what the figure is */
 }
 
 .library-month { position: sticky; top: 34px; z-index: 2; margin: 0; padding: 0; }
