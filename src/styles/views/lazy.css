@@ -827,10 +827,11 @@ body.arrow-dragging [data-piece][style*="grabbing"] { opacity: 0 !important; }
 .review-eval-label.black-side { top:4px; color:#fff; }
 .review-eval-bar.flipped .review-eval-label.white-side { top:4px; bottom:auto; }
 .review-eval-bar.flipped .review-eval-label.black-side { top:auto; bottom:4px; }
-/* Hidden evaluation: an empty track carrying the crossed eye of “Hide moves”, which says why it is off. The eye may stick out of the thin phone bar. */
-.review-eval-bar.is-masked { --eval-white:var(--c-surf2); --eval-black:var(--c-surf2); overflow:visible; box-shadow:inset 0 0 0 1px var(--c-line2); }
-.review-eval-bar.is-masked .review-eval-ticks { display:none; }
-.review-eval-off { position:absolute; top:50%; left:50%; translate:-50% -50%; box-sizing:border-box; width:24px; height:24px; padding:3px; border-radius:50%; color:var(--c-text2); background:var(--c-surf2); box-shadow:0 0 0 1px var(--c-line2); }
+/* Hidden evaluation: the same bar faded. Its greys are veils of the muted text colour over whatever lies behind, so neither half melts into the page in any theme; the ring draws its full outline. */
+.review-eval-bar.is-masked { --eval-white:color-mix(in srgb, var(--c-mut) 48%, transparent); --eval-black:color-mix(in srgb, var(--c-mut) 20%, transparent); box-shadow:inset 0 0 0 1px color-mix(in srgb, var(--c-mut) 55%, transparent); }
+/* Light themes: the muted colour is dark, the stronger veil goes to Black's half. */
+:root[data-app-scheme="light"] .review-eval-bar.is-masked { --eval-white:color-mix(in srgb, var(--c-mut) 8%, transparent); --eval-black:color-mix(in srgb, var(--c-mut) 38%, transparent); }
+.review-eval-bar.is-masked .review-eval-ticks i { background:color-mix(in srgb, var(--c-mut) 40%, transparent); }
 .review-eval-bar.is-masked.computing { animation:none; }
 @media (--phone) { .review-eval-bar { display:none; } }
 .summary-table { width:100%; margin:16px 0 4px; border-collapse:collapse; font-size: var(--fs-sm); }
