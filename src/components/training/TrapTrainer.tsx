@@ -363,15 +363,15 @@ export default function TrapTrainer({ stage = null, busy = false, autoStart = fa
       <DrillStage stage={stage} board={board} fen={shownFen} orientation={orientation} />
       <div className="training-card-heading"><div>
         <h3>{L("Pièges d’ouverture", "Opening traps")}</h3>
-        <p>{L("Des lignes courtes où l’adversaire se fait mater (ou perd sa dame) s’il se trompe. Apprends à les jouer, et à les éviter.", "Short lines where your opponent gets mated (or loses their queen) if they go wrong. Learn to play them, and to avoid them.")}</p>
+        <p>{L("Des lignes courtes où l’adversaire perd gros s’il se trompe. Apprends à les jouer, et à les éviter.", "Short lines where one wrong move costs your opponent dearly. Learn to play them, and to avoid them.")}</p>
       </div></div>
       <div className="training-progress-metrics">
         <article><span>{L("Pièges", "Traps")}</span><strong>{TRAPS.length}</strong></article>
         <article><span>{L("Sus sans faute", "Known without error")}</span><strong>{learned}</strong></article>
       </div>
       <SearchField className="opening-search" value={search} onChange={setSearch} label={L("Chercher un piège", "Search a trap")} placeholder={L("Chercher un piège…", "Search a trap…")} clearLabel={L("Effacer la recherche", "Clear the search")} />
-      {!query && <DrillEntry favorites={favorites} kind="traps" busy={busy} onStart={setDrilling} />}
       {!query && <SideSelector value={listSide} onChange={setListSide} counts={{ w: TRAPS.filter((trap) => trap.side === "w").length, b: TRAPS.filter((trap) => trap.side === "b").length }} />}
+      {!query && <DrillEntry favorites={favorites} kind="traps" busy={busy} onStart={setDrilling} />}
       <div className="training-queue">
         {/* The favourites come first, those worth a review before the others, each group alphabetical. */}
         {shown.map((trap) => {

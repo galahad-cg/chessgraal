@@ -1,6 +1,5 @@
 import { useContext, useEffect, useMemo, useRef, useState } from "react";
 import { DrillStage } from "./DrillStage";
-import OpponentVary from "./OpponentVary";
 import { createPortal } from "react-dom";
 import { SessionStrip, SessionStripSlot } from "./SessionStrip";
 import { Chess } from "chess.js";
@@ -68,13 +67,13 @@ function newRound(families: readonly BookFamily[], number: number, previousId: s
 const roundName = ({ round, sans }: Play) => (round.item.kind === "trap" ? trapText(round.item.trap).name : openingName(nameAt(roundTree(round), sans) ?? round.item.favorite.family));
 
 /** Entry to the series, at the top of the Openings and Traps lists: the first button plays the favourites of this tab, “My favourites” both kinds. */
-export function DrillEntry({ favorites, kind, busy, onStart, vary = false, onVary }: { favorites: Favorites; kind: "openings" | "traps"; busy: boolean; onStart: (scope: Scope) => void; vary?: boolean; onVary?: (next: boolean) => void }) {
+export function DrillEntry({ favorites, kind, busy, onStart }: { favorites: Favorites; kind: "openings" | "traps"; busy: boolean; onStart: (scope: Scope) => void }) {
   const count = favorites.openings.length + favorites.traps.length;
   const own = favorites[kind].length;
   const ownScope: Scope = kind === "openings" ? "mine-openings" : "mine-traps";
   if (!count) return <p className="training-footnote">{L("Touche l’étoile d’une ouverture ou d’un piège pour composer ton entraînement.", "Tap the star of an opening or a trap to build your training.")}</p>;
-  // On a large display the workshop hub launches the series: all that is left here is what the list sets, if anything.
-  const idle = own > 0 && !(kind === "openings" && onVary);
+  // On a large display the workshop hub launches the series: all that can be left here is the note of an empty tab.
+  const idle = own > 0;
   return (
     <div className={`training-queue${idle ? " drill-entry-idle" : ""}`}>
       <article className="training-queue-item drill-entry" style={{ flexWrap: "wrap" }}>
@@ -89,7 +88,6 @@ export function DrillEntry({ favorites, kind, busy, onStart, vary = false, onVar
           {own > 0 && <button type="button" className="drill-mobile-only primary-button" disabled={busy} onClick={() => onStart(ownScope)}><Play size={16} aria-hidden="true" />{kind === "openings" ? L("Ouvertures", "Openings") : L("Pièges", "Traps")}</button>}
           <button type="button" className={`drill-mobile-only ${own > 0 ? "secondary-button" : "primary-button"}`} disabled={busy} onClick={() => onStart("mine")}><Star size={16} aria-hidden="true" />{L("Mes favoris", "My favourites")}</button>
         </div>
-        {kind === "openings" && own > 0 && onVary && <OpponentVary value={vary} onChange={onVary} />}
         {!own && <p className="training-footnote drill-desktop-note" style={{ flex: "1 1 100%" }}>{kind === "openings" ? L("Aucune ouverture en favori : touche l’étoile d’une ouverture pour la retrouver ici. Tes pièges favoris se lancent depuis “Mes favoris”.", "No favourite opening yet: tap an opening’s star to find it here. Your favourite traps start from “My favourites”.") : L("Aucun piège en favori : touche l’étoile d’un piège pour le retrouver ici. Tes ouvertures favorites se lancent depuis “Mes favoris”.", "No favourite trap yet: tap a trap’s star to find it here. Your favourite openings start from “My favourites”.")}</p>}
       </article>
     </div>

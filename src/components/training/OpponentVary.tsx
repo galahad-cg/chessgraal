@@ -1,7 +1,7 @@
 import { LabelledSegmented } from "../SegmentedControl";
 import { L } from "../../lib/hints/core";
 
-/** “Opponent: follows the opening / varies his play”: the same control on the opening card and on the favourites card. */
+/** “Opponent: follows the opening / varies his play”: the same control on the opening card and above the openings list. */
 export default function OpponentVary({ value, onChange }: { value: boolean; onChange: (next: boolean) => void }) {
   return (
     <LabelledSegmented

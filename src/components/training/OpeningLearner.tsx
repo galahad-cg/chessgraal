@@ -509,7 +509,7 @@ allowDragging: userTurn,
       <DrillStage stage={stage} board={board} fen={shownFen} orientation={orientation} />
       <div className="training-card-heading"><div>
         <h3>{L("Apprendre une ouverture", "Learn an opening")}</h3>
-        <p>{L("Joue la théorie d'une ouverture avec les Blancs ou les Noirs : l'adversaire répond, Galahad commente, puis Stockfish prend le relais.", "Play the theory of an opening as White or Black: your opponent answers, Galahad comments, then Stockfish takes over.")}</p>
+        <p>{L("Joue la théorie avec les Blancs ou les Noirs : l'adversaire répond, Galahad commente, puis Stockfish prend le relais.", "Play opening theory as White or Black: your opponent answers, Galahad comments, then Stockfish takes over.")}</p>
       </div></div>
       {/* Once an opening is chosen, only its card remains: no counters nor favourites/reviews above it to wonder about. */}
       {!selected && <div className="training-progress-metrics">
@@ -518,7 +518,9 @@ allowDragging: userTurn,
       </div>}
       {/* The search stays right under the counters: its place does not depend on how many favourites or reviews there are. */}
       {!selected && <SearchField className="opening-search" value={search} onChange={setSearch} label={L("Chercher une ouverture", "Search an opening")} placeholder={L("Chercher une ouverture…", "Search an opening…")} clearLabel={L("Effacer la recherche", "Clear the search")} />}
-      {!selected && !query && <DrillEntry favorites={favorites} kind="openings" busy={busy} onStart={setDrilling} vary={vary} onVary={chooseVary} />}
+      {/* The list’s setting comes right under the search, where the Traps tab has its side: switching tabs does not move it. */}
+      {!selected && !query && favorites.openings.length > 0 && <OpponentVary value={vary} onChange={chooseVary} />}
+      {!selected && !query && <DrillEntry favorites={favorites} kind="openings" busy={busy} onStart={setDrilling} />}
       {selected ? (
         <div className="training-queue">
           <article className="training-queue-item" style={{ flexWrap: "wrap" }}>
