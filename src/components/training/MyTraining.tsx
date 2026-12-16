@@ -73,17 +73,19 @@ export function DrillEntry({ favorites, kind, busy, onStart, vary = false, onVar
   const own = favorites[kind].length;
   const ownScope: Scope = kind === "openings" ? "mine-openings" : "mine-traps";
   if (!count) return <p className="training-footnote">{L("Touche l’étoile d’une ouverture ou d’un piège pour composer ton entraînement.", "Tap the star of an opening or a trap to build your training.")}</p>;
+  // On a large display the workshop hub launches the series: all that is left here is what the list sets, if anything.
+  const idle = own > 0 && !(kind === "openings" && onVary);
   return (
-    <div className="training-queue">
-      <article className="training-queue-item is-selected" style={{ flexWrap: "wrap" }}>
-        <div style={{ flex: "1 1 220px" }}>
+    <div className={`training-queue${idle ? " drill-entry-idle" : ""}`}>
+      <article className="training-queue-item is-selected drill-entry" style={{ flexWrap: "wrap" }}>
+        <div className="drill-entry-head" style={{ flex: "1 1 220px" }}>
           <strong>{L("Mes favoris", "My favourites")}</strong>
           <span>{favorites.traps.length > 0
             ? L(`Série de ${DRILL_ROUNDS}, sans annoncer ce qui arrive`, `A series of ${DRILL_ROUNDS}, without saying what is coming`)
             : L(`Série de ${DRILL_ROUNDS}, sans annoncer l’ouverture`, `A series of ${DRILL_ROUNDS}, without saying which opening is coming`)}</span>
         </div>
-        <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
-          {/* On a phone the workshop hub is not on screen: the series stay reachable from the card (on a large display the hub launches them). */}
+        <div className="drill-entry-actions">
+          {/* On a phone the workshop hub is not on screen: the series stay reachable from the card. */}
           {own > 0 && <button type="button" className="drill-mobile-only primary-button" disabled={busy} onClick={() => onStart(ownScope)}><Play size={16} aria-hidden="true" />{kind === "openings" ? L("Ouvertures", "Openings") : L("Pièges", "Traps")}</button>}
           <button type="button" className={`drill-mobile-only ${own > 0 ? "secondary-button" : "primary-button"}`} disabled={busy} onClick={() => onStart("mine")}><Star size={16} aria-hidden="true" />{L("Mes favoris", "My favourites")}</button>
         </div>

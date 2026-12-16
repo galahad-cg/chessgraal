@@ -2785,8 +2785,14 @@ button.step-button:not(#_):disabled { opacity: .35; cursor: not-allowed; }
 .back-bar-title :is(h3, p) { overflow: hidden; margin: 0; text-overflow: ellipsis; white-space: nowrap; }
 .back-bar-title h3 { color: var(--c-strong); font-size: var(--fs-sm); }
 .back-bar-title p { color: var(--c-mut); font-size: var(--fs-s); }
-/* Favourites card: the mixed series button is for the phone (the workshop hub is on screen on a large display); the note replaces it there. */
+/* Favourites card: the series buttons are for the phone (the workshop hub is on screen on a large display); the note replaces them there. */
 .training-queue-item .drill-mobile-only { display: none; }
+.drill-entry-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+/* On a large display it is not a card: no frame, title or buttons, only what it sets. */
+@media (--desktop) {
+  .training-queue-item.drill-entry { padding: 0; border: 0; background: none; }
+  .drill-entry > :is(.drill-entry-head, .drill-entry-actions), .drill-entry-idle { display: none; }
+}
 @media (--phone) {
   .training-queue-item .drill-mobile-only { display: inline-flex; }
   .training-queue-item .drill-desktop-note { display: none; }
