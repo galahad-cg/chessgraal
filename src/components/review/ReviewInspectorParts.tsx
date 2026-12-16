@@ -1,4 +1,4 @@
-import { Eye, EyeOff, X } from "lucide-react";
+import { X } from "lucide-react";
 import { tr } from "../../i18n";
 import type { GestureTip } from "../../lib/gestureTips";
 
@@ -66,11 +66,10 @@ export function LiveEngineBar({
   return (
     <div className="live-engine-bar">
       {hint ? <span className="live-engine-hint" role="status">{hint}</span> : (
-        <button type="button" className={`guess-toggle ${guessMode ? "active" : ""}`} onClick={onToggleGuess} disabled={disabled} aria-pressed={guessMode} aria-keyshortcuts="Space" aria-label={label} title={label}>
-          <span className="guess-toggle-icon" aria-hidden="true">{guessMode ? <EyeOff size={16} /> : <Eye size={16} />}</span>
-          <span className="guess-toggle-label">{tr("rv.hideMoves")}</span>
-          <span className="guess-toggle-switch" aria-hidden="true" />
-        </button>
+        <label className="guess-toggle" title={label}>
+          <span>{tr("rv.hideMoves")}</span>
+          <input type="checkbox" className="switch" checked={guessMode} onChange={onToggleGuess} disabled={disabled} aria-keyshortcuts="Space" aria-label={label} />
+        </label>
       )}
       <span className="live-engine-name" title={tr("rv.engineTitle")}><span className="live-engine-status" aria-hidden="true" />Stockfish</span>
       <span className="live-engine-depth" title={tr("rv.depthTitle")}>{tr("rv.depth", { depth })}</span>

@@ -79,9 +79,9 @@ export function useReviewNavigation({ candidates, gameLines, exploration, explor
     const handleReviewNavigation = (event: KeyboardEvent) => {
       if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
       if (isTypingTarget(event)) return;
-      // Space bar: “Masquer les coups” (on a button or a link, it keeps its click role; the button is inactive during a variation).
+      // Space bar: “Masquer les coups” (on a button, a link or a checkbox, it keeps its own role; the switch is inactive during a variation).
       if (event.key === " ") {
-        if (event.repeat || lineFen !== null || (event.target instanceof HTMLElement && event.target.closest("button, a, summary, [role='button']")) || document.querySelector("[role='dialog'], [role='alertdialog']")) return;
+        if (event.repeat || lineFen !== null || (event.target instanceof HTMLElement && event.target.closest("button, a, summary, input, [role='button']")) || document.querySelector("[role='dialog'], [role='alertdialog']")) return;
         event.preventDefault();
         toggleGuess();
         return;

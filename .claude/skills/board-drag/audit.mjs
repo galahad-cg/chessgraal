@@ -227,7 +227,7 @@ async function importGame(page) {
   await tryClick(page, button(page, "Coller un PGN"));
   await page.locator("textarea").fill(pgn);
   await button(page, "Analyser", true).click();
-  await button(page, /Commencer la revue|Masquer les coups|Démarrer/).first().waitFor({ timeout: 120000 });
+  await button(page, /Commencer la revue|Démarrer/).or(page.getByRole("checkbox", { name: /Masquer les coups/ })).first().waitFor({ timeout: 120000 });
   await button(page, "Réglages").first().click();
   await page.getByLabel("Pseudo du joueur suivi").fill("Adv");
   await page.getByLabel("Pseudo du joueur suivi").blur();

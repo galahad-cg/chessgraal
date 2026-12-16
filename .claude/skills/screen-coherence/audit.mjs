@@ -86,7 +86,7 @@ async function run(label, viewport) {
   await page.getByRole("button", { name: "Coller un PGN" }).click({ timeout: 3000 }).catch(() => {});
   await page.locator("textarea").fill(pgn);
   await page.getByRole("button", { name: "Analyser", exact: true }).click();
-  await page.getByRole("button", { name: /Commencer la revue|Masquer les coups|Démarrer/ }).first().waitFor({ timeout: 120000 });
+  await page.getByRole("button", { name: /Commencer la revue|Démarrer/ }).or(page.getByRole("checkbox", { name: /Masquer les coups/ })).first().waitFor({ timeout: 120000 });
   await page.getByRole("button", { name: "Réglages" }).first().click();
   await page.getByLabel("Pseudo du joueur suivi").fill("Adv");
   await page.getByLabel("Pseudo du joueur suivi").blur();

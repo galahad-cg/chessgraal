@@ -36,7 +36,7 @@ for (const file of pgn.split(",")) {
   await page.locator("textarea").fill(readFileSync(join(here, file), "utf8"));
   const analysisStart = Date.now();
   await page.getByRole("button", { name: "Analyser", exact: true }).click();
-  await page.getByRole("button", { name: /Commencer la revue|Masquer les coups/ }).first().waitFor({ timeout: Number(arg("timeout", 120000)) });
+  await page.getByRole("button", { name: /Commencer la revue/ }).or(page.getByRole("checkbox", { name: /Masquer les coups/ })).first().waitFor({ timeout: Number(arg("timeout", 120000)) });
   console.log(`Analyse ${file} : ${((Date.now() - analysisStart) / 1000).toFixed(1)} s`);
 }
 

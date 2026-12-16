@@ -1026,14 +1026,8 @@ body.arrow-dragging [data-piece][style*="grabbing"] { opacity: 0 !important; }
 /* Button under the controls: on its own row but at its natural width, centred */
 .review-live-controls .secondary-button { grid-column:1/-1; justify-self:center; }
 .live-engine-bar .guess-toggle { display:flex; align-items:center; gap:8px; height:30px; padding:0; border:0; background:transparent; color:var(--c-text2); font-size: var(--fs-s); font-weight:700; cursor:pointer; }
-.live-engine-bar .guess-toggle:hover:not(:disabled) { color:var(--c-strong); }
-.live-engine-bar .guess-toggle:disabled { opacity:.5; cursor:not-allowed; }
+.live-engine-bar .guess-toggle:hover { color:var(--c-strong); }
 .live-engine-bar .live-engine-hint { flex:1 1 0; min-width:0; display:flex; align-items:center; min-height: 30px; font-size: var(--fs-s); line-height:1.2; font-style:italic; color:var(--c-text2); }
-.live-engine-bar .guess-toggle .guess-toggle-icon { display:inline-flex; align-items:center; line-height:1; }
-.guess-toggle-switch { position:relative; flex:0 0 auto; width:32px; height:18px; border-radius: var(--radius-pill); background:color-mix(in srgb, var(--c-text) 14%, transparent); transition:background .15s; }
-.guess-toggle-switch::after { content:""; position:absolute; top:2px; left:2px; width:14px; height:14px; border-radius:50%; background:#fff; transition:transform .15s; }
-.guess-toggle.active .guess-toggle-switch { background:var(--app-green-border); }
-.guess-toggle.active .guess-toggle-switch::after { transform:translateX(14px); }
 .review-live-controls .secondary-button { grid-column:1/-1; justify-self:center; }
 .highlights-mode .review-live-controls { gap:12px 8px; margin:14px 14px 12px; }
 .highlights-mode .live-engine-bar { padding:8px 14px 10px; }
