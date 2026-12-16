@@ -1192,7 +1192,7 @@ body.arrow-dragging [data-piece][style*="grabbing"] { opacity: 0 !important; }
 .settings-group-title > svg { flex: none; }
 /* In the settings, Galahad is at rest: eye and mouth in the theme's dominant colour (--c-acc via --coach-tint), as on the favicon. */
 .review-setting-row + .settings-group-title { margin-top: 14px; }
-.settings-grid .review-setting-row { padding: 11px 0; }
+.settings-grid .review-setting-row { padding: 8px 0; }
 .settings-grid .review-setting-row input[type="time"] { min-height: var(--tap-s); padding: 6px 10px; border: 1px solid var(--app-border); border-radius: var(--app-radius-md); background: var(--app-surface-2); color: inherit; font: inherit; }
 .settings-grid .review-setting-row input[type="text"] { width: 160px; height: auto; min-height: var(--tap-s); padding: 6px 10px; border: 1px solid var(--app-border); border-radius: var(--app-radius-md); background: var(--app-surface-2); color: inherit; font: inherit; }
 /* Drawer: the settings slide in from the left (92% of the width on mobile, 460 px on desktop); it is closed by dragging it to the left (touch), with Esc or by touching the rest of the darkened screen. */
