@@ -22,7 +22,6 @@ const NOT_BACKED_UP: Record<string, string> = {
   "chessgraal-position-session-v1": "board and line left open in Position, a transient state of this device",
   "chessgraal-analysis-speed-v1": "durée d'analyse par demi-coup mesurée sur cet appareil, propre à l'appareil",
   "chessgraal-language-v1": "langue choisie sur cet appareil au premier lancement, propre à l'appareil",
-  "chessgraal-error-reloaded-v1": "sessionStorage: the error screen reloaded the app, forgotten with the tab",
   "chessgraal-backup":"marqueur du format de fichier de sauvegarde",
 };
 

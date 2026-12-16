@@ -1,36 +1,21 @@
 import { RotateCw } from "lucide-react";
-import { Component, useState, type ErrorInfo, type ReactNode } from "react";
+import { Component, type ErrorInfo, type ReactNode } from "react";
 import { useSettings } from "../hooks/useSettings";
 import { L } from "../lib/hints/core";
 import { CoachAvatarBadge } from "./training/ExerciseFeedback";
 
 type State = { error: Error | null; componentStack: string };
 
-/** Set when this screen reloads the app: met again in the same tab, the error has come back, and reloading is not enough. */
-const RELOADED_KEY = "chessgraal-error-reloaded-v1";
-
-function reloadedAlready(): boolean {
-  try { return sessionStorage.getItem(RELOADED_KEY) !== null; } catch { return false; }
-}
-
-function reload() {
-  try { sessionStorage.setItem(RELOADED_KEY, "1"); } catch { /* storage refused: the screen just stays in its first form */ }
-  window.location.reload();
-}
-
 /** Galahad on the first-launch card, one way out: reload. The error itself is only shown to the developer. */
 function ErrorScreen({ detail }: { detail: string }) {
   const { coachStyle } = useSettings();
-  const [again] = useState(reloadedAlready);
   return (
     <main className="error-boundary">
       <div className="error-boundary-card" role="alert">
         <CoachAvatarBadge style={coachStyle} size={96} />
-        <h1>{L("L’affichage s’est arrêté", "The display stopped")}</h1>
-        <p>{again
-          ? L("L’erreur est revenue. Ferme puis relance l’application. Tes données sont intactes.", "The error came back. Close the app, then open it again. Your data is safe.")
-          : L("Tes données sont intactes. Recharge l’application pour reprendre.", "Your data is safe. Reload the app to carry on.")}</p>
-        <button type="button" className="primary-button" onClick={reload}><RotateCw size={18} aria-hidden="true" />{L("Recharger", "Reload")}</button>
+        <h1>{L("Un petit souci d’affichage", "A small display problem")}</h1>
+        <p>{L("Essaie de recharger l’application, nous travaillons sur le sujet. Tes données sont intactes.", "Try reloading the app, we are working on it. Your data is safe.")}</p>
+        <button type="button" className="primary-button" onClick={() => window.location.reload()}><RotateCw size={18} aria-hidden="true" />{L("Recharger", "Reload")}</button>
         {import.meta.env.DEV && <pre>{detail}</pre>}
       </div>
     </main>
