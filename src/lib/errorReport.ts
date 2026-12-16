@@ -1,4 +1,3 @@
-import { Capacitor } from "@capacitor/core";
 import * as Sentry from "@sentry/react";
 import type { RootOptions } from "react-dom/client";
 import { version } from "../../package.json";
@@ -8,24 +7,21 @@ const DSN = "https://bbc344d1dbba56714e96f8abb721496f@o4512613118705664.ingest.d
 const PRODUCTION_HOST = "chessgraal.pages.dev";
 
 /**
- * Sends the crashes of the published site and of the Android app to Sentry, which emails an alert.
- * Nothing is sent from a development server, a preview deployment or the tests (`VITE_SENTRY_ENVIRONMENT` forces it, to try it out).
+ * Sends the crashes of the published site to Sentry, which emails an alert. Nothing is sent from the Android app, a development server,
+ * a preview deployment or the tests: the Sentry project only accepts this host (Allowed Domains in its settings).
  * Errors only, with no breadcrumbs (their request URLs carry the Chess.com or Lichess username), no IP address and no session ping.
  */
 export function initErrorReport(): void {
-  const published = Capacitor.isNativePlatform() || window.location.hostname === PRODUCTION_HOST;
-  const environment: string | undefined = import.meta.env.VITE_SENTRY_ENVIRONMENT ?? (published ? "production" : undefined);
-  if (!environment) return;
+  if (window.location.hostname !== PRODUCTION_HOST) return;
   Sentry.init({
     dsn: DSN,
-    environment,
+    environment: "production",
     release: `chessgraal@${version}`,
     integrations: (defaults) => defaults.filter(({ name }) => name !== "BrowserSession"),
     maxBreadcrumbs: 0,
     dataCollection: { userInfo: false, cookies: false, urlQueryParams: false, httpBodies: [] },
     // Browser extensions throw inside the page too: only the application's own files raise an alert.
     allowUrls: [window.location.origin],
-    initialScope: { tags: { platform: Capacitor.getPlatform() } },
   });
 }
 
