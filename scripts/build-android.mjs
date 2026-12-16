@@ -1,6 +1,6 @@
 // Builds the Android APK (debug): web build, Capacitor sync, Gradle. Result: android-apk/Chessgraal.apk.
 import { execSync } from "node:child_process";
-import { copyFileSync, existsSync, mkdirSync, readdirSync, writeFileSync } from "node:fs";
+import { copyFileSync, existsSync, mkdirSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 
 const root = process.cwd();
@@ -15,6 +15,8 @@ const env = { ...process.env, ANDROID_HOME: sdk, JAVA_HOME: jdk };
 
 writeFileSync(join(root, "android", "local.properties"), `sdk.dir=${sdk.replaceAll("\\", "/")}\n`);
 run("npm run build");
+// Source maps are only of use to Sentry, which reads them from the website: no weight added to the APK.
+for (const file of readdirSync(join(root, "dist"), { recursive: true })) if (file.endsWith(".map")) rmSync(join(root, "dist", file));
 run("npx cap sync android");
 run(process.platform === "win32" ? ".\\gradlew.bat assembleDebug" : "./gradlew assembleDebug", join(root, "android"));
 

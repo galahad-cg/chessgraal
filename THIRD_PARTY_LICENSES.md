@@ -27,6 +27,7 @@ they are mentioned only to describe importing games from their public APIs.
 | react, react-dom, react-is | MIT |
 | react-chessboard (including the "Round Table" piece set) and its dependencies | MIT |
 | chess.js | BSD-2-Clause |
+| @sentry/react (crash reports) and its @sentry/* dependencies | MIT |
 | lucide-react (icons) | ISC |
 | @capacitor/core, android, app, filesystem, local-notifications, share | MIT |
 | @capacitor/synapse (Capacitor dependency) | ISC |
