@@ -89,13 +89,11 @@
   /* The navigation bar stays full width, but its buttons align on the board's column. */
   .app-sidebar { padding-inline: max(6px, calc((100% - var(--col-max)) / 2)); border-right: 0; }
 }
-/* Fallback screen (ErrorBoundary): readable, copyable error detail instead of a black screen. */
+/* Fallback screen (ErrorBoundary): a way out instead of a black screen. The error detail is only there in development. */
 .error-boundary { box-sizing:border-box; padding:calc(24px + env(safe-area-inset-top, 0px)) 16px calc(24px + env(safe-area-inset-bottom, 0px)); }
 .error-boundary-card { box-sizing:border-box; grid-template-columns:minmax(0, 1fr); justify-items:center; gap:14px; }
 .error-boundary p { margin:0; font-size: var(--fs-l); line-height:1.55; color:var(--c-text2); text-wrap:balance; }
 .error-boundary .primary-button { justify-self:stretch; min-height:var(--tap-xl); margin-top:8px; font-size: var(--fs-l); }
-.error-boundary-copy { display:inline-flex; align-items:center; gap:8px; min-height:var(--tap-l); padding:0 10px; border:0; background:none; color:var(--c-text2); font:inherit; font-size: var(--fs-m); text-decoration:underline; cursor:pointer; }
-.error-boundary-copy:hover, .error-boundary-copy:focus-visible { color:var(--c-text); }
 .error-boundary pre { box-sizing:border-box; justify-self:stretch; margin:0; padding:10px; max-height:22dvh; overflow:auto; border:1px solid var(--c-line); border-radius: var(--app-radius-md); background:var(--c-surf2); font:11px/1.5 ui-monospace, Consolas, monospace; text-align:left; white-space:pre-wrap; word-break:break-word; user-select:text; }
 /* Corner on Galahad's side rounded under the comic tail, as in the `?bulles` prototype (the tail sits 9 px above the bottom). Last because the compact layouts (desktop) redefine border-radius. */
 .coach-message:not(.plain) .coach-bubble { border-bottom-left-radius: 14px !important; }
