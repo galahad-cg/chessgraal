@@ -28,6 +28,16 @@ function purgeOldAssets(cache, response) {
     .catch(() => undefined);
 }
 
+/**
+ * A file asked for while a deployment is spreading gets the page instead, and /assets/ is served as immutable: the browser would keep
+ * that page for a year, reloading included. Ask again, past the browser's own cache, which replaces its copy. Still the page: answer
+ * with an error the browser does not keep, so that the next reload asks again.
+ */
+function retryAsset(request, isPage) {
+  return fetch(request, { cache: "reload" }).then((response) =>
+    isPage(response) ? new Response(null, { status: 404, headers: { "cache-control": "no-store" } }) : response);
+}
+
 self.addEventListener("fetch", (event) => {
   const request = event.request;
   const url = new URL(request.url);
@@ -54,16 +64,20 @@ self.addEventListener("fetch", (event) => {
     return;
   }
 
+  const isAsset = url.pathname.startsWith("/assets/");
+  // Une page HTML renvoyée pour un fichier : le repli SPA de l'hébergeur.
+  const isPage = (response) => (response.headers.get("content-type") ?? "").includes("text/html");
+
   event.respondWith(
     caches.open(CACHE).then((cache) =>
       cache.match(request).then((cached) => {
         // Fichiers Vite nommés par empreinte (/assets/) : leur contenu ne change jamais, inutile de les re-télécharger.
-        if (cached && url.pathname.startsWith("/assets/")) return cached;
+        if (cached && isAsset) return cached;
         const network = fetch(request)
+          .then((response) => (isAsset && isPage(response) ? retryAsset(request, isPage) : response))
           .then((response) => {
-            // Une page HTML renvoyée pour un fichier (repli SPA de l'hébergeur) ne doit pas être figée en cache, surtout sous /assets/.
-            const isHtml = (response.headers.get("content-type") ?? "").includes("text/html");
-            if (response.status === 200 && !isHtml) cache.put(request, response.clone());
+            // Une telle page ne doit pas être figée en cache, surtout sous /assets/.
+            if (response.status === 200 && !isPage(response)) cache.put(request, response.clone());
             return response;
           })
           .catch(() => cached || Response.error());

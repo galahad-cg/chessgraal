@@ -169,7 +169,6 @@
 :is(.summary-accuracy-row td, .inspector-stat-pair strong) { font-family: var(--font-display); font-weight: 600; }
 /* Import and Settings: card and group titles in serif, text at 13 px minimum (except small screens, already handled above). */
 :is(.pgn-editor-header h3, .import-sources .chesscom-fetch h3, .settings-group-title) { font-family: var(--font-display); font-weight: 600; letter-spacing: 0; }
-.error-boundary summary { cursor:pointer; margin-bottom:8px; font-size: var(--fs-sm); opacity:.8; }
 /* Galahad's bubble = the avatar's badge, same frame (dark outer ring, bevelled hairline light at top left and dark at bottom right, thin dark inner line), in relief: gradient steel plate, bevelled hairline (light at top left, dark at bottom right), halo in the verdict's colour. In a light theme, the same drawing in warm paper. Asleep too (same frame, dimmer halo): the bubble must not look like another object than the avatar. Last in the sheet: it goes in front of the flat colours of 06 and 01. */
 :root .coach-message:not(.plain) {
   --rim-hi: color-mix(in srgb, var(--c-surf) 22%, #b3b6ba); --rim-mid: color-mix(in srgb, var(--c-surf) 30%, #5c6064); --rim-lo: color-mix(in srgb, var(--c-surf) 20%, #050505);
