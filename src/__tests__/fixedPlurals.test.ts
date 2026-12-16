@@ -51,8 +51,6 @@ const NEVER_ONE: Record<string, string> = {
   ...because("at least 2 where it is shown", [
     "src/components/training/rejectedMoveFeedback.ts ${candidateMateLength} coups",
     "src/components/training/rejectedMoveFeedback.ts ${candidateMateLength} moves",
-    "src/i18n/en.ts backup.daysAgo",
-    "src/i18n/fr.ts backup.daysAgo",
     "src/i18n/en.ts acc.summary",
     "src/i18n/fr.ts acc.summary",
     "src/lib/adaptive.ts ${stats.attempts} tentatives",
