@@ -601,8 +601,6 @@ body.arrow-dragging [data-piece][style*="grabbing"] { opacity: 0 !important; }
 .review-board-swipe{display:contents}
 .review-board-swipe>*{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
 .review-live-controls button,.review-move-strip button{touch-action:manipulation;-webkit-touch-callout:none;user-select:none}
-.live-movelist-masked{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:150px;gap:8px;padding:14px;color:var(--app-muted);font-size: var(--fs-s);text-align:center;background:var(--app-surface-2);border:1px dashed var(--app-border);border-radius:var(--app-radius-md)}
-.moves-list-placeholder{font-weight:750;color:var(--app-text)}
 .classification-dot.masked{opacity:.35}
 .review-live-inspector{padding:18px;display:flex;flex-direction:column;gap:14px}
 .live-inspector-heading{display:flex;align-items:center;justify-content:space-between;gap:14px;padding-bottom:13px;border-bottom:1px solid color-mix(in srgb, var(--c-text) 8%, transparent)}

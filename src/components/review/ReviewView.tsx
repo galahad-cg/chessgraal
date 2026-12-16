@@ -113,7 +113,7 @@ export default function ReviewView({ result, pgn, index, onIndexChange: setIndex
   // Mobile: no tabs, the variations are shown under Galahad, near the arrows.
   const inspectorTab: InspectorTab = mobile ? "coup" : chosenTab;
   const moveTab = inspectorTab === "coup";
-  // “Masquer les coups” mode: move list and verdict hidden until the player has played their own move on the board.
+  // “Masquer les coups” mode: the next moves and the verdict stay hidden until the player has played their own move on the board.
   // Phone: the mode comes from the Settings (the page's button was removed to save height); elsewhere, it is the page's button.
   const [pageGuessMode, setGuessMode] = useState(false);
   const guessMode = mobile ? settings.hideMoves : pageGuessMode;
@@ -156,7 +156,9 @@ export default function ReviewView({ result, pgn, index, onIndexChange: setIndex
   const [explored, setExplored] = useState<Explored | null>(null);
   // Move of the game found by hand: the game's own move, shown with its verdict like a try.
   const [found, setFound] = useState<ReviewMove | null>(null);
-  const guessMasked = guessMode && !explored && !(currentMove && found === currentMove);
+  // Mate or stalemate: there is no move left to find, so nothing waits.
+  const noMoveLeft = useMemo(() => currentMove !== null && new Chess(currentMove.fenAfter).moves().length === 0, [currentMove]);
+  const guessMasked = guessMode && !noMoveLeft && !explored && !(currentMove && found === currentMove);
   // A try reveals its verdict, not the game from this position on: those moves are still to be found.
   const listedMoves = guessMode ? result.moves.slice(0, index) : result.moves;
   const lineCount = settings.bestLines;
@@ -467,6 +469,8 @@ export default function ReviewView({ result, pgn, index, onIndexChange: setIndex
   const bubbleAroundRef = useRef(bubbleAround);
   if (coachFresh) bubbleAroundRef.current = bubbleAround;
   const around = bubbleAroundRef.current;
+  // Galahad holds his slot: a comment, the typing dots, the idle avatar before the first move, or the invitation to play.
+  const coachShown = guessMasked || (coachInfo !== null && !coachScrubbing) || coachScrubbing || currentMove === null || !coachInfo && !coachFresh;
   const startLabel = currentMove ? tr("rv.startReviewAt", { move: `${currentMove.moveNumber}${currentMove.color === "w" ? "." : "…"} ${L(frenchSan(currentMove.san), currentMove.san)}` }) : tr("rv.startReview");
   if (mobile && !started) {
     return (
@@ -569,14 +573,14 @@ export default function ReviewView({ result, pgn, index, onIndexChange: setIndex
             {!mobile && <LiveEngineBar guessMode={guessMode} hint={lineFen !== null ? tr("rv.leaveLineHint") : null} disabled={lineFen !== null} depth={depth} onToggleGuess={toggleGuess} />}
             </>}
             {moveTab && <div className="inspector-tab-content inspector-coach-tab">
-              <ReviewMoveList moves={listedMoves} index={index} masked={guessMasked} variationTrail={variationTrail} tab={inspectorTab} shownClass={shownClass} noted={noted} onSelect={(ply) => { if (inVariation && ply === index) leaveVariation(); else goTo(ply); }} onLeave={leaveVariation} />
+              <ReviewMoveList moves={listedMoves} index={index} unjudged={guessMasked ? index : null} variationTrail={variationTrail} tab={inspectorTab} shownClass={shownClass} noted={noted} onSelect={(ply) => { if (inVariation && ply === index) leaveVariation(); else goTo(ply); }} onLeave={leaveVariation} />
               {/* Stays available in a variation: the note attaches to the game move from which the variation starts (its label names it). */}
               {!mobile && !guessMasked && inspectorTab === "coup" && <MoveNote gameId={gameId} ply={index} label={noteLabel} onEdit={() => setNoteDialogPly(index)} />}
               {(currentMove || explored) && !guessMasked && !exploredOver && <CandidateExplorer fen={candidates.fen} candidates={candidates} playedUci={explored ? null : currentMove?.uci} playedClass={currentClass} ranked={explored !== null} idle={!explored && quietOpponent} onBeforeStart={explored ? candidates.exitLine : undefined} onAfterEnd={continueLine} />}
               {/* One element for the comment, the typing dots while scrolling and the idle Galahad before the first move: the avatar is never remounted (no flash between move 0 and move 1). */}
-              {inspectorTab === "coup" && (coachInfo && !coachScrubbing || (coachScrubbing || currentMove === null || !coachInfo && !coachFresh) && !guessMasked) && <LifeReactionContext.Provider value={around.reaction}><TermOpenContext.Provider value={onTermOpen}><PositionCoach info={coachScrubbing ? null : coachInfo} silent={around.silent} thinking={coachInfo && !coachScrubbing ? candidates.loading : coachScrubbing || currentMove !== null} idle={currentMove === null} delta={around.delta} muteWhileHeld coachStyle={settings.coachStyle} white={playerColor === "w"} badge={around.badge} motif={around.motif} tablebase={around.tablebase} /></TermOpenContext.Provider></LifeReactionContext.Provider>}
+              {inspectorTab === "coup" && coachShown && <LifeReactionContext.Provider value={guessMasked ? null : around.reaction}><TermOpenContext.Provider value={onTermOpen}><PositionCoach info={coachScrubbing || guessMasked ? null : coachInfo} prompt={guessMasked ? tr("rv.guessPrompt") : null} silent={around.silent} thinking={!guessMasked && (coachInfo && !coachScrubbing ? candidates.loading : coachScrubbing || currentMove !== null)} idle={currentMove === null} delta={around.delta} muteWhileHeld coachStyle={settings.coachStyle} white={playerColor === "w"} badge={around.badge} motif={around.motif} tablebase={around.tablebase} /></TermOpenContext.Provider></LifeReactionContext.Provider>}
               {/* Without a comment, Galahad's slot stays: otherwise the move list rises under the finger and a click lands on another move. */}
-              {!mobile && inspectorTab === "coup" && !(coachInfo && !coachScrubbing) && !(!guessMasked && (coachScrubbing || currentMove === null || !coachFresh)) && <div className="coach-chat position-coach coach-slot-empty" aria-hidden="true" />}
+              {!mobile && inspectorTab === "coup" && !coachShown && <div className="coach-chat position-coach coach-slot-empty" aria-hidden="true" />}
             </div>}
             {inspectorTab === "bilan" && <div className="inspector-tab-content inspector-summary-tab">
               <ReviewSummaryBlock

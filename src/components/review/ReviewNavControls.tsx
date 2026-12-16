@@ -121,21 +121,21 @@ export default function ReviewNavControls({
   return (
     <div className="review-live-controls" ref={controlsRef}>
       <StepButton direction="previous" {...previous} disabled={index <= firstPly} />
-      <span className="review-move-label">{currentMove ? `${currentMove.moveNumber}${currentMove.color === "w" ? "." : "..."}${guessMasked ? "" : ` ${frenchSan(currentMove.san)}`}` : tr("rv.startPosition")}</span>
-      {/* Mobile: scrolling move strip (the label above is only for desktop). In guessing mode, neither the move to find nor what follows. */}
+      <span className="review-move-label">{currentMove ? `${currentMove.moveNumber}${currentMove.color === "w" ? "." : "..."} ${frenchSan(currentMove.san)}` : tr("rv.startPosition")}</span>
+      {/* Mobile: scrolling move strip (the label above is only for desktop). In guessing mode: nothing of what follows, and no verdict on the last move yet. */}
       <MoveStrip
         label={tr("rv.gameMoves")}
         listRef={setMoveStrip}
         onScroll={onStripScroll}
         items={moves.slice(0, guessMasked ? index : moves.length).map((move) => {
           const selected = index === move.ply;
-          const hidden = guessMasked && selected;
+          const unjudged = guessMasked && selected;
           return {
             ply: move.ply,
             number: move.color === "w" || move.ply === 1 ? `${move.moveNumber}.${move.color === "b" ? ".." : ""}` : undefined,
-            label: hidden ? "?" : frenchSan(move.san),
+            label: frenchSan(move.san),
             selected,
-            badge: !hidden && <span className={`classification-dot badge ${shownClass(move)}`} title={classificationLabel(shownClass(move))} aria-hidden="true"><ClassificationIcon classification={shownClass(move)} /></span>,
+            badge: !unjudged &&<span className={`classification-dot badge ${shownClass(move)}`} title={classificationLabel(shownClass(move))} aria-hidden="true"><ClassificationIcon classification={shownClass(move)} /></span>,
             onSelect: () => onSelectPly(move.ply),
             onLongPress: onNote ? () => { onSelectPly(move.ply); onNote.open(move.ply); } : undefined,
             noted: onNote?.has(move.ply),
