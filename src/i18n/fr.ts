@@ -102,7 +102,7 @@ export const fr = {
   "settings.persistOff": "Non, mais tes parties restent sur cet appareil. Pense à exporter une sauvegarde de temps en temps.",
   "settings.persistAsk": "Activer",
   "settings.persistStill": "Toujours refusé.",
-  "settings.persistSteps": "Ton navigateur décide seul, sans poser de question. Chrome et Edge l’accordent aux sites installés comme application ou ajoutés aux favoris.",
+  "settings.persistOffHint": "Non. Installer l’appli ou la mettre en favori peut aider.",
   "settings.persistStepsFirefox": "Refusé par le navigateur. Dans Firefox : Ctrl+I, onglet Permissions, ligne “Stocker des données dans le stockage persistant”.",
   "settings.persistStep1": "Décoche “Permissions par défaut”.",
   "settings.persistStep2": "Choisis Autoriser.",

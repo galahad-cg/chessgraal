@@ -101,7 +101,7 @@ export const en: Record<MessageKey, string> = {
   "settings.persistOff": "No, but your games stay on this device. Remember to export a backup now and then.",
   "settings.persistAsk": "Enable",
   "settings.persistStill": "Still refused.",
-  "settings.persistSteps": "Your browser decides on its own, without asking. Chrome and Edge grant it to sites installed as an app or bookmarked.",
+  "settings.persistOffHint": "No. Installing the app or bookmarking it may help.",
   "settings.persistStepsFirefox": "Refused by the browser. In Firefox: Ctrl+I, Permissions tab, “Store data in persistent storage” line.",
   "settings.persistStep1": "Untick “Use Default”.",
   "settings.persistStep2": "Choose Allow.",
