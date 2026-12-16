@@ -177,6 +177,13 @@ export default function ExerciseActions({
               {L("Continuer", "Carry on")}
             </button>
           )}
+          {/* Not next to “Réessayer” of the theme question: two buttons with the same icon would look like one choice. */}
+          {finished && !exploring && !answering && !quizOpen && !onRetryQuiz && (
+            <button type="button" className="secondary-button" title={L("Rejouer la position depuis le début, hors statistiques (R)", "Play the position again from the start, outside the statistics (R)")} aria-keyshortcuts="R" onClick={onRestart}>
+              <ActionIcon name="retry" />
+              {L("Rejouer", "Play again")}
+            </button>
+          )}
           {/* As long as a preliminary question is asked (opponent, checks and captures: a hint would close it): neither hint (it would give the answer) nor retry, they would be useless: they are removed.
               Hints 1 (turn), 2 (motif) and 3 (piece); the 4th gives the answer, like the old “Solution” button. */}
           {!asksQuestion && !candidatesOpen && !answering && <>
@@ -190,7 +197,7 @@ export default function ExerciseActions({
             suffix={hintWait > 0 && !showSolution ? <span className="hint-wait" aria-hidden="true">{` · ${hintWait}`}</span> : undefined}
           />
 
-          {/* Only a refused move offers to retry (undo that move): a finished exercise is not started over, “Suivant” moves on. */}
+          {/* Undoes the refused move; a finished exercise is started over with “Rejouer” above. */}
           {(wrong || onRetryQuiz) && <button
             type="button"
             className={retryIsMain ? "primary-button" : "secondary-button"}

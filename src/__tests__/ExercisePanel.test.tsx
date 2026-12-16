@@ -321,6 +321,22 @@ describe("ExercisePanel : parcours d'un exercice", () => {
     expect(screen.queryByLabelText(/trait aux/)).not.toBeInTheDocument();
   });
 
+  it("“Rejouer” repart de la position de départ sans rien compter de plus", async () => {
+    vi.mocked(recordPracticeAttempt).mockClear();
+    vi.mocked(recordAdaptiveAttempt).mockClear();
+    engineResults.push(evaluation(30, ["e2e4", "e7e5"]), evaluation(-30, ["e7e5"]), evaluation(30, ["e2e4", "e7e5"]), evaluation(-30, ["e7e5"]));
+    const onAttemptRecorded = renderExercise();
+    play("e2", "e4");
+    await screen.findByLabelText(/e4 est le meilleur coup/);
+    fireEvent.click(screen.getByRole("button", { name: /Rejouer/ }));
+    expect(screen.queryByLabelText(/e4 est le meilleur coup/)).not.toBeInTheDocument();
+    play("e2", "e4");
+    await screen.findByLabelText(/e4 est le meilleur coup/);
+    expect(onAttemptRecorded).toHaveBeenCalledTimes(1);
+    expect(recordPracticeAttempt).toHaveBeenCalledTimes(1);
+    expect(recordAdaptiveAttempt).toHaveBeenCalledTimes(1);
+  });
+
   it("ne compte pas du premier coup une réussite après un essai raté", async () => {
     engineResults.push(evaluation(30, ["e2e4", "e7e5"]), evaluation(200, ["e7e5"]), evaluation(30, ["e2e4", "e7e5"]), evaluation(-30, ["e7e5"]));
     const onAttemptRecorded = renderExercise();

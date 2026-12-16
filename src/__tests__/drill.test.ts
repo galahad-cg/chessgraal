@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { Chess } from "chess.js";
-import { DRILL_MAX_PLIES, acceptedMoves, drawRound, drillItems, drillSummary, favoritesToReview, linkedTraps, opponentMove, retarget, roundOver, startRound, trapDrillItems, type DrillItem } from "../lib/drill";
+import { DRILL_MAX_PLIES, acceptedMoves, drawRound, drillItems, favoritesToReview, linkedTraps, opponentMove, retarget, roundOver, startRound, trapDrillItems, type DrillItem } from "../lib/drill";
 import { buildFamilies, nodeAt, withCollections, type OpeningStudy } from "../lib/openingBook";
 import { TRAPS } from "../lib/traps";
 
@@ -30,7 +30,6 @@ describe("drill", () => {
     const hearted = { openings: [{ color: "w" as const, family: "Italian Game", variation: null }], traps: ["blackburne"] };
     const list = drillItems(hearted, book, {}, {}, 0);
     expect(list.map((item) => `${item.id}:${item.color}`).sort()).toEqual(["b|Italian Game|*:b", "blackburne:b", "w|Italian Game|*:w"].sort());
-    expect(drillSummary(list)).toEqual({ white: 1, black: 2 });
   });
 
   it("plays White only with the openings and traps that start like a White favourite", () => {

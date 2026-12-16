@@ -22,13 +22,15 @@ import type { useOpponentReply } from "./useOpponentReply";
 
 /** Submission of a player's move: bank problem, mate sequence, engine comparison, success or refused move. */
 export function useExerciseSubmit({
-  move, context, locked, showSolution, lineIndex, exploring, explorePlay, currentStepFen, stepIndex, stepExpectedUci, inMateSequence,
+  move, context, replayed, locked, showSolution, lineIndex, exploring, explorePlay, currentStepFen, stepIndex, stepExpectedUci, inMateSequence,
   hintLevel, question, questionAnswered, revealUnused, tentative, attemptStartedRef, attemptRecordedRef, opponentReplyTimeoutRef,
   recordPractice, recordAdaptive, onAttemptRecorded, scheduleOpponentReply, playSound,
   setShowSolution, setFen, setBoardKey, setTentative, setChecking, setMessage, setVerdict, setAttemptScore, setFinished, setWrong, setPlayedPv, setLessonTip,
 }: {
   move: ReviewMove;
   context: ExerciseContext | undefined;
+  /** A finished exercise being played again: nothing more is counted. */
+  replayed: boolean;
   locked: boolean;
   showSolution: boolean;
   lineIndex: number | null;
@@ -70,6 +72,7 @@ export function useExerciseSubmit({
     const firstTry = !attemptRecordedRef.current && hintLevel === 0;
     // Found with the help of hints or the displayed solution (same threshold as the adaptive review): the move is played, but the success is not counted.
     const unaided = hintLevel < ASSISTED_HINT_LEVEL && !showSolution;
+    if (replayed) return;
     recordPractice(unaided);
     if (!attemptRecordedRef.current) {
       recordAdaptive({ ok: true, hints: hintLevel, solutionShown: false, seconds });
@@ -114,7 +117,7 @@ export function useExerciseSubmit({
         after = recordAdaptive({ ok: true, hints: hintLevel, solutionShown: false, seconds });
         attemptRecordedRef.current = true;
       }
-      onAttemptRecorded?.(hintLevel < ASSISTED_HINT_LEVEL && !showSolution, firstTry);
+      if (!replayed) onAttemptRecorded?.(hintLevel < ASSISTED_HINT_LEVEL && !showSolution, firstTry);
       setVerdict("best");
       setAttemptScore(null);
       setWrong(null);
