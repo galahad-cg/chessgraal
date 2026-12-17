@@ -9,7 +9,7 @@ export const en: Record<MessageKey, string> = {
   "language.hint": "Language of the interface.",
 
   // Browser tab
-  "app.tabTitle": "Chessgraal · Improve at chess",
+  "app.tabTitle": "Chessgraal · Chess analysis and training",
 
   // Navigation
   "nav.workspace": "WORKSPACE",
@@ -179,7 +179,7 @@ export const en: Record<MessageKey, string> = {
   "library.colOpening": "Opening · errors",
   "library.colAccuracy": "Accuracy",
   "library.welcome": "Welcome to Chessgraal",
-  "library.welcomeText": "Galahad finds what costs you points in your games, explains why, then has you find the right move yourself.",
+  "library.welcomeText": "Galahad analyses your chess games with Stockfish, then trains you: your mistakes, openings, endgames, traps and puzzles.",
   "library.step1": "Import your games (Chess.com, Lichess or PGN)",
   "library.step2": "Run the analysis",
   "library.step3": "Work on your mistakes in Training",
