@@ -68,7 +68,7 @@ const session = positionSession;
 
 /** Editor and Stockfish analysis of an isolated position: pieces placed by hand or pasted FEN, three best variations. */
 export default function PositionView({ depth, playBoardSound }: PositionViewProps) {
-  const { pieceTheme, bestLines, opponentMoves: commentsOpponent } = useSettings();
+  const { pieceTheme, bestLines, opponentMoves: commentsOpponent, showArrows } = useSettings();
   const { t, language } = useI18n();
   const [text, setText] = useState(session.text);
   const [flipped, setFlipped] = useState(session.flipped);
@@ -176,9 +176,11 @@ export default function PositionView({ depth, playBoardSound }: PositionViewProp
     () => (analysing && fen && !inVariant ? candidates.lines.slice(0, Math.min(bestLines, candidates.extraFrom)).flatMap((line, rank) => (line.pv[0] ? [{ uci: line.pv[0], rank }] : [])) : []),
     [analysing, fen, inVariant, candidates.lines, candidates.extraFrom, bestLines],
   );
-  // Hovering a variation card always shows its first move, including a line beyond the arrows' count.
+  // “Arrows” turned off: none of the engine's arrows is drawn, as in the Review.
+  const listedArrows = showArrows ? rootArrows : [];
+  // Hovering a variation card always shows its first move, including with the arrows turned off or a line beyond their count.
   const hoveredUci = candidates.hovered !== null && !inVariant && analysing ? candidates.lines[candidates.hovered]?.pv[0] : undefined;
-  const hoverArrow = hoveredUci && candidates.hovered !== null && !rootArrows.some((arrow) => arrow.uci === hoveredUci) ? { uci: hoveredUci, rank: candidates.hovered } : null;
+  const hoverArrow = hoveredUci && candidates.hovered !== null && !listedArrows.some((arrow) => arrow.uci === hoveredUci) ? { uci: hoveredUci, rank: candidates.hovered } : null;
   const variantTotal = candidates.selectedLine?.pv.length ?? 0;
   const leaveVariant = () => candidates.exitLine();
   // Side to move at the start of the variations: its arrows have its colour (ARROW_COLORS, as in the Review), the opponent's replies have the other.
@@ -556,11 +558,11 @@ export default function PositionView({ depth, playBoardSound }: PositionViewProp
           board={
             <>
               <Chessboard />
-              {rootArrows.length > 0 && <BestMovesArrows orientation={orientation} highlightedRank={candidates.hovered} color={ARROW_COLORS[rootSide]} arrows={rootArrows} />}
+              {listedArrows.length > 0 && <BestMovesArrows orientation={orientation} highlightedRank={candidates.hovered} color={ARROW_COLORS[rootSide]} arrows={listedArrows} />}
               {hoverArrow && <BestMovesArrows orientation={orientation} highlightedRank={hoverArrow.rank} color={ARROW_COLORS[rootSide]} arrows={[hoverArrow]} />}
-              {lineArrow && <BestMovesArrows orientation={orientation} highlightedRank={null} color={ARROW_COLORS[lineArrow.side]} arrows={[{ uci: lineArrow.uci, rank: 0 }]} />}
-              {lineEndMoves.length > 0 && <BestMovesArrows orientation={orientation} highlightedRank={null} color={ARROW_COLORS[lineEndSide]} arrows={lineEndMoves.map((uci, rank) => ({ uci, rank }))} />}
-              {coachInfo?.moveUci && rootArrows.length === 0 && !inVariant &&<BestMovesArrows orientation={orientation} highlightedRank={null} color={ARROW_COLORS[rootSide]} arrows={[{ uci: coachInfo.moveUci, rank: 0 }]} />}
+              {showArrows && lineArrow && <BestMovesArrows orientation={orientation} highlightedRank={null} color={ARROW_COLORS[lineArrow.side]} arrows={[{ uci: lineArrow.uci, rank: 0 }]} />}
+              {showArrows && lineEndMoves.length > 0 && <BestMovesArrows orientation={orientation} highlightedRank={null} color={ARROW_COLORS[lineEndSide]} arrows={lineEndMoves.map((uci, rank) => ({ uci, rank }))} />}
+              {showArrows && coachInfo?.moveUci && rootArrows.length === 0 && !inVariant && <BestMovesArrows orientation={orientation} highlightedRank={null} color={ARROW_COLORS[rootSide]} arrows={[{ uci: coachInfo.moveUci, rank: 0 }]} />}
               {!matedKing && coachInfo?.verdict && coachInfo.verdictUci && <VerdictBadge square={coachInfo.verdictUci.slice(2, 4)} orientation={orientation} classification={displayClassification({ classification: coachInfo.verdict }, boardPly <= theoryPlies)} />}
               {matedKing && <VerdictBadge square={matedKing} orientation={orientation} classification="checkmate" />}
               {input.pendingPromotion && (
