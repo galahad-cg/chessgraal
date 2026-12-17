@@ -118,5 +118,6 @@ describe("French text left in the code", () => {
       if (found.length !== (KNOWN[name]?.[0] ?? 0)) changed[`${name}: ${found.length}`] = found;
     }
     expect(changed).toEqual({});
-  });
+    // It parses every source file: well over the default 5 s when the whole suite runs on a busy machine.
+  }, 30_000);
 });

@@ -23,6 +23,7 @@ import { withPieceReturn } from "../../lib/pieceReturn";
 import { SessionHeading } from "./SessionHeading";
 import { ExploreButton } from "./ExploreButton";
 import { useShownLine } from "./useShownLine";
+import { recordPractice } from "./trainingSessions";
 
 /** `step`: expected solution move; `locked`: opponent's reply or move to the next problem in progress. */
 type Run = {
@@ -167,6 +168,7 @@ export default function TimedPuzzles({ puzzles, rating, best, stage, onBack, onE
       return true;
     }
     if (verdict === "solved") {
+      recordPractice(true);
       setRun({ ...run, fen: played.fen, lastUci: uci, score: run.score + 1, locked: true, flash: "ok" });
       later(NEXT_DELAY_MS, (current) => setRun(next(current)));
       return true;

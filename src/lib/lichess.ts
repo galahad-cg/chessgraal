@@ -1,5 +1,6 @@
 import { DAY_MS } from "./numbers";
 import { L } from "./hints/core";
+import { dayLabel } from "./gameSummary";
 
 const MAX_GAMES = 300;
 
@@ -31,6 +32,6 @@ export async function fetchLichessRange(username: string, from: string, to: stri
   if (!response.ok) throw new Error(L(`Lichess a répondu avec une erreur (${response.status}).`, `Lichess responded with an error (${response.status}).`));
   const chunks = (await response.text()).trim().split(/\n\s*\n(?=\[Event\s+")/).filter((chunk) => chunk.trim());
   if (!chunks.length && allowEmpty) return { pgn: "", games: 0 };
-  if (!chunks.length) throw new Error(L(`Aucune partie pour “${username.trim()}” entre le ${from} et le ${to}.`, `No games for “${username.trim()}” between ${from} and ${to}.`));
+  if (!chunks.length) throw new Error(L(`Aucune partie pour “${username.trim()}” entre le ${dayLabel(from, true)} et le ${dayLabel(to, true)}.`, `No games for “${username.trim()}” between ${dayLabel(from, true)} and ${dayLabel(to, true)}.`));
   return { pgn: chunks.join("\n\n"), games: chunks.length };
 }

@@ -42,8 +42,6 @@ const NEVER_ONE: Record<string, string> = {
     "src/components/library/BulkAnalysisConfirm.tsx ${count} games",
     "src/components/training/TimedPuzzles.tsx ${TIMED_MAX_ERRORS} erreurs",
     "src/components/training/TimedPuzzles.tsx ${TIMED_MAX_ERRORS} mistakes",
-    "src/components/training/TrainingProgressPanel.tsx {DAILY_GOAL} positions",
-    "src/components/training/TrainingProgressPanel.tsx {WEEKLY_GOAL} {L(\"positions",
     "src/components/training/TrainingShortcuts.tsx ${DRILL_ROUNDS} manches",
     "src/components/training/TrainingShortcuts.tsx ${DRILL_ROUNDS} rounds",
     "src/lib/diagnostic.ts ${MIN_GAMES_FOR_DIAGNOSIS} parties",

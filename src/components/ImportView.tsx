@@ -1,13 +1,16 @@
 import "../styles/views/lazy.css";
-import { ArrowRight, ChevronDown, ClipboardPaste, FileText, Play, Plus, Square, Upload, Download } from "lucide-react";
-import { useState } from "react";
+import "./ImportView.css";
+import { ArrowRight, ClipboardPaste, FileText, Play, Plus, Square, Upload, Download } from "lucide-react";
+import { useRef, useState, type FormEvent } from "react";
 import { fetchChessComRange } from "../lib/chesscom";
 import { fetchLichessRange } from "../lib/lichess";
-import { rememberSyncAccount, type SyncSite } from "../lib/gameSync";
+import { loadSyncAccounts, rememberSyncAccount, type SyncSite } from "../lib/gameSync";
 import { adoptDefaultPlayer, getOwnPlayer } from "../lib/defaultPlayer";
 import { SAMPLE_PGN } from "../lib/samplePgn";
+import { DAY_MS } from "../lib/numbers";
 import { useI18n } from "../hooks/useI18n";
-import SelectField from "./SelectField";
+import { HeroCard } from "./HeroCard";
+import { SegmentedControl } from "./SegmentedControl";
 
 type ImportViewProps = {
   pgn: string;
@@ -29,9 +32,9 @@ type ImportViewProps = {
   onStopAnalysis: () => void;
 };
 
-function PgnFileButton({ label, title, className, onFile }: { label: string; title: string; className: string; onFile: (file: File | undefined) => void }) {
+function PgnFileButton({ label, title, onFile }: { label: string; title: string; onFile: (file: File | undefined) => void }) {
   return (
-    <label className={className} title={title}>
+    <label className="tertiary-button import-file" title={title}>
       <Upload size={16} aria-hidden="true" />{label}
       <input
         type="file"
@@ -64,21 +67,26 @@ export default function ImportView({
   onStopAnalysis,
 }: ImportViewProps) {
   const { t } = useI18n();
-  const [site, setSite] = useState<"chesscom" | "lichess">("chesscom");
-  const [chessComUser, setChessComUser] = useState(getOwnPlayer);
-  const [dateFrom, setDateFrom] = useState(() => `${new Date().toISOString().slice(0, 7)}-01`);
+  /** The accounts of earlier imports: the screen opens on the latest site, each site on its own username. */
+  const [accounts] = useState(loadSyncAccounts);
+  const rememberedName = (wanted: SyncSite) => accounts.find((account) => account.site === wanted)?.username;
+  const [site, setSite] = useState<SyncSite>(() => accounts.at(-1)?.site ?? "chesscom");
+  const [chessComUser, setChessComUser] = useState(() => rememberedName("chesscom") ?? getOwnPlayer());
+  const [dateFrom, setDateFrom] = useState(() => new Date(Date.now() - 29 * DAY_MS).toISOString().slice(0, 10));
   const [dateTo, setDateTo] = useState(() => new Date().toISOString().slice(0, 10));
-  const [chessComStatus, setChessComStatus] = useState("");
-  const [chessComLoading, setChessComLoading] = useState(false);
-  const [lichessUser, setLichessUser] = useState("");
-  const [lichessStatus, setLichessStatus] = useState("");
-  const [lichessLoading, setLichessLoading] = useState(false);
+  const [lichessUser, setLichessUser] = useState(() => rememberedName("lichess") ?? "");
+  /** Why the last fetch failed. It answers that request only: changing any of its terms clears it. */
+  const [status, setStatus] = useState("");
+  const [loading, setLoading] = useState(false);
   /** Result of the last successful import (fetch or sample), shown with a button to go and see the games. */
   const [imported, setImported] = useState("");
   /** The PGN area is folded by default (most people import from a site); it opens by itself while a PGN is typed or analysed. */
   const [pasteOpen, setPasteOpen] = useState(false);
   const pasteForced = busy || pgn.trim() !== "";
   const pasteShown = pasteOpen || pasteForced;
+  /** The period is the last 30 days until the person asks for other dates: “this month” is nearly empty on the 1st. */
+  const [datesOpen, setDatesOpen] = useState(false);
+  const userInput = useRef<HTMLInputElement>(null);
 
   /** After a successful import, the account is silently remembered for the library's “Récupérer” button (see useGameSync). */
   function rememberAccount(fetchedSite: SyncSite, username: string) {
@@ -87,12 +95,10 @@ export default function ImportView({
 
   const user = site === "chesscom" ? chessComUser : lichessUser;
   const setUser = site === "chesscom" ? setChessComUser : setLichessUser;
-  const loading = site === "chesscom" ? chessComLoading : lichessLoading;
-  const status = site === "chesscom" ? chessComStatus : lichessStatus;
 
   async function fetchFromLichess() {
-    setLichessLoading(true);
-    setLichessStatus("");
+    setLoading(true);
+    setStatus("");
     setImported("");
     try {
       const { pgn: fetched, games } = await fetchLichessRange(lichessUser, dateFrom, dateTo);
@@ -101,15 +107,15 @@ export default function ImportView({
       rememberAccount("lichess", lichessUser);
       setImported(`${t("import.fetched", { games })}${t("import.fetchedLimit")}${t("import.fetchedAdded", { added })}${added < games ? t("import.fetchedRest") : ""}.`);
     } catch (cause) {
-      setLichessStatus(cause instanceof Error ? cause.message : t("import.fetchFailed"));
+      setStatus(cause instanceof Error ? cause.message : t("import.fetchFailed"));
     } finally {
-      setLichessLoading(false);
+      setLoading(false);
     }
   }
 
   async function fetchFromChessCom() {
-    setChessComLoading(true);
-    setChessComStatus("");
+    setLoading(true);
+    setStatus("");
     setImported("");
     try {
       const { pgn: fetched, games, skipped } = await fetchChessComRange(chessComUser, dateFrom, dateTo);
@@ -118,9 +124,9 @@ export default function ImportView({
       rememberAccount("chesscom", chessComUser);
       setImported(`${t("import.fetched", { games })}${skipped ? t("import.fetchedSkipped", { skipped }) : ""}${t("import.fetchedAdded", { added })}${added < games ? t("import.fetchedRest") : ""}.`);
     } catch (cause) {
-      setChessComStatus(cause instanceof Error ? cause.message : t("import.fetchFailed"));
+      setStatus(cause instanceof Error ? cause.message : t("import.fetchFailed"));
     } finally {
-      setChessComLoading(false);
+      setLoading(false);
     }
   }
 
@@ -128,14 +134,15 @@ export default function ImportView({
     setImported(onAddFetched(SAMPLE_PGN) > 0 ? t("import.sampleAdded") : t("import.sampleKnown"));
   }
 
-  function fetchGames() {
+  /** The button stays solid with an empty username: it leads to the field rather than looking broken. */
+  function fetchGames(event: FormEvent) {
+    event.preventDefault();
+    if (!user.trim()) { userInput.current?.focus(); return; }
     void (site === "chesscom" ? fetchFromChessCom() : fetchFromLichess());
   }
 
   return (
     <section className="import-view">
-      {/* The “Parties” tab already names the page: the title stays for screen readers, the bar only serves for going back. */}
-      <h2 className="sr-only">{t("import.title")}</h2>
       {(progressLabel || error) && (
         <div className="import-toolbar">
           <p className={error ? "import-feedback is-error" : "import-feedback"} role={error ? "alert" : "status"}>
@@ -153,55 +160,42 @@ export default function ImportView({
         </div>
       )}
 
-      <div className="import-grid">
-        <aside className="import-sources">
-          <section className="chesscom-fetch import-site">
-            <h3>{t("import.fromSite")}</h3>
-            <div className="site-fields">
-            <label>
-              <span>{t("import.site")}</span>
-              <SelectField label={t("import.site")} value={site} disabled={busy || loading} onChange={setSite} options={SITE_OPTIONS} />
-            </label>
-            <label>
-              <span>{t("import.user")}</span>
-              <input type="text" value={user} disabled={busy || loading} onChange={(event) => setUser(event.target.value)} spellCheck={false} />
-            </label>
-            <div className="date-range">
-              <label>
-                <span>{t("import.from")}</span>
-                <input type="date" value={dateFrom} max={dateTo || undefined} disabled={busy || loading} onChange={(event) => setDateFrom(event.target.value)} />
-              </label>
-              <label>
-                <span>{t("import.to")}</span>
-                <input type="date" value={dateTo} min={dateFrom || undefined} disabled={busy || loading} onChange={(event) => setDateTo(event.target.value)} />
-              </label>
-            </div>
-            </div>
-            <button type="button" className="primary-button" title={t("import.fetchTitle")} disabled={busy || loading || !user.trim()} onClick={fetchGames}>
+      <div className="import-column">
+        <HeroCard title={t("import.title")}>
+          <form className="import-form" onSubmit={fetchGames} onChange={() => setStatus("")}>
+            <SegmentedControl className="import-sites" label={t("import.site")} value={site} onChange={(next) => { setStatus(""); setSite(next); }} options={SITE_OPTIONS.map((option) => ({ ...option, disabled: busy || loading }))} />
+            <input ref={userInput} type="text" className="import-user" aria-label={t("import.user")} placeholder={t("import.userPlaceholder", { site: SITE_OPTIONS.find((option) => option.value === site)!.label })} value={user} disabled={busy || loading} onChange={(event) => setUser(event.target.value)} autoComplete="username" autoCapitalize="none" autoCorrect="off" spellCheck={false} />
+            <button type="submit" className="primary-button" disabled={busy || loading}>
               <Download size={16} aria-hidden="true" />{loading ? t("import.fetching") : t("import.fetch")}
             </button>
+            {datesOpen && (
+              <div className="import-dates">
+                <label>
+                  <span>{t("import.from")}</span>
+                  <input type="date" value={dateFrom} max={dateTo || undefined} disabled={busy || loading} onChange={(event) => setDateFrom(event.target.value)} />
+                </label>
+                <label>
+                  <span>{t("import.to")}</span>
+                  <input type="date" value={dateTo} min={dateFrom || undefined} disabled={busy || loading} onChange={(event) => setDateTo(event.target.value)} />
+                </label>
+              </div>
+            )}
             {status && <p role="status">{status}</p>}
-          </section>
+          </form>
+          {!datesOpen && <p className="import-period">{t("import.last30Days")}<button type="button" onClick={() => { setStatus(""); setDatesOpen(true); }}>{t("import.changeDates")}</button></p>}
+        </HeroCard>
 
-          <section className="chesscom-fetch">
-            <h3>{t("import.file")}</h3>
-            <PgnFileButton label={t("import.pgnFile")} title={t("import.pgnFileTitle")} className="file-button secondary" onFile={onImportFileToLibrary} />
-          </section>
-
-          <section className="chesscom-fetch">
-            <h3>{t("import.sampleTitle")}</h3>
-            <button type="button" className="tertiary-button" title={t("import.loadSample")} disabled={busy} onClick={addSample}>
-              <FileText size={16} aria-hidden="true" />{t("import.sampleShort")}
-            </button>
-          </section>
-
-        </aside>
-
-        <section className="pgn-editor">
-          <button type="button" className="pgn-toggle" aria-expanded={pasteShown} disabled={pasteForced} onClick={() => setPasteOpen(!pasteShown)}>
-            <ClipboardPaste size={16} aria-hidden="true" />{t("import.paste")}<ChevronDown size={16} className="pgn-toggle-chevron" aria-hidden="true" />
+        <div className="import-others">
+          <PgnFileButton label={t("import.file")} title={t("import.pgnFileTitle")} onFile={onImportFileToLibrary} />
+          <button type="button" className="tertiary-button" aria-expanded={pasteShown} disabled={pasteForced} onClick={() => setPasteOpen(!pasteShown)}>
+            <ClipboardPaste size={16} aria-hidden="true" />{t("import.paste")}
           </button>
-          {pasteShown && <>
+          <button type="button" className="tertiary-button" title={t("import.loadSample")} disabled={busy} onClick={addSample}>
+            <FileText size={16} aria-hidden="true" />{t("import.sampleShort")}
+          </button>
+        </div>
+
+        {pasteShown && <section className="pgn-editor">
           <textarea
             className="pgn-textarea"
             aria-label={t("import.pgnLabel")}
@@ -237,8 +231,7 @@ export default function ImportView({
               {analyzingPastedPgn ? t("import.analyzingShort") : t("import.analyze")}
             </button>
           </div>
-          </>}
-        </section>
+        </section>}
       </div>
     </section>
   );

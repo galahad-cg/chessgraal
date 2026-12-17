@@ -37,6 +37,7 @@ import MyTraining, { DrillEntry, type Scope } from "./MyTraining";
 import { loadFavorites, toggleTrapFavorite } from "../../lib/favorites";
 import { SessionHeading } from "./SessionHeading";
 import { ExploreButton } from "./ExploreButton";
+import { recordPractice } from "./trainingSessions";
 
 type Mode = "learn" | "practice";
 /** `line`: the line in progress (the trap's, or its variation once the opponent has varied); `varied`: the variation reply played, if any; `switched`: another line was chosen in discovery; `planned`: the variation drawn for this practice run (null: the main line). */
@@ -97,6 +98,7 @@ export default function TrapTrainer({ stage = null, busy = false, autoStart = fa
   useEffect(() => {
     if (!session || !finished || session.recorded) return;
     setProgress(recordTrapResult(session.trap.id, session.errors === 0));
+    recordPractice(session.errors === 0);
     setSession((current) => (current ? { ...current, recorded: true } : current));
   }, [session, finished]);
 

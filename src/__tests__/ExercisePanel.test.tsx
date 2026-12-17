@@ -89,6 +89,33 @@ async function answerWhy(pick?: RegExp) {
   fireEvent.click(pick ? buttons.find((button) => pick.test(button.textContent ?? ""))! : buttons[0]);
 }
 
+/**
+ * Clicks the button `find` returns as soon as it reaches the DOM: after the commit that draws it, before React runs its
+ * deferred effects. `findByRole` then `click` only sometimes lands there, which made a test flaky.
+ */
+async function clickAsSoonAsShown(find: () => HTMLButtonElement | null | undefined, trigger: () => void) {
+  const clicked = new Promise<void>((resolve) => {
+    const observer = new MutationObserver(() => {
+      const button = find();
+      if (!button) return;
+      observer.disconnect();
+      button.click();
+      resolve();
+    });
+    observer.observe(document.body, { childList: true, subtree: true });
+  });
+  trigger();
+  const react = globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean };
+  const inAct = react.IS_REACT_ACT_ENVIRONMENT;
+  react.IS_REACT_ACT_ENVIRONMENT = false;
+  try {
+    await clicked;
+    await new Promise((resolve) => setTimeout(resolve, 100));
+  } finally {
+    react.IS_REACT_ACT_ENVIRONMENT = inAct;
+  }
+}
+
 function renderExercise(onAttemptRecorded = vi.fn()) {
   render(<ExercisePanel move={move} onClose={vi.fn()} onAttemptRecorded={onAttemptRecorded} />);
   return onAttemptRecorded;
@@ -263,28 +290,13 @@ describe("ExercisePanel : parcours d'un exercice", () => {
     const fork = { ...move, san: "Kh1", uci: "g1h1", fenBefore: fen, bestUci: "e2e4", bestSan: "Qe4+", pv: ["e2e4", "e8d7", "e4b7"] } as ReviewMove;
     engineResults.push(evaluation(900, fork.pv), evaluation(-900, ["e8d7", "e4b7"]));
     render(<ExercisePanel move={fork} onClose={vi.fn()} onAttemptRecorded={vi.fn()} />);
-    // Clicked from the observer: after the commit that draws the question, before React runs its deferred effects.
-    const clicked = new Promise<void>((resolve) => {
-      const observer = new MutationObserver(() => {
+    await clickAsSoonAsShown(
+      () => {
         const group = document.querySelector('[role="group"][aria-label="Quel est le thème tactique ?"]');
-        const decoy = group && [...group.querySelectorAll("button")].find((button) => !/Fourchette/.test(button.textContent ?? ""));
-        if (!decoy) return;
-        observer.disconnect();
-        decoy.click();
-        resolve();
-      });
-      observer.observe(document.body, { childList: true, subtree: true });
-    });
-    play("e2", "e4");
-    const react = globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean };
-    const inAct = react.IS_REACT_ACT_ENVIRONMENT;
-    react.IS_REACT_ACT_ENVIRONMENT = false;
-    try {
-      await clicked;
-      await new Promise((resolve) => setTimeout(resolve, 100));
-    } finally {
-      react.IS_REACT_ACT_ENVIRONMENT = inAct;
-    }
+        return group && [...group.querySelectorAll("button")].find((button) => !/Fourchette/.test(button.textContent ?? ""));
+      },
+      () => play("e2", "e4"),
+    );
     expect(screen.getByRole("button", { name: /Réessayer/ })).toBeInTheDocument();
   });
 
@@ -473,6 +485,16 @@ describe("ExercisePanel : parcours d'un exercice", () => {
     expect(await screen.findByLabelText(/La vérification moteur n’a pas abouti/)).toBeInTheDocument();
     expect(onAttemptRecorded).not.toHaveBeenCalled();
     expect(recordAdaptiveAttempt).not.toHaveBeenCalled();
+  });
+
+  it("un indice demandé dès qu’un nouveau message apparaît n’est pas effacé", async () => {
+    renderExercise();
+    // The engine fails: the new message and the enabled “Indice” button reach the screen together.
+    await clickAsSoonAsShown(
+      () => (screen.queryByLabelText(/La vérification moteur n’a pas abouti/) ? screen.queryByRole("button", { name: /Indice 0\/3/, hidden: false }) as HTMLButtonElement | null : null),
+      () => play("e2", "e4"),
+    );
+    expect(document.querySelector('[data-mood="hint"]')).not.toBeNull();
   });
 });
 
@@ -712,5 +734,16 @@ describe("ExercisePanel : trouve la réfutation", () => {
     const san = quiz.choices[decoy].text;
     fireEvent.click(screen.getByRole("button", { name: buttonName(decoy) }));
     expect(await screen.findByLabelText(new RegExp(`^Non, pas ${san.replace(/[+]/g, "\+")}\.`))).toBeInTheDocument();
+  });
+
+  it("une réponse donnée dès que la question apparaît n’est pas effacée", async () => {
+    engineResults.push(evaluation(0, ["d1e3"]), evaluation(300, ["b4c3", "f1e2", "e8e7"]));
+    render(<ExercisePanel move={hangs} onClose={vi.fn()} onAttemptRecorded={vi.fn()} />);
+    // The observer first fires once `play` is over: any question asked before the move is already closed.
+    await clickAsSoonAsShown(
+      () => screen.queryByRole("button", { name: buttonName(right) }) as HTMLButtonElement | null,
+      () => play("d1", "c3"),
+    );
+    expect(screen.getByText("À retenir : avant de valider, demande-toi ce qu’il peut prendre.")).toBeInTheDocument();
   });
 });

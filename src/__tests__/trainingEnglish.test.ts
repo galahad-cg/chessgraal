@@ -18,7 +18,7 @@ describe("Entraînement en anglais", () => {
     expect(classificationName("blunder")).toBe("Gaffe");
     expect(yourTurn()).toBe("À toi de jouer.");
     expect(dailyGoalLine(DAILY_GOAL, 3)).toBe("Objectif du jour atteint · 3 jours d'affilée.");
-    expect(dailyGoalLine(DAILY_GOAL - 1, 0)).toBe("Encore 1 position pour l'objectif du jour.");
+    expect(dailyGoalLine(DAILY_GOAL - 1, 0)).toBe("Encore 1 exercice pour l'objectif du jour.");
   });
 
   it("traduit les libellés et l'objectif du jour", () => {
@@ -28,7 +28,7 @@ describe("Entraînement en anglais", () => {
     expect(classificationName("missed-mate")).toBe("Missed mate in one");
     expect(opponentTurn()).toBe("Your opponent is playing…");
     expect(dailyGoalLine(DAILY_GOAL, 1)).toBe("Daily goal reached.");
-    expect(dailyGoalLine(DAILY_GOAL - 3, 2)).toBe("3 more positions to reach the daily goal · 2 days in a row.");
+    expect(dailyGoalLine(DAILY_GOAL - 3, 2)).toBe("3 more exercises to reach the daily goal · 2 days in a row.");
   });
 
   it("reconnaît la ligne de score dans les deux langues", () => {

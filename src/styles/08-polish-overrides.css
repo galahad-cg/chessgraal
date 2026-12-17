@@ -37,8 +37,8 @@
 .danger-button:hover:not(:disabled) {
   background: linear-gradient(180deg, color-mix(in srgb, var(--c-danger-bg-hover) 90%, white), var(--c-danger-bg-hover));
 }
-:is(.primary-button, .secondary-button, .tertiary-button, .danger-button, .library-open, .library-import-button, .file-button) { transition: transform var(--dur-fast) var(--ease-out), background-color var(--dur-base) ease, border-color var(--dur-base) ease, box-shadow var(--dur-base) ease; }
-:is(.primary-button, .secondary-button, .tertiary-button, .danger-button, .library-open, .library-import-button, .file-button):active:not(:disabled) { transform: scale(.97); }
+:is(.primary-button, .secondary-button, .tertiary-button, .danger-button, .library-open, .library-import-button) { transition: transform var(--dur-fast) var(--ease-out), background-color var(--dur-base) ease, border-color var(--dur-base) ease, box-shadow var(--dur-base) ease; }
+:is(.primary-button, .secondary-button, .tertiary-button, .danger-button, .library-open, .library-import-button):active:not(:disabled) { transform: scale(.97); }
 /* Typography: tighter headings (Inter is designed for body text, its large sizes benefit from being tightened); fixed-width digits where they align. */
 :is(h1, h2, h3) { letter-spacing: -.015em; }
 :is(.live-move-cell, .opening-score, .opening-stats, .library-stat, .library-accuracy, .line-nav-counter, .motif-stats, .flaw-stats, .inspector-stat-pair) { font-variant-numeric: tabular-nums; }
@@ -130,15 +130,15 @@
   background: color-mix(in srgb, var(--c-text) 8%, transparent);
   color: var(--c-text);
 }
-:is(.primary-button, .secondary-button, .tertiary-button, .danger-button, .file-button):focus-visible { outline: 2px solid var(--c-acc); outline-offset: 2px; }
-:is(.primary-button, .secondary-button, .tertiary-button, .danger-button, .file-button):disabled { opacity: .45; cursor: not-allowed; box-shadow: none; }
+:is(.primary-button, .secondary-button, .tertiary-button, .danger-button):focus-visible { outline: 2px solid var(--c-acc); outline-offset: 2px; }
+:is(.primary-button, .secondary-button, .tertiary-button, .danger-button):disabled { opacity: .45; cursor: not-allowed; box-shadow: none; }
 /* Touch screen: target of at least 44 px for buttons that have no more specific dense setting. */
 @media (pointer: coarse) {
-  :is(.primary-button, .secondary-button, .tertiary-button, .danger-button, .file-button) { min-height: var(--tap-l); }
+  :is(.primary-button, .secondary-button, .tertiary-button, .danger-button) { min-height: var(--tap-l); }
 }
 /* 44 px touch targets (WCAG 2.5.5) on a touch or narrow screen; desktop density does not change. */
 @media (pointer: coarse), (max-width: 900px) {
-  :is(.inspector-tabs button, .theme-group-body button, .library-open, .search-field-input, .library-filters-trigger, .select-field, .library-menu-trigger, .position-loaded-close, .close-button, .back-bar-button, .library-import-button, .library-month button, .chesscom-fetch input, .position-icon-button) { min-height: var(--tap-l); }
+  :is(.inspector-tabs button, .theme-group-body button, .library-open, .search-field-input, .library-filters-trigger, .select-field, .library-menu-trigger, .position-loaded-close, .close-button, .back-bar-button, .library-import-button, .library-month button, .position-icon-button) { min-height: var(--tap-l); }
   :is(.library-open.is-open, .library-import-button, .position-icon-button, .library-menu-trigger, .position-loaded-close, .close-button, .back-bar-button) { min-width: 44px; }
   .library-check { position: relative; }
   .library-check::before { content: ""; position: absolute; inset: calc((100% - var(--tap-l)) / 2); }
@@ -149,7 +149,7 @@
   :is(.training-home-actions, .training-focus-sessions) > button { min-height: var(--tap-l); }
 }
 /* Primary/secondary buttons with an icon: icon + label centred, at their natural width (:where = zero specificity, any context rule keeps control). */
-:where(.primary-button, .secondary-button, .tertiary-button, .danger-button, .file-button):has(> svg) { display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
+:where(.primary-button, .secondary-button, .tertiary-button, .danger-button):has(> svg) { display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
 /* Very small screens (iPhone SE, 320 px wide or 568 px tall): no label must be truncated (“Training”, “Off-game”). */
 @media (max-width: 340px), (max-height: 600px) {
   .app-tab { font-size: 10px; letter-spacing: -0.01em; }
@@ -157,7 +157,7 @@
 }
 @keyframes step-pulse { 0%, 100% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--c-acc) 55%, transparent); } 50% { box-shadow: 0 0 0 5px transparent; } }
 /* Illumination: display serif (Fraunces) for card titles and key figures; labels, tables and body text stay in Inter. */
-:is(.training-board-empty h2, .library-welcome > strong, .library-title, .live-inspector-heading h3, .training-card-heading h3, .settings-licenses-heading h2, .error-boundary h1) {
+:is(.training-board-empty h2, .library-title, .live-inspector-heading h3, .training-card-heading h3, .settings-licenses-heading h2, .error-boundary h1) {
   font-family: var(--font-display);
   font-weight: 600;
   letter-spacing: -.01em;
@@ -170,7 +170,7 @@
 /* Review: accuracy and summary counters in serif, like the other key figures. */
 :is(.summary-accuracy-row td, .inspector-stat-pair strong) { font-family: var(--font-display); font-weight: 600; }
 /* Import and Settings: card and group titles in serif, text at 13 px minimum (except small screens, already handled above). */
-:is(.pgn-editor-header h3, .import-sources .chesscom-fetch h3, .settings-group-title) { font-family: var(--font-display); font-weight: 600; letter-spacing: 0; }
+:is(.pgn-editor-header h3, .settings-group-title) { font-family: var(--font-display); font-weight: 600; letter-spacing: 0; }
 /* Galahad's bubble = the avatar's badge, same frame (dark outer ring, bevelled hairline light at top left and dark at bottom right, thin dark inner line), in relief: gradient steel plate, bevelled hairline (light at top left, dark at bottom right), halo in the verdict's colour. In a light theme, the same drawing in warm paper. Asleep too (same frame, dimmer halo): the bubble must not look like another object than the avatar. Last in the sheet: it goes in front of the flat colours of 06 and 01. */
 :root .coach-message:not(.plain) {
   --rim-hi: color-mix(in srgb, var(--c-surf) 22%, #b3b6ba); --rim-mid: color-mix(in srgb, var(--c-surf) 30%, #5c6064); --rim-lo: color-mix(in srgb, var(--c-surf) 20%, #050505);

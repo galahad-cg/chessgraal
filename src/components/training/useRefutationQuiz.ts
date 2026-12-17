@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import { refutationQuestion, type OpponentChoice } from "../../lib/hints";
 import { L } from "../../lib/hints/core";
 import { recordThreatAnswer } from "../../lib/threatReading";
@@ -16,15 +16,16 @@ export function useRefutationQuiz({ wrong, fen, message, enabled = true }: { wro
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [wrong],
   );
-  const [answer, setAnswer] = useState<{ choice: OpponentChoice; message: string } | null>(null);
-  useEffect(() => { setAnswer(null); }, [wrong]);
+  // An answer belongs to its refusal: not forgotten in an effect, which could wipe one given as soon as the question appeared.
+  const [given, setGiven] = useState<{ choice: OpponentChoice; message: string; wrong: WrongAttempt | null } | null>(null);
+  const answer = given && given.wrong === wrong ? given : null;
   const asking = quiz !== null && answer === null;
   // The answer's verdict and the rule apply only to the refusal message (not to the steps of the line opened afterwards).
   const answered = answer && answer.message === message ? answer.choice : null;
   return {
     quiz,
     asking,
-    answerQuiz: (choice: OpponentChoice) => { recordThreatAnswer("refutation", choice.correct); setAnswer({ choice, message }); },
+    answerQuiz: (choice: OpponentChoice) => { recordThreatAnswer("refutation", choice.correct); setGiven({ choice, message, wrong }); },
     quizPrefix: !answered || answered.correct ? null
       : answered.uci ? L(`Non, pas ${answered.text}.`, `No, not ${answered.text}.`) : L("Non, c’est l’un des trois autres.", "No, it is one of the other three."),
     quizRule: answered ? quiz?.rule ?? null : null,

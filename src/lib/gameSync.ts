@@ -48,7 +48,7 @@ function saveSyncAccounts(accounts: SyncAccount[]): void {
   }
 }
 
-/** Remembers the account (one per site) after a successful import up to the day `syncedUntil`. */
+/** Remembers the account (one per site) after a successful import up to the day `syncedUntil`. It goes last: the import screen opens on the last one's site. */
 export function rememberSyncAccount(site: SyncSite, username: string, syncedUntil: string): void {
   const name = username.trim();
   if (!name) return;
