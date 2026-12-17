@@ -11,8 +11,8 @@ describe("bilan de fin de séance en fenêtre", () => {
   it("affiche le bilan et se ferme par le bouton, Échap ou le fond", () => {
     const onClose = vi.fn();
     render(<SessionSummaryDialog record={record} onClose={onClose}><button type="button">Rejouer</button></SessionSummaryDialog>);
-    expect(screen.getByRole("dialog", { name: "Séance terminée, tu progresses !" })).toBeTruthy();
-    expect(screen.getByText(/2\/2 positions parcourues · 46 s/)).toBeTruthy();
+    expect(screen.getByRole("dialog", { name: "Tu progresses !" })).toBeTruthy();
+    expect(screen.getByText(/2\/2 exercices · 46 s/)).toBeTruthy();
     expect(screen.getByRole("button", { name: "Rejouer" })).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "Fermer le bilan" }));
     fireEvent.keyDown(window, { key: "Escape" });
@@ -23,14 +23,14 @@ describe("bilan de fin de séance en fenêtre", () => {
   it("problème du jour : le résultat du problème, sans jauge ni bilan de séance", () => {
     const { rerender } = render(<SessionSummaryDialog record={record} daily={{ solved: true }} onClose={() => {}} />);
     expect(screen.getByRole("dialog", { name: "Réussi !" })).toBeTruthy();
-    expect(screen.queryByText(/SESSION TERMINÉE/)).toBeNull();
+    expect(screen.queryByText(/SÉANCE TERMINÉE/)).toBeNull();
     rerender(<SessionSummaryDialog record={record} daily={{ solved: false }} onClose={() => {}} />);
     expect(screen.getByRole("dialog", { name: "Raté aujourd’hui" })).toBeTruthy();
   });
 
   it("ne félicite que si la séance est réussie", () => {
-    expect(sessionTitle({ attempts: 2, successes: 0 })).toBe("Séance difficile, on y retourne !");
-    expect(sessionTitle({ attempts: 3, successes: 2 })).toBe("Séance terminée, tu progresses !");
-    expect(sessionTitle({ attempts: 3, successes: 3 })).toBe("Bravo, belle séance !");
+    expect(sessionTitle({ attempts: 2, successes: 0 })).toBe("Difficile, on y retourne !");
+    expect(sessionTitle({ attempts: 3, successes: 2 })).toBe("Tu progresses !");
+    expect(sessionTitle({ attempts: 3, successes: 3 })).toBe("Bravo, bien joué !");
   });
 });
