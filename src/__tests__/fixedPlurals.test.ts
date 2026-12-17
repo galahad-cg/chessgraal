@@ -13,8 +13,8 @@ const NOUNS = [
   "threats", "times", "traps", "tries", "variantes", "variations", "victoires", "weeks", "wins", "years",
 ].join("|");
 
-/** A value (`${…}`, `{name}` or a bold figure in JSX), then such a noun, possibly after one word (“grosses erreurs”). */
-const FIXED_PLURAL = new RegExp(`(?:\\$\\{[^{}]*\\}|\\{[\\w.]+\\}|</(?:b|strong)>)[ \\u00a0\\u202f](?:[\\p{L}-]+ )?(?:${NOUNS})(?![\\p{L}(=-])`, "gu");
+/** A value (`${…}`, `{name}` or a bold figure in JSX), then such a noun, possibly after one word (“grosses erreurs”) or in its own `{L(…)}`. */
+const FIXED_PLURAL = new RegExp(`(?:\\$\\{[^{}]*\\}|\\{[\\w.]+\\}|</(?:b|strong)>)[ \\u00a0\\u202f](?:\\{L\\(["'\`])?(?:[\\p{L}-]+ )?(?:${NOUNS})(?![\\p{L}(=-])`, "gu");
 
 /** Places that may keep a fixed plural, by file and dictionary key (or by the text found). */
 const because = (why: string, places: string[]) => Object.fromEntries(places.map((place) => [place, why]));
@@ -43,6 +43,7 @@ const NEVER_ONE: Record<string, string> = {
     "src/components/training/TimedPuzzles.tsx ${TIMED_MAX_ERRORS} erreurs",
     "src/components/training/TimedPuzzles.tsx ${TIMED_MAX_ERRORS} mistakes",
     "src/components/training/TrainingProgressPanel.tsx {DAILY_GOAL} positions",
+    "src/components/training/TrainingProgressPanel.tsx {WEEKLY_GOAL} {L(\"positions",
     "src/components/training/TrainingShortcuts.tsx ${DRILL_ROUNDS} manches",
     "src/components/training/TrainingShortcuts.tsx ${DRILL_ROUNDS} rounds",
     "src/lib/diagnostic.ts ${MIN_GAMES_FOR_DIAGNOSIS} parties",
@@ -101,6 +102,7 @@ describe("counts written with a fixed plural", () => {
     expect(fixedPlurals("L(`Mat en ${moves} coups`, `Mate in ${moves} moves`)")).toEqual(["${moves} coups", "${moves} moves"]);
     expect(fixedPlurals('"stat.games": "{games} analysed games",')).toEqual(["{games} analysed games"]);
     expect(fixedPlurals("<strong>{count}</strong> parties")).toEqual(["</strong> parties"]);
+    expect(fixedPlurals("{moves} {L('coups', 'moves')}")).toEqual(["{moves} {L('coups"]);
     expect(fixedPlurals("`${count} coup(s), ${other} grosse(s) erreur(s)`")).toEqual([]);
     expect(fixedPlurals("<Board squares={squares} pieces={pieces} />")).toEqual([]);
   });

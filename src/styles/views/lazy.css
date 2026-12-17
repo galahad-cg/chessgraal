@@ -1236,7 +1236,8 @@ details.settings-column[open] { padding-bottom: 8px; }
 /* Accordion: a single open group (`name` attribute), opening and closing slide in height (recent Chromium; otherwise instant toggle). */
 details.settings-column { interpolate-size: allow-keywords; transition: padding-bottom .25s ease; }
 details.settings-column:not([open]) { padding-bottom: 0; }
-details.settings-column::details-content { block-size: 0; overflow: clip; transition: block-size .25s ease, content-visibility .25s allow-discrete; }
+/* Clipped on the height only (the slide): a field spans the full width, its focus ring draws past the sides. */
+details.settings-column::details-content { block-size: 0; overflow-x: visible; overflow-y: clip; transition: block-size .25s ease, content-visibility .25s allow-discrete; }
 details.settings-column[open]::details-content { block-size: auto; }
 @media (prefers-reduced-motion: reduce) { details.settings-column, details.settings-column::details-content { transition: none; } }
 /* “Analyse a position” view: piece palette and editing options. */

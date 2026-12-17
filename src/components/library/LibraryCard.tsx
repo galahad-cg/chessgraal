@@ -116,7 +116,7 @@ export const LibraryCard = memo(function LibraryCard({ game, summary, analyzed, 
           <span className="library-meta-result">{outcomeLabel(summary.outcome)}</span>
           <span>{dayLabel(game.date, fullDate)}</span>
           {summary.cadence ? <span className="library-meta-extra">{summary.cadence}</span> : null}
-          {summary.moves ? <span className="library-meta-extra">{summary.moves} {L('coups', 'moves')}</span> : null}
+          {summary.moves ? <span className="library-meta-extra">{L(`${summary.moves} coup(s)`, `${summary.moves} move(s)`)}</span> : null}
           {summary.ending ? <span>{summary.ending}</span> : null}
           {shallowDepth !== null ? <span className="is-shallow" title={L(`Analysée à la profondeur ${shallowDepth}, moins que ton réglage actuel (${currentDepth}) : les gaffes peuvent être moins fiables`, `Analysed at depth ${shallowDepth}, below your current setting (${currentDepth}): blunders may be less reliable`)}>{L('Prof.', 'Depth')} {shallowDepth}</span> : null}
           {notes ? <span className="is-noted" title={L('Tes notes sur cette partie', 'Your notes on this game')}>✎ {notes} {notes > 1 ? L('notes', 'notes') : L('note', 'note')}</span> : null}

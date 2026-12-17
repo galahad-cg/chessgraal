@@ -120,7 +120,7 @@ export default function App() {
   const [backTitle, setBackTitle] = useState<HTMLDivElement | null>(null);
   // Settings open as an overlay over the current page (close: cross, click outside or Escape).
   const [settingsOpen, setSettingsOpen] = useState(false);
-  /** Settings opened from “Régler mon pseudo”: the username field is highlighted. */
+  /** Settings opened from “Indiquer mon pseudo”: the username field is highlighted. */
   const [highlightPlayer, setHighlightPlayer] = useState(false);
   /** The Settings drawer is closing: the tab is already no longer selected. */
   const [settingsClosing, setSettingsClosing] = useState(false);

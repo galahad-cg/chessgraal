@@ -166,7 +166,7 @@ export const fr = {
   "library.resultWhiteWins": "Victoire des Blancs",
   "library.resultBlackWins": "Victoire des Noirs",
   "library.resultUnfinished": "Non terminées",
-  "library.setPlayer": "Régler mon pseudo pour filtrer victoires et défaites",
+  "library.setPlayer": "Indiquer mon pseudo pour voir mes victoires et défaites",
   "library.sortLabel": "Trier les parties",
   "library.sortNewest": "Plus récentes",
   "library.sortOldest": "Plus anciennes",
