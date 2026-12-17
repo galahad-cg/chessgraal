@@ -25,7 +25,7 @@ export function StreakHeading({ week, dayPositions, streak }: { week: WeekDay[];
         </li>;
       })}
     </ol>
-    <h2>{streak ? L(`${streak} jour(s) d’affilée`, `${streak} day(s) in a row`) : L("Lance ta série", "Start your streak")}</h2>
+    <h2>{streak > 1 ? L(`${streak} jours d’affilée`, `${streak} days in a row`) : streak ? L("Série lancée", "Streak started") : L("Lance ta série", "Start your streak")}</h2>
     <p role="status">{todayLine} · {weekPositions} / {WEEKLY_GOAL} {L("cette semaine", "this week")}</p>
   </>;
 }
