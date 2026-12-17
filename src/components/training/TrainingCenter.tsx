@@ -159,6 +159,8 @@ function TrainingCenter({ active = true, sessionRequest = null, onOpenGame, onBa
   /** Duration already accumulated before the resume, and start of the current stretch: the pause does not count in the duration. */
   const priorSeconds = useRef(0);
   const segmentStart = useRef(Date.now());
+  /** Index of the last exercise answered in the session: resuming starts after it, with or without “Next”. */
+  const answeredIndex = useRef<number | null>(null);
   const { t, language } = useI18n();
   // Interrupted session: saved at every exercise (leaving, changing tab or closing the app does not lose it), resumed from the home page.
   const [paused, setPaused] = useState(loadPausedSession);
@@ -173,7 +175,8 @@ function TrainingCenter({ active = true, sessionRequest = null, onOpenGame, onBa
   useEffect(() => {
     if (!sessionActive) { setPaused(loadPausedSession()); setWorkshops(loadWorkshops()); return; }
     const seconds = priorSeconds.current + Math.max(0, Math.round((Date.now() - segmentStart.current) / 1000));
-    const common = { index: sessionIndex, offset: sessionOffset, startedAt: sessionStartedAt, id: sessionId, progress: sessionProgress, seconds };
+    const done = answeredIndex.current === sessionIndex ? 1 : 0;
+    const common = { index: sessionIndex + done, offset: sessionOffset, startedAt: sessionStartedAt, id: sessionId, progress: { ...sessionProgress, completed: sessionProgress.completed + done }, seconds };
     if (sessionName) Object.assign(common, { name: sessionName });
     if (workshopKind) { savePausedWorkshop({ ...common, kind: workshopKind, moves: sessionItems.map((item) => item.move as ReviewMove) }); return; }
     // The problem of the day and the repertoire are not in the mistakes queue: they are not resumed.
@@ -329,6 +332,7 @@ function TrainingCenter({ active = true, sessionRequest = null, onOpenGame, onBa
     setSessionId(resume?.id ?? `${Date.parse(startedAt)}-${Math.random().toString(36).slice(2, 8)}`);
     priorSeconds.current = resume?.seconds ?? 0; segmentStart.current = Date.now();
     lastAnswerAt.current = null;
+    answeredIndex.current = null;
     setSessionStartedAt(resume?.startedAt ?? startedAt); setSessionActive(true); setSessionDaily(false); setSessionBank(false); setWorkshopKind(null); setSessionFinished(null); setSelected(null);
     setSessionName(resume?.name ?? null);
     showExercise();
@@ -469,11 +473,17 @@ function TrainingCenter({ active = true, sessionRequest = null, onOpenGame, onBa
   // Each answer is saved at once: it counts for the day even if the session is quit, or the app closed.
   function recordAnswer(accepted: boolean, firstTry?: boolean) {
     lastAnswerAt.current = Date.now();
+    answeredIndex.current = sessionIndex;
     const next = { ...sessionProgress, attempts: sessionProgress.attempts + 1, successes: sessionProgress.successes + (accepted ? 1 : 0), held: sessionProgress.held + (firstTry ? 1 : 0) };
     setSessionProgress(next);
     persistSession("abandoned", next.completed + 1, next);
   }
-  function quitSession() { setDetour(null); setSessionActive(false); setSessionItems([]); refresh(); }
+  function quitSession() {
+    setDetour(null);
+    // Leaving after answering the last exercise ends the session: there is nothing left to resume.
+    if (answeredIndex.current === sessionIndex && sessionIndex + 1 >= sessionItems.length) { closeSessionExercise(); return; }
+    setSessionActive(false); setSessionItems([]); refresh();
+  }
 
   /** Same three zones as the workshops: what is worked on, one detail that gives nothing away, and the count (session strip). */
   function sessionHeading() {
@@ -606,7 +616,7 @@ function TrainingCenter({ active = true, sessionRequest = null, onOpenGame, onBa
     const total = "moves" in session ? session.moves.length : session.keys.length;
     const done = session.offset ?? 0;
     return <div className="training-home-actions">
-      <button type="button" className={className} title={`${L("Reprendre la session", "Resume the session")} · ${L(`${leftIn(slot)} position(s) restante(s)`, `${leftIn(slot)} position(s) left`)}`} onClick={slot === "games" ? resumeSession : () => resumeWorkshop(slot)}><Play size={16} aria-hidden="true" />{label} · {done + session.index + 1}/{done + total}</button>
+      <button type="button" className={className} title={`${L("Reprendre la séance", "Resume the session")} · ${L(`${leftIn(slot)} position(s) restante(s)`, `${leftIn(slot)} position(s) left`)}`} onClick={slot === "games" ? resumeSession : () => resumeWorkshop(slot)}><Play size={16} aria-hidden="true" />{label} · {done + session.index + 1}/{done + total}</button>
       <button type="button" className="tertiary-button" onClick={() => setConfirmAbandon(slot)}>{t("training.abandon")}</button>
     </div>;
   }
@@ -747,7 +757,7 @@ function TrainingCenter({ active = true, sessionRequest = null, onOpenGame, onBa
                   </> : <>
                   <span className="review-eyebrow">{fromGames ? L("MON JEU", "MY GAME") : L("ATELIERS", "WORKSHOPS")}</span>
                   <h2>{wrongPseudo ? L("Pseudo introuvable", "Username not found") : needsPseudo ? L("Qui es-tu dans tes parties ?", "Who are you in your games?") : needsGames ? L("Aucune partie analysée", "No analysed game") : fromGames ? L("Par quoi commencer ?", "Where to start?") : L("Choisis un exercice", "Choose an exercise")}</h2>
-                  <p>{wrongPseudo ? wrongPseudoExplanation() : needsPseudo ? L("Ton pseudo permet d’attribuer les erreurs à ton camp : elles deviennent alors des exercices.", "Your username lets us attribute the mistakes to your side: they then become exercises.") : needsGames ? gamesExplanation() : fromGames ? (pausedItems.length > 0 ? L("Reprends ta session en pause ou choisis un autre entraînement.", "Resume your paused session or pick another workout.") : L("Lance une session sur tes erreurs ou choisis un autre entraînement.", "Start a session on your mistakes or pick another workout.")) : L("Ces exercices ne dépendent pas de tes parties.", "These exercises do not depend on your games.")}</p>
+                  <p>{wrongPseudo ? wrongPseudoExplanation() : needsPseudo ? L("Ton pseudo permet d’attribuer les erreurs à ton camp : elles deviennent alors des exercices.", "Your username lets us attribute the mistakes to your side: they then become exercises.") : needsGames ? gamesExplanation() : fromGames ? (pausedItems.length > 0 ? L("Reprends ta séance en pause ou choisis un autre entraînement.", "Resume your paused session or pick another workout.") : L("Lance une séance sur tes erreurs ou choisis un autre entraînement.", "Start a session on your mistakes or pick another workout.")) : L("Ces exercices ne dépendent pas de tes parties.", "These exercises do not depend on your games.")}</p>
                   {!fromGames && <p className="training-daily-line" role="status">{dailyGoalLine(dayPositions, streak)}</p>}
                   </>}
                   {fromGames ? (needsPseudo || needsGames ? firstStepActions() : homeActions()) : atelierActions()}

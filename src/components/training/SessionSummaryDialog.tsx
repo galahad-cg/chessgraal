@@ -7,10 +7,10 @@ import CloseButton from "../CloseButton";
 import SessionCelebration from "./SessionCelebration";
 import { formatDuration, type SessionRecord } from "./trainingSessions";
 
-/** The title follows the result: we do not congratulate a session in which nothing succeeded. */
+/** The eyebrow above already says the session is over: the title only follows the result, and does not congratulate when nothing succeeded. */
 export function sessionTitle({ attempts, successes }: Pick<SessionRecord, "attempts" | "successes">): string {
-  if (successes === 0) return L("Séance difficile, on y retourne !", "A tough session, let’s go back at it!");
-  return successes / Math.max(1, attempts) >= 0.7 ? L("Bravo, belle séance !", "Well done, a great session!") : L("Séance terminée, tu progresses !", "Session finished, you’re making progress!");
+  if (successes === 0) return L("Difficile, on y retourne !", "A tough one, let’s go back at it!");
+  return successes / Math.max(1, attempts) >= 0.7 ? L("Bravo, bien joué !", "Well done, nicely played!") : L("Tu progresses !", "You’re making progress!");
 }
 
 /** End-of-session summary in an overlaid window: once closed, the page underneath is exactly the one from before. */
@@ -43,10 +43,10 @@ export default function SessionSummaryDialog({ record, daily, closeX = true, onC
           <p>{daily.solved ? L(`Résolu en ${formatDuration(record.durationSeconds)}.`, `Solved in ${formatDuration(record.durationSeconds)}.`) : L("Il reviendra en révision.", "It will come back for review.")}</p>
         </> : <>
           <SessionCelebration attempts={record.attempts} successes={record.successes} />
-          <span className="review-eyebrow">{L("SESSION TERMINÉE", "SESSION FINISHED")}</span>
+          <span className="review-eyebrow">{L("SÉANCE TERMINÉE", "SESSION FINISHED")}</span>
           <h2 id="session-summary-title">{sessionTitle(record)}</h2>
           {/* The gauge already says the success: here only the path. */}
-          <p>{L(`${record.completed}/${record.planned} position(s) parcourue(s) · ${formatDuration(record.durationSeconds)}`, `${record.completed}/${record.planned} position(s) covered · ${formatDuration(record.durationSeconds)}`)}</p>
+          <p>{L(`${record.completed}/${record.planned} exercice(s) · ${formatDuration(record.durationSeconds)}`, `${record.completed}/${record.planned} exercise(s) · ${formatDuration(record.durationSeconds)}`)}</p>
         </>}
         {children}
       </div>
