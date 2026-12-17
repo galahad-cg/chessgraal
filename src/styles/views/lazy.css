@@ -340,10 +340,14 @@ body.arrow-dragging [data-piece][style*="grabbing"] { opacity: 0 !important; }
 .training-progress-card { padding:20px 22px; margin:0 0 18px; border:1px solid var(--app-border); border-radius:var(--app-radius-lg); background:var(--app-surface); }
 .training-goal-track { height:10px; overflow:hidden; background:var(--app-surface-2); border-radius: var(--radius-pill); }
 .training-goal-track i { display:block; height:100%; background:var(--app-green); border-radius: var(--radius-pill); transition:width .2s ease; }
-.training-week-streak { display:block; margin:0 0 12px; color:var(--c-text); font-family:var(--font-display); font-size: var(--fs-2xl); font-weight:600; }
+.training-progress-panel .training-week-streak { display:flex; flex-wrap:wrap; align-items:baseline; justify-content:space-between; gap:4px 12px; margin:0 0 12px; color:var(--c-text); line-height:1.2; }
+.training-week-streak b, .training-week-start { font-family:var(--font-display); font-size: var(--fs-2xl); font-weight:600; line-height:1.2; }
+.training-week-streak > span { color:var(--c-mut); }
+.training-week-streak b { color:var(--c-text); }
 .training-week-days { display:grid; grid-template-columns:repeat(7,minmax(0,1fr)); gap:4px; margin:0 0 12px; padding:0; list-style:none; color:var(--c-mut); font-size: var(--fs-s); }
 .training-week-days li { position:relative; display:grid; justify-items:center; gap:6px; }
-.training-week-dot { display:grid; place-items:center; width:30px; height:30px; border:2px solid var(--app-border); border-radius:50%; font-weight:700; }
+.training-week-dot { display:grid; place-items:center; width:30px; height:30px; border:2px solid var(--app-border); border-radius:50%; }
+.training-week-dot i { width:8px; height:8px; border-radius:50%; background:currentColor; }
 .training-week-days .is-ahead .training-week-dot { border-style:dashed; }
 .training-week-days .is-started .training-week-dot { border-color:var(--app-green); color:var(--app-green-text); }
 .training-week-days .is-reached .training-week-dot { border-color:var(--app-green); background:var(--app-green); color:var(--c-on-acc); }

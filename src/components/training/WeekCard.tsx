@@ -10,7 +10,12 @@ export default function WeekCard({ week, dayPositions, streak }: { week: WeekDay
   const reached = dayPositions >= DAILY_GOAL;
   const weekPositions = week.reduce((sum, day) => sum + day.positions, 0);
   return <section className="training-progress-card training-week-card" aria-label={L("Semaine", "Week")}>
-    <strong className="training-week-streak">{streak ? `${streak} ${streak === 1 ? L("jour", "day") : L("jours", "days")} ${L("d’affilée", "in a row")}` : L("Lance ta série", "Start your streak")}</strong>
+    <p className="training-week-streak">
+      {streak ? <>
+        <strong>{L("Série en cours", "Current streak")}</strong>
+        <span><b>{streak}</b> {streak === 1 ? L("jour", "day") : L("jours", "days")}</span>
+      </> : <strong className="training-week-start">{L("Lance ta série", "Start your streak")}</strong>}
+    </p>
     <ol className="training-week-days">
       {week.map((day) => {
         const key = dayKey(day.date);
@@ -18,7 +23,7 @@ export default function WeekCard({ week, dayPositions, streak }: { week: WeekDay
         const name = weekdayName(day.date);
         const state = done ? L("objectif atteint", "goal reached") : day.positions ? `${day.positions} / ${DAILY_GOAL} positions` : L("aucune position", "no position");
         return <li key={key} className={done ? "is-reached" : day.practised ? "is-started" : key > today ? "is-ahead" : undefined} aria-current={key === today ? "date" : undefined}>
-          <span className="training-week-dot" aria-hidden="true">{done ? <Check size={16} strokeWidth={3} /> : day.positions || null}</span>
+          <span className="training-week-dot" aria-hidden="true">{done ? <Check size={16} strokeWidth={3} /> : day.practised ? <i /> : null}</span>
           <span aria-hidden="true">{name.charAt(0).toUpperCase()}</span>
           <span className="sr-only">{`${name}${L(" : ", ": ")}${state}`}</span>
         </li>;
