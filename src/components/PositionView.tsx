@@ -68,7 +68,7 @@ const session = positionSession;
 
 /** Editor and Stockfish analysis of an isolated position: pieces placed by hand or pasted FEN, three best variations. */
 export default function PositionView({ depth, playBoardSound }: PositionViewProps) {
-  const { pieceTheme, bestLines, opponentMoves: commentsOpponent } = useSettings();
+  const { pieceTheme, bestLines, opponentMoves: commentsOpponent, showArrows } = useSettings();
   const { t, language } = useI18n();
   const [text, setText] = useState(session.text);
   const [flipped, setFlipped] = useState(session.flipped);
@@ -176,9 +176,11 @@ export default function PositionView({ depth, playBoardSound }: PositionViewProp
     () => (analysing && fen && !inVariant ? candidates.lines.slice(0, Math.min(bestLines, candidates.extraFrom)).flatMap((line, rank) => (line.pv[0] ? [{ uci: line.pv[0], rank }] : [])) : []),
     [analysing, fen, inVariant, candidates.lines, candidates.extraFrom, bestLines],
   );
-  // Hovering a variation card always shows its first move, including a line beyond the arrows' count.
+  // “Arrows” turned off: none of the engine's arrows is drawn, as in the Review.
+  const listedArrows = showArrows ? rootArrows : [];
+  // Hovering a variation card always shows its first move, including with the arrows turned off or a line beyond their count.
   const hoveredUci = candidates.hovered !== null && !inVariant && analysing ? candidates.lines[candidates.hovered]?.pv[0] : undefined;
-  const hoverArrow = hoveredUci && candidates.hovered !== null && !rootArrows.some((arrow) => arrow.uci === hoveredUci) ? { uci: hoveredUci, rank: candidates.hovered } : null;
+  const hoverArrow = hoveredUci && candidates.hovered !== null && !listedArrows.some((arrow) => arrow.uci === hoveredUci) ? { uci: hoveredUci, rank: candidates.hovered } : null;
   const variantTotal = candidates.selectedLine?.pv.length ?? 0;
   const leaveVariant = () => candidates.exitLine();
   // Side to move at the start of the variations: its arrows have its colour (ARROW_COLORS, as in the Review), the opponent's replies have the other.
@@ -429,17 +431,29 @@ export default function PositionView({ depth, playBoardSound }: PositionViewProp
     setPasting(null);
   };
 
+  // Where “Restart” goes: the open catalogue position, the one opened from another screen (the moves that led to it stay), otherwise the first of the line played.
+  const opened = session.lead;
+  const fromOpened = !loaded && opened.length > 0 && opened.every((past, index) => moveLine[index] && fenPositionKey(moveLine[index]) === fenPositionKey(past));
+  const restartFen = fromOpened ? opened[opened.length - 1] : loaded?.fen ?? moveLine[0];
+  const restartHistory = fromOpened ? opened.slice(0, -1) : [];
+  const canRestart = inVariant || redo.length > 0 || history.length !== restartHistory.length || Boolean(restartFen && fen && fenPositionKey(restartFen) !== fenPositionKey(fen));
   const restart = () => {
     candidates.exitLine();
-    const opened = session.lead;
-    const fromOpened = !loaded && opened.length > 0 && opened.every((past, index) => moveLine[index] && fenPositionKey(moveLine[index]) === fenPositionKey(past));
-    const start = fromOpened ? opened[opened.length - 1] : loaded?.fen ?? moveLine[0];
-    if (start) setText(start);
-    setHistory(fromOpened ? opened.slice(0, -1) : []);
+    if (restartFen) setText(restartFen);
+    setHistory(restartHistory);
     setRedo({ at: "", fens: [] });
   };
+  /** “Starting position” in exploration: a fresh line on the initial position, whatever was open. */
+  const startOver = () => {
+    candidates.exitLine();
+    Object.assign(session, { lead: [] });
+    setLoadedId(null);
+    setHistory([]);
+    setRedo({ at: "", fens: [] });
+    setText(START_FEN);
+  };
 
-  /** Menu of the play bar (analysis, Galahad, Restart, Flip), the same under “Previous / Next” and under the variation navigation. */
+  /** Menu of the play bar (analysis, Galahad, Restart, Starting position, Flip), the same under “Previous / Next” and under the variation navigation. */
   const menu = <PopupMenu className="position-menu" triggerClassName="position-icon-button" icon={<MoreHorizontal size={18} aria-hidden="true" />} label="Menu" title={t("position.menuTitle")}>{(closeMenu) => <>
     <label className="popup-menu-item">
       <input type="checkbox" className="switch" checked={analysisOn} onChange={(event) => setAnalysing(event.target.checked)} />
@@ -449,8 +463,9 @@ export default function PositionView({ depth, playBoardSound }: PositionViewProp
       <input type="checkbox" className="switch" checked={galahad && analysisOn} onChange={(event) => setGalahad(event.target.checked)} />
       {t("position.galahad")}
     </label>
-    {/* Return to the starting position: the open catalogue one, the one opened from another screen (the moves that led to it stay), otherwise the first of the line played (undone moves included, erased). */}
-    <button type="button" className="popup-menu-item" onClick={() => { restart(); closeMenu(); }}><RotateCcw size={16} aria-hidden="true" />{t("position.restart")}</button>
+    {/* Back to where the line began (see `restartFen`), undone moves erased: greyed when already there. */}
+    <button type="button" className="popup-menu-item" disabled={!canRestart} onClick={() => { restart(); closeMenu(); }}><RotateCcw size={16} aria-hidden="true" />{t("position.restart")}</button>
+    <button type="button" className="popup-menu-item" onClick={() => { startOver(); closeMenu(); }}><Crown size={16} aria-hidden="true" />{t("position.startPosition")}</button>
     <button type="button" className="popup-menu-item" onClick={() => { setFlipped((value) => !value); closeMenu(); }}><FlipHorizontal2 size={16} aria-hidden="true" />{t("position.flip")}</button>
     <button type="button" className="popup-menu-item" onClick={() => copyToClipboard("pgn", closeMenu)}>{copied === "pgn" ? <Check size={16} aria-hidden="true" /> : <Copy size={16} aria-hidden="true" />}{copied === "pgn" ? t("position.copied") : t("position.copyLine")}</button>
     <button type="button" className="popup-menu-item" onClick={() => { setPasting(""); closeMenu(); }}><ClipboardPaste size={16} aria-hidden="true" />{t("position.pasteLine")}</button>
@@ -556,11 +571,11 @@ export default function PositionView({ depth, playBoardSound }: PositionViewProp
           board={
             <>
               <Chessboard />
-              {rootArrows.length > 0 && <BestMovesArrows orientation={orientation} highlightedRank={candidates.hovered} color={ARROW_COLORS[rootSide]} arrows={rootArrows} />}
+              {listedArrows.length > 0 && <BestMovesArrows orientation={orientation} highlightedRank={candidates.hovered} color={ARROW_COLORS[rootSide]} arrows={listedArrows} />}
               {hoverArrow && <BestMovesArrows orientation={orientation} highlightedRank={hoverArrow.rank} color={ARROW_COLORS[rootSide]} arrows={[hoverArrow]} />}
-              {lineArrow && <BestMovesArrows orientation={orientation} highlightedRank={null} color={ARROW_COLORS[lineArrow.side]} arrows={[{ uci: lineArrow.uci, rank: 0 }]} />}
-              {lineEndMoves.length > 0 && <BestMovesArrows orientation={orientation} highlightedRank={null} color={ARROW_COLORS[lineEndSide]} arrows={lineEndMoves.map((uci, rank) => ({ uci, rank }))} />}
-              {coachInfo?.moveUci && rootArrows.length === 0 && !inVariant &&<BestMovesArrows orientation={orientation} highlightedRank={null} color={ARROW_COLORS[rootSide]} arrows={[{ uci: coachInfo.moveUci, rank: 0 }]} />}
+              {showArrows && lineArrow && <BestMovesArrows orientation={orientation} highlightedRank={null} color={ARROW_COLORS[lineArrow.side]} arrows={[{ uci: lineArrow.uci, rank: 0 }]} />}
+              {showArrows && lineEndMoves.length > 0 && <BestMovesArrows orientation={orientation} highlightedRank={null} color={ARROW_COLORS[lineEndSide]} arrows={lineEndMoves.map((uci, rank) => ({ uci, rank }))} />}
+              {showArrows && coachInfo?.moveUci && rootArrows.length === 0 && !inVariant && <BestMovesArrows orientation={orientation} highlightedRank={null} color={ARROW_COLORS[rootSide]} arrows={[{ uci: coachInfo.moveUci, rank: 0 }]} />}
               {!matedKing && coachInfo?.verdict && coachInfo.verdictUci && <VerdictBadge square={coachInfo.verdictUci.slice(2, 4)} orientation={orientation} classification={displayClassification({ classification: coachInfo.verdict }, boardPly <= theoryPlies)} />}
               {matedKing && <VerdictBadge square={matedKing} orientation={orientation} classification="checkmate" />}
               {input.pendingPromotion && (

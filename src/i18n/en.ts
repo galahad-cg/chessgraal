@@ -114,7 +114,7 @@ export const en: Record<MessageKey, string> = {
   "settings.arrows": "Arrows",
   "settings.lastMove": "Highlight last move",
   "settings.lastMoveHint": "Colours the departure and arrival squares of the last move played.",
-  "settings.arrowsHint": "Draws the best move, the threat and the opponent's reply on the board. Turned off, the answers are written instead of drawn, and only the arrow of a hovered variation stays visible. Your own arrows stay free.",
+  "settings.arrowsHint": "One arrow per Stockfish line, the thickest for the best. In red, the opponent’s threat.",
   "settings.evalBar": "Evaluation bar",
   "settings.hideMoves": "Hide moves",
   "settings.hideMovesHint": "In the Review, hides the next moves and the verdicts: you find each move yourself.",
