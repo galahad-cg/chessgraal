@@ -1,4 +1,5 @@
-// Generates the installable app's PNG icons (public/icons) and public/favicon.ico from public/favicon-sienne.svg.
+// Generates the installable app's PNG icons (public/icons) and public/favicon.ico from public/favicon-sienne.svg
+// (public/tab-sienne.svg for the icons a computer shows: the knight alone, no tile, as in the browser tab).
 // To rerun if the favicon changes: node scripts/make-icons.mjs (Playwright's Chromium required).
 import { chromium } from "playwright";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
@@ -46,4 +47,11 @@ sizes.forEach((size, i) => {
   offset += images[i].length;
 });
 await writeFile("public/favicon.ico", Buffer.concat([header, ...images]));
+// The manifest's “any” icons, taken by a computer for its taskbar and menus: transparent, the knight fills the square.
+const knight = await readFile("public/tab-sienne.svg");
+for (const size of [192, 512]) {
+  await page.setViewportSize({ width: size, height: size });
+  await page.setContent(`<body style="margin:0"><img src="data:image/svg+xml;base64,${knight.toString("base64")}" style="display:block;width:${size}px;height:${size}px"></body>`);
+  await writeFile(`public/icons/app-${size}.png`, await page.screenshot({ type: "png", omitBackground: true }));
+}
 await browser.close();
