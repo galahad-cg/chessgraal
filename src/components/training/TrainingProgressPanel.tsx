@@ -8,8 +8,8 @@ import { useI18n } from "../../hooks/useI18n";
 import AccuracyTrend from "./AccuracyTrend";
 import WeekCard from "./WeekCard";
 
-/** “Progrès” tab of the Bilan: attempts, goals, streak, weak point no. 1 and the accuracy curve. */
-export default function TrainingProgressPanel({ stats, rate, dueCount, level, dayPositions, week, streak, topWeakness, topWeaknessCount, sessionActive, onTrain, accuracyTrend, onOpenGame }: {
+/** “Progrès” tab of the Bilan: attempts, goals, streak (on a phone), weak point no. 1 and the accuracy curve. */
+export default function TrainingProgressPanel({ stats, rate, dueCount, level, dayPositions, week, streak, showWeek, topWeakness, topWeaknessCount, sessionActive, onTrain, accuracyTrend, onOpenGame }: {
   stats: PracticeStats;
   rate: number;
   dueCount: number;
@@ -17,6 +17,8 @@ export default function TrainingProgressPanel({ stats, rate, dueCount, level, da
   dayPositions: number;
   week: WeekDay[];
   streak: number;
+  /** False when the hub already shows the week next to this panel. */
+  showWeek: boolean;
   topWeakness: { id: WeaknessId; title: string; summary: string } | null;
   topWeaknessCount: number;
   sessionActive: boolean;
@@ -25,10 +27,10 @@ export default function TrainingProgressPanel({ stats, rate, dueCount, level, da
   onOpenGame?: (gameId: string, ply?: number) => void;
 }) {
   const { t } = useI18n();
-  // No session yet: no column of zeros, a sentence saying when the numbers will appear (the week stays, it is a target).
+  // No session yet: no column of zeros, a sentence saying when the numbers will appear.
   const fresh = stats.attempts === 0 && dayPositions === 0 && streak === 0 && week.every((day) => day.positions === 0);
   return <div className="training-progress-panel">
-    <WeekCard week={week} dayPositions={dayPositions} streak={streak} />
+    {showWeek && <WeekCard week={week} dayPositions={dayPositions} streak={streak} />}
     {fresh &&<p className="training-progress-fresh">{L("Tes statistiques (réussites, taux) apparaîtront après ta première séance.", "Your statistics (successes, rate) will appear after your first session.")}</p>}
     {!fresh && <div className="training-progress-metrics"><article><span>{L("Tentatives", "Attempts")}</span><strong>{stats.attempts}</strong></article><article><span>{L("Réussites", "Successes")}</span><strong>{stats.successes}</strong></article><article><span>{L("Taux", "Rate")}</span><strong>{rate}%</strong></article><article><span>{L("À réviser", "To review")}</span><strong>{dueCount}</strong></article></div>}
     {!fresh && <p className="training-footnote" title={`${level.reasons.join(" ")} ${L("Le niveau monte seulement après au moins 5 tentatives sans aide importante à chaque niveau.", "The level only goes up after at least 5 attempts without significant help at each level.")}`}>{L(`Niveau ${level.level} sur 3`, `Level ${level.level} of 3`)} · {DIFFICULTY_LABELS[level.level]}</p>}

@@ -34,6 +34,7 @@ import { paradeNote, trapText } from "../../lib/trapsEn";
 import { DRILL_ROUNDS, acceptedMoves, drawRound, drillItems, isSprung, opponentMove, retarget, roundOver, roundTree, trapDrillItems, varyRound, type DrillItem, type DrillRound } from "../../lib/drill";
 import { SessionHeading } from "./SessionHeading";
 import { ExploreButton } from "./ExploreButton";
+import { recordPractice } from "./trainingSessions";
 
 /** Delay before the opponent's reply, to let the move just played be seen. */
 const REPLY_DELAY_MS = 650;
@@ -183,6 +184,7 @@ export default function MyTraining({ stage = null, backLabel, onExit, onBack, sc
     // A round against another opening than the favourite does not count for it.
     if (item.kind === "opening" && !play.round.alt) recordOpeningStudy(item.id, { ok: play.errors === 0, hints: Math.min(2, play.hints) as 0 | 1 | 2, solutionShown: play.shown, seconds: null });
     else if (!parade || play.errors > 0) recordTrapResult(item.id, play.errors === 0);
+    recordPractice(play.errors === 0);
     setResults((previous) => [...previous, { name: roundName(play), color: item.color, errors: play.errors }]);
     setPlay({ ...play, recorded: true, hint: 0, message: null });
   }, [play, finished]);

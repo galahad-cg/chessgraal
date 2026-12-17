@@ -6,9 +6,9 @@ import { getActiveLanguage } from "../i18n";
 export const DAILY_GOAL = 10;
 export const WEEKLY_GOAL = 50;
 
-type DaySession = { startedAt: string; status: string; attempts: number; completed: number };
+type DaySession = { completedAt: string; status: string; attempts: number; completed: number };
 
-/** Local day in YYYY-MM-DD format. */
+/** Local day in YYYY-MM-DD format. A session counts for the day it was finished, even when started earlier and resumed. */
 export function dayKey(date: Date): string {
   return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
 }
@@ -17,7 +17,7 @@ export function dayKey(date: Date): string {
 export function todayPositions(sessions: DaySession[], now: Date = new Date()): number {
   const today = dayKey(now);
   return sessions
-    .filter((session) => session.status === "completed" && dayKey(new Date(session.startedAt)) === today)
+    .filter((session) => session.status === "completed" && dayKey(new Date(session.completedAt)) === today)
     .reduce((sum, session) => sum + session.completed, 0);
 }
 
@@ -31,14 +31,14 @@ export function weekDays(sessions: DaySession[], now: Date = new Date()): WeekDa
   return Array.from({ length: 7 }, (_, index) => {
     const date = new Date(monday);
     date.setDate(monday.getDate() + index);
-    const done = sessions.filter((session) => session.status === "completed" && dayKey(new Date(session.startedAt)) === dayKey(date));
+    const done = sessions.filter((session) => session.status === "completed" && dayKey(new Date(session.completedAt)) === dayKey(date));
     return { date, positions: done.reduce((sum, session) => sum + session.completed, 0), practised: done.some((session) => session.attempts > 0) };
   });
 }
 
 /** Consecutive days with at least one finished session; the streak still holds if today has not started but yesterday counts. */
 export function activeStreak(sessions: DaySession[], now: Date = new Date()): number {
-  return streakOfDays(new Set(sessions.filter((session) => session.status === "completed" && session.attempts > 0).map((session) => dayKey(new Date(session.startedAt)))), now);
+  return streakOfDays(new Set(sessions.filter((session) => session.status === "completed" && session.attempts > 0).map((session) => dayKey(new Date(session.completedAt)))), now);
 }
 
 /** Consecutive days present in `days` (keys of `dayKey`), up to today, or yesterday if today is not there yet. */

@@ -1,8 +1,34 @@
+import type { CSSProperties } from "react";
 import { Check } from "lucide-react";
 import { DAILY_GOAL, WEEKLY_GOAL, dayKey, type WeekDay } from "../../lib/dailyGoal";
 import { L } from "../../lib/hints/core";
 
 const weekdayName = (date: Date) => new Intl.DateTimeFormat(L("fr-FR", "en-GB"), { weekday: "long" }).format(date);
+
+const dayState = (day: WeekDay) => day.positions >= DAILY_GOAL ? L("objectif atteint", "goal reached") : day.positions ? `${day.positions} / ${DAILY_GOAL} positions` : L("aucune position", "no position");
+
+/** The hub's heading on a large screen: the week in discs, the streak as the title, what is left today. */
+export function StreakHeading({ week, dayPositions, streak }: { week: WeekDay[]; dayPositions: number; streak: number }) {
+  const today = dayKey(new Date());
+  const left = DAILY_GOAL - dayPositions;
+  const weekPositions = week.reduce((sum, day) => sum + day.positions, 0);
+  const todayLine = left <= 0 ? L("Objectif du jour atteint, bravo", "Today’s goal reached, well done") : L(`Encore ${left} position(s) aujourd’hui`, `${left} more position(s) today`);
+  return <>
+    <ol className="training-streak-days" aria-label={L("Semaine", "Week")}>
+      {week.map((day, index) => {
+        const key = dayKey(day.date);
+        const name = weekdayName(day.date);
+        const classes = [day.positions >= DAILY_GOAL ? "is-reached" : day.practised ? "is-started" : "", day.practised && week[index - 1]?.practised ? "is-linked" : ""].join(" ").trim();
+        return <li key={key} className={classes || undefined} aria-current={key === today ? "date" : undefined} style={key === today ? { "--goal": `${Math.min(100, dayPositions / DAILY_GOAL * 100)}%` } as CSSProperties : undefined}>
+          <span aria-hidden="true">{name.charAt(0).toUpperCase()}</span>
+          <span className="sr-only">{`${name}${L(" : ", ": ")}${dayState(day)}`}</span>
+        </li>;
+      })}
+    </ol>
+    <h2>{streak ? L(`${streak} jour(s) d’affilée`, `${streak} day(s) in a row`) : L("Lance ta série", "Start your streak")}</h2>
+    <p role="status">{todayLine} · {weekPositions} / {WEEKLY_GOAL} {L("cette semaine", "this week")}</p>
+  </>;
+}
 
 /** The week at a glance: the streak, one dot per day, today's and the week's goals. */
 export default function WeekCard({ week, dayPositions, streak }: { week: WeekDay[]; dayPositions: number; streak: number }) {
@@ -21,11 +47,10 @@ export default function WeekCard({ week, dayPositions, streak }: { week: WeekDay
         const key = dayKey(day.date);
         const done = day.positions >= DAILY_GOAL;
         const name = weekdayName(day.date);
-        const state = done ? L("objectif atteint", "goal reached") : day.positions ? `${day.positions} / ${DAILY_GOAL} positions` : L("aucune position", "no position");
         return <li key={key} className={done ? "is-reached" : day.practised ? "is-started" : key > today ? "is-ahead" : undefined} aria-current={key === today ? "date" : undefined}>
           <span className="training-week-dot" aria-hidden="true">{done ? <Check size={16} strokeWidth={3} /> : day.practised ? <i /> : null}</span>
           <span aria-hidden="true">{name.charAt(0).toUpperCase()}</span>
-          <span className="sr-only">{`${name}${L(" : ", ": ")}${state}`}</span>
+          <span className="sr-only">{`${name}${L(" : ", ": ")}${dayState(day)}`}</span>
         </li>;
       })}
     </ol>

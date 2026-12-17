@@ -48,6 +48,7 @@ import MyTraining, { DrillEntry, type Scope } from "./MyTraining";
 import { favoriteId, loadFavorites, setTrapFavorites, toggleOpeningFavorite, toggleTrapFavorite, type OpeningFavorite } from "../../lib/favorites";
 import { SessionHeading } from "./SessionHeading";
 import { ExploreButton } from "./ExploreButton";
+import { recordPractice } from "./trainingSessions";
 
 type Color = "w" | "b";
 /** `sans`: the moves played since the start; `bookEnd`: number of half-moves at the end of theory (null while still in the book). */
@@ -234,6 +235,7 @@ export default function OpeningLearner({ stage = null, busy = false, focus = nul
     const outcome = { ok: session.errors === 0, hints: session.hint, solutionShown: session.hint >= 2, seconds: null };
     // A round against another opening does not count for the one being trained.
     if (!session.altTree) setStudy(recordOpeningStudy(studyId(session.color, session.family.id, session.variation), outcome));
+    recordPractice(outcome.ok);
     setSession({ ...session, bookEnd: session.sans.length, recorded: true, message: null, reveal: null });
   }, [session, tree]);
 

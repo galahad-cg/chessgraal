@@ -105,7 +105,7 @@ export async function syncTrainingReminder(enabled: boolean, time: string): Prom
     const now = new Date();
     const sessions = readSessions();
     const today = dayKey(now);
-    const trained = sessions.some((session) => session.status === "completed" && session.attempts > 0 && dayKey(new Date(session.startedAt)) === today);
+    const trained = sessions.some((session) => session.status === "completed" && session.attempts > 0 && dayKey(new Date(session.completedAt)) === today);
     const player = getDefaultPlayer();
     const weakness = storedWeakness();
     const plan = reminderPlan(at, trained, activeStreak(sessions, now), now);

@@ -4,7 +4,7 @@ const now = new Date(2026, 10, 17, 15, 0);
 const at = (daysAgo: number, attempts = 5, status = "completed") => {
   const date = new Date(now);
   date.setDate(date.getDate() - daysAgo);
-  return { startedAt: date.toISOString(), status, attempts, completed: attempts };
+  return { completedAt: date.toISOString(), status, attempts, completed: attempts };
 };
 
 describe("todayPositions", () => {
