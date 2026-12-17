@@ -1,4 +1,5 @@
 import { L } from "./hints/core";
+import { dayLabel } from "./gameSummary";
 
 /** Fetches a month's games from Chess.com's public API (no key). Returns the raw PGN and the number of games. */
 export async function fetchChessComMonth(username: string, year: number, month: number, signal?: AbortSignal, allowEmpty = false): Promise<{ pgn: string; games: number; skipped: number }> {
@@ -21,7 +22,6 @@ export async function fetchChessComMonth(username: string, year: number, month: 
   const pgn = kept.join("\n\n");
   const games = kept.length;
   const skipped = all.length - kept.length;
-  if (!games && !allowEmpty) throw new Error(L(`Aucune partie pour “${name}” en ${String(month).padStart(2, "0")}/${year}.`, `No games for “${name}” in ${String(month).padStart(2, "0")}/${year}.`));
   return { pgn, games, skipped };
 }
 
@@ -56,6 +56,6 @@ export async function fetchChessComRange(username: string, from: string, to: str
     return iso >= from && iso <= to;
   });
   if (!kept.length && allowEmpty && !firstError) return { pgn: "", games: 0, skipped };
-  if (!kept.length) throw firstError ?? new Error(L(`Aucune partie pour “${username.trim()}” entre le ${from} et le ${to}.`, `No games for “${username.trim()}” between ${from} and ${to}.`));
+  if (!kept.length) throw firstError ?? new Error(L(`Aucune partie pour “${username.trim()}” entre le ${dayLabel(from, true)} et le ${dayLabel(to, true)}.`, `No games for “${username.trim()}” between ${dayLabel(from, true)} and ${dayLabel(to, true)}.`));
   return { pgn: kept.join("\n\n"), games: kept.length, skipped };
 }

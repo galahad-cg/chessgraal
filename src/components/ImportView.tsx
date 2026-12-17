@@ -4,7 +4,7 @@ import { ArrowRight, ClipboardPaste, FileText, Play, Plus, Square, Upload, Downl
 import { useRef, useState, type FormEvent } from "react";
 import { fetchChessComRange } from "../lib/chesscom";
 import { fetchLichessRange } from "../lib/lichess";
-import { rememberSyncAccount, type SyncSite } from "../lib/gameSync";
+import { loadSyncAccounts, rememberSyncAccount, type SyncSite } from "../lib/gameSync";
 import { adoptDefaultPlayer, getOwnPlayer } from "../lib/defaultPlayer";
 import { SAMPLE_PGN } from "../lib/samplePgn";
 import { useI18n } from "../hooks/useI18n";
@@ -66,15 +66,17 @@ export default function ImportView({
   onStopAnalysis,
 }: ImportViewProps) {
   const { t } = useI18n();
-  const [site, setSite] = useState<"chesscom" | "lichess">("chesscom");
-  const [chessComUser, setChessComUser] = useState(getOwnPlayer);
+  /** The accounts of earlier imports: the screen opens on the latest site, each site on its own username. */
+  const [accounts] = useState(loadSyncAccounts);
+  const rememberedName = (wanted: SyncSite) => accounts.find((account) => account.site === wanted)?.username;
+  const [site, setSite] = useState<SyncSite>(() => accounts.at(-1)?.site ?? "chesscom");
+  const [chessComUser, setChessComUser] = useState(() => rememberedName("chesscom") ?? getOwnPlayer());
   const [dateFrom, setDateFrom] = useState(() => `${new Date().toISOString().slice(0, 7)}-01`);
   const [dateTo, setDateTo] = useState(() => new Date().toISOString().slice(0, 10));
-  const [chessComStatus, setChessComStatus] = useState("");
-  const [chessComLoading, setChessComLoading] = useState(false);
-  const [lichessUser, setLichessUser] = useState("");
-  const [lichessStatus, setLichessStatus] = useState("");
-  const [lichessLoading, setLichessLoading] = useState(false);
+  const [lichessUser, setLichessUser] = useState(() => rememberedName("lichess") ?? "");
+  /** Why the last fetch failed. It answers that request only: changing any of its terms clears it. */
+  const [status, setStatus] = useState("");
+  const [loading, setLoading] = useState(false);
   /** Result of the last successful import (fetch or sample), shown with a button to go and see the games. */
   const [imported, setImported] = useState("");
   /** The PGN area is folded by default (most people import from a site); it opens by itself while a PGN is typed or analysed. */
@@ -92,12 +94,10 @@ export default function ImportView({
 
   const user = site === "chesscom" ? chessComUser : lichessUser;
   const setUser = site === "chesscom" ? setChessComUser : setLichessUser;
-  const loading = site === "chesscom" ? chessComLoading : lichessLoading;
-  const status = site === "chesscom" ? chessComStatus : lichessStatus;
 
   async function fetchFromLichess() {
-    setLichessLoading(true);
-    setLichessStatus("");
+    setLoading(true);
+    setStatus("");
     setImported("");
     try {
       const { pgn: fetched, games } = await fetchLichessRange(lichessUser, dateFrom, dateTo);
@@ -106,15 +106,15 @@ export default function ImportView({
       rememberAccount("lichess", lichessUser);
       setImported(`${t("import.fetched", { games })}${t("import.fetchedLimit")}${t("import.fetchedAdded", { added })}${added < games ? t("import.fetchedRest") : ""}.`);
     } catch (cause) {
-      setLichessStatus(cause instanceof Error ? cause.message : t("import.fetchFailed"));
+      setStatus(cause instanceof Error ? cause.message : t("import.fetchFailed"));
     } finally {
-      setLichessLoading(false);
+      setLoading(false);
     }
   }
 
   async function fetchFromChessCom() {
-    setChessComLoading(true);
-    setChessComStatus("");
+    setLoading(true);
+    setStatus("");
     setImported("");
     try {
       const { pgn: fetched, games, skipped } = await fetchChessComRange(chessComUser, dateFrom, dateTo);
@@ -123,9 +123,9 @@ export default function ImportView({
       rememberAccount("chesscom", chessComUser);
       setImported(`${t("import.fetched", { games })}${skipped ? t("import.fetchedSkipped", { skipped }) : ""}${t("import.fetchedAdded", { added })}${added < games ? t("import.fetchedRest") : ""}.`);
     } catch (cause) {
-      setChessComStatus(cause instanceof Error ? cause.message : t("import.fetchFailed"));
+      setStatus(cause instanceof Error ? cause.message : t("import.fetchFailed"));
     } finally {
-      setChessComLoading(false);
+      setLoading(false);
     }
   }
 
@@ -161,8 +161,8 @@ export default function ImportView({
 
       <div className="import-column">
         <HeroCard title={t("import.title")}>
-          <form className="import-form" onSubmit={fetchGames}>
-            <SegmentedControl className="import-sites" label={t("import.site")} value={site} onChange={setSite} options={SITE_OPTIONS.map((option) => ({ ...option, disabled: busy || loading }))} />
+          <form className="import-form" onSubmit={fetchGames} onChange={() => setStatus("")}>
+            <SegmentedControl className="import-sites" label={t("import.site")} value={site} onChange={(next) => { setStatus(""); setSite(next); }} options={SITE_OPTIONS.map((option) => ({ ...option, disabled: busy || loading }))} />
             <input ref={userInput} type="text" className="import-user" aria-label={t("import.user")} placeholder={t("import.userPlaceholder", { site: SITE_OPTIONS.find((option) => option.value === site)!.label })} value={user} disabled={busy || loading} onChange={(event) => setUser(event.target.value)} autoComplete="username" autoCapitalize="none" autoCorrect="off" spellCheck={false} />
             <button type="submit" className="primary-button" disabled={busy || loading}>
               <Download size={16} aria-hidden="true" />{loading ? t("import.fetching") : t("import.fetch")}
@@ -181,7 +181,7 @@ export default function ImportView({
             )}
             {status && <p role="status">{status}</p>}
           </form>
-          {!datesOpen && <p className="import-period">{t("import.thisMonth")}<button type="button" onClick={() => setDatesOpen(true)}>{t("import.changeDates")}</button></p>}
+          {!datesOpen && <p className="import-period">{t("import.thisMonth")}<button type="button" onClick={() => { setStatus(""); setDatesOpen(true); }}>{t("import.changeDates")}</button></p>}
         </HeroCard>
 
         <div className="import-others">

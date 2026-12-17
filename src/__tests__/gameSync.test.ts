@@ -12,6 +12,9 @@ describe("comptes retenus", () => {
     rememberSyncAccount("chesscom", "autre", "2026-11-10");
     rememberSyncAccount("lichess", "moi", "2026-11-10");
     expect(loadSyncAccounts().map((account) => `${account.site}:${account.username}`)).toEqual(["chesscom:autre", "lichess:moi"]);
+    // The site imported from last comes last: the import screen opens on it.
+    rememberSyncAccount("chesscom", "autre", "2026-11-11");
+    expect(loadSyncAccounts().at(-1)?.site).toBe("chesscom");
     forgetSyncAccount("chesscom");
     expect(loadSyncAccounts()).toHaveLength(1);
   });
