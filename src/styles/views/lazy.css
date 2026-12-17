@@ -45,50 +45,6 @@
   line-height: 1.7;
 }
 
-.file-button {
-  position: relative;
-  display: inline-flex;
-  min-height: var(--tap-m);
-  align-items: center;
-  justify-content: center;
-  padding: 0 14px;
-  overflow: hidden;
-  border: 1px solid var(--c-acc-hover);
-  border-radius: var(--app-radius-md);
-  background: var(--app-green);
-  color: var(--c-bg);
-  font-size: var(--fs-s);
-  font-weight: 800;
-  text-align: center;
-  cursor: pointer;
-  transition: background 150ms ease, border-color 150ms ease;
-}
-
-.file-button:hover {
-  border-color: var(--c-acc-hover);
-  background: var(--app-green-hover);
-}
-
-.file-button.secondary {
-  border-color: var(--app-border);
-  background: var(--app-surface-2);
-  color: var(--app-text);
-}
-
-.file-button.secondary:hover {
-  border-color: var(--c-line2);
-  background: var(--c-line);
-}
-
-.file-button input[type="file"] {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  opacity: 0;
-  cursor: pointer;
-}
-
 .pgn-editor {
   display: flex;
   flex-direction: column;
@@ -187,10 +143,6 @@
 
   .import-toolbar h2 {
     font-size: var(--fs-3xl);
-  }
-
-  .file-button {
-    width: 100%;
   }
 
   .pgn-editor {
@@ -1095,21 +1047,12 @@ body.arrow-dragging [data-piece][style*="grabbing"] { opacity: 0 !important; }
 .coach-bubble[data-skipped] .coach-lesson { animation-delay: 0s !important; }
 .coach-bubble[data-held] .coach-lesson { animation-play-state: paused; }
 @media (prefers-reduced-motion: reduce) { .coach-bubble .coach-lesson { animation: none !important; } }
-.chesscom-fetch { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 12px; padding: 14px 18px; border: 1px solid var(--app-border); border-radius: var(--app-radius-lg); background: var(--app-surface); }
-.chesscom-fetch label { display: grid; gap: 4px; font-size: var(--fs-s); opacity: .85; }
-.chesscom-fetch input { padding: 7px 9px; border: 1px solid var(--app-border); border-radius: var(--app-radius-sm); background: color-mix(in srgb, var(--c-text) 4%, transparent); color: inherit; font: inherit; }
-.chesscom-fetch p { flex-basis: 100%; margin: 0; font-size: var(--fs-s); opacity: .85; }
 
 /* from 06-import-settings-position.css */
-/* Import a game: a single view, without scrolling on a large screen */.import-view { display: flex; flex-direction: column; height: 100%; min-height: 0; padding: 18px 28px 22px; }.import-toolbar { align-items: center; justify-content: flex-start; margin-bottom: 14px; padding-bottom: 12px; }.import-feedback { margin: 0 !important; max-width: none !important; font-size: var(--fs-s) !important; color: var(--app-muted); }.import-feedback.is-error { color: var(--c-bad-text); }/* After a fetch or the sample: result sentence plus the obvious next step (go and see the games). */.import-done { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; width: 100%; max-width: 820px; margin: 0 auto 12px; padding: 6px 8px 6px 14px; border: 1px solid var(--c-acc); border-radius: var(--app-radius-lg); background: color-mix(in srgb, var(--c-acc) 10%, var(--app-surface)); }.import-done p { flex: 1 1 240px; margin: 0; font-size: var(--fs-s); font-weight: 600; }.import-done .primary-button { flex: none; min-height: 0; padding: 6px 12px; font-size: var(--fs-s); }/* One centred column: the site form first (it is what almost everybody uses), file and sample side by side, the PGN area folded. */.import-grid { display: grid; grid-template-columns: minmax(0, 820px); justify-content: center; align-content: start; gap: 16px; flex: 1; min-height: 0; overflow-y: auto; }.import-sources { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; min-height: 0; }.import-site { grid-column: 1 / -1; }.site-fields { display: grid; grid-template-columns: 150px minmax(0, 1fr) 150px 150px; gap: 12px; }.import-sources .chesscom-fetch.import-site > .primary-button { align-self: flex-end; }.pgn-toggle { display: flex; align-items: center; gap: 8px; width: 100%; padding: 0; border: 0; background: none; color: var(--c-text); font: inherit; font-size: var(--fs-sm); font-weight: 750; text-align: left; cursor: pointer; }.pgn-toggle:disabled { cursor: default; }.pgn-toggle-chevron { margin-left: auto; opacity: .6; transition: transform .15s; }.pgn-toggle[aria-expanded="true"] .pgn-toggle-chevron { transform: rotate(180deg); }.import-sources .chesscom-fetch { flex-direction: column; align-items: stretch; flex-wrap: nowrap; gap: 10px; padding: 14px; }.date-range { display: contents; }.date-range label { min-width: 0; }.import-sources .chesscom-fetch h3 { margin: 0; font-size: var(--fs-sm); font-weight: 750; }/* Import buttons: never full width, left-aligned under their title */.import-sources .chesscom-fetch > :is(button, .file-button) { align-self: flex-start; width: auto; }/* `.chesscom-fetch label` (field grid) must not apply to the file button: otherwise the icon goes above the text. */.chesscom-fetch label.file-button { display: inline-flex; gap: 6px; font-size: var(--fs-s); opacity: 1; }/* Import cards: the same soft shadow everywhere (the old black shadow of .pgn-editor looked dirty in a light theme) and dropdowns in the style of the fields. */.import-sources .chesscom-fetch, .pgn-editor { box-shadow: 0 1px 2px color-mix(in srgb, var(--c-text) 7%, transparent), 0 8px 24px color-mix(in srgb, var(--c-text) 6%, transparent); }.chesscom-fetch input:focus { border-color: var(--c-acc); }.pgn-textarea { box-shadow: none; }.pgn-editor { min-height: 0; padding: 16px; }.import-view .pgn-textarea { flex: none; min-height: 150px; margin-top: 12px; resize: vertical; }.pgn-editor-footer { justify-content: flex-end; margin-top: 12px; }.pgn-editor-footer { flex-wrap: wrap; }.import-progress { flex: 1 1 100%; min-width: 0; max-width: 100%; color: var(--app-muted); font-size: var(--fs-s); }.import-progress span { display: block; overflow-wrap: break-word; }.import-progress progress { display: block; width: 100%; height: 6px; margin-top: 6px; overflow: hidden; border: 0; border-radius: var(--app-radius-xs); appearance: none; background: color-mix(in srgb, var(--c-text) 8%, transparent); }.import-progress progress::-webkit-progress-bar { background: color-mix(in srgb, var(--c-text) 8%, transparent); }.import-progress progress::-webkit-progress-value { background: var(--c-acc-text, #8ea2ff); transition: width .2s; }.import-progress progress::-moz-progress-bar { background: var(--c-acc-text, #8ea2ff); }
+/* Import a game: a single view, without scrolling on a large screen */.import-view { display: flex; flex-direction: column; height: 100%; min-height: 0; padding: 18px 28px 22px; }.import-toolbar { align-items: center; justify-content: flex-start; margin-bottom: 14px; padding-bottom: 12px; }.import-feedback { margin: 0 !important; max-width: none !important; font-size: var(--fs-s) !important; color: var(--app-muted); }.import-feedback.is-error { color: var(--c-bad-text); }/* After a fetch or the sample: result sentence plus the obvious next step (go and see the games). */.import-done { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; width: 100%; max-width: 640px; margin: 0 auto 12px; padding: 6px 8px 6px 14px; border: 1px solid var(--c-acc); border-radius: var(--app-radius-lg); background: color-mix(in srgb, var(--c-acc) 10%, var(--app-surface)); }.import-done p { flex: 1 1 240px; margin: 0; font-size: var(--fs-s); font-weight: 600; }.import-done .primary-button { flex: none; min-height: 0; padding: 6px 12px; font-size: var(--fs-s); }
+.pgn-editor-footer :is(.primary-button, .secondary-button) { font-size: var(--fs-sm); }/* The same soft shadow as the card above (the old black shadow of .pgn-editor looked dirty in a light theme). */.pgn-editor { box-shadow: 0 1px 2px color-mix(in srgb, var(--c-text) 7%, transparent), 0 8px 24px color-mix(in srgb, var(--c-text) 6%, transparent); }.pgn-textarea { box-shadow: none; }.pgn-editor { min-height: 0; padding: 16px; }.import-view .pgn-textarea { flex: none; min-height: 150px; margin-top: 12px; resize: vertical; }.pgn-editor-footer { justify-content: flex-end; margin-top: 12px; }.pgn-editor-footer { flex-wrap: wrap; }.import-progress { flex: 1 1 100%; min-width: 0; max-width: 100%; color: var(--app-muted); font-size: var(--fs-s); }.import-progress span { display: block; overflow-wrap: break-word; }.import-progress progress { display: block; width: 100%; height: 6px; margin-top: 6px; overflow: hidden; border: 0; border-radius: var(--app-radius-xs); appearance: none; background: color-mix(in srgb, var(--c-text) 8%, transparent); }.import-progress progress::-webkit-progress-bar { background: color-mix(in srgb, var(--c-text) 8%, transparent); }.import-progress progress::-webkit-progress-value { background: var(--c-acc-text, #8ea2ff); transition: width .2s; }.import-progress progress::-moz-progress-bar { background: var(--c-acc-text, #8ea2ff); }
 @media (max-width: 960px), (--phone-touch) {
   .import-view { height: auto; padding: 14px 12px 20px; }
-  /* A scrolling column: the grid no longer compresses to the screen's height, otherwise the PGN editor covers the source buttons. */
-  .import-grid { grid-template-columns: minmax(0, 1fr); flex: none; overflow: visible; }
-  .import-sources { grid-template-columns: 1fr; }
-  .site-fields { grid-template-columns: 1fr 1fr; }
-  .site-fields > label:nth-child(2) { grid-column: 1 / -1; }
-  .import-sources, .pgn-editor { min-height: auto; }
   .import-view .pgn-textarea { min-height: 220px; }
   /* Buttons side by side, at their natural width (never full width); the progress keeps its own row. */
   .pgn-editor-footer { flex-direction: row; align-items: center; justify-content: center; }
@@ -2042,19 +1985,8 @@ details.settings-column[open]::details-content { block-size: auto; }
 .position-card.active, .position-card.active:is(:hover, :focus-visible) { border-color: var(--app-green-border); background: var(--app-green-soft); }
 @media (prefers-reduced-motion: reduce) { .position-card { transition: none; } .position-card:is(:hover, :focus-visible, :active) { transform: none; } }
 /* The cards' entry animation (.library-card, .opening-row) lives only in 08-polish-overrides.css, loaded on every screen. */
-/* “Import a PGN file” button (label + file input): same relief and same press as the other buttons */
-.file-button {
-  background: linear-gradient(180deg, color-mix(in srgb, var(--app-green) 86%, white), var(--app-green));
-  box-shadow: var(--shadow-glow);
-}
-.file-button:hover { background: linear-gradient(180deg, color-mix(in srgb, var(--app-green-hover) 86%, white), var(--app-green-hover)); }
-.file-button.secondary {
-  background: linear-gradient(180deg, color-mix(in srgb, var(--c-surf) 90%, white), var(--c-surf));
-  box-shadow: 0 1px 0 color-mix(in srgb, white 6%, transparent) inset, 0 6px 12px -10px rgb(0 0 0 / .7);
-}
-.file-button.secondary:hover { background: linear-gradient(180deg, color-mix(in srgb, var(--c-surf2) 90%, white), var(--c-surf2)); }
-:is(.primary-button, .secondary-button, .tertiary-button, .danger-button, .library-open, .library-import-button, .file-button) { transition: transform var(--dur-fast) var(--ease-out), background-color var(--dur-base) ease, border-color var(--dur-base) ease, box-shadow var(--dur-base) ease; }
-:is(.primary-button, .secondary-button, .tertiary-button, .danger-button, .library-open, .library-import-button, .file-button):active:not(:disabled) { transform: scale(.97); }
+:is(.primary-button, .secondary-button, .tertiary-button, .danger-button, .library-open, .library-import-button) { transition: transform var(--dur-fast) var(--ease-out), background-color var(--dur-base) ease, border-color var(--dur-base) ease, box-shadow var(--dur-base) ease; }
+:is(.primary-button, .secondary-button, .tertiary-button, .danger-button, .library-open, .library-import-button):active:not(:disabled) { transform: scale(.97); }
 :is(.live-move-cell, .opening-score, .opening-stats, .library-stat, .library-accuracy, .line-nav-counter, .motif-stats, .flaw-stats, .inspector-stat-pair) { font-variant-numeric: tabular-nums; }
 
 /* End of session: success gauge that fills up and a rain of confetti */
@@ -2231,23 +2163,13 @@ button.step-button:not(#_):disabled { opacity: .35; cursor: not-allowed; }
 .training-inspector-content { scrollbar-gutter: stable; }
 @media (--phone) { .training-inspector-content { scrollbar-gutter: auto; } }
 .training-inspector-content .training-details { margin-top: 10px; }
-.file-button.secondary {
-  border-color: transparent;
-  background: color-mix(in srgb, var(--c-acc) 14%, var(--c-surf));
-  color: var(--c-text);
-  box-shadow: none;
-}
-.file-button.secondary:hover {
-  border-color: transparent;
-  background: color-mix(in srgb, var(--c-acc) 24%, var(--c-surf));
-}
-:is(.primary-button, .secondary-button, .tertiary-button, .danger-button, .file-button):focus-visible { outline: 2px solid var(--c-acc); outline-offset: 2px; }
-:is(.primary-button, .secondary-button, .tertiary-button, .danger-button, .file-button):disabled { opacity: .45; cursor: not-allowed; box-shadow: none; }
+:is(.primary-button, .secondary-button, .tertiary-button, .danger-button):focus-visible { outline: 2px solid var(--c-acc); outline-offset: 2px; }
+:is(.primary-button, .secondary-button, .tertiary-button, .danger-button):disabled { opacity: .45; cursor: not-allowed; box-shadow: none; }
 @media (pointer: coarse) {
-  :is(.primary-button, .secondary-button, .tertiary-button, .danger-button, .file-button) { min-height: var(--tap-l); }
+  :is(.primary-button, .secondary-button, .tertiary-button, .danger-button) { min-height: var(--tap-l); }
 }
 @media (pointer: coarse), (max-width: 900px) {
-  :is(.inspector-tabs button, .theme-group-body button, .library-open, .search-field-input, .select-field, .library-menu-trigger, .position-loaded-close, .close-button, .back-bar-button, .library-import-button, .library-month button, .chesscom-fetch input, .position-icon-button) { min-height: var(--tap-l); }
+  :is(.inspector-tabs button, .theme-group-body button, .library-open, .search-field-input, .select-field, .library-menu-trigger, .position-loaded-close, .close-button, .back-bar-button, .library-import-button, .library-month button, .position-icon-button) { min-height: var(--tap-l); }
   :is(.library-open.is-open, .library-import-button, .position-icon-button, .library-menu-trigger, .position-loaded-close, .close-button, .back-bar-button) { min-width: 44px; }
   /* The 44 px round button replaces the 36 px text one in a bar that keeps its old height (the button overflows it by 2 px): no shift of what lies below. */
   .back-bar { align-items: flex-start; height: calc(6px + var(--tap-s)); padding-top: 0; }
@@ -2273,7 +2195,7 @@ button.step-button:not(#_):disabled { opacity: .35; cursor: not-allowed; }
   .training-home-compact .training-focus-sessions { width: 100%; }
   .training-home-compact .training-focus-sessions > button { flex-grow: 1; min-width: 0; }
 }
-:where(.primary-button, .secondary-button, .tertiary-button, .danger-button, .file-button):has(> svg) { display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
+:where(.primary-button, .secondary-button, .tertiary-button, .danger-button):has(> svg) { display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
 /* Phone: no running text under 12 px in the training panel (design critique). */
 @media (max-width: 900px) {
   .training-inspector-content .training-empty p,
@@ -2384,7 +2306,7 @@ button.step-button:not(#_):disabled { opacity: .35; cursor: not-allowed; }
 .exercise-panel-workspace [style*="--pick"]:hover { box-shadow: inset 0 0 0 4px var(--pick); background-color: color-mix(in srgb, var(--pick) 28%, transparent); }
 /* Move strip without arrows (memory training of openings and traps): it takes the full width, on computer as on phone. */
 .review-live-controls.move-strip-bar.no-steps, .exercise-panel-workspace .trap-session .move-strip-bar.no-steps { grid-template-columns: minmax(0, 1fr); }
-:is(.training-board-empty h2, .library-welcome > strong, .library-title, .live-inspector-heading h3, .training-card-heading h3, .settings-licenses-heading h2) {
+:is(.training-board-empty h2, .library-title, .live-inspector-heading h3, .training-card-heading h3, .settings-licenses-heading h2) {
   font-family: var(--font-display);
   font-weight: 600;
   letter-spacing: -.01em;
@@ -2401,12 +2323,8 @@ button.step-button:not(#_):disabled { opacity: .35; cursor: not-allowed; }
 /* Training key figures (rating, solved…): serif, like the titles. */
 .training-progress-metrics strong { font-family: var(--font-display); font-weight: 600; }
 :is(.summary-accuracy-row td, .inspector-stat-pair strong) { font-family: var(--font-display); font-weight: 600; }
-:is(.pgn-editor-header h3, .import-sources .chesscom-fetch h3, .settings-group-title) { font-family: var(--font-display); font-weight: 600; letter-spacing: 0; }
+:is(.pgn-editor-header h3, .settings-group-title) { font-family: var(--font-display); font-weight: 600; letter-spacing: 0; }
 .settings-group-title { font-size: var(--fs-xl); }
-@media (min-width: 341px) and (min-height: 601px) {
-  .chesscom-fetch label, .chesscom-fetch label.file-button, .import-sources .chesscom-fetch .secondary-button, .pgn-editor-footer :is(.primary-button, .secondary-button) { font-size: var(--fs-sm); }
-  .import-sources .chesscom-fetch h3 { font-size: var(--fs-l); }
-}
 /* Mobile Games, tall screen (≥ 800 px): the board row takes its real height so that the variations go under the bottom player, Small screens (iPhone SE) keep the compact layout. */
 @media (--phone) and (min-height: 800px) {
   .app-shell:has(.review-layout) .review-layout.game-review-layout.review-tab-coup .review-live-workspace[data-eval-bar="top"] { grid-template-rows: auto minmax(0, calc(var(--board-top) - 56px)) max-content minmax(auto, 1fr) auto auto auto auto; }
@@ -2606,7 +2524,6 @@ button.step-button:not(#_):disabled { opacity: .35; cursor: not-allowed; }
   .app-theme-chip, .choice-chips .app-theme-chip { min-height: var(--tap-l); }
   .choice-chips .app-theme-chip { min-width: var(--tap-l); }
   :is(.settings-grid, .settings-overlay) .review-setting-row input:is([type="text"], [type="time"]) { min-height: var(--tap-l); }
-  :is(.library-sample-link, .pgn-toggle) { display: inline-flex; align-items: center; min-height: var(--tap-l); }
   .summary-fold > summary { display: flex; align-items: center; min-height: var(--tap-l); }
   .theme-group-head.has-chevron { min-height: var(--tap-l); }
   .favorite-button { min-width: var(--tap-l); }

@@ -55,9 +55,10 @@ The three boards (Review, Position, Exercise) must stay identical visually and f
 | Contest arrows and lines | `BestMovesArrows`, `ContestLines` (`review/BoardOverlays`) |
 | Board + inspector layout | `BoardWorkspace` |
 | Inspector tabs | `InspectorTabs` (auto grid, one column per tab) |
-| “Pick one” on a screen (filter, view, side) | `SegmentedControl` (`components/`): Games, Training, Diagnostic, levels, opening side; the number goes in `count` (`SideSelector` in `components/training/` for the player’s White/Black) |
+| Centred card under Galahad | `HeroCard` (`components/`): welcome screen and Import; serif title, one solid button, anything else quieter |
+| “Pick one” on a screen (filter, view, side) | `SegmentedControl` (`components/`): Games, Training, Diagnostic, levels, opening side, import site; the number goes in `count` (`SideSelector` in `components/training/` for the player’s White/Black) |
 | Search field (magnifier + cross) | `SearchField` (`components/`): Games and Openings; the caller only passes a placement class |
-| Drop-down list | `SelectField` (`components/`): a real `<select>` in the `SearchField` style (Games, Settings, Import, Line, depth); never a bare `<select>` |
+| Drop-down list | `SelectField` (`components/`): a real `<select>` in the `SearchField` style (Games, Settings, Line, depth); never a bare `<select>` |
 | Drop-down menu (⋯) | `PopupMenu` (`components/`): rows take `popup-menu-item`; Games and Position |
 | Round close cross | `CloseButton` (`components/`): Settings, exercise, session summary |
 | Window, menu or on-screen “Back” step | `useBackToClose` (`hooks/`): the phone's back closes it (or goes up that step) before leaving the screen |

@@ -13,7 +13,7 @@ import { inputPending } from '../../lib/inputPending';
 import { useOpeningTable } from '../../lib/useOpeningMatch';
 import { gameOpening, openingMatchesQuery, sideErrors } from '../../lib/gameOpening';
 import { useI18n } from '../../hooks/useI18n';
-import { CoachAvatarBadge } from '../training/ExerciseFeedback';
+import { HeroCard } from '../HeroCard';
 import { LibraryCard, NO_PROGRESS } from './LibraryCard';
 import { GameThumbSprite } from './GameThumb';
 import LibrarySummary, { recordText } from './LibrarySummary';
@@ -457,9 +457,7 @@ export default function LibraryPanel({
         </div>}
 
         {games.length === 0 ? (
-          <div className="library-empty library-welcome">
-            <CoachAvatarBadge size={84} />
-            <strong>{t("library.welcome")}</strong>
+          <HeroCard className="library-welcome" title={t("library.welcome")}>
             <span>{t("library.welcomeText")}</span>
             <ol className="library-welcome-steps">
               <li><b>1</b>{t("library.step1")}</li>
@@ -471,7 +469,7 @@ export default function LibraryPanel({
               <small>{t("library.sampleHint")}</small>
               <button type="button" className="tertiary-button" title={t("library.trySampleTitle")} onClick={onTrySample}><Play size={16} aria-hidden="true" />{t("library.trySample")}</button>
             </>}
-          </div>
+          </HeroCard>
         ) : filteredGames.length === 0 ? (
           <div className="library-empty">
             <Search size={25} />

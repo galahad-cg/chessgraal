@@ -1,0 +1,29 @@
+/* One column: the card (a site account, what almost everybody uses), the other sources as quiet links, then the PGN area once opened. */
+.import-column { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; flex: none; width: min(100%, 640px); margin: 0 auto; }
+.import-form { display: grid; gap: 12px; width: min(100%, 440px); }
+.import-form .import-sites button { min-height: var(--tap-l); }
+.import-form input { box-sizing: border-box; width: 100%; min-width: 0; min-height: var(--tap-l); padding: 0 14px; border: 1px solid var(--app-border); border-radius: var(--app-radius-lg); background: var(--c-surf2); color: var(--c-text); font: inherit; font-size: var(--fs-l); }
+.import-form input:focus { border-color: var(--c-acc); }
+.import-form .import-user { min-height: var(--tap-xl); }
+.import-form .primary-button { width: 100%; padding: 0 16px; }
+/* Only errors are said here: a success is the banner above the card. */
+.import-form p { margin: 0; color: var(--c-bad-text); font-size: var(--fs-s); }
+.import-dates { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; text-align: left; }
+.import-dates label { display: grid; gap: 4px; min-width: 0; font-size: var(--fs-s); }
+.import-period { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; column-gap: 8px; margin: 0; font-size: var(--fs-sm); }
+.import-period button { min-height: var(--tap-l); padding: 0 4px; border: 0; background: none; color: var(--c-acc-text); font: inherit; font-weight: 700; text-decoration: underline; cursor: pointer; }
+/* Three links on one row, down to a 320 px screen. */
+.import-others { display: flex; flex-wrap: wrap; justify-content: center; column-gap: 8px; }
+.import-others .tertiary-button { min-height: var(--tap-l); padding: 0 8px; white-space: nowrap; }
+.import-file { position: relative; overflow: hidden; cursor: pointer; }
+.import-file:focus-within { outline: 2px solid var(--c-acc); outline-offset: 2px; }
+.import-file input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
+@media (max-width: 360px) {
+  .import-others { column-gap: 0; }
+  .import-others .tertiary-button { gap: 4px; padding: 0 3px; }
+}
+/* Galahad stays where the welcome screen puts him, as far as the back button above allows. */
+.import-view .hero-card { margin-top: 18px; }
+@media (max-width: 560px) {
+  .import-view .hero-card { margin-top: 0; }
+}

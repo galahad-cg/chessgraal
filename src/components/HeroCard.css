@@ -1,0 +1,13 @@
+.hero-card { display: grid; justify-items: center; gap: 14px; width: min(100%, 640px); margin: 40px auto 0; padding: 40px 32px 32px; border-radius: 20px; background: var(--c-surf); box-shadow: 0 18px 50px rgba(0, 0, 0, .12); color: var(--c-mut); text-align: center; }
+.hero-card > h2 { margin: 0; color: var(--c-text); font-family: var(--font-display); font-size: var(--fs-3xl); font-weight: 600; letter-spacing: -.01em; line-height: 1.25; font-optical-sizing: auto; }
+.hero-card .primary-button { min-height: var(--tap-xl); padding: 0 32px; font-size: var(--fs-l); }
+@media (max-width: 560px) {
+  .hero-card { margin-top: 12px; padding: 28px 16px 22px; }
+}
+/* Short phones (iPhone SE, most Android phones with their system bars and font scaling): the whole card fits without scrolling. */
+@media (max-width: 560px) and (max-height: 860px) {
+  .hero-card { gap: 10px; padding: 22px 16px 18px; }
+  .hero-card .coach-avatar-badge { --coach-size: 64px !important; }
+  .hero-card > h2 { font-size: var(--fs-xl); }
+  .hero-card .primary-button { min-height: var(--tap-l); }
+}
