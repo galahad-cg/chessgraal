@@ -431,17 +431,29 @@ export default function PositionView({ depth, playBoardSound }: PositionViewProp
     setPasting(null);
   };
 
+  // Where “Restart” goes: the open catalogue position, the one opened from another screen (the moves that led to it stay), otherwise the first of the line played.
+  const opened = session.lead;
+  const fromOpened = !loaded && opened.length > 0 && opened.every((past, index) => moveLine[index] && fenPositionKey(moveLine[index]) === fenPositionKey(past));
+  const restartFen = fromOpened ? opened[opened.length - 1] : loaded?.fen ?? moveLine[0];
+  const restartHistory = fromOpened ? opened.slice(0, -1) : [];
+  const canRestart = inVariant || redo.length > 0 || history.length !== restartHistory.length || Boolean(restartFen && fen && fenPositionKey(restartFen) !== fenPositionKey(fen));
   const restart = () => {
     candidates.exitLine();
-    const opened = session.lead;
-    const fromOpened = !loaded && opened.length > 0 && opened.every((past, index) => moveLine[index] && fenPositionKey(moveLine[index]) === fenPositionKey(past));
-    const start = fromOpened ? opened[opened.length - 1] : loaded?.fen ?? moveLine[0];
-    if (start) setText(start);
-    setHistory(fromOpened ? opened.slice(0, -1) : []);
+    if (restartFen) setText(restartFen);
+    setHistory(restartHistory);
     setRedo({ at: "", fens: [] });
   };
+  /** “Starting position” in exploration: a fresh line on the initial position, whatever was open. */
+  const startOver = () => {
+    candidates.exitLine();
+    Object.assign(session, { lead: [] });
+    setLoadedId(null);
+    setHistory([]);
+    setRedo({ at: "", fens: [] });
+    setText(START_FEN);
+  };
 
-  /** Menu of the play bar (analysis, Galahad, Restart, Flip), the same under “Previous / Next” and under the variation navigation. */
+  /** Menu of the play bar (analysis, Galahad, Restart, Starting position, Flip), the same under “Previous / Next” and under the variation navigation. */
   const menu = <PopupMenu className="position-menu" triggerClassName="position-icon-button" icon={<MoreHorizontal size={18} aria-hidden="true" />} label="Menu" title={t("position.menuTitle")}>{(closeMenu) => <>
     <label className="popup-menu-item">
       <input type="checkbox" className="switch" checked={analysisOn} onChange={(event) => setAnalysing(event.target.checked)} />
@@ -451,8 +463,9 @@ export default function PositionView({ depth, playBoardSound }: PositionViewProp
       <input type="checkbox" className="switch" checked={galahad && analysisOn} onChange={(event) => setGalahad(event.target.checked)} />
       {t("position.galahad")}
     </label>
-    {/* Return to the starting position: the open catalogue one, the one opened from another screen (the moves that led to it stay), otherwise the first of the line played (undone moves included, erased). */}
-    <button type="button" className="popup-menu-item" onClick={() => { restart(); closeMenu(); }}><RotateCcw size={16} aria-hidden="true" />{t("position.restart")}</button>
+    {/* Back to where the line began (see `restartFen`), undone moves erased: greyed when already there. */}
+    <button type="button" className="popup-menu-item" disabled={!canRestart} onClick={() => { restart(); closeMenu(); }}><RotateCcw size={16} aria-hidden="true" />{t("position.restart")}</button>
+    <button type="button" className="popup-menu-item" onClick={() => { startOver(); closeMenu(); }}><Crown size={16} aria-hidden="true" />{t("position.startPosition")}</button>
     <button type="button" className="popup-menu-item" onClick={() => { setFlipped((value) => !value); closeMenu(); }}><FlipHorizontal2 size={16} aria-hidden="true" />{t("position.flip")}</button>
     <button type="button" className="popup-menu-item" onClick={() => copyToClipboard("pgn", closeMenu)}>{copied === "pgn" ? <Check size={16} aria-hidden="true" /> : <Copy size={16} aria-hidden="true" />}{copied === "pgn" ? t("position.copied") : t("position.copyLine")}</button>
     <button type="button" className="popup-menu-item" onClick={() => { setPasting(""); closeMenu(); }}><ClipboardPaste size={16} aria-hidden="true" />{t("position.pasteLine")}</button>

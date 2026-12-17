@@ -3,6 +3,10 @@ import { fireEvent, render, screen } from "@testing-library/react";
 import PositionView from "../components/PositionView";
 import { SettingsContext } from "../hooks/useSettings";
 import { loadReviewSettings } from "../lib/reviewSettings";
+import { START_FEN } from "../lib/fenEditor";
+import { openPositionSession, positionSession } from "../lib/positionSession";
+
+const AFTER_E4 = "rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b KQkq - 0 1";
 
 vi.mock("../lib/stockfish", () => ({ StockfishEngine: class { evaluate() { return new Promise(() => {}); } terminate() {} cancel() {} } }));
 
@@ -51,10 +55,25 @@ describe("PositionView : onglets Exploration / Édition", () => {
     fireEvent.click(screen.getByRole("tab", { name: "Exploration" }));
   });
 
-  it("“Recommencer” reste toujours actif en exploration", () => {
+  it("greys “Recommencer” at the start of the line, and goes back there after a move", () => {
+    Object.assign(positionSession, { text: AFTER_E4, history: [], lead: [] });
+    const first = view();
+    fireEvent.click(screen.getByRole("button", { name: "Menu" }));
+    expect(screen.getByRole("button", { name: "Recommencer" })).toBeDisabled();
+    first.unmount();
+    Object.assign(positionSession, { history: [START_FEN] });
     view();
     fireEvent.click(screen.getByRole("button", { name: "Menu" }));
-    expect(screen.getByRole("button", { name: "Recommencer" })).toBeEnabled();
+    fireEvent.click(screen.getByRole("button", { name: "Recommencer" }));
+    expect(positionSession.text).toBe(START_FEN);
+  });
+
+  it("offers “Position de départ” in exploration, on a fresh line", () => {
+    openPositionSession(AFTER_E4, false, [START_FEN]);
+    view();
+    fireEvent.click(screen.getByRole("button", { name: "Menu" }));
+    fireEvent.click(screen.getByRole("button", { name: "Position de départ" }));
+    expect(positionSession).toMatchObject({ text: START_FEN, history: [], lead: [] });
   });
 
   it("FEN invalide : l'exploration est indisponible", () => {
