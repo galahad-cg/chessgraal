@@ -58,6 +58,6 @@ export function dailyGoalLine(positions: number, streak: number): string {
   if (positions >= DAILY_GOAL) return french ? (streak > 1 ? `Objectif du jour atteint · ${days}.` : "Objectif du jour atteint.") : (streak > 1 ? `Daily goal reached · ${days}.` : "Daily goal reached.");
   const left = DAILY_GOAL - positions;
   return french
-    ? `Encore ${left} position${left > 1 ? "s" : ""} pour l'objectif du jour${streak > 0 ? ` · ${days}` : ""}.`
-    : `${left} more position${left > 1 ? "s" : ""} to reach the daily goal${streak > 0 ? ` · ${days}` : ""}.`;
+    ? `Encore ${left} exercice${left > 1 ? "s" : ""} pour l'objectif du jour${streak > 0 ? ` · ${days}` : ""}.`
+    : `${left} more exercise${left > 1 ? "s" : ""} to reach the daily goal${streak > 0 ? ` · ${days}` : ""}.`;
 }

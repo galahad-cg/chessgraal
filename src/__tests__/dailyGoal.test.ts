@@ -38,8 +38,8 @@ describe("activeStreak", () => {
 
 describe("dailyGoalLine", () => {
   it("dit ce qu'il reste, puis l'objectif atteint", () => {
-    expect(dailyGoalLine(0, 0)).toBe("Encore 10 positions pour l'objectif du jour.");
-    expect(dailyGoalLine(9, 3)).toBe("Encore 1 position pour l'objectif du jour · 3 jours d'affilée.");
+    expect(dailyGoalLine(0, 0)).toBe("Encore 10 exercices pour l'objectif du jour.");
+    expect(dailyGoalLine(9, 3)).toBe("Encore 1 exercice pour l'objectif du jour · 3 jours d'affilée.");
     expect(dailyGoalLine(DAILY_GOAL, 1)).toBe("Objectif du jour atteint.");
     expect(dailyGoalLine(12, 4)).toBe("Objectif du jour atteint · 4 jours d'affilée.");
   });

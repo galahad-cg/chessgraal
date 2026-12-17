@@ -5,14 +5,14 @@ import { L } from "../../lib/hints/core";
 
 const weekdayName = (date: Date) => new Intl.DateTimeFormat(L("fr-FR", "en-GB"), { weekday: "long" }).format(date);
 
-const dayState = (day: WeekDay) => day.positions >= DAILY_GOAL ? L("objectif atteint", "goal reached") : day.positions ? `${day.positions} / ${DAILY_GOAL} positions` : L("aucune position", "no position");
+const dayState = (day: WeekDay) => day.positions >= DAILY_GOAL ? L("objectif atteint", "goal reached") : day.positions ? `${day.positions} / ${DAILY_GOAL} ${L("exercices", "exercises")}` : L("aucun exercice", "no exercise");
 
 /** The hub's heading on a large screen: the week in discs, the streak as the title, what is left today. */
 export function StreakHeading({ week, dayPositions, streak }: { week: WeekDay[]; dayPositions: number; streak: number }) {
   const today = dayKey(new Date());
   const left = DAILY_GOAL - dayPositions;
   const weekPositions = week.reduce((sum, day) => sum + day.positions, 0);
-  const todayLine = left <= 0 ? L("Objectif du jour atteint, bravo", "Today’s goal reached, well done") : L(`Encore ${left} position(s) aujourd’hui`, `${left} more position(s) today`);
+  const todayLine = left <= 0 ? L("Objectif du jour atteint, bravo", "Today’s goal reached, well done") : L(`Encore ${left} exercice(s) aujourd’hui`, `${left} more exercise(s) today`);
   return <>
     <ol className="training-streak-days" aria-label={L("Semaine", "Week")}>
       {week.map((day, index) => {
@@ -55,7 +55,7 @@ export default function WeekCard({ week, dayPositions, streak }: { week: WeekDay
       })}
     </ol>
     <p className="training-week-foot">
-      <span>{L("Aujourd’hui", "Today")} · {reached ? L("objectif atteint, bravo !", "goal reached, well done!") : `${dayPositions} / ${DAILY_GOAL} positions`}</span>
+      <span>{L("Aujourd’hui", "Today")} · {reached ? L("objectif atteint, bravo !", "goal reached, well done!") : `${dayPositions} / ${DAILY_GOAL} ${L("exercices", "exercises")}`}</span>
       <span>{L("Semaine", "Week")} · {weekPositions} / {WEEKLY_GOAL}</span>
     </p>
     <div className="training-goal-track" role="progressbar" aria-label={L("Objectif du jour", "Daily goal")} aria-valuemin={0} aria-valuemax={DAILY_GOAL} aria-valuenow={Math.min(DAILY_GOAL, dayPositions)}><i style={{ width: `${Math.min(100, dayPositions / DAILY_GOAL * 100)}%` }} /></div>

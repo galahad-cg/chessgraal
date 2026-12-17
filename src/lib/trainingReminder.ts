@@ -44,17 +44,17 @@ export function reminderMessage(player: string, streak = 0, weakness: string | n
   const pool = streak > 0
     ? [
       plain(L(`${days(streak)} de série active : une séance aujourd'hui pour la prolonger à ${days(streak + 1)} !`, `${days(streak)} streak going: train today to make it ${days(streak + 1)}!`)),
-      plain(L(`Ta série de ${days(streak)} t'attend : dix positions suffisent pour ne pas la rompre.`, `Your ${days(streak)} streak is waiting: ten positions are enough to keep it alive.`)),
+      plain(L(`Ta série de ${days(streak)} t'attend : dix exercices suffisent pour ne pas la rompre.`, `Your ${days(streak)} streak is waiting: ten exercises are enough to keep it alive.`)),
       plain(L(`Ne romps pas ta série de ${days(streak)} ! Quelques minutes avec Galahad suffisent.`, `Don't break your ${days(streak)} streak! A few minutes with Galahad is all it takes.`)),
       ...(weak ? [aimed(L(`${days(streak)} de série ! Aujourd'hui, travaille ton point faible (${weak}) pour la prolonger.`, `${days(streak)} streak! Today, work on your weak spot (${weak}) to extend it.`))] : []),
     ]
     : [
       plain(L("Galahad t'attend : une séance aujourd'hui pour lancer ta série !", "Galahad is waiting: train today to start your streak!")),
-      plain(L("Quelques minutes d'échecs avec Galahad ? Dix positions et c'est fait.", "A few minutes of chess with Galahad? Ten positions and you're done.")),
+      plain(L("Quelques minutes d'échecs avec Galahad ? Dix exercices et c'est fait.", "A few minutes of chess with Galahad? Ten exercises and you're done.")),
       plain(L("Ton prochain exercice est prêt : viens le jouer.", "Your next exercise is ready: come and play it.")),
       ...(weak ? [
         aimed(L(`Ton point faible du moment : ${weak}. Une séance ciblée avec Galahad ?`, `Your weak spot right now: ${weak}. A focused session with Galahad?`)),
-        aimed(L(`Aujourd'hui, travaille ${weak} : Galahad a préparé tes positions.`, `Today, work on ${weak}: Galahad has your positions ready.`)),
+        aimed(L(`Aujourd'hui, travaille ${weak} : Galahad a préparé tes exercices.`, `Today, work on ${weak}: Galahad has your exercises ready.`)),
         aimed(L(`Un peu d'entraînement sur ${weak} ? C'est là que tu progresseras le plus vite.`, `A little practice on ${weak}? That's where you'll improve fastest.`)),
       ] : []),
     ];
