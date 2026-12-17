@@ -10,7 +10,7 @@ export const fr = {
   "language.hint": "Langue de l’interface.",
 
   // Browser tab (the static <title> of index.html and fr/index.html says the same before the app starts)
-  "app.tabTitle": "Chessgraal · Progresser aux échecs",
+  "app.tabTitle": "Chessgraal · Analyse et entraînement aux échecs",
 
   // Navigation
   "nav.workspace": "ESPACE DE TRAVAIL",
@@ -180,7 +180,7 @@ export const fr = {
   "library.colOpening": "Ouverture · erreurs",
   "library.colAccuracy": "Précision",
   "library.welcome": "Bienvenue sur Chessgraal",
-  "library.welcomeText": "Galahad repère dans tes parties ce qui te coûte des points, t’explique pourquoi, puis te fait retrouver le bon coup par toi-même.",
+  "library.welcomeText": "Galahad analyse tes parties d’échecs avec Stockfish, puis t’entraîne : tes erreurs, les ouvertures, les finales, les pièges et les problèmes.",
   "library.step1": "Importe tes parties (Chess.com, Lichess ou PGN)",
   "library.step2": "Lance l’analyse",
   "library.step3": "Travaille tes erreurs dans l’Entraînement",
