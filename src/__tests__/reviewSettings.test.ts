@@ -14,7 +14,7 @@ describe("réglages enregistrés avant les noms chevaleresques", () => {
     expect(settings.appTheme).toBe("broceliande");
   });
 
-  it("métallique, Galahad et Tournoi deviennent les valeurs par défaut", () => {
+  it("métallique et Galahad deviennent Excalibur, Tournoi devient Sienne", () => {
     localStorage.setItem(KEY, JSON.stringify({ pieceTheme: "metallic", appTheme: "tournoi" }));
     expect(loadReviewSettings()).toMatchObject({ pieceTheme: "excalibur", appTheme: "sienne" });
     localStorage.setItem(KEY, JSON.stringify({ pieceTheme: "galahad" }));

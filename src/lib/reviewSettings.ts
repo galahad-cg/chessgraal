@@ -57,7 +57,7 @@ const DEFAULT_SETTINGS: ReviewSettings = {
   showArrows: true,
   lastMoveHighlight: true,
   showBoardSounds: true,
-  pieceTheme: "excalibur",
+  pieceTheme: "table-ronde",
   coachStyle: "cyber",
   coachVoice: true,
   opponentMoves: true,
