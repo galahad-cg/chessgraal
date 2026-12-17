@@ -115,7 +115,7 @@ export const fr = {
   "settings.arrows": "Flèches",
   "settings.lastMove": "Surligner le dernier coup",
   "settings.lastMoveHint": "Colore la case de départ et la case d’arrivée du dernier coup joué.",
-  "settings.arrowsHint": "Dessine le meilleur coup, la menace et la réponse. Désactivées, ils sont écrits.",
+  "settings.arrowsHint": "Une flèche par variante Stockfish, la plus épaisse pour la meilleure. En rouge, la menace adverse.",
   "settings.evalBar": "Barre d’évaluation",
   "settings.hideMoves": "Masquer les coups",
   "settings.hideMovesHint": "Dans le Bilan, cache les coups à venir et les verdicts : à toi de trouver chaque coup.",
