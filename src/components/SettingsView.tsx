@@ -26,15 +26,14 @@ import { Flag } from "./LanguageChoice";
 import SelectField from "./SelectField";
 import { prefersReducedMotion, useIsMobile } from "../lib/mobile";
 
-/** Expanded group of the settings, remembered from one opening to the next. */
+/** Expanded group of the settings, remembered from one opening to the next; all closed until one is opened. */
 const OPEN_SECTION_KEY = "chessgraal.settingsSection";
 const readOpenSection = () => {
   try {
     const id = localStorage.getItem(OPEN_SECTION_KEY);
-    if (id === "") return "";
-    if (id === "coach" || id === "board" || (id === "notifications" && canRemindTraining())) return id;
+    if (id === "general" || id === "coach" || id === "board" || (id === "notifications" && canRemindTraining())) return id;
   } catch { /* stockage indisponible */ }
-  return "general";
+  return "";
 };
 
 type SettingsViewProps = {
@@ -147,7 +146,8 @@ export default function SettingsView({
   // The drawer slides to the left before disappearing (see `settings-drawer-out`).
   const [closing, setClosing] = useState(false);
   const [licensesOpen, setLicensesOpen] = useState(false);
-  const [openSection, setOpenSection] = useState(readOpenSection);
+  // The “Set my username” link needs its field in sight, whatever group was left open.
+  const [openSection, setOpenSection] = useState(() => (highlightPlayer ? "general" : readOpenSection()));
   const section = (id: string) => ({
     open: openSection === id,
     onToggle: (event: SyntheticEvent<HTMLDetailsElement>) => {

@@ -53,6 +53,7 @@ if (process.argv.includes("--review")) {
 // Training: “Adv” is the player who makes the mistakes
 // The followed nickname is set in the Settings (overlay closed with Escape)
 await page.getByRole("button", { name: "Réglages" }).first().click();
+await page.locator("summary", { hasText: "Général" }).click();
 await page.getByLabel("Pseudo du joueur suivi").fill(player);
 await page.getByLabel("Pseudo du joueur suivi").blur();
 await page.keyboard.press("Escape");
