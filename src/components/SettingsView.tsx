@@ -48,7 +48,7 @@ type SettingsViewProps = {
   onClose: () => void;
   /** The drawer starts to close (animation in progress), before the final `onClose`. */
   onClosing?: () => void;
-  /** Highlights the username field on opening (“Régler mon pseudo” link of the library). */
+  /** Highlights the username field on opening (“Indiquer mon pseudo” link of the library). */
   highlightPlayer?: boolean;
 };
 
@@ -146,7 +146,7 @@ export default function SettingsView({
   // The drawer slides to the left before disappearing (see `settings-drawer-out`).
   const [closing, setClosing] = useState(false);
   const [licensesOpen, setLicensesOpen] = useState(false);
-  // The “Set my username” link needs its field in sight, whatever group was left open.
+  // The “Enter my username” link needs its field in sight, whatever group was left open.
   const [openSection, setOpenSection] = useState(() => (highlightPlayer ? "general" : readOpenSection()));
   const section = (id: string) => ({
     open: openSection === id,

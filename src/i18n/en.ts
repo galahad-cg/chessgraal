@@ -165,7 +165,7 @@ export const en: Record<MessageKey, string> = {
   "library.resultWhiteWins": "White wins",
   "library.resultBlackWins": "Black wins",
   "library.resultUnfinished": "Unfinished",
-  "library.setPlayer": "Set my username to filter wins and losses",
+  "library.setPlayer": "Enter my username to see my wins and losses",
   "library.sortLabel": "Sort the games",
   "library.sortNewest": "Newest",
   "library.sortOldest": "Oldest",
