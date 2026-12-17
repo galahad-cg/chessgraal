@@ -33,6 +33,7 @@ vi.mock("../lib/adaptiveStore", () => ({ recordAdaptiveAttempt: vi.fn(), loadAda
 
 // Simplified board: one clickable square per coordinate, which relays `onSquareClick` and the held right click (arrow).
 vi.mock("react-chessboard", () => ({
+  defaultPieces: {},
   Chessboard: ({ options }: { options: { onSquareClick?: (arg: { square: string }) => void; onSquareMouseDown?: (arg: { square: string; piece: null }, event: unknown) => void; onSquareMouseUp?: (arg: { square: string; piece: null }, event: unknown) => void } }) => (
     <div>
       {["e2", "e4", "d4", "a2", "a3", "b4", "d1", "f3", "c3", "b7", "c6", "a1", "a7", "a8", "g8", "f6", "e8", "d7", "d5"].map((square) => (

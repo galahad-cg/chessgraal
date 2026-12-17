@@ -13,7 +13,6 @@ import { inputPending } from '../../lib/inputPending';
 import { useOpeningTable } from '../../lib/useOpeningMatch';
 import { gameOpening, openingMatchesQuery, sideErrors } from '../../lib/gameOpening';
 import { useI18n } from '../../hooks/useI18n';
-import { useSettings } from '../../hooks/useSettings';
 import { CoachAvatarBadge } from '../training/ExerciseFeedback';
 import { LibraryCard, NO_PROGRESS } from './LibraryCard';
 import { GameThumbSprite } from './GameThumb';
@@ -85,7 +84,6 @@ export default function LibraryPanel({
   focusGame = null,
 }: LibraryPanelProps) {
   const { t, language } = useI18n();
-  const { coachStyle } = useSettings();
   const [filters, setFilters] = useState(loadFilters);
   const player = getDefaultPlayer();
   const { search, analysisFilter, sortOrder } = filters;
@@ -460,7 +458,7 @@ export default function LibraryPanel({
 
         {games.length === 0 ? (
           <div className="library-empty library-welcome">
-            <CoachAvatarBadge style={coachStyle} size={84} />
+            <CoachAvatarBadge size={84} />
             <strong>{t("library.welcome")}</strong>
             <span>{t("library.welcomeText")}</span>
             <ol className="library-welcome-steps">

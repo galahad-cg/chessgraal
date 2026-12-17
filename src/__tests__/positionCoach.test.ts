@@ -27,7 +27,7 @@ describe("Galahad dans le Bilan", () => {
     const info = coach(move, "w");
     expect(info).toMatchObject({ playedByOpponent: false, verdict: "blunder" });
     expect(info.gapText).toMatch(/(?:ta|une|la) position/);
-    const text = render(createElement(PositionCoach, { info, coachStyle: "merlin", white: true })).container.textContent ?? "";
+    const text = render(createElement(PositionCoach, { info, white: true })).container.textContent ?? "";
     expect(text).toMatch(/Mais l’adversaire peut répondre : De4\+, met sa dame.*Meilleur coup/);
     // The score is already on the evaluation bar and in the variations: the bubble does not repeat it.
     expect(text).not.toMatch(/ta position/);
@@ -37,7 +37,7 @@ describe("Galahad dans le Bilan", () => {
     const info = coach(move, "b");
     expect(info).toMatchObject({ playedByOpponent: true, opponentMoves: false });
     expect(info.gapText).toMatch(/(?:sa|une|la) position/);
-    const text = render(createElement(PositionCoach, { info, coachStyle: "merlin", white: true })).container.textContent;
+    const text = render(createElement(PositionCoach, { info, white: true })).container.textContent;
     expect(text).toMatch(/Meilleur coup : Txe1/);
     expect(text).not.toMatch(/Coup de l’adversaire|Ta meilleure réponse/);
   });
@@ -167,7 +167,7 @@ describe("usePositionCoach : variante parcourue", () => {
 describe("PositionCoach : couleur de la bulle selon le verdict", () => {
   const base = { index: 0, step: 1, opponentMoves: false, playedText: "Qb1.", gapText: null, first: null, reply: null, moveUci: null, replyUci: null, marks: [], verdictUci: "h2h3" } as const;
   const bubbleClass = (verdict: PositionCoachInfo["verdict"]) => {
-    const { container } = render(createElement(PositionCoach, { info: { ...base, verdict }, coachStyle: "merlin", white: true }));
+    const { container } = render(createElement(PositionCoach, { info: { ...base, verdict }, white: true }));
     return container.querySelector(".coach-message")?.className;
   };
   it("gaffe → danger, imprécision → warning, bon coup → success, sans verdict → neutral", () => {
@@ -178,7 +178,7 @@ describe("PositionCoach : couleur de la bulle selon le verdict", () => {
   });
 
   it("porte la classe du coup : la bulle prend la couleur du badge", () => {
-    const verdictOf = (verdict: PositionCoachInfo["verdict"]) => render(createElement(PositionCoach, { info: { ...base, verdict }, coachStyle: "merlin", white: true })).container.querySelector(".coach-message")?.getAttribute("data-verdict");
+    const verdictOf = (verdict: PositionCoachInfo["verdict"]) => render(createElement(PositionCoach, { info: { ...base, verdict }, white: true })).container.querySelector(".coach-message")?.getAttribute("data-verdict");
     expect(verdictOf("mistake")).toBe("mistake");
     expect(verdictOf(null)).toBeNull();
   });
@@ -188,7 +188,7 @@ describe("PositionCoach : écriture du commentaire", () => {
   const base = { index: 0, step: 1, opponentMoves: false, playedText: "Qb1.", gapText: "Meilleur coup : Db1.", first: null, reply: null, moveUci: null, replyUci: null, marks: [], verdict: null, verdictUci: null } as const;
   it("écrit ses lignes l'une après l'autre", () => {
     vi.useFakeTimers();
-    const { container } = render(createElement(PositionCoach, { info: base, coachStyle: "merlin", white: true }));
+    const { container } = render(createElement(PositionCoach, { info: base, white: true }));
     const rest = (line: string) => container.querySelector(`.${line} .coach-rest`)?.textContent;
     expect(rest("coach-step-body")).toBe("Db1.");
     act(() => { vi.advanceTimersByTime(140); });
@@ -201,7 +201,7 @@ describe("PositionCoach : écriture du commentaire", () => {
   });
 
   it("un clic sur la bulle termine le texte, le commentaire suivant s'écrit de nouveau", () => {
-    const element = (playedText: string) => createElement(PositionCoach, { info: { ...base, playedText }, coachStyle: "merlin", white: true });
+    const element = (playedText: string) => createElement(PositionCoach, { info: { ...base, playedText }, white: true });
     const { container, rerender } = render(element("Qb1."));
     const unwritten = () => [...container.querySelectorAll(".coach-rest")].map((rest) => rest.textContent).join("");
     expect(unwritten()).toBe("Db1.Meilleur coup : Db1.");
@@ -214,7 +214,7 @@ describe("PositionCoach : écriture du commentaire", () => {
 
 describe("PositionCoach : pendant le calcul", () => {
   it("montre Galahad en train d'écrire, et rien sans calcul ni commentaire", () => {
-    const shown = (thinking: boolean) => render(createElement(PositionCoach, { info: null, thinking, coachStyle: "merlin", white: true })).container;
+    const shown = (thinking: boolean) => render(createElement(PositionCoach, { info: null, thinking, white: true })).container;
     expect(shown(true).querySelector(".coach-message")).not.toBeNull();
     expect(shown(false).querySelector(".coach-message")).toBeNull();
   });
@@ -222,7 +222,7 @@ describe("PositionCoach : pendant le calcul", () => {
 
 describe("PositionCoach : réponse affichée", () => {
   const base = { index: 0, step: 2, playedText: null, gapText: null, first: "Qe7.", reply: "Réponse : Rd8.", moveUci: null, replyUci: null, marks: [], verdict: null, verdictUci: null } as const;
-  const text = (opponentMoves: boolean) => render(createElement(PositionCoach, { info: { ...base, opponentMoves }, coachStyle: "merlin", white: true })).container.textContent ?? "";
+  const text = (opponentMoves: boolean) => render(createElement(PositionCoach, { info: { ...base, opponentMoves }, white: true })).container.textContent ?? "";
   it("ne révèle jamais ton prochain coup, mais montre la réponse de l'adversaire", () => {
     expect(text(true)).not.toContain("Ta réponse");
     expect(text(true)).not.toContain("Rd8");
@@ -230,7 +230,7 @@ describe("PositionCoach : réponse affichée", () => {
   });
 
   it("rien n'est joué (step 0) : le coup est présenté comme une proposition, pas comme un coup fait", () => {
-    const shown = (step: number) => render(createElement(PositionCoach, { info: { ...base, step, opponentMoves: false, first: "e4 : occupe le centre." }, coachStyle: "merlin", white: true })).container.textContent ?? "";
+    const shown = (step: number) => render(createElement(PositionCoach, { info: { ...base, step, opponentMoves: false, first: "e4 : occupe le centre." }, white: true })).container.textContent ?? "";
     expect(shown(0)).toContain("Stockfish propose e4 : occupe le centre.");
     expect(shown(1)).not.toContain("Stockfish propose");
   });

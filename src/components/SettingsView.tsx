@@ -13,12 +13,11 @@ import { Capacitor } from "@capacitor/core";
 import { downloadBackup, restoreBackup } from "../lib/backup";
 import { daysSinceBackup } from "../lib/lastBackup";
 import { BOARD_PIECE_THEME_OPTIONS, boardPiecesForTheme, isBoardPieceTheme, type BoardPieceTheme } from "../lib/boardPieces";
-import { APP_THEME_OPTIONS, COACH_STYLE_OPTIONS, isAppTheme, isCoachStyle, isLightAppTheme, type ReviewSettings } from "../lib/reviewSettings";
+import { APP_THEME_OPTIONS, isAppTheme, isLightAppTheme, type ReviewSettings } from "../lib/reviewSettings";
 import ChoiceChips from "./ChoiceChips";
 import { depthChoices, depthName } from "./depthName";
 import { useBackToClose } from "../hooks/useBackToClose";
 import { useFocusTrap } from "../hooks/useFocusTrap";
-import { CoachAvatarBadge } from "./training/ExerciseFeedback";
 import { canRemindTraining, syncTrainingReminder } from "../lib/trainingReminder";
 import { useI18n } from "../hooks/useI18n";
 import { isLanguage, LANGUAGE_OPTIONS } from "../i18n";
@@ -311,10 +310,6 @@ export default function SettingsView({
         </details>
         <details className="settings-column" name="settings-section" {...section("coach")}>
         <summary><h3 className="review-eyebrow settings-group-title"><MessageCircle size={18} aria-hidden="true" />Galahad</h3></summary>
-        <div className="review-setting-row choice-chips-row">
-          <span><strong>{t("settings.coachStyle")}</strong><small>{t(`coachStyle.${settings.coachStyle}`)}</small></span>
-          <ChoiceChips className="avatar-chips" label={t("settings.coachStyleLabel")} value={settings.coachStyle} onChange={(coachStyle) => { if (isCoachStyle(coachStyle)) update({ coachStyle }); }} options={COACH_STYLE_OPTIONS.map((option) => ({ value: option.value, label: t(`coachStyle.${option.value}`), content: <CoachAvatarBadge style={option.value} size={40} /> }))} />
-        </div>
         <label className="review-setting-row">
           <span><strong>{t("settings.coachVoice")}</strong><small>{t("settings.coachVoiceHint")}</small></span>
           <input type="checkbox" className="switch" checked={settings.coachVoice} onChange={(event) => update({ coachVoice: event.target.checked })} />

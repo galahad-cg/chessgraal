@@ -8,7 +8,6 @@ import { useEngineBusy } from "../../hooks/useEngineBusy";
 import { useMoreBelow } from "./useMoreBelow";
 import { glossarySegments, type GlossaryEntry } from "../../lib/glossary";
 import { frenchSan } from "../../lib/reviewFormat";
-import type { CoachStyle } from "../../lib/reviewSettings";
 import { isTypingTarget } from "../../lib/keyboard";
 import { L } from "../../lib/hints/core";
 import { BOARD_KNIGHT } from "../../lib/boardPieces";
@@ -99,42 +98,9 @@ function CoachCrown({ placement, back = false }: { placement: string; back?: boo
   );
 }
 
-/** Coach avatar: Jarvis-style interface rings (cyan) around a single GLaDOS-style eye (orange iris). */
-function CoachAvatar() {
-  const eyeClip = `coach-eye-clip-${useId().replace(/:/g, "")}`;
-  return (
-    <svg viewBox="0 0 32 32" width="100%" height="100%" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" focusable="false">
-      <circle className="coach-ring" cx="16" cy="16" r="14" strokeDasharray="7 3.2 2 3.2" />
-      <circle cx="16" cy="16" r="10.2" opacity=".55" />
-      <path d="M16 1.5v3M16 27.5v3M1.5 16h3M27.5 16h3" strokeWidth="1.8" />
-      <path d="M5.4 9.2A12 12 0 0 1 9.2 5.4M22.8 5.4a12 12 0 0 1 3.8 3.8M26.6 22.8a12 12 0 0 1-3.8 3.8M9.2 26.6a12 12 0 0 1-3.8-3.8" strokeWidth="1" opacity=".7" />
-      <path d="M9.4 12.4A7.6 7.6 0 0 1 12.4 9.4M19.6 9.4a7.6 7.6 0 0 1 3 3M22.6 19.6a7.6 7.6 0 0 1-3 3M12.4 22.6a7.6 7.6 0 0 1-3-3" strokeWidth="1.1" opacity=".7" />
-      <circle cx="4.6" cy="4.6" r=".6" fill="currentColor" stroke="none" opacity=".7" />
-      <circle cx="27.4" cy="27.4" r=".6" fill="currentColor" stroke="none" opacity=".7" />
-      <g className="coach-talk">
-      <circle cx="16" cy="16" r="6.6" fill="#0b1114" strokeWidth="1.6" />
-      <defs><clipPath id={eyeClip}><circle cx="16" cy="16" r="6.6" /></clipPath></defs>
-      <RobotEye range={1.5} symmetric>
-      <g className="coach-pupil" stroke="none">
-        <circle className="coach-iris" cx="16" cy="16" r="4.4" />
-        <circle className="coach-iris-core" cx="16" cy="16" r="2.7" />
-        <rect className="coach-slit" x="15.1" y="12.6" width="1.8" height="6.8" rx=".9" />
-        <circle cx="13.9" cy="13.8" r="1" fill="#fff" fillOpacity=".85" />
-      </g>
-      </RobotEye>
-      <g clipPath={`url(#${eyeClip})`} stroke="none" fill="#0b1114">
-        <rect className="coach-lid coach-lid-top" x="8" y="8" width="16" height="6.5" />
-        <ellipse className="coach-lid coach-lid-bottom" cx="16" cy="22.5" rx="9" ry="4.6" />
-      </g>
-      </g>
-      <CoachCrown placement="translate(16 9.9) scale(.9)" />
-    </svg>
-  );
-}
-
-/** Common silhouette of the “robot knight” variants: head in profile, nape and neck. */
+/** Galahad's silhouette: knight's head in profile, nape and neck. */
 const KNIGHT_PATH = "M7 29.5L7.3 26.9C7.4 26 8.4 25.4 9.5 25.2C10.5 22.5 12.2 21 13.6 19.6C12 19.8 10.2 20.8 8.4 20.4C6.4 20 5.2 18.4 5.6 16.8C6 15.2 8.2 13.6 10 11.2C11 9.6 11.6 8 12.2 6L13.8 3.8 15.4 5.9C18 5.2 21 6.2 23 9C26 13 26.6 19 24.4 25C25.4 25.2 25.8 25.8 25.8 26.9L26 29.5Z";
-/** Common frame: clipped disc, animated silhouette (`coach-knight`); the eye carries `coach-knight-eye` and takes the mood colour. */
+/** Avatar frame: clipped disc, animated silhouette (`coach-knight`); the eye carries `coach-knight-eye` and takes the mood colour. */
 function RobotFrame({ children }: { children: (shapeClip: string) => ReactNode }) {
   // Identifiers specific to each avatar: with shared ids, `url(#…)` pointed to the <clipPath> of a hidden avatar (display: none), which clips nothing, and the knight's nape shadow spilled out as a grey rectangle as long as that avatar existed (on reload).
   const uid = useId().replace(/:/g, "");
@@ -176,20 +142,12 @@ function RobotFrame({ children }: { children: (shapeClip: string) => ReactNode }
   );
 }
 
-/** Robot knights' eye: looks away at random intervals (pivot simulated by a compression in width) and blinks at random intervals (sometimes twice in a row). */
-function RobotEye({ children, range = 0.9, symmetric = false, roaming = true, pivot = [16, 16] }: { children: ReactNode; range?: number; symmetric?: boolean; roaming?: boolean; pivot?: readonly [number, number] }) {
-  const [gaze, setGaze] = useState({ x: 0, y: 0 });
-  useEffect(() => {
-    if (!roaming || prefersReducedMotion()) return;
-    let timer = 0;
-    const look = () => {
-      const x = Math.random() < 0.25 ? 0 : symmetric ? Math.random() * 2 - 1 : -Math.random();
-      setGaze({ x, y: (Math.random() * 2 - 1) * 0.5 });
-      timer = window.setTimeout(look, 1800 + Math.random() * 3200);
-    };
-    timer = window.setTimeout(look, 1200 + Math.random() * 2000);
-    return () => window.clearTimeout(timer);
-  }, []);
+const KNIGHT_EYE = "M9.9 16.2L12.4 13.1 18 14 16.9 15.8 12.1 16.3Z";
+/** Centre of the knight's eye (middle of its box), the fixed pivot of the blink. */
+const KNIGHT_EYE_PIVOT = [13.95, 14.7] as const;
+
+/** The knight's eye: blinks at random intervals (sometimes twice in a row). */
+function RobotEye({ children }: { children: ReactNode }) {
   const [blink, setBlink] = useState(false);
   useEffect(() => {
     if (prefersReducedMotion()) return;
@@ -206,19 +164,14 @@ function RobotEye({ children, range = 0.9, symmetric = false, roaming = true, pi
     schedule();
     return () => timers.forEach(window.clearTimeout);
   }, []);
-  const [px, py] = pivot;
-  // Scales around the eye's own point (see `.coach-robot-look`), never around the box of the group.
-  const around = (sx: number, sy: number) => `translate(${px}px, ${py}px) scale(${sx}, ${sy}) translate(${-px}px, ${-py}px)`;
-  const style = { "--eye-x": `${px}px`, "--eye-y": `${py}px`, transform: `translate(${(gaze.x * range).toFixed(2)}px, ${(gaze.y * range).toFixed(2)}px) ${around(+(1 - Math.abs(gaze.x) * 0.5).toFixed(2), 1)}` } as CSSProperties;
-  return <g className="coach-robot-look" style={style}><g className="coach-robot-blink" style={{ transform: around(1, blink ? 0.04 : 1) }}>{children}</g></g>;
+  // Scales around the eye's own point (see `.coach-robot-blink`), never around the box of the group.
+  const [x, y] = KNIGHT_EYE_PIVOT;
+  const style = { "--eye-x": `${x}px`, "--eye-y": `${y}px`, transform: `translate(${x}px, ${y}px) scale(1, ${blink ? 0.04 : 1}) translate(${-x}px, ${-y}px)` } as CSSProperties;
+  return <g className="coach-robot-blink" style={style}>{children}</g>;
 }
 
-const KNIGHT_EYE = "M9.9 16.2L12.4 13.1 18 14 16.9 15.8 12.1 16.3Z";
-/** Centre of the knight's eye (middle of its box), the fixed pivot of the blink and of the gaze. */
-const KNIGHT_EYE_PIVOT = [13.95, 14.7] as const;
-
-/** “Cyber” robot knight: the board's knight in the player's colour, only the eye stays Galahad's. */
-function CoachCyberAvatar({ white = false }: { white?: boolean }) {
+/** Galahad's avatar, a robot knight: the board's knight in the player's colour, only the eye stays his. */
+export function CoachCyberAvatar({ white = false }: { white?: boolean }) {
   const { shape } = BOARD_KNIGHT;
   const side = white ? "w" : "b";
   const colors = BOARD_KNIGHT.colors[side];
@@ -231,7 +184,7 @@ function CoachCyberAvatar({ white = false }: { white?: boolean }) {
       <path d={shape.shade} style={{ stroke: c("shade"), strokeWidth: "var(--pc-shade-w, 2.4)" }} />
       <path d={shape.shine} style={{ stroke: c("shine"), strokeWidth: "var(--pc-shine-w, 1.8)" }} />
       <path d={shape.details} style={{ stroke: c("detail") }} strokeWidth=".8" />
-      <RobotEye roaming={false} pivot={KNIGHT_EYE_PIVOT}><path className="coach-knight-eye" d={KNIGHT_EYE} /></RobotEye>
+      <RobotEye><path className="coach-knight-eye" d={KNIGHT_EYE} /></RobotEye>
       {/* Mate suffered: the eye turns into a cross (displayed by the CSS only in that state). */}
       <path className="coach-ko" d="M11.5 12.7L16.5 16.7M16.5 12.7L11.5 16.7" strokeWidth="1.6" />
       <path className="coach-mouth" d="M11.8 18.9L6.2 18.9 7.5 20.7Z" />
@@ -241,18 +194,13 @@ function CoachCyberAvatar({ white = false }: { white?: boolean }) {
   );
 }
 
-export function CoachAvatarFor({ style, white = false }: { style: CoachStyle; white?: boolean }) {
-  if (style === "cyber") return <CoachCyberAvatar white={white} />;
-  return <CoachAvatar />;
-}
-
-/** Galahad's avatar alone (without a bubble), for the settings: follows the chosen style. */
-export function CoachAvatarBadge({ style, size = 56, white = false }: { style: CoachStyle; size?: number; white?: boolean }) {
+/** Galahad's avatar alone (without a bubble): loading, language choice, library, error screen. */
+export function CoachAvatarBadge({ size = 56 }: { size?: number }) {
   const thinking = useEngineBusy();
   return (
-    <span className="coach-message coach-avatar-badge" data-style={style} style={{ "--coach-size": `${size}px`, animation: "none" } as CSSProperties} aria-hidden="true">
-      <span className="coach-avatar" data-thinking={thinking ? "" : undefined} data-mood="neutral" data-style={style} data-white={white && style === "cyber" ? "" : undefined} data-robot={style !== "merlin" ? "" : undefined}>
-        <CoachAvatarFor style={style} white={white} />
+    <span className="coach-message coach-avatar-badge" style={{ "--coach-size": `${size}px`, animation: "none" } as CSSProperties} aria-hidden="true">
+      <span className="coach-avatar" data-thinking={thinking ? "" : undefined} data-mood="neutral" data-robot="">
+        <CoachCyberAvatar />
       </span>
     </span>
   );
@@ -490,7 +438,7 @@ export type CoachAvatarAction = {
 /** Size of the last bubble that held text: a bubble without text (resting dots) keeps it, so the layout does not jump from one move to the next. */
 let lastTextBubbleSize: { width: number; height: number } | null = null;
 
-export function CoachBubble({ bare = false, keepSize = false, silent = false, tone = "neutral", verdict, typing = false, asleep: sleeping = false, avatarStyle = "merlin", white = false, mood, speech, lateSpeech, avatarAction, remember = false, children }: { /** Avatar alone, no bubble at all (nothing to say yet). */ bare?: boolean; /** The bubble without text (dots) keeps the size of the last bubble that had some. */ keepSize?: boolean; tone?: CoachTone; verdict?: string | null; typing?: boolean; asleep?: boolean; avatarStyle?: CoachStyle; white?: boolean; mood?: CoachMood; /** Galahad reacts without a word: the bubble stays, with resting dots in place of the text. */ silent?: boolean; speech?: string; lateSpeech?: string; avatarAction?: CoachAvatarAction; remember?: boolean; children?: ReactNode }) {
+export function CoachBubble({ bare = false, keepSize = false, silent = false, tone = "neutral", verdict, typing = false, asleep: sleeping = false, white = false, mood, speech, lateSpeech, avatarAction, remember = false, children }: { /** Avatar alone, no bubble at all (nothing to say yet). */ bare?: boolean; /** The bubble without text (dots) keeps the size of the last bubble that had some. */ keepSize?: boolean; tone?: CoachTone; verdict?: string | null; typing?: boolean; asleep?: boolean; white?: boolean; mood?: CoachMood; /** Galahad reacts without a word: the bubble stays, with resting dots in place of the text. */ silent?: boolean; speech?: string; lateSpeech?: string; avatarAction?: CoachAvatarAction; remember?: boolean; children?: ReactNode }) {
   const { coachVoice } = useSettings();
   const bubbleRef = useRef<HTMLDivElement>(null);
   useMoreBelow(bubbleRef);
@@ -604,8 +552,8 @@ export function CoachBubble({ bare = false, keepSize = false, silent = false, to
   else if (asleep) shownRef.current.asleep = true;
   const settled = lifeShown === "won" && shownRef.current.asleep;
   return (
-    <div className={`coach-message ${asleep ? "asleep" : tone}${silent ? " silent" : ""}${bare ? " bare" : ""}`} data-verdict={asleep ? undefined : verdict ?? undefined} data-mood={expression} data-style={avatarStyle} data-robot={avatarStyle !== "merlin" ? "" : undefined}>
-      <span ref={avatar} className="coach-avatar" data-thinking={thinking ? "" : undefined} onMouseDown={(event) => { if (event.detail > 1) event.preventDefault(); }} onAnimationEnd={({ animationName }) => { if (animationName === "coach-startle") setStartled(false); }} data-startled={startled ? "" : undefined} data-white={white && avatarStyle === "cyber" ? "" : undefined} data-mood={expression} data-style={avatarStyle} data-robot={avatarStyle !== "merlin" ? "" : undefined} data-winning={lifeState === "won" && !asleep ? "" : undefined} data-life={lifeShown} data-settled={settled ? "" : undefined}
+    <div className={`coach-message ${asleep ? "asleep" : tone}${silent ? " silent" : ""}${bare ? " bare" : ""}`} data-verdict={asleep ? undefined : verdict ?? undefined} data-mood={expression} data-robot="">
+      <span ref={avatar} className="coach-avatar" data-thinking={thinking ? "" : undefined} onMouseDown={(event) => { if (event.detail > 1) event.preventDefault(); }} onAnimationEnd={({ animationName }) => { if (animationName === "coach-startle") setStartled(false); }} data-startled={startled ? "" : undefined} data-white={white ? "" : undefined} data-mood={expression} data-robot="" data-winning={lifeState === "won" && !asleep ? "" : undefined} data-life={lifeShown} data-settled={settled ? "" : undefined}
         {...(avatarAction && !asleep ? {
           role: "button", tabIndex: 0, "aria-label": avatarAction.label, title: `${avatarAction.label} (${L("Entrée", "Enter")})`
 , "aria-keyshortcuts": "Enter", "data-action": avatarAction.state,
@@ -613,7 +561,7 @@ export function CoachBubble({ bare = false, keepSize = false, silent = false, to
           onClick: () => { if (!tapAvatar()) avatarAction.onToggle(); },
           onKeyDown: (event: KeyboardEvent<HTMLSpanElement>) => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); avatarAction.onToggle(); } },
         } : { "aria-hidden": true, onClick: tapAvatar })}>
-        <CoachAvatarFor style={avatarStyle} white={white} />
+        <CoachCyberAvatar white={white} />
         {asleep && <span className="coach-zzz"><i>z</i><i>Z</i><i>Z</i></span>}
         {avatarAction && !asleep && (
           <>

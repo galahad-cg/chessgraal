@@ -61,7 +61,7 @@ describe("humeur de Galahad selon la classe du coup", () => {
     index: 0, step: 1, opponentMoves, playedByOpponent: false, mateIn: null, playedText: null, gapText: null, first: "Prend un pion.", reply: null, moveUci: null, replyUci: null, marks: [], verdict, verdictUci: null,
   }) as unknown as PositionCoachInfo;
   const avatarOf = (info: PositionCoachInfo, silent = false) => {
-    const { container } = render(<PositionCoach info={info} coachStyle="merlin" white silent={silent} />);
+    const { container } = render(<PositionCoach info={info} white silent={silent} />);
     return { mood: container.querySelector(".coach-avatar")?.getAttribute("data-mood"), muted: container.querySelector(".coach-message.silent") !== null };
   };
 

@@ -1,19 +1,18 @@
 import { useState, type CSSProperties } from "react";
-import { CoachAvatarFor, type CoachMood, type CoachTone } from "../training/ExerciseFeedback";
-import type { CoachStyle } from "../../lib/reviewSettings";
+import { CoachCyberAvatar, type CoachMood, type CoachTone } from "../training/ExerciseFeedback";
 
 /** Viewing page (development only, `?galahad`): all of Galahad's animations, replayable, with the real components and the real CSS. */
 type Entry = { id: string; title: string; when: string; what: string; tone: CoachTone; mood: CoachMood; life?: "won" | "mated" | "critical"; startled?: boolean; asleep?: boolean; };
 
 const ENTRIES: Entry[] = [
-  { id: "neutral", title: "Au repos", when: "Position sans réaction particulière.", what: "Œil qui regarde ailleurs et cligne à intervalles aléatoires ; anneau gradué qui tourne.", tone: "neutral", mood: "neutral" },
+  { id: "neutral", title: "Au repos", when: "Position sans réaction particulière.", what: "Œil qui cligne à intervalles aléatoires ; anneau gradué qui tourne.", tone: "neutral", mood: "neutral" },
   { id: "happy", title: "Content", when: "Un bon coup (ou une faute de l'adversaire).", what: "Petit sourire (le même que sur le mat donné) ; la tête ne bouge pas.", tone: "success", mood: "happy" },
   { id: "knight", title: "Meilleur coup au cavalier", when: "Le meilleur coup est joué avec un cavalier.", what: "Clin d’œil, grand sourire, une ruade et un reflet clair qui balaie le cavalier.", tone: "success", mood: "knight" },
   { id: "doubtful", title: "Sceptique", when: "Imprécision.", what: "Œil plissé et incliné ; il baisse un peu la tête et serre l’œil comme pour jauger le coup, puis se redresse.", tone: "warning", mood: "doubtful" },
   { id: "angry", title: "Agacé", when: "Erreur.", what: "Sourcil froncé ; un petit mouvement de tête sec, deux fois (un “tss”), l’œil qui se serre.", tone: "warning", mood: "angry" },
   { id: "furious", title: "Furieux", when: "Gaffe.", what: "Œil furieux et recul de la tête, halo rouge, petites volutes de fumée qui sortent du museau.", tone: "danger", mood: "furious" },
   { id: "thinking", title: "Réfléchit", when: "Pendant qu'il écrit ou analyse.", what: "Aucune animation : l’avatar reste au repos pendant que Stockfish calcule ; seuls les trois points de saisie s’animent dans la bulle.", tone: "neutral", mood: "thinking" },
-  { id: "hint", title: "Indice", when: "Il donne un indice.", what: "Iris ambré, pupille un peu plus grande.", tone: "neutral", mood: "hint" },
+  { id: "hint", title: "Indice", when: "Il donne un indice.", what: "Œil ambré.", tone: "neutral", mood: "hint" },
   { id: "sleeping", title: "Endormi", when: "Après plusieurs clics sur son avatar.", what: "Tête qui s'affaisse, œil fermé, “z Z Z” qui montent.", tone: "neutral", mood: "sleeping", asleep: true },
   { id: "startled", title: "Réveil en sursaut", when: "Tu joues un coup pendant qu'il dort.", what: "La tête se redresse d'un coup, l'œil grand ouvert.", tone: "neutral", mood: "neutral", startled: true },
   { id: "won", title: "Mat donné", when: "Tu mats l'adversaire.", what: "La couronne tombe sur la tête, puis la même célébration que le meilleur coup au cavalier (clin d’œil, ruade, grand sourire), avec le reflet sur le corps et sur la couronne en même temps.", tone: "success", mood: "happy", life: "won" },
@@ -21,14 +20,13 @@ const ENTRIES: Entry[] = [
   { id: "critical", title: "Position critique", when: "Ta probabilité de gain est très basse.", what: "Couleurs ternies.", tone: "warning", mood: "neutral", life: "critical" },
 ];
 
-function Card({ entry, style, white, run }: { entry: Entry; style: CoachStyle; white: boolean; run: number }) {
+function Card({ entry, white, run }: { entry: Entry; white: boolean; run: number }) {
   const [own, setOwn] = useState(0);
-  const robot = style !== "merlin";
   return (
     <div className="gg-card">
-      <div className={`coach-message ${entry.asleep ? "asleep" : entry.tone}`} data-mood={entry.mood} data-style={style} data-robot={robot ? "" : undefined} style={{ "--coach-size": "96px", animation: "none" } as CSSProperties}>
-        <span key={`${run}-${own}`} className="coach-avatar" data-mood={entry.mood} data-style={style} data-robot={robot ? "" : undefined} data-white={white && style === "cyber" ? "" : undefined} data-startled={entry.startled ? "" : undefined}data-winning={entry.life === "won" ? "" : undefined} data-life={entry.life}>
-          <CoachAvatarFor style={style} white={white} />
+      <div className={`coach-message ${entry.asleep ? "asleep" : entry.tone}`} data-mood={entry.mood} data-robot="" style={{ "--coach-size": "96px", animation: "none" } as CSSProperties}>
+        <span key={`${run}-${own}`} className="coach-avatar" data-mood={entry.mood} data-robot="" data-white={white ? "" : undefined} data-startled={entry.startled ? "" : undefined}data-winning={entry.life === "won" ? "" : undefined} data-life={entry.life}>
+          <CoachCyberAvatar white={white} />
           {entry.asleep && <span className="coach-zzz"><i>z</i><i>Z</i><i>Z</i></span>}
         </span>
       </div>
@@ -43,7 +41,6 @@ function Card({ entry, style, white, run }: { entry: Entry; style: CoachStyle; w
 }
 
 export default function GalahadGallery() {
-  const [style, setStyle] = useState<CoachStyle>("cyber");
   const [white, setWhite] = useState(false);
   const [run, setRun] = useState(0);
   return (
@@ -63,13 +60,11 @@ export default function GalahadGallery() {
       <h1>Animations de Galahad</h1>
       <div>Page de consultation (développement) : les vrais avatars et le vrai CSS. “Rejouer” relance l'animation d'une carte.</div>
       <div className="gg-bar">
-        <button type="button" aria-pressed={style === "cyber"} onClick={() => setStyle("cyber")}>Cavalier</button>
-        <button type="button" aria-pressed={style === "merlin"} onClick={() => setStyle("merlin")}>Œil (merlin)</button>
         <button type="button" aria-pressed={!white} onClick={() => setWhite(false)}>Noirs</button>
         <button type="button" aria-pressed={white} onClick={() => setWhite(true)}>Blancs</button>
         <button type="button" onClick={() => setRun((n) => n + 1)}>↻ Tout rejouer</button>
       </div>
-      <div className="gg-grid">{ENTRIES.map((entry) => <Card key={entry.id} entry={entry} style={style} white={white} run={run} />)}</div>
+      <div className="gg-grid">{ENTRIES.map((entry) => <Card key={entry.id} entry={entry} white={white} run={run} />)}</div>
     </main>
   );
 }

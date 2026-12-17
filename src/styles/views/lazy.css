@@ -1431,7 +1431,6 @@ details.settings-column[open]::details-content { block-size: auto; }
 .choice-chips { flex: none; flex-wrap: nowrap; }
 .choice-chips .app-theme-chip { min-width: 36px; padding: 5px 8px; }
 .choice-chips .app-theme-chip:disabled { opacity: .5; cursor: default; }
-.choice-chips.avatar-chips .app-theme-chip { display: inline-flex; min-width: 0; padding: 3px; border-radius: var(--app-radius-lg); }
 /* Settings: the collapsible panels crop the outer focus halo; on text fields we tuck it in, as for SelectField and SearchField. */
 .settings-overlay input:focus-visible, .settings-overlay textarea:focus-visible { outline-offset: -3px; }
 /* Eraser active (mouse): the cursor takes up the button's icon (lucide's Eraser, white outline to stay legible on dark squares). */

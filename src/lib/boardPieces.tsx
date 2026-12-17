@@ -8,8 +8,8 @@ export const BOARD_PIECE_THEME_OPTIONS: Array<{
   value: BoardPieceTheme;
   label: string;
 }> = [
-  { value: "excalibur", get label() { return L("Excalibur (par défaut)", "Excalibur (default)"); } },
   { value: "table-ronde", get label() { return L("Table ronde", "Round Table"); } },
+  { value: "excalibur", get label() { return L("Excalibur", "Excalibur"); } },
 ];
 
 /** Old keys saved in the browser, before the chivalric names. */

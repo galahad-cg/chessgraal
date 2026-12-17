@@ -43,7 +43,6 @@ import { type TacticThemeId } from "../../lib/tacticThemes";
 import { PUZZLE_SESSION_SIZE, loadPuzzles, loadPuzzleState, pickPuzzles, puzzleToMove, type Puzzle } from "../../lib/puzzles";
 import FlawStats from "./FlawStats";
 import { CoachBubble, TypedText } from "./ExerciseFeedback";
-import { useSettings } from "../../hooks/useSettings";
 import { useI18n } from "../../hooks/useI18n";
 import { useBackToClose } from "../../hooks/useBackToClose";
 import { flawSessionVerdict } from "../../lib/recurringFlaw";
@@ -159,7 +158,6 @@ function TrainingCenter({ active = true, sessionRequest = null, onOpenGame, onBa
   /** Duration already accumulated before the resume, and start of the current stretch: the pause does not count in the duration. */
   const priorSeconds = useRef(0);
   const segmentStart = useRef(Date.now());
-  const { coachStyle } = useSettings();
   const { t, language } = useI18n();
   // Interrupted session: saved at every exercise (leaving, changing tab or closing the app does not lose it), resumed from the home page.
   const [paused, setPaused] = useState(loadPausedSession);
@@ -749,7 +747,7 @@ function TrainingCenter({ active = true, sessionRequest = null, onOpenGame, onBa
         {!sessionBank && <p className="training-daily-line" role="status">{dailyGoalLine(dayPositions, streak)}</p>}
         {/* Galahad's comment already summarises the thinking habits: no extra table. */}
         {!sessionBank && sessionComment && <div className="coach-chat" role="log" aria-label={L("Commentaire de Galahad", "Galahad’s comment")}>
-          <CoachBubble avatarStyle={coachStyle} white={sessionItems[0]?.move?.color === "w"} mood="hint" speech={sessionComment}>
+          <CoachBubble white={sessionItems[0]?.move?.color === "w"} mood="hint" speech={sessionComment}>
             <TypedText text={sessionComment} />
           </CoachBubble>
         </div>}

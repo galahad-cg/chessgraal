@@ -11,7 +11,7 @@ import { opponentTurn, yourTurn } from "./exerciseConstants";
 const MATE_ANNOUNCEMENT = /^(Échec et mat|Checkmate)( \([^)]*\))? ?!?$/i;
 
 /** Galahad in the exercise: a single bubble at a time, replaced (and re-animated) at every new coach message. */
-export default function ExerciseCoachChat({ bubble, mood, engineLine, stepHead, bubbleBody, typing, asleep, avatarStyle, white, avatarAction, onTermOpen, mateReaction }: {
+export default function ExerciseCoachChat({ bubble, mood, engineLine, stepHead, bubbleBody, typing, asleep, white, avatarAction, onTermOpen, mateReaction }: {
   bubble: CoachEntry;
   mood: ComponentProps<typeof CoachBubble>["mood"];
   /** Engine score line split off the bubble text (`[1]` is the line itself). */
@@ -20,7 +20,6 @@ export default function ExerciseCoachChat({ bubble, mood, engineLine, stepHead, 
   bubbleBody: string;
   typing: boolean;
   asleep: boolean;
-  avatarStyle: ComponentProps<typeof CoachBubble>["avatarStyle"];
   white: boolean;
   avatarAction: ComponentProps<typeof CoachBubble>["avatarAction"];
   onTermOpen: ContextType<typeof TermOpenContext>;
@@ -31,7 +30,7 @@ export default function ExerciseCoachChat({ bubble, mood, engineLine, stepHead, 
     <div className="coach-chat" ref={alignCoachWithBoard} role="log" aria-live="polite" aria-label={L("Messages du coach", "Coach messages")}>
       <TermOpenContext.Provider value={onTermOpen}>
       <LifeReactionContext.Provider value={mateReaction}>
-      <CoachBubble key={bubble.key} mood={mood} tone={bubble.tone} verdict={bubble.verdict} typing={typing} asleep={asleep} avatarStyle={avatarStyle} white={white} avatarAction={avatarAction} speech={silent ? undefined : spokenLines(stepHead, bubbleBody)}>
+      <CoachBubble key={bubble.key} mood={mood} tone={bubble.tone} verdict={bubble.verdict} typing={typing} asleep={asleep} white={white} avatarAction={avatarAction} speech={silent ? undefined : spokenLines(stepHead, bubbleBody)}>
         {bubbleBody && <TypedText className={stepHead ? "coach-step-body" : undefined} text={bubbleBody} />}
         {engineLine && <p className="coach-engine">{plainCoachText(engineLine[1])}</p>}
         {bubble.note && <p className="coach-lesson">{plainCoachText(bubble.note)}</p>}

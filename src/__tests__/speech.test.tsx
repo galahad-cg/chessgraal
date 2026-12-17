@@ -280,7 +280,7 @@ describe("PositionCoach : voix", () => {
     first: "Tb1 menace ta dame.", reply: null, moveUci: null, replyUci: null, marks: [], verdict: "blunder", verdictUci: null,
   });
   const coach = (gapPending: boolean, playedText = "Ff6.") => (
-    <SettingsContext.Provider value={{ ...loadReviewSettings(), coachVoice: true }}><PositionCoach info={info(gapPending, playedText)} coachStyle="merlin" white /></SettingsContext.Provider>
+    <SettingsContext.Provider value={{ ...loadReviewSettings(), coachVoice: true }}><PositionCoach info={info(gapPending, playedText)} white /></SettingsContext.Provider>
   );
 
   it("lit la riposte avant le meilleur coup, comme la bulle", async () => {
@@ -299,7 +299,7 @@ describe("PositionCoach : voix", () => {
   });
 
   it("lit aussi un bon coup sans mat en jeu", async () => {
-    render(<SettingsContext.Provider value={{ ...loadReviewSettings(), coachVoice: true }}><PositionCoach info={{ ...info(false, "Cf3."), verdict: "good" }} coachStyle="merlin" white /></SettingsContext.Provider>);
+    render(<SettingsContext.Provider value={{ ...loadReviewSettings(), coachVoice: true }}><PositionCoach info={{ ...info(false, "Cf3."), verdict: "good" }} white /></SettingsContext.Provider>);
     await finishSpeech();
     expect(allSpoken()).toMatch(/Meilleur/);
   });

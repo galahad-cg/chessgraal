@@ -1,5 +1,4 @@
 import { CoachAvatarBadge } from "./training/ExerciseFeedback";
-import { useSettings } from "../hooks/useSettings";
 import { L } from "../lib/hints/core";
 
 /**
@@ -8,11 +7,10 @@ import { L } from "../lib/hints/core";
  * while training was mounting (busy page).
  */
 export function Loader() {
-  const { coachStyle } = useSettings();
   return (
     <div className="loader" role="status" aria-live="polite">
       <div className="loader-badge">
-        <CoachAvatarBadge style={coachStyle} size={72} />
+        <CoachAvatarBadge size={72} />
         <svg className="loader-ring" viewBox="0 0 32 32" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeDasharray="7 3.2 2 3.2" aria-hidden="true" focusable="false">
           <circle cx="16" cy="16" r="14" />
         </svg>
