@@ -47,7 +47,7 @@ import { useI18n } from "../../hooks/useI18n";
 import { useBackToClose } from "../../hooks/useBackToClose";
 import { flawSessionVerdict } from "../../lib/recurringFlaw";
 import SessionSummaryDialog from "./SessionSummaryDialog";
-import { activeStreak, dailyGoalLine, todayPositions } from "../../lib/dailyGoal";
+import { activeStreak, dailyGoalLine, todayPositions, weekDays } from "../../lib/dailyGoal";
 import { loadOpeningTable, openingName, type OpeningTable } from "../../lib/openings";
 import { WEAKNESS_META, type WeaknessId } from "../../lib/diagnostic";
 import { inputPending } from "../../lib/inputPending";
@@ -280,8 +280,7 @@ function TrainingCenter({ active = true, sessionRequest = null, onOpenGame, onBa
   }, [activeMove, exerciseContext, latestItems, themesByKey, levelAssessment]);
   const rate = stats.attempts ? Math.round(stats.successes / stats.attempts * 100) : 0;
   const now = new Date();
-  const monday = new Date(now); monday.setHours(0, 0, 0, 0); monday.setDate(monday.getDate() - ((monday.getDay() + 6) % 7));
-  const weeklyPositions = sessions.filter((session) => new Date(session.startedAt) >= monday && session.status === "completed").reduce((sum, session) => sum + session.completed, 0);
+  const week = weekDays(sessions, now);
   const streak = activeStreak(sessions, now);
   const dayPositions = todayPositions(sessions, now);
 
@@ -492,7 +491,7 @@ function TrainingCenter({ active = true, sessionRequest = null, onOpenGame, onBa
     if (shownTab === "exercise") {
       tabContent = exerciseContent;
     } else if (shownTab === "progress") {
-      tabContent = <TrainingProgressPanel stats={stats} rate={rate} dueCount={due.length} level={levelAssessment} dayPositions={dayPositions} weeklyPositions={weeklyPositions} streak={streak} topWeakness={topWeakness} topWeaknessCount={topWeaknessCount} sessionActive={sessionActive} onTrain={startSession} accuracyTrend={accuracyTrend} onOpenGame={onOpenGame} />;
+      tabContent = <TrainingProgressPanel stats={stats} rate={rate} dueCount={due.length} level={levelAssessment} dayPositions={dayPositions} week={week} streak={streak} topWeakness={topWeakness} topWeaknessCount={topWeaknessCount} sessionActive={sessionActive} onTrain={startSession} accuracyTrend={accuracyTrend} onOpenGame={onOpenGame} />;
     } else if (shownTab === "themes") {
       // Before the end of the calculation, the positions already done are listed (sessions wait, the lists are incomplete).
       const waiting = <p className="training-footnote" role="status">{L("Calcul des thèmes de tes erreurs…", "Working out the themes of your mistakes…")}{themesProgress > 0 ? ` ${themesProgress} %` : ""}</p>;

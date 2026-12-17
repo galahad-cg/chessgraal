@@ -337,14 +337,19 @@ body.arrow-dragging [data-piece][style*="grabbing"] { opacity: 0 !important; }
 .training-session-progress button { grid-column:1 / -1; justify-self:end; }
 @media (max-width: 800px), (--phone-touch) { .training-session-progress { min-width:0; } }
 /* Iteration 10 — progress tracking and session history */
-.training-progress-card { display:grid; grid-template-columns:minmax(0,1fr) 190px; gap:24px; align-items:center; padding:20px 22px; margin:0 0 18px; border:1px solid var(--app-border); border-radius:var(--app-radius-lg); background:var(--app-surface); }
+.training-progress-card { padding:20px 22px; margin:0 0 18px; border:1px solid var(--app-border); border-radius:var(--app-radius-lg); background:var(--app-surface); }
 .training-goal-track { height:10px; overflow:hidden; background:var(--app-surface-2); border-radius: var(--radius-pill); }
 .training-goal-track i { display:block; height:100%; background:var(--app-green); border-radius: var(--radius-pill); transition:width .2s ease; }
-.training-streak { min-height:112px; display:flex; flex-direction:column; align-items:center; justify-content:center; border-left:1px solid var(--app-border); text-align:center; }
-.training-streak-icon { color:var(--app-green-text); font-size:1.35rem; }
-.training-streak strong { margin-top:4px; font-size: var(--fs-3xl); }
-.training-streak > span:last-child { margin-top:3px; color:var(--app-muted); font-size: var(--fs-sm); }
-@media (max-width: 800px), (--phone-touch) { .training-progress-card { grid-template-columns:1fr; } .training-streak { min-height:0; padding-top:16px; border-left:0; border-top:1px solid var(--app-border); } }
+.training-week-streak { display:block; margin:6px 0 12px; color:var(--c-text); font-family:var(--font-display); font-size: var(--fs-2xl); font-weight:600; }
+.training-week-days { display:grid; grid-template-columns:repeat(7,minmax(0,1fr)); gap:4px; margin:0 0 12px; padding:0; list-style:none; color:var(--c-mut); font-size: var(--fs-s); }
+.training-week-days li { position:relative; display:grid; justify-items:center; gap:6px; }
+.training-week-dot { display:grid; place-items:center; width:30px; height:30px; border:2px solid var(--app-border); border-radius:50%; font-weight:700; }
+.training-week-days .is-ahead .training-week-dot { border-style:dashed; }
+.training-week-days .is-started .training-week-dot { border-color:var(--app-green); color:var(--app-green-text); }
+.training-week-days .is-reached .training-week-dot { border-color:var(--app-green); background:var(--app-green); color:var(--c-on-acc); }
+.training-week-days [aria-current] { color:var(--c-text); font-weight:700; }
+.training-week-days [aria-current] .training-week-dot { outline:2px solid var(--c-text); outline-offset:2px; }
+.training-progress-panel .training-week-foot { display:flex; flex-wrap:wrap; justify-content:space-between; gap:4px 12px; margin:0 0 8px; }
 /* Iteration 11 — the board and the analysis become the entry point. */
 @media (--desktop) {
   .app-shell:has(.review-layout) .review-layout {
@@ -919,7 +924,7 @@ body.arrow-dragging [data-piece][style*="grabbing"] { opacity: 0 !important; }
 }
 .calc-hint { margin:0; font-size: var(--fs-s); color:var(--c-mut); }
 .calc-choices { display:flex; flex-wrap:wrap; gap:6px; align-items:center; }
-.training-progress-panel > .training-progress-card { display:block; margin:14px 0; padding:14px; }
+.training-progress-panel > .training-progress-card { margin:14px 0; padding:14px; }
 /* Same card as the other sections (Progress, Weak point…), but a tightened padding like the neighbouring .opening-row bubbles (“Piece en prise”…), rather than the generous padding designed for a two-column layout. */
 .training-progress-panel .training-themes-card { display:block; padding:12px; }
 .training-progress-panel .training-progress-card p { margin:7px 0 10px; color:var(--c-text2); font-size: var(--fs-s); line-height:1.5; }
@@ -929,8 +934,6 @@ body.arrow-dragging [data-piece][style*="grabbing"] { opacity: 0 !important; }
 .training-progress-metrics span { color:var(--c-mut); font-size: var(--fs-s); }
 .training-progress-metrics strong { margin-top:4px; color:var(--c-text); font-size: var(--fs-2xl); }
 .training-weak-card .primary-button { justify-self:start; align-self:start; }
-.training-progress-panel .training-streak { display:flex; flex-direction:row; justify-content:flex-start; min-height:0; gap:8px; margin:10px 0 18px; padding:0; border:0; }
-.training-progress-panel .training-streak > span:last-child { color:var(--c-mut); font-size: var(--fs-s); }
 .training-progress-panel .training-themes { gap:8px; margin:10px 0; }
 .training-progress-panel .training-theme { grid-template-columns:minmax(85px,1fr) 2fr 24px; gap:7px; color:var(--c-text2); font-size: var(--fs-s); }
 .training-progress-panel .training-footnote { color:var(--c-mut); font-size: var(--fs-s); line-height:1.5; }

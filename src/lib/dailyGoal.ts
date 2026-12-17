@@ -4,6 +4,7 @@ import { getActiveLanguage } from "../i18n";
 
 /** Positions to go through each day: a session of ten positions. */
 export const DAILY_GOAL = 10;
+export const WEEKLY_GOAL = 50;
 
 type DaySession = { startedAt: string; status: string; attempts: number; completed: number };
 
@@ -18,6 +19,21 @@ export function todayPositions(sessions: DaySession[], now: Date = new Date()): 
   return sessions
     .filter((session) => session.status === "completed" && dayKey(new Date(session.startedAt)) === today)
     .reduce((sum, session) => sum + session.completed, 0);
+}
+
+export type WeekDay = { date: Date; positions: number; practised: boolean };
+
+/** Monday to Sunday of the current week: what the finished sessions of each day add up to. */
+export function weekDays(sessions: DaySession[], now: Date = new Date()): WeekDay[] {
+  const monday = new Date(now);
+  monday.setHours(12, 0, 0, 0);
+  monday.setDate(monday.getDate() - ((monday.getDay() + 6) % 7));
+  return Array.from({ length: 7 }, (_, index) => {
+    const date = new Date(monday);
+    date.setDate(monday.getDate() + index);
+    const done = sessions.filter((session) => session.status === "completed" && dayKey(new Date(session.startedAt)) === dayKey(date));
+    return { date, positions: done.reduce((sum, session) => sum + session.completed, 0), practised: done.some((session) => session.attempts > 0) };
+  });
 }
 
 /** Consecutive days with at least one finished session; the streak still holds if today has not started but yesterday counts. */
