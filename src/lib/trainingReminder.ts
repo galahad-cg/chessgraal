@@ -2,7 +2,7 @@ import { Capacitor } from "@capacitor/core";
 import { LocalNotifications } from "@capacitor/local-notifications";
 import { getDefaultPlayer } from "./defaultPlayer";
 import { L } from "./hints/core";
-import { activeStreak, dayKey } from "./dailyGoal";
+import { activeStreak, dayKey, practisedDays } from "./dailyGoal";
 import { loadReviewSettings } from "./reviewSettings";
 import { readSessions } from "../components/training/trainingSessions";
 
@@ -104,8 +104,7 @@ export async function syncTrainingReminder(enabled: boolean, time: string): Prom
     if (display !== "granted") return false;
     const now = new Date();
     const sessions = readSessions();
-    const today = dayKey(now);
-    const trained = sessions.some((session) => session.status === "completed" && session.attempts > 0 && dayKey(new Date(session.completedAt)) === today);
+    const trained = practisedDays(sessions).has(dayKey(now));
     const player = getDefaultPlayer();
     const weakness = storedWeakness();
     const plan = reminderPlan(at, trained, activeStreak(sessions, now), now);

@@ -56,7 +56,7 @@ import { LAST_STAGE, useTrainingAnalysis } from "./useTrainingAnalysis";
 import { NO_DATA, keepIfSame, sameTrainingData } from "./trainingRefresh";
 import { FOCUS_SESSIONS, ATELIERS, BILAN, isAtelier, isBilan, type AtelierId, type BilanId, type InspectorTab } from "./trainingTabs";
 import { clearPausedSession, clearPausedWorkshop, loadPausedSession, loadPausedWorkshop, savePausedSession, savePausedWorkshop, type PausedSession, type WorkshopKind } from "../../lib/pausedSession";
-import { readSessions, sessionEnd, subscribePractice, writeSessions, type SessionRecord } from "./trainingSessions";
+import { readSessions, saveSession, sessionEnd, subscribePractice, type SessionRecord } from "./trainingSessions";
 import { StreakHeading } from "./WeekCard";
 import { rememberReminderWeakness, resyncTrainingReminder } from "../../lib/trainingReminder";
 import { SegmentedControl } from "../SegmentedControl";
@@ -308,9 +308,9 @@ function TrainingCenter({ active = true, sessionRequest = null, onOpenGame, onBa
     if (!sessionStartedAt) return null;
     const segmentStartedAt = new Date(segmentStart.current).toISOString();
     const ended = sessionEnd(status, segmentStartedAt, lastAnswerAt.current, new Date());
-    // A resumed session keeps its identifier: its “abandoned” record is replaced, not doubled; the total stays the original one.
+    // Saved at each answer (“abandoned”) then at the end: same identifier, so one record; the total stays the original one.
     const record: SessionRecord = { id: sessionId, startedAt: sessionStartedAt, completedAt: ended.toISOString(), status, planned: sessionOffset + sessionItems.length, completed, attempts: progress.attempts, successes: progress.successes, ...(sessionFlaw ? { flaw: sessionFlaw, held: progress.held } : {}), durationSeconds: priorSeconds.current + Math.max(0, Math.round((ended.getTime() - segmentStart.current) / 1000)) };
-    setSessions(writeSessions([record, ...readSessions().filter((other) => other.id !== record.id)]));
+    setSessions(saveSession(record));
     resyncTrainingReminder();
     setSessionFinished(status === "completed" ? record : null);
     return record;
@@ -466,7 +466,14 @@ function TrainingCenter({ active = true, sessionRequest = null, onOpenGame, onBa
       setSessionActive(false);
     }
   }
-  function quitSession() { setDetour(null); persistSession("abandoned", sessionProgress.completed); setSessionActive(false); setSessionItems([]); refresh(); }
+  // Each answer is saved at once: it counts for the day even if the session is quit, or the app closed.
+  function recordAnswer(accepted: boolean, firstTry?: boolean) {
+    lastAnswerAt.current = Date.now();
+    const next = { ...sessionProgress, attempts: sessionProgress.attempts + 1, successes: sessionProgress.successes + (accepted ? 1 : 0), held: sessionProgress.held + (firstTry ? 1 : 0) };
+    setSessionProgress(next);
+    persistSession("abandoned", next.completed + 1, next);
+  }
+  function quitSession() { setDetour(null); setSessionActive(false); setSessionItems([]); refresh(); }
 
   /** Same three zones as the workshops: what is worked on, one detail that gives nothing away, and the count (session strip). */
   function sessionHeading() {
@@ -492,7 +499,7 @@ function TrainingCenter({ active = true, sessionRequest = null, onOpenGame, onBa
     if (shownTab === "exercise") {
       tabContent = exerciseContent;
     } else if (shownTab === "progress") {
-      tabContent = <TrainingProgressPanel stats={stats} rate={rate} dueCount={due.length} level={levelAssessment} dayPositions={dayPositions} week={week} streak={streak} showWeek={!streakHub} topWeakness={topWeakness} topWeaknessCount={topWeaknessCount} sessionActive={sessionActive} onTrain={startSession} accuracyTrend={accuracyTrend} onOpenGame={onOpenGame} />;
+      tabContent = <TrainingProgressPanel stats={stats} rate={rate} dueCount={due.length} level={levelAssessment} dayPositions={dayPositions} week={week} streak={streak} showWeek={mobile} topWeakness={topWeakness} topWeaknessCount={topWeaknessCount} sessionActive={sessionActive} onTrain={startSession} accuracyTrend={accuracyTrend} onOpenGame={onOpenGame} />;
     } else if (shownTab === "themes") {
       // Before the end of the calculation, the positions already done are listed (sessions wait, the lists are incomplete).
       const waiting = <p className="training-footnote" role="status">{L("Calcul des thèmes de tes erreurs…", "Working out the themes of your mistakes…")}{themesProgress > 0 ? ` ${themesProgress} %` : ""}</p>;
@@ -570,8 +577,9 @@ function TrainingCenter({ active = true, sessionRequest = null, onOpenGame, onBa
   const needsPseudo = fromGames && availablePlayers.length > 0 && (!followedPlayer || unmatched);
   // The sample game's side is not a username the user typed: they are simply asked who they are.
   const wrongPseudo = needsPseudo && Boolean(followedPlayer) && followedPlayer !== SAMPLE_PLAYER;
-  // Large screen: the hub opens on the week and the streak, on every tab; the first steps keep their own message.
-  const streakHub = !mobile && !needsGames && !needsPseudo;
+  // Large screen: the hub opens on the week and the streak, on every tab, with the first step (import, username) under them.
+  // Only a player who has not done any exercise yet gets the plain welcome message.
+  const streakHub = !mobile && (!(needsGames || needsPseudo) || sessions.some((record) => record.completed > 0));
   const wrongPseudoExplanation = () => L(`“${followedPlayer}” n’apparaît dans aucune de tes parties analysées. Corrige ton pseudo : tes erreurs deviendront des exercices.`, `“${followedPlayer}” is in none of your analysed games. Correct your username: your mistakes will then become exercises.`);
   const gamesExplanation = () => L("Ici, les exercices viennent de tes propres parties : importe une partie (PGN), l’analyse repère tes erreurs et en fait des exercices.", "Exercises here come from your own games: import a game (PGN), the analysis spots your mistakes and turns them into exercises.");
   function savePseudo(name: string) { setDefaultPlayer(name); refresh(); }
@@ -717,7 +725,7 @@ function TrainingCenter({ active = true, sessionRequest = null, onOpenGame, onBa
           sessionHeading={sessionActive && !detour ? sessionHeading() : undefined}
           finishesSession={lastOfSession}
           onClose={detour ? () => setDetour(null) : sessionActive ? closeSessionExercise : () => { setSelected(null); refresh(); }}
-          onAttemptRecorded={sessionActive && !detour ? (accepted, firstTry) => { lastAnswerAt.current = Date.now(); setSessionProgress((current) => ({ ...current, attempts: current.attempts + 1, successes: current.successes + (accepted ? 1 : 0), held: current.held + (firstTry ? 1 : 0) })); } : undefined}
+          onAttemptRecorded={sessionActive && !detour ? recordAnswer : undefined}
           renderInspectorContent={renderInspector}
         />
         : <section className="exercise-panel exercise-panel-workspace training-home review-layout highlights-mode" aria-label={inspectorTab === "traps" ? L("Pièges", "Traps") : inspectorTab === "openings" ? L("Ouvertures", "Openings") : fromGames ? L("Mon jeu", "My game") : L("Ateliers", "Workshops")}>
@@ -733,7 +741,10 @@ function TrainingCenter({ active = true, sessionRequest = null, onOpenGame, onBa
               board={(learning && learningRun) || (inspectorTab === "puzzles" && timedRun)
                 ? <div className="calc-stage-slot" ref={setCalcStage} />
                 : <section className="training-board-empty" data-idle="true">
-                  {streakHub ? <StreakHeading week={week} dayPositions={dayPositions} streak={streak} /> : <>
+                  {streakHub ? <>
+                    <StreakHeading week={week} dayPositions={dayPositions} streak={streak} />
+                    {(needsGames || needsPseudo) && <p>{wrongPseudo ? wrongPseudoExplanation() : needsPseudo ? L("Donne ton pseudo : tes erreurs deviendront des exercices.", "Give your username: your mistakes will become exercises.") : L("Importe une partie : tes erreurs deviendront des exercices.", "Import a game: your mistakes will become exercises.")}</p>}
+                  </> : <>
                   <span className="review-eyebrow">{fromGames ? L("MON JEU", "MY GAME") : L("ATELIERS", "WORKSHOPS")}</span>
                   <h2>{wrongPseudo ? L("Pseudo introuvable", "Username not found") : needsPseudo ? L("Qui es-tu dans tes parties ?", "Who are you in your games?") : needsGames ? L("Aucune partie analysée", "No analysed game") : fromGames ? L("Par quoi commencer ?", "Where to start?") : L("Choisis un exercice", "Choose an exercise")}</h2>
                   <p>{wrongPseudo ? wrongPseudoExplanation() : needsPseudo ? L("Ton pseudo permet d’attribuer les erreurs à ton camp : elles deviennent alors des exercices.", "Your username lets us attribute the mistakes to your side: they then become exercises.") : needsGames ? gamesExplanation() : fromGames ? (pausedItems.length > 0 ? L("Reprends ta session en pause ou choisis un autre entraînement.", "Resume your paused session or pick another workout.") : L("Lance une session sur tes erreurs ou choisis un autre entraînement.", "Start a session on your mistakes or pick another workout.")) : L("Ces exercices ne dépendent pas de tes parties.", "These exercises do not depend on your games.")}</p>
