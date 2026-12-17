@@ -28,11 +28,11 @@ export default function TrainingProgressPanel({ stats, rate, dueCount, level, da
   // No session yet: no column of zeros, a sentence saying when the numbers will appear (the week stays, it is a target).
   const fresh = stats.attempts === 0 && dayPositions === 0 && streak === 0 && week.every((day) => day.positions === 0);
   return <div className="training-progress-panel">
-    {fresh && <p className="training-progress-fresh">{L("Tes statistiques (réussites, taux) apparaîtront après ta première séance.", "Your statistics (successes, rate) will appear after your first session.")}</p>}
+    <WeekCard week={week} dayPositions={dayPositions} streak={streak} />
+    {fresh &&<p className="training-progress-fresh">{L("Tes statistiques (réussites, taux) apparaîtront après ta première séance.", "Your statistics (successes, rate) will appear after your first session.")}</p>}
     {!fresh && <div className="training-progress-metrics"><article><span>{L("Tentatives", "Attempts")}</span><strong>{stats.attempts}</strong></article><article><span>{L("Réussites", "Successes")}</span><strong>{stats.successes}</strong></article><article><span>{L("Taux", "Rate")}</span><strong>{rate}%</strong></article><article><span>{L("À réviser", "To review")}</span><strong>{dueCount}</strong></article></div>}
     {!fresh && <p className="training-footnote" title={`${level.reasons.join(" ")} ${L("Le niveau monte seulement après au moins 5 tentatives sans aide importante à chaque niveau.", "The level only goes up after at least 5 attempts without significant help at each level.")}`}>{L(`Niveau ${level.level} sur 3`, `Level ${level.level} of 3`)} · {DIFFICULTY_LABELS[level.level]}</p>}
-    <WeekCard week={week} dayPositions={dayPositions} streak={streak} />
-    {topWeakness && <section className="training-progress-card training-weak-card"><div>
+    {topWeakness &&<section className="training-progress-card training-weak-card"><div>
       <span className="review-eyebrow">{L("TON POINT FAIBLE N°1", "YOUR NO. 1 WEAKNESS")}</span>
       <p><strong>{topWeakness.title}</strong></p>
       <p>{topWeakness.summary}</p>

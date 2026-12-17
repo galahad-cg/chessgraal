@@ -9,8 +9,7 @@ export default function WeekCard({ week, dayPositions, streak }: { week: WeekDay
   const today = dayKey(new Date());
   const reached = dayPositions >= DAILY_GOAL;
   const weekPositions = week.reduce((sum, day) => sum + day.positions, 0);
-  return <section className="training-progress-card training-week-card">
-    <span className="review-eyebrow">{L("TA SEMAINE", "YOUR WEEK")}</span>
+  return <section className="training-progress-card training-week-card" aria-label={L("Semaine", "Week")}>
     <strong className="training-week-streak">{streak ? `${streak} ${streak === 1 ? L("jour", "day") : L("jours", "days")} ${L("d’affilée", "in a row")}` : L("Lance ta série", "Start your streak")}</strong>
     <ol className="training-week-days">
       {week.map((day) => {

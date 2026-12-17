@@ -340,7 +340,7 @@ body.arrow-dragging [data-piece][style*="grabbing"] { opacity: 0 !important; }
 .training-progress-card { padding:20px 22px; margin:0 0 18px; border:1px solid var(--app-border); border-radius:var(--app-radius-lg); background:var(--app-surface); }
 .training-goal-track { height:10px; overflow:hidden; background:var(--app-surface-2); border-radius: var(--radius-pill); }
 .training-goal-track i { display:block; height:100%; background:var(--app-green); border-radius: var(--radius-pill); transition:width .2s ease; }
-.training-week-streak { display:block; margin:6px 0 12px; color:var(--c-text); font-family:var(--font-display); font-size: var(--fs-2xl); font-weight:600; }
+.training-week-streak { display:block; margin:0 0 12px; color:var(--c-text); font-family:var(--font-display); font-size: var(--fs-2xl); font-weight:600; }
 .training-week-days { display:grid; grid-template-columns:repeat(7,minmax(0,1fr)); gap:4px; margin:0 0 12px; padding:0; list-style:none; color:var(--c-mut); font-size: var(--fs-s); }
 .training-week-days li { position:relative; display:grid; justify-items:center; gap:6px; }
 .training-week-dot { display:grid; place-items:center; width:30px; height:30px; border:2px solid var(--app-border); border-radius:50%; font-weight:700; }
@@ -925,6 +925,9 @@ body.arrow-dragging [data-piece][style*="grabbing"] { opacity: 0 !important; }
 .calc-hint { margin:0; font-size: var(--fs-s); color:var(--c-mut); }
 .calc-choices { display:flex; flex-wrap:wrap; gap:6px; align-items:center; }
 .training-progress-panel > .training-progress-card { margin:14px 0; padding:14px; }
+.training-progress-panel > .training-progress-card:first-child { margin-top:0; }
+.training-progress-panel .accuracy-trend > :first-child { margin-top:0; }
+.training-progress-panel .accuracy-trend > :last-child { margin-bottom:0; }
 /* Same card as the other sections (Progress, Weak point…), but a tightened padding like the neighbouring .opening-row bubbles (“Piece en prise”…), rather than the generous padding designed for a two-column layout. */
 .training-progress-panel .training-themes-card { display:block; padding:12px; }
 .training-progress-panel .training-progress-card p { margin:7px 0 10px; color:var(--c-text2); font-size: var(--fs-s); line-height:1.5; }
