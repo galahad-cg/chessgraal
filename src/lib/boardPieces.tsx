@@ -8,7 +8,7 @@ export const BOARD_PIECE_THEME_OPTIONS: Array<{
   value: BoardPieceTheme;
   label: string;
 }> = [
-  { value: "table-ronde", get label() { return L("Table ronde (par défaut)", "Round Table (default)"); } },
+  { value: "table-ronde", get label() { return L("Table ronde", "Round Table"); } },
   { value: "excalibur", get label() { return L("Excalibur", "Excalibur"); } },
 ];
 
