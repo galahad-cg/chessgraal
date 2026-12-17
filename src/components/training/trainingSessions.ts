@@ -1,13 +1,16 @@
 import { L } from "../../lib/hints/core";
 import { classificationLabel } from "../../lib/reviewFormat";
-import { dayKey } from "../../lib/dailyGoal";
+import { dayKey, lastDayCount } from "../../lib/dailyGoal";
 /** Recorded training sessions (localStorage) and their labels. */
 export const SESSION_STORAGE_KEY = "chessgraal-training-sessions-v1";
 export type SessionRecord = {
+  /** "abandoned": not finished (in progress or quit); it still counts for the day. */
   id: string; startedAt: string; completedAt: string; status: "completed" | "abandoned";
   planned: number; completed: number; attempts: number; successes: number; durationSeconds: number;
   /** Session on a flaw: its name and the positions solved on the first try, without a hint. */
   flaw?: string; held?: number;
+  /** Resumed on a later day: the exercises done on each previous day. */
+  earlier?: Record<string, number>;
 };
 export function readSessions(): SessionRecord[] {
   try {
@@ -21,12 +24,14 @@ const DAYS = 400;
 export function keepSessions(records: SessionRecord[]): SessionRecord[] {
   const days = new Map<string, SessionRecord>();
   for (const record of records.slice(DETAILED)) {
-    if (record.status !== "completed") continue;
+    if (!record.completed) continue;
     const key = dayKey(new Date(record.completedAt));
     const day = days.get(key);
+    const earlier = { ...day?.earlier };
+    for (const [before, done] of Object.entries(record.earlier ?? {})) earlier[before] = (earlier[before] ?? 0) + done;
     days.set(key, day
-      ? { ...day, planned: day.planned + record.planned, completed: day.completed + record.completed, attempts: day.attempts + record.attempts, successes: day.successes + record.successes, durationSeconds: day.durationSeconds + record.durationSeconds }
-      : { ...record, id: `day-${key}`, flaw: undefined, held: undefined });
+      ? { ...day, earlier, planned: day.planned + record.planned, completed: day.completed + record.completed, attempts: day.attempts + record.attempts, successes: day.successes + record.successes, durationSeconds: day.durationSeconds + record.durationSeconds }
+      : { ...record, id: `day-${key}`, status: "completed", flaw: undefined, held: undefined });
   }
   return [...records.slice(0, DETAILED), ...[...days.values()].slice(0, DAYS)];
 }
@@ -35,6 +40,18 @@ export function writeSessions(records: SessionRecord[]): SessionRecord[] {
   const kept = keepSessions(records);
   try { localStorage.setItem(SESSION_STORAGE_KEY, JSON.stringify(kept)); } catch { /* The session stays usable if storage is unavailable. */ }
   return kept;
+}
+
+/** Saves a session over its previous record, keeping on their day the exercises done before today. */
+export function saveSession(record: SessionRecord): SessionRecord[] {
+  const records = readSessions();
+  const previous = records.find((other) => other.id === record.id);
+  const earlier = { ...previous?.earlier };
+  if (previous && dayKey(new Date(previous.completedAt)) !== dayKey(new Date(record.completedAt))) {
+    const done = lastDayCount(previous);
+    if (done) earlier[dayKey(new Date(previous.completedAt))] = done;
+  }
+  return writeSessions([Object.keys(earlier).length ? { ...record, earlier } : record, ...records.filter((other) => other.id !== record.id)]);
 }
 
 const practiceListeners = new Set<(firstToday: boolean) => void>();

@@ -56,7 +56,7 @@ import { LAST_STAGE, useTrainingAnalysis } from "./useTrainingAnalysis";
 import { NO_DATA, keepIfSame, sameTrainingData } from "./trainingRefresh";
 import { FOCUS_SESSIONS, ATELIERS, BILAN, isAtelier, isBilan, type AtelierId, type BilanId, type InspectorTab } from "./trainingTabs";
 import { clearPausedSession, clearPausedWorkshop, loadPausedSession, loadPausedWorkshop, savePausedSession, savePausedWorkshop, type PausedSession, type WorkshopKind } from "../../lib/pausedSession";
-import { readSessions, sessionEnd, subscribePractice, writeSessions, type SessionRecord } from "./trainingSessions";
+import { readSessions, saveSession, sessionEnd, subscribePractice, type SessionRecord } from "./trainingSessions";
 import { StreakHeading } from "./WeekCard";
 import { rememberReminderWeakness, resyncTrainingReminder } from "../../lib/trainingReminder";
 import { SegmentedControl } from "../SegmentedControl";
@@ -308,9 +308,9 @@ function TrainingCenter({ active = true, sessionRequest = null, onOpenGame, onBa
     if (!sessionStartedAt) return null;
     const segmentStartedAt = new Date(segmentStart.current).toISOString();
     const ended = sessionEnd(status, segmentStartedAt, lastAnswerAt.current, new Date());
-    // A resumed session keeps its identifier: its “abandoned” record is replaced, not doubled; the total stays the original one.
+    // Saved at each answer (“abandoned”) then at the end: same identifier, so one record; the total stays the original one.
     const record: SessionRecord = { id: sessionId, startedAt: sessionStartedAt, completedAt: ended.toISOString(), status, planned: sessionOffset + sessionItems.length, completed, attempts: progress.attempts, successes: progress.successes, ...(sessionFlaw ? { flaw: sessionFlaw, held: progress.held } : {}), durationSeconds: priorSeconds.current + Math.max(0, Math.round((ended.getTime() - segmentStart.current) / 1000)) };
-    setSessions(writeSessions([record, ...readSessions().filter((other) => other.id !== record.id)]));
+    setSessions(saveSession(record));
     resyncTrainingReminder();
     setSessionFinished(status === "completed" ? record : null);
     return record;
@@ -466,7 +466,14 @@ function TrainingCenter({ active = true, sessionRequest = null, onOpenGame, onBa
       setSessionActive(false);
     }
   }
-  function quitSession() { setDetour(null); persistSession("abandoned", sessionProgress.completed); setSessionActive(false); setSessionItems([]); refresh(); }
+  // Each answer is saved at once: it counts for the day even if the session is quit, or the app closed.
+  function recordAnswer(accepted: boolean, firstTry?: boolean) {
+    lastAnswerAt.current = Date.now();
+    const next = { ...sessionProgress, attempts: sessionProgress.attempts + 1, successes: sessionProgress.successes + (accepted ? 1 : 0), held: sessionProgress.held + (firstTry ? 1 : 0) };
+    setSessionProgress(next);
+    persistSession("abandoned", next.completed + 1, next);
+  }
+  function quitSession() { setDetour(null); setSessionActive(false); setSessionItems([]); refresh(); }
 
   /** Same three zones as the workshops: what is worked on, one detail that gives nothing away, and the count (session strip). */
   function sessionHeading() {
@@ -718,7 +725,7 @@ function TrainingCenter({ active = true, sessionRequest = null, onOpenGame, onBa
           sessionHeading={sessionActive && !detour ? sessionHeading() : undefined}
           finishesSession={lastOfSession}
           onClose={detour ? () => setDetour(null) : sessionActive ? closeSessionExercise : () => { setSelected(null); refresh(); }}
-          onAttemptRecorded={sessionActive && !detour ? (accepted, firstTry) => { lastAnswerAt.current = Date.now(); setSessionProgress((current) => ({ ...current, attempts: current.attempts + 1, successes: current.successes + (accepted ? 1 : 0), held: current.held + (firstTry ? 1 : 0) })); } : undefined}
+          onAttemptRecorded={sessionActive && !detour ? recordAnswer : undefined}
           renderInspectorContent={renderInspector}
         />
         : <section className="exercise-panel exercise-panel-workspace training-home review-layout highlights-mode" aria-label={inspectorTab === "traps" ? L("Pièges", "Traps") : inspectorTab === "openings" ? L("Ouvertures", "Openings") : fromGames ? L("Mon jeu", "My game") : L("Ateliers", "Workshops")}>

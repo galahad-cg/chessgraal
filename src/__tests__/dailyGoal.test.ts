@@ -8,17 +8,17 @@ const at = (daysAgo: number, attempts = 5, status = "completed") => {
 };
 
 describe("todayPositions", () => {
-  it("additionne les séances terminées d'aujourd'hui seulement", () => {
-    expect(todayPositions([at(0, 4), at(0, 3), at(1, 9), at(0, 8, "abandoned")], now)).toBe(7);
+  it("additionne les séances d'aujourd'hui seulement, terminées ou quittées", () => {
+    expect(todayPositions([at(0, 4), at(0, 3), at(1, 9), at(0, 8, "abandoned")], now)).toBe(15);
     expect(todayPositions([], now)).toBe(0);
   });
 });
 
 describe("weekDays", () => {
-  it("va du lundi au dimanche, séances terminées seulement", () => {
+  it("va du lundi au dimanche, séances quittées comprises", () => {
     // 17 November 2026 is a Tuesday: yesterday is the Monday of the week, two days ago belongs to the week before.
     const week = weekDays([at(0, 4), at(0, 3), at(1, 10), at(2, 9), at(0, 8, "abandoned")], now);
-    expect(week.map((day) => day.positions)).toEqual([10, 7, 0, 0, 0, 0, 0]);
+    expect(week.map((day) => day.positions)).toEqual([10, 15, 0, 0, 0, 0, 0]);
     expect(week.map((day) => day.practised)).toEqual([true, true, false, false, false, false, false]);
   });
 });
@@ -31,8 +31,8 @@ describe("activeStreak", () => {
     expect(activeStreak([at(1), at(2)], now)).toBe(2);
     expect(activeStreak([at(2), at(3)], now)).toBe(0);
   });
-  it("ignore les séances abandonnées ou sans tentative", () => {
-    expect(activeStreak([at(0, 5, "abandoned"), at(1, 0)], now)).toBe(0);
+  it("compte une séance quittée, pas un jour sans tentative", () => {
+    expect(activeStreak([at(0, 5, "abandoned"), at(1, 0)], now)).toBe(1);
   });
 });
 
