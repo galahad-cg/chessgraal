@@ -105,7 +105,7 @@ export const en: Record<MessageKey, string> = {
   "settings.coachVoice": "Voice",
   "settings.coachVoiceHint": "Reads his bubbles aloud.",
   "settings.opponentMoves": "Comment on the opponent's moves",
-  "settings.opponentMovesHint": "Review and Position: when off, Galahad does not comment on the opponent's moves: he only reacts to a blunder of theirs. In Review, no arrows or variations either.",
+  "settings.opponentMovesHint": "When off, Galahad only points out the opponent's blunders.",
   "settings.phoneVoice": "Phone voice",
   "settings.phoneVoiceName": "Voice {n} · {name}",
   "settings.voiceTest": "Hello, I am Galahad.",

@@ -106,7 +106,7 @@ export const fr = {
   "settings.coachVoice": "Voix",
   "settings.coachVoiceHint": "Lit ses bulles à voix haute.",
   "settings.opponentMoves": "Commenter les coups de l’adversaire",
-  "settings.opponentMovesHint": "Bilan et Position : décoché, Galahad ne commente pas les coups de l’adversaire : il ne réagit qu’à une grosse gaffe de sa part. Au Bilan, sans flèche ni variante non plus.",
+  "settings.opponentMovesHint": "Décoché, Galahad ne relève que les grosses gaffes adverses.",
   "settings.phoneVoice": "Voix du téléphone",
   "settings.phoneVoiceName": "Voix {n} · {name}",
   "settings.voiceTest": "Bonjour, je suis Galahad.",
