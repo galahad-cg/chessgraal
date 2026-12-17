@@ -486,6 +486,16 @@ describe("ExercisePanel : parcours d'un exercice", () => {
     expect(onAttemptRecorded).not.toHaveBeenCalled();
     expect(recordAdaptiveAttempt).not.toHaveBeenCalled();
   });
+
+  it("un indice demandé dès qu’un nouveau message apparaît n’est pas effacé", async () => {
+    renderExercise();
+    // The engine fails: the new message and the enabled “Indice” button reach the screen together.
+    await clickAsSoonAsShown(
+      () => (screen.queryByLabelText(/La vérification moteur n’a pas abouti/) ? screen.queryByRole("button", { name: /Indice 0\/3/, hidden: false }) as HTMLButtonElement | null : null),
+      () => play("e2", "e4"),
+    );
+    expect(document.querySelector('[data-mood="hint"]')).not.toBeNull();
+  });
 });
 
 describe("ExercisePanel : jouer à la place de l'adversaire", () => {

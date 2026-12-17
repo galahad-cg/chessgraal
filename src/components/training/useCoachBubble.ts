@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import { Chess, type Square } from "chess.js";
 import { frenchSan } from "../../lib/reviewFormat";
 import { L } from "../../lib/hints/core";
@@ -63,7 +63,12 @@ export function useCoachBubble({
   }, [currentStepFen, stepExpectedUci, move]);
   // The coach “says” the requested hint; any new message (move played, solution…) takes the floor again.
   const [hintSpeech, setHintSpeech] = useState(false);
-  useEffect(() => { setHintSpeech(false); }, [message]);
+  // Forgotten during the render, not in an effect: a deferred effect could wipe a hint asked as soon as the message appeared.
+  const [spokenUnder, setSpokenUnder] = useState(message);
+  if (spokenUnder !== message) {
+    setSpokenUnder(message);
+    setHintSpeech(false);
+  }
   const saysHint = hintSpeech && hintLevel > 0 && !checking;
   // Three steps (levels 2 and 3: level 1, the tour, is no longer offered): the theme, the piece to play, then the solution (button).
   const hintSpeechText = (hintLevel === 3 ? hintTexts.piece : hintTexts.motif) ??L("Le meilleur coup n’est pas disponible dans l’analyse enregistrée.", "The best move is not available in the saved analysis.");
