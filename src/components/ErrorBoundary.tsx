@@ -1,6 +1,5 @@
 import { RotateCw } from "lucide-react";
 import { Component, type ErrorInfo, type ReactNode } from "react";
-import { useSettings } from "../hooks/useSettings";
 import { L } from "../lib/hints/core";
 import { CoachAvatarBadge } from "./training/ExerciseFeedback";
 
@@ -8,11 +7,10 @@ type State = { error: Error | null; componentStack: string };
 
 /** Galahad on the first-launch card, one way out: reload. The error itself is only shown to the developer. */
 function ErrorScreen({ detail }: { detail: string }) {
-  const { coachStyle } = useSettings();
   return (
     <main className="error-boundary">
       <div className="error-boundary-card" role="alert">
-        <CoachAvatarBadge style={coachStyle} size={96} />
+        <CoachAvatarBadge size={96} />
         <h1>{L("Un petit souci d’affichage", "A small display problem")}</h1>
         <p>{L("Essaie de recharger l’application, nous travaillons sur le sujet. Tes données sont intactes.", "Try reloading the app, we are working on it. Your data is safe.")}</p>
         <button type="button" className="primary-button" onClick={() => window.location.reload()}><RotateCw size={18} aria-hidden="true" />{L("Recharger", "Reload")}</button>

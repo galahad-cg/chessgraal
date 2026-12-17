@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { CoachAvatarBadge, CoachAvatarFor } from "../training/ExerciseFeedback";
+import { CoachAvatarBadge, CoachCyberAvatar } from "../training/ExerciseFeedback";
 
 /** Prototype page (development only, `?bulles`): several possible designs for Galahad's bubble, with the real avatar, in both themes. */
 const VARIANTS = [
@@ -52,8 +52,8 @@ export default function BubbleGallery() {
         <h2>Bulle réelle (vrai CSS de l’appli)</h2>
         <p>Thème sombre : BD de nuit ; thème clair : BD classique. Trois verdicts.</p>
         {(["success", "warning", "danger"] as const).map((tone) => (
-          <div key={tone} className={`coach-message ${tone}`} data-mood="neutral" data-style="cyber" data-robot="" style={{ animation: "none", marginBottom: 14 }}>
-            <span className="coach-avatar" data-mood="neutral" data-style="cyber" data-robot=""><CoachAvatarFor style="cyber" white={false} /></span>
+          <div key={tone} className={`coach-message ${tone}`} data-mood="neutral" data-robot="" style={{ animation: "none", marginBottom: 14 }}>
+            <span className="coach-avatar" data-mood="neutral" data-robot=""><CoachCyberAvatar /></span>
             <span className="coach-tail" />
             <div className="coach-bubble">
               <strong className="coach-opening">{tone === "success" ? "Meilleur coup" : tone === "warning" ? "Imprécision" : "Gaffe"}</strong>
@@ -70,7 +70,7 @@ export default function BubbleGallery() {
             <h2>{v.title}</h2>
             <p>{v.note}</p>
             <div className="bp-row">
-              <CoachAvatarBadge style="cyber" size={76} />
+              <CoachAvatarBadge size={76} />
               <Sample id={v.id} />
             </div>
           </section>
@@ -83,7 +83,7 @@ export default function BubbleGallery() {
             <h2>{v.title}</h2>
             <p>{v.note}</p>
             <div className="bp-row">
-              <CoachAvatarBadge style="cyber" size={76} />
+              <CoachAvatarBadge size={76} />
               <Sample id={v.id} />
             </div>
           </section>

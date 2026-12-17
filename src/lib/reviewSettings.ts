@@ -3,11 +3,6 @@ import { isBoardPieceTheme, migratePieceTheme, type BoardPieceTheme } from "./bo
 
 const REVIEW_SETTINGS_KEY = "chessgraal-review-settings-v1";
 
-/** Appearance of Galahad, the training coach: ringed eye or robot knight head. */
-export const COACH_STYLE_OPTIONS = [
-  { value: "cyber" },
-  { value: "merlin" },
-] as const;
 /** Colour theme of the application (--c-* variables in styles/). */
 export const APP_THEME_OPTIONS = [
   { value: "sienne", short: "Sienne" },
@@ -21,13 +16,9 @@ export const LIGHT_APP_THEMES: readonly string[] = ["clair", "broceliande-clair"
 export const isLightAppTheme = (value: string): boolean => LIGHT_APP_THEMES.includes(value);
 /** Old keys saved in the browser, before the chivalric names. */
 const LEGACY_APP_THEMES: Record<string, string> = { tournoi: "sienne", vert: "broceliande" };
-const LEGACY_COACH_STYLES: Record<string, string> = { eye: "merlin" };
 const migrated = (legacy: Record<string, string>, value: unknown): unknown => (typeof value === "string" ? legacy[value] ?? value : value);
 export type AppTheme = (typeof APP_THEME_OPTIONS)[number]["value"];
 export const isAppTheme = (value: unknown): value is AppTheme => APP_THEME_OPTIONS.some((option) => option.value === value);
-
-export type CoachStyle = (typeof COACH_STYLE_OPTIONS)[number]["value"];
-export const isCoachStyle = (value: unknown): value is CoachStyle => COACH_STYLE_OPTIONS.some((option) => option.value === value);
 
 export type ReviewSettings = {
   /** Arrows on the board (best moves, refutation) in the Review and the exercises. */
@@ -36,7 +27,6 @@ export type ReviewSettings = {
   lastMoveHighlight: boolean;
   showBoardSounds: boolean;
   pieceTheme: BoardPieceTheme;
-  coachStyle: CoachStyle;
   /** Galahad reads his bubbles aloud (the browser's speech synthesis). */
   coachVoice: boolean;
   /** Review: Galahad, the best-move arrows and the variations also follow the opponent's moves. Unticked, they cover only the player's moves (the red arrows stay). */
@@ -58,7 +48,6 @@ const DEFAULT_SETTINGS: ReviewSettings = {
   lastMoveHighlight: true,
   showBoardSounds: true,
   pieceTheme: "table-ronde",
-  coachStyle: "cyber",
   coachVoice: true,
   opponentMoves: true,
   appTheme: "sienne",
@@ -86,14 +75,12 @@ export function loadReviewSettings(): ReviewSettings {
   const saved = readStored();
   if (!saved) return { ...DEFAULT_SETTINGS, bestLines: defaultBestLines() };
   const pieceTheme = migratePieceTheme(saved.pieceTheme);
-  const coachStyle = migrated(LEGACY_COACH_STYLES, saved.coachStyle);
   const appTheme = migrated(LEGACY_APP_THEMES, saved.appTheme);
   return {
     lastMoveHighlight: typeof saved.lastMoveHighlight === "boolean" ? saved.lastMoveHighlight : DEFAULT_SETTINGS.lastMoveHighlight,
     showBoardSounds: typeof saved.showBoardSounds === "boolean" ? saved.showBoardSounds : DEFAULT_SETTINGS.showBoardSounds,
     pieceTheme: isBoardPieceTheme(pieceTheme) ? pieceTheme : DEFAULT_SETTINGS.pieceTheme,
     showArrows: typeof saved.showArrows === "boolean" ? saved.showArrows : DEFAULT_SETTINGS.showArrows,
-    coachStyle: isCoachStyle(coachStyle) ? coachStyle : DEFAULT_SETTINGS.coachStyle,
     coachVoice: typeof saved.coachVoice === "boolean" ? saved.coachVoice : DEFAULT_SETTINGS.coachVoice,
     opponentMoves: typeof saved.opponentMoves === "boolean" ? saved.opponentMoves : DEFAULT_SETTINGS.opponentMoves,
     appTheme: isAppTheme(appTheme) ? appTheme : DEFAULT_SETTINGS.appTheme,

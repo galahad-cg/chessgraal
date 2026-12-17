@@ -103,8 +103,6 @@ export const fr = {
   "settings.persistStep1": "Décoche “Permissions par défaut”.",
   "settings.persistStep2": "Choisis Autoriser.",
   "settings.persistStep3": "Ferme la fenêtre.",
-  "settings.coachStyle": "Style",
-  "settings.coachStyleLabel": "Style de Galahad",
   "settings.coachVoice": "Voix",
   "settings.coachVoiceHint": "Lit ses bulles à voix haute.",
   "settings.opponentMoves": "Commenter les coups de l’adversaire",
@@ -132,8 +130,6 @@ export const fr = {
   "settings.notificationsDenied": "Android a refusé les notifications : autorise-les pour Chessgraal dans les réglages du téléphone.",
 
   // Settings options (themes, pieces, Galahad's style)
-  "coachStyle.cyber": "Par défaut",
-  "coachStyle.merlin": "Œil de Merlin",
   "appTheme.sienne": "Sienne sombre (par défaut)",
   "appTheme.clair": "Sienne clair",
   "appTheme.broceliande": "Brocéliande sombre",

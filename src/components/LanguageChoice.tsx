@@ -27,7 +27,7 @@ export default function LanguageChoice({ onChoose }: { onChoose: (language: Lang
     <main className="language-choice">
       <div className="language-choice-card" role="dialog" aria-modal="true" aria-labelledby="language-choice-title">
         <header className="language-choice-head">
-          <CoachAvatarBadge style="cyber" size={96} />
+          <CoachAvatarBadge size={96} />
           <span className="language-choice-brand">Chessgraal</span>
           <h1 id="language-choice-title">{translate("en", "language.chooseTitle")}</h1>
           <span className="language-choice-sub" lang="fr">Choisis ta langue</span>

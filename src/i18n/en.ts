@@ -102,8 +102,6 @@ export const en: Record<MessageKey, string> = {
   "settings.persistStep1": "Untick “Use Default”.",
   "settings.persistStep2": "Choose Allow.",
   "settings.persistStep3": "Close the window.",
-  "settings.coachStyle": "Style",
-  "settings.coachStyleLabel": "Galahad’s style",
   "settings.coachVoice": "Voice",
   "settings.coachVoiceHint": "Reads his bubbles aloud.",
   "settings.opponentMoves": "Comment on the opponent's moves",
@@ -131,8 +129,6 @@ export const en: Record<MessageKey, string> = {
   "settings.notificationsDenied": "Android refused the notifications: allow them for Chessgraal in the phone settings.",
 
   // Settings options
-  "coachStyle.cyber": "Default",
-  "coachStyle.merlin": "Merlin’s eye",
   "appTheme.sienne": "Dark Sienna (default)",
   "appTheme.clair": "Light Sienna",
   "appTheme.broceliande": "Dark Broceliande",

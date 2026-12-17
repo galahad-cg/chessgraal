@@ -347,7 +347,7 @@ export default function ExercisePanel({
         modeAction={candidates.asking ? { label: L("Valider", "Confirm"), icon: <Check size={16} aria-hidden="true" />, onClick: candidates.finish, disabled: !candidates.canFinish } : null}
       />
 
-      <ExerciseCoachChat bubble={bubble} mood={coachMood} engineLine={engineLine} stepHead={stepHead} bubbleBody={bubbleBody} typing={checking} asleep={asleep} avatarStyle={settings.coachStyle} white={move.color === "w"} avatarAction={avatarAction} onTermOpen={onTermOpen} mateReaction={mateReaction} />
+      <ExerciseCoachChat bubble={bubble} mood={coachMood} engineLine={engineLine} stepHead={stepHead} bubbleBody={bubbleBody} typing={checking} asleep={asleep} white={move.color === "w"} avatarAction={avatarAction} onTermOpen={onTermOpen} mateReaction={mateReaction} />
     </div>
   );
 

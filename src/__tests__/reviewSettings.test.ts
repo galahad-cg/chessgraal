@@ -7,10 +7,9 @@ describe("réglages enregistrés avant les noms chevaleresques", () => {
   beforeEach(() => localStorage.clear());
 
   it("anciennes clés converties vers les nouvelles", () => {
-    localStorage.setItem(KEY, JSON.stringify({ pieceTheme: "classic", coachStyle: "eye", appTheme: "vert" }));
+    localStorage.setItem(KEY, JSON.stringify({ pieceTheme: "classic", appTheme: "vert" }));
     const settings = loadReviewSettings();
     expect(settings.pieceTheme).toBe("table-ronde");
-    expect(settings.coachStyle).toBe("merlin");
     expect(settings.appTheme).toBe("broceliande");
   });
 
@@ -22,8 +21,8 @@ describe("réglages enregistrés avant les noms chevaleresques", () => {
   });
 
   it("les nouvelles clés sont conservées et une valeur inconnue retombe sur le défaut", () => {
-    localStorage.setItem(KEY, JSON.stringify({ pieceTheme: "table-ronde", appTheme: "tokyo", coachStyle: "nimportequoi" }));
-    expect(loadReviewSettings()).toMatchObject({ pieceTheme: "table-ronde", appTheme: "tokyo", coachStyle: "cyber" });
+    localStorage.setItem(KEY, JSON.stringify({ pieceTheme: "table-ronde", appTheme: "tokyo" }));
+    expect(loadReviewSettings()).toMatchObject({ pieceTheme: "table-ronde", appTheme: "tokyo" });
   });
 
   it("le thème clair est conservé tel quel", () => {
