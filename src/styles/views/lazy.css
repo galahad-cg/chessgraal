@@ -935,11 +935,14 @@ body.arrow-dragging [data-piece][style*="grabbing"] { opacity: 0 !important; }
 /* Same card as the other sections (Progress, Weak point…), but a tightened padding like the neighbouring .opening-row bubbles (“Piece en prise”…), rather than the generous padding designed for a two-column layout. */
 .training-progress-panel .training-themes-card { display:block; padding:12px; }
 .training-progress-panel .training-progress-card p { margin:7px 0 10px; color:var(--c-text2); font-size: var(--fs-s); line-height:1.5; }
-.training-progress-metrics { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; }
-.training-progress-metrics article { padding:11px; border:1px solid var(--app-border); border-radius: var(--app-radius-md); background:var(--app-bg); }
+/* One strip for every set of counters: the numbers on one line, their labels under them, so that what can be done comes up. */
+.training-progress-metrics { display:grid; grid-auto-flow:column; grid-auto-columns:minmax(0,1fr); border:1px solid var(--app-border); border-radius: var(--app-radius-md); background:var(--app-bg); }
+/* The label stays first in the page (read before its value) and is drawn under the number; a label on two lines leaves the numbers aligned. */
+.training-progress-metrics article { display:flex; flex-direction:column-reverse; justify-content:flex-end; min-width:0; padding:8px 4px; text-align:center; }
+.training-progress-metrics article + article { border-left:1px solid var(--app-border); }
 .training-progress-metrics span,.training-progress-metrics strong { display:block; }
 .training-progress-metrics span { color:var(--c-mut); font-size: var(--fs-s); }
-.training-progress-metrics strong { margin-top:4px; color:var(--c-text); font-size: var(--fs-2xl); }
+.training-progress-metrics strong { color:var(--c-text); font-size: var(--fs-2xl); }
 .training-weak-card .primary-button { justify-self:start; align-self:start; }
 .training-progress-panel .training-themes { gap:8px; margin:10px 0; }
 .training-progress-panel .training-theme { grid-template-columns:minmax(85px,1fr) 2fr 24px; gap:7px; color:var(--c-text2); font-size: var(--fs-s); }
@@ -2633,11 +2636,11 @@ button.step-button:not(#_):disabled { opacity: .35; cursor: not-allowed; }
     .exercise-panel-workspace .review-live-workspace:has(.trap-session:not(.opening-session, .drill-session)) .coach-chat .coach-avatar { margin-bottom: 8px; }
   }
 }
-/* Timed puzzle on a phone: its counters hold in one row under the board, so that Galahad and the board stay where the other workshops have them. */
+/* Timed puzzle on a phone: its counters are tighter under the board, so that Galahad and the board stay where the other workshops have them. */
 @media (--phone) {
-  .exercise-panel-workspace .timed-session > .training-progress-metrics { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: minmax(max-content, 1fr); gap: 4px; }
+  .exercise-panel-workspace .timed-session > .training-progress-metrics { grid-auto-columns: minmax(max-content, 1fr); }
   .exercise-panel-workspace .timed-session > .training-progress-metrics article { padding: 5px 3px; }
-  .exercise-panel-workspace .timed-session > .training-progress-metrics strong { margin-top: 0; font-size: var(--fs-l); white-space: nowrap; }
+  .exercise-panel-workspace .timed-session > .training-progress-metrics strong { font-size: var(--fs-l); white-space: nowrap; }
 }
 /* Phone: the Review has the player's banner (32 px) between Galahad and the board. Position and Exercise keep that band empty,
    so his head and bubble stay at the same height (and the board at the same place) from one screen to the other. */

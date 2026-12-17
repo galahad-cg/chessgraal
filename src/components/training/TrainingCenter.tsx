@@ -30,7 +30,7 @@ import TrapTrainer from "./TrapTrainer";
 import OpeningLearner from "./OpeningLearner";
 import { favoritesRevision, loadFavorites, subscribeFavorites } from "../../lib/favorites";
 import RepertoireTrainer from "./RepertoireTrainer";
-import { loadRepertoireState, pickRepertoire, repertoireToMove } from "../../lib/repertoire";
+import { loadRepertoireState, pickRepertoire, REPERTOIRE_SESSION_SIZE, repertoireToMove } from "../../lib/repertoire";
 import { ENDGAME_FAMILIES, ENDGAME_GOAL_LABELS, ENDGAME_SESSION_SIZE, endgameToMove, loadEndgameState, loadEndgames, pickEndgames, type EndgameDrill } from "../../lib/endgames";
 import { dailyStatus, loadDailyState } from "../../lib/puzzleModes";
 import { loadThreatReading, missedSignals, sessionHabits, sessionHabitsComment, weakestAnswer } from "../../lib/threatReading";
@@ -619,9 +619,9 @@ function TrainingCenter({ active = true, sessionRequest = null, onOpenGame, onBa
           const Icon = FOCUS_ICON[id] ?? Target;
           return <button key={id} type="button" className="secondary-button" onClick={() => startSession(id)} disabled={!focusCounts.get(id) || sessionActive}><Icon size={16} aria-hidden="true" />{t(`training.focus.${id}`)} · {focusCounts.get(id)}</button>;
         })}
-        {repertoireLines.length > 0 && <button type="button" className="secondary-button" title={L("Rejouer de mémoire tes propres coups d’ouverture", "Replay your own opening moves from memory")} aria-label={L("Séance de répertoire", "Repertoire session")} disabled={sessionActive}
+        {repertoireLines.length > 0 && <button type="button" className="secondary-button" title={L("Rejouer de mémoire tes propres coups d’ouverture", "Replay your own opening moves from memory")} disabled={sessionActive}
           onClick={() => { const moves = pickRepertoire(repertoireLines, loadRepertoireState(), {}).flatMap((line) => repertoireToMove(line) ?? []); if (moves.length) launchBankSession(moves, "repertoire"); }}>
-          <BookMarked size={16} aria-hidden="true" />{L("Répertoire", "Repertoire")}
+          <BookMarked size={16} aria-hidden="true" />{L("Séance de répertoire", "Repertoire session")} · {Math.min(REPERTOIRE_SESSION_SIZE, repertoireLines.length)}
         </button>}
       </div>
     </>;
