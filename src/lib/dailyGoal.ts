@@ -74,7 +74,8 @@ export function streakOfDays(days: Set<string>, now: Date = new Date()): number 
 /** A line to say where the player stands today. */
 export function dailyGoalLine(positions: number, streak: number): string {
   const french = getActiveLanguage() === "fr";
-  const days = french ? `${streak} ${streak === 1 ? "jour" : "jours"} d'affilée` : `${streak} ${streak === 1 ? "day" : "days"} in a row`;
+  // One day is not yet "in a row": it is said as a streak that has started.
+  const days = streak === 1 ? (french ? "série lancée" : "streak started") : french ? `${streak} jours d'affilée` : `${streak} days in a row`;
   if (positions >= DAILY_GOAL) return french ? (streak > 1 ? `Objectif du jour atteint · ${days}.` : "Objectif du jour atteint.") : (streak > 1 ? `Daily goal reached · ${days}.` : "Daily goal reached.");
   const left = DAILY_GOAL - positions;
   return french
