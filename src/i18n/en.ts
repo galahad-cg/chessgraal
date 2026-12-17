@@ -201,7 +201,7 @@ export const en: Record<MessageKey, string> = {
   "import.paste": "Paste a PGN",
   "import.user": "Username",
   "import.userPlaceholder": "Your {site} username",
-  "import.thisMonth": "This month’s games",
+  "import.last30Days": "Games from the last 30 days",
   "import.changeDates": "Change dates",
   "import.from": "From",
   "import.to": "To",

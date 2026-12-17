@@ -7,6 +7,7 @@ import { fetchLichessRange } from "../lib/lichess";
 import { loadSyncAccounts, rememberSyncAccount, type SyncSite } from "../lib/gameSync";
 import { adoptDefaultPlayer, getOwnPlayer } from "../lib/defaultPlayer";
 import { SAMPLE_PGN } from "../lib/samplePgn";
+import { DAY_MS } from "../lib/numbers";
 import { useI18n } from "../hooks/useI18n";
 import { HeroCard } from "./HeroCard";
 import { SegmentedControl } from "./SegmentedControl";
@@ -71,7 +72,7 @@ export default function ImportView({
   const rememberedName = (wanted: SyncSite) => accounts.find((account) => account.site === wanted)?.username;
   const [site, setSite] = useState<SyncSite>(() => accounts.at(-1)?.site ?? "chesscom");
   const [chessComUser, setChessComUser] = useState(() => rememberedName("chesscom") ?? getOwnPlayer());
-  const [dateFrom, setDateFrom] = useState(() => `${new Date().toISOString().slice(0, 7)}-01`);
+  const [dateFrom, setDateFrom] = useState(() => new Date(Date.now() - 29 * DAY_MS).toISOString().slice(0, 10));
   const [dateTo, setDateTo] = useState(() => new Date().toISOString().slice(0, 10));
   const [lichessUser, setLichessUser] = useState(() => rememberedName("lichess") ?? "");
   /** Why the last fetch failed. It answers that request only: changing any of its terms clears it. */
@@ -83,7 +84,7 @@ export default function ImportView({
   const [pasteOpen, setPasteOpen] = useState(false);
   const pasteForced = busy || pgn.trim() !== "";
   const pasteShown = pasteOpen || pasteForced;
-  /** The period is the current month until the person asks for other dates. */
+  /** The period is the last 30 days until the person asks for other dates: “this month” is nearly empty on the 1st. */
   const [datesOpen, setDatesOpen] = useState(false);
   const userInput = useRef<HTMLInputElement>(null);
 
@@ -181,7 +182,7 @@ export default function ImportView({
             )}
             {status && <p role="status">{status}</p>}
           </form>
-          {!datesOpen && <p className="import-period">{t("import.thisMonth")}<button type="button" onClick={() => { setStatus(""); setDatesOpen(true); }}>{t("import.changeDates")}</button></p>}
+          {!datesOpen && <p className="import-period">{t("import.last30Days")}<button type="button" onClick={() => { setStatus(""); setDatesOpen(true); }}>{t("import.changeDates")}</button></p>}
         </HeroCard>
 
         <div className="import-others">

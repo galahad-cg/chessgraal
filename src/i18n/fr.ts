@@ -202,7 +202,7 @@ export const fr = {
   "import.paste": "Coller un PGN",
   "import.user": "Pseudo",
   "import.userPlaceholder": "Ton pseudo {site}",
-  "import.thisMonth": "Parties de ce mois-ci",
+  "import.last30Days": "Parties des 30 derniers jours",
   "import.changeDates": "Changer les dates",
   "import.from": "Du",
   "import.to": "Au",
