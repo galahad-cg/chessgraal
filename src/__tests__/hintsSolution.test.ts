@@ -124,6 +124,12 @@ describe("solutionThemes : clouage né dans la suite de la ligne", () => {
   });
 });
 
+describe("solutionThemes : élimination du défenseur plus loin dans la ligne", () => {
+  it("voit la tour qui prend le cavalier gardant la dame, après l'échec", () => {
+    expect(solutionThemes("7r/1p4R1/r2nk3/p1q1pp1p/8/7Q/PPP3PP/3R3K w - - 0 32", "h3b3", ["h3b3", "c5c4", "d1d6", "e6d6", "b3c4"])).toContain("removal");
+  });
+});
+
 describe("solutionThemes : pièce piégée dans la ligne", () => {
   it("voit la dame attaquée qui n'a plus de case sûre et tombe ensuite", () => {
     expect(solutionThemes("1k1r3r/ppp3pp/1n1bRp2/8/1PPq4/P2B3Q/3B2PP/1K3R2 w - - 3 22", "e6e4", ["e6e4", "d4e4", "d3e4"])).toContain("trapped");

@@ -66,6 +66,15 @@ describe("déviation par un échec", () => {
 });
 
 describe("élimination du défenseur", () => {
+  it("lit sur la ligne la pièce prise qui gardait la case du coup suivant, même sans reprise", () => {
+    const found = lineDeflection("8/3kq3/p2pNnnp/1p1B4/P7/2Q2N2/2P3PP/6K1 b - - 0 34", ["f6d5", "c3d4", "e7e6"]);
+    expect(deflectionText(found!, "son")).toBe("élimination du défenseur : son fou d5 ne garde plus son cavalier e6");
+    // After “Nxd5 to capture a bishop”, the bishop is not named twice.
+    expect(deflectionText(found!, "son", true)).toBe("élimination du défenseur : la prise en d5 laisse son cavalier e6 sans garde");
+  });
+  it("n'appelle pas élimination la pièce qui prend deux fois : c'est une attaque double", () => {
+    expect(lineDeflection("r3kb1r/ppp1qppp/2n2n2/8/2B3b1/1QNp1N2/PP3PPP/R1B2K1R w kq - 4 10", ["b3b7", "a8b8", "b7c6"])).toBeNull();
+  });
   const knight = "r2qkbnr/ppp1pppp/2n5/3pP3/6b1/5N2/PPPPBPPP/RNBQK2R b KQkq - 4 4";
   const mate = "2r1brk1/4qppp/4pn2/p2p2B1/1p5Q/2P5/P1B1NPP1/2R4K w - - 4 26";
   it("voit la pièce qui tombe une fois son défenseur pris", () => {

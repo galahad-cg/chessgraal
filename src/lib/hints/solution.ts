@@ -2,7 +2,7 @@
 import { Chess, type Move, type Square } from "chess.js";
 import { detectExtraMotifs } from "../tacticalExtra";
 import type { TacticThemeId } from "../tacticThemes";
-import { deflectionText, exchangeResult, lineDeflection } from "../deflection";
+import { capturedDefender, deflectionText, exchangeResult, lineDeflection } from "../deflection";
 import { lineTrapped } from "../trappedPiece";
 import { firstMatingSquare, legalMoves } from "../legalMoves";
 import type { TacticalMotif } from "../types";
@@ -164,7 +164,7 @@ export function solutionExplanation(fen: string, bestUci: string, pv?: string[],
     const played = { san: move.san, uci: bestUci, color: move.color, fenBefore: fen, fenAfter: chess.fen(), moveNumber: 0 };
     for (const motif of detectExtraMotifs(played, before, chess)) findings.push(finding("tactic", motifText(motif), 3));
     const deflection = lineDeflection(fen, pv?.[0] === bestUci ? pv : [bestUci]);
-    if (deflection) findings.push(finding("tactic", deflectionText(deflection, "son"), deflectionWeight(deflection)));
+    if (deflection) findings.push(finding("tactic", deflectionText(deflection, "son", Boolean(move.captured)), deflectionWeight(deflection)));
     const swing = pv && pv[0] === bestUci ? firstMoverGain(fen, pv) : null;
     const gain = swing ? `${afterMoves(swing.moves, fen, L("après sa réponse", "after their reply"))}, ${L("tu gagnes", "you win")} ${materialPoints(swing.gain)}` : null;
     if (swing && gain) findings.push(finding("line", gain, swing.gain));
@@ -326,6 +326,16 @@ function pinsCheckAnswer(before: Chess, after: Chess, move: Move, blocker: Squar
   return !!capture && exchangeResult(new Chess(before.fen()), capture) > 0;
 }
 
+/** A removal of the defender further on in the line (after a check or a trade): a theme of the combination, not of its first move. */
+function laterRemoval(fen: string, line: string[]): boolean {
+  const chess = new Chess(fen);
+  for (let ply = 0; ply + 4 < Math.min(line.length, 7); ply += 2) {
+    if (!playUci(chess, line[ply]) || !playUci(chess, line[ply + 1])) return false;
+    if (capturedDefender(chess.fen(), line.slice(ply + 2))) return true;
+  }
+  return false;
+}
+
 /** Moves of the side on the move up to the mate, when the engine line ends with its mate; otherwise null. */
 function lineMate(fen: string, line: string[]): number | null {
   const chess = new Chess(fen);
@@ -403,6 +413,7 @@ function walkCombination(fen: string, line: string[]): { themes: Set<TacticTheme
     }
     const deflection = lineDeflection(fen, line);
     if (deflection) themes.add(deflection.kind);
+    else if (laterRemoval(fen, line)) themes.add("removal");
     if (lineTrapped(fen, line)) themes.add("trapped");
   } catch {
     // Unreadable line: we keep what we have seen so far.
