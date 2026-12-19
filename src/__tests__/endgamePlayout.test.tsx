@@ -58,7 +58,7 @@ describe("finale jouée jusqu'au bout", () => {
     engineResults.push(mate(2, ["a1a7", "h8g8", "a7g7"]), mate(-1, ["h8g8", "a7g7"]));
     render(<ExercisePanel move={endgame} onClose={vi.fn()} />);
     play("a1", "a7");
-    expect(await screen.findByText(/L’adversaire a répondu Rg8\. Continue jusqu’au mat !/, {}, { timeout: 2000 })).toBeInTheDocument();
+    expect(await screen.findByText(/^L’adversaire a répondu Rg8\. Dame contre roi seul : repousse le roi vers un bord/, {}, { timeout: 2000 })).toBeInTheDocument();
     expect(recordEndgameAttempt).not.toHaveBeenCalled();
     play("a7", "g7");
     expect(await screen.findByText(/Échec et mat : la finale est gagnée jusqu’au bout\./)).toBeInTheDocument();
@@ -76,7 +76,8 @@ describe("finale jouée jusqu'au bout", () => {
     // Kg6 instead of the mate in one: still winning (mated in 2), so the endgame goes on with Black's best defence.
     engineResults.push(mate(1, ["a7g7"]), mate(-2, ["g8f8", "a7f7"]));
     play("f6", "g6");
-    expect(await screen.findByText(/L’adversaire a répondu Rf8\. Continue jusqu’au mat !/, {}, { timeout: 2000 })).toBeInTheDocument();
+    expect(await screen.findByText(/^L’adversaire a répondu Rf8\.$/, {}, { timeout: 2000 })).toBeInTheDocument();
+    // The plan was said with the first reply: nothing changed on the board, it is not repeated.
     expect(recordEndgameAttempt).not.toHaveBeenCalled();
   });
 });

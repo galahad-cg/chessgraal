@@ -2,6 +2,7 @@ import { useRef, type Dispatch, type MutableRefObject, type SetStateAction } fro
 import { Chess } from "chess.js";
 import type { CapturedPieceType } from "../../lib/captured";
 import { ENDGAME_DRAW_MOVES, endgameDrawReason, keepsEndgameGoal, repetitionKey, type EndgameDraw } from "../../lib/endgames";
+import { endgamePlan } from "../../lib/endgamePlan";
 import { mateLengthAfterMove } from "../../lib/engineScore";
 import { compareCandidate } from "../../lib/exerciseCompare";
 import { acquireEngine, type EngineLease } from "../../lib/enginePool";
@@ -28,7 +29,8 @@ const drawName = (reason: EndgameDraw) => ({
   repetition: L("triple répétition", "threefold repetition"),
   fifty: L("règle des 50 coups", "the 50-move rule"),
 })[reason];
-const drawHeld = (reason: EndgameDraw) => L(`Nulle par ${drawName(reason)} : la nulle est tenue jusqu’au bout.`, `Draw by ${drawName(reason)}: the draw is held to the end.`);
+/** “Pat : la nulle est tenue…”: the reason alone, a “Nulle par” before it would say the draw twice. */
+const drawHeld = (reason: EndgameDraw) => { const name = drawName(reason); return `${name.charAt(0).toUpperCase()}${name.slice(1)}${L(" : la nulle est tenue jusqu’au bout.", ": the draw is held to the end.")}`; };
 
 /** Submission of a player's move: bank problem, mate sequence, engine comparison, success or refused move. */
 export function useExerciseSubmit({
@@ -108,6 +110,8 @@ export function useExerciseSubmit({
     seenRef.current.set(key, count);
     return count;
   };
+  /** Last plan said in this endgame: it is repeated only when the material changes it. */
+  const planRef = useRef<string | null>(null);
 
   /** The endgame's goal is reached (mate, or the draw held): the success is recorded. */
   function finishEndgame(text: string, seconds: number) {
@@ -174,9 +178,15 @@ export function useExerciseSubmit({
       stepIndex,
       nextExpectedUci: candidate.pv?.[0] === reply.uci ? candidate.pv[1] ?? null : null,
       remainingMate: mateLength ? mateLength - 1 : null,
-      message: (san) => goal === "win"
-        ? L(`L’adversaire a répondu ${san}. Continue jusqu’au mat !`, `Your opponent replied ${san}. Keep going until mate!`)
-        : L(`L’adversaire a répondu ${san}. Tiens la nulle !`, `Your opponent replied ${san}. Hold the draw!`),
+      // The plan is said with the first reply (before, it would give the first move away), then only when the material changes it.
+      message: (san) => {
+        const after = new Chess(candidateFen);
+        after.move({ from: reply.uci.slice(0, 2), to: reply.uci.slice(2, 4), promotion: reply.uci[4] });
+        const plan = endgamePlan(after.fen(), goal);
+        const news = plan && plan !== planRef.current ? ` ${plan}` : "";
+        if (plan) planRef.current = plan;
+        return L(`L’adversaire a répondu ${san}.${news}`, `Your opponent replied ${san}.${news}`);
+      },
       onPlayed: (position) => {
         const draw = endgameDrawReason(position, see(position.fen()));
         if (position.isCheckmate()) loseEndgame(L("Échec et mat : la finale est perdue. Rejoue-la pour trouver la bonne défense.", "Checkmate: the endgame is lost. Play it again to find the right defence."));
@@ -362,7 +372,10 @@ export function useExerciseSubmit({
 
     // An endgame draws on the board without the engine: stalemate, insufficient material, threefold repetition, the 50-move rule.
     if (move.endgame) {
-      if (stepIndex === 0) seenRef.current = new Map([[repetitionKey(currentStepFen), 1]]);
+      if (stepIndex === 0) {
+        seenRef.current = new Map([[repetitionKey(currentStepFen), 1]]);
+        planRef.current = null;
+      }
       const draw = endgameDrawReason(candidatePosition, (seenRef.current.get(repetitionKey(candidateFen)) ?? 0) + 1);
       if (draw) return settleEndgameDraw(played.san, draw, candidateFen, thinkingSeconds);
     }
