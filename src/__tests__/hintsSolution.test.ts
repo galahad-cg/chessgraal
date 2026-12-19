@@ -117,6 +117,34 @@ describe("solutionThemes : déviation plus loin dans la combinaison", () => {
   });
 });
 
+describe("coup intermédiaire : une prise remise à plus tard", () => {
+  it("prend le cavalier e4 d’abord, le cavalier h4 se prendra ensuite", () => {
+    const fen = "r2q1rk1/pp1bb1pp/n1pp4/5p2/2PPN2N/P2B4/1P3PPP/R1BQR1K1 b - - 0 13";
+    const line = ["f5e4", "d3e4", "e7h4"];
+    expect(solutionThemes(fen, line[0], line)).toContain("intermezzo");
+    expect(solutionExplanation(fen, line[0], line)).toContain("coup intermédiaire : cette prise d’abord, le cavalier en h4 se prendra ensuite");
+  });
+
+  it("laisse l’élimination du défenseur quand la première prise ôte la garde de la case", () => {
+    // Qxd4 takes the queen that guarded c4: Nxc4 then follows a removal, not a capture put off.
+    const fen = "8/p6k/3n3p/P7/2PQ3P/1p1q2P1/1B5K/8 b - - 1 49";
+    const line = ["d3d4", "b2d4", "d6c4"];
+    expect(solutionThemes(fen, line[0], line)).not.toContain("intermezzo");
+  });
+
+  it("glisse une menace avant de prendre la tour a1", () => {
+    const fen = "rnb1k2r/ppQ2ppp/4p3/8/3P4/3B4/PqP1K2P/RN4NR b kq - 0 13";
+    const line = ["b8c6", "g1f3", "b2a1"];
+    expect(solutionExplanation(fen, line[0], line)).toContain("coup intermédiaire : la tour en a1 peut attendre, elle se prendra ensuite");
+  });
+
+  it("ne le dit pas d’une prise qui mate au bout d’une attaque", () => {
+    const fen = "2R5/p3RNpk/6pp/8/5nK1/5rP1/PP3r1P/8 b - - 14 32";
+    const line = ["h6h5", "g4g5", "f4e6", "e7e6", "f3f5", "g5h4", "f2h2"];
+    expect(solutionThemes(fen, line[0], line)).not.toContain("intermezzo");
+  });
+});
+
 describe("mat après une pièce déviée", () => {
   it("ne dit pas que le mat frappe le fou attiré : il a quitté la colonne", () => {
     const fen = "2r3k1/2Q2ppp/4b3/p2p4/3q4/1P6/P1P5/1K2R3 w - - 1 28";

@@ -129,7 +129,13 @@ export function solutionExplanation(fen: string, bestUci: string, pv?: string[],
     const { attraction, intermezzo } = pv?.[0] === bestUci ? walkCombination(fen, pv) : { attraction: null, intermezzo: null };
     if (intermezzo) {
       const name = PIECE_NAMES[intermezzo.piece];
-      findings.push(finding("tactic", L(`coup intermédiaire : l’échec d’abord, ${definite(intermezzo.piece)} ${name} en ${intermezzo.square} se prendra ensuite`, `intermediate move: check first, the ${name} on ${intermezzo.square} will be taken afterwards`), 15));
+      const target = `${definite(intermezzo.piece)} ${name} en ${intermezzo.square}`;
+      const [fr, en] = intermezzo.first === "move"
+        ? [`${target} peut attendre, ${feminine(intermezzo.piece) ? "elle" : "il"} se prendra ensuite`, `the ${name} on ${intermezzo.square} can wait, it will be taken afterwards`]
+        : intermezzo.first === "capture"
+          ? [`cette prise d’abord, ${target} se prendra ensuite`, `this capture first, the ${name} on ${intermezzo.square} will be taken afterwards`]
+          : [`l’échec d’abord, ${target} se prendra ensuite`, `check first, the ${name} on ${intermezzo.square} will be taken afterwards`];
+      findings.push(finding("tactic", L(`coup intermédiaire : ${fr}`, `intermediate move: ${en}`), 15));
     }
     if (attraction) {
       const type = attraction.piece;
@@ -478,7 +484,46 @@ function linePin(fen: string, line: string[]): boolean {
 const KING_STRIKES = new Set<TacticThemeId>(["fork", "skewer", "discovered", "double-check", "promotion", "mate", "back-rank", "smothered"]);
 
 /** The intermediate move of the first move: the check slipped in before an already possible capture, and the square of that capture. */
-type Intermezzo = { square: Square; piece: keyof typeof PIECE_NAMES };
+type Intermezzo = { square: Square; piece: keyof typeof PIECE_NAMES; first?: "capture" | "move" };
+
+/**
+ * A winning capture already possible before the first move, put off for another capture or a threat, then played once the opponent
+ * has answered: the move slipped in earned more than taking at once. The piece on that square must stay put until it falls.
+ */
+function postponedCapture(fen: string, line: string[]): Intermezzo | null {
+  const start = new Chess(fen);
+  const first = parseUci(line[0] ?? "");
+  if (!first) return null;
+  const options = legalMoves(start).filter((option) => option.captured && option.to !== first.to && exchangeResult(new Chess(fen), option) >= 1);
+  if (!options.length) return null;
+  const chess = new Chess(fen);
+  const moves: Move[] = [];
+  for (const uci of line.slice(0, MAX_LINE_PLIES)) {
+    const move = playUci(chess, uci);
+    if (!move) return null;
+    moves.push(move);
+  }
+  for (let ply = 2; ply < moves.length; ply += 2) {
+    const move = moves[ply];
+    const option = options.find((candidate) => candidate.to === move.to && candidate.captured === move.captured);
+    if (!move.captured || !option) continue;
+    if (moves.slice(0, ply).some((earlier) => earlier.from === move.to || earlier.to === move.to)) return null;
+    // The first move took the guard of that square: a removal of the defender, not a capture put off.
+    if (moves[0].captured && start.attackers(move.to, moves[1]?.color ?? moves[0].color).includes(moves[0].to)) return null;
+    // The piece that takes stood ready from the start: a pawn that walks up capturing on the way does not put anything off.
+    if (moves.slice(0, ply).some((earlier) => earlier.to === move.from)) return null;
+    const delayed = lineYield(fen, line, 0, ply + 2);
+    // Taking at once is worth what it wins, less the best capture it leaves the opponent (often the very reason to wait).
+    const now = new Chess(fen);
+    now.move({ from: option.from, to: option.to, promotion: option.promotion });
+    const answer = Math.max(0, ...legalMoves(now).filter((reply) => reply.captured).map((reply) => exchangeResult(new Chess(now.fen()), reply)));
+    const atOnce = exchangeResult(new Chess(fen), option) - answer;
+    // In a mating attack the capture on the way is not what the first move put off.
+    if (delayed.mate || move.san.includes("#") || delayed.balance < atOnce + 1) return null;
+    return { square: move.to, piece: move.captured, first: moves[0].captured ? "capture" : moves[0].san.includes("+") ? undefined : "move" };
+  }
+  return null;
+}
 
 function walkCombination(fen: string, line: string[]): { themes: Set<TacticThemeId>; attraction: Attraction | null; intermezzo: Intermezzo | null } {
   const themes = new Set<TacticThemeId>();
@@ -537,6 +582,11 @@ function walkCombination(fen: string, line: string[]): { themes: Set<TacticTheme
       bait = reply.to === move.to && (lost > 0 || reply.piece === "k") ? move.to : null;
       exchange = lost <= 0;
       won = lost < 0;
+    }
+    const postponedOne = intermezzo ? null : postponedCapture(fen, line);
+    if (postponedOne) {
+      themes.add("intermezzo");
+      intermezzo = postponedOne;
     }
     const deflection = lineDeflection(fen, line);
     if (deflection) themes.add(deflection.kind);
