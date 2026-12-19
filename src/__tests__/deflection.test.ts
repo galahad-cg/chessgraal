@@ -129,6 +129,33 @@ describe("déviation par un échec", () => {
   });
 });
 
+describe("déviation : pièce qui faisait écran, échange égal, promotion", () => {
+  it("lit la pièce qui faisait écran : reprendre découvre ce qu’elle masquait", () => {
+    // Qxg7 hxg7: the pawn h6 blocked the h-file, Rxh5+ takes the queen behind it.
+    const found = lineDeflection("5q1r/6R1/ppk1p2P/3bPp1Q/PPpPp3/B1P1P3/7K/8 b - - 2 36", ["f8g7", "h6g7", "h8h5"]);
+    expect(found).toMatchObject({ kind: "overload", shield: true });
+    expect(deflectionText(found!, "son")).toBe("surcharge : son pion h6 ne peut pas reprendre sans découvrir sa dame h5");
+  });
+  it("garde l’élimination du défenseur quand la pièce qui reprend faisait aussi écran", () => {
+    // Qxd7 takes the queen that guarded e7; the bishop e6 that recaptures also blocked the e-file, but the removal comes first.
+    const found = lineDeflection("r4rk1/3qbppp/p2pb3/2p5/Q1PP4/5N2/P4PPP/R1B1R1K1 w - - 0 16", ["a4d7", "e6d7", "e1e7"]);
+    expect(found).toMatchObject({ kind: "removal" });
+    expect(found?.shield).toBeUndefined();
+  });
+  it("lit le leurre qui ne rapporte qu’après la reprise : la dame qui a pris tombe ensuite", () => {
+    // Qc3 Qxc3 Rxd8+ Kg7 bxc3: the queen c7 guarded d8, the trade on c3 pays off two moves later.
+    const found = lineDeflection("3r1k2/2q1pp2/p5p1/1p4P1/8/4Q3/PPPR4/2K5 w - - 1 29", ["e3c3", "c7c3", "d2d8", "f8g7", "b2c3"]);
+    expect(found && deflectionText(found, "son")).toBe("déviation : sa dame c7 ne peut pas prendre en c3 sans lâcher sa tour d8");
+  });
+  it("compte la promotion reprise pour un pion, pas pour une dame", () => {
+    // c8=Q+ Kxc8 Kxd6: the king d7 guarded the rook.
+    expect(lineDeflection("8/2Pk1p1p/3rp3/1pK3P1/1P6/8/5P2/8 w - - 0 38", ["c7c8q", "d7c8", "c5d6"])?.kind).toBe("deflection");
+  });
+  it("lit l’échange des tours qui dévie le roi d’une finale de pions gagnante", () => {
+    expect(lineDeflection("8/1pr5/1K1k4/PR6/8/8/8/8 w - - 1 57", ["b5d5", "d6d5", "b6c7", "d5c4", "c7b7"])?.kind).toBe("deflection");
+  });
+});
+
 describe("double échec", () => {
   const fenBefore = "4k3/8/8/8/8/8/4B3/4R1K1 w - - 0 1";
   it("donne le thème", () => {

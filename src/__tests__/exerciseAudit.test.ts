@@ -131,7 +131,9 @@ it.skipIf(!enabled)("audit des textes d’exercice sur le lot de puzzles", { tim
     // Theme coverage: does Chessgraal see the puzzle's own theme?
     const found = new Set([...solutionThemes(fenBefore, bestUci, pv), ...exerciseThemes(move)]);
     const [hit, seen] = themeFound.get(theme) ?? [0, 0];
-    themeFound.set(theme, [hit + (found.has(theme) ? 1 : 0), seen + 1]);
+    // Lichess has no overloading theme: an overloaded defender is one of its deflections.
+    const seesTheme = found.has(theme) || (theme === "deflection" && found.has("overload"));
+    themeFound.set(theme, [hit + (seesTheme ? 1 : 0), seen + 1]);
     if (signal?.theme && signal.theme !== theme && !found.has(signal.theme)) add("signal : thème ni Lichess ni détecté", `${tag} · ${signal.theme}`);
 
     // A rejected move (the wrong move of the exercise).

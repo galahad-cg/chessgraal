@@ -516,7 +516,8 @@ function walkCombination(fen: string, line: string[]): { themes: Set<TacticTheme
       // (a mere check, or after an even trade) the blow must pay off.
       const lured = bait ? chess.get(bait)?.type : undefined;
       const kingStrike = lured === "k" && chess.isCheck() && [...found].some((theme) => KING_STRIKES.has(theme));
-      if (bait && lured && (chess.attackers(bait, move.color).includes(move.to) || (lured === "k" && chess.isCheck()))
+      // A mate that only passes by a lured piece other than the king does not strike it: that piece was moved out of the way (a deflection).
+      if (bait && lured && !(lured !== "k" && chess.isCheckmate()) && (chess.attackers(bait, move.color).includes(move.to) || (lured === "k" && chess.isCheck()))
         && ((found.size && !exchange) || kingStrike || (!won && (!exchange || lured === "k") && blowPaysOff(fen, line, ply, bait, lured === "k" && chess.isCheck())))) {
         found.add("attraction");
         attraction ??= { square: bait, piece: lured, san: move.san, exchange };

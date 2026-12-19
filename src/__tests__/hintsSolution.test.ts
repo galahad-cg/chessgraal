@@ -117,6 +117,20 @@ describe("solutionThemes : déviation plus loin dans la combinaison", () => {
   });
 });
 
+describe("mat après une pièce déviée", () => {
+  it("ne dit pas que le mat frappe le fou attiré : il a quitté la colonne", () => {
+    const fen = "2r3k1/2Q2ppp/4b3/p2p4/3q4/1P6/P1P5/1K2R3 w - - 1 28";
+    const line = ["c7c8", "e6c8", "e1e8"];
+    expect(solutionThemes(fen, line[0], line)).not.toContain("attraction");
+    expect(solutionExplanation(fen, line[0], line)).not.toContain("attire");
+  });
+  it("lit la tour qui faisait écran à la dame : surcharge plus loin dans la ligne", () => {
+    const fen = "r7/pppn2k1/1n1p2pp/3P2r1/2P2p1q/1P1BQ1N1/P4P1P/R4R1K w - - 0 23";
+    const line = ["e3e7", "g7h8", "d3g6", "g5g6", "e7h4"];
+    expect(solutionThemes(fen, line[0], line)).toContain("overload");
+  });
+});
+
 describe("clouage dans la ligne", () => {
   it("Qb3 cloue le cavalier d5 sur le roi, que la ligne prend ensuite", () => {
     const line = ["c3d5", "f6d5", "d1b3", "c7c6", "f4d5", "c6d5", "b3b4"];
