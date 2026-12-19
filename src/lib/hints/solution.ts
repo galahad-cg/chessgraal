@@ -398,6 +398,38 @@ function blowPaysOff(fen: string, line: string[], ply: number, bait: Square, kin
   return (king || blow.taken) && blow.balance >= 1 && lineYield(fen, line, 0, end).balance >= 1;
 }
 
+/** Squares strictly between `from` and `to` on a straight line or a diagonal (none if they are not aligned). */
+function squaresBetween(from: Square, to: Square): Square[] {
+  const df = to.charCodeAt(0) - from.charCodeAt(0);
+  const dr = to.charCodeAt(1) - from.charCodeAt(1);
+  if (df && dr && Math.abs(df) !== Math.abs(dr)) return [];
+  const steps = Math.max(Math.abs(df), Math.abs(dr));
+  return Array.from({ length: Math.max(steps - 1, 0) }, (_, step) =>
+    `${String.fromCharCode(from.charCodeAt(0) + Math.sign(df) * (step + 1))}${String.fromCharCode(from.charCodeAt(1) + Math.sign(dr) * (step + 1))}` as Square);
+}
+
+/** Discovered attack in the line: a move steps off the line of one of its own long-range pieces, which then takes along that line, on
+ * the next move, the enemy piece that stood there once the line opened; the combination wins material or mates. */
+function lineDiscovered(fen: string, line: string[]): boolean {
+  const chess = new Chess(fen);
+  const moves: { move: Move; after: Chess }[] = [];
+  for (const uci of line.slice(0, COMBINATION_MOVES * 2 + 1)) {
+    const move = playUci(chess, uci);
+    if (!move) break;
+    moves.push({ move, after: new Chess(chess.fen()) });
+  }
+  return moves.some(({ move: unmask, after }, ply) => {
+    const blow = moves[ply + 2]?.move;
+    if (ply % 2 || !blow?.captured || blow.from === unmask.to) return false;
+    const target = after.get(blow.to);
+    if (!target || target.color === unmask.color) return false;
+    const between = squaresBetween(blow.from, blow.to);
+    if (!between.includes(unmask.from) || between.includes(unmask.to) || unmask.to === blow.to) return false;
+    const gain = lineYield(fen, line, 0, ply + 5);
+    return gain.mate || (gain.balance >= 1 && lineYield(fen, line, ply + 2, ply + 5).balance >= 1);
+  });
+}
+
 /** The intermediate move of the first move: the check slipped in before an already possible capture, and the square of that capture. */
 type Intermezzo = { square: Square; piece: keyof typeof PIECE_NAMES };
 
@@ -457,6 +489,7 @@ function walkCombination(fen: string, line: string[]): { themes: Set<TacticTheme
     if (deflection) themes.add(deflection.kind);
     else for (const kind of laterDeflections(fen, line)) themes.add(kind);
     if (lineTrapped(fen, line)) themes.add("trapped");
+    if (lineDiscovered(fen, line)) themes.add("discovered");
   } catch {
     // Unreadable line: we keep what we have seen so far.
   }

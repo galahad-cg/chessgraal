@@ -117,6 +117,21 @@ describe("solutionThemes : déviation plus loin dans la combinaison", () => {
   });
 });
 
+describe("attaque à la découverte dans la ligne", () => {
+  it("le cavalier prend en d5 et ouvre la diagonale du fou e7 vers le fou g5", () => {
+    const line = ["f6d5", "d4d5", "e7g5"];
+    expect(solutionThemes("r2q1rk1/pp1bbppp/5n2/3N2B1/3Q4/5BP1/PP2PP1P/R4RK1 b - - 0 14", "f6d5", line)).toContain("discovered");
+  });
+  it("pas de découverte quand c'est la même dame qui avance puis prend", () => {
+    const line = ["b7c6", "d8d7", "c6a8"];
+    expect(solutionThemes("r2qkr2/1Qp1bp1p/p4p2/1p2n3/4N3/1bP4P/PP3PP1/R3R1K1 w q - 0 19", "b7c6", line)).not.toContain("discovered");
+  });
+  it("pas de découverte quand la dame née de la promotion prend sur la colonne du pion", () => {
+    const line = ["f3f8", "h8h7", "e7e8q", "e6e2", "e8e2"];
+    expect(solutionThemes("7k/1p2P1p1/p1p1q3/2b3p1/3p2P1/5Q1P/4N1K1/8 w - - 1 41", "f3f8", line)).not.toContain("discovered");
+  });
+});
+
 describe("attraction : la pièce attirée est frappée ensuite", () => {
   it("l'échange attire le roi sur la case d'une fourchette de cavalier", () => {
     const line = ["a8a1", "b2a1", "b4c2", "a1b2", "c2d4"];
