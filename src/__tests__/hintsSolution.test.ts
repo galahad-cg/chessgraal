@@ -150,6 +150,18 @@ describe("attaque à la découverte dans la ligne", () => {
 });
 
 describe("attraction : la pièce attirée est frappée ensuite", () => {
+  it("l'échange attire le roi sur une case où l'échec est une fourchette", () => {
+    const fen = "8/1p3p1p/p2p4/2pP2k1/2P1nN2/1P2rR1P/P5K1/5B2 b - - 8 40";
+    const line = ["e3f3", "g2f3", "e4d2"];
+    expect(solutionThemes(fen, "e3f3", line)).toContain("attraction");
+    expect(solutionExplanation(fen, "e3f3", line)).toContain("la reprise attire le roi adverse en f3, où Nd2+ le frappe ensuite");
+  });
+
+  it("pas d'attraction quand la prise gagnait déjà et que l'échec suivant ne prend qu'un pion", () => {
+    const line = ["c6b5", "d3d2", "b5e2", "d2e2", "e7e5"];
+    expect(solutionThemes("8/1p2rpk1/p1b3p1/P2pP1Pp/1P1R3P/3K4/4R3/8 b - - 5 41", "c6b5", line)).not.toContain("attraction");
+  });
+
   it("l'échange attire le roi sur la case d'une fourchette de cavalier", () => {
     const line = ["a8a1", "b2a1", "b4c2", "a1b2", "c2d4"];
     const fen = "r1br4/3pk2p/1ppN2p1/4Pp2/1nPR1P2/1P4P1/1K4BP/R7 b - - 4 31";

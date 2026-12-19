@@ -474,6 +474,9 @@ function linePin(fen: string, line: string[]): boolean {
   });
 }
 
+/** Motifs of a check that strikes a lured king by themselves. */
+const KING_STRIKES = new Set<TacticThemeId>(["fork", "skewer", "discovered", "double-check", "promotion", "mate", "back-rank", "smothered"]);
+
 /** The intermediate move of the first move: the check slipped in before an already possible capture, and the square of that capture. */
 type Intermezzo = { square: Square; piece: keyof typeof PIECE_NAMES };
 
@@ -486,6 +489,8 @@ function walkCombination(fen: string, line: string[]): { themes: Set<TacticTheme
     let bait: Square | null = null;
     // The bait was an even trade rather than a sacrifice: it is an attraction only if what it lured is then struck with profit.
     let exchange = false;
+    // The bait already won material (the king took back less than it lost): only a blow that is itself a motif makes it an attraction.
+    let won = false;
     // The opponent's last reply was forced: their only legal move, or an answer to a check (then only the piece that answered it counts).
     let forcedReply = false;
     let checkAnswer: Square | null = null;
@@ -507,10 +512,12 @@ function walkCombination(fen: string, line: string[]): { themes: Set<TacticTheme
         ? { ply, captures: new Map(legalMoves(before).filter((option) => option.captured && option.to !== move.to).map((option) => [option.to, option.captured!] as [Square, string])) }
         : null;
       // Attraction: the piece offered was taken, and the next move hits the one that took it. After a sacrifice, a blow that is itself
-      // a motif is enough; otherwise (a mere check, or after an even trade) the blow must pay off.
+      // a motif is enough, and so is a check on the lured king that is itself a fork, a skewer, a discovery or a promotion; otherwise
+      // (a mere check, or after an even trade) the blow must pay off.
       const lured = bait ? chess.get(bait)?.type : undefined;
+      const kingStrike = lured === "k" && chess.isCheck() && [...found].some((theme) => KING_STRIKES.has(theme));
       if (bait && lured && (chess.attackers(bait, move.color).includes(move.to) || (lured === "k" && chess.isCheck()))
-        && ((found.size && !exchange) || ((!exchange || lured === "k") && blowPaysOff(fen, line, ply, bait, lured === "k" && chess.isCheck())))) {
+        && ((found.size && !exchange) || kingStrike || (!won && (!exchange || lured === "k") && blowPaysOff(fen, line, ply, bait, lured === "k" && chess.isCheck())))) {
         found.add("attraction");
         attraction ??= { square: bait, piece: lured, san: move.san, exchange };
       }
@@ -526,8 +533,9 @@ function walkCombination(fen: string, line: string[]): { themes: Set<TacticTheme
       postponed?.captures.delete(reply.from);
       postponed?.captures.delete(reply.to);
       const lost = PIECE_VALUES[move.piece] - (move.captured ? PIECE_VALUES[move.captured] : 0);
-      bait = reply.to === move.to && lost >= 0 && (lost > 0 || reply.piece === "k") ? move.to : null;
-      exchange = lost === 0;
+      bait = reply.to === move.to && (lost > 0 || reply.piece === "k") ? move.to : null;
+      exchange = lost <= 0;
+      won = lost < 0;
     }
     const deflection = lineDeflection(fen, line);
     if (deflection) themes.add(deflection.kind);
