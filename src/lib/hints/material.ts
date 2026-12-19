@@ -111,8 +111,10 @@ export function materialComparison(fenBefore: string, playedUci: string, candida
   // A loss is only quantified by naming what is eaten; the capture the bubble has just announced is not repeated.
   if (played < 0 && !story) return null;
   const reply = playedEnd.line[1];
-  const announced = reply?.captured && story?.toLowerCase() === `${PIECE_POSSESSIVES[reply.captured]} ${PIECE_NAMES[reply.captured]} ${reply.to} ${L("tombe", "falls")}.`;
-  const cost = `${announced ? "" : `${story} `}${L("Ça te coûte", "That costs you")} ${points(played)}`;
+  // A reply that promotes is already announced (“b1=Q, promoting to a queen”): its queen is not born twice.
+  const told = reply?.promotion === "q" ? story?.replace(L("Son pion fait dame.", "Their pawn promotes to a queen."), "").trim() : story;
+  const announced = !told || (reply?.captured && told.toLowerCase() === `${PIECE_POSSESSIVES[reply.captured]} ${PIECE_NAMES[reply.captured]} ${reply.to} ${L("tombe", "falls")}.`);
+  const cost = `${announced ? "" : `${told} `}${L("Ça te coûte", "That costs you")} ${points(played)}`;
   if ((best - played) * 100 > gapCp * 2 + 100) return played < 0 ? { text: `${cost}.`, played } : null;
   // The player may retry: naming the best move would give the solution.
   // Pieces have just fallen in the bubble: “nothing lost” would sound wrong there.

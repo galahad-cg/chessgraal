@@ -1,6 +1,7 @@
 /**
  * Fundamental endgames (`scripts/build-endgames.mjs`): theory positions where a single plan holds the result. Each endgame is
- * an exercise judged by Stockfish like the others (the move must keep the win, or the draw), with its own spaced reviews.
+ * played out to its end with Stockfish defending: every move must keep the goal (win: up to mate; draw: until the draw is on
+ * the board or held for `ENDGAME_DRAW_MOVES` moves), with its own spaced reviews.
  * Pure logic, except for the file loading and the storage at the end of the module.
  */
 import { Chess } from "chess.js";
@@ -13,6 +14,34 @@ import type { ReviewMove } from "./types";
 export const ENDGAME_STORAGE_KEY = "chessgraal-endgames-v1";
 export const ENDGAME_SESSION_SIZE = 6;
 const MAX_LOG = 200;
+/** A win is kept while the player stays at least this far ahead (the bank's own threshold for “win”), or has a mate. */
+export const ENDGAME_WIN_CP = 300;
+/** A draw is kept while the player is no further behind than this (a held draw seldom reads exactly 0 at exercise depth). */
+export const ENDGAME_HOLD_CP = -150;
+/** A draw drill is held once the player has played this many moves without giving the draw away. */
+export const ENDGAME_DRAW_MOVES = 10;
+
+/**
+ * Does the player's move keep the endgame's goal? `mate` and `scoreCp`: the engine's evaluation after the move, from the
+ * point of view of the side then to move (the defender), so mate ≤ 0 means the player mates.
+ */
+export function keepsEndgameGoal(goal: EndgameDrill["goal"], evaluation: { scoreCp: number; mate: number | null }): boolean {
+  if (evaluation.mate !== null) return evaluation.mate <= 0;
+  return -evaluation.scoreCp >= (goal === "win" ? ENDGAME_WIN_CP : ENDGAME_HOLD_CP);
+}
+
+/** Position key for threefold repetition: placement, side to move, castling, en passant (not the clocks). */
+export const repetitionKey = (fen: string) => fen.split(" ").slice(0, 4).join(" ");
+
+export type EndgameDraw = "stalemate" | "material" | "repetition" | "fifty";
+/** Why the game is drawn on the board, or null. `repetitions`: how many times the position has now occurred. */
+export function endgameDrawReason(position: Chess, repetitions: number): EndgameDraw | null {
+  if (position.isStalemate()) return "stalemate";
+  if (position.isInsufficientMaterial()) return "material";
+  if (repetitions >= 3) return "repetition";
+  if (position.isDrawByFiftyMoves()) return "fifty";
+  return null;
+}
 
 export type EndgameFamily = "pions" | "tours" | "pieces" | "mineures";
 export const ENDGAME_FAMILIES: { id: EndgameFamily; label: string; intro: string }[] = ([

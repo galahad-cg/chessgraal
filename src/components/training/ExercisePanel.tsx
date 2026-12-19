@@ -323,7 +323,7 @@ export default function ExercisePanel({
         wrong={wrong}
         finished={finished}
         solved={solved}
-        inMateSequence={inMateSequence}
+        inMateSequence={inMateSequence && !move.endgame}
         autoAdvance={autoAdvance}
         finishesSession={finishesSession}
         onHint={() => {
@@ -338,7 +338,7 @@ export default function ExercisePanel({
           setFinished(true);
           setMessage(L("Séquence de mat validée !", "Mate sequence completed!"));
         }}
-        onContinue={() => explore.start(tentative)}
+        onContinue={move.endgame ? undefined : () => explore.start(tentative)}
         quizOpen={why.asking}
         onClose={onClose}
         onNextSameTheme={onNextSameTheme}

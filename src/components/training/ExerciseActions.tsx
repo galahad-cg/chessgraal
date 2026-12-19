@@ -96,7 +96,8 @@ export default function ExerciseActions({
   /** Wrong answer to “Which tactical theme?”: “Try again” asks the question again (without the answer already refused). */
   onRetryQuiz?: (() => void) | null;
   onConclude: () => void;
-  onContinue: () => void;
+  /** Absent for an endgame: it is already played out to its end. */
+  onContinue?: () => void;
   /** A Galahad question is open: its C key answers, it must not also continue the game. */
   quizOpen?: boolean;
   onClose: () => void;
@@ -171,7 +172,7 @@ export default function ExerciseActions({
         <>
           {step && <ExerciseSteps step={step} touch={touch} withArrows={withArrows} />}
           {/* Right thumb: the buttons run from the least to the most important, in every workshop: carrying on outside the statistics (tertiary), “Try again” (secondary), then the way forward (primary). */}
-          {finished && !exploring && !answering && !quizOpen && (
+          {finished && !exploring && !answering && !quizOpen && onContinue && (
             <button type="button" className="tertiary-button" disabled={lineIndex !== null} title={L("Poursuivre la partie contre Stockfish, hors statistiques (C)", "Carry on playing against Stockfish, outside the statistics (C)")} aria-keyshortcuts="C" onClick={onContinue}>
               <ActionIcon name="play" />
               {L("Continuer", "Carry on")}
