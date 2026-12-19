@@ -33,7 +33,7 @@ const SHORT = new Set(["pour", "dans", "avec", "plus", "elle", "cette", "comme",
 
 function lint(text: string): string[] {
   const problems: string[] = [];
-  if (/[«»–—]/.test(text)) problems.push("guillemets ou tiret long");
+  if (/[\u00ab\u00bb\u2013\u2014]/.test(text)) problems.push("guillemets ou tiret long");
   if (/\b(undefined|null|NaN|\[object)/.test(text)) problems.push("valeur brute");
   if (/ {2}|\s[.,]|\.\.|[^\s\d][:;?!]|\s:\S/.test(text.replace(/\.\.\.|…/g, ""))) problems.push("espace ou ponctuation");
   if (/\d,\d/.test(text)) problems.push("virgule décimale");
