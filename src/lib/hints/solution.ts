@@ -134,7 +134,8 @@ export function solutionExplanation(fen: string, bestUci: string, pv?: string[],
     if (attraction) {
       const type = attraction.piece;
       const article = definite(type);
-      findings.push(finding("tactic", L(`sacrifice qui attire ${article} ${PIECE_NAMES[type]} adverse en ${attraction.square}, où ${attraction.san} ${article} frappe ensuite`, `sacrifice that lures the enemy ${PIECE_NAMES[type]} to ${attraction.square}, where ${attraction.san} then strikes it`), 20));
+      const [fr, en] = attraction.exchange ? ["la reprise", "the recapture"] : ["sacrifice qui", "sacrifice that"];
+      findings.push(finding("tactic", L(`${fr} attire ${article} ${PIECE_NAMES[type]} adverse en ${attraction.square}, où ${attraction.san} ${article} frappe ensuite`, `${en} lures the enemy ${PIECE_NAMES[type]} to ${attraction.square}, where ${attraction.san} then strikes it`), 20));
     }
     // A line that ends in mate is said as such: the pawn taken on the way is not the reason for the move.
     const mateIn = pv?.[0] === bestUci ? lineMate(fen, pv) : null;
@@ -365,7 +366,37 @@ function mateThreatSquare(fen: string, color: "w" | "b"): Square | null {
 const COMBINATION_MOVES = 3;
 
 /** The attraction found in the line: the piece attracted, its square, and the move that then hits it. */
-type Attraction = { square: Square; piece: keyof typeof PIECE_NAMES; san: string };
+type Attraction = { square: Square; piece: keyof typeof PIECE_NAMES; san: string; exchange: boolean };
+
+/** What the side starting the line earns from half-move `from` up to `to` (excluded): captures and promotions, whether it mates,
+ * and whether it takes the piece standing on `tracked` at half-move `from` (followed as it moves). */
+function lineYield(fen: string, line: string[], from: number, to: number, tracked?: Square): { balance: number; mate: boolean; taken: boolean } {
+  const chess = new Chess(fen);
+  const mover = chess.turn();
+  let balance = 0;
+  let square = tracked;
+  let taken = false;
+  for (let ply = 0; ply < Math.min(to, line.length); ply++) {
+    const move = playUci(chess, line[ply]);
+    if (!move) break;
+    if (ply < from) continue;
+    const sign = move.color === mover ? 1 : -1;
+    balance += sign * ((move.captured ? PIECE_VALUES[move.captured] : 0) + (move.promotion ? PIECE_VALUES[move.promotion] - PIECE_VALUES.p : 0));
+    if (square && move.color === mover && move.captured && move.to === square) taken = true;
+    else if (square && move.from === square) square = move.to;
+    if (chess.isCheckmate()) return { balance, mate: move.color === mover, taken };
+  }
+  return { balance, mate: false, taken };
+}
+
+/** The blow on the lured piece pays off: it mates the lured king, or wins material that also covers what the lure cost; the lured
+ * piece itself must fall, unless it is the king, struck by a check that wins material elsewhere (a fork). */
+function blowPaysOff(fen: string, line: string[], ply: number, bait: Square, king: boolean): boolean {
+  const end = ply + 5;
+  const blow = lineYield(fen, line, ply, end, bait);
+  if (blow.mate) return king;
+  return (king || blow.taken) && blow.balance >= 1 && lineYield(fen, line, 0, end).balance >= 1;
+}
 
 /** The intermediate move of the first move: the check slipped in before an already possible capture, and the square of that capture. */
 type Intermezzo = { square: Square; piece: keyof typeof PIECE_NAMES };
@@ -377,6 +408,8 @@ function walkCombination(fen: string, line: string[]): { themes: Set<TacticTheme
   try {
     const chess = new Chess(fen);
     let bait: Square | null = null;
+    // The bait was an even trade rather than a sacrifice: it is an attraction only if what it lured is then struck with profit.
+    let exchange = false;
     // The opponent's last reply was forced: their only legal move, or an answer to a check (then only the piece that answered it counts).
     let forcedReply = false;
     let checkAnswer: Square | null = null;
@@ -397,10 +430,13 @@ function walkCombination(fen: string, line: string[]): { themes: Set<TacticTheme
       postponed = chess.isCheck()
         ? { ply, captures: new Map(legalMoves(before).filter((option) => option.captured && option.to !== move.to).map((option) => [option.to, option.captured!] as [Square, string])) }
         : null;
-      // Attraction: the sacrificed piece was taken, and the next move hits the one that took it.
-      if (bait && found.size && (chess.attackers(bait, move.color).includes(move.to) || (chess.get(bait)?.type === "k" && chess.isCheck()))) {
+      // Attraction: the piece offered was taken, and the next move hits the one that took it. After a sacrifice, a blow that is itself
+      // a motif is enough; otherwise (a mere check, or after an even trade) the blow must pay off.
+      const lured = bait ? chess.get(bait)?.type : undefined;
+      if (bait && lured && (chess.attackers(bait, move.color).includes(move.to) || (lured === "k" && chess.isCheck()))
+        && ((found.size && !exchange) || ((!exchange || lured === "k") && blowPaysOff(fen, line, ply, bait, lured === "k" && chess.isCheck())))) {
         found.add("attraction");
-        attraction ??= { square: bait, piece: chess.get(bait)?.type ?? "p", san: move.san };
+        attraction ??= { square: bait, piece: lured, san: move.san, exchange };
       }
       for (const theme of found) themes.add(theme);
       if (chess.isGameOver() || !(chess.isCheck() || move.captured)) break;
@@ -414,7 +450,8 @@ function walkCombination(fen: string, line: string[]): { themes: Set<TacticTheme
       postponed?.captures.delete(reply.from);
       postponed?.captures.delete(reply.to);
       const lost = PIECE_VALUES[move.piece] - (move.captured ? PIECE_VALUES[move.captured] : 0);
-      bait = reply.to === move.to && lost > 0 ? move.to : null;
+      bait = reply.to === move.to && lost >= 0 && (lost > 0 || reply.piece === "k") ? move.to : null;
+      exchange = lost === 0;
     }
     const deflection = lineDeflection(fen, line);
     if (deflection) themes.add(deflection.kind);

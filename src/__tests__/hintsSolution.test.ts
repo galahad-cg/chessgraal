@@ -117,6 +117,23 @@ describe("solutionThemes : déviation plus loin dans la combinaison", () => {
   });
 });
 
+describe("attraction : la pièce attirée est frappée ensuite", () => {
+  it("l'échange attire le roi sur la case d'une fourchette de cavalier", () => {
+    const line = ["a8a1", "b2a1", "b4c2", "a1b2", "c2d4"];
+    const fen = "r1br4/3pk2p/1ppN2p1/4Pp2/1nPR1P2/1P4P1/1K4BP/R7 b - - 4 31";
+    expect(solutionThemes(fen, "a8a1", line)).toContain("attraction");
+    expect(solutionExplanation(fen, "a8a1", line)).toContain("la reprise attire le roi adverse en a1, où Nc2+ le frappe ensuite");
+  });
+  it("le sacrifice de tour attire le roi en h8, où l'échec de la dame mène au mat", () => {
+    const line = ["h1h8", "g8h8", "d1h5", "h8g8", "h5h7"];
+    expect(solutionThemes("r1b2rk1/pp1p2p1/2n1pqP1/8/8/2P5/P1P2PP1/R1BQK2R w KQ - 1 16", "h1h8", line)).toContain("attraction");
+  });
+  it("pas d'attraction quand le coup suivant gagne une autre pièce que celle qui a repris", () => {
+    const line = ["a8a3", "a1a3", "e7b4"];
+    expect(solutionThemes("rn2k2r/4qppp/4pn2/1b1p4/1N1P4/BP4P1/4PPBP/R2Q1RK1 b kq - 0 17", "a8a3", line)).not.toContain("attraction");
+  });
+});
+
 describe("solutionThemes : clouage né dans la suite de la ligne", () => {
   const fen = "r2qk1nr/ppp2ppp/3p4/3Pn3/8/2N1P3/PPP3PP/R2QK1NR b KQkq - 0 8";
   it("Dh4+ n'est pas un clouage : g3 n'est pas forcé, Db4 ne clouerait le cavalier c3 qu'ensuite", () => {
