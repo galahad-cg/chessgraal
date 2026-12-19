@@ -287,7 +287,9 @@ export default function PositionView({ depth, playBoardSound }: PositionViewProp
     enabled: !mobile && analysing && !candidates.loading,
   });
   // As in the Review, a move of opening theory is badged as such unless it loses points: on the board and in the table.
-  const theoryPlies = useTheoryPlies(useMemo(() => (inVariant ? [...history, ...variantFens] : moveLine), [inVariant, history, variantFens, moveLine]));
+  // The table of an open variation starts from the first move played, as the copied PGN does: the moves before the variation, then the variation.
+  const fullVariantLine = useMemo(() => [...history, ...variantFens], [history, variantFens]);
+  const theoryPlies = useTheoryPlies(inVariant ? fullVariantLine : moveLine);
   const boardPly = history.length + (inVariant ? candidates.ply : 0);
   // Variation open: the opening is read on the variation's line, up to the displayed half-move.
   const gameOpening = usePositionOpening(inVariant ? variantFens : moveLine, inVariant ? candidates.ply : history.length);
@@ -631,11 +633,11 @@ export default function PositionView({ depth, playBoardSound }: PositionViewProp
                     {/* Variation open (clicked line or Galahad): the strip shows its moves (as in the Review), not those of the game. */}
                     {inVariant && candidates.lineFens
                       ? <PositionMoveStrip
-                          fens={variantFens}
+                          fens={fullVariantLine}
                           verdicts={verdicts}
-                          theoryPlies={theoryPlies - history.length}
-                          index={candidates.ply}
-                          onJump={(ply) => candidates.showLine(candidates.selected!, ply)}
+                          theoryPlies={theoryPlies}
+                          index={history.length + candidates.ply}
+                          onJump={(at) => (at <= history.length ? jumpTo(at) : candidates.showLine(candidates.selected!, at - history.length))}
                           hideOpening={mobile}
                           onLeave={leaveVariant}
                           bar={mobile ? {
