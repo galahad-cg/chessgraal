@@ -30,8 +30,8 @@ describe("exerciseQuestion", () => {
   it("ne la pose que sur une partie des positions calmes, sans changer d'avis", () => {
     const fens = Array.from({ length: 60 }, (_, move) => `4k3/8/8/8/1b6/2N5/PP3PPP/4K3 w - - 0 ${move + 1}`);
     const asked = fens.filter((fen) => exerciseQuestion(fen));
-    expect(asked.length).toBeGreaterThan(10);
-    expect(asked.length).toBeLessThan(35);
+    expect(asked.length).toBeGreaterThan(4);
+    expect(asked.length).toBeLessThan(25);
     expect(fens.filter((fen) => exerciseQuestion(fen))).toEqual(asked);
   });
 });

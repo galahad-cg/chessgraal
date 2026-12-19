@@ -10,7 +10,7 @@ import { endgamePrincipleNote } from "../../lib/endgamePrinciples";
 import { ASSISTED_HINT_LEVEL, type HintLevel } from "../../lib/adaptive";
 import type { MoveClass, ReviewMove } from "../../lib/types";
 import { moodForVerdict, toneForVerdict, type CoachEntry, type CoachMood } from "./ExerciseFeedback";
-import { yourTurn } from "./exerciseConstants";
+import { sideToMoveLine } from "./exerciseConstants";
 import { ENGINE_SCORE_LINE, themeIsNews, type ExerciseContext } from "./exerciseHelpers";
 import type { Tentative, WrongAttempt } from "./exerciseTypes";
 
@@ -109,7 +109,7 @@ export function useCoachBubble({
     move.repertoire ? L(`Ton répertoire${move.repertoire.opening ? ` · ${move.repertoire.opening}` : ""} : quel coup joues-tu ici ?${move.repertoire.fix ? ` Ton coup habituel (${move.repertoire.fix.played}) perd ${(move.repertoire.fix.lossCp / 100).toFixed(1)} pion(s) en moyenne.` : ""}`, `Your repertoire${move.repertoire.opening ? ` · ${move.repertoire.opening}` : ""}: which move do you play here?${move.repertoire.fix ? ` Your usual move (${move.repertoire.fix.played}) loses ${(move.repertoire.fix.lossCp / 100).toFixed(1)} pawn(s) on average.` : ""}`) : "",
     inMateSequence && !move.repertoire ? L(`Étape ${stepIndex + 1}${mateMovesRemaining ? ` · Mat en ${mateMovesRemaining} restant` : ""} · trait aux ${whiteToMove ? "Blancs" : "Noirs"}.`, `Step ${stepIndex + 1}${mateMovesRemaining ? ` · Mate in ${mateMovesRemaining} to go` : ""} · ${whiteToMove ? "White" : "Black"} to move.`) : "",
     context?.theme && context.theme.id !== "calculation" && themeIsNews(move.fenBefore, context.theme.id) ? L(`Thème : ${context.theme.title}.`, `Theme: ${context.theme.title}.`) : "",
-  ].filter(Boolean).join(" ") || yourTurn();
+  ].filter(Boolean).join(" ") || sideToMoveLine(whiteToMove ? "w" : "b");
 
   // What the coach is saying right now; replaced messages go into the history (without avatar).
   // The motif is said only once the position is solved: announced before, it would give the solution.
@@ -136,7 +136,7 @@ export function useCoachBubble({
       ? { key: quizPrefix ? `${quizPrefix}${message}` : message, tone: coachTone, verdict: exploring ? exploreVerdict : wrongKind === "offline" ? null : wrongKind, text: quizPrefix ? `${quizPrefix}\n${message}` : message, note: [quizRule, lessonText ?? (showSolution || (finished && !exploring) ? motif : null)].filter(Boolean).join("\n") || null }
       : asksQuestion
         ? { key: `question-${move.fenBefore}`, tone: "neutral", text: questionLine, note: null }
-        : { key: retried ? "retry" : `intro-${move.fenBefore}-${introText}`, tone: "neutral", text: retried ? yourTurn() : introText, note: null };
+        : { key: retried ? "retry" : `intro-${move.fenBefore}-${introText}`, tone: "neutral", text: retried ? sideToMoveLine(whiteToMove ? "w" : "b") : introText, note: null };
   // Last line “−1.31 pour toi, contre +0.62 avec le meilleur coup.”: displayed small, separate from the main text.
   const engineLine = ENGINE_SCORE_LINE.exec(bubble.text);
   // Step of the recommended line: the move as a title, then one reason per line.

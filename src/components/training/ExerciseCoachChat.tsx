@@ -5,7 +5,7 @@ import { plainCoachText } from "../../lib/coachText";
 import { spokenLines } from "../../lib/speech";
 import { CoachBubble, TermOpenContext, TypedText, type CoachEntry } from "./ExerciseFeedback";
 import { alignCoachWithBoard } from "./useCoachChat";
-import { opponentTurn, yourTurn } from "./exerciseConstants";
+import { opponentTurn, sideToMoveLine } from "./exerciseConstants";
 
 /** Bubble that announces the mate (“Échec et mat (Dd8#) !”): the mate sound is heard, Galahad does not also read it. */
 const MATE_ANNOUNCEMENT = /^(Échec et mat|Checkmate)( \([^)]*\))? ?!?$/i;
@@ -25,7 +25,7 @@ export default function ExerciseCoachChat({ bubble, mood, engineLine, stepHead, 
   onTermOpen: ContextType<typeof TermOpenContext>;
   mateReaction: ContextType<typeof LifeReactionContext>;
 }) {
-  const silent = bubble.text === opponentTurn() || bubble.text === yourTurn() || MATE_ANNOUNCEMENT.test(bubble.text);
+  const silent = bubble.text === opponentTurn() || bubble.text === sideToMoveLine("w") || bubble.text === sideToMoveLine("b") || MATE_ANNOUNCEMENT.test(bubble.text);
   return (
     <div className="coach-chat" ref={alignCoachWithBoard} role="log" aria-live="polite" aria-label={L("Messages du coach", "Coach messages")}>
       <TermOpenContext.Provider value={onTermOpen}>

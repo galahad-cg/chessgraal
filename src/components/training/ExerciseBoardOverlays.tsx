@@ -27,7 +27,6 @@ export default function ExerciseBoardOverlays({
   question,
   quizChoices,
   hoveredChoice = null,
-  refusedChoices = [],
   candidateArrows = null,
   dragArrow = null,
   reveal,
@@ -55,8 +54,6 @@ export default function ExerciseBoardOverlays({
   quizChoices?: OpponentChoice[] | null;
   /** Answer hovered: its arrow stays sharp, the others fade. */
   hoveredChoice?: number | null;
-  /** Indexes of the answers already refused: their arrow is no longer drawn. */
-  refusedChoices?: number[];
   /** “Tes échecs et tes prises ?”: the moves shown by the player, then those that were missing. */
   candidateArrows?: { found: string[]; missed: string[] } | null;
   /** Arrow being drawn during a drag (arrow exercises), from the piece's square to the hovered square. */
@@ -87,7 +84,7 @@ export default function ExerciseBoardOverlays({
       {wrong?.refutationUci && showArrows && lineIndex === null && (
         <BestMovesArrows orientation={orientation} highlightedRank={null} color={RED} arrows={[{ uci: wrong.refutationUci, rank: 0 }]} />
       )}
-      {asksQuestion && question && arrowsEnabled && <OpponentArrows choices={question.choices.map((choice, index) => (refusedChoices.includes(index) ? { ...choice, uci: undefined } : choice))} orientation={orientation} highlighted={hoveredChoice} />}
+      {asksQuestion && question && arrowsEnabled && <OpponentArrows choices={question.choices} orientation={orientation} highlighted={hoveredChoice} />}
       {quizChoices && arrowsEnabled && <OpponentArrows choices={quizChoices} orientation={orientation} highlighted={hoveredChoice} />}
       {candidateArrows && arrowsEnabled && (
         <BestMovesArrows orientation={orientation} highlightedRank={null} color={TRACED} arrows={candidateArrows.found.map((uci) => ({ uci, rank: 0 }))} />

@@ -9,7 +9,10 @@ export const ENGINE_REPLY_MIN_MS = 900;
 export const opponentSeat = () => L("Ici, c’est à lui de jouer : déplace sa pièce pour essayer un autre coup.", "It is his turn to move here: move his piece to try another move.");
 /** Fades in half a second, before the voice has time to start: this message is not read. */
 export const opponentTurn = () => L("L’adversaire joue son coup…", "Your opponent is playing…");
-export const yourTurn = () => L("À toi de jouer.", "Your move.");
+/** Galahad announces only the side to move, never “À toi de jouer”: “Trait aux Blancs”. */
+export const sideToMove = (color: "w" | "b") => (color === "w" ? L("Trait aux Blancs", "White to move") : L("Trait aux Noirs", "Black to move"));
+/** The same, as a sentence of the bubble. */
+export const sideToMoveLine = (color: "w" | "b") => `${sideToMove(color)}.`;
 
 /** Arrow of the pin Galahad points at in a line. */
 export const PIN_COLOR = "#f59e0b";

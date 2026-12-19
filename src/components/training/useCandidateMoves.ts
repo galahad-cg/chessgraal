@@ -6,6 +6,7 @@ import { candidateExercise } from "../../lib/candidateMoves";
 import { L } from "../../lib/hints/core";
 import { recordThreatAnswer } from "../../lib/threatReading";
 import type { ReviewMove } from "../../lib/types";
+import { sideToMoveLine } from "./exerciseConstants";
 
 /**
  * “Before playing, show your checks and captures”: once per exercise, the player plays each of their forced moves on the board
@@ -42,15 +43,14 @@ export function useCandidateMoves({ move, fen, message, ready, setMessage, touch
   if (asking && !introduced) setIntroduced(true);
 
   // The side to move reminds that the pieces now move for real.
-  const turn = move.color === "w" ? "Trait aux Blancs." : "Trait aux Noirs.";
-  const turnEn = move.color === "w" ? "White to move." : "Black to move.";
+  const turn = sideToMoveLine(move.color);
   function finish(list: string[] = found) {
     if (!all) return;
     const missed = all.filter((candidate) => !list.includes(candidate.uci));
     const names = missed.map((candidate) => candidate.san).join(", ");
     const text = missed.length === 0
-      ? L(`Tu les as tous vus. ${turn} À toi de jouer.`, `You saw them all. ${turnEn} Your move.`)
-      : L(`Il t’en manquait ${missed.length} : ${names}. ${turn} À toi de jouer.`, `You missed ${missed.length}: ${names}. ${turnEn} Your move.`);
+      ? L(`Tu les as tous vus. ${turn}`, `You saw them all. ${turn}`)
+      : L(`Il t’en manquait ${missed.length} : ${names}. ${turn}`, `You missed ${missed.length}: ${names}. ${turn}`);
     recordThreatAnswer("candidates", missed.length === 0);
     setResult({ text, missed: missed.map((candidate) => candidate.uci), dismissed: false });
     setMessage(text);
@@ -81,8 +81,8 @@ export function useCandidateMoves({ move, fen, message, ready, setMessage, touch
   const sans = found.map((uci) => all?.find((candidate) => candidate.uci === uci)?.san ?? uci);
   // The answer to the previous question (“Que veut l’adversaire ?”) stays above the instruction.
   // After a question, a new step is announced: otherwise “Valider” seems to close the question just answered.
-  // The “À toi de jouer” of the previous answer is removed: the instruction that follows already says what to do.
-  const previous = message.replace(/\s*(À toi de jouer\.|Your move\.)\s*$/, "");
+  // The side to move closing the previous answer is removed: the instruction that follows already says what to do.
+  const previous = message.replace(/\s*(Trait aux (Blancs|Noirs)\.|(White|Black) to move\.)\s*$/, "");
   // The gesture depends on the device: held right click with a mouse, long press on the piece then drag with a finger.
   const gesture = touch
     ? L("reste appuyé sur la pièce, glisse jusqu’à la case visée, relâche", "press and hold the piece, slide to the target square, release")

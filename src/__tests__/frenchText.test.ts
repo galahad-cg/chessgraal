@@ -69,7 +69,6 @@ const KNOWN: Record<string, [count: number, why: string]> = {
   "src/components/SettingsView.tsx": [1, "a theme name compared before it is translated"],
   "src/components/training/exerciseHelpers.ts": [11, "question lists paired with English lists, and a French rewrite"],
   "src/components/training/rejectedMoveFeedback.ts": [1, "rewrites a French reply"],
-  "src/components/training/useCandidateMoves.ts": [2, "paired with `turnEn`"],
   "src/i18n/index.ts": [1, "the language’s own name"],
   "src/lib/deflection.ts": [3, "motif labels and description stored with the analysis, worded from the type on screen"],
   "src/lib/diagnosticOpenings.ts": [3, "words searched in opening names"],
