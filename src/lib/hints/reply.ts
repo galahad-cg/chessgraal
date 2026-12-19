@@ -478,7 +478,7 @@ export function captureReason(before: Chess, square: Square, attackerColor: "w" 
     `${attackers} attaquant${attackers > 1 ? "s" : ""} contre ${legalCount === 0 ? "aucun défenseur" : `${legalCount} défenseur${legalCount > 1 ? "s" : ""}`}`,
     `${attackers} attacker${attackers > 1 ? "s" : ""} against ${legalCount === 0 ? "no defender" : `${legalCount} defender${legalCount > 1 ? "s" : ""}`}`,
   );
-  const recapture = costly ? L(`reprendre avec ${the(costly.type)} ${PIECE_NAMES[costly.type]} ${the(costly.type)} perdrait`, `recapturing with the ${PIECE_NAMES[costly.type]} would lose it`) : "";
+  const recapture = costly ? L(`${PIECE_POSSESSIVES[costly.type]} ${PIECE_NAMES[costly.type]} ne peut pas reprendre sans être perdu${feminine(costly.type)}`, `${PIECE_POSSESSIVES[costly.type]} ${PIECE_NAMES[costly.type]} cannot recapture without being lost`) : "";
   const detail = `${pins.join(L(" et ", " and "))}${pins.length && recapture ? L(", et ", ", and ") : ""}${recapture}`;
   // The previous sentence always names the piece taken: no need to say it again.
   const lead = legalCount === 0 && !detail ? L(`personne ne ${the(victim.type)} gardait`, "nobody was guarding it") : L(`pas assez protégé${feminine(victim.type)} (${balance})`, `not protected enough (${balance})`);

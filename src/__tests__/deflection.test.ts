@@ -51,7 +51,30 @@ describe("surcharge et déviation", () => {
   });
 });
 
+describe("déviation par un échec", () => {
+  it("voit le roi chassé d'une case qu'il gardait", () => {
+    const found = lineDeflection("rn1q1bnr/pp2pkp1/2p3bp/8/6PP/2N2N2/PPPP1P2/R1BQK2R w KQ - 0 9", ["f3e5", "f7e8", "e5g6"]);
+    expect(deflectionText(found!, "son")).toBe("déviation : l’échec chasse son roi f7, qui lâche son fou g6");
+  });
+  it("voit le roi qui ne peut pas reprendre le leurre sans lâcher une pièce", () => {
+    const found = lineDeflection("8/7p/1p4p1/p2kp3/4n3/P3K2P/2PB2P1/8 w - - 2 45", ["c2c4", "d5c4", "e3e4"]);
+    expect(deflectionText(found!, "son")).toBe("déviation : son roi d5 ne peut pas prendre en c4 sans lâcher son cavalier e4");
+  });
+  it("n'appelle pas déviation une enfilade : le roi chassé n'a rien lâché, il masquait la tour", () => {
+    expect(lineDeflection("7r/2B3k1/2p3bp/1pn3p1/1P6/8/P4PPP/4R1K1 w - - 0 28", ["c7e5", "g7f7", "e5h8"])).toBeNull();
+  });
+});
+
 describe("élimination du défenseur", () => {
+  it("lit sur la ligne la pièce prise qui gardait la case du coup suivant, même sans reprise", () => {
+    const found = lineDeflection("8/3kq3/p2pNnnp/1p1B4/P7/2Q2N2/2P3PP/6K1 b - - 0 34", ["f6d5", "c3d4", "e7e6"]);
+    expect(deflectionText(found!, "son")).toBe("élimination du défenseur : son fou d5 ne garde plus son cavalier e6");
+    // After “Nxd5 to capture a bishop”, the bishop is not named twice.
+    expect(deflectionText(found!, "son", true)).toBe("élimination du défenseur : la prise en d5 laisse son cavalier e6 sans garde");
+  });
+  it("n'appelle pas élimination la pièce qui prend deux fois : c'est une attaque double", () => {
+    expect(lineDeflection("r3kb1r/ppp1qppp/2n2n2/8/2B3b1/1QNp1N2/PP3PPP/R1B2K1R w kq - 4 10", ["b3b7", "a8b8", "b7c6"])).toBeNull();
+  });
   const knight = "r2qkbnr/ppp1pppp/2n5/3pP3/6b1/5N2/PPPPBPPP/RNBQK2R b KQkq - 4 4";
   const mate = "2r1brk1/4qppp/4pn2/p2p2B1/1p5Q/2P5/P1B1NPP1/2R4K w - - 4 26";
   it("voit la pièce qui tombe une fois son défenseur pris", () => {
@@ -88,6 +111,48 @@ describe("élimination du défenseur", () => {
   it("donne le thème et le signale au Bilan", () => {
     expect(bestMoveTheme(knight, "g4f3")).toBe("une élimination du défenseur");
     expect(deflectionMotif({ san: "Bxf3", uci: "g4f3", fenBefore: knight })).toMatchObject({ type: "removal", description: "Après Bxf3, le cavalier f3 ne garde plus le pion e5." });
+  });
+});
+
+describe("déviation par un échec", () => {
+  it("lit le sacrifice avec échec : la tour qui prend ne garde plus la dame", () => {
+    const found = lineDeflection("4rr1k/1p4p1/p6p/3R4/P7/1P3P1P/1qQ3P1/2R4K b - - 3 28", ["e8e1", "c1e1", "b2c2"]);
+    expect(found?.kind).toBe("deflection");
+    expect(found && deflectionText(found, "son")).toBe("déviation : sa tour c1 ne peut pas prendre en e1 sans lâcher sa dame c2");
+  });
+  it("lit l’échec qui chasse le roi gardien, même quand la pièce qui donne échec frappe ensuite", () => {
+    const found = lineDeflection("8/7p/pB4p1/P2b4/2k1p2P/1rp1P1P1/4KP2/3R4 w - - 2 41", ["d1d4", "c4b5", "d4d5"]);
+    expect(found && deflectionText(found, "son")).toBe("déviation : l’échec chasse son roi c4, qui lâche son fou d5");
+  });
+  it("ne prend pas une fourchette pour une déviation : la dame tombait de toute façon", () => {
+    expect(lineDeflection("2kr3r/1ppqb3/p4pp1/7b/2NpP3/4BP1P/PPQ1K3/R6R w - - 0 21", ["c4b6", "c8b8", "b6d7"])).toBeNull();
+  });
+});
+
+describe("déviation : pièce qui faisait écran, échange égal, promotion", () => {
+  it("lit la pièce qui faisait écran : reprendre découvre ce qu’elle masquait", () => {
+    // Qxg7 hxg7: the pawn h6 blocked the h-file, Rxh5+ takes the queen behind it.
+    const found = lineDeflection("5q1r/6R1/ppk1p2P/3bPp1Q/PPpPp3/B1P1P3/7K/8 b - - 2 36", ["f8g7", "h6g7", "h8h5"]);
+    expect(found).toMatchObject({ kind: "overload", shield: true });
+    expect(deflectionText(found!, "son")).toBe("surcharge : son pion h6 ne peut pas reprendre sans découvrir sa dame h5");
+  });
+  it("garde l’élimination du défenseur quand la pièce qui reprend faisait aussi écran", () => {
+    // Qxd7 takes the queen that guarded e7; the bishop e6 that recaptures also blocked the e-file, but the removal comes first.
+    const found = lineDeflection("r4rk1/3qbppp/p2pb3/2p5/Q1PP4/5N2/P4PPP/R1B1R1K1 w - - 0 16", ["a4d7", "e6d7", "e1e7"]);
+    expect(found).toMatchObject({ kind: "removal" });
+    expect(found?.shield).toBeUndefined();
+  });
+  it("lit le leurre qui ne rapporte qu’après la reprise : la dame qui a pris tombe ensuite", () => {
+    // Qc3 Qxc3 Rxd8+ Kg7 bxc3: the queen c7 guarded d8, the trade on c3 pays off two moves later.
+    const found = lineDeflection("3r1k2/2q1pp2/p5p1/1p4P1/8/4Q3/PPPR4/2K5 w - - 1 29", ["e3c3", "c7c3", "d2d8", "f8g7", "b2c3"]);
+    expect(found && deflectionText(found, "son")).toBe("déviation : sa dame c7 ne peut pas prendre en c3 sans lâcher sa tour d8");
+  });
+  it("compte la promotion reprise pour un pion, pas pour une dame", () => {
+    // c8=Q+ Kxc8 Kxd6: the king d7 guarded the rook.
+    expect(lineDeflection("8/2Pk1p1p/3rp3/1pK3P1/1P6/8/5P2/8 w - - 0 38", ["c7c8q", "d7c8", "c5d6"])?.kind).toBe("deflection");
+  });
+  it("lit l’échange des tours qui dévie le roi d’une finale de pions gagnante", () => {
+    expect(lineDeflection("8/1pr5/1K1k4/PR6/8/8/8/8 w - - 1 57", ["b5d5", "d6d5", "b6c7", "d5c4", "c7b7"])?.kind).toBe("deflection");
   });
 });
 

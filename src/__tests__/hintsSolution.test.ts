@@ -110,9 +110,138 @@ describe("solutionExplanation : coup tranquille sans motif", () => {
   });
 });
 
+describe("solutionThemes : déviation plus loin dans la combinaison", () => {
+  it("voit la tour déviée de f7 dans le mat à l’étouffée", () => {
+    const line = ["f7h6", "g8h8", "d5g8", "f8g8", "h6f7"];
+    expect(solutionThemes("1r3rk1/5Npp/5p2/1p1Qp3/p2p4/P2n3P/1q3PPK/R1n2R2 w - - 2 31", "f7h6", line)).toContain("deflection");
+  });
+});
+
+describe("coup intermédiaire : une prise remise à plus tard", () => {
+  it("prend le cavalier e4 d’abord, le cavalier h4 se prendra ensuite", () => {
+    const fen = "r2q1rk1/pp1bb1pp/n1pp4/5p2/2PPN2N/P2B4/1P3PPP/R1BQR1K1 b - - 0 13";
+    const line = ["f5e4", "d3e4", "e7h4"];
+    expect(solutionThemes(fen, line[0], line)).toContain("intermezzo");
+    expect(solutionExplanation(fen, line[0], line)).toContain("coup intermédiaire : cette prise d’abord, le cavalier en h4 se prendra ensuite");
+  });
+
+  it("laisse l’élimination du défenseur quand la première prise ôte la garde de la case", () => {
+    // Qxd4 takes the queen that guarded c4: Nxc4 then follows a removal, not a capture put off.
+    const fen = "8/p6k/3n3p/P7/2PQ3P/1p1q2P1/1B5K/8 b - - 1 49";
+    const line = ["d3d4", "b2d4", "d6c4"];
+    expect(solutionThemes(fen, line[0], line)).not.toContain("intermezzo");
+  });
+
+  it("glisse une menace avant de prendre la tour a1", () => {
+    const fen = "rnb1k2r/ppQ2ppp/4p3/8/3P4/3B4/PqP1K2P/RN4NR b kq - 0 13";
+    const line = ["b8c6", "g1f3", "b2a1"];
+    expect(solutionExplanation(fen, line[0], line)).toContain("coup intermédiaire : la tour en a1 peut attendre, elle se prendra ensuite");
+  });
+
+  it("ne le dit pas d’une prise qui mate au bout d’une attaque", () => {
+    const fen = "2R5/p3RNpk/6pp/8/5nK1/5rP1/PP3r1P/8 b - - 14 32";
+    const line = ["h6h5", "g4g5", "f4e6", "e7e6", "f3f5", "g5h4", "f2h2"];
+    expect(solutionThemes(fen, line[0], line)).not.toContain("intermezzo");
+  });
+});
+
+describe("mat après une pièce déviée", () => {
+  it("ne dit pas que le mat frappe le fou attiré : il a quitté la colonne", () => {
+    const fen = "2r3k1/2Q2ppp/4b3/p2p4/3q4/1P6/P1P5/1K2R3 w - - 1 28";
+    const line = ["c7c8", "e6c8", "e1e8"];
+    expect(solutionThemes(fen, line[0], line)).not.toContain("attraction");
+    expect(solutionExplanation(fen, line[0], line)).not.toContain("attire");
+  });
+  it("lit la tour qui faisait écran à la dame : surcharge plus loin dans la ligne", () => {
+    const fen = "r7/pppn2k1/1n1p2pp/3P2r1/2P2p1q/1P1BQ1N1/P4P1P/R4R1K w - - 0 23";
+    const line = ["e3e7", "g7h8", "d3g6", "g5g6", "e7h4"];
+    expect(solutionThemes(fen, line[0], line)).toContain("overload");
+  });
+});
+
+describe("clouage dans la ligne", () => {
+  it("Qb3 cloue le cavalier d5 sur le roi, que la ligne prend ensuite", () => {
+    const line = ["c3d5", "f6d5", "d1b3", "c7c6", "f4d5", "c6d5", "b3b4"];
+    expect(solutionThemes("r1bq1rk1/ppp3p1/5n1p/3n1p1P/1b2pN2/2N3P1/PP1PPPB1/R1BQK2R w KQ - 0 12", "c3d5", line)).toContain("pin");
+  });
+
+  it("Rg5 cloue la dame sur le roi : elle doit se donner pour la tour", () => {
+    const line = ["f5h5", "h3g2", "h5g5", "g3g5", "h6g5"];
+    expect(solutionThemes("6k1/pp4p1/4p2p/3p1r2/8/6QK/PP6/8 b - - 2 39", "f5h5", line)).toContain("pin");
+  });
+
+  it("une dame qui peut prendre la dame clouante sans perte n'est pas clouée", () => {
+    const line = ["d3d4", "f5f4", "d4e5", "d6e5", "g3f4"];
+    expect(solutionThemes("8/1b4k1/pN1p2p1/1p2qr1p/3rnN1P/3Q2P1/PP6/1K2R2R w - - 8 28", "d3d4", line)).not.toContain("pin");
+  });
+});
+
+describe("attaque à la découverte dans la ligne", () => {
+  it("le cavalier prend en d5 et ouvre la diagonale du fou e7 vers le fou g5", () => {
+    const line = ["f6d5", "d4d5", "e7g5"];
+    expect(solutionThemes("r2q1rk1/pp1bbppp/5n2/3N2B1/3Q4/5BP1/PP2PP1P/R4RK1 b - - 0 14", "f6d5", line)).toContain("discovered");
+  });
+  it("pas de découverte quand c'est la même dame qui avance puis prend", () => {
+    const line = ["b7c6", "d8d7", "c6a8"];
+    expect(solutionThemes("r2qkr2/1Qp1bp1p/p4p2/1p2n3/4N3/1bP4P/PP3PP1/R3R1K1 w q - 0 19", "b7c6", line)).not.toContain("discovered");
+  });
+  it("pas de découverte quand la dame née de la promotion prend sur la colonne du pion", () => {
+    const line = ["f3f8", "h8h7", "e7e8q", "e6e2", "e8e2"];
+    expect(solutionThemes("7k/1p2P1p1/p1p1q3/2b3p1/3p2P1/5Q1P/4N1K1/8 w - - 1 41", "f3f8", line)).not.toContain("discovered");
+  });
+});
+
+describe("attraction : la pièce attirée est frappée ensuite", () => {
+  it("l'échange attire le roi sur une case où l'échec est une fourchette", () => {
+    const fen = "8/1p3p1p/p2p4/2pP2k1/2P1nN2/1P2rR1P/P5K1/5B2 b - - 8 40";
+    const line = ["e3f3", "g2f3", "e4d2"];
+    expect(solutionThemes(fen, "e3f3", line)).toContain("attraction");
+    expect(solutionExplanation(fen, "e3f3", line)).toContain("la reprise attire le roi adverse en f3, où Nd2+ le frappe ensuite");
+  });
+
+  it("pas d'attraction quand la prise gagnait déjà et que l'échec suivant ne prend qu'un pion", () => {
+    const line = ["c6b5", "d3d2", "b5e2", "d2e2", "e7e5"];
+    expect(solutionThemes("8/1p2rpk1/p1b3p1/P2pP1Pp/1P1R3P/3K4/4R3/8 b - - 5 41", "c6b5", line)).not.toContain("attraction");
+  });
+
+  it("l'échange attire le roi sur la case d'une fourchette de cavalier", () => {
+    const line = ["a8a1", "b2a1", "b4c2", "a1b2", "c2d4"];
+    const fen = "r1br4/3pk2p/1ppN2p1/4Pp2/1nPR1P2/1P4P1/1K4BP/R7 b - - 4 31";
+    expect(solutionThemes(fen, "a8a1", line)).toContain("attraction");
+    expect(solutionExplanation(fen, "a8a1", line)).toContain("la reprise attire le roi adverse en a1, où Nc2+ le frappe ensuite");
+  });
+  it("le sacrifice de tour attire le roi en h8, où l'échec de la dame mène au mat", () => {
+    const line = ["h1h8", "g8h8", "d1h5", "h8g8", "h5h7"];
+    expect(solutionThemes("r1b2rk1/pp1p2p1/2n1pqP1/8/8/2P5/P1P2PP1/R1BQK2R w KQ - 1 16", "h1h8", line)).toContain("attraction");
+  });
+  it("pas d'attraction quand le coup suivant gagne une autre pièce que celle qui a repris", () => {
+    const line = ["a8a3", "a1a3", "e7b4"];
+    expect(solutionThemes("rn2k2r/4qppp/4pn2/1b1p4/1N1P4/BP4P1/4PPBP/R2Q1RK1 b kq - 0 17", "a8a3", line)).not.toContain("attraction");
+  });
+});
+
 describe("solutionThemes : clouage né dans la suite de la ligne", () => {
   const fen = "r2qk1nr/ppp2ppp/3p4/3Pn3/8/2N1P3/PPP3PP/R2QK1NR b KQkq - 0 8";
   it("Dh4+ n'est pas un clouage : g3 n'est pas forcé, Db4 ne clouerait le cavalier c3 qu'ensuite", () => {
     expect(solutionThemes(fen, "d8h4", ["d8h4", "g2g3", "h4b4"])).not.toContain("pin");
+  });
+  it("compte le clouage de la pièce qui s'interpose devant l'échec, si la prendre gagne du matériel", () => {
+    expect(solutionThemes("2kr4/Q7/1p2r3/1P3p1p/3q4/3p4/3K2nP/R7 w - - 0 34", "a1c1", ["a1c1", "d4c5", "c1c5"])).toContain("pin");
+    expect(solutionThemes("2rr2k1/1p3pp1/p4q1p/8/1P2P3/P2B4/6Q1/R4R1K b - - 2 31", "f6h4", ["f6h4", "g2h2", "h4h2", "h1h2"])).not.toContain("pin");
+  });
+  it("voit le cavalier qui saute sur une case gardée par une pièce clouée", () => {
+    expect(solutionThemes("8/6pk/6p1/Pp3n2/1B4R1/6P1/2r2PKP/8 b - - 2 32", "f5e3", ["f5e3", "g2f3", "e3g4"])).toContain("pin");
+  });
+});
+
+describe("solutionThemes : élimination du défenseur plus loin dans la ligne", () => {
+  it("voit la tour qui prend le cavalier gardant la dame, après l'échec", () => {
+    expect(solutionThemes("7r/1p4R1/r2nk3/p1q1pp1p/8/7Q/PPP3PP/3R3K w - - 0 32", "h3b3", ["h3b3", "c5c4", "d1d6", "e6d6", "b3c4"])).toContain("removal");
+  });
+});
+
+describe("solutionThemes : pièce piégée dans la ligne", () => {
+  it("voit la dame attaquée qui n'a plus de case sûre et tombe ensuite", () => {
+    expect(solutionThemes("1k1r3r/ppp3pp/1n1bRp2/8/1PPq4/P2B3Q/3B2PP/1K3R2 w - - 3 22", "e6e4", ["e6e4", "d4e4", "d3e4"])).toContain("trapped");
   });
 });

@@ -74,7 +74,11 @@ function usedSignals(move: ReviewMove, chess: Chess, themes: TacticThemeId[]): S
   }
 
   const taken = winningCapture(chess, best);
-  const hanging: Signal[] = taken ? [{ family: "loose", theme: "hanging", squares: [best.to] }] : [];
+  // “Hanging” only when the piece itself is won, or traded for a cheaper one (a pawn takes a defended knight): an exchange of
+  // equals that nets a pawn on its square (Bxc3 bxc3 Qxc3) is not a hanging knight.
+  const cheaper = PIECE_VALUES[best.piece] < PIECE_VALUES[best.captured!] ? PIECE_VALUES[best.piece] : 0;
+  const free = taken && captureGain(chess, best) >= PIECE_VALUES[best.captured!] - cheaper;
+  const hanging: Signal[] = free ? [{ family: "loose", theme: "hanging", squares: [best.to] }] : [];
   if (!taken && !lineWinsMaterial(fen, pv)) return [];
   /** A later move of the player takes on one of these squares. */
   const cashed = (squares: Square[]) => line.some((item, index) => index > 0 && index % 2 === 0 && Boolean(item.captured) && squares.includes(item.to));
@@ -268,7 +272,8 @@ export function signalQuestion(move: ReviewMove, random = Math.random): SignalQu
     const reason = signalReason(signal.theme, victim ? theirPiece(victim.type, signal.squares[0]) : null);
     return {
       choices,
-      squares: signal.squares,
+      // Only the weaknesses on their side: the player's own pieces (the slider of a discovered attack) would show the move to play.
+      squares: signal.squares.filter((square) => chess.get(square)?.color !== chess.turn()),
       theme: signal.theme,
       confirmed: L(`Oui : ${reason}. À toi de calculer.`, `Yes: ${reason}. Now calculate.`),
       revealed: L(`Non : ${reason}. À toi de calculer.`, `No: ${reason}. Now calculate.`),

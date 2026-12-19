@@ -81,7 +81,11 @@ export function motifHint(fen: string, bestUci: string, pv?: string[]): string |
   const base = motifNature(fen, bestUci);
   if (!base) return base;
   const theme = bestMoveTheme(fen, bestUci, pv);
-  return theme ? `${base} ${L("Thème à chercher : ", "Theme to look for: ")}${theme}.` : base;
+  if (!theme) return base;
+  // A theme that already names the check (“un échec à la découverte”) replaces “Ton meilleur coup donne échec.”: only the capture is kept.
+  const checkTheme = /échec|check/i.test(theme) && /échec|check/i.test(base);
+  const lead = checkTheme ? (/prise|prends|capture/i.test(base) ? `${L("Il y a une prise à faire.", "There is a capture to make.")} ` : "") : `${base} `;
+  return `${lead}${L("Thème à chercher : ", "Theme to look for: ")}${theme}.`;
 }
 
 function motifNature(fen: string, bestUci: string): string | null {
@@ -97,14 +101,14 @@ function motifNature(fen: string, bestUci: string): string | null {
   if (!move) return null;
   if (!inFrench()) {
     if (chess.isCheckmate()) return pickAs("hint-mate", "There is a mate. Find it.", "One move is enough to finish. Which one?", "The game can end right here. It is up to you to see how.");
-    if (chess.isCheck()) return move.flags.includes("c") || move.flags.includes("e") ? pickAs("hint-capture-check", "Capture, and give check at the same time.", "A capture with check: that is what to look for.") : pickAs("hint-check", "Your best move gives check.", "Look among the checks.");
+    if (chess.isCheck()) return move.flags.includes("c") || move.flags.includes("e") ? pickAs("hint-capture-check", "Capture, and give check at the same time.", "A capture with check: that is the lead.") : pickAs("hint-check", "Your best move gives check.", "Look among the checks.");
     if (move.flags.includes("c") || move.flags.includes("e")) return pickAs("hint-capture", "There is something to capture. What?", "A capture deserves your attention here.", "Look at what you can capture.");
     if (move.flags.includes("p") || move.promotion) return pickAs("hint-promotion", "A pawn is about to arrive: think of promotion.", "A pawn can transform: think of promotion.");
     if (move.flags.includes("k") || move.flags.includes("q")) return pickAs("hint-castle", "Your king would be better elsewhere: think of castling.", "Tuck your king away: castling is possible.");
     return pickAs("hint-quiet", "No capture or check here: look for a quiet move.", "No capture or check: improve a piece or defend yourself.", "A quiet move is called for: strengthen your position or prepare what follows.");
   }
   if (chess.isCheckmate()) return pickAs("hint-mate", "Il y a un mat. Trouve-le.", "Un seul coup suffit à finir. Lequel ?", "Cette partie peut s’arrêter ici. À toi de voir comment.");
-  if (chess.isCheck()) return move.flags.includes("c") || move.flags.includes("e") ? pickAs("hint-capture-check", "Prends, et donne échec du même coup.", "Une prise avec échec : voilà ce qu’il faut chercher.") : pickAs("hint-check", "Ton meilleur coup donne échec.", "Cherche du côté des échecs.");
+  if (chess.isCheck()) return move.flags.includes("c") || move.flags.includes("e") ? pickAs("hint-capture-check", "Prends, et donne échec du même coup.", "Une prise avec échec : voilà la piste.") : pickAs("hint-check", "Ton meilleur coup donne échec.", "Cherche du côté des échecs.");
   if (move.flags.includes("c") || move.flags.includes("e")) return pickAs("hint-capture", "Il y a quelque chose à prendre. Quoi ?", "Une prise mérite ton attention ici.", "Regarde ce que tu peux prendre.");
   if (move.flags.includes("p") || move.promotion) return pickAs("hint-promotion", "Un pion touche au but : pense à la promotion.", "Un pion peut se transformer : pense à la promotion.");
   if (move.flags.includes("k") || move.flags.includes("q")) return pickAs("hint-castle", "Ton roi serait mieux ailleurs : pense au roque.", "Mets ton roi à l’abri : le roque est possible.");
