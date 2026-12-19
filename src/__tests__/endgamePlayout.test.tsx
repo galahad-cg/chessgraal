@@ -80,4 +80,10 @@ describe("finale jouée jusqu'au bout", () => {
     // The plan was said with the first reply: nothing changed on the board, it is not repeated.
     expect(recordEndgameAttempt).not.toHaveBeenCalled();
   });
+
+  it("le premier indice rappelle le plan de la finale", async () => {
+    render(<ExercisePanel move={endgame} onClose={vi.fn()} />);
+    fireEvent.click(screen.getByRole("button", { name: /Indice/ }));
+    expect(await screen.findByText(/^Dame contre roi seul : repousse le roi vers un bord/)).toBeInTheDocument();
+  });
 });

@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import { endgamePlan } from "../../lib/endgamePlan";
 import { Chess, type Square } from "chess.js";
 import { frenchSan } from "../../lib/reviewFormat";
 import { L } from "../../lib/hints/core";
@@ -56,12 +57,15 @@ export function useCoachBubble({
   lineSteps: LineStep[] | null | undefined;
 }) {
   const hintTexts = useMemo(() => {
-    const bestUci = stepExpectedUci ?? move.bestUci ?? move.pv?.[0];
+    // Past an endgame's first move, the saved best move belongs to the start position: without the engine's line, no move to point at.
+    const bestUci = stepExpectedUci ?? (move.endgame && stepIndex > 0 ? undefined : move.bestUci ?? move.pv?.[0]);
+    // An endgame's first hint recalls the plan of the material on the board before the motif of the move.
+    const plan = move.endgame ? endgamePlan(currentStepFen, move.endgame.goal) : null;
     return {
-      motif: bestUci ? motifHint(currentStepFen, bestUci, move.pv) : null,
+      motif: [plan, bestUci && motifHint(currentStepFen, bestUci, move.pv)].filter(Boolean).join(" ") || null,
       piece: bestUci ? pieceHint(currentStepFen, bestUci) : null,
     };
-  }, [currentStepFen, stepExpectedUci, move]);
+  }, [currentStepFen, stepExpectedUci, move, stepIndex]);
   // The coach “says” the requested hint; any new message (move played, solution…) takes the floor again.
   const [hintSpeech, setHintSpeech] = useState(false);
   // Forgotten during the render, not in an effect: a deferred effect could wipe a hint asked as soon as the message appeared.
