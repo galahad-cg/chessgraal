@@ -21,10 +21,24 @@ describe("signalQuestion", () => {
     expect(ask(knight)!.squares).toEqual(["e5"]);
   });
 
+  it("does not call a piece hanging when an exchange of equals only nets a pawn", () => {
+    // Bxc3+ bxc3 Qxc3+: the knight is traded, the gain is the c3 pawn.
+    const trade = position("r1b2k1r/pp1p1ppp/2nN1B2/q3p3/1b2P3/2N5/PPP2PPP/R2QKB1R b KQ - 0 9", "b4c3", ["b4c3", "b2c3", "a5c3", "d1d2", "c3a1"]);
+    expect(ask(trade)?.choices.find((choice) => choice.correct)?.text).not.toBe("Pièce en prise");
+  });
+
   it("names a fork and shows its two targets", () => {
     const fork = position("4k3/1n6/8/8/8/8/2Q5/6K1 w - - 0 1", "c2e4", ["c2e4", "e8d7", "e4b7"]);
     expect(right(fork)).toEqual(["Fourchette"]);
     expect([...ask(fork)!.squares].sort()).toEqual(["b7", "e8"]);
+  });
+
+  it("marks only their weaknesses, never the piece that unmasks a discovered attack", () => {
+    const discovered = position("4k3/3q4/8/4N3/8/8/8/4R1K1 w - - 0 1", "e5d7", ["e5d7", "e8d7"]);
+    const question = ask(discovered)!;
+    expect(question.squares.length).toBeGreaterThan(0);
+    expect(question.squares).not.toContain("e1");
+    expect(question.squares).not.toContain("e5");
   });
 
   it("tells the sessions which positions show a given signal", () => {

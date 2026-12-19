@@ -168,7 +168,7 @@ function quietDecoys(chess: Chess, board: Chess, count: number, random: () => nu
         return piece?.color === me && piece.type !== "k" && !avoid.has(square) && !already.includes(square) && board.attackers(square, opponent).includes(move.to);
       });
       // Attacking a piece is not yet a threat: nothing is taken right now (the question is what they would play at once).
-      const note = targets[0] ? { revealed: L(`Non : attaquer ${describePiece(chess.get(targets[0])!.type, targets[0])} ne prend rien tout de suite. Rien n’est menacé pour l’instant.`, `No: attacking ${describePiece(chess.get(targets[0])!.type, targets[0])} takes nothing yet. Nothing is threatened right now.`), reveal: null } : null;
+      const note = targets[0] ? { revealed: L(`Non : attaquer ${describePiece(chess.get(targets[0])!.type, targets[0])} ne prend rien tout de suite. Aucune menace pour l’instant.`, `No: attacking ${describePiece(chess.get(targets[0])!.type, targets[0])} takes nothing yet. No threat for now.`), reveal: null } : null;
       board.undo();
       const file = move.to.charCodeAt(0) - 97;
       const rank = Number(move.to[1]) - 1;
@@ -246,7 +246,7 @@ export function opponentQuestion(fen: string, random = Math.random, hideTruth = 
     if (calm) {
       // A quiet move that attacks nothing: no piece to show, the answer is simply that nothing is threatened.
       for (const choice of choices) {
-        if (!choice.correct && !choice.revealed) { choice.revealed = L("Non : ce coup ne menace rien. Il n’y a rien d’immédiat.", "No: that move threatens nothing. There is nothing immediate."); choice.reveal = null; }
+        if (!choice.correct && !choice.revealed) { choice.revealed = L("Non : ce coup ne menace rien, il n’y a pas de danger immédiat.", "No: that move threatens nothing, there is no immediate danger."); choice.reveal = null; }
       }
       const type = chess.get(safe[0])!.type;
       const safePiece = describePiece(type, safe[0]);

@@ -99,7 +99,7 @@ describe("replyExplanation", () => {
     const text = replyExplanation("rnbqk2r/ppp1nppp/8/3P4/1bp5/2N2N2/PP3PPP/R1BQKB1R b KQkq - 0 1", "e7d5");
     expect(text).not.toContain("attaquants");
     expect(text).toContain("cloué");
-    expect(text).toContain("perdrait");
+    expect(text).toContain("ne peut pas reprendre sans être perdue");
   });
 
   it("n'annonce pas de fourchette quand la pièce qui fourche peut être prise par un pion", () => {
