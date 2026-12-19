@@ -430,6 +430,50 @@ function lineDiscovered(fen: string, line: string[]): boolean {
   });
 }
 
+/** The enemy piece (not a pawn) that the long-range piece on `square` pins: to its king, or to a piece worth more than both the pinned piece
+ * and the pinner, and that cannot take the pinner along the line without loss. */
+function pinnedBy(chess: Chess, square: Square): { pinned: Square; behind: keyof typeof PIECE_NAMES } | null {
+  const pinner = chess.get(square);
+  if (!pinner || (pinner.type !== "q" && pinner.type !== "r" && pinner.type !== "b")) return null;
+  for (const direction of SLIDER_DIRECTIONS[pinner.type]) {
+    const [pinned, behind] = piecesAlongRay(chess, square, direction);
+    if (!pinned || !behind || pinned.color === pinner.color || behind.color === pinner.color || pinned.type === "k" || pinned.type === "p") continue;
+    const freeCapture = PIECE_VALUES[pinned.type] <= PIECE_VALUES[pinner.type] || !chess.attackers(square, pinner.color).length;
+    if (freeCapture && chess.turn() === pinned.color && legalMoves(chess).some((option) => option.from === pinned.square && option.to === square)) continue;
+    if (behind.type === "k" || (PIECE_VALUES[behind.type] > PIECE_VALUES[pinned.type] && PIECE_VALUES[behind.type] > PIECE_VALUES[pinner.type])) return { pinned: pinned.square, behind: behind.type };
+  }
+  return null;
+}
+
+/** Pin set up in the line: a move pins an enemy piece, which the line then takes, or which has to give itself up for the pinner (or the pin
+ * ends the line on a piece that cannot get out: pinned to its king, worth more than its pinner, with nothing else able to take the pinner);
+ * the combination wins material or mates. */
+function linePin(fen: string, line: string[]): boolean {
+  const chess = new Chess(fen);
+  const moves: { move: Move; after: Chess }[] = [];
+  for (const uci of line.slice(0, COMBINATION_MOVES * 2 + 1)) {
+    const move = playUci(chess, uci);
+    if (!move) break;
+    moves.push({ move, after: new Chess(chess.fen()) });
+  }
+  return moves.some(({ move, after }, ply) => {
+    if (ply % 2) return false;
+    const pin = pinnedBy(after, move.to);
+    if (!pin) return false;
+    if (ply === moves.length - 1) {
+      const piece = after.get(pin.pinned);
+      const others = after.attackers(move.to, piece!.color).filter((square) => square !== pin.pinned);
+      return pin.behind === "k" && PIECE_VALUES[piece!.type] > PIECE_VALUES[after.get(move.to)!.type] && !others.length;
+    }
+    const reply = moves[ply + 1]?.move;
+    const givesItself = reply?.from === pin.pinned && reply.to === move.to;
+    const taken = givesItself || moves.slice(ply + 1, ply + 5).some((later) => later.move.color === move.color && later.move.to === pin.pinned && later.move.captured);
+    if (!taken) return false;
+    const gain = lineYield(fen, line, 0, ply + 6);
+    return gain.mate || gain.balance >= 1;
+  });
+}
+
 /** The intermediate move of the first move: the check slipped in before an already possible capture, and the square of that capture. */
 type Intermezzo = { square: Square; piece: keyof typeof PIECE_NAMES };
 
@@ -490,6 +534,7 @@ function walkCombination(fen: string, line: string[]): { themes: Set<TacticTheme
     else for (const kind of laterDeflections(fen, line)) themes.add(kind);
     if (lineTrapped(fen, line)) themes.add("trapped");
     if (lineDiscovered(fen, line)) themes.add("discovered");
+    if (linePin(fen, line)) themes.add("pin");
   } catch {
     // Unreadable line: we keep what we have seen so far.
   }

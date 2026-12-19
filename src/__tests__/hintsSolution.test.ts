@@ -117,6 +117,23 @@ describe("solutionThemes : déviation plus loin dans la combinaison", () => {
   });
 });
 
+describe("clouage dans la ligne", () => {
+  it("Qb3 cloue le cavalier d5 sur le roi, que la ligne prend ensuite", () => {
+    const line = ["c3d5", "f6d5", "d1b3", "c7c6", "f4d5", "c6d5", "b3b4"];
+    expect(solutionThemes("r1bq1rk1/ppp3p1/5n1p/3n1p1P/1b2pN2/2N3P1/PP1PPPB1/R1BQK2R w KQ - 0 12", "c3d5", line)).toContain("pin");
+  });
+
+  it("Rg5 cloue la dame sur le roi : elle doit se donner pour la tour", () => {
+    const line = ["f5h5", "h3g2", "h5g5", "g3g5", "h6g5"];
+    expect(solutionThemes("6k1/pp4p1/4p2p/3p1r2/8/6QK/PP6/8 b - - 2 39", "f5h5", line)).toContain("pin");
+  });
+
+  it("une dame qui peut prendre la dame clouante sans perte n'est pas clouée", () => {
+    const line = ["d3d4", "f5f4", "d4e5", "d6e5", "g3f4"];
+    expect(solutionThemes("8/1b4k1/pN1p2p1/1p2qr1p/3rnN1P/3Q2P1/PP6/1K2R2R w - - 8 28", "d3d4", line)).not.toContain("pin");
+  });
+});
+
 describe("attaque à la découverte dans la ligne", () => {
   it("le cavalier prend en d5 et ouvre la diagonale du fou e7 vers le fou g5", () => {
     const line = ["f6d5", "d4d5", "e7g5"];
