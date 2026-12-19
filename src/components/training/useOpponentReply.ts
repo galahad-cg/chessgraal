@@ -23,8 +23,9 @@ export function useOpponentReply({ timeoutRef, setFen, setCurrentStepFen, setSte
   /**
    * `remainingMate`: undefined = do not touch the mate counter (problems); otherwise the value to display.
    * `onUnplayable`: called if the reply cannot be played (game over).
+   * `onPlayed`: called with the position after the reply (an endgame checks there whether the game is over).
    */
-  return function scheduleOpponentReply({ fromFen, uci, stepIndex, nextExpectedUci, remainingMate, message, onUnplayable }: {
+  return function scheduleOpponentReply({ fromFen, uci, stepIndex, nextExpectedUci, remainingMate, message, onUnplayable, onPlayed }: {
     fromFen: string;
     uci: string;
     stepIndex: number;
@@ -32,6 +33,7 @@ export function useOpponentReply({ timeoutRef, setFen, setCurrentStepFen, setSte
     remainingMate?: number | null;
     message: (san: string) => string;
     onUnplayable?: () => void;
+    onPlayed?: (position: Chess) => void;
   }) {
     timeoutRef.current = window.setTimeout(() => {
       timeoutRef.current = null;
@@ -48,6 +50,7 @@ export function useOpponentReply({ timeoutRef, setFen, setCurrentStepFen, setSte
         setTentative({ uci, capture: opponentPlayed.captured && opponentPlayed.captured !== "k" ? (opponentPlayed.captured as CapturedPieceType) : null });
         playSound(opponentPlayed.san, Boolean(opponentPlayed.captured));
         setMessage(message(opponentPlayed.san));
+        onPlayed?.(replyPosition);
       } else onUnplayable?.();
       setChecking(false);
     }, 550);

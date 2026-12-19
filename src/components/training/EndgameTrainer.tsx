@@ -10,6 +10,7 @@ import {
   ENDGAME_GOAL_LABELS,
   ENDGAME_SESSION_SIZE,
   dueEndgameCount,
+  ENDGAME_DRAW_MOVES,
   endgameStatus,
   endgameToMove,
   loadEndgames,
@@ -75,7 +76,7 @@ export default function EndgameTrainer({ busy, onStart, resume }: Props) {
     <div className="theme-exercises">
       <div className="training-card-heading"><div>
         <h3>{L("Finales fondamentales", "Fundamental endgames")}</h3>
-        <p>{L("Des positions de théorie : le but est annoncé (gagner ou annuler), à toi de trouver le coup qui le garde. Stockfish juge ton coup. Plusieurs coups peuvent convenir.", "Theory positions: the goal is announced (win or draw), and it is up to you to find the move that keeps it. Stockfish judges your move. Several moves may do.")}</p>
+        <p>{L(`Des positions de théorie à jouer jusqu’au bout : gagner jusqu’au mat, ou tenir la nulle ${ENDGAME_DRAW_MOVES} coups. Stockfish défend et juge chacun de tes coups. Plusieurs coups peuvent convenir.`, `Theory positions to play out to the end: win all the way to mate, or hold the draw for ${ENDGAME_DRAW_MOVES} moves. Stockfish defends and judges each of your moves. Several moves may do.`)}</p>
       </div></div>
       {drills && (
         <div className="training-progress-metrics">

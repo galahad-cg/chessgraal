@@ -7,6 +7,7 @@ import { motifLesson, motifNote, punishNote, recurringMotifNote } from "../../li
 import { adviceFor } from "../../lib/coachAdvice";
 import { openingPrincipleNote } from "../../lib/openingPrinciples";
 import { endgamePrincipleNote } from "../../lib/endgamePrinciples";
+import { ENDGAME_DRAW_MOVES } from "../../lib/endgames";
 import { ASSISTED_HINT_LEVEL, type HintLevel } from "../../lib/adaptive";
 import type { MoveClass, ReviewMove } from "../../lib/types";
 import { moodForVerdict, toneForVerdict, type CoachEntry, type CoachMood } from "./ExerciseFeedback";
@@ -103,11 +104,13 @@ export function useCoachBubble({
 
   // Welcome text from the coach as long as he has nothing else to say: the theme, the board already shows the rest. “Calcul” stays quiet: all exercises come from a mistake, this title would teach nothing. A theme already announced at the previous exercise too.
   const whiteToMove = currentStepFen.split(" ")[1] === "w";
+  // A draw to hold counts its moves: the endgame is held after ENDGAME_DRAW_MOVES of them.
+  const drawSteps = move.endgame?.goal === "draw" ? L(` sur ${ENDGAME_DRAW_MOVES}`, ` of ${ENDGAME_DRAW_MOVES}`) : "";
   const introText = [
     // An endgame's title (“Défense Philidor : la 6e rangée”) gives the solution: it is displayed only once the move is found.
-    move.endgame ? L(`Finale théorique · objectif : ${move.endgame.goal === "win" ? "gagner" : "annuler"}.`, `Theoretical endgame · goal: ${move.endgame.goal === "win" ? "win" : "draw"}.`) : "",
+    move.endgame ? L(`Finale théorique · objectif : ${move.endgame.goal === "win" ? "gagner, jusqu’au mat" : `annuler, tenir ${ENDGAME_DRAW_MOVES} coups`}.`, `Theoretical endgame · goal: ${move.endgame.goal === "win" ? "win, all the way to mate" : `draw, hold for ${ENDGAME_DRAW_MOVES} moves`}.`) : "",
     move.repertoire ? L(`Ton répertoire${move.repertoire.opening ? ` · ${move.repertoire.opening}` : ""} : quel coup joues-tu ici ?${move.repertoire.fix ? ` Ton coup habituel (${move.repertoire.fix.played}) perd ${(move.repertoire.fix.lossCp / 100).toFixed(1)} pion(s) en moyenne.` : ""}`, `Your repertoire${move.repertoire.opening ? ` · ${move.repertoire.opening}` : ""}: which move do you play here?${move.repertoire.fix ? ` Your usual move (${move.repertoire.fix.played}) loses ${(move.repertoire.fix.lossCp / 100).toFixed(1)} pawn(s) on average.` : ""}`) : "",
-    inMateSequence && !move.repertoire ? L(`Étape ${stepIndex + 1}${mateMovesRemaining ? ` · Mat en ${mateMovesRemaining} restant` : ""} · trait aux ${whiteToMove ? "Blancs" : "Noirs"}.`, `Step ${stepIndex + 1}${mateMovesRemaining ? ` · Mate in ${mateMovesRemaining} to go` : ""} · ${whiteToMove ? "White" : "Black"} to move.`) : "",
+    inMateSequence && !move.repertoire ? L(`Étape ${stepIndex + 1}${drawSteps}${mateMovesRemaining ? ` · Mat en ${mateMovesRemaining} restant` : ""} · trait aux ${whiteToMove ? "Blancs" : "Noirs"}.`, `Step ${stepIndex + 1}${drawSteps}${mateMovesRemaining ? ` · Mate in ${mateMovesRemaining} to go` : ""} · ${whiteToMove ? "White" : "Black"} to move.`) : "",
     context?.theme && context.theme.id !== "calculation" && themeIsNews(move.fenBefore, context.theme.id) ? L(`Thème : ${context.theme.title}.`, `Theme: ${context.theme.title}.`) : "",
   ].filter(Boolean).join(" ") || sideToMoveLine(whiteToMove ? "w" : "b");
 

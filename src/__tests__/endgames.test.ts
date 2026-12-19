@@ -6,10 +6,13 @@ import {
   dueEndgameCount,
   emptyEndgameState,
   endgameStatus,
+  endgameDrawReason,
   endgameToMove,
+  keepsEndgameGoal,
   parseEndgameState,
   pickEndgames,
   recordEndgameResult,
+  repetitionKey,
   type EndgameDrill,
 } from "../lib/endgames";
 
@@ -84,5 +87,30 @@ describe("suivi des finales", () => {
     expect(parseEndgameState({ version: 2, entries: {}, log: [] })).toEqual(emptyEndgameState());
     const parsed = parseEndgameState({ version: 1, entries: {}, log: [{ id: "x", family: "pions", ok: true, at: "2026-01-01" }, { nope: 1 }] });
     expect(parsed.log).toHaveLength(1);
+  });
+});
+
+describe("finale jouée jusqu'au bout", () => {
+  // The evaluation is that of the defender, to move after the player's move.
+  it("garde la victoire tant que l'avantage reste net ou qu'un mat se profile", () => {
+    expect(keepsEndgameGoal("win", { scoreCp: -450, mate: null })).toBe(true);
+    expect(keepsEndgameGoal("win", { scoreCp: -120, mate: null })).toBe(false);
+    expect(keepsEndgameGoal("win", { scoreCp: -100000, mate: -7 })).toBe(true);
+    expect(keepsEndgameGoal("win", { scoreCp: 100000, mate: 3 })).toBe(false);
+  });
+  it("garde la nulle tant qu'on n'est pas nettement moins bien", () => {
+    expect(keepsEndgameGoal("draw", { scoreCp: 0, mate: null })).toBe(true);
+    expect(keepsEndgameGoal("draw", { scoreCp: 120, mate: null })).toBe(true);
+    expect(keepsEndgameGoal("draw", { scoreCp: 400, mate: null })).toBe(false);
+  });
+  it("reconnaît la nulle sur l'échiquier : pat, matériel insuffisant, triple répétition, 50 coups", () => {
+    expect(endgameDrawReason(new Chess("7k/5Q2/6K1/8/8/8/8/8 b - - 0 1"), 1)).toBe("stalemate");
+    expect(endgameDrawReason(new Chess("8/8/4k3/8/8/3K4/8/8 w - - 0 1"), 1)).toBe("material");
+    expect(endgameDrawReason(new Chess("8/8/4k3/8/8/3K4/3R4/8 w - - 0 1"), 3)).toBe("repetition");
+    expect(endgameDrawReason(new Chess("8/8/4k3/8/8/3K4/3R4/8 w - - 100 80"), 1)).toBe("fifty");
+    expect(endgameDrawReason(new Chess("8/8/4k3/8/8/3K4/3R4/8 w - - 12 80"), 2)).toBeNull();
+  });
+  it("compte une position répétée sans tenir compte des compteurs de coups", () => {
+    expect(repetitionKey("8/8/4k3/8/8/3K4/3R4/8 w - - 12 80")).toBe(repetitionKey("8/8/4k3/8/8/3K4/3R4/8 w - - 16 82"));
   });
 });
