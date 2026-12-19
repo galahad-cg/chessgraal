@@ -142,7 +142,7 @@ export default function ExercisePanel({
   const dragArrow = useDragArrow();
   const arrowFrom = useRef<string | null>(null);
   const pieceDragRef = useRef<(square: string | null) => void>(() => {});
-  const { retry: retryQuestion, refused: refusedAsk, signal, signalOnPath, signalAnswered, asksSignal, signalLine, answerSignal, signalSquares, question, questionLine, questionAnswered, setQuestionAnswered, revealFor, asksQuestion, askInput, isAskPiece, askTargets, answerQuestion, reveal, dismissReveal } = useOpponentQuestion({ move, fen, inMateSequence, hintLevel, message, checking, finished, showSolution, hasWrong: wrong !== null, exploring, stepIndex, showArrows: settings.showArrows, setMessage });
+  const { signal, signalOnPath, signalAnswered, asksSignal, signalLine, answerSignal, signalSquares, question, questionLine, questionAnswered, setQuestionAnswered, revealFor, asksQuestion, askInput, isAskPiece, askTargets, answerQuestion, reveal, dismissReveal } = useOpponentQuestion({ move, fen, inMateSequence, hintLevel, message, checking, finished, showSolution, hasWrong: wrong !== null, exploring, stepIndex, showArrows: settings.showArrows, setMessage });
   const { quiz, asking: asksRefutation, answerQuiz, quizPrefix, quizRule, quizQuestion } = useRefutationQuiz({ wrong, fen, message, enabled: !free });
   // “Tes échecs et tes prises ?”: after “Que veut l'adversaire ?” (and the tactical signal), before the first move.
   const hintWait = useHintCooldown(hintLevel, wrong !== null, `${stepIndex}-${boardKey}`);
@@ -283,7 +283,7 @@ export default function ExercisePanel({
     : asksSignal && signal ? writtenAnswers(signal.choices, answerSignal)
     : why.asking && why.quiz ? writtenAnswers(why.quiz.choices, why.answerQuiz).filter((_, index) => !why.refused.includes(why.quiz!.choices[index].text))
     // Opponent question with arrows turned off: its moves are only drawn by hand, “?” alone keeps a button.
-    : asksQuestion && question ? letterAnswers(question.choices, answerQuestion).filter((_, index) => (!question.choices[index].uci || settings.showArrows) && !refusedAsk.includes(index))
+    : asksQuestion && question ? letterAnswers(question.choices, answerQuestion).filter((_, index) => (!question.choices[index].uci || settings.showArrows))
     : [];
 
   // Presentation of the line: driven by a click on Galahad, like a Review variation — no separate strip on screen,
@@ -333,7 +333,7 @@ export default function ExercisePanel({
         }}
         onRestart={restartExercise}
         onUndoWrong={undoWrongMove}
-        onRetryQuiz={why.retry ?? retryQuestion}
+        onRetryQuiz={why.retry}
         onConclude={() => {
           setFinished(true);
           setMessage(L("Séquence de mat validée !", "Mate sequence completed!"));
@@ -454,7 +454,6 @@ export default function ExercisePanel({
             wrong={shownWrong}
             arrowsEnabled={settings.showArrows}
             question={question}
-            refusedChoices={refusedAsk}
             quizChoices={asksRefutation ? quiz?.choices : null}
             hoveredChoice={hoveredPick}
             candidateArrows={candidates.arrows}

@@ -5,7 +5,7 @@ import { DIFFICULTY_LABELS } from "../lib/adaptive";
 import { DAILY_GOAL, dailyGoalLine } from "../lib/dailyGoal";
 import { ENDGAME_FAMILIES, ENDGAME_GOAL_LABELS, endgameToMove, loadEndgames } from "../lib/endgames";
 import { OPPONENT_QUESTION_LINES, OPPONENT_QUESTION_LINES_EN, ENGINE_SCORE_LINE, nextQuestionLine, solutionSentence, reasonTail } from "../components/training/exerciseHelpers";
-import { opponentTurn, yourTurn } from "../components/training/exerciseConstants";
+import { opponentTurn, sideToMoveLine } from "../components/training/exerciseConstants";
 import { classificationName } from "../components/training/trainingSessions";
 import drills from "../data/endgames.json";
 
@@ -16,7 +16,7 @@ describe("Entraînement en anglais", () => {
     expect(DIFFICULTY_LABELS[1]).toBe("Erreurs visibles");
     expect(ENDGAME_GOAL_LABELS.win).toBe("Gagner");
     expect(classificationName("blunder")).toBe("Gaffe");
-    expect(yourTurn()).toBe("À toi de jouer.");
+    expect(sideToMoveLine("w")).toBe("Trait aux Blancs.");
     expect(dailyGoalLine(DAILY_GOAL, 3)).toBe("Objectif du jour atteint · 3 jours d'affilée.");
     expect(dailyGoalLine(DAILY_GOAL - 1, 0)).toBe("Encore 1 exercice pour l'objectif du jour.");
   });

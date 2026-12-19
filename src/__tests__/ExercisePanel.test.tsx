@@ -194,7 +194,7 @@ describe("ExercisePanel : parcours d'un exercice", () => {
     drawArrow("d1", "d4");
     expect(await screen.findByText(/Vu : Txd4\./)).toBeInTheDocument();
     fireEvent.click(done);
-    expect(await screen.findByLabelText(/Tu les as tous vus\. Trait aux Blancs\. À toi de jouer\./)).toBeInTheDocument();
+    expect(await screen.findByLabelText(/Tu les as tous vus\. Trait aux Blancs\.$/)).toBeInTheDocument();
   });
 
   it("ne fait pas retracer en flèches ce que le signal tactique vient de montrer", () => {
@@ -330,7 +330,7 @@ describe("ExercisePanel : parcours d'un exercice", () => {
     play("a2", "a3");
     await screen.findByLabelText(/Il répond e5/);
     fireEvent.click(screen.getByRole("button", { name: /Réessayer/ }));
-    expect(await screen.findByLabelText("À toi de jouer.")).toBeInTheDocument();
+    expect(await screen.findByLabelText("Trait aux Blancs.")).toBeInTheDocument();
     expect(screen.queryByLabelText(/trait aux/)).not.toBeInTheDocument();
   });
 
@@ -550,7 +550,7 @@ describe("ExercisePanel : que veut l'adversaire ?", () => {
     expect(screen.getByRole("button", { name: /Indice/ })).toBeInTheDocument();
   });
 
-  it("pose la question quand une pièce est en prise, et donne la menace après la réponse, qui reste affichée jusqu'à “Réessayer”", async () => {
+  it("pose la question quand une pièce est en prise, et donne la menace après la réponse, qui reste affichée jusqu’au coup suivant", async () => {
     vi.useFakeTimers({ shouldAdvanceTime: true });
     try {
       render(<ExercisePanel move={hanging} onClose={vi.fn()} onAttemptRecorded={vi.fn()} />);
@@ -564,7 +564,8 @@ describe("ExercisePanel : que veut l'adversaire ?", () => {
       // Nothing changes by itself, however long the player takes.
       await act(async () => { vi.advanceTimersByTime(60000); });
       expect(screen.getByRole("log").textContent).toContain("Non : il menace Fxc3+.");
-      expect(screen.getByRole("log").textContent).not.toContain("À toi de jouer.");
+      expect(screen.getByRole("log").textContent).not.toContain("Trait aux");
+      expect(screen.queryByRole("button", { name: /Réessayer/ })).toBeNull();
       expect(arrows()).toBe(shown);
       expect(loadThreatReading().capture).toMatchObject({ right: 0, total: 1 });
     } finally {
@@ -572,16 +573,13 @@ describe("ExercisePanel : que veut l'adversaire ?", () => {
     }
   });
 
-  it("après une mauvaise réponse, “Réessayer” repose la question sans le choix refusé, et la statistique ne compte que la première réponse", async () => {
+  it("après une mauvaise réponse, la menace est montrée : pas de “Réessayer”, on passe au coup", async () => {
     render(<ExercisePanel move={hanging} onClose={vi.fn()} onAttemptRecorded={vi.fn()} />);
     fireEvent.click(screen.getByRole("button", { name: "Autre réponse" }));
     await waitFor(() => expect(screen.getByRole("log").textContent).toContain("Non : il menace Fxc3+."));
-    fireEvent.click(screen.getByRole("button", { name: /Réessayer/ }));
     expect(screen.queryByRole("button", { name: /Réessayer/ })).toBeNull();
-    expect(screen.getByRole("button", { name: "A" })).toBeInTheDocument();
-    expect(screen.queryByRole("button", { name: "Autre réponse" })).toBeNull();
-    fireEvent.click(screen.getByRole("button", { name: "A" }));
     expect(screen.queryByRole("button", { name: "A" })).toBeNull();
+    expect(screen.getByRole("button", { name: /Indice/ })).toBeInTheDocument();
     expect(loadThreatReading().capture).toMatchObject({ total: 1 });
   });
 
@@ -606,7 +604,7 @@ describe("ExercisePanel : que veut l'adversaire ?", () => {
   it("invite à jouer après une bonne réponse", async () => {
     render(<ExercisePanel move={hanging} onClose={vi.fn()} onAttemptRecorded={vi.fn()} />);
     drawArrow("b4", "c3");
-    await waitFor(() => expect(screen.getByRole("log").textContent).toMatch(/il (menace|vise) Fxc3\+\. Trait aux (Blancs|Noirs)\. À toi de jouer\./));
+    await waitFor(() => expect(screen.getByRole("log").textContent).toMatch(/il (menace|vise) Fxc3\+\. Trait aux (Blancs|Noirs)\./));
     expect(loadThreatReading().capture).toMatchObject({ right: 1, total: 1 });
   });
 

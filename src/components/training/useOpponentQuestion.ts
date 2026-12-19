@@ -7,7 +7,7 @@ import { signalQuestion } from "../../lib/tacticSignals";
 import { recordThreatAnswer } from "../../lib/threatReading";
 import type { ReviewMove } from "../../lib/types";
 import { nextQuestionLine } from "./exerciseHelpers";
-import { yourTurn } from "./exerciseConstants";
+import { sideToMoveLine } from "./exerciseConstants";
 
 /**
  * “Que veut l'adversaire ?”: once per exercise, without preventing direct play. We answer by choosing a move
@@ -35,9 +35,6 @@ export function useOpponentQuestion({ move, fen, inMateSequence, hintLevel, mess
   // Text of the wrong answer: the board shows the threat as long as Galahad says it, so until the next move.
   const [revealFor, setRevealFor] = useState<{ text: string; choice: OpponentChoice } | null>(null);
   const [shownTruth, setShownTruth] = useState<string | null>(null);
-  // Wrong answers already given to this question (indexes in `question.choices`): “Réessayer” asks it again without them.
-  const [refusedAt, setRefusedAt] = useState<{ fen: string; indexes: number[] }>({ fen: "", indexes: [] });
-  const refused = refusedAt.fen === move.fenBefore ? refusedAt.indexes : [];
   // Arrow shown after the answer: it disappears as soon as the player touches a piece or the board.
   const [revealDismissed, setRevealDismissed] = useState(false);
   // Hint 1 already gives the threat: the question no longer has a reason to be.
@@ -52,8 +49,6 @@ export function useOpponentQuestion({ move, fen, inMateSequence, hintLevel, mess
       // A move outside the list is a wrong answer: only the move the opponent really aims at is right.
       if (!question) return false;
       const uci = `${from}${to}`;
-      // An answer already refused is no longer offered: the move is ignored.
-      if (question.choices.some((item, index) => item.uci === uci && refused.includes(index))) return false;
       // The real move, when it has no arrow, can also be played: it is the right answer “the other” (“?”).
       const hiddenTruth = "uci" in question.reveal && question.reveal.uci === uci && !question.choices.some((item) => item.uci === uci) ? question.choices.find((item) => item.correct) : undefined;
       answerQuestion(question.choices.find((item) => item.uci === uci) ?? hiddenTruth ?? { text: uci, correct: false, uci });
@@ -62,18 +57,15 @@ export function useOpponentQuestion({ move, fen, inMateSequence, hintLevel, mess
   });
   const askTurn = askFen.split(" ")[1];
   const isAskPiece = (square: string) => asksQuestion && askBoard?.get(square as Square)?.color === askTurn;
-  const askTargets = askInput.selectedSquare ? askInput.legalTargets.filter((target) => question?.choices.some((item, index) => item.uci === `${askInput.selectedSquare}${target}` && !refused.includes(index))) : [];
+  const askTargets = askInput.selectedSquare ? askInput.legalTargets.filter((target) => question?.choices.some((item) => item.uci === `${askInput.selectedSquare}${target}`)) : [];
   function answerQuestion(choice: OpponentChoice) {
     if (!question) return;
-    // Right answer: it is the player's move, Galahad announces it. Not for “rien d’immédiat” (the question about its weakness takes up this text) nor for a mistake (the opponent's move is shown first, then “À toi de jouer”).
+    // Right answer: it is the player's move, Galahad announces it. Not for “rien d’immédiat” (the question about its weakness takes up this text) nor for a mistake (the opponent's move is shown first).
     // “Rien d’immédiat”: each wrong answer gets its own explanation (the piece it names), not the question's default.
     const base = choice.correct ? question.confirmed : question.kind === "calm" ? choice.revealed ?? question.revealed : question.revealed;
-    const turn = move.color === "w" ? L("Trait aux Blancs.", "White to move.") : L("Trait aux Noirs.", "Black to move.");
-    const text = choice.correct && question.kind !== "calm" ? `${base} ${turn} ${yourTurn()}` : base;
-    // Only the first answer counts as a reading of the threat: a retry would otherwise inflate the stats.
-    if (refused.length === 0) recordThreatAnswer(question.kind, choice.correct);
-    const index = question.choices.indexOf(choice);
-    if (!choice.correct && index >= 0) setRefusedAt({ fen: move.fenBefore, indexes: [...refused, index] });
+
+    const text = choice.correct && question.kind !== "calm" ? `${base} ${sideToMoveLine(move.color)}` : base;
+    recordThreatAnswer(question.kind, choice.correct);
     setQuestionAnswered(true);
     setRevealDismissed(false);
     setMessage(text);
@@ -105,11 +97,8 @@ export function useOpponentQuestion({ move, fen, inMateSequence, hintLevel, mess
   // The pieces concerned stay marked as long as Galahad talks about them.
   const signalSquares = showArrows && signal && signalAnswered && (message === signal.confirmed || message === signal.revealed) ? signal.squares : [];
   // Retrying asks both questions again.
-  const resetQuestions = (answered: boolean) => { setQuestionAnswered(answered); if (!answered) { setSignalAnswered(false); setRefusedAt({ fen: "", indexes: [] }); } };
-  // “Réessayer” after a wrong answer, as long as nothing was played: the question is asked again without the refused choices.
-  const retry = question !== null && questionAnswered && revealFor !== null && hintLevel === 0 && !checking && !finished && !showSolution && !hasWrong && !exploring && stepIndex === 0
-    ? () => { setQuestionAnswered(false); setRevealFor(null); setShownTruth(null); setMessage(""); }
-    : null;
+  const resetQuestions = (answered: boolean) => { setQuestionAnswered(answered); if (!answered) setSignalAnswered(false); };
+  // No “Réessayer” after a wrong answer: Galahad gives the threat and the board shows it, the player goes on to their move.
 
-  return { retry, refused, signal, signalOnPath, signalAnswered, asksSignal, signalLine, answerSignal, signalSquares, question, questionLine, questionAnswered, setQuestionAnswered: resetQuestions, revealFor, asksQuestion, askInput, isAskPiece, askTargets, answerQuestion, reveal, dismissReveal: () => setRevealDismissed(true) };
+  return { signal, signalOnPath, signalAnswered, asksSignal, signalLine, answerSignal, signalSquares, question, questionLine, questionAnswered, setQuestionAnswered: resetQuestions, revealFor, asksQuestion, askInput, isAskPiece, askTargets, answerQuestion, reveal, dismissReveal: () => setRevealDismissed(true) };
 }

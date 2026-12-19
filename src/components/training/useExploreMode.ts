@@ -8,7 +8,7 @@ import { applyUci } from "../../lib/exerciseSequence";
 import { lineReplyExplanation, opponentMoveCost, solutionExplanation } from "../../lib/hints";
 import type { MoveClass } from "../../lib/types";
 import { L } from "../../lib/hints/core";
-import { ENGINE_REPLY_MIN_MS, EXERCISE_DEPTH, opponentSeat, yourTurn } from "./exerciseConstants";
+import { ENGINE_REPLY_MIN_MS, EXERCISE_DEPTH, opponentSeat, sideToMoveLine } from "./exerciseConstants";
 import { uciForMove } from "./exerciseHelpers";
 import type { Tentative } from "./exerciseTypes";
 
@@ -65,7 +65,7 @@ export function useExploreMode(host: Host) {
     setView(target);
     setFen(line[target].fen);
     setTentative(line[target].tentative);
-    setMessage(line[target].message ?? (line[target].fen.split(" ")[1] === color ? yourTurn() : opponentSeat()));
+    setMessage(line[target].message ?? (line[target].fen.split(" ")[1] === color ? sideToMoveLine(color) : opponentSeat()));
     clearAnnotations();
   }
 

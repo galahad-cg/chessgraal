@@ -298,9 +298,14 @@ export function ignoredThreatLine({ reveal }: OpponentQuestion, answeredRight: b
   return answeredRight ? L("Tu l’avais pourtant vu.", "And yet you had spotted it.") : L("Je te l’avais dit.", "I told you so.");
 }
 
-/** The question as an exercise poses it: only one quiet position in three, chosen according to the position, otherwise “Nothing immediate” would be the right answer one time in two. */
+/**
+ * The question as an exercise poses it. “?” (the last answer) is right in a quiet position (“Nothing immediate”) and when the
+ * true move has no arrow (“Another move”): to keep it near one time in four, like A, B and C, only one quiet position in five
+ * is asked (chosen according to the position) and the true move is hidden in 15 % of the threats (drawn at each exercise).
+ */
 export function exerciseQuestion(fen: string, random = Math.random): OpponentQuestion | null {
-  // Four times in ten, drawn at each exercise: the true move is not drawn and the right answer is “the other one” (“?”), otherwise “?” would always be wrong outside a quiet position.
-  const question = opponentQuestion(fen, random, random() < 0.4);
-  return question?.kind === "calm" && vary(fen, ["ask", "skip", "skip"]) === "skip" ? null : question;
+  const question = opponentQuestion(fen, random, random() < 0.15);
+  // One in three, then three in five of those: a quiet position not asked before is still not asked.
+  const asksCalm = vary(fen, ["ask", "skip", "skip"]) === "ask" && vary(`${fen}?`, ["ask", "ask", "ask", "skip", "skip"]) === "ask";
+  return question?.kind === "calm" && !asksCalm ? null : question;
 }
