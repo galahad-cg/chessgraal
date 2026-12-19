@@ -2,7 +2,8 @@
 import { Chess, type Move, type Square } from "chess.js";
 import { detectExtraMotifs } from "../tacticalExtra";
 import type { TacticThemeId } from "../tacticThemes";
-import { deflectionText, lineDeflection } from "../deflection";
+import { deflectionText, exchangeResult, lineDeflection } from "../deflection";
+import { lineTrapped } from "../trappedPiece";
 import { firstMatingSquare, legalMoves } from "../legalMoves";
 import type { TacticalMotif } from "../types";
 import { afterMoves, definite, describePiece, feminine, finding, type Finding, inFrench, L, materialOf, materialPoints, MAX_LINE_PLIES, parseUci, PIECE_ARTICLES, PIECE_NAMES, PIECE_POSSESSIVES, PIECE_VALUES, pick, piecesAlongRay, playUci, quietLines, replayLine, SLIDER_DIRECTIONS, SQUARES, theirs, withTurn } from "./core";
@@ -253,10 +254,11 @@ function smotheredMate(after: Chess, move: Move): boolean {
  * A pin that already existed is exploited: a piece pinned to its king (it cannot leave the line) is attacked by the piece that has just moved,
  * or taken while another piece guards it. A pin created by the move itself is seen elsewhere (`describeThreatFindings`).
  */
-function exploitsPin(before: Chess, after: Chess, move: Move): boolean {
+/** Square of the opposing piece whose pin the move exploits, or null. */
+function exploitsPin(before: Chess, after: Chess, move: Move): Square | null {
   const foe = move.color === "w" ? "b" : "w";
   const king = before.findPiece({ type: "k", color: foe })[0];
-  if (!king) return false;
+  if (!king) return null;
   for (const direction of SLIDER_DIRECTIONS.q) {
     const [pinned, pinner] = piecesAlongRay(before, king, direction);
     if (!pinned || !pinner || pinned.color !== foe || pinner.color !== move.color || pinned.type === "k" || pinned.type === "p") continue;
@@ -264,7 +266,7 @@ function exploitsPin(before: Chess, after: Chess, move: Move): boolean {
     if (pinner.type !== "q" && pinner.type !== (df && dr ? "b" : "r")) continue;
     if (move.to === pinned.square) {
       // The pinned piece is taken: the pin matters if it was guarded (otherwise it fell anyway).
-      if (before.attackers(pinned.square, foe).length > 0) return true;
+      if (before.attackers(pinned.square, foe).length > 0) return pinned.square;
       continue;
     }
     // The pinned piece cannot flee: it is attacked by the piece that has just moved, and that attack is worth something.
@@ -272,9 +274,28 @@ function exploitsPin(before: Chess, after: Chess, move: Move): boolean {
     // The pinner itself always attacks the piece it pins: only another attacker counts.
     const attackedBefore = before.attackers(pinned.square, move.color).some((square) => square !== pinner.square);
     const guarded = after.attackers(pinned.square, foe).length > 0;
-    if (attacked && !attackedBefore && move.to !== pinner.square && (!guarded || PIECE_VALUES[pinned.type] > PIECE_VALUES[move.piece])) return true;
+    if (attacked && !attackedBefore && move.to !== pinner.square && (!guarded || PIECE_VALUES[pinned.type] > PIECE_VALUES[move.piece])) return pinned.square;
   }
-  return false;
+  return landsOnPinnedGuard(after, move);
+}
+
+/** The pinned piece that guards the square where the piece lands: the guard cannot take it, and taking it would have paid (a knight checks under a pinned pawn). */
+function landsOnPinnedGuard(after: Chess, move: Move): Square | null {
+  const foe = move.color === "w" ? "b" : "w";
+  const king = after.findPiece({ type: "k", color: foe })[0];
+  if (!king) return null;
+  const defended = after.attackers(move.to, move.color).length > 0;
+  const captures = new Set(legalMoves(after).filter((option) => option.to === move.to).map((option) => option.from));
+  return after.attackers(move.to, foe).find((guard) => {
+    const piece = after.get(guard);
+    if (!piece || piece.type === "k" || captures.has(guard) || (defended && PIECE_VALUES[piece.type] >= PIECE_VALUES[move.piece])) return false;
+    // The guard is pinned to its king by a slider of the side that plays.
+    return SLIDER_DIRECTIONS.q.some((direction) => {
+      const [first, second] = piecesAlongRay(after, king, direction);
+      if (first?.square !== guard || !second || second.color !== move.color) return false;
+      return second.type === "q" || second.type === (direction[0] && direction[1] ? "b" : "r");
+    });
+  }) ?? null;
 }
 
 /** Themes of a move of the combination. Simple captures and trapped pieces count only on the first move: further on, they are consequences. */
@@ -295,6 +316,14 @@ function moveThemes(before: Chess, after: Chess, move: Move, first: boolean): Se
     if (motif.type === "back-rank-mate" || motif.type === "back-rank-threat") themes.add("back-rank");
   }
   return themes;
+}
+
+/** The move exploits the pin of the piece that has just blocked a check; taking that piece must win material, not trade it. */
+function pinsCheckAnswer(before: Chess, after: Chess, move: Move, blocker: Square | null): boolean {
+  if (!blocker || exploitsPin(before, after, move) !== blocker) return false;
+  if (move.to !== blocker) return true;
+  const capture = legalMoves(before).find((option) => option.from === move.from && option.to === move.to);
+  return !!capture && exchangeResult(new Chess(before.fen()), capture) > 0;
 }
 
 /** Moves of the side on the move up to the mate, when the engine line ends with its mate; otherwise null. */
@@ -333,8 +362,9 @@ function walkCombination(fen: string, line: string[]): { themes: Set<TacticTheme
   try {
     const chess = new Chess(fen);
     let bait: Square | null = null;
-    // The opponent's last reply was their only legal move.
+    // The opponent's last reply was forced: their only legal move, or an answer to a check (then only the piece that answered it counts).
     let forcedReply = false;
+    let checkAnswer: Square | null = null;
     // Captures possible before a check: if the same capture follows the check, that check was an intermediate move.
     let postponed: { ply: number; captures: Map<Square, string> } | null = null;
     for (let ply = 0; ply < line.length && ply < COMBINATION_MOVES * 2; ply += 2) {
@@ -343,7 +373,7 @@ function walkCombination(fen: string, line: string[]): { themes: Set<TacticTheme
       if (!move) break;
       const found = moveThemes(before, chess, move, ply === 0);
       // A pin born on a later move depends on a reply the opponent was free not to play: it is not the motif of the move shown.
-      if (ply > 0 && !forcedReply) found.delete("pin");
+      if (ply > 0 && !forcedReply && !pinsCheckAnswer(before, chess, move, checkAnswer)) found.delete("pin");
       if (postponed && move.captured && postponed.captures.get(move.to) === move.captured) {
         found.add("intermezzo");
         if (postponed.ply === 0) intermezzo ??= { square: move.to, piece: move.captured };
@@ -361,8 +391,10 @@ function walkCombination(fen: string, line: string[]): { themes: Set<TacticTheme
       if (chess.isGameOver() || !(chess.isCheck() || move.captured)) break;
       if (!line[ply + 1]) break;
       forcedReply = legalMoves(chess).length === 1;
+      const answersCheck = chess.isCheck();
       const reply = playUci(chess, line[ply + 1]);
       if (!reply) break;
+      checkAnswer = answersCheck ? reply.to : null;
       // The targeted piece has moved, or another has replaced it: it is no longer the same capture.
       postponed?.captures.delete(reply.from);
       postponed?.captures.delete(reply.to);
@@ -371,6 +403,7 @@ function walkCombination(fen: string, line: string[]): { themes: Set<TacticTheme
     }
     const deflection = lineDeflection(fen, line);
     if (deflection) themes.add(deflection.kind);
+    if (lineTrapped(fen, line)) themes.add("trapped");
   } catch {
     // Unreadable line: we keep what we have seen so far.
   }

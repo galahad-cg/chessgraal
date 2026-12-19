@@ -115,4 +115,17 @@ describe("solutionThemes : clouage né dans la suite de la ligne", () => {
   it("Dh4+ n'est pas un clouage : g3 n'est pas forcé, Db4 ne clouerait le cavalier c3 qu'ensuite", () => {
     expect(solutionThemes(fen, "d8h4", ["d8h4", "g2g3", "h4b4"])).not.toContain("pin");
   });
+  it("compte le clouage de la pièce qui s'interpose devant l'échec, si la prendre gagne du matériel", () => {
+    expect(solutionThemes("2kr4/Q7/1p2r3/1P3p1p/3q4/3p4/3K2nP/R7 w - - 0 34", "a1c1", ["a1c1", "d4c5", "c1c5"])).toContain("pin");
+    expect(solutionThemes("2rr2k1/1p3pp1/p4q1p/8/1P2P3/P2B4/6Q1/R4R1K b - - 2 31", "f6h4", ["f6h4", "g2h2", "h4h2", "h1h2"])).not.toContain("pin");
+  });
+  it("voit le cavalier qui saute sur une case gardée par une pièce clouée", () => {
+    expect(solutionThemes("8/6pk/6p1/Pp3n2/1B4R1/6P1/2r2PKP/8 b - - 2 32", "f5e3", ["f5e3", "g2f3", "e3g4"])).toContain("pin");
+  });
+});
+
+describe("solutionThemes : pièce piégée dans la ligne", () => {
+  it("voit la dame attaquée qui n'a plus de case sûre et tombe ensuite", () => {
+    expect(solutionThemes("1k1r3r/ppp3pp/1n1bRp2/8/1PPq4/P2B3Q/3B2PP/1K3R2 w - - 3 22", "e6e4", ["e6e4", "d4e4", "d3e4"])).toContain("trapped");
+  });
 });

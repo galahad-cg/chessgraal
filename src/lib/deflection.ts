@@ -16,12 +16,14 @@ export type Deflection = {
   reply: LegalMove;
   blow: LegalMove;
   mate: boolean;
+  /** The defender was driven away by a check, not lured by a piece to take. */
+  check?: boolean;
 };
 
 const uciParts = (uci: string) => ({ from: uci.slice(0, 2), to: uci.slice(2, 4), promotion: uci[4] });
 
 /** Net gain of a capture, the exchange replayed in legal moves: each side may stop. */
-function exchangeResult(position: Chess, move: LegalMove): number {
+export function exchangeResult(position: Chess, move: LegalMove): number {
   position.move({ from: move.from, to: move.to, promotion: move.promotion });
   const replies = legalMoves(position).filter((reply) => reply.to === move.to && reply.captured);
   const cheapest = replies.sort((first, second) => pieceValue(first.piece) - pieceValue(second.piece))[0];
@@ -86,6 +88,57 @@ function lineBalance(fen: string, line: string[]): number {
 
 /** Is the first move of `line` an overloading, a deflection or a removal of the defender? Every legal recapture must be punished: if one of them costs nothing, the lure is not one. */
 export function lineDeflection(fen: string, line: string[]): Deflection | null {
+  return luredDefender(fen, line) ?? chasedDefender(fen, line);
+}
+
+/** Squares strictly between two squares on a common line (empty otherwise). */
+function between(from: Square, to: Square): Square[] {
+  const df = to.charCodeAt(0) - from.charCodeAt(0);
+  const dr = Number(to[1]) - Number(from[1]);
+  if (df && dr && Math.abs(df) !== Math.abs(dr)) return [];
+  const steps = Math.max(Math.abs(df), Math.abs(dr));
+  return Array.from({ length: Math.max(0, steps - 1) }, (_, index) => `${String.fromCharCode(from.charCodeAt(0) + Math.sign(df) * (index + 1))}${Number(from[1]) + Math.sign(dr) * (index + 1)}` as Square);
+}
+
+const played = (fen: string, uci: string | undefined) => (uci ? legalMoves(new Chess(fen)).find((move) => move.lan === uci) : undefined);
+
+/**
+ * The deflection read on the engine line itself: a check drives a defender away (often the king), or the king recaptures the lure,
+ * and the next move takes what it guarded, which it could not take before.
+ */
+function chasedDefender(fen: string, line: string[]): Deflection | null {
+  try {
+    const lure = played(fen, line[0]);
+    if (!lure || (lure.captured && pieceValue(lure.captured) > pieceValue(lure.piece))) return null;
+    const reply = played(lure.after, line[1]);
+    const blow = reply && played(reply.after, line[2]);
+    if (!reply || !blow || blow.to === reply.to) return null;
+    // The defender stood on the line of the blow: it shielded the piece behind it, which is a skewer.
+    if (between(blow.from, blow.to).includes(reply.from)) return null;
+    const check = new Chess(lure.after).isCheck();
+    const recapture = reply.to === lure.to && !!reply.captured;
+    if (!check && !recapture) return null;
+    // The defender guarded the square before its move, and no longer does after it.
+    if (!new Chess(lure.after).attackers(blow.to, reply.color).includes(reply.from) || new Chess(reply.after).attackers(blow.to, reply.color).includes(reply.to)) return null;
+    const after = new Chess(reply.after);
+    after.move({ from: blow.from, to: blow.to, promotion: blow.promotion });
+    const mate = after.isCheckmate();
+    after.undo();
+    if (!mate) {
+      if (!blow.captured) return null;
+      // Recapturing already costs on the square itself: the defender’s post has nothing to do with it.
+      if (recapture && legalMoves(after).some((move) => move.to === reply.to && move.captured && exchangeResult(after, move) > pieceValue(reply.captured!))) return null;
+      const gain = exchangeResult(after, blow);
+      const before = gainWithDefender(lure.after, blow);
+      if (gain < 1 || before === null || before >= gain || gain + (lure.captured ? pieceValue(lure.captured) : 0) - (reply.captured ? pieceValue(reply.captured) : 0) < 1) return null;
+    }
+    return { kind: recapture && lure.captured ? "overload" : "deflection", lure, reply, blow, mate, check: !recapture };
+  } catch {
+    return null;
+  }
+}
+
+function luredDefender(fen: string, line: string[]): Deflection | null {
   if (!line.length) return null;
   try {
     const chess = new Chess(fen);
@@ -121,16 +174,18 @@ export function deflectionTheme(kind: Deflection["kind"]): string {
 }
 
 /** The sentence, without a capital or full stop: `owner` says whose the defender is (“ton”, “son”, or “le” when we do not know who is reading). */
-export function deflectionText({ kind, lure, reply, blow, mate }: Deflection, owner: "ton" | "son" | "le"): string {
+export function deflectionText({ kind, lure, reply, blow, mate, check }: Deflection, owner: "ton" | "son" | "le"): string {
   if (getActiveLanguage() !== "fr") {
     const english = (type: string) => `${ENGLISH_OWNERS[owner]} ${ENGLISH_NAMES[type]}`;
     const cost = mate ? `${blow.to}, and it is mate` : `${english(blow.captured!)} ${blow.to}`;
     if (kind === "removal") return `defender removal: ${english(lure.captured!)} ${lure.to} no longer guards ${cost}`;
+    if (check) return `deflection: the check drives ${english(reply.piece)} ${reply.from} away from ${cost}`;
     return `${kind === "overload" ? "overload" : "deflection"}: ${english(reply.piece)} ${reply.from} cannot ${kind === "overload" ? "recapture" : `capture on ${reply.to}`} without letting go of ${cost}`;
   }
   const piece = (type: string) => `${type === "r" || type === "q" ? FEMININE[owner] : owner} ${PIECE_NAMES[type]}`;
   const loss = mate ? `${blow.to}, et c’est mat` : `${piece(blow.captured!)} ${blow.to}`;
   if (kind === "removal") return `élimination du défenseur : ${piece(lure.captured!)} ${lure.to} ne garde plus ${loss}`;
+  if (check) return `déviation : l’échec chasse ${piece(reply.piece)} ${reply.from}, qui lâche ${loss}`;
   const action = kind === "overload" ? "reprendre" : `prendre en ${reply.to}`;
   return `${kind === "overload" ? "surcharge" : "déviation"} : ${piece(reply.piece)} ${reply.from} ne peut pas ${action} sans lâcher ${loss}`;
 }

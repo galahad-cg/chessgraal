@@ -51,6 +51,20 @@ describe("surcharge et déviation", () => {
   });
 });
 
+describe("déviation par un échec", () => {
+  it("voit le roi chassé d'une case qu'il gardait", () => {
+    const found = lineDeflection("rn1q1bnr/pp2pkp1/2p3bp/8/6PP/2N2N2/PPPP1P2/R1BQK2R w KQ - 0 9", ["f3e5", "f7e8", "e5g6"]);
+    expect(deflectionText(found!, "son")).toBe("déviation : l’échec chasse son roi f7, qui lâche son fou g6");
+  });
+  it("voit le roi qui ne peut pas reprendre le leurre sans lâcher une pièce", () => {
+    const found = lineDeflection("8/7p/1p4p1/p2kp3/4n3/P3K2P/2PB2P1/8 w - - 2 45", ["c2c4", "d5c4", "e3e4"]);
+    expect(deflectionText(found!, "son")).toBe("déviation : son roi d5 ne peut pas prendre en c4 sans lâcher son cavalier e4");
+  });
+  it("n'appelle pas déviation une enfilade : le roi chassé n'a rien lâché, il masquait la tour", () => {
+    expect(lineDeflection("7r/2B3k1/2p3bp/1pn3p1/1P6/8/P4PPP/4R1K1 w - - 0 28", ["c7e5", "g7f7", "e5h8"])).toBeNull();
+  });
+});
+
 describe("élimination du défenseur", () => {
   const knight = "r2qkbnr/ppp1pppp/2n5/3pP3/6b1/5N2/PPPPBPPP/RNBQK2R b KQkq - 4 4";
   const mate = "2r1brk1/4qppp/4pn2/p2p2B1/1p5Q/2P5/P1B1NPP1/2R4K w - - 4 26";
