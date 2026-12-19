@@ -32,8 +32,22 @@ export function exchangeResult(position: Chess, move: LegalMove): number {
   return pieceValue(move.captured!) - lost;
 }
 
+/** The position where the defender still guards: after the lure, unless it checks (giving the move back would leave a king in check), then before it. */
+const unchecked = (lure: LegalMove) => (new Chess(lure.after).isCheck() ? lure.before : lure.after);
+
+/**
+ * What the blow earned while the defender stood at its post. After a checking lure, the move is given back to the attacker only when
+ * the checking piece itself strikes (the check then vanishes); otherwise the comparison is made before the lure, where a blow it made
+ * possible is unknown. Either way the piece must have been really defended: if it fell anyway, that is a double attack, not a deflection.
+ */
+function gainBeforeLure(lure: LegalMove, blow: LegalMove): number | null {
+  if (unchecked(lure) === lure.after) return gainWithDefender(lure.after, blow);
+  const before = blow.from === lure.to ? gainWithDefender(lure.after, blow) : gainWithDefender(lure.before, blow, true);
+  return before === null || before > 0 ? null : before;
+}
+
 /** What the same capture would earn if the defender had not moved: we give the move back to the attacker, without their move. */
-function gainWithDefender(lureAfter: string, blow: LegalMove): number | null {
+function gainWithDefender(lureAfter: string, blow: LegalMove, strict = false): number | null {
   try {
     const parts = lureAfter.split(" ");
     parts[1] = blow.color;
@@ -41,7 +55,8 @@ function gainWithDefender(lureAfter: string, blow: LegalMove): number | null {
     const position = new Chess(parts.join(" "));
     const same = legalMoves(position).find((move) => move.from === blow.from && move.to === blow.to);
     // Illegal before (a king may not take a guarded piece): the defender's departure is what makes the capture possible, it earned nothing until then.
-    return same?.captured ? exchangeResult(position, same) : 0;
+    if (!same) return strict && blow.piece !== "k" ? null : 0;
+    return same.captured ? exchangeResult(position, same) : 0;
   } catch {
     return null;
   }
@@ -52,7 +67,7 @@ function punishment(lure: LegalMove, reply: LegalMove, removal = false): { blow:
   const after = new Chess(reply.after);
   // Recapturing already costs on the square itself: the reason is there, the defender's post has nothing to do with it. Only a mate remains to be said.
   const costly = legalMoves(after).some((move) => move.to === reply.to && move.captured && exchangeResult(after, move) > pieceValue(reply.captured!));
-  const start = removal ? lure.before : lure.after;
+  const start = removal ? lure.before : unchecked(lure);
   const board = new Chess(start);
   const guardedBefore = (square: Square) => board.attackers(square, reply.color).includes((removal ? lure.to : reply.from) as Square);
   let best: { blow: LegalMove; mate: boolean; gain: number } | null = null;
@@ -66,7 +81,7 @@ function punishment(lure: LegalMove, reply: LegalMove, removal = false): { blow:
     const gain = exchangeResult(after, blow);
     // Another defender stays on the piece: it does not fall, and saying it is no longer guarded would be false.
     if (removal && gain < pieceValue(blow.captured)) continue;
-    const before = gainWithDefender(start, blow);
+    const before = removal ? gainWithDefender(start, blow) : gainBeforeLure(lure, blow);
     // The capture must become possible thanks to the defender's departure, and the combination must pay off, lure included.
     if (before === null || before >= gain || gain + (lure.captured ? pieceValue(lure.captured) : 0) - pieceValue(reply.captured!) < 1) continue;
     if (!best || gain > best.gain) best = { blow, mate, gain };
@@ -125,11 +140,12 @@ function chasedDefender(fen: string, line: string[]): Deflection | null {
     const mate = after.isCheckmate();
     after.undo();
     if (!mate) {
-      if (!blow.captured) return null;
+      // A recapture that only drops a pawn behind it is not worth naming the defender: the lesson lies elsewhere (the structure, the king).
+      if (!blow.captured || (recapture && pieceValue(blow.captured) < 3)) return null;
       // Recapturing already costs on the square itself: the defender’s post has nothing to do with it.
       if (recapture && legalMoves(after).some((move) => move.to === reply.to && move.captured && exchangeResult(after, move) > pieceValue(reply.captured!))) return null;
       const gain = exchangeResult(after, blow);
-      const before = gainWithDefender(lure.after, blow);
+      const before = gainBeforeLure(lure, blow);
       if (gain < 1 || before === null || before >= gain || gain + (lure.captured ? pieceValue(lure.captured) : 0) - (reply.captured ? pieceValue(reply.captured) : 0) < 1) return null;
     }
     return { kind: recapture && lure.captured ? "overload" : "deflection", lure, reply, blow, mate, check: !recapture };

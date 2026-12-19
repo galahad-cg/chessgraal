@@ -2,7 +2,7 @@
 import { Chess, type Move, type Square } from "chess.js";
 import { detectExtraMotifs } from "../tacticalExtra";
 import type { TacticThemeId } from "../tacticThemes";
-import { capturedDefender, deflectionText, exchangeResult, lineDeflection } from "../deflection";
+import { capturedDefender, deflectionText, exchangeResult, lineDeflection, type Deflection } from "../deflection";
 import { lineTrapped } from "../trappedPiece";
 import { firstMatingSquare, legalMoves } from "../legalMoves";
 import type { TacticalMotif } from "../types";
@@ -326,14 +326,19 @@ function pinsCheckAnswer(before: Chess, after: Chess, move: Move, blocker: Squar
   return !!capture && exchangeResult(new Chess(before.fen()), capture) > 0;
 }
 
-/** A removal of the defender further on in the line (after a check or a trade): a theme of the combination, not of its first move. */
-function laterRemoval(fen: string, line: string[]): boolean {
+/** A deflection, overload or removal further on in the line (after a check or a trade): a theme of the combination, not of its first move. */
+function laterDeflections(fen: string, line: string[]): Deflection["kind"][] {
+  const kinds: Deflection["kind"][] = [];
   const chess = new Chess(fen);
   for (let ply = 0; ply + 4 < Math.min(line.length, 7); ply += 2) {
-    if (!playUci(chess, line[ply]) || !playUci(chess, line[ply + 1])) return false;
-    if (capturedDefender(chess.fen(), line.slice(ply + 2))) return true;
+    if (!playUci(chess, line[ply]) || !playUci(chess, line[ply + 1])) break;
+    const rest = line.slice(ply + 2);
+    // Further on, only what the line itself plays counts: not a refutation it avoids.
+    const found = lineDeflection(chess.fen(), rest);
+    if (found && rest[1]?.startsWith(found.reply.from + found.reply.to) && rest[2]?.startsWith(found.blow.from + found.blow.to)) kinds.push(found.kind);
+    if (found?.kind !== "removal" && capturedDefender(chess.fen(), rest)) kinds.push("removal");
   }
-  return false;
+  return kinds;
 }
 
 /** Moves of the side on the move up to the mate, when the engine line ends with its mate; otherwise null. */
@@ -413,7 +418,7 @@ function walkCombination(fen: string, line: string[]): { themes: Set<TacticTheme
     }
     const deflection = lineDeflection(fen, line);
     if (deflection) themes.add(deflection.kind);
-    else if (laterRemoval(fen, line)) themes.add("removal");
+    else for (const kind of laterDeflections(fen, line)) themes.add(kind);
     if (lineTrapped(fen, line)) themes.add("trapped");
   } catch {
     // Unreadable line: we keep what we have seen so far.

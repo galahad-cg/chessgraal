@@ -114,6 +114,21 @@ describe("élimination du défenseur", () => {
   });
 });
 
+describe("déviation par un échec", () => {
+  it("lit le sacrifice avec échec : la tour qui prend ne garde plus la dame", () => {
+    const found = lineDeflection("4rr1k/1p4p1/p6p/3R4/P7/1P3P1P/1qQ3P1/2R4K b - - 3 28", ["e8e1", "c1e1", "b2c2"]);
+    expect(found?.kind).toBe("deflection");
+    expect(found && deflectionText(found, "son")).toBe("déviation : sa tour c1 ne peut pas prendre en e1 sans lâcher sa dame c2");
+  });
+  it("lit l’échec qui chasse le roi gardien, même quand la pièce qui donne échec frappe ensuite", () => {
+    const found = lineDeflection("8/7p/pB4p1/P2b4/2k1p2P/1rp1P1P1/4KP2/3R4 w - - 2 41", ["d1d4", "c4b5", "d4d5"]);
+    expect(found && deflectionText(found, "son")).toBe("déviation : l’échec chasse son roi c4, qui lâche son fou d5");
+  });
+  it("ne prend pas une fourchette pour une déviation : la dame tombait de toute façon", () => {
+    expect(lineDeflection("2kr3r/1ppqb3/p4pp1/7b/2NpP3/4BP1P/PPQ1K3/R6R w - - 0 21", ["c4b6", "c8b8", "b6d7"])).toBeNull();
+  });
+});
+
 describe("double échec", () => {
   const fenBefore = "4k3/8/8/8/8/8/4B3/4R1K1 w - - 0 1";
   it("donne le thème", () => {

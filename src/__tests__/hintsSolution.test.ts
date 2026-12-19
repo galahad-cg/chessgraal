@@ -110,6 +110,13 @@ describe("solutionExplanation : coup tranquille sans motif", () => {
   });
 });
 
+describe("solutionThemes : déviation plus loin dans la combinaison", () => {
+  it("voit la tour déviée de f7 dans le mat à l’étouffée", () => {
+    const line = ["f7h6", "g8h8", "d5g8", "f8g8", "h6f7"];
+    expect(solutionThemes("1r3rk1/5Npp/5p2/1p1Qp3/p2p4/P2n3P/1q3PPK/R1n2R2 w - - 2 31", "f7h6", line)).toContain("deflection");
+  });
+});
+
 describe("solutionThemes : clouage né dans la suite de la ligne", () => {
   const fen = "r2qk1nr/ppp2ppp/3p4/3Pn3/8/2N1P3/PPP3PP/R2QK1NR b KQkq - 0 8";
   it("Dh4+ n'est pas un clouage : g3 n'est pas forcé, Db4 ne clouerait le cavalier c3 qu'ensuite", () => {
