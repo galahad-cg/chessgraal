@@ -338,22 +338,24 @@ body.arrow-dragging [data-piece][style*="grabbing"] { opacity: 0 !important; }
 @media (max-width: 800px), (--phone-touch) { .training-session-progress { min-width:0; } }
 /* Iteration 10 — progress tracking and session history */
 .training-progress-card { padding:20px 22px; margin:0 0 18px; border:1px solid var(--app-border); border-radius:var(--app-radius-lg); background:var(--app-surface); }
-.training-goal-track { height:10px; overflow:hidden; background:var(--app-surface-2); border-radius: var(--radius-pill); }
-.training-goal-track i { display:block; height:100%; background:var(--app-green); border-radius: var(--radius-pill); transition:width .2s ease; }
-.training-progress-panel .training-week-streak { display:flex; flex-wrap:wrap; align-items:baseline; justify-content:space-between; gap:4px 12px; margin:0 0 12px; color:var(--c-text); line-height:1.2; }
-.training-week-streak b, .training-week-start { font-family:var(--font-display); font-size: var(--fs-2xl); font-weight:600; line-height:1.2; }
-.training-week-streak > span { color:var(--c-mut); }
-.training-week-streak b { color:var(--c-text); }
-.training-week-days { display:grid; grid-template-columns:repeat(7,minmax(0,1fr)); gap:4px; margin:0 0 12px; padding:0; list-style:none; color:var(--c-mut); font-size: var(--fs-s); }
-.training-week-days li { position:relative; display:grid; justify-items:center; gap:6px; }
-.training-week-dot { display:grid; place-items:center; width:30px; height:30px; border:2px solid var(--app-border); border-radius:50%; }
-.training-week-dot i { width:8px; height:8px; border-radius:50%; background:currentColor; }
-.training-week-days .is-ahead .training-week-dot { border-style:dashed; }
-.training-week-days .is-started .training-week-dot { border-color:var(--app-green); color:var(--app-green-text); }
-.training-week-days .is-reached .training-week-dot { border-color:var(--app-green); background:var(--app-green); color:var(--c-on-acc); }
-.training-week-days [aria-current] { color:var(--c-text); font-weight:700; }
-.training-week-days [aria-current] .training-week-dot { outline:2px solid var(--c-text); outline-offset:2px; }
-.training-progress-panel .training-week-foot { display:flex; flex-wrap:wrap; justify-content:space-between; gap:4px 12px; margin:0 0 8px; }
+/* The week, one design on every screen: discs linked between two practised days, today's ring filling with its goal, the streak as the title. It heads the hub on a large screen and fills a card in the phone's Progress tab. */
+.training-streak { display:grid; justify-items:center; min-width:0; }
+.training-streak-days { --disc:clamp(28px, 9vw, 34px); --link:clamp(4px, 2.6vw, 12px); display:flex; flex:none; justify-content:center; gap:var(--link); margin:0 0 8px; padding:0; list-style:none; color:var(--c-mut); font-size: var(--fs-s); font-weight:600; }
+.training-streak-days li { position:relative; display:grid; place-items:center; width:var(--disc); height:var(--disc); border-radius:50%; }
+.training-streak-days li.is-linked::before { content:""; position:absolute; top:50%; right:100%; width:var(--link); height:2px; margin-top:-1px; background:color-mix(in srgb, var(--app-green) 50%, transparent); }
+.training-streak-days li.is-started { background:color-mix(in srgb, var(--app-green) 20%, transparent); color:var(--app-green-text); }
+.training-streak-days li.is-reached { background:var(--app-green); color:var(--c-on-acc); }
+.training-streak-days li[aria-current] { color:var(--c-text); font-weight:700; }
+.training-streak-days li[aria-current]:not(.is-reached)::after { content:""; position:absolute; inset:0; border-radius:50%; background:conic-gradient(var(--app-green) var(--goal), var(--app-border) 0); -webkit-mask:radial-gradient(closest-side, transparent calc(100% - 3px), #000 calc(100% - 3px)); mask:radial-gradient(closest-side, transparent calc(100% - 3px), #000 calc(100% - 3px)); }
+.training-streak-days li.is-reached[aria-current] { color:var(--c-on-acc); outline:2px solid var(--app-green); outline-offset:2px; }
+.training-streak .training-streak-title { margin:12px 0 5px; color:var(--c-text); font-family:var(--font-display); font-size: var(--fs-2xl); font-weight:600; }
+/* The card's own paragraph rule (smaller text, margins) must not reach the streak line. */
+.training-streak .training-streak-line, .training-progress-panel .training-progress-card .training-streak-line { max-width:460px; margin:4px 0 0; color:color-mix(in srgb, var(--c-text) 75%, var(--c-mut)); font-size: var(--fs-m); line-height:1.6; text-align:center; text-wrap:balance; }
+/* Two short segments: one under the other on a phone, on one line with a dot between them where there is room. */
+.training-streak-line > span { display:block; }
+@media (--desktop) { .training-streak-line > span { display:inline; } .training-streak-line > span + span::before { content:" · "; } }
+.training-board-empty .training-streak { margin-bottom:16px; }
+.training-week-card { text-align:center; }
 /* Iteration 11 — the board and the analysis become the entry point. */
 @media (--desktop) {
   .app-shell:has(.review-layout) .review-layout {
@@ -959,15 +961,6 @@ body.arrow-dragging [data-piece][style*="grabbing"] { opacity: 0 !important; }
 .training-board-empty h2 { margin:12px 0 5px; color:var(--c-text); font-size: var(--fs-2xl); }
 .training-board-empty p { max-width:460px; margin:4px 0 16px; color:color-mix(in srgb, var(--c-text) 75%, var(--c-mut)); font-size: var(--fs-m); line-height:1.6; }
 .training-board-empty p.training-daily-line { margin-top:0; color:var(--c-text); font-weight:600; }
-/* Hub heading on a large screen: the week in discs, linked between two practised days; today's ring fills with its goal. */
-.training-streak-days { display:flex; flex:none; justify-content:center; gap:12px; margin:0 0 8px; padding:0; list-style:none; color:var(--c-mut); font-size: var(--fs-s); font-weight:600; }
-.training-streak-days li { position:relative; display:grid; place-items:center; width:34px; height:34px; border-radius:50%; }
-.training-streak-days li.is-linked::before { content:""; position:absolute; top:50%; right:100%; width:12px; height:2px; margin-top:-1px; background:color-mix(in srgb, var(--app-green) 50%, transparent); }
-.training-streak-days li.is-started { background:color-mix(in srgb, var(--app-green) 20%, transparent); color:var(--app-green-text); }
-.training-streak-days li.is-reached { background:var(--app-green); color:var(--c-on-acc); }
-.training-streak-days li[aria-current] { color:var(--c-text); font-weight:700; }
-.training-streak-days li[aria-current]:not(.is-reached)::after { content:""; position:absolute; inset:0; border-radius:50%; background:conic-gradient(var(--app-green) var(--goal), var(--app-border) 0); -webkit-mask:radial-gradient(closest-side, transparent calc(100% - 3px), #000 calc(100% - 3px)); mask:radial-gradient(closest-side, transparent calc(100% - 3px), #000 calc(100% - 3px)); }
-.training-streak-days li.is-reached[aria-current] { color:var(--c-on-acc); outline:2px solid var(--app-green); outline-offset:2px; }
 .settings-overlay { position:fixed; inset:0; z-index:60; display:flex; align-items:center; justify-content:center; padding:24px; background:rgba(8,10,12,.62); backdrop-filter:blur(3px); animation:coach-fade .18s ease-out; }
 .settings-overlay .game-settings-view { max-width:640px; max-height:100%; margin:0; padding:0; }
 .settings-overlay .settings-dialog-heading { display:flex; align-items:flex-start; justify-content:space-between; gap:12px; }
