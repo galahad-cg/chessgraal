@@ -1,7 +1,8 @@
 import { Chess, type Square } from "chess.js";
 import { getActiveLanguage } from "../i18n";
 import { lbl, localizedFields } from "../i18n/labels";
-import { opponentTurnFen, solutionThemes } from "./hints";
+import { endgameLesson } from "./endgameIdea";
+import { opponentTurnFen, replayLine, solutionThemes } from "./hints";
 import type { ReviewMove } from "./types";
 
 /** Tactical themes that can be recognised in an exercise's solution. */
@@ -133,8 +134,9 @@ export function themeLabel(move: ReviewMove, id: TacticThemeId): string {
 
 /** “To remember: …”, the idea of the first motif, to recognise the next one alone; `null` without a recognised motif. */
 export function motifLesson(move: ReviewMove): string | null {
-  const id = [...(move.puzzle ? [move.puzzle.theme] : []), ...exerciseThemes(move)][0];
-  const idea = id && id === move.puzzle?.theme ? puzzleIdea(id) : id ? TACTIC_THEMES.find((theme) => theme.id === id)?.idea : undefined;
+  const [id, tactic] = solvedThemes(move);
+  // “Endgame” says nothing of the move: its lesson is that of the idea played (opposition, rule of the square…).
+  const idea = id === "endgame" ? endgameLesson(replayLine(move.fenBefore, move.pv) ?? [], tactic ? puzzleIdea(tactic) : null) : id && id === move.puzzle?.theme ? puzzleIdea(id) : id ? TACTIC_THEMES.find((theme) => theme.id === id)?.idea : undefined;
   return idea ? `${getActiveLanguage() === "fr" ? "À retenir :" : "Key point:"} ${idea}` : null;
 }
 
