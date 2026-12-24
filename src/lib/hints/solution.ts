@@ -4,6 +4,7 @@ import { detectExtraMotifs } from "../tacticalExtra";
 import type { TacticThemeId } from "../tacticThemes";
 import { capturedDefender, deflectionText, exchangeResult, guardLeft, guardTaken, lineDeflection, lineDiscovery, lineDoubleCheck, lineFork, lineIntermezzo, lineSkewer, type Deflection } from "../deflection";
 import { lineTrapped } from "../trappedPiece";
+import { ENDGAME_PIECES, endgameIdea, kingErrand, passedPawnPush } from "../endgameIdea";
 import { firstMatingSquare, legalMoves } from "../legalMoves";
 import type { TacticalMotif } from "../types";
 import { afterMoves, definite, describePiece, feminine, finding, type Finding, inFrench, KING_WEIGHT, L, materialOf, materialPoints, MAX_LINE_PLIES, parseUci, PIECE_ARTICLES, PIECE_NAMES, PIECE_POSSESSIVES, PIECE_VALUES, pick, piecesAlongRay, playUci, quietLines, replayLine, SLIDER_DIRECTIONS, SQUARES, theirs, withTurn } from "./core";
@@ -369,8 +370,16 @@ export function solutionExplanation(fen: string, bestUci: string, pv?: string[],
       const when = queening.moves > 1 ? L(`${queening.moves} coups plus tard,`, `${queening.moves} moves later,`) : then;
       findings.push(finding("tactic", L(`${when} ${queening.san}, promotion du pion`, `${when} ${queening.san}, promoting the pawn`), 12));
     }
+    const idea = pv?.[0] === bestUci ? endgameIdea(replayLine(fen, motif) ?? []) : null;
+    if (idea) findings.push(finding("tactic", idea, 15));
     // Nothing else explains the move: a king with no pawn left to hide behind is driven by one check after another.
-    if (pv?.[0] === bestUci && !findings.length && checksOnBareKing(fen, motif) >= 2) {
+    const checks = pv?.[0] === bestUci && !findings.length ? checksOnBareKing(fen, motif) : 0;
+    if (checks >= 2 && fen.split(" ")[0].replace(/[^nbrq]/gi, "").length <= 2) {
+      // An active king is no weakness in a bare endgame: only what the checks lead to is worth saying.
+      const next = replayLine(fen, motif)?.[checks * 2];
+      const prize = next?.captured && next.captured !== "p" ? L(`, puis ${next.san} prend ${definite(next.captured)} ${PIECE_NAMES[next.captured]}`, `, then ${next.san} takes the ${PIECE_NAMES[next.captured]}`) : next?.captured ? L(`, puis ${next.san} prend un pion`, `, then ${next.san} takes a pawn`) : "";
+      findings.push(finding("tactic", L(`les échecs s’enchaînent${prize}`, `the checks keep coming${prize}`), 16));
+    } else if (checks >= 2) {
       findings.push(finding("tactic", L("son roi exposé n’a plus de pion pour s’abriter, et les échecs s’enchaînent", "their exposed king has no pawn left to shelter it, and the checks keep coming"), 16));
     }
     const swing = pv && pv[0] === bestUci ? firstMoverGain(fen, pv) : null;
@@ -393,7 +402,7 @@ export function solutionExplanation(fen: string, bestUci: string, pv?: string[],
     // Out of check by a quiet move: that comes first, whatever the move also threatens or wins.
     const parried = before.isCheck() && !move.captured && !move.promotion && !check && kept.length > 0 && !/échec|check/.test(joined) ? L(" pour parer l’échec", " to parry the check") : "";
     // A capture (or promotion) followed by a reason that starts with a verb: “Nxe5 to capture a pawn and puts his knight to safety”, no colon.
-    const VERB_START = inFrench() ? /^(met|menace|pare|attaque(?! à la découverte)) / : /^(moves|threatens|parries|attacks) /;
+    const VERB_START = inFrench() ? /^(met|menace|pare|passe|prend|obtient|entre|pousse|attaque(?! à la découverte)) / : /^(moves|threatens|parries|takes|gets|enters|pushes|attacks) /;
     const joinsWithAnd = Boolean(captured || promotion || parried) && kept.length > 0 && kept.every((reason) => VERB_START.test(reason));
     return `${move.san}${captured}${promotion}${parried}${joinsWithAnd ? L(" et ", " and ") : colon}${shown}.`;
   } catch {
@@ -1056,7 +1065,7 @@ function quietPurpose(after: Chess, move: Move): string | null {
   const openFile = [..."12345678"].every((rank) => after.get(`${move.to[0]}${rank}` as Square)?.type !== "p");
   if (move.piece === "r" && move.from[0] !== move.to[0] && openFile) return L("prend la colonne ouverte", "takes the open file");
   if (move.promotion || after.isCheck()) return null;
-  if (move.piece === "p" && passedPawns(after.fen(), move.color).includes(move.to)) return L("pousse le pion passé", "pushes the passed pawn");
+  if (move.piece === "p" && passedPawns(after.fen(), move.color).includes(move.to)) return passedPawnPush(move);
   const foe = move.color === "w" ? "b" : "w";
   const own = (square: string, type: string) => { const piece = after.get(square as Square); return piece?.color === move.color && piece.type === type; };
   const covered = after.attackers(move.to, move.color);
@@ -1106,6 +1115,8 @@ function quietPurpose(after: Chess, move: Move): string | null {
   if (move.piece === "k") {
     const fromCentre = (square: string) => Math.max(Math.abs(FILES.indexOf(square[0]) - 3.5), Math.abs(Number(square[1]) - 4.5));
     // In the endgame only: with pieces on the board, a king that advances exposes itself.
+    const errand = kingErrand(move);
+    if (errand) return errand;
     const endgame = [...pieces("w"), ...pieces("b")].filter(({ type }) => type !== "p").length <= ENDGAME_PIECES;
     const queens = SQUARES.some((square) => after.get(square)?.type === "q");
     return endgame && !queens && fromCentre(move.to) < fromCentre(move.from) ? L("active le roi", "activates the king") : null;
@@ -1122,5 +1133,4 @@ function quietPurpose(after: Chess, move: Move): string | null {
 /** Number of squares gained or removed from which a piece's mobility deserves to be cited. */
 const MOBILITY_STEP = 3;
 
-/** Pieces (excluding kings and pawns) remaining from which a king can advance safely. */
-const ENDGAME_PIECES = 4;
+

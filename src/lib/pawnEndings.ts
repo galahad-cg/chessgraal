@@ -1,5 +1,5 @@
 import { Chess, type Color, type Square } from "chess.js";
-import { passedPawns } from "./hints";
+import { passedPawns } from "./hints/line";
 
 /**
  * Two landmarks of king and pawn endgames: the opposition and the rule of the square. They are read from the position before
@@ -11,7 +11,7 @@ export const rankOf = (square: string) => Number(square[1]);
 const distance = (a: string, b: string) => Math.max(Math.abs(fileOf(a) - fileOf(b)), Math.abs(rankOf(a) - rankOf(b)));
 
 /** Only kings and pawns, with at least one pawn. */
-const isPawnEnding = (chess: Chess) => {
+export const isPawnEnding = (chess: Chess) => {
   const pieces = chess.board().flat().filter((square): square is NonNullable<typeof square> => Boolean(square));
   return pieces.every(({ type }) => type === "p" || type === "k") && pieces.some(({ type }) => type === "p");
 };
@@ -65,6 +65,14 @@ function pathClear(chess: Chess, pawn: Square, color: Color) {
  */
 const catches = (king: Square, pawn: Square, color: Color, kingToMove: boolean) =>
   distance(king, promotionSquare(pawn, color)) <= stepsToPromote(pawn, color) + (kingToMove ? 1 : 0);
+
+/** The passed pawn of `color` that the opposing king can no longer catch, in a pawn endgame; null otherwise. */
+export function outrunPawn(chess: Chess, color: Color): Square | null {
+  const enemy: Color = color === "w" ? "b" : "w";
+  const king = kingOf(chess, enemy);
+  if (!king || !isPawnEnding(chess)) return null;
+  return passedPawns(chess.fen(), color).find((pawn) => pathClear(chess, pawn, color) && !catches(king, pawn, color, chess.turn() === enemy)) ?? null;
+}
 
 export type SquareRule = { kind: "outrun" | "enter"; pawn: Square };
 
