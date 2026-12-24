@@ -69,3 +69,15 @@ describe("themeIsNews", () => {
     expect(themeIsNews("exercice 4", "blunders")).toBe(true);
   });
 });
+
+describe("solutionSentence : le verbe garde son sujet", () => {
+  it("commence une phrase pour le gain, et ne dit pas “tu gagnes … et met”", () => {
+    expect(solutionSentence("Kxd5 pour échanger : passe en finale de pions, avec un pion de plus ; après sa réponse, tu gagnes 5 points de matériel."))
+      .toBe("Kxd5 pour échanger. Il passe en finale de pions, avec un pion de plus. Après sa réponse, tu gagnes 5 points de matériel.");
+    expect(solutionSentence("De5+ : en 3 coups, tu gagnes 4 points de matériel ; met ton pion d4 à l'abri."))
+      .toBe("De5+. En 3 coups, tu gagnes 4 points de matériel. Il met ton pion d4 à l'abri.");
+  });
+  it("ne prend pas “double échec” pour un verbe", () => {
+    expect(solutionSentence("Nf6+ : double échec du cavalier et de la dame.")).toBe("Nf6+. Double échec du cavalier et de la dame.");
+  });
+});

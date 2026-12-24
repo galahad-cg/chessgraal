@@ -63,7 +63,8 @@ function trueTheme(pieces: number, detected: TacticThemeId[]): TacticThemeId | n
   // A mate theme would promise a mate that these solutions only threaten.
   const known = detected.filter((id) => !["mate", "back-rank", "smothered"].includes(id));
   const tactic = known.find((id) => id !== "hanging" && id !== "promotion");
-  if (tactic) return tactic;
+  // Lichess has no overload theme: too few puzzles would carry it to make a session.
+  if (tactic) return tactic === "overload" ? "deflection" : tactic;
   if (pieces <= ENDGAME_PIECES) return "endgame";
   return known[0] ?? null;
 }
@@ -109,6 +110,12 @@ describe("coup défensif", () => {
   it("range une course de pions parmi les finales", () => {
     expect(defensivePuzzleTheme("8/p7/1p6/1r5R/1k4K1/7P/8/8 w - - 0 75", "h5b5", [])).toBe("endgame");
   });
+});
+
+it("chaque thème de la liste a de quoi remplir plusieurs séances", () => {
+  const counts = new Map<string, number>();
+  for (const row of data as Row[]) counts.set(row[4], (counts.get(row[4]) ?? 0) + 1);
+  expect([...counts].filter(([, count]) => count < 40)).toEqual([]);
 });
 
 describe("roi exposé", () => {
