@@ -424,7 +424,7 @@ export const fr = {
   "dx.summary": "{games} partie(s) analysée(s), {moves} coup(s). Calculs Chessgraal indicatifs, à confirmer en rejouant les positions.",
   "dx.noGames": "Aucune partie analysée n'est attribuée à ce joueur.",
   "dx.insufficient": "Données insuffisantes pour conclure",
-  "dx.protocol": "Protocole de diagnostic :",
+  "dx.protocol": "Voir le protocole de diagnostic",
   "dx.provisional": "Observations provisoires (à confirmer)",
   "dx.noWeakness": "Aucune faiblesse n'apparaît dans les coups analysés pour l'instant. Cela ne prouve pas l'absence de lacunes : continue d'analyser tes parties.",
   "rep.title": "Mon répertoire",

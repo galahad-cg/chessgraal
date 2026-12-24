@@ -86,8 +86,14 @@ export default function DiagnosticPanel({ diagnosis, busy, openingCost = null, t
       {!reliable && (
         <section className="dx-notice" role="note">
           <strong>{t("dx.insufficient")}</strong>
-          <p>{t("dx.protocol")}</p>
-          <ol>{diagnosis.protocol.map((step) => <li key={step}>{step}</li>)}</ol>
+          {/* The first step says why there is not enough data; the how-to steps stay folded so the figures below are not pushed off screen. */}
+          <p>{diagnosis.protocol[0]}</p>
+          {diagnosis.protocol.length > 1 && (
+            <details>
+              <summary>{t("dx.protocol")}</summary>
+              <ol start={2}>{diagnosis.protocol.slice(1).map((step) => <li key={step}>{step}</li>)}</ol>
+            </details>
+          )}
         </section>
       )}
 

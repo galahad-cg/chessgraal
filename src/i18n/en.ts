@@ -423,7 +423,7 @@ export const en: Record<MessageKey, string> = {
   "dx.summary": "{games} analysed game(s), {moves} move(s). Chessgraal’s figures are indicative: confirm them by replaying the positions.",
   "dx.noGames": "No analysed game is attributed to this player.",
   "dx.insufficient": "Not enough data to conclude",
-  "dx.protocol": "Diagnosis protocol:",
+  "dx.protocol": "See the diagnosis protocol",
   "dx.provisional": "Provisional observations (to be confirmed)",
   "dx.noWeakness": "No weakness shows up in the analysed moves so far. That does not prove there are no gaps: keep analysing your games.",
   "rep.title": "My repertoire",

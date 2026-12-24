@@ -7,8 +7,11 @@
 .dx-notice { padding: 12px; border: 1px solid var(--c-line2); border-radius: var(--app-radius-md, 10px); background: var(--c-surf2); color: var(--c-text2); font-size: var(--fs-s); line-height: 1.55; }
 .dx-notice strong { display: block; margin-bottom: 4px; color: var(--c-strong); font-size: var(--fs-s); }
 .dx-notice ol { margin: 6px 0 0; padding-left: 18px; display: grid; gap: 4px; }
+.dx-notice details { margin-top: 6px; }
+.dx-notice summary { display: flex; align-items: center; min-height: 44px; margin: -6px 0; color: var(--c-acc-text); font-weight: 600; cursor: pointer; }
+.dx-notice summary:focus-visible { outline: 2px solid var(--c-acc); outline-offset: 2px; border-radius: 4px; }
 .dx-weakness { padding: 12px; border: 1px solid var(--app-border, var(--c-line)); border-radius: var(--app-radius-md, 10px); background: var(--app-surface-2, var(--c-surf2)); }
-.dx-chip { padding: 2px 8px; border-radius: var(--radius-pill); font-size: var(--fs-s); font-weight: 700; }
+.dx-chip { flex: none; padding: 2px 8px; border-radius: var(--radius-pill); font-size: var(--fs-s); font-weight: 700; white-space: nowrap; }
 .dx-chip.is-recurrent { background: var(--c-danger-bg); color: var(--c-danger-text); }
 .dx-chip.is-watch { background: var(--c-line); color: var(--c-text2); }
 .dx-summary { color: var(--c-text2); font-size: var(--fs-s); line-height: 1.5; }
