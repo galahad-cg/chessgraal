@@ -632,7 +632,7 @@ function TrainingCenter({ active = true, sessionRequest = null, onOpenGame, onBa
     const actions = <>
       {resumeRow("games")}
       {/* Resuming replaces “Mes erreurs”: both would launch the same queue. */}
-      {!resuming && items.length > 0 && <div className="training-home-actions">
+      {!resuming && items.length > 0 && <div className="training-home-actions is-main">
         <button type="button" className="primary-button" onClick={startSessionAfterPaint} disabled={sessionActive} aria-busy={starting}>{starting ? <span className="button-spinner" aria-hidden="true" /> : <Play size={16} aria-hidden="true" />}{t("training.start", { count: Math.min(items.length, 10) })}</button>
       </div>}
       <div className="training-focus-sessions">
