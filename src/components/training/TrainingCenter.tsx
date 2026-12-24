@@ -524,7 +524,7 @@ function TrainingCenter({ active = true, sessionRequest = null, onOpenGame, onBa
     } else if (shownTab === "finales") {
       tabContent = <EndgameTrainer busy={sessionActive} onStart={(moves) => launchBankSession(moves, "endgame")} resume={panelResume("endgame")} />;
     } else if (shownTab === "repertoire") {
-      tabContent = <RepertoireTrainer lines={repertoireLines} busy={sessionActive} onStart={(moves) => launchBankSession(moves, "repertoire")} withSession={mobile} />;
+      tabContent = <RepertoireTrainer lines={repertoireLines} busy={sessionActive} onStart={(moves) => launchBankSession(moves, "repertoire")} withSession={mobile} noPlayer={!followedPlayer} />;
     } else if (shownTab === "openings") {
       tabContent = <OpeningLearner stage={calcStage} busy={Boolean(activeMove)} focus={learnFocus} autoStart={autoStart && autoStart !== "traps" ? autoStart : null} onStarted={autoStarted} onBack={setTrainerBack} onRunChange={setLearningRun} />;
     } else if (shownTab === "traps") {

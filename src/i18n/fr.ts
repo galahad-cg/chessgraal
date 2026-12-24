@@ -429,6 +429,7 @@ export const fr = {
   "dx.noWeakness": "Aucune faiblesse n'apparaît dans les coups analysés pour l'instant. Cela ne prouve pas l'absence de lacunes : continue d'analyser tes parties.",
   "rep.title": "Mon répertoire",
   "rep.intro": "Les positions d’ouverture que tu as rencontrées dans au moins {n} de tes parties analysées : retrouve de mémoire le coup que tu y joues, puis la suite de la ligne. Seuls tes bons coups sont rejoués : les positions où ton coup habituel perd nettement d’après Stockfish sont écartées (travaille-les dans les Ouvertures).",
+  "rep.noPlayer": "Renseigne ton pseudo dans les Réglages : le répertoire se construit à partir de tes coups.",
   "rep.empty": "Aucune position récurrente pour l’instant. Analyse plusieurs parties avec la même ouverture : le répertoire se construit à partir de tes coups.",
   "rep.positions": "Positions",
   "rep.solid": "Acquises",

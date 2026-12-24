@@ -428,6 +428,7 @@ export const en: Record<MessageKey, string> = {
   "dx.noWeakness": "No weakness shows up in the analysed moves so far. That does not prove there are no gaps: keep analysing your games.",
   "rep.title": "My repertoire",
   "rep.intro": "The opening positions you have met in at least {n} of your analysed games: recall from memory the move you play there, then the rest of the line. Only your good moves are replayed: positions where your usual move clearly loses according to Stockfish are left out (work on them in Openings).",
+  "rep.noPlayer": "Enter your username in Settings: the repertoire is built from your own moves.",
   "rep.empty": "No recurring position yet. Analyse several games with the same opening: the repertoire is built from your moves.",
   "rep.positions": "Positions",
   "rep.solid": "Learned",
