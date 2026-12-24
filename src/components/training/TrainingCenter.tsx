@@ -651,7 +651,8 @@ function TrainingCenter({ active = true, sessionRequest = null, onOpenGame, onBa
   /** Problem of the day and Time trial: in the “Ateliers” hub, and on a phone in the Problems panel. */
   const dailyButton = (primary = false) => <DailyPuzzleButton primary={primary} daily={dailyPuzzle} busy={sessionActive} onLaunch={(move) => launchBankSession([move], "puzzle", true)} />;
   const rushButton = () => <PuzzleRushButton busy={sessionActive} onStart={() => { selectTab("puzzles"); setTimedRun(true); }} />;
-  const dailyRushButtons = () => <>{dailyButton()}{rushButton()}</>;
+  // Same order as the large-screen card (rush, then daily problem).
+  const dailyRushButtons = () => <>{rushButton()}{dailyButton()}</>;
   const puzzleMoves = (bank = puzzleBank) => bank ? pickPuzzles(bank, loadPuzzleState(), { missed: missedSignals(loadThreatReading().log) }).flatMap((puzzle) => puzzleToMove(puzzle) ?? []) : [];
   const endgameMoves = () => endgameBank ? pickEndgames(endgameBank, loadEndgameState(), { family: null }).flatMap((drill) => endgameToMove(drill) ?? []) : [];
   /** “My favourites” (the favourite openings and traps): launched from the hub, offered only when there are favourites. */
