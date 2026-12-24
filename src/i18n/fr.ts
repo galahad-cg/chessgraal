@@ -192,7 +192,8 @@ export const fr = {
   "spotlight.training": "Puis entraîne-toi sur tes erreurs",
   "spotlight.next": "Avance coup par coup",
   "library.trySampleTitle": "Analyse une partie célèbre et te propose des exercices tirés de ses erreurs, sans rien importer",
-  "library.noneFound": "Aucune partie trouvée",
+  "library.allAnalyzed": "Toutes tes parties sont analysées",
+  "library.noneFound":"Aucune partie trouvée",
   "library.noneFoundHint": "Essaie de modifier ta recherche ou tes filtres.",
   "library.resetFilters": "Réinitialiser les filtres",
 

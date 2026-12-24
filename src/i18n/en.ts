@@ -191,7 +191,8 @@ export const en: Record<MessageKey, string> = {
   "spotlight.training": "Then train on your mistakes",
   "spotlight.next": "Step through the game",
   "library.trySampleTitle": "Analyses a famous game and offers exercises drawn from its mistakes, nothing to import",
-  "library.noneFound": "No games found",
+  "library.allAnalyzed": "All your games are analysed",
+  "library.noneFound":"No games found",
   "library.noneFoundHint": "Try changing your search or filters.",
   "library.resetFilters": "Reset filters",
 
