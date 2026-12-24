@@ -2,7 +2,7 @@
 import { Chess, type Move, type Square } from "chess.js";
 import { detectExtraMotifs } from "../tacticalExtra";
 import type { TacticThemeId } from "../tacticThemes";
-import { capturedDefender, deflectionText, exchangeResult, guardLeft, guardTaken, lineDeflection, lineFork, lineIntermezzo, lineSkewer, type Deflection } from "../deflection";
+import { capturedDefender, deflectionText, exchangeResult, guardLeft, guardTaken, lineDeflection, lineDoubleCheck, lineFork, lineIntermezzo, lineSkewer, type Deflection } from "../deflection";
 import { lineTrapped } from "../trappedPiece";
 import { firstMatingSquare, legalMoves } from "../legalMoves";
 import type { TacticalMotif } from "../types";
@@ -160,8 +160,9 @@ export function solutionExplanation(fen: string, bestUci: string, pv?: string[],
     const mateIn = pv?.[0] === bestUci ? lineMate(fen, pv) : null;
     if (mateIn) {
       const said = pinFinding ? [...findings, pinFinding] : findings;
-      const corridor = finalMate(fen, pv!)?.includes("back-rank") ? L(" (mat du couloir)", " (back-rank mate)") : "";
-      return `${move.san} ${L("force le mat en", "forces mate in")} ${mateIn}${corridor}${said.length ? `${colon}${said.map((item) => item.text).join(" ; ")}` : ""}.`;
+      const kinds = finalMate(fen, pv!) ?? [];
+      const kind = kinds.includes("back-rank") ? L(" (mat du couloir)", " (back-rank mate)") : kinds.includes("smothered") ? L(" (mat étouffé)", " (smothered mate)") : "";
+      return `${move.san} ${L("force le mat en", "forces mate in")} ${mateIn}${kind}${said.length ? `${colon}${said.map((item) => item.text).join(" ; ")}` : ""}.`;
     }
     // Defensive move: the opponent was mating on the next move, they no longer can (a check only delays the threat).
     const mateThreat = before.isCheck() || chess.isCheck() ? null : mateThreatSquare(fen, me);
@@ -290,6 +291,30 @@ export function solutionExplanation(fen: string, bestUci: string, pv?: string[],
     if (lureToo || intermezzo?.unnamed && (attraction || findings.some(({ text }) => /découverte|discovered/.test(text)) || [deflection?.blow.to, left?.deflection.blow.to, forkTold?.cashed].includes(intermezzo.square))) {
       const at = findings.findIndex(({ text }) => PUT_OFF.test(text) || (lureToo && /, (coup intermédiaire|intermediate move)/.test(text)));
       if (at >= 0) findings.splice(at, 1);
+    }
+    // A double check is why neither piece can be taken: said with the fork or the lure it goes with, otherwise before the capture made on the way.
+    const double = pv?.[0] === bestUci ? lineDoubleCheck(fen, pv) : null;
+    if (double) {
+      const DOUBLE = /^(double échec|double check)/;
+      const { san } = double.move;
+      const forking = double.ply ? undefined : findings.find(({ text }) => /^(fourchette|fork) /.test(text));
+      const host = forking ?? (double.ply ? findings.find(({ text }) => text.includes(` ${san}`)) : undefined);
+      const own = double.ply ? -1 : findings.findIndex(({ text }) => DOUBLE.test(text));
+      if (host) {
+        host.text += L(", avec double échec", ", with a double check");
+        if (own >= 0) findings.splice(own, 1);
+      } else if (own >= 0) {
+        for (const item of findings) if (item.kind === "capture") item.weight = Math.min(item.weight, 100);
+        findings[own].weight = 120;
+      } else if (double.ply && double.ply <= 4) {
+        // The capture put off is the double check itself: told once.
+        const same = intermezzo?.unnamed && intermezzo.square === double.move.to ? findings.findIndex(({ text }) => PUT_OFF.test(text)) : -1;
+        if (same >= 0) findings.splice(same, 1);
+        // An earlier move of the line keeps its place before this one.
+        const earlier = findings.filter(({ text }) => /^(ensuite|then) /.test(text)).map(({ weight }) => weight - 0.5);
+        const then = findings.some(({ text }) => text.includes("ensuite")) ? L("puis", "then") : L("ensuite", "then");
+        findings.push(finding("tactic", L(`${then} ${san}, double échec : seul le roi peut bouger`, `${then} ${san}, double check: only the king can move`), Math.min(14, ...earlier)));
+      }
     }
     const swing = pv && pv[0] === bestUci ? firstMoverGain(fen, pv) : null;
     const gain = swing ? `${afterMoves(swing.moves, fen, L("après sa réponse", "after their reply"))}, ${L("tu gagnes", "you win")} ${materialPoints(swing.gain)}` : null;
@@ -867,6 +892,7 @@ function walkCombination(fen: string, line: string[], exchangeSquare: string | n
     if (guardTaken(fen, line)) themes.add("removal");
     if (lineSkewer(fen, line)) themes.add("skewer");
     if (lineFork(fen, line)) themes.add("fork");
+    if (lineDoubleCheck(fen, line)) themes.add("double-check");
     if (lineTrapped(fen, line)) themes.add("trapped");
     if (lineDiscovered(fen, line)) themes.add("discovered");
     if (linePin(fen, line) || heldPin(fen, line)) themes.add("pin");

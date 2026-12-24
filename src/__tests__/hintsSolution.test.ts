@@ -304,6 +304,24 @@ describe("solutionExplanation : fourchette selon la règle de Lichess", () => {
   });
 });
 
+describe("solutionExplanation : double échec selon la règle de Lichess", () => {
+  it("le voit et le dit plus loin dans la ligne", () => {
+    const fen = "rn1q1b1r/3p1k1p/p3b1p1/1pp5/5Pn1/2N1B1N1/PPP3PP/R2Q1RK1 w - - 0 13";
+    const line = ["f4f5", "d8h4", "f5e6"];
+    expect(solutionThemes(fen, "f4f5", line)).toContain("double-check");
+    expect(solutionExplanation(fen, "f4f5", line)).toContain("ensuite fxe6+, double échec : seul le roi peut bouger");
+  });
+  it("le dit avec la fourchette qu'il rend imparable", () => {
+    const fen = "4k3/8/8/1q6/4N3/8/8/K3R3 w - - 0 1";
+    const text = solutionExplanation(fen, "e4d6", ["e4d6", "e8d7", "d6b5"]);
+    expect(text).toContain("fourchette du cavalier, qui attaque son roi et sa dame b5, avec double échec");
+    expect(text).not.toContain("seul le roi peut bouger");
+  });
+  it("nomme le mat étouffé qui finit la ligne", () => {
+    expect(solutionExplanation("5rk1/5Npp/8/8/2Q5/8/8/6K1 w - - 0 1", "f7h6", ["f7h6", "g8h8", "c4g8", "f8g8", "h6f7"])).toBe("Nh6+ force le mat en 3 (mat étouffé).");
+  });
+});
+
 describe("solutionExplanation : mat du couloir", () => {
   it("le voit au bout d'un mat en 4, sans parler de coup intermédiaire", () => {
     const fen = "5rk1/p5pp/2p2q2/Q1p5/2P1R3/1B6/PP1r1PPP/R2N2K1 b - - 1 26";

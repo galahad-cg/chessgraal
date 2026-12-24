@@ -218,6 +218,17 @@ export function lineSkewer(fen: string, line: string[]): { aim: LegalMove | null
   return null;
 }
 
+/** The first double check the side on the move gives in the line, with its half-move; null without one. */
+export function lineDoubleCheck(fen: string, line: string[]): { move: LegalMove; ply: number } | null {
+  const steps = lineSteps(fen, line);
+  for (let ply = 0; ply < steps.length; ply += 2) {
+    const board = new Chess(steps[ply].after);
+    const king = board.findPiece({ type: "k", color: board.turn() })[0];
+    if (king && board.attackers(king, steps[ply].color).length > 1) return { move: steps[ply], ply };
+  }
+  return null;
+}
+
 /**
  * Lichess's intermediate move: the opponent has just captured on a square, taking back at once was legal, but another move is slipped in
  * first and the same capture follows. The reply in between must not be made by a guard of that square (that would be a deflection).
