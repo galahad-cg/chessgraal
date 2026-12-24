@@ -49,7 +49,6 @@
 .library-record-bar i { flex: 0 0 0; min-width: 0; background: var(--c-line2); }
 .library-record-bar i.is-win { background: var(--lib-win); }
 .library-record-bar i.is-loss { background: var(--lib-loss); }
-.library-record-bar i.is-accent { background: var(--c-acc); }
 
 .library-form { display: flex; gap: 3px; align-items: stretch; height: 26px; min-width: 0; margin-top: 2px; overflow: hidden; }
 .library-form i { flex: 1 1 0; min-width: 3px; max-width: 12px; border-radius: var(--app-radius-xs); background: var(--c-line2); }
@@ -277,11 +276,7 @@
   /* The dots say “the last games” by themselves (their label for screen readers keeps the count): the card gives its height back. */
   .library-stat-sub { display: none; }
   .library-summary > .library-stat:only-child { grid-column: 1 / -1; }
-  /* Record and form stacked on the left, the analysed count (taller, with its button) on the right: three cards in two rows of height, not three. */
-  .library-summary > .library-stat:nth-child(1):nth-last-child(3) { grid-column: 1; grid-row: 1; }
-  .library-summary > .library-stat:nth-child(2):nth-last-child(2) { grid-column: 1; grid-row: 2; gap: 6px; }
-  .library-summary > .library-stat:nth-child(2):nth-last-child(2) .library-form { height: 14px; margin-top: 0; }
-  .library-summary > .library-stat.is-analyzed:nth-child(3) { grid-column: 2; grid-row: 1 / span 2; }
+  .library-summary > .library-analyze-all.library-import-button { grid-column: 1 / -1; justify-self: stretch; margin: 0; min-height: 44px; }
   .library-toolbar { gap: 6px; padding-bottom: 8px; }
   .library-segmented { width: 100%; }
   /* The number goes under the label: 4 tabs with 3 digits fit without overflowing. */
@@ -393,7 +388,12 @@
   background: linear-gradient(180deg, color-mix(in srgb, var(--c-acc-soft) 88%, white), var(--c-acc-soft));
   box-shadow: 0 1px 0 color-mix(in srgb, white 7%, transparent) inset;
 }
-.library-analyze-all { justify-content: center; margin-top: 4px; white-space: nowrap; }
+.library-analyze-all { align-self: end; justify-content: center; white-space: nowrap; }
+.library-stat + .library-analyze-all { margin-left: 24px; }
+/* Nothing but the button to show: it shares the row of Fetch and Import instead of taking one of its own. */
+@media (min-width: 561px) {
+  .library-summary:has(> .library-analyze-all:only-child) { display: flex; flex: 1 1 0; order: 0; min-width: max-content; }
+}
 .library-analyze-all:disabled { opacity: .55; cursor: default; }
 .library-import-button:hover:not(:disabled) { background: linear-gradient(180deg, color-mix(in srgb, var(--c-acc-soft2) 88%, white), var(--c-acc-soft2)); }
 .library-card { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }

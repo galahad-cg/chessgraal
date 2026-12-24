@@ -10,22 +10,18 @@ export const recordText = ({ win, loss, draw }: Record3) => {
   return `${win} ${letter.win} · ${loss} ${letter.loss} · ${draw} ${letter.draw}`;
 };
 
-/** Header banner: overall record, recent form and, while games wait for analysis, how many are done. */
+/** Header banner: overall record, recent form and, while games wait for analysis, the button that analyses them. */
 export default function LibrarySummary({
-  games,
   playedGames,
   recentForm,
-  analyzedCount,
   summaryOf,
   pendingCount,
   analysisBusy,
   onAnalyzeAll,
 }: {
-  games: LibraryGame[];
   /** Games in which the tracked player played. */
   playedGames: LibraryGame[];
   recentForm: LibraryGame[];
-  analyzedCount: number;
   summaryOf: (game: LibraryGame) => GameSummary;
   /** Games not analysed yet. */
   pendingCount: number;
@@ -37,7 +33,6 @@ export default function LibrarySummary({
   const n = (value: number) => formatCount(value, language);
   const letter = recordLetters();
   const overall = recordOf(playedGames.map((game) => summaryOf(game).outcome));
-  // Once every game is analysed the count only repeats the “Analysed” filter below.
   if (!playedGames.length && !pendingCount) return null;
   return (
       <div className="library-summary">
@@ -60,18 +55,12 @@ export default function LibrarySummary({
             </div>
           </>
         )}
-        {pendingCount > 0 && <div className="library-stat is-analyzed">
-          <span className="library-stat-label">{L('Analysées', 'Analysed')}</span>
-          <strong className="library-record"><b>{n(analyzedCount)}</b><small>{L('sur', 'of')} {n(games.length)}</small></strong>
-          <div className="library-record-bar" aria-hidden="true">
-            <i className="is-accent" style={{ flexGrow: analyzedCount }} /><i style={{ flexGrow: games.length - analyzedCount }} />
-          </div>
-          {onAnalyzeAll && (
-            <button type="button" className="library-import-button library-analyze-all" onClick={onAnalyzeAll} disabled={analysisBusy}>
-              <ScanSearch size={16} aria-hidden="true" />{pendingCount === 1 ? L('Analyser la partie', 'Analyse the game') : pendingCount > 999 ? L('Tout analyser', 'Analyse all') : L(`Analyser les ${pendingCount}`, `Analyse all ${pendingCount}`)}
-            </button>
-          )}
-        </div>}
+        {/* No counter beside it: the “To analyse” and “Analysed” filters below already give both numbers. */}
+        {pendingCount > 0 && onAnalyzeAll && (
+          <button type="button" className="library-import-button library-analyze-all" onClick={onAnalyzeAll} disabled={analysisBusy}>
+            <ScanSearch size={16} aria-hidden="true" />{pendingCount === 1 ? L('Analyser la partie', 'Analyse the game') : pendingCount > 999 ? L('Tout analyser', 'Analyse all') : L(`Analyser les ${pendingCount}`, `Analyse all ${pendingCount}`)}
+          </button>
+        )}
       </div>
   );
 }
