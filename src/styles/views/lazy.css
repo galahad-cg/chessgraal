@@ -1232,6 +1232,8 @@ details.settings-column[open]::details-content { block-size: auto; }
 .position-save { display: flex; gap: 14px; align-items: flex-start; padding-bottom: 18px; border-bottom: 1px solid var(--app-border); }
 .position-save .fen-thumb { flex: 0 0 96px; }
 .position-save-fields { display: flex; flex-direction: column; gap: 8px; flex: 1; min-width: 0; }
+.position-catalog .training-empty { margin: 0; padding: 22px 12px; }
+.position-catalog .training-empty p { margin: 0 auto; color: var(--c-mut); font-size: var(--fs-s); line-height: 1.5; }
 .position-list-title { display: flex; align-items: center; gap: 8px; margin: 0; font-size: var(--fs-sm); font-weight: 800; }
 .position-list-title span { padding: 1px 8px; border-radius: var(--radius-pill); background: var(--app-green-soft); color: var(--app-green); font-size: var(--fs-s); font-weight: 700; }
 .position-save-fields input { box-sizing: border-box; width: 100%; min-height: 34px; padding: 6px 10px; border: 1px solid var(--app-border); border-radius: var(--app-radius-md); background: transparent; color: inherit; font: inherit; font-size: var(--fs-sm); }
@@ -1272,16 +1274,12 @@ details.settings-column[open]::details-content { block-size: auto; }
 .position-field { display: flex; flex-direction: column; gap: 4px; margin: 0; }
 .position-field > span { color: var(--app-muted, #9aa4b2); font-size: var(--fs-s); font-weight: 700; }
 /* Field with inset label: the label cuts the top outline; on focus, it rises above the outline. */
-.position-field.floating { --field-panel: var(--app-bg); --field-bg: var(--app-surface-2); position: relative; margin-top: 20px; }
+.position-field.floating { --field-panel: color-mix(in srgb, var(--c-surf) 93.5%, white); --field-bg: var(--app-surface-2); position: relative; margin-top: 20px; }
 .position-field.floating input { background: var(--field-bg); }
 .position-field.floating > span { position: absolute; z-index: 1; top: 0; left: 9px; padding: 0 5px; background: linear-gradient(var(--field-panel) 50%, var(--field-bg) 50%); line-height: 1; transform: translateY(-50%); pointer-events: none; transition: transform .16s ease, color .16s; }
 .position-field.floating:focus-within > span { color: var(--app-green); transform: translateY(-125%); background: var(--field-panel); }
 .position-field.floating input:focus { border-color: var(--app-green-border); }
 @media (prefers-reduced-motion: reduce) { .position-field.floating > span { transition: none; } }
-/* Computer: the form sits on the panel (relief gradient, slightly lighter than the page background): the label takes up its top tint. */
-@media (--desktop) {
-  .position-field.floating { --field-panel: color-mix(in srgb, var(--c-surf) 93.5%, white); }
-}
 /* Marker of the current ply: no width change (no line jump), inner margin so as not to be cropped by overflow:hidden. */
 .candidate-item .candidate-main > small { padding: 3px 4px; margin: -3px -4px; line-height: 1.5; }
 .candidate-item .candidate-current { background: rgba(96, 165, 250, .28); color: var(--c-strong); padding: 0 4px; margin: 0 -4px; border-radius: var(--app-radius-xs); }
