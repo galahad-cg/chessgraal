@@ -264,6 +264,28 @@ describe("solutionExplanation : élimination du défenseur selon la règle de Li
   });
 });
 
+describe("solutionExplanation : enfilade selon la règle de Lichess", () => {
+  it("voit plus loin dans la ligne l'échec qui aligne le roi devant la dame", () => {
+    const fen = "8/6p1/2R4p/p7/1p1q3P/1P3BP1/5PK1/4k3 w - - 15 46";
+    const line = ["c6c1", "e1d2", "c1d1", "d2c3", "d1d4"];
+    expect(solutionThemes(fen, "c6c1", line)).toContain("skewer");
+    expect(solutionExplanation(fen, "c6c1", line)).toContain("ensuite Rd1+, enfilade : son roi d2 doit s’écarter et laisser sa dame d4 attaquée");
+  });
+  it("dit l'enfilade avec la menace du premier coup sur la pièce de devant", () => {
+    const fen = "r7/2q1rpk1/p1pb1pp1/8/4P3/1P2QN1P/P4PP1/2R1R1K1 b - - 5 25";
+    const line = ["d6f4", "e3e2", "f4c1"];
+    expect(solutionThemes(fen, "d6f4", line)).toContain("skewer");
+    expect(solutionExplanation(fen, "d6f4", line)).toContain("Bf4 : menace sa dame e3, qui doit prendre ou s’écarter et laisser sa tour c1 attaquée (enfilade)");
+  });
+  it("ne prend pas pour un coup intermédiaire la prise que l'enfilade gagne", () => {
+    const fen = "2r5/5k2/2PK1p2/3N2pp/7P/5bP1/8/2R5 b - - 0 54";
+    const line = ["c8d8", "d6c7", "d8d5"];
+    const text = solutionExplanation(fen, "c8d8", line);
+    expect(text).toContain("Rd8+ : son roi d6 doit s’écarter et laisser son cavalier d5 attaqué (enfilade)");
+    expect(text).not.toContain("coup intermédiaire");
+  });
+});
+
 describe("solutionExplanation : déviation selon la règle de Lichess", () => {
   it("voit plus loin dans la ligne le roi chassé de la case qu'il gardait", () => {
     const fen = "8/6p1/5p2/7k/6RP/4PK2/3r1P2/8 b - - 1 44";

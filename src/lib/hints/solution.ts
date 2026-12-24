@@ -2,11 +2,11 @@
 import { Chess, type Move, type Square } from "chess.js";
 import { detectExtraMotifs } from "../tacticalExtra";
 import type { TacticThemeId } from "../tacticThemes";
-import { capturedDefender, deflectionText, exchangeResult, guardLeft, guardTaken, lineDeflection, type Deflection } from "../deflection";
+import { capturedDefender, deflectionText, exchangeResult, guardLeft, guardTaken, lineDeflection, lineSkewer, type Deflection } from "../deflection";
 import { lineTrapped } from "../trappedPiece";
 import { firstMatingSquare, legalMoves } from "../legalMoves";
 import type { TacticalMotif } from "../types";
-import { afterMoves, definite, describePiece, feminine, finding, type Finding, inFrench, L, materialOf, materialPoints, MAX_LINE_PLIES, parseUci, PIECE_ARTICLES, PIECE_NAMES, PIECE_POSSESSIVES, PIECE_VALUES, pick, piecesAlongRay, playUci, quietLines, replayLine, SLIDER_DIRECTIONS, SQUARES, theirs, withTurn } from "./core";
+import { afterMoves, definite, describePiece, feminine, finding, type Finding, inFrench, KING_WEIGHT, L, materialOf, materialPoints, MAX_LINE_PLIES, parseUci, PIECE_ARTICLES, PIECE_NAMES, PIECE_POSSESSIVES, PIECE_VALUES, pick, piecesAlongRay, playUci, quietLines, replayLine, SLIDER_DIRECTIONS, SQUARES, theirs, withTurn } from "./core";
 import { deflectionWeight, firstMoverGain, passedPawns } from "./line";
 import { describeThreatFindings, pinNote, rankFindings } from "./rejected";
 import { captureReason, FILES, pawnCanChase } from "./reply";
@@ -189,9 +189,53 @@ export function solutionExplanation(fen: string, bestUci: string, pv?: string[],
     for (const motif of detectExtraMotifs(played, before, chess)) findings.push(finding("tactic", motifText(motif), 3));
     const deflection = lineDeflection(fen, pv?.[0] === bestUci ? pv : [bestUci]);
     if (deflection) findings.push(finding("tactic", deflectionText(deflection, "son", Boolean(move.captured)), deflectionWeight(deflection)));
+    // A skewer the line plays out, said with the move that lines it up (one the threats of the first move already tell is not repeated).
+    const skewer = pv?.[0] === bestUci && !findings.some(({ text }) => /enfilade|skewer/.test(text)) ? lineSkewer(fen, pv) : null;
+    if (skewer?.aim) {
+      const { aim, front, blow } = skewer;
+      const [first, last] = [front.piece, blow.captured!];
+      const ahead = L(`${theirs(first)} ${PIECE_NAMES[first]} ${front.from}`, `their ${PIECE_NAMES[first]} on ${front.from}`);
+      const behind = L(`${theirs(last)} ${PIECE_NAMES[last]} ${blow.to} attaqué${feminine(last)}`, `their ${PIECE_NAMES[last]} on ${blow.to} attacked`);
+      // The king a lure has just drawn is said skewered in the same breath.
+      const lured = attraction?.san === aim.san && first === "k" ? findings.find(({ text }) => text.includes(` ${aim.san} `)) : undefined;
+      if (lured) lured.text += L(`, en enfilade devant ${theirs(last)} ${PIECE_NAMES[last]} ${blow.to}`, `, skewering it in front of their ${PIECE_NAMES[last]} on ${blow.to}`);
+      else if (skewer.ply === 2) {
+        // The first move lines it up: said like the skewers its threats tell. The capture it makes possible is no intermediate move.
+        const postponed = intermezzo?.square === blow.to ? findings.findIndex(({ text }) => /^(coup intermédiaire|intermediate move)/.test(text)) : -1;
+        const weight = postponed >= 0 ? findings.splice(postponed, 1)[0].weight : PIECE_VALUES[last] + 2;
+        findings.push(finding("tactic", L(`${ahead} doit s’écarter et laisser ${behind} (enfilade)`, `${ahead} must move away and leave ${behind} (skewer)`), weight));
+      }
+      else {
+        const named = findings.some(({ text }) => text.includes(` ${aim.san}`));
+        const then = findings.some(({ text }) => text.includes("ensuite")) ? L("puis", "then") : L("ensuite", "then");
+        findings.push(finding("tactic", `${named ? "" : `${then} ${aim.san}, `}${L(`enfilade : ${ahead} doit s’écarter et laisser ${behind}`, `skewer: ${ahead} must move away and leave ${behind}`)}`, PIECE_VALUES[last] + 2));
+      }
+    }
     // Otherwise a guard left or taken further on in the line, said with the move that drives it away or takes it (a promotion without capture is not told).
     const left = deflection || pv?.[0] !== bestUci ? null : (guardLeft(fen, pv) ?? guardTaken(fen, pv));
-    if (left && (left.deflection.blow.captured || left.deflection.mate)) {
+    // A skewer of the first move is said with the piece the move already threatens (“menace sa dame e3, qui doit s’écarter…”),
+    // and above the piece it saves when it hits the king.
+    const skewerParts = inFrench() ? /^(.+) (doit (?:prendre ou )?s’écarter et laisser .+ \(enfilade\))$/ : /^(.+) (must (?:capture or )?move away and leave .+ \(skewer\))$/;
+    const skewered = findings.find(({ text }) => skewerParts.test(text));
+    if (skewered) {
+      const [, ahead, rest] = skewerParts.exec(skewered.text)!;
+      const threat = findings.find((item) => item !== skewered && /^(menace|threatens) /.test(item.text) && item.text.endsWith(` ${ahead}`));
+      if (threat) {
+        threat.text += L(`, qui ${rest}`, `, which ${rest}`);
+        threat.weight = Math.max(threat.weight, skewered.weight);
+        findings.splice(findings.indexOf(skewered), 1);
+      } else if (/^(son roi|their king)/.test(ahead)) skewered.weight = Math.max(skewered.weight, KING_WEIGHT + 4);
+      // The capture the skewer wins is no intermediate move.
+      const postponed = intermezzo && new RegExp(` (on )?${intermezzo.square} attaqu|${intermezzo.square} attacked`).test(rest)
+        ? findings.findIndex(({ text }) => /^(coup intermédiaire|intermediate move)/.test(text)) : -1;
+      if (postponed >= 0) {
+        const kept = threat ?? skewered;
+        kept.weight = Math.max(kept.weight, findings[postponed].weight);
+        findings.splice(postponed, 1);
+      }
+    }
+    // The same blow, already told as a skewer, is not told again as a deflection.
+    if (left && (left.deflection.blow.captured || left.deflection.mate) && !(skewer?.aim && left.deflection.blow.to === skewer.blow.to)) {
       const { lure, blow, check, mate } = left.deflection;
       // The check that strikes a lured king is the one that drives it away: said in the same breath as the attraction.
       const lured = attraction && check && !mate && left.ply && attraction.san === lure.san ? findings.find(({ text }) => text.includes(` ${lure.san} `)) : undefined;
@@ -716,7 +760,8 @@ function walkCombination(fen: string, line: string[], exchangeSquare: string | n
         attraction ??= { square: bait, piece: lured, san: move.san, exchange, check: (kingHunt && !found.size && !kingStrike) || undefined, later: baitSan };
         found.add("attraction");
       }
-      for (const theme of found) themes.add(theme);
+      // A skewer that only lines up further on is told only when the line plays it out (`lineSkewer` below).
+      for (const theme of found) if (!ply || theme !== "skewer") themes.add(theme);
       if (chess.isGameOver() || !(chess.isCheck() || move.captured)) break;
       if (!line[ply + 1]) break;
       forcedReply = legalMoves(chess).length === 1;
@@ -743,6 +788,7 @@ function walkCombination(fen: string, line: string[], exchangeSquare: string | n
     else for (const kind of laterDeflections(fen, line)) themes.add(kind);
     if (guardLeft(fen, line)) themes.add("deflection");
     if (guardTaken(fen, line)) themes.add("removal");
+    if (lineSkewer(fen, line)) themes.add("skewer");
     if (lineTrapped(fen, line)) themes.add("trapped");
     if (lineDiscovered(fen, line)) themes.add("discovered");
     if (linePin(fen, line) || heldPin(fen, line)) themes.add("pin");

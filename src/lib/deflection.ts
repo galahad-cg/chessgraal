@@ -176,6 +176,48 @@ function defendedOn(fen: string, color: "w" | "b", square: Square): boolean {
   });
 }
 
+/** Squares strictly between two squares on one line (rank, file or diagonal); empty otherwise. */
+function squaresBetween(from: string, to: string): string[] {
+  const [fx, fy, tx, ty] = [from.charCodeAt(0), Number(from[1]), to.charCodeAt(0), Number(to[1])];
+  if (fx !== tx && fy !== ty && Math.abs(tx - fx) !== Math.abs(ty - fy)) return [];
+  const [dx, dy] = [Math.sign(tx - fx), Math.sign(ty - fy)];
+  const squares: string[] = [];
+  for (let x = fx + dx, y = fy + dy; x !== tx || y !== ty; x += dx, y += dy) squares.push(`${String.fromCharCode(x)}${y}`);
+  return squares;
+}
+
+/** Lichess's `is_in_bad_spot`: the piece on `square` is attacked, and either undefended or attackable by a smaller piece than the king. */
+function badSpot(fen: string, square: Square): boolean {
+  const board = new Chess(fen);
+  const piece = board.get(square);
+  if (!piece) return false;
+  const attackers = board.attackers(square, piece.color === "w" ? "b" : "w");
+  return attackers.length > 0 && (!defendedOn(fen, piece.color, square) || attackers.some((from) => {
+    const type = board.get(from)?.type;
+    return Boolean(type) && type !== "k" && LICHESS_VALUES[type!] < LICHESS_VALUES[piece.type];
+  }));
+}
+
+/**
+ * Lichess's skewer, on any move of the line from the second on: a line piece takes, without mating, what a more valuable piece
+ * left behind it by stepping off that very line, and what it takes stood badly (undefended, or attackable by a smaller piece).
+ * `front` is the reply that stepped aside, `blow` the capture behind it, `ply` the half-move of the blow in the line,
+ * `aim` the move just before that brought the line piece onto the line (null if it already stood there).
+ */
+export function lineSkewer(fen: string, line: string[]): { aim: LegalMove | null; front: LegalMove; blow: LegalMove; ply: number } | null {
+  const steps = lineSteps(fen, line);
+  for (let ply = 2; ply < steps.length; ply += 2) {
+    const [front, blow] = [steps[ply - 1], steps[ply]];
+    const moved = blow.promotion ?? blow.piece;
+    if (!blow.captured || !"qrb".includes(moved) || new Chess(blow.after).isCheckmate()) continue;
+    if (front.to === blow.to || !squaresBetween(blow.from, blow.to).includes(front.from)) continue;
+    if (LICHESS_VALUES[front.promotion ?? front.piece] > LICHESS_VALUES[blow.captured] && badSpot(front.after, blow.to as Square)) {
+      return { aim: steps[ply - 2].to === blow.from ? steps[ply - 2] : null, front, blow, ply };
+    }
+  }
+  return null;
+}
+
 /**
  * Lichess's removal of the defender, on any move of the line: a capture that is no check takes a piece guarding a square,
  * and two moves later another piece mates or takes there what is left unguarded (not a bigger piece with a smaller one).
