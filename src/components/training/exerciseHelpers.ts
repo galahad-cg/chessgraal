@@ -59,7 +59,7 @@ export function uciForMove(move: {
 }
 
 /** A reason that begins like this has the move as its subject. */
-const REASON_VERB = /^(améliore|développe|gagne|menace|met|occupe|pare|pousse|prend|prive|protège|improves|develops|wins|gains|threatens|puts|moves|occupies|parries|pushes|takes|captures|deprives|protects|supports|frees|controls|aims|places|settles|prepares|gives|forces|doubles|connects|activates|active|passe|obtient|entre|escorte|rapproche|soutient|libère|double les|relie|contrôle|installe|gets|enters|escorts|brings) /;
+const REASON_VERB = /^(améliore|développe|gagne|menace|met|occupe|pare|pousse|prend|prive|protège|improves|develops|wins|gains|threatens|puts|moves|occupies|parries|pushes|takes|captures|deprives|protects|supports|frees|controls|aims|places|settles|prepares|gives|forces|doubles|connects|activates|active|passe|obtient|entre|escorte|rapproche|soutient|libère|double les|relie|contrôle|installe|empêche|éloigne|attaque l[ea]|prépare|chasse|élimine|force|donne|ouvre|évite|lance|écarte|quitte|gets|enters|escorts|brings|stops|draws|attacks|drives|removes|clears|rules|opens|avoids|sets|leaves) /;
 /** “après sa réponse, tu gagnes…”, “en 2 coups, …”, “plus loin, …”: it has its own subject, and its own commas. */
 const REASON_LATER = /^(après|au bout de|en \d|\d+ coups|plus loin|after|in \d|\d+ moves|later on)/;
 
