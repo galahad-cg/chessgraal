@@ -52,7 +52,8 @@ function lint(text: string): string[] {
 
 function toMove(fen: string, uci: string[], theme: TacticThemeId): ReviewMove | null {
   const chess = new Chess(fen);
-  try { chess.move({ from: uci[0].slice(0, 2), to: uci[0].slice(2, 4), promotion: uci[0][4] }); } catch { return null; }
+  let setup;
+  try { setup = chess.move({ from: uci[0].slice(0, 2), to: uci[0].slice(2, 4), promotion: uci[0][4] }); } catch { return null; }
   const fenBefore = chess.fen();
   const bestUci = uci[1];
   // The mistake: any legal move other than the solution.
@@ -64,6 +65,7 @@ function toMove(fen: string, uci: string[], theme: TacticThemeId): ReviewMove | 
     ply: 30, moveNumber: 15, color: fenBefore.split(" ")[1] as "w" | "b", san: wrong.san, uci: `${wrong.from}${wrong.to}${wrong.promotion ?? ""}`,
     fenBefore, fenAfter: chess.fen(), evalBefore: mate ? 10000 : 400, evalBeforeMate: mate, evalAfterForMover: 0, evalAfterMate: null,
     bestUci, pv: uci.slice(1), classification: "blunder",
+    ...(setup.captured ? { exchangeSquare: setup.to } : {}),
   } as unknown as ReviewMove;
 }
 
@@ -126,10 +128,10 @@ it.skipIf(!enabled)("audit des textes d’exercice sur le lot de puzzles", { tim
     if (!piece) add("indice pièce : absent", tag);
     else if (moved && !piece.includes(`${PIECES_FR[moved.type]} ${bestUci.slice(0, 2)}`)) add("indice pièce : mauvaise pièce", `${tag} · ${piece}`);
     const motif = motifHint(fenBefore, bestUci, pv);
-    texts.push(["indice pièce", piece], ["indice motif", motif], ["ligne", variationHint(fenBefore, pv)], ["solution", solutionExplanation(fenBefore, bestUci, pv)]);
+    texts.push(["indice pièce", piece], ["indice motif", motif], ["ligne", variationHint(fenBefore, pv)], ["solution", solutionExplanation(fenBefore, bestUci, pv, false, move.exchangeSquare ?? null)]);
 
     // Theme coverage: does Chessgraal see the puzzle's own theme?
-    const found = new Set([...solutionThemes(fenBefore, bestUci, pv), ...exerciseThemes(move)]);
+    const found = new Set([...solutionThemes(fenBefore, bestUci, pv, move.exchangeSquare ?? null), ...exerciseThemes(move)]);
     const [hit, seen] = themeFound.get(theme) ?? [0, 0];
     // Lichess has no overloading theme: an overloaded defender is one of its deflections.
     const seesTheme = found.has(theme) || (theme === "deflection" && found.has("overload"));
@@ -139,8 +141,8 @@ it.skipIf(!enabled)("audit des textes d’exercice sur le lot de puzzles", { tim
     // A rejected move (the wrong move of the exercise).
     texts.push(["coup refusé", explainRejectedMove({ fenBefore, fenAfter: move.fenAfter, color: move.color })]);
 
-    // “ton cavalier e5” is the player’s knight on e5, “son cavalier e5” the opponent’s: before the solution or in its first two moves.
-    const boards = [board, new Chess(move.fenAfter), ...pv.slice(0, 2).map((_, index) => { const chess = new Chess(fenBefore); for (const step of pv.slice(0, index + 1)) chess.move({ from: step.slice(0, 2), to: step.slice(2, 4), promotion: step[4] }); return chess; })];
+    // “ton cavalier e5” is the player’s knight on e5, “son cavalier e5” the opponent’s: before the solution or along its line (“après Ba6, son cavalier b5…”).
+    const boards = [board, new Chess(move.fenAfter), ...pv.map((_, index) => { const chess = new Chess(fenBefore); for (const step of pv.slice(0, index + 1)) chess.move({ from: step.slice(0, 2), to: step.slice(2, 4), promotion: step[4] }); return chess; })];
     for (const [where, text] of texts) {
       if (!text) continue;
       for (const [, owner, name, square] of text.matchAll(/\b(ton|ta|son|sa) (pion|cavalier|fou|tour|dame|roi) ([a-h][1-8])\b/giu)) {

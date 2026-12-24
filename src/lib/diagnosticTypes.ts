@@ -1,5 +1,5 @@
 /** Types and thresholds of the personal diagnosis (see `diagnostic.ts`). */
-import type { ReviewMove, ReviewResult, TacticalMotifType } from "./types";
+import type { ReviewMove, ReviewResult } from "./types";
 import type { GamePhase } from "./phases";
 
 /* ------------------------------------------------------------------ constantes */
@@ -84,8 +84,6 @@ export type Trend = {
   direction: "better" | "stable" | "worse";
 };
 
-export type TacticStrength = { type: TacticalMotifType; label: string; count: number; games: number };
-
 export type Diagnosis = {
   playerName: string;
   status: "no-data" | "insufficient" | "ok";
@@ -99,8 +97,6 @@ export type Diagnosis = {
   phases: PhaseStat[];
   conversion: { reached: number; converted: number; unknownResult: number };
   gamesWithoutBlunder: number;
-  /** Tactical motifs spotted in the player's good moves (indicative strengths, never weaknesses). */
-  strengths: TacticStrength[];
   trend: Trend | null;
   /** Data-collection protocol, proposed when the data is insufficient. */
   protocol: string[];

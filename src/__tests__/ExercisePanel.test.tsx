@@ -214,7 +214,8 @@ describe("ExercisePanel : parcours d'un exercice", () => {
     render(<ExercisePanel move={escape} onClose={vi.fn()} onAttemptRecorded={vi.fn()} />);
     play("b7", "c6");
     await answerWhy();
-    expect(await screen.findByLabelText(/Il met ta dame à l'abri de sa tour/)).toBeInTheDocument();
+    // The reason names a glossary term (“s’écarter”): the paragraph then has no aria-label, its text is read.
+    expect(await screen.findByText((_content, element) => element?.tagName === "P" && /^Dc6 est le meilleur coup\. Il met ta dame à l'abri de sa tour/.test(element.textContent ?? ""))).toBeInTheDocument();
   });
 
   it("accorde la fourchette au genre de la pièce", async () => {

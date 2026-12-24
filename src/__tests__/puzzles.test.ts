@@ -39,6 +39,12 @@ describe("puzzleToMove", () => {
     expect(move.evalBeforeMate).toBe(Math.ceil((puzzle.moves.length - 1) / 2));
   });
 
+  it("retient la case où le coup adverse vient de prendre, et elle seule", () => {
+    const capture = puzzleToMove({ id: "x", fen: "r2qr1k1/1p3ppp/p4n2/8/Pb3P2/1PNQ3P/1BP1n1P1/2KR3R w - - 0 18", moves: ["c3e2", "d8d3", "d1d3", "e8e2"], rating: 1500, theme: "intermezzo" })!;
+    expect(capture.exchangeSquare).toBe("e2");
+    expect(puzzleToMove({ id: "y", fen: "4k3/8/8/8/8/8/8/4K2R w - - 0 1", moves: ["e1f1", "e8d8"], rating: 1500, theme: "fork" })!.exchangeSquare).toBeUndefined();
+  });
+
   it("n'invente aucune distance de mat pour un thème qui n'en annonce pas", () => {
     expect(puzzleToMove(bank.find((entry) => entry.theme === "fork")!)!.evalBeforeMate).toBeNull();
   });

@@ -6,9 +6,8 @@
  * side effects. All the categories below are Chessgraal HEURISTICS based on the classification of moves,
  * the expected-score loss and the motifs already detected; they do not prove the cause of a mistake.
  *
- * Reminder on the motifs of `tactical.ts`: only “piece possibly left en prise” and “missed mate in one”
- * describe a MISTAKE by the player. “Fork”, “pin” and “discovered check” describe what their move
- * created; they are never counted as weaknesses, but feed the “strengths” (`computeStrengths`).
+ * The motifs of `tactical.ts` describe a MISTAKE by the player: a piece possibly left en prise, a missed mate in one.
+ * Analyses saved by older versions also hold what the move created (fork, pin…): never counted as a weakness.
  */
 import { accuracyFromExpectedLosses, moveExpectedLoss } from "./accuracy";
 import { average, round1 } from "./numbers";
@@ -20,14 +19,12 @@ import {
   type Diagnosis, type PhaseStat, type PlayerGameSample, type PlayerMove, type Weakness, type WeaknessExample, type WeaknessId,
 } from "./diagnosticTypes";
 import { gameMetrics, moverExpectedBefore } from "./diagnosticMoves";
-import { computeStrengths } from "./diagnosticStrengths";
 import { WEAKNESS_META, WEAKNESS_ORDER, matchesWeakness } from "./diagnosticWeaknesses";
 import { computeTrend, phaseStats } from "./diagnosticTrends";
 
 // The historical importers go through this module: everything that was moved is re-exported here.
 export * from "./diagnosticTypes";
 export { gameMetrics, moverExpectedAfter, moverExpectedBefore, type GameMetrics } from "./diagnosticMoves";
-export { computeStrengths } from "./diagnosticStrengths";
 export * from "./diagnosticSamples";
 export * from "./diagnosticOpenings";
 export * from "./diagnosticWeaknesses";
@@ -194,7 +191,6 @@ export function buildDiagnosis(samples: PlayerGameSample[], playerName: string):
       unknownResult: analyzedGames - winning.length,
     },
     gamesWithoutBlunder: metrics.filter((item) => item.blunders === 0).length,
-    strengths: computeStrengths(samples),
     trend: computeTrend(samples),
     protocol: analyzedGames >= MIN_GAMES_FOR_DIAGNOSIS ? [] : collectionProtocol(analyzedGames, playerName),
   };

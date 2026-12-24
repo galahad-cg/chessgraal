@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { Chess } from "chess.js";
 import { solutionExplanation, solutionThemes } from "../lib/hints";
-import { exerciseThemes, exposedKing, motifNote, parriedThreat, motifStats, punishNote, punishThemes, recurringMotifNote } from "../lib/tacticThemes";
+import { countPlayedTactics, exerciseThemes, exposedKing, motifNote, parriedThreat, motifStats, punishNote, punishThemes, recurringMotifNote } from "../lib/tacticThemes";
 import type { ReviewMove } from "../lib/types";
 
 describe("solutionThemes", () => {
@@ -78,12 +78,13 @@ describe("coup intermédiaire", () => {
   const fen = "6k1/5pp1/7p/3n4/2B5/8/8/R3K3 w - - 0 1";
   const line = ["a1a8", "g8h7", "c4d5"];
 
-  it("voit l'échec glissé avant une prise déjà possible", () => {
-    expect(solutionThemes(fen, "a1a8", line)).toContain("intermezzo");
+  it("voit l'échec glissé avant une reprise attendue, pas avant une simple prise", () => {
+    expect(solutionThemes(fen, "a1a8", line, "d5")).toContain("intermezzo");
+    expect(solutionThemes(fen, "a1a8", line)).not.toContain("intermezzo");
   });
 
   it("l'explique dans la bulle", () => {
-    expect(solutionExplanation(fen, "a1a8", line)).toContain("coup intermédiaire : l’échec d’abord, le cavalier en d5 se prendra ensuite");
+    expect(solutionExplanation(fen, "a1a8", line, false, "d5")).toContain("coup intermédiaire : l’échec d’abord, le cavalier en d5 se prendra ensuite");
   });
 
   it("ne le voit pas si la prise n'était pas possible avant l'échec", () => {
@@ -227,5 +228,25 @@ describe("solutionExplanation devant un mat", () => {
 
   it("garde l'explication habituelle quand la ligne ne mate pas", () => {
     expect(solutionExplanation("rn1qkbnr/ppp2p1p/3p2p1/4N3/2B1P3/2N5/PPPP1PPP/R1BbK2R w KQkq - 0 6", "c4f7", ["c4f7", "e8e7"])).not.toContain("mat");
+  });
+});
+
+describe("countPlayedTactics", () => {
+  const FORK = { fenBefore: "4k3/8/3q1r2/8/8/2N5/8/4K3 w - - 0 1", uci: "c3e4", bestUci: "c3e4", pv: ["c3e4", "d6e7", "e4f6"] };
+  const played = (fields: Partial<ReviewMove>) => ({ tacticalMotifs: [], ...FORK, ...fields }) as unknown as ReviewMove;
+  const quiet = played({ fenBefore: "4k3/8/8/8/8/8/4P3/4K3 w - - 0 1", uci: "e2e4", bestUci: "e2e4", pv: ["e2e4"] });
+
+  it("compte la tactique que le joueur a jouée, pas celle qu'il a manquée", () => {
+    expect(countPlayedTactics([played({})])).toBe(1);
+    expect(countPlayedTactics([played({ uci: "c3b5" })])).toBe(0);
+  });
+
+  it("compte une fois celle qui dure plusieurs coups de suite", () => {
+    expect(countPlayedTactics([played({}), played({})])).toBe(1);
+    expect(countPlayedTactics([played({}), quiet, played({})])).toBe(2);
+  });
+
+  it("ignore la pièce simplement en prise", () => {
+    expect(countPlayedTactics([played({ fenBefore: "4k3/8/8/3n4/8/8/8/3RK3 w - - 0 1", uci: "d1d5", bestUci: "d1d5", pv: ["d1d5"] })])).toBe(0);
   });
 });

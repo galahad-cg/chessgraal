@@ -2,6 +2,7 @@
 import { Chess, type Square } from "chess.js";
 import { cheapestRecapture, definite, describePiece, feminine, finding, type Finding, inFrench, isDefended, KING_WEIGHT, L, legalCaptureTargets, materialOf, PIECE_NAMES, PIECE_POSSESSIVES, PIECE_VALUES, piecesAlongRay, SLIDER_DIRECTIONS, SQUARES } from "./core";
 import { type ThreatMark } from "./marks";
+import { legalMoves } from "../legalMoves";
 
 /**
  * Threats created by the piece that has just arrived on `square` (other side to move): fork or simple threat
@@ -102,12 +103,15 @@ export function describeThreatFindings(chess: Chess, square: Square, attackerCol
   }
   // A fork attacks two pieces (the king counts, not the pawns): one more pawn does not make one.
   const pieceTargets = targetSquares.map((target, i) => ({ target, text: targets[i], value: targetValues[i] })).filter(({ target }) => chess.get(target)?.type !== "p");
-  if (pieceTargets.length + (givesCheck ? 1 : 0) >= 2) {
-    const list = givesCheck ? [L("ton roi", "your king"), ...pieceTargets.map(({ text }) => text)] : pieceTargets.map(({ text }) => text);
+  // A piece worth no more than the attacker and able to take it is not forked: it trades itself.
+  const takers = new Set<Square>(chess.turn() === victimColor ? legalMoves(chess).filter((move) => move.to === square).map((move) => move.from as Square) : chess.attackers(square, victimColor));
+  const forked = pieceTargets.filter(({ target, value }) => value > PIECE_VALUES[attacker.type] || !takers.has(target));
+  if (forked.length + (givesCheck ? 1 : 0) >= 2) {
+    const list = givesCheck ? [L("ton roi", "your king"), ...forked.map(({ text }) => text)] : forked.map(({ text }) => text);
     const and = L(" et ", " and ");
     const victims = list.length > 2 ? `${list.slice(0, -1).join(", ")}${and}${list[list.length - 1]}` : list.join(and);
     const fork = L(`fourchette ${feminine(attacker.type) ? "de la" : "du"} ${PIECE_NAMES[attacker.type]}, qui attaque ${victims}`, `fork by the ${PIECE_NAMES[attacker.type]}, attacking ${victims}`);
-    phrases.push(finding("tactic", fork, Math.max(...pieceTargets.map(({ value }) => value), givesCheck ? KING_WEIGHT : 0) + 2));
+    phrases.push(finding("tactic", fork, Math.max(...forked.map(({ value }) => value), givesCheck ? KING_WEIGHT : 0) + 2));
   } else if (targets.length >= 1) {
     // A single targeted piece (extra pawns do not count), or pawns alone.
     const shown = pieceTargets.length ? pieceTargets : targetSquares.map((target, i) => ({ target, text: targets[i], value: targetValues[i] }));

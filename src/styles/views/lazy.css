@@ -811,6 +811,9 @@ body.arrow-dragging [data-piece][style*="grabbing"] { opacity: 0 !important; }
 @media (hover: hover) { .summary-count:hover { background:color-mix(in srgb, currentColor 14%, transparent); } }
 .summary-count:focus-visible { outline:2px solid currentColor; outline-offset:-2px; }
 .summary-table .classification-dot { flex:none; width:9px; height:9px; margin:0; }
+.summary-table tbody td.is-zero { color:var(--c-mut); font-weight:600; }
+.summary-table tbody tr.summary-row-empty th { color:var(--c-mut); font-weight:600; }
+.summary-table tbody tr.summary-row-empty .classification-dot { opacity:.4; }
 .summary-opening { margin:10px 0 0; font-size: var(--fs-sm); line-height:1.45; color:var(--c-text2); }
 .summary-opening strong { color:var(--c-strong); }
 .highlight-chart-wrap { position:relative; }
@@ -949,7 +952,7 @@ body.arrow-dragging [data-piece][style*="grabbing"] { opacity: 0 !important; }
 .training-progress-panel .training-themes { gap:8px; margin:10px 0; }
 .training-progress-panel .training-theme { grid-template-columns:minmax(85px,1fr) 2fr 24px; gap:7px; color:var(--c-text2); font-size: var(--fs-s); }
 .training-progress-panel .training-footnote { color:var(--c-mut); font-size: var(--fs-s); line-height:1.5; }
-.training-progress-fresh { margin:0; padding:12px 14px; border:1px dashed var(--app-border); border-radius: var(--app-radius-md); color:var(--c-mut); font-size: var(--fs-m); line-height:1.5; }
+.training-progress-fresh { display:grid; gap:8px; margin:0; padding:22px 12px; border:1px dashed var(--app-border); border-radius: var(--app-radius-md); color:var(--c-mut); font-size: var(--fs-s); line-height:1.5; text-align:center; }
 .training-board-empty { display:flex; flex-direction:column; align-items:center; justify-content:center; min-width:0; min-height:0; padding:28px; border:1px solid var(--app-border); border-radius:var(--app-radius-lg); background:var(--app-surface); text-align:center; }
 .review-live-board > .training-board-empty { box-sizing:border-box; width:100%; height:100%; min-height:0; }
 /* The title stays at the same height on every hub tab, however many rows of buttons follow it: a spacer of fixed size
@@ -1126,8 +1129,9 @@ body.arrow-dragging [data-piece][style*="grabbing"] { opacity: 0 !important; }
 .training-home-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
 /* Workshops with a paused session: the resume row stands apart from the launches under it. */
 .training-home-actions + .training-home-actions { margin-top: 10px; }
-/* Main launch of a workshop tab: on its own row, centred, a little wider than a plain button. */
-.training-home-actions.is-main > button { flex: 0 1 auto; min-width: 240px; }
+/* Main launch of a home card: on its own row, centred, exactly as wide as one cell of the grid under it. */
+.training-home-actions.is-main { width: 100%; max-width: 560px; margin-inline: auto; }
+.training-home-actions.is-main > button { flex: 0 0 calc((100% - 10px) / 2); min-width: 0; }
 /* Resume in a workshop panel: full width like the “Mixed session” button it replaces, abandon under it. */
 .training-resume-panel > .training-home-actions { flex-direction: column; align-items: stretch; }
 .training-resume-panel > .training-home-actions > .tertiary-button { align-self: center; }
@@ -1229,6 +1233,8 @@ details.settings-column[open]::details-content { block-size: auto; }
 .position-save { display: flex; gap: 14px; align-items: flex-start; padding-bottom: 18px; border-bottom: 1px solid var(--app-border); }
 .position-save .fen-thumb { flex: 0 0 96px; }
 .position-save-fields { display: flex; flex-direction: column; gap: 8px; flex: 1; min-width: 0; }
+.position-catalog .training-empty { margin: 0; padding: 22px 12px; }
+.position-catalog .training-empty p { margin: 0 auto; color: var(--c-mut); font-size: var(--fs-s); line-height: 1.5; }
 .position-list-title { display: flex; align-items: center; gap: 8px; margin: 0; font-size: var(--fs-sm); font-weight: 800; }
 .position-list-title span { padding: 1px 8px; border-radius: var(--radius-pill); background: var(--app-green-soft); color: var(--app-green); font-size: var(--fs-s); font-weight: 700; }
 .position-save-fields input { box-sizing: border-box; width: 100%; min-height: 34px; padding: 6px 10px; border: 1px solid var(--app-border); border-radius: var(--app-radius-md); background: transparent; color: inherit; font: inherit; font-size: var(--fs-sm); }
@@ -1269,16 +1275,12 @@ details.settings-column[open]::details-content { block-size: auto; }
 .position-field { display: flex; flex-direction: column; gap: 4px; margin: 0; }
 .position-field > span { color: var(--app-muted, #9aa4b2); font-size: var(--fs-s); font-weight: 700; }
 /* Field with inset label: the label cuts the top outline; on focus, it rises above the outline. */
-.position-field.floating { --field-panel: var(--app-bg); --field-bg: var(--app-surface-2); position: relative; margin-top: 20px; }
+.position-field.floating { --field-panel: color-mix(in srgb, var(--c-surf) 93.5%, white); --field-bg: var(--app-surface-2); position: relative; margin-top: 20px; }
 .position-field.floating input { background: var(--field-bg); }
 .position-field.floating > span { position: absolute; z-index: 1; top: 0; left: 9px; padding: 0 5px; background: linear-gradient(var(--field-panel) 50%, var(--field-bg) 50%); line-height: 1; transform: translateY(-50%); pointer-events: none; transition: transform .16s ease, color .16s; }
 .position-field.floating:focus-within > span { color: var(--app-green); transform: translateY(-125%); background: var(--field-panel); }
 .position-field.floating input:focus { border-color: var(--app-green-border); }
 @media (prefers-reduced-motion: reduce) { .position-field.floating > span { transition: none; } }
-/* Computer: the form sits on the panel (relief gradient, slightly lighter than the page background): the label takes up its top tint. */
-@media (--desktop) {
-  .position-field.floating { --field-panel: color-mix(in srgb, var(--c-surf) 93.5%, white); }
-}
 /* Marker of the current ply: no width change (no line jump), inner margin so as not to be cropped by overflow:hidden. */
 .candidate-item .candidate-main > small { padding: 3px 4px; margin: -3px -4px; line-height: 1.5; }
 .candidate-item .candidate-current { background: rgba(96, 165, 250, .28); color: var(--c-strong); padding: 0 4px; margin: 0 -4px; border-radius: var(--app-radius-xs); }

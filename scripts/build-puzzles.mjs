@@ -2,6 +2,7 @@
 // Usage: node scripts/build-puzzles.mjs <lichess_db_puzzle.csv.zst> [puzzles per theme and per level, default 55]
 // Output: [[id, fen, UCI moves, rating, Chessgraal theme], …]. The FEN is the one before the first move (the opponent's).
 // Selection: popular, well-calibrated puzzles, at most 9 half-moves, a single main theme (the one we know how to name).
+// Then: CHESSGRAAL_RELABEL=1 npx vitest run src/__tests__/puzzleThemes.test.ts (Lichess’s “defensiveMove” and “exposedKing” often say nothing of the solution).
 import { closeSync, createReadStream, openSync, readSync, writeFileSync } from "node:fs";
 import { createInterface } from "node:readline";
 import { createZstdDecompress } from "node:zlib";

@@ -23,6 +23,8 @@ type Props = {
   onStart: (moves: ReviewMove[]) => void;
   /** Session over the whole repertoire: left out where the central card of a large screen already launches it. */
   withSession?: boolean;
+  /** No followed player: the repertoire is built from the user's own moves, so the empty state points to the settings. */
+  noPlayer?: boolean;
 };
 
 const COLORS = [
@@ -31,7 +33,7 @@ const COLORS = [
 ] as const satisfies { id: RepertoireColor; label: string }[];
 
 /** Opening repertoire: your own moves (drawn from your analysed games) to replay from memory, with spaced reviews. */
-export default function RepertoireTrainer({ lines, busy, onStart, withSession = true }: Props) {
+export default function RepertoireTrainer({ lines, busy, onStart, withSession = true, noPlayer = false }: Props) {
   const { t } = useI18n();
   const [state, setState] = useState(loadRepertoireState);
   // The tab stays mounted during the session: the tracking is read again at the end, otherwise the next session draws the same positions again.
@@ -55,7 +57,7 @@ export default function RepertoireTrainer({ lines, busy, onStart, withSession = 
         <p>{t("rep.intro", { n: REPERTOIRE_MIN_GAMES })}</p>
       </div></div>
       {!lines.length ? (
-        <div className="training-empty"><p>{t("rep.empty")}</p></div>
+        <div className="training-empty"><p>{t(noPlayer ? "rep.noPlayer" : "rep.empty")}</p></div>
       ) : (
         <>
           <div className="training-progress-metrics">

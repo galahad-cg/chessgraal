@@ -13,16 +13,8 @@ export type DisplayClass = MoveClass | "miss" | "book";
 
 export type TacticalMotifType =
   | "hanging-piece"
-  | "fork"
-  | "pin"
-  | "discovered-check"
-  | "skewer"
   | "discovered-attack"
   | "trapped-piece"
-  | "overload"
-  | "deflection"
-  | "removal"
-  | "double-check"
   | "back-rank-mate"
   | "back-rank-threat"
   | "missed-mate";
@@ -99,6 +91,9 @@ export type ReviewMove = {
 
   /** Engine's main line before the move played. */
   pv: string[];
+
+  /** Square where the opponent's move just before captured: taking back there is the expected reply (absent from old analyses). */
+  exchangeSquare?: string;
 
   /** Tactical motifs detected for this move. */
   tacticalMotifs: TacticalMotif[];

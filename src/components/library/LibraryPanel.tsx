@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Search, ChevronRight, ChevronDown, FileUp, MoreHorizontal, Play, SlidersHorizontal, CloudDownload, CopyMinus, Trash2 } from 'lucide-react';
+import { Search, ChevronRight, ChevronDown, FileUp, MoreHorizontal, Play, SlidersHorizontal, CloudDownload, CopyMinus, Trash2, CircleCheck } from 'lucide-react';
 import SearchField from '../SearchField';
 import SelectField from '../SelectField';
 
@@ -472,9 +472,15 @@ export default function LibraryPanel({
           </HeroCard>
         ) : filteredGames.length === 0 ? (
           <div className="library-empty">
-            <Search size={25} />
-            <strong>{t("library.noneFound")}</strong>
-            <span>{t("library.noneFoundHint")}</span>
+            {/* An empty “To analyse” list with everything analysed is a finished job, not a failed search. */}
+            {analysisFilter === 'not-analyzed' && analyzedCount === games.length ? <>
+              <CircleCheck size={25} />
+              <strong>{t("library.allAnalyzed")}</strong>
+            </> : <>
+              <Search size={25} />
+              <strong>{t("library.noneFound")}</strong>
+              <span>{t("library.noneFoundHint")}</span>
+            </>}
             {(search || resultFilter !== 'all' || analysisFilter !== 'all') && (
               <button
                 type="button"

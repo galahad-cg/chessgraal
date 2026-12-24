@@ -211,9 +211,9 @@ describe("matchesWeakness", () => {
     expect(matchesWeakness("safety", playerMove({ cls: "best", motifs: ["hanging-piece"] }))).toBe(false);
   });
 
-  it("ne traite jamais fourchette, clouage ou échec à la découverte comme une faiblesse", () => {
+  it("ne traite jamais un motif créé par le coup comme une faiblesse", () => {
     const ids: WeaknessId[] = ["safety", "missed-mate", "calculation", "conversion", "opening", "endgame"];
-    for (const motif of ["fork", "pin", "discovered-check"] as const) {
+    for (const motif of ["trapped-piece", "discovered-attack", "back-rank-threat"] as const) {
       for (const id of ids) {
         expect(matchesWeakness(id, playerMove({ cls: "good", motifs: [motif] }))).toBe(false);
       }
@@ -418,27 +418,6 @@ describe("weaknessIdsOf", () => {
 describe("constantes", () => {
   it("garde un seuil de diagnostic cohérent avec le protocole", () => {
     expect(MIN_GAMES_FOR_DIAGNOSIS).toBeGreaterThanOrEqual(5);
-  });
-});
-
-describe("points forts tactiques", () => {
-  it("compte les motifs créés par de très bons coups, sans les coups qui laissent une pièce en prise ni les menaces", () => {
-    const moves = [
-      move(1, { cls: "best", motifs: ["fork"] }),
-      move(3, { cls: "excellent", motifs: ["fork", "pin"] }),
-      move(5, { cls: "best", motifs: ["fork", "hanging-piece"] }),
-      move(7, { cls: "good", motifs: ["skewer"] }),
-      move(9, { cls: "best", motifs: ["back-rank-threat"] }),
-    ];
-    const diagnosis = buildDiagnosis(samplesFrom([analysis("g1", moves)]), "");
-    expect(diagnosis.strengths).toEqual([
-      { type: "fork", label: "Fourchettes", count: 2, games: 1 },
-      { type: "pin", label: "Clouages", count: 1, games: 1 },
-    ]);
-  });
-
-  it("reste vide sans motif", () => {
-    expect(buildDiagnosis(samplesFrom([analysis("g1", [move(1, { cls: "best" })])]), "").strengths).toEqual([]);
   });
 });
 

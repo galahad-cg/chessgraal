@@ -1,8 +1,7 @@
-import { Chess, type Square } from "chess.js";
+import { Chess, type PieceSymbol, type Square } from "chess.js";
 import { legalMoves, type LegalMove } from "./legalMoves";
-import { getActiveLanguage, inLanguage } from "../i18n";
+import { getActiveLanguage } from "../i18n";
 import { PIECE_NAMES, pieceValue } from "./pieceInfo";
-import type { TacticalMotif } from "./types";
 
 /**
  * Overloading, deflection and removal of the defender, read over three moves: a move lures a defender (it recaptures) or
@@ -115,6 +114,210 @@ export function lineDeflection(fen: string, line: string[]): Deflection | null {
   return luredDefender(fen, line) ?? chasedDefender(fen, line) ?? capturedDefender(fen, line);
 }
 
+/** Lichess's values, the king above all (`king_values`), and its piece type numbers (a guard of its rule compares a value with one). */
+const LICHESS_VALUES: Record<string, number> = { p: 1, n: 3, b: 3, r: 5, q: 9, k: 99 };
+const LICHESS_TYPES: Record<string, number> = { p: 1, n: 2, b: 3, r: 4, q: 5, k: 6 };
+
+/** Squares the piece standing on `from` attacks in `fen`. */
+function attackedFrom(fen: string, from: Square): Set<Square> {
+  const chess = new Chess(fen);
+  const piece = chess.get(from);
+  if (!piece) return new Set();
+  return new Set(chess.board().flat().map((_, index) => `${"abcdefgh"[index % 8]}${8 - Math.floor(index / 8)}` as Square).filter((square) => chess.attackers(square, piece.color).includes(from)));
+}
+
+/**
+ * Lichess's deflection, on any move of the line: after a check, or a piece taken where it was offered, the piece that answered
+ * no longer guards a square it guarded, where the next move takes (not a bigger piece with a smaller one) or promotes.
+ * `ply` is the half-move of the lure in the line.
+ */
+export function guardLeft(fen: string, line: string[]): { deflection: Deflection; ply: number } | null {
+  const steps = lineSteps(fen, line);
+  for (let ply = 0; ply + 2 < steps.length; ply += 2) {
+    const [lure, reply, blow] = [steps[ply], steps[ply + 1], steps[ply + 2]];
+    if (!blow.captured && !blow.promotion) continue;
+    if (blow.captured && LICHESS_VALUES[blow.captured] > LICHESS_VALUES[blow.piece]) continue;
+    if (lure.captured && LICHESS_VALUES[lure.captured] >= LICHESS_TYPES[lure.piece]) continue;
+    if (blow.to === reply.to || blow.to === lure.to) continue;
+    const check = new Chess(lure.after).isCheck();
+    if (reply.to !== lure.to && !check) continue;
+    const guarded = attackedFrom(lure.after, reply.from);
+    if (!guarded.has(blow.to) && !(blow.promotion && blow.to[0] === reply.from[0] && guarded.has(blow.from))) continue;
+    if (attackedFrom(reply.after, reply.to).has(blow.to)) continue;
+    const mate = new Chess(blow.after).isCheckmate();
+    return { deflection: { kind: "deflection", lure, reply, blow, mate, ...(reply.to !== lure.to ? { check: true } : {}) }, ply };
+  }
+  return null;
+}
+
+/** The legal moves of `line`, up to the first that is not. */
+function lineSteps(fen: string, line: string[]): LegalMove[] {
+  const steps: LegalMove[] = [];
+  let position = fen;
+  for (const uci of line) {
+    const move = played(position, uci);
+    if (!move) break;
+    steps.push(move);
+    position = move.after;
+  }
+  return steps;
+}
+
+/** Lichess's `is_defended`: a guard of the piece's side, also through an enemy line piece that would take first. */
+function defendedOn(fen: string, color: "w" | "b", square: Square): boolean {
+  const board = new Chess(fen);
+  if (board.attackers(square, color).length) return true;
+  return board.attackers(square, color === "w" ? "b" : "w").some((from) => {
+    if (!"qrb".includes(board.get(from)?.type ?? "")) return false;
+    const without = new Chess(fen);
+    without.remove(from);
+    return without.attackers(square, color).length > 0;
+  });
+}
+
+/** Squares strictly between two squares on one line (rank, file or diagonal); empty otherwise. */
+function squaresBetween(from: string, to: string): string[] {
+  const [fx, fy, tx, ty] = [from.charCodeAt(0), Number(from[1]), to.charCodeAt(0), Number(to[1])];
+  if (fx !== tx && fy !== ty && Math.abs(tx - fx) !== Math.abs(ty - fy)) return [];
+  const [dx, dy] = [Math.sign(tx - fx), Math.sign(ty - fy)];
+  const squares: string[] = [];
+  for (let x = fx + dx, y = fy + dy; x !== tx || y !== ty; x += dx, y += dy) squares.push(`${String.fromCharCode(x)}${y}`);
+  return squares;
+}
+
+/** Lichess's `is_in_bad_spot`: the piece on `square` is attacked, and either undefended or attackable by a smaller piece than the king. */
+function badSpot(fen: string, square: Square): boolean {
+  const board = new Chess(fen);
+  const piece = board.get(square);
+  if (!piece) return false;
+  const attackers = board.attackers(square, piece.color === "w" ? "b" : "w");
+  return attackers.length > 0 && (!defendedOn(fen, piece.color, square) || attackers.some((from) => {
+    const type = board.get(from)?.type;
+    return Boolean(type) && type !== "k" && LICHESS_VALUES[type!] < LICHESS_VALUES[piece.type];
+  }));
+}
+
+/**
+ * Lichess's skewer, on any move of the line from the second on: a line piece takes, without mating, what a more valuable piece
+ * left behind it by stepping off that very line, and what it takes stood badly (undefended, or attackable by a smaller piece).
+ * `front` is the reply that stepped aside, `blow` the capture behind it, `ply` the half-move of the blow in the line,
+ * `aim` the move just before that brought the line piece onto the line (null if it already stood there).
+ */
+export function lineSkewer(fen: string, line: string[]): { aim: LegalMove | null; front: LegalMove; blow: LegalMove; ply: number } | null {
+  const steps = lineSteps(fen, line);
+  for (let ply = 2; ply < steps.length; ply += 2) {
+    const [front, blow] = [steps[ply - 1], steps[ply]];
+    const moved = blow.promotion ?? blow.piece;
+    if (!blow.captured || !"qrb".includes(moved) || new Chess(blow.after).isCheckmate()) continue;
+    if (front.to === blow.to || !squaresBetween(blow.from, blow.to).includes(front.from)) continue;
+    if (LICHESS_VALUES[front.promotion ?? front.piece] > LICHESS_VALUES[blow.captured] && badSpot(front.after, blow.to as Square)) {
+      return { aim: steps[ply - 2].to === blow.from ? steps[ply - 2] : null, front, blow, ply };
+    }
+  }
+  return null;
+}
+
+/** The first double check the side on the move gives in the line, with its half-move; null without one. */
+export function lineDoubleCheck(fen: string, line: string[]): { move: LegalMove; ply: number } | null {
+  const steps = lineSteps(fen, line);
+  for (let ply = 0; ply < steps.length; ply += 2) {
+    const board = new Chess(steps[ply].after);
+    const king = board.findPiece({ type: "k", color: board.turn() })[0];
+    if (king && board.attackers(king, steps[ply].color).length > 1) return { move: steps[ply], ply };
+  }
+  return null;
+}
+
+/**
+ * Lichess's discovered attack, on any move of the line: a check given by another piece than the one that moves (`blow` null), or a move that
+ * steps off a line of its own side, along which the next move takes. `seen`: the piece taken was already attacked once the line opened.
+ */
+export function lineDiscovery(fen: string, line: string[]): { move: LegalMove; ply: number; blow: LegalMove | null; seen: boolean } | null {
+  const steps = lineSteps(fen, line);
+  for (let ply = 0; ply < steps.length; ply += 2) {
+    const board = new Chess(steps[ply].after);
+    const king = board.findPiece({ type: "k", color: board.turn() })[0];
+    const checkers = king ? board.attackers(king, steps[ply].color) : [];
+    if (checkers.length && !checkers.includes(steps[ply].to as Square)) return { move: steps[ply], ply, blow: null, seen: true };
+  }
+  for (let ply = 0; ply + 2 < steps.length; ply += 2) {
+    const [move, reply, blow] = [steps[ply], steps[ply + 1], steps[ply + 2]];
+    if (!blow.captured) continue;
+    if (reply.to === blow.to) return null;
+    if (!squaresBetween(blow.from, blow.to).includes(move.from) || blow.to === move.to || blow.from === move.to || /[kq]/.test(move.flags)) continue;
+    const opened = new Chess(move.after);
+    return { move, ply, blow, seen: opened.get(blow.to as Square)?.color === reply.color && opened.attackers(blow.to as Square, move.color).includes(blow.from as Square) };
+  }
+  return null;
+}
+
+/**
+ * Lichess's intermediate move: the opponent has just captured on a square, taking back at once was legal, but another move is slipped in
+ * first and the same capture follows. The reply in between must not be made by a guard of that square (that would be a deflection).
+ * `exchangeSquare`: where the opponent captured just before the line. `slipped` is the intermediate move, `capture` the one put off,
+ * `ply` the half-move of `slipped` in the line.
+ */
+export function lineIntermezzo(fen: string, line: string[], exchangeSquare: string | null = null): { slipped: LegalMove; capture: LegalMove; ply: number } | null {
+  const steps = lineSteps(fen, line);
+  for (let at = 2; at < steps.length; at += 2) {
+    const [slipped, reply, capture] = [steps[at - 2], steps[at - 1], steps[at]];
+    if (!capture.captured || slipped.to === capture.to) continue;
+    if (new Chess(slipped.after).attackers(capture.to as Square, reply.color).includes(reply.from as Square)) continue;
+    const before = steps[at - 3];
+    const justTaken = before ? Boolean(before.captured) && before.to === capture.to : exchangeSquare === capture.to;
+    return justTaken && played(slipped.before, line[at]) ? { slipped, capture, ply: at - 2 } : null;
+  }
+  return null;
+}
+
+/**
+ * Lichess's fork, on any move of the line but the last: a piece that does not stand badly attacks at least two pieces (pawns left out),
+ * each worth more than itself, or undefended and not attacking it back. `targets` go from the king down, `ply` is the half-move of the
+ * fork in the line, `cashed` the square where the forking piece then takes one of its targets (such a fork is preferred; null otherwise).
+ */
+export function lineFork(fen: string, line: string[]): { fork: LegalMove; targets: { type: PieceSymbol; square: Square }[]; ply: number; cashed: Square | null } | null {
+  const steps = lineSteps(fen, line);
+  let first: ReturnType<typeof lineFork> = null;
+  for (let ply = 0; ply + 1 < steps.length; ply += 2) {
+    const fork = steps[ply];
+    const from = fork.to as Square;
+    if (badSpot(fork.after, from)) continue;
+    const board = new Chess(fork.after);
+    const rival = fork.color === "w" ? "b" : "w";
+    const back = board.attackers(from, rival);
+    const targets = board.board().flat().filter((piece) => piece !== null).filter(({ type, color, square }) => color === rival && type !== "p" && board.attackers(square, fork.color).includes(from)
+      && (LICHESS_VALUES[type] > LICHESS_VALUES[fork.promotion ?? fork.piece] || (!back.includes(square) && !defendedOn(fork.after, rival, square))))
+      .sort((a, b) => LICHESS_VALUES[b.type] - LICHESS_VALUES[a.type]).map(({ type, square }) => ({ type, square }));
+    if (targets.length < 2) continue;
+    const next = steps[ply + 2];
+    const cashed = next?.captured && next.from === from && targets.some(({ square }) => square === next.to) ? (next.to as Square) : null;
+    const found = { fork, targets, ply, cashed };
+    if (cashed) return found;
+    first ??= found;
+  }
+  return first;
+}
+
+/**
+ * Lichess's removal of the defender, on any move of the line: a capture that is no check takes a piece guarding a square,
+ * and two moves later another piece mates or takes there what is left unguarded (not a bigger piece with a smaller one).
+ * `ply` is the half-move of the capture in the line.
+ */
+export function guardTaken(fen: string, line: string[]): { deflection: Deflection; ply: number } | null {
+  const steps = lineSteps(fen, line);
+  for (let ply = 0; ply + 2 < steps.length; ply += 2) {
+    const [lure, reply, blow] = [steps[ply], steps[ply + 1], steps[ply + 2]];
+    const mate = new Chess(blow.after).isCheckmate();
+    const moved = blow.promotion ?? blow.piece;
+    const unguarded = blow.captured && moved !== "k" && LICHESS_VALUES[blow.captured] <= LICHESS_VALUES[moved] && reply.to !== blow.to && !defendedOn(blow.before, reply.color, blow.to as Square);
+    if (!mate && !unguarded) continue;
+    if (!lure.captured || new Chess(lure.after).isCheck() || lure.to === blow.from || new Chess(lure.before).isCheck()) continue;
+    if (!new Chess(lure.before).attackers(blow.to as Square, reply.color).includes(lure.to as Square)) continue;
+    return { deflection: { kind: "removal", lure, reply, blow, mate }, ply };
+  }
+  return null;
+}
+
 /** Squares strictly between two squares on a common line (empty otherwise). */
 function between(from: Square, to: Square): Square[] {
   const df = to.charCodeAt(0) - from.charCodeAt(0);
@@ -124,7 +327,19 @@ function between(from: Square, to: Square): Square[] {
   return Array.from({ length: Math.max(0, steps - 1) }, (_, index) => `${String.fromCharCode(from.charCodeAt(0) + Math.sign(df) * (index + 1))}${Number(from[1]) + Math.sign(dr) * (index + 1)}` as Square);
 }
 
-const played = (fen: string, uci: string | undefined) => (uci ? legalMoves(new Chess(fen)).find((move) => move.lan === uci) : undefined);
+/** Moves already found: every rule replays the same engine line, and a move keeps the arrival position and the notation it has worked out. */
+const playedMoves = new Map<string, LegalMove | undefined>();
+const PLAYED_MAX = 200;
+
+function played(fen: string, uci: string | undefined): LegalMove | undefined {
+  if (!uci) return undefined;
+  const key = `${fen}|${uci}`;
+  if (playedMoves.has(key)) return playedMoves.get(key);
+  const move = legalMoves(new Chess(fen)).find((option) => option.lan === uci);
+  if (playedMoves.size >= PLAYED_MAX) playedMoves.clear();
+  playedMoves.set(key, move);
+  return move;
+}
 
 /**
  * The deflection read on the engine line itself: a check drives a defender away (often the king), or the king recaptures the lure,
@@ -228,10 +443,10 @@ function luredDefender(fen: string, line: string[]): Deflection | null {
   }
 }
 
-const FEMININE: Record<string, string> = { ton: "ta", son: "sa", le: "la" };
+const FEMININE: Record<string, string> = { ton: "ta", son: "sa" };
 
 const ENGLISH_NAMES: Record<string, string> = { p: "pawn", n: "knight", b: "bishop", r: "rook", q: "queen", k: "king" };
-const ENGLISH_OWNERS: Record<"ton" | "son" | "le", string> = { ton: "your", son: "their", le: "the" };
+const ENGLISH_OWNERS: Record<"ton" | "son", string> = { ton: "your", son: "their" };
 
 /** The theme to announce before the solution (in the active language). */
 export function deflectionTheme(kind: Deflection["kind"]): string {
@@ -240,10 +455,10 @@ export function deflectionTheme(kind: Deflection["kind"]): string {
 }
 
 /**
- * The sentence, without a capital or full stop: `owner` says whose the defender is (“ton”, “son”, or “le” when we do not know who is reading).
+ * The sentence, without a capital or full stop: `owner` says whose the defender is (“ton” or “son”).
  * `captureSaid`: the text before already names the piece the first move takes (“to capture a queen”), so a removal does not name it again.
  */
-export function deflectionText({ kind, lure, reply, blow, mate, check, shield }: Deflection, owner: "ton" | "son" | "le", captureSaid = false): string {
+export function deflectionText({ kind, lure, reply, blow, mate, check, shield }: Deflection, owner: "ton" | "son", captureSaid = false): string {
   if (getActiveLanguage() !== "fr") {
     const english = (type: string) => `${ENGLISH_OWNERS[owner]} ${ENGLISH_NAMES[type]}`;
     const cost = mate ? `${blow.to}, and it is mate` : `${english(blow.captured!)} ${blow.to}`;
@@ -264,13 +479,3 @@ export function deflectionText({ kind, lure, reply, blow, mate, check, shield }:
   return `${kind === "overload" ? "surcharge" : "déviation"} : ${piece(reply.piece)} ${reply.from} ne peut pas ${action} sans ${shield ? exposed : `lâcher ${loss}`}`;
 }
 
-const MOTIF_LABELS: Record<Deflection["kind"], string> = { overload: "Surcharge possible", deflection: "Déviation possible", removal: "Élimination du défenseur possible" };
-
-/** For the Review: the motif created by a move played. */
-export function deflectionMotif(move: { san: string; uci: string; fenBefore: string }): TacticalMotif | null {
-  const found = lineDeflection(move.fenBefore, [move.uci]);
-  if (!found) return null;
-  // Saved in the analysis: always in French, whatever the active language.
-  const text = inLanguage("fr", () => deflectionText(found, "le"));
-  return { type: found.kind, label: MOTIF_LABELS[found.kind], description: `Après ${move.san}, ${text.slice(text.indexOf(": ") + 2)}.` };
-}

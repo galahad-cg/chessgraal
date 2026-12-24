@@ -106,7 +106,7 @@ export default function PositionCatalog({ positions, currentFen, pieces, onSave,
         </div>
       )}
       {shown.length === 0
-        ? <p className="inspector-muted">{positions.length === 0 ? t("catalog.none") : t("catalog.noneTag")}</p>
+        ? <div className="training-empty"><p>{positions.length === 0 ? t("catalog.none") : t("catalog.noneTag")}</p></div>
         : (
           <ul className="position-list">
             {shown.map((item) => (

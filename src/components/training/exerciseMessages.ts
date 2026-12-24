@@ -63,7 +63,7 @@ export function solutionAnnouncement(move: ReviewMove, currentStepFen: string, s
     }
   }
   return solutionSan
-    ? `${L("Solution : ", "Solution: ")}${solutionSentence((solutionUci && currentStepFen && solutionExplanation(currentStepFen, solutionUci, move.pv)) || `${solutionSan}.`)}`
+    ? `${L("Solution : ", "Solution: ")}${solutionSentence((solutionUci && currentStepFen && solutionExplanation(currentStepFen, solutionUci, move.pv, false, currentStepFen === move.fenBefore ? move.exchangeSquare ?? null : null)) || `${solutionSan}.`)}`
     : L("Le meilleur coup n’est pas disponible dans l’analyse enregistrée.", "The best move is not available in the saved analysis.");
 
 }

@@ -59,7 +59,9 @@ export function uciForMove(move: {
 }
 
 /** A reason that begins like this has the move as its subject. */
-const REASON_VERB = /^(améliore|développe|gagne|menace|met|occupe|pare|pousse|prend|prive|protège|improves|develops|wins|gains|threatens|puts|moves|occupies|parries|pushes|takes|captures|deprives|protects|supports|frees|controls|aims|places|settles|prepares|gives|forces|doubles|connects|activates) /;
+const REASON_VERB = /^(améliore|développe|gagne|menace|met|occupe|pare|pousse|prend|prive|protège|improves|develops|wins|gains|threatens|puts|moves|occupies|parries|pushes|takes|captures|deprives|protects|supports|frees|controls|aims|places|settles|prepares|gives|forces|doubles|connects|activates|active|passe|obtient|entre|escorte|rapproche|soutient|libère|double les|relie|contrôle|installe|gets|enters|escorts|brings) /;
+/** “après sa réponse, tu gagnes…”, “en 2 coups, …”, “plus loin, …”: it has its own subject, and its own commas. */
+const REASON_LATER = /^(après|au bout de|en \d|\d+ coups|plus loin|after|in \d|\d+ moves|later on)/;
 
 /** “Dc6 : a ; b.” → “a et b”: the “;” is hard to read in a bubble. */
 function reasonsOf(explanation: string): string {
@@ -72,7 +74,13 @@ function reasonsOf(explanation: string): string {
     .replace(/\.$/, "")
     .split(" ; ")
     .filter(Boolean)
-    .join(L(" et ", " and "));
+    .reduce((text, reason, index, all) => {
+      if (!index) return reason;
+      const verb = REASON_VERB.test(reason);
+      // “tu gagnes 4 points et met ton pion à l’abri” would give the verb the wrong subject: a new sentence.
+      if (REASON_LATER.test(reason) || (verb && !REASON_VERB.test(all[index - 1]))) return `${text}. ${verb ? `${L("Il", "It")} ${reason}` : `${reason[0].toUpperCase()}${reason.slice(1)}`}`;
+      return `${text}${L(" et ", " and ")}${reason}`;
+    }, "");
 }
 
 /** “Dc6 : a ; b.” → “Il a et b.”, to be attached after the sentence that names the move; empty without a reason. */

@@ -60,7 +60,7 @@ export function puzzleToMove(puzzle: Puzzle): ReviewMove | null {
     const chess = new Chess(puzzle.fen);
     const [setupUci, ...solution] = puzzle.moves;
     if (!setupUci || solution.length === 0) return null;
-    playUci(chess, setupUci);
+    const setup = playUci(chess, setupUci);
     const fenBefore = chess.fen();
     const color = chess.turn();
     const first = playUci(new Chess(fenBefore), solution[0]);
@@ -80,6 +80,7 @@ export function puzzleToMove(puzzle: Puzzle): ReviewMove | null {
       bestUci: solution[0],
       bestSan: first.san,
       pv: solution,
+      ...(setup?.captured ? { exchangeSquare: setup.to } : {}),
       tacticalMotifs: [],
       puzzle: { id: puzzle.id, rating: puzzle.rating, theme: puzzle.theme, setupUci },
     };
@@ -123,8 +124,9 @@ export function recordPuzzleResult(state: PuzzleState, puzzle: PuzzleInfo, outco
 }
 
 /** Puzzles already worked on whose review is due (failed ones first). */
-export function duePuzzleCount(state: PuzzleState, now: number): number {
-  return Object.values(state.entries).filter((entry) => isDue(entry, now)).length;
+export function duePuzzleCount(state: PuzzleState, now: number, all: Puzzle[]): number {
+  // Counted from the bank: a puzzle since removed from it can no longer be reviewed.
+  return all.filter((puzzle) => state.entries[puzzle.id] && isDue(state.entries[puzzle.id], now)).length;
 }
 
 /**

@@ -23,7 +23,8 @@ export type TacticThemeId =
   | "removal"
   | "promotion"
   | "defense"
-  | "exposed-king";
+  | "exposed-king"
+  | "endgame";
 
 /** Display order, from the most decisive to the most discreet. */
 export const TACTIC_THEMES: { id: TacticThemeId; label: string; idea: string }[] = ([
@@ -45,7 +46,16 @@ export const TACTIC_THEMES: { id: TacticThemeId; label: string; idea: string }[]
   { id: "promotion", label: "Promotion", idea: "Le pion va à dame : compte qui peut encore l’arrêter avant sa case de promotion." },
   { id: "defense", label: "Coup défensif", idea: "Avant de jouer, demande-toi : “que ferait l’adversaire s’il avait le trait ?” Le bon coup est celui qui pare cette menace." },
   { id: "exposed-king", label: "Roi exposé", idea: "Ton roi a peu de défenseurs : ferme les lignes qui mènent à lui avant de jouer ailleurs." },
+  // Puzzles only: never detected in a game.
+  { id: "endgame", label: "Finale", idea: "En finale, le roi est une pièce active : rapproche-le, et compte les coups des pions passés." },
 ] as { id: TacticThemeId; label: string; idea: string }[]).map((theme) => localizedFields(theme, ["label", "idea"]));
+
+/** What a puzzle of this theme teaches: in a puzzle the exposed king is the opponent's, in the player's mistakes it is their own. */
+export function puzzleIdea(id: TacticThemeId): string {
+  return id === "exposed-king"
+    ? lbl("Le roi adverse n’a plus de pions pour s’abriter : regarde d’abord tous les échecs, ils forcent ses réponses.")
+    : TACTIC_THEMES.find((theme) => theme.id === id)!.idea;
+}
 
 /** Plays `uci` on `fen`; `null` if the move is unreadable or illegal. */
 function tryMove(fen: string, uci: string | undefined) {
@@ -124,7 +134,7 @@ export function themeLabel(move: ReviewMove, id: TacticThemeId): string {
 /** “To remember: …”, the idea of the first motif, to recognise the next one alone; `null` without a recognised motif. */
 export function motifLesson(move: ReviewMove): string | null {
   const id = [...(move.puzzle ? [move.puzzle.theme] : []), ...exerciseThemes(move)][0];
-  const idea = id ? TACTIC_THEMES.find((theme) => theme.id === id)?.idea : undefined;
+  const idea = id && id === move.puzzle?.theme ? puzzleIdea(id) : id ? TACTIC_THEMES.find((theme) => theme.id === id)?.idea : undefined;
   return idea ? `${getActiveLanguage() === "fr" ? "À retenir :" : "Key point:"} ${idea}` : null;
 }
 
@@ -149,7 +159,7 @@ export function punishThemes(move: ReviewMove): TacticThemeId[] {
   if (!move.refutationUci) return [];
   const known = punishCache.get(move);
   if (known) return known;
-  const themes = new Set(solutionThemes(move.fenAfter, move.refutationUci, move.refutationPv ?? [move.refutationUci]));
+  const themes = new Set(solutionThemes(move.fenAfter, move.refutationUci, move.refutationPv ?? [move.refutationUci], move.san?.includes("x") ? move.uci.slice(2, 4) : null));
   if ((move.evalAfterMate ?? 0) > 0) themes.add("mate");
   // Faced with a mate, the material picked up on the way no longer counts.
   if (themes.has("mate")) { themes.delete("hanging"); themes.delete("trapped"); }
@@ -178,7 +188,7 @@ const cache = new WeakMap<ReviewMove, TacticThemeId[]>();
 export function exerciseThemes(move: ReviewMove): TacticThemeId[] {
   const known = cache.get(move);
   if (known) return known;
-  const themes = new Set(move.bestUci ? solutionThemes(move.fenBefore, move.bestUci, move.pv) : []);
+  const themes = new Set(move.bestUci ? solutionThemes(move.fenBefore, move.bestUci, move.pv, move.exchangeSquare ?? null) : []);
   if ((move.evalBeforeMate ?? 0) > 0 || move.tacticalMotifs?.some((motif) => motif.type === "missed-mate")) themes.add("mate");
   if (parriedThreat(move)) themes.add("defense");
   if (exposedKing(move)) themes.add("exposed-king");
@@ -186,6 +196,25 @@ export function exerciseThemes(move: ReviewMove): TacticThemeId[] {
   const ordered = [...(themes.has("defense") ? ["defense" as const] : []), ...TACTIC_THEMES.map(({ id }) => id).filter((id) => id !== "defense" && themes.has(id))];
   cache.set(move, ordered);
   return ordered;
+}
+
+/** Themes that say nothing of a tactic found by the player: a piece simply taken, a defence, an exposed king. */
+const NOT_A_TACTIC = new Set<TacticThemeId>(["hanging", "defense", "exposed-king"]);
+
+/** Tactics carried by the move played, when it is the engine's: same rules as the exercises. */
+export function playedTactics(move: ReviewMove): TacticThemeId[] {
+  return move.uci === move.bestUci ? exerciseThemes(move).filter((id) => !NOT_A_TACTIC.has(id)) : [];
+}
+
+/** Tactics the player found in a game; one that takes several moves in a row (a mate in 3) counts once. `moves`: the player's own. */
+export function countPlayedTactics(moves: ReviewMove[]): number {
+  let previous: TacticThemeId[] = [];
+  return moves.reduce((total, move) => {
+    const themes = playedTactics(move);
+    const goesOn = themes.some((id) => previous.includes(id));
+    previous = themes;
+    return total + (themes.length && !goesOn ? 1 : 0);
+  }, 0);
 }
 
 export type MotifCount = { id: TacticThemeId; label: string; count: number };

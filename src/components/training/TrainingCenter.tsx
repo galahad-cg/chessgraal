@@ -524,7 +524,7 @@ function TrainingCenter({ active = true, sessionRequest = null, onOpenGame, onBa
     } else if (shownTab === "finales") {
       tabContent = <EndgameTrainer busy={sessionActive} onStart={(moves) => launchBankSession(moves, "endgame")} resume={panelResume("endgame")} />;
     } else if (shownTab === "repertoire") {
-      tabContent = <RepertoireTrainer lines={repertoireLines} busy={sessionActive} onStart={(moves) => launchBankSession(moves, "repertoire")} withSession={mobile} />;
+      tabContent = <RepertoireTrainer lines={repertoireLines} busy={sessionActive} onStart={(moves) => launchBankSession(moves, "repertoire")} withSession={mobile} noPlayer={!followedPlayer} />;
     } else if (shownTab === "openings") {
       tabContent = <OpeningLearner stage={calcStage} busy={Boolean(activeMove)} focus={learnFocus} autoStart={autoStart && autoStart !== "traps" ? autoStart : null} onStarted={autoStarted} onBack={setTrainerBack} onRunChange={setLearningRun} />;
     } else if (shownTab === "traps") {
@@ -632,7 +632,7 @@ function TrainingCenter({ active = true, sessionRequest = null, onOpenGame, onBa
     const actions = <>
       {resumeRow("games")}
       {/* Resuming replaces “Mes erreurs”: both would launch the same queue. */}
-      {!resuming && items.length > 0 && <div className="training-home-actions">
+      {!resuming && items.length > 0 && <div className="training-home-actions is-main">
         <button type="button" className="primary-button" onClick={startSessionAfterPaint} disabled={sessionActive} aria-busy={starting}>{starting ? <span className="button-spinner" aria-hidden="true" /> : <Play size={16} aria-hidden="true" />}{t("training.start", { count: Math.min(items.length, 10) })}</button>
       </div>}
       <div className="training-focus-sessions">
@@ -651,7 +651,8 @@ function TrainingCenter({ active = true, sessionRequest = null, onOpenGame, onBa
   /** Problem of the day and Time trial: in the “Ateliers” hub, and on a phone in the Problems panel. */
   const dailyButton = (primary = false) => <DailyPuzzleButton primary={primary} daily={dailyPuzzle} busy={sessionActive} onLaunch={(move) => launchBankSession([move], "puzzle", true)} />;
   const rushButton = () => <PuzzleRushButton busy={sessionActive} onStart={() => { selectTab("puzzles"); setTimedRun(true); }} />;
-  const dailyRushButtons = () => <>{dailyButton()}{rushButton()}</>;
+  // Same order as the large-screen card (rush, then daily problem).
+  const dailyRushButtons = () => <>{rushButton()}{dailyButton()}</>;
   const puzzleMoves = (bank = puzzleBank) => bank ? pickPuzzles(bank, loadPuzzleState(), { missed: missedSignals(loadThreatReading().log) }).flatMap((puzzle) => puzzleToMove(puzzle) ?? []) : [];
   const endgameMoves = () => endgameBank ? pickEndgames(endgameBank, loadEndgameState(), { family: null }).flatMap((drill) => endgameToMove(drill) ?? []) : [];
   /** “My favourites” (the favourite openings and traps): launched from the hub, offered only when there are favourites. */

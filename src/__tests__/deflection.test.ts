@@ -1,9 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { Chess } from "chess.js";
-import { deflectionMotif, deflectionText, lineDeflection } from "../lib/deflection";
-import { detectTacticalMotifs } from "../lib/tactical";
+import { deflectionText, lineDeflection } from "../lib/deflection";
 import { bestMoveTheme, replyExplanation } from "../lib/hints";
-import { detectExtraMotifs } from "../lib/tacticalExtra";
 
 describe("surcharge et déviation", () => {
   it("voit la surcharge : la dame garde deux pièces, reprendre lâche l'autre", () => {
@@ -41,13 +39,6 @@ describe("surcharge et déviation", () => {
     const fen = "rnb1k2r/ppp1nppp/3P4/8/2q5/8/PP2NPPP/R1BQ1RK1 b kq - 0 12";
     const text = replyExplanation(fen, "c7d6", ["c7d6", "b2b3"], { playedCp: -300, bestCp: 0 });
     expect(text).toContain("urcharge : ta dame d1 ne peut pas reprendre sans lâcher ton cavalier e2");
-  });
-  it("le signale au Bilan, sans dire à qui est la pièce", () => {
-    const fenBefore = "3r2k1/5pp1/p2p3B/b3p3/q3P1PQ/2p2P1P/Pr3R2/2KR4 b - - 0 41";
-    expect(deflectionMotif({ san: "Rxf2", uci: "b2f2", fenBefore })).toMatchObject({ type: "overload", description: "Après Rxf2, la dame h4 ne peut pas reprendre sans lâcher le fou h6." });
-    const chess = new Chess(fenBefore);
-    const move = chess.move("Rxf2");
-    expect(detectExtraMotifs({ san: move.san, uci: "b2f2", color: "b", fenBefore, fenAfter: chess.fen(), moveNumber: 41 }, new Chess(fenBefore), chess).some((motif) => motif.type === "overload")).toBe(false);
   });
 });
 
@@ -108,9 +99,8 @@ describe("élimination du défenseur", () => {
   it("le dit encore quand le moteur refuse de reprendre parce que ça coûte plus", () => {
     expect(lineDeflection(mate, ["g5f6", "h7h6", "f6e7", "g7g5"])?.kind).toBe("removal");
   });
-  it("donne le thème et le signale au Bilan", () => {
+  it("donne le thème", () => {
     expect(bestMoveTheme(knight, "g4f3")).toBe("une élimination du défenseur");
-    expect(deflectionMotif({ san: "Bxf3", uci: "g4f3", fenBefore: knight })).toMatchObject({ type: "removal", description: "Après Bxf3, le cavalier f3 ne garde plus le pion e5." });
   });
 });
 
@@ -160,12 +150,5 @@ describe("double échec", () => {
   const fenBefore = "4k3/8/8/8/8/8/4B3/4R1K1 w - - 0 1";
   it("donne le thème", () => {
     expect(bestMoveTheme(fenBefore, "e2b5")).toBe("un double échec");
-  });
-  it("le signale au Bilan, sans le prendre pour un simple échec à la découverte", () => {
-    const chess = new Chess(fenBefore);
-    const move = chess.move("Bb5+");
-    const motifs = detectTacticalMotifs({ san: move.san, uci: "e2b5", color: "w", fenBefore, fenAfter: chess.fen(), moveNumber: 1 } as never, { mate: null } as never);
-    expect(motifs.map((motif) => motif.type)).toContain("double-check");
-    expect(motifs.map((motif) => motif.type)).not.toContain("discovered-check");
   });
 });

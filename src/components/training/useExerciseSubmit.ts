@@ -280,7 +280,7 @@ export function useExerciseSubmit({
     // The “why” of the move played (the start of the explanation, “Cxd5 :”, repeats the move already named).
     const playedUci = uciForMove(played);
     setPlayedPv(comparison.isBest && !inMateSequence && playedUci !== (stepExpectedUci ?? move.bestUci) && candidate.pv.length > 0 ? [playedUci, ...candidate.pv] : null);
-    const explanation = solutionExplanation(currentStepFen, playedUci, move.pv, !comparison.isBest) ?? "";
+    const explanation = solutionExplanation(currentStepFen, playedUci, move.pv, !comparison.isBest, currentStepFen === move.fenBefore ? move.exchangeSquare ?? null : null) ?? "";
     setMessage(acceptedMoveMessage(played.san, comparison, explanation, uciToSan(currentStepFen, stepExpectedUci ?? move.bestUci ?? move.pv?.[0])));
   }
 
