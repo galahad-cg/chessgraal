@@ -247,6 +247,21 @@ describe("attraction : la pièce attirée est frappée ensuite", () => {
   });
 });
 
+describe("solutionExplanation : attraction selon la règle de Lichess", () => {
+  it("voit l'échange qui attire le roi sur la case où l'échec suivant le frappe", () => {
+    const fen = "2Rr4/3Pk1p1/5p2/pBR5/P3Pp1p/5n1K/3r4/8 w - - 4 39";
+    const line = ["c8d8", "e7d8", "c5c8"];
+    expect(solutionThemes(fen, "c8d8", line)).toContain("attraction");
+    expect(solutionExplanation(fen, "c8d8", line)).toContain("la reprise attire le roi adverse en d8, où Rc8+ le met en échec");
+  });
+  it("voit l'échange qui attire une tour sur une case où elle sera prise", () => {
+    const fen = "1r2r1k1/1p2qppp/8/8/1Q1Nn3/4P2P/5PP1/1R3RK1 w - - 3 24";
+    const line = ["b4e7", "e8e7", "d4c6", "b8e8", "c6e7"];
+    expect(solutionThemes(fen, "b4e7", line)).toContain("attraction");
+    expect(solutionExplanation(fen, "b4e7", line)).toContain("la reprise attire la tour adverse en e7, où Nc6 la frappe ensuite");
+  });
+});
+
 describe("solutionThemes : clouage né dans la suite de la ligne", () => {
   const fen = "r2qk1nr/ppp2ppp/3p4/3Pn3/8/2N1P3/PPP3PP/R2QK1NR b KQkq - 0 8";
   it("Dh4+ n'est pas un clouage : g3 n'est pas forcé, Db4 ne clouerait le cavalier c3 qu'ensuite", () => {

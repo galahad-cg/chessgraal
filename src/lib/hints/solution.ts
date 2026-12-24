@@ -142,7 +142,7 @@ export function solutionExplanation(fen: string, bestUci: string, pv?: string[],
       const article = definite(type);
       const [fr, en] = attraction.exchange ? ["la reprise", "the recapture"] : ["sacrifice qui", "sacrifice that"];
       // The intermediate move's text already says "l’échec d’abord": the check on the lured king is then called an attack.
-      const [hitFr, hitEn] = !attraction.check ? [`${article} frappe ensuite`, "then strikes it"]
+      const [hitFr, hitEn] = attraction.san.endsWith("#") ? [`${article} met mat`, "mates it"] : !attraction.check ? [`${article} frappe ensuite`, "then strikes it"]
         : intermezzo && !intermezzo.first ? ["l’attaque", "attacks it"] : ["le met en échec", "checks it"];
       const [laterFr, laterEn] = attraction.later ? [`ensuite ${attraction.later}, `, `then ${attraction.later}, `] : ["", ""];
       findings.push(finding("tactic", L(`${laterFr}${fr} attire ${article} ${PIECE_NAMES[type]} adverse en ${attraction.square}, où ${attraction.san} ${hitFr}`, `${laterEn}${en} lures the enemy ${PIECE_NAMES[type]} to ${attraction.square}, where ${attraction.san} ${hitEn}`), 20));
@@ -572,6 +572,29 @@ function heldPin(fen: string, line: string[]): HeldPin | null {
   return null;
 }
 
+/** Lichess's attraction: a piece offered is taken by the king, the queen or a rook, the next move attacks it on that square,
+ * and either checks the king there or takes the piece on the move after. */
+function luredAndTaken(fen: string, line: string[]): Attraction | null {
+  const chess = new Chess(fen);
+  const moves: Move[] = [];
+  for (const uci of line) {
+    const move = playUci(chess, uci);
+    if (!move) break;
+    moves.push(move);
+  }
+  for (let ply = 0; ply + 2 < moves.length; ply += 2) {
+    const [bait, reply, blow] = [moves[ply], moves[ply + 1], moves[ply + 2]];
+    if (reply.to !== bait.to || !["k", "q", "r"].includes(reply.piece)) continue;
+    if (!new Chess(blow.after).attackers(reply.to, blow.color).includes(blow.to)) continue;
+    if (reply.piece !== "k" && moves[ply + 4]?.to !== reply.to) continue;
+    const lost = PIECE_VALUES[bait.piece] - (bait.captured ? PIECE_VALUES[bait.captured] : 0);
+    // A capture that already won material is taken back, not offered: a king recapturing it was not lured to a mere check.
+    if (lost < 0 && reply.piece === "k") continue;
+    return { square: reply.to, piece: reply.piece, san: blow.san, exchange: lost <= 0, check: reply.piece === "k" || undefined, later: ply ? bait.san : undefined };
+  }
+  return null;
+}
+
 /** The pin that holds, said from the solver's side: the piece pinned, and what it cannot take. */
 function heldPinText(pin: HeldPin): string {
   const after = pin.ply ? L(`après ${pin.san}, `, `after ${pin.san}, `) : "";
@@ -704,6 +727,8 @@ function walkCombination(fen: string, line: string[], exchangeSquare: string | n
     if (lineTrapped(fen, line)) themes.add("trapped");
     if (lineDiscovered(fen, line)) themes.add("discovered");
     if (linePin(fen, line) || heldPin(fen, line)) themes.add("pin");
+    attraction ??= luredAndTaken(fen, line);
+    if (attraction) themes.add("attraction");
   } catch {
     // Unreadable line: we keep what we have seen so far.
   }
