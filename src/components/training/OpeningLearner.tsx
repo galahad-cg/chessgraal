@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
+import WorkshopHeading from "./WorkshopHeading";
 import { DrillStage } from "./DrillStage";
 import { Chess } from "chess.js";
 import { FastForward, Flag, Play, RotateCcw } from "lucide-react";
@@ -509,15 +510,10 @@ allowDragging: userTurn,
   return (
     <div className="theme-exercises">
       <DrillStage stage={stage} board={board} fen={shownFen} orientation={orientation} />
-      <div className="training-card-heading"><div>
-        <h3>{L("Apprendre une ouverture", "Learn an opening")}</h3>
-        <p>{L("Joue la théorie avec les Blancs ou les Noirs : l'adversaire répond, Galahad commente, puis Stockfish prend le relais.", "Play opening theory as White or Black: your opponent answers, Galahad comments, then Stockfish takes over.")}</p>
-      </div></div>
       {/* Once an opening is chosen, only its card remains: no counters nor favourites/reviews above it to wonder about. */}
-      {!selected && <div className="training-progress-metrics">
-        <article><span>{L("Ouvertures connues", "Openings in the base")}</span><strong>{families ? all.filter((family) => !family.collection).length : "…"}</strong></article>
-        <article><span>{L("Déjà travaillées", "Already studied")}</span><strong>{studied}</strong></article>
-      </div>}
+      {!selected && <WorkshopHeading title={L("Apprendre une ouverture", "Learn an opening")} started={studied > 0}
+        intro={L("Joue la théorie avec les Blancs ou les Noirs : l'adversaire répond, Galahad commente, puis Stockfish prend le relais.", "Play opening theory as White or Black: your opponent answers, Galahad comments, then Stockfish takes over.")}
+        metrics={[[L("Ouvertures connues", "Openings in the base"), families ? all.filter((family) => !family.collection).length : "…"], [L("Déjà travaillées", "Already studied"), studied]]} />}
       {/* The search stays right under the counters: its place does not depend on how many favourites or reviews there are. */}
       {!selected && <SearchField className="opening-search" value={search} onChange={setSearch} label={L("Chercher une ouverture", "Search an opening")} placeholder={L("Chercher une ouverture…", "Search an opening…")} clearLabel={L("Effacer la recherche", "Clear the search")} />}
       {/* The list’s setting comes right under the search, where the Traps tab has its side: switching tabs does not move it. */}

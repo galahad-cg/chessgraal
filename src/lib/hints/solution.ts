@@ -4,6 +4,7 @@ import { detectExtraMotifs } from "../tacticalExtra";
 import type { TacticThemeId } from "../tacticThemes";
 import { capturedDefender, deflectionText, exchangeResult, guardLeft, guardTaken, lineDeflection, lineDiscovery, lineDoubleCheck, lineFork, lineIntermezzo, lineSkewer, type Deflection } from "../deflection";
 import { lineTrapped } from "../trappedPiece";
+import { endgameNote } from "../endgameNotes";
 import { ENDGAME_PIECES, endgameIdea, kingErrand, passedPawnPush } from "../endgameIdea";
 import { firstMatingSquare, legalMoves } from "../legalMoves";
 import type { TacticalMotif } from "../types";
@@ -115,6 +116,14 @@ export function replyThreatens(fen: string, uci: string, exchangeSquare: string 
 /** `neutral`: any move (not necessarily the best) — no fallback sentence claiming the engine judges it the soundest. */
 /** `exchangeSquare`: square where the previous move has just captured; a capture on the same square continues the exchange. */
 export function solutionExplanation(fen: string, bestUci: string, pv?: string[], neutral = false, exchangeSquare: string | null = null): string | null {
+  const text = boardExplanation(fen, bestUci, pv, neutral, exchangeSquare);
+  // A written explanation replaces the reasons read from the board; the move and its capture stay.
+  const note = endgameNote(fen, bestUci);
+  const colon = L(" : ", ": ");
+  return text && note ? `${text.split(colon)[0].replace(/\.$/, "")}${colon}${note}.` : text;
+}
+
+function boardExplanation(fen: string, bestUci: string, pv: string[] | undefined, neutral: boolean, exchangeSquare: string | null): string | null {
   const parts = parseUci(bestUci);
   if (!parts) return null;
   try {

@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState, type ReactNode } from "react";
+import WorkshopHeading from "./WorkshopHeading";
 import { Shuffle } from "lucide-react";
 import QueueRowOpen from "./QueueRowOpen";
 import SearchField from "../SearchField";
@@ -75,16 +76,9 @@ export default function PuzzleTrainer({ busy, onStart, stage = null, onBack, tim
 
   return (
     <div className="theme-exercises">
-      <div className="training-card-heading"><div>
-        <h3>{L("Problèmes tactiques", "Tactical puzzles")}</h3>
-        <p>{L("Des positions types, hors ligne, à jouer sans moteur : trouve le meilleur coup, puis la suite. Ton classement évolue à chaque problème réussi du premier coup, sans solution ni indice avancé.", "Typical positions, offline, to play without an engine: find the best move, then the follow-up. Your rating changes with each puzzle solved first time, without the solution or an advanced hint.")}</p>
-      </div></div>
-      <div className="training-progress-metrics">
-        <article><span>{L("Classement", "Rating")}</span><strong>{state.rating}</strong></article>
-        <article><span>{L("Réussis", "Solved")}</span><strong>{solved}</strong></article>
-        <article><span>{L("Joués", "Played")}</span><strong>{state.log.length}</strong></article>
-        <article><span>{L("À revoir", "To review")}</span><strong>{due}</strong></article>
-      </div>
+      <WorkshopHeading title={L("Problèmes tactiques", "Tactical puzzles")} started={state.log.length > 0}
+        intro={L("Des positions types, hors ligne, à jouer sans moteur : trouve le meilleur coup, puis la suite. Ton classement évolue à chaque problème réussi du premier coup, sans solution ni indice avancé.", "Typical positions, offline, to play without an engine: find the best move, then the follow-up. Your rating changes with each puzzle solved first time, without the solution or an advanced hint.")}
+        metrics={[[L("Classement", "Rating"), state.rating], [L("Réussis", "Solved"), solved], [L("Joués", "Played"), state.log.length], [L("À revoir", "To review"), due]]} />
       {puzzles && <SearchField className="opening-search" value={search} onChange={setSearch} label={L("Chercher un thème", "Search a theme")} placeholder={L("Chercher un thème…", "Search a theme…")} clearLabel={L("Effacer la recherche", "Clear the search")} />}
       {failed && <div className="training-empty"><p>{L("La banque de problèmes n’a pas pu être chargée. Recharge la page.", "The puzzle bank could not be loaded. Reload the page.")}</p></div>}
       {!failed && !puzzles && <Loader />}
