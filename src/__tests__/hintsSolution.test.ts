@@ -118,6 +118,19 @@ describe("solutionThemes : déviation plus loin dans la combinaison", () => {
 });
 
 describe("coup intermédiaire : une prise remise à plus tard", () => {
+  it("la reprise attendue là où l'adversaire vient de prendre, remise après un échange de dames", () => {
+    const fen = "r2qr1k1/1p3ppp/p4n2/8/Pb3P2/1P1Q3P/1BP1N1P1/2KR3R b - - 0 18";
+    const line = ["d8d3", "d1d3", "e8e2"];
+    expect(solutionThemes(fen, "d8d3", line, "e2")).toContain("intermezzo");
+    expect(solutionExplanation(fen, "d8d3", line, false, "e2")).toContain("coup intermédiaire : cette prise d’abord, le cavalier en e2 se prendra ensuite");
+    // Without the opponent's capture, the same line is no intermediate move: the knight on e2 was not waiting to be taken back.
+    expect(solutionThemes(fen, "d8d3", line)).not.toContain("intermezzo");
+  });
+  it("une poussée de pion avant de reprendre le cavalier", () => {
+    const fen = "5R2/8/2p1Pnr1/1p6/p2P1k2/P1P5/1P6/4K3 w - - 0 63";
+    const line = ["e6e7", "f4e3", "f8f6"];
+    expect(solutionExplanation(fen, "e6e7", line, false, "f6")).toContain("e7 : coup intermédiaire : le cavalier en f6 peut attendre, il se prendra ensuite");
+  });
   it("prend le cavalier e4 d’abord, le cavalier h4 se prendra ensuite", () => {
     const fen = "r2q1rk1/pp1bb1pp/n1pp4/5p2/2PPN2N/P2B4/1P3PPP/R1BQR1K1 b - - 0 13";
     const line = ["f5e4", "d3e4", "e7h4"];

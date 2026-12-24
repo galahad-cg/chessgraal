@@ -149,7 +149,7 @@ export function punishThemes(move: ReviewMove): TacticThemeId[] {
   if (!move.refutationUci) return [];
   const known = punishCache.get(move);
   if (known) return known;
-  const themes = new Set(solutionThemes(move.fenAfter, move.refutationUci, move.refutationPv ?? [move.refutationUci]));
+  const themes = new Set(solutionThemes(move.fenAfter, move.refutationUci, move.refutationPv ?? [move.refutationUci], move.san?.includes("x") ? move.uci.slice(2, 4) : null));
   if ((move.evalAfterMate ?? 0) > 0) themes.add("mate");
   // Faced with a mate, the material picked up on the way no longer counts.
   if (themes.has("mate")) { themes.delete("hanging"); themes.delete("trapped"); }
@@ -178,7 +178,7 @@ const cache = new WeakMap<ReviewMove, TacticThemeId[]>();
 export function exerciseThemes(move: ReviewMove): TacticThemeId[] {
   const known = cache.get(move);
   if (known) return known;
-  const themes = new Set(move.bestUci ? solutionThemes(move.fenBefore, move.bestUci, move.pv) : []);
+  const themes = new Set(move.bestUci ? solutionThemes(move.fenBefore, move.bestUci, move.pv, move.exchangeSquare ?? null) : []);
   if ((move.evalBeforeMate ?? 0) > 0 || move.tacticalMotifs?.some((motif) => motif.type === "missed-mate")) themes.add("mate");
   if (parriedThreat(move)) themes.add("defense");
   if (exposedKing(move)) themes.add("exposed-king");

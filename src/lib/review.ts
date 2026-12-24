@@ -222,6 +222,7 @@ export async function reviewPgn(
       refutationSan,
       ...(refutationSan ? { refutationPv: after.pv.slice(0, 8) } : {}),
       pv: before.pv,
+      ...(i > 0 && game.moves[i - 1].san.includes("x") ? { exchangeSquare: game.moves[i - 1].uci.slice(2, 4) } : {}),
       tacticalMotifs,
       ...(missed ? { missed } : {}),
     };

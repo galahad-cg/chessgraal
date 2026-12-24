@@ -100,6 +100,9 @@ export type ReviewMove = {
   /** Engine's main line before the move played. */
   pv: string[];
 
+  /** Square where the opponent's move just before captured: taking back there is the expected reply (absent from old analyses). */
+  exchangeSquare?: string;
+
   /** Tactical motifs detected for this move. */
   tacticalMotifs: TacticalMotif[];
 
