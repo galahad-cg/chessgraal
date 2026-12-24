@@ -188,6 +188,25 @@ export function exerciseThemes(move: ReviewMove): TacticThemeId[] {
   return ordered;
 }
 
+/** Themes that say nothing of a tactic found by the player: a piece simply taken, a defence, an exposed king. */
+const NOT_A_TACTIC = new Set<TacticThemeId>(["hanging", "defense", "exposed-king"]);
+
+/** Tactics carried by the move played, when it is the engine's: same rules as the exercises. */
+export function playedTactics(move: ReviewMove): TacticThemeId[] {
+  return move.uci === move.bestUci ? exerciseThemes(move).filter((id) => !NOT_A_TACTIC.has(id)) : [];
+}
+
+/** Tactics the player found in a game; one that takes several moves in a row (a mate in 3) counts once. `moves`: the player's own. */
+export function countPlayedTactics(moves: ReviewMove[]): number {
+  let previous: TacticThemeId[] = [];
+  return moves.reduce((total, move) => {
+    const themes = playedTactics(move);
+    const goesOn = themes.some((id) => previous.includes(id));
+    previous = themes;
+    return total + (themes.length && !goesOn ? 1 : 0);
+  }, 0);
+}
+
 export type MotifCount = { id: TacticThemeId; label: string; count: number };
 
 /** Player mistakes taken into account: errors, blunders and missed opportunities. */

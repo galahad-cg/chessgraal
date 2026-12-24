@@ -23,7 +23,7 @@ export default function ReviewSummaryBlock({
   whiteName: string;
   blackName: string;
   playerColor: "w" | "b";
-  stats: { criticalCount: number; tacticalCount: number };
+  stats: { criticalCount: number; tacticalCount: number | null };
   caption: string;
   onSelect: (ply: number) => void;
   /** Mobile home page: dragging on the curve aims at a move, which opens only on release. */

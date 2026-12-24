@@ -11,6 +11,7 @@ import { asLineFromBefore } from "../../lib/engineScore";
 import PositionCoach from "../PositionCoach";
 import CandidateExplorer from "./CandidateExplorer";
 import { useTryLines } from "./useTryLines";
+import { usePlayedTactics } from "./usePlayedTactics";
 import { exerciseThemes, motifNote, punishNote } from "../../lib/tacticThemes";
 
 /** “Coup défensif” alone would repeat the best move, already explained in the bubble (“Tf1, protège le pion f2”). */
@@ -389,17 +390,18 @@ export default function ReviewView({ result, pgn, index, onIndexChange: setIndex
   const clockNote = clockInspection.status !== "ok" ? clockInspection.detail : undefined;
 
   // Critical moves and tactical motifs of the tracked player, summarised in the Summary tab.
+  const personalMoves = useMemo(() => result.moves.filter((move) => move.color === playerColor), [result, playerColor]);
+  const tacticalCount = usePlayedTactics(personalMoves);
   const moveStats = useMemo(() => {
-    const personalMoves = result.moves.filter((move) => move.color === playerColor);
     return {
       criticalCount: personalMoves.filter(
         (move) =>
           ["blunder", "mistake", "inaccuracy"].includes(move.classification) ||
           getTacticalMotifs(move).some((motif) => motif.type === "missed-mate"),
       ).length,
-      tacticalCount: personalMoves.reduce((total, move) => total + getTacticalMotifs(move).length, 0),
+      tacticalCount,
     };
-  }, [result, playerColor]);
+  }, [personalMoves, tacticalCount]);
 
   const playerProfile = (color: "w" | "b") => (
     <ReviewPlayerProfile

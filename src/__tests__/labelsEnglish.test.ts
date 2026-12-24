@@ -2,7 +2,6 @@ import { afterEach, describe, expect, it } from "vitest";
 import { setActiveLanguage } from "../i18n";
 import { hasEnglishLabel, lbl } from "../i18n/labels";
 import { WEAKNESS_META } from "../lib/diagnosticWeaknesses";
-import { STRENGTH_LABELS, computeStrengths } from "../lib/diagnosticStrengths";
 import { ENDGAME_LABELS } from "../lib/endgameStats";
 import { PHASE_LABELS } from "../lib/phases";
 import { FLAWS } from "../lib/recurringFlaw";
@@ -18,7 +17,6 @@ function frenchTexts(): string[] {
     ...Object.values(ENDGAME_LABELS),
     ...Object.values(WEAKNESS_META).flatMap(({ tierLabel, title, planLabel, rule, tips, drill }) => [tierLabel, title, planLabel, rule, ...tips, drill]),
     ...FLAWS.flatMap(({ label, did, advice }) => [label, did, advice]),
-    ...Object.values(STRENGTH_LABELS),
     "Pion en prise", "Pièce en prise", "Motif :",
   ];
   return texts;
@@ -41,6 +39,5 @@ describe("Libellés en anglais", () => {
     setActiveLanguage("fr");
     expect(TACTIC_THEMES.find((theme) => theme.id === "fork")?.label).toBe("Fourchette");
     expect(lbl("Mat")).toBe("Mat");
-    expect(computeStrengths([])).toEqual([]);
   });
 });

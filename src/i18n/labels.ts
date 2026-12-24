@@ -56,18 +56,6 @@ const EN: Record<string, string> = {
   "Finale de cavaliers": "Knight endgame",
   "Finale de pièces mineures": "Minor-piece endgame",
   "Finale de pions": "Pawn endgame",
-  // Points forts
-  "Fourchettes": "Forks",
-  "Clouages": "Pins",
-  "Enfilades": "Skewers",
-  "Attaques à la découverte": "Discovered attacks",
-  "Échecs à la découverte": "Discovered checks",
-  "Pièces piégées": "Trapped pieces",
-  "Surcharges": "Overloads",
-  "Déviations": "Deflections",
-  "Éliminations du défenseur": "Removals of the defender",
-  "Doubles échecs": "Double checks",
-  "Mats du couloir": "Back-rank mates",
   // Principes
   "Roi resté au centre": "King left in the centre",
   "Sortie prématurée de la dame": "Premature queen sortie",

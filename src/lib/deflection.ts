@@ -1,8 +1,7 @@
 import { Chess, type PieceSymbol, type Square } from "chess.js";
 import { legalMoves, type LegalMove } from "./legalMoves";
-import { getActiveLanguage, inLanguage } from "../i18n";
+import { getActiveLanguage } from "../i18n";
 import { PIECE_NAMES, pieceValue } from "./pieceInfo";
-import type { TacticalMotif } from "./types";
 
 /**
  * Overloading, deflection and removal of the defender, read over three moves: a move lures a defender (it recaptures) or
@@ -328,7 +327,19 @@ function between(from: Square, to: Square): Square[] {
   return Array.from({ length: Math.max(0, steps - 1) }, (_, index) => `${String.fromCharCode(from.charCodeAt(0) + Math.sign(df) * (index + 1))}${Number(from[1]) + Math.sign(dr) * (index + 1)}` as Square);
 }
 
-const played = (fen: string, uci: string | undefined) => (uci ? legalMoves(new Chess(fen)).find((move) => move.lan === uci) : undefined);
+/** Moves already found: every rule replays the same engine line, and a move keeps the arrival position and the notation it has worked out. */
+const playedMoves = new Map<string, LegalMove | undefined>();
+const PLAYED_MAX = 200;
+
+function played(fen: string, uci: string | undefined): LegalMove | undefined {
+  if (!uci) return undefined;
+  const key = `${fen}|${uci}`;
+  if (playedMoves.has(key)) return playedMoves.get(key);
+  const move = legalMoves(new Chess(fen)).find((option) => option.lan === uci);
+  if (playedMoves.size >= PLAYED_MAX) playedMoves.clear();
+  playedMoves.set(key, move);
+  return move;
+}
 
 /**
  * The deflection read on the engine line itself: a check drives a defender away (often the king), or the king recaptures the lure,
@@ -432,10 +443,10 @@ function luredDefender(fen: string, line: string[]): Deflection | null {
   }
 }
 
-const FEMININE: Record<string, string> = { ton: "ta", son: "sa", le: "la" };
+const FEMININE: Record<string, string> = { ton: "ta", son: "sa" };
 
 const ENGLISH_NAMES: Record<string, string> = { p: "pawn", n: "knight", b: "bishop", r: "rook", q: "queen", k: "king" };
-const ENGLISH_OWNERS: Record<"ton" | "son" | "le", string> = { ton: "your", son: "their", le: "the" };
+const ENGLISH_OWNERS: Record<"ton" | "son", string> = { ton: "your", son: "their" };
 
 /** The theme to announce before the solution (in the active language). */
 export function deflectionTheme(kind: Deflection["kind"]): string {
@@ -444,10 +455,10 @@ export function deflectionTheme(kind: Deflection["kind"]): string {
 }
 
 /**
- * The sentence, without a capital or full stop: `owner` says whose the defender is (“ton”, “son”, or “le” when we do not know who is reading).
+ * The sentence, without a capital or full stop: `owner` says whose the defender is (“ton” or “son”).
  * `captureSaid`: the text before already names the piece the first move takes (“to capture a queen”), so a removal does not name it again.
  */
-export function deflectionText({ kind, lure, reply, blow, mate, check, shield }: Deflection, owner: "ton" | "son" | "le", captureSaid = false): string {
+export function deflectionText({ kind, lure, reply, blow, mate, check, shield }: Deflection, owner: "ton" | "son", captureSaid = false): string {
   if (getActiveLanguage() !== "fr") {
     const english = (type: string) => `${ENGLISH_OWNERS[owner]} ${ENGLISH_NAMES[type]}`;
     const cost = mate ? `${blow.to}, and it is mate` : `${english(blow.captured!)} ${blow.to}`;
@@ -468,13 +479,3 @@ export function deflectionText({ kind, lure, reply, blow, mate, check, shield }:
   return `${kind === "overload" ? "surcharge" : "déviation"} : ${piece(reply.piece)} ${reply.from} ne peut pas ${action} sans ${shield ? exposed : `lâcher ${loss}`}`;
 }
 
-const MOTIF_LABELS: Record<Deflection["kind"], string> = { overload: "Surcharge possible", deflection: "Déviation possible", removal: "Élimination du défenseur possible" };
-
-/** For the Review: the motif created by a move played. */
-export function deflectionMotif(move: { san: string; uci: string; fenBefore: string }): TacticalMotif | null {
-  const found = lineDeflection(move.fenBefore, [move.uci]);
-  if (!found) return null;
-  // Saved in the analysis: always in French, whatever the active language.
-  const text = inLanguage("fr", () => deflectionText(found, "le"));
-  return { type: found.kind, label: MOTIF_LABELS[found.kind], description: `Après ${move.san}, ${text.slice(text.indexOf(": ") + 2)}.` };
-}

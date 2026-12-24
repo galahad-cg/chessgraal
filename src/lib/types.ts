@@ -13,16 +13,8 @@ export type DisplayClass = MoveClass | "miss" | "book";
 
 export type TacticalMotifType =
   | "hanging-piece"
-  | "fork"
-  | "pin"
-  | "discovered-check"
-  | "skewer"
   | "discovered-attack"
   | "trapped-piece"
-  | "overload"
-  | "deflection"
-  | "removal"
-  | "double-check"
   | "back-rank-mate"
   | "back-rank-threat"
   | "missed-mate";

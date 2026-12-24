@@ -17,7 +17,8 @@ type ReviewSummaryProps = {
   /** Colour of the tracked player, highlighted in the summary. */
   playerColor: Side;
   criticalCount: number;
-  tacticalCount: number;
+  /** Null while it is being worked out. */
+  tacticalCount: number | null;
   /** Shown under the move table (the evaluation curve). */
   chart?: ReactNode;
   /** Depth of the analysis (absent from old analyses: nothing is shown). */
@@ -219,7 +220,7 @@ export default function ReviewSummary({
         </article>
         <article>
           <span>{tr("rv.tacticalMotifs")}</span>
-          <strong>{tacticalCount}</strong>
+          <strong>{tacticalCount ?? "…"}</strong>
         </article>
       </div>
 
