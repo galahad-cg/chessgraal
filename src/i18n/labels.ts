@@ -46,6 +46,7 @@ const EN: Record<string, string> = {
   "Avant de jouer, demande-toi : “que ferait l’adversaire s’il avait le trait ?” Le bon coup est celui qui pare cette menace.": "Before moving, ask yourself: “what would the opponent do if it were their move?” The right move is the one that parries that threat.",
   "Ton roi a peu de défenseurs : ferme les lignes qui mènent à lui avant de jouer ailleurs.": "Your king has few defenders: close the lines leading to it before playing elsewhere.",
   "En finale, le roi est une pièce active : rapproche-le, et compte les coups des pions passés.": "In an endgame, the king is an active piece: bring it closer, and count the moves of the passed pawns.",
+  "Le roi adverse n’a plus de pions pour s’abriter : regarde d’abord tous les échecs, ils forcent ses réponses.": "The enemy king has no pawns left to shelter it: look at every check first, they force the replies.",
   // Phases
   "Ouverture": "Opening",
   "Milieu de partie": "Middlegame",

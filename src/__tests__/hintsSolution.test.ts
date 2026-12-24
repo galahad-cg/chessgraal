@@ -529,3 +529,10 @@ describe("échec paré par un coup calme", () => {
     expect(solutionExplanation("3R4/Pp3kpp/4p3/8/8/4Br2/P4P1P/1q3K1R w - - 1 24", "f1g2", ["f1g2", "b1g6", "g2f3"])).toMatch(/^Kg2 pour parer l’échec : menace sa tour f3/);
   });
 });
+
+describe("roi exposé", () => {
+  it("dit que les échecs s'enchaînent quand rien d'autre n'explique le coup", () => {
+    const [fen, line] = ["7k/p4Qb1/1p6/7p/6q1/3r4/P4PP1/4R1K1 w - - 0 33", ["e1e8", "h8h7", "f7g8", "h7g6", "e8e6", "g4e6", "g8e6"]];
+    expect(solutionExplanation(fen, line[0], line)).toContain("Re8+ : son roi exposé n’a plus de pion pour s’abriter, et les échecs s’enchaînent");
+  });
+});

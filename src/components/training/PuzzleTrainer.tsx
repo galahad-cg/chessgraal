@@ -5,7 +5,7 @@ import SearchField from "../SearchField";
 import { Loader } from "../Loader";
 import TimedPuzzles from "./TimedPuzzles";
 import { L } from "../../lib/hints/core";
-import { TACTIC_THEMES, type TacticThemeId } from "../../lib/tacticThemes";
+import { puzzleIdea, TACTIC_THEMES, type TacticThemeId } from "../../lib/tacticThemes";
 import type { ReviewMove } from "../../lib/types";
 import { loadTimedState } from "../../lib/puzzleModes";
 import { loadThreatReading, missedSignals } from "../../lib/threatReading";
@@ -67,7 +67,7 @@ export default function PuzzleTrainer({ busy, onStart, stage = null, onBack, tim
   }
 
   const query = plain(search.trim());
-  const themes = TACTIC_THEMES.filter((theme) => counts.has(theme.id) && (!query || plain(theme.label).includes(query) || plain(theme.idea).includes(query)));
+  const themes = TACTIC_THEMES.filter((theme) => counts.has(theme.id) && (!query || plain(theme.label).includes(query) || plain(puzzleIdea(theme.id)).includes(query)));
 
   if (timed && puzzles) {
     return <TimedPuzzles puzzles={puzzles} rating={state.rating} best={timedBest} stage={stage} onBack={onBack} onExit={() => onTimedChange(false)} />;
@@ -99,13 +99,13 @@ export default function PuzzleTrainer({ busy, onStart, stage = null, onBack, tim
             <p className="training-footnote">{L("Point faible : ", "Weakness: ")}{labelOf(weakest.theme).toLowerCase()} ({Math.round(weakest.rate * 100)} % {L(`réussis du premier coup sur ${weakest.played}`, `solved first time out of ${weakest.played}`)}).</p>
           )}
           <div className="training-queue">
-            {themes.map(({ id, label, idea }) => {
+            {themes.map(({ id, label }) => {
               const result = results.get(id);
               return (
                 <article key={id} className="training-queue-item">
                   <QueueRowOpen label={`${L("Séance aléatoire", "Random session")} · ${label}`} disabled={busy} onClick={() => start(id)}>
                     <strong>{label}</strong>
-                    <span>{idea}{result ? ` · ${Math.round(result.rate * 100)} % ${L(`réussis sur ${result.played}`, `solved out of ${result.played}`)}` : ""}</span>
+                    <span>{puzzleIdea(id)}{result ? ` · ${Math.round(result.rate * 100)} % ${L(`réussis sur ${result.played}`, `solved out of ${result.played}`)}` : ""}</span>
                   </QueueRowOpen>
                 </article>
               );

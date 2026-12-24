@@ -369,6 +369,10 @@ export function solutionExplanation(fen: string, bestUci: string, pv?: string[],
       const when = queening.moves > 1 ? L(`${queening.moves} coups plus tard,`, `${queening.moves} moves later,`) : then;
       findings.push(finding("tactic", L(`${when} ${queening.san}, promotion du pion`, `${when} ${queening.san}, promoting the pawn`), 12));
     }
+    // Nothing else explains the move: a king with no pawn left to hide behind is driven by one check after another.
+    if (pv?.[0] === bestUci && !findings.length && checksOnBareKing(fen, motif) >= 2) {
+      findings.push(finding("tactic", L("son roi exposé n’a plus de pion pour s’abriter, et les échecs s’enchaînent", "their exposed king has no pawn left to shelter it, and the checks keep coming"), 16));
+    }
     const swing = pv && pv[0] === bestUci ? firstMoverGain(fen, pv) : null;
     const gain = swing ? `${afterMoves(swing.moves, fen, L("après sa réponse", "after their reply"))}, ${L("tu gagnes", "you win")} ${materialPoints(swing.gain)}` : null;
     if (swing && gain) findings.push(finding("line", gain, swing.gain));
@@ -757,6 +761,35 @@ function luredAndTaken(fen: string, line: string[], short: boolean): Attraction 
     return { square: reply.to, piece: reply.piece, san: blow.san, exchange: lost <= 0, check: reply.piece === "k" || undefined, later: ply ? bait.san : undefined };
   }
   return null;
+}
+
+/**
+ * Checks in a row that the side to move gives from its first move on, to a king that came out without a pawn beside or in front of it.
+ * 0 when that king is still at home or sheltered.
+ */
+export function checksOnBareKing(fen: string, line: string[]): number {
+  const chess = new Chess(fen);
+  const foe = chess.turn() === "w" ? "b" : "w";
+  const king = chess.findPiece({ type: "k", color: foe })[0];
+  if (!king) return 0;
+  const forward = foe === "w" ? 1 : -1;
+  const [file, rank] = [king.charCodeAt(0), Number(king[1])];
+  // Lichess's rule: on its first three ranks, a king with no pawn of its own next to it or just ahead.
+  if ((foe === "w" ? rank : 9 - rank) > 3) return 0;
+  const shield = [[-1, 0], [1, 0], [-1, forward], [0, forward], [1, forward]].some(([df, dr]) => {
+    const square = `${String.fromCharCode(file + df)}${rank + dr}`;
+    const piece = /^[a-h][1-8]$/.test(square) ? chess.get(square as Square) : undefined;
+    return piece?.type === "p" && piece.color === foe;
+  });
+  if (shield) return 0;
+  let checks = 0;
+  for (let ply = 0; ply < line.length; ply++) {
+    if (!playUci(chess, line[ply])) break;
+    if (ply % 2) continue;
+    if (!chess.isCheck()) break;
+    checks += 1;
+  }
+  return checks;
 }
 
 /** The first pawn that promotes after the first move of the line, for the side that starts it. */

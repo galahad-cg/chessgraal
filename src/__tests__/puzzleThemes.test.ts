@@ -3,8 +3,10 @@ import { Chess } from "chess.js";
 import { describe, expect, it } from "vitest";
 import data from "../data/puzzles.json";
 import { solutionThemes } from "../lib/hints";
+import { checksOnBareKing } from "../lib/hints/solution";
 import { captureGain, opponentTurnFen } from "../lib/hints/question";
-import type { TacticThemeId } from "../lib/tacticThemes";
+import { puzzleToMove } from "../lib/puzzles";
+import { motifLesson, TACTIC_THEMES, type TacticThemeId } from "../lib/tacticThemes";
 
 /** A mate, worth more than any material. */
 const MATE = 100;
@@ -45,7 +47,19 @@ const ENDGAME_PIECES = 4;
  */
 function defensivePuzzleTheme(fen: string, uci: string, detected: TacticThemeId[]): TacticThemeId | null {
   const pieces = fen.split(" ")[0].replace(/[^nbrq]/gi, "").length;
-  if (pieces > 0 && isDefensiveMove(fen, uci)) return "defense";
+  return pieces > 0 && isDefensiveMove(fen, uci) ? "defense" : trueTheme(pieces, detected);
+}
+
+/** Theme of a puzzle that Lichess tags “exposedKing”: kept when the solution opens with checks in a row, and not in a bare endgame. */
+function exposedPuzzleTheme(fen: string, solution: string[], detected: TacticThemeId[]): TacticThemeId | null {
+  const [board, turn] = fen.split(" ");
+  const pieces = board.replace(/[^nbrq]/gi, "").length;
+  const strong = pieces > 2 || board.includes(turn === "w" ? "Q" : "q");
+  return strong && checksOnBareKing(fen, solution) >= 2 ? "exposed-king" : trueTheme(pieces, detected);
+}
+
+/** What can be said of a puzzle whose Lichess tag does not hold. */
+function trueTheme(pieces: number, detected: TacticThemeId[]): TacticThemeId | null {
   // A mate theme would promise a mate that these solutions only threaten.
   const known = detected.filter((id) => !["mate", "back-rank", "smothered"].includes(id));
   const tactic = known.find((id) => id !== "hanging" && id !== "promotion");
@@ -66,13 +80,14 @@ function start([, fen, moves]: Row) {
 
 function themeOf(row: Row): TacticThemeId | null {
   const { fen, solution, taken } = start(row);
-  return defensivePuzzleTheme(fen, solution[0], solutionThemes(fen, solution[0], solution, taken));
+  const detected = solutionThemes(fen, solution[0], solution, taken);
+  return row[4] === "defense" ? defensivePuzzleTheme(fen, solution[0], detected) : exposedPuzzleTheme(fen, solution, detected);
 }
 
-/** After `scripts/build-puzzles.mjs`: CHESSGRAAL_RELABEL=1 npx vitest run src/__tests__/defensivePuzzles.test.ts */
-it.runIf(process.env.CHESSGRAAL_RELABEL)("range les problèmes “defensiveMove” de Lichess sous leur vrai thème", () => {
+/** After `scripts/build-puzzles.mjs`: CHESSGRAAL_RELABEL=1 npx vitest run src/__tests__/puzzleThemes.test.ts */
+it.runIf(process.env.CHESSGRAAL_RELABEL)("range les problèmes “defensiveMove” et “exposedKing” de Lichess sous leur vrai thème", () => {
   const rows = (data as Row[]).flatMap((row): Row[] => {
-    if (row[4] !== "defense") return [row];
+    if (row[4] !== "defense" && row[4] !== "exposed-king") return [row];
     const theme = themeOf(row);
     return theme ? [[row[0], row[1], row[2], row[3], theme]] : [];
   });
@@ -93,5 +108,25 @@ describe("coup défensif", () => {
 
   it("range une course de pions parmi les finales", () => {
     expect(defensivePuzzleTheme("8/p7/1p6/1r5R/1k4K1/7P/8/8 w - - 0 75", "h5b5", [])).toBe("endgame");
+  });
+});
+
+describe("roi exposé", () => {
+  it.skipIf(process.env.CHESSGRAAL_RELABEL)("chaque problème “Roi exposé” enchaîne les échecs sur un roi sans pion pour s'abriter", () => {
+    const rows = (data as Row[]).filter((row) => row[4] === "exposed-king");
+    expect(rows.length).toBeGreaterThan(30);
+    expect(rows.filter((row) => { const { fen, solution } = start(row); return checksOnBareKing(fen, solution) < 2; }).map(([id]) => id)).toEqual([]);
+  });
+
+  it("ne compte rien contre un roi abrité ou resté loin de sa rangée", () => {
+    expect(checksOnBareKing("6k1/5ppp/8/8/8/8/8/K2R4 w - - 0 1", ["d1d8"])).toBe(0);
+    expect(checksOnBareKing("6k1/8/8/8/8/8/8/K2R4 w - - 0 1", ["d1d8", "g8g7", "d8d7"])).toBe(2);
+  });
+
+  it("parle du roi adverse dans un problème, de ton roi dans tes fautes", () => {
+    const row = (data as Row[]).find((entry) => entry[4] === "exposed-king")!;
+    const move = puzzleToMove({ id: row[0], fen: row[1], moves: row[2].split(" "), rating: row[3], theme: row[4] })!;
+    expect(motifLesson(move)).toContain("Le roi adverse n’a plus de pions");
+    expect(TACTIC_THEMES.find(({ id }) => id === "exposed-king")!.idea).toContain("Ton roi");
   });
 });

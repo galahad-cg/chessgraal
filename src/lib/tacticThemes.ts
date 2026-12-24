@@ -50,6 +50,13 @@ export const TACTIC_THEMES: { id: TacticThemeId; label: string; idea: string }[]
   { id: "endgame", label: "Finale", idea: "En finale, le roi est une pièce active : rapproche-le, et compte les coups des pions passés." },
 ] as { id: TacticThemeId; label: string; idea: string }[]).map((theme) => localizedFields(theme, ["label", "idea"]));
 
+/** What a puzzle of this theme teaches: in a puzzle the exposed king is the opponent's, in the player's mistakes it is their own. */
+export function puzzleIdea(id: TacticThemeId): string {
+  return id === "exposed-king"
+    ? lbl("Le roi adverse n’a plus de pions pour s’abriter : regarde d’abord tous les échecs, ils forcent ses réponses.")
+    : TACTIC_THEMES.find((theme) => theme.id === id)!.idea;
+}
+
 /** Plays `uci` on `fen`; `null` if the move is unreadable or illegal. */
 function tryMove(fen: string, uci: string | undefined) {
   if (!uci) return null;
@@ -127,7 +134,7 @@ export function themeLabel(move: ReviewMove, id: TacticThemeId): string {
 /** “To remember: …”, the idea of the first motif, to recognise the next one alone; `null` without a recognised motif. */
 export function motifLesson(move: ReviewMove): string | null {
   const id = [...(move.puzzle ? [move.puzzle.theme] : []), ...exerciseThemes(move)][0];
-  const idea = id ? TACTIC_THEMES.find((theme) => theme.id === id)?.idea : undefined;
+  const idea = id && id === move.puzzle?.theme ? puzzleIdea(id) : id ? TACTIC_THEMES.find((theme) => theme.id === id)?.idea : undefined;
   return idea ? `${getActiveLanguage() === "fr" ? "À retenir :" : "Key point:"} ${idea}` : null;
 }
 
