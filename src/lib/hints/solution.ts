@@ -370,7 +370,7 @@ export function solutionExplanation(fen: string, bestUci: string, pv?: string[],
       const when = queening.moves > 1 ? L(`${queening.moves} coups plus tard,`, `${queening.moves} moves later,`) : then;
       findings.push(finding("tactic", L(`${when} ${queening.san}, promotion du pion`, `${when} ${queening.san}, promoting the pawn`), 12));
     }
-    const idea = pv?.[0] === bestUci ? endgameIdea(replayLine(fen, motif) ?? []) : null;
+    const idea = pv?.[0] === bestUci ? endgameIdea(replayLine(fen, motif) ?? [])?.text ?? null : null;
     if (idea) findings.push(finding("tactic", idea, 15));
     // Nothing else explains the move: a king with no pawn left to hide behind is driven by one check after another.
     const checks = pv?.[0] === bestUci && !findings.length ? checksOnBareKing(fen, motif) : 0;
