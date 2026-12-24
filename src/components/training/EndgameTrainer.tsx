@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState, type ReactNode } from "react";
+import WorkshopHeading from "./WorkshopHeading";
 import { useSessionState } from "../../hooks/useSessionState";
 import { ChevronDown, ChevronRight, Shuffle } from "lucide-react";
 import QueueRowOpen from "./QueueRowOpen";
@@ -74,17 +75,9 @@ export default function EndgameTrainer({ busy, onStart, resume }: Props) {
 
   return (
     <div className="theme-exercises">
-      <div className="training-card-heading"><div>
-        <h3>{L("Finales fondamentales", "Fundamental endgames")}</h3>
-        <p>{L(`Des positions de théorie à jouer jusqu’au bout : gagner jusqu’au mat, ou tenir la nulle ${ENDGAME_DRAW_MOVES} coups. Stockfish défend et juge chacun de tes coups. Plusieurs coups peuvent convenir.`, `Theory positions to play out to the end: win all the way to mate, or hold the draw for ${ENDGAME_DRAW_MOVES} moves. Stockfish defends and judges each of your moves. Several moves may do.`)}</p>
-      </div></div>
-      {drills && (
-        <div className="training-progress-metrics">
-          <article><span>{L("Positions", "Positions")}</span><strong>{drills.length}</strong></article>
-          <article><span>{L("Acquises", "Mastered")}</span><strong>{solid}</strong></article>
-          <article><span>{L("À revoir", "To review")}</span><strong>{due}</strong></article>
-        </div>
-      )}
+      <WorkshopHeading title={L("Finales fondamentales", "Fundamental endgames")} started={state.log.length > 0}
+        intro={L(`Des positions de théorie à jouer jusqu’au bout : gagner jusqu’au mat, ou tenir la nulle ${ENDGAME_DRAW_MOVES} coups. Stockfish défend et juge chacun de tes coups. Plusieurs coups peuvent convenir.`, `Theory positions to play out to the end: win all the way to mate, or hold the draw for ${ENDGAME_DRAW_MOVES} moves. Stockfish defends and judges each of your moves. Several moves may do.`)}
+        metrics={[[L("Positions", "Positions"), drills?.length ?? "…"], [L("Acquises", "Mastered"), solid], [L("À revoir", "To review"), due]]} />
       {failed && <div className="training-empty"><p>{L("La banque de finales n’a pas pu être chargée. Recharge la page.", "The endgame bank could not be loaded. Reload the page.")}</p></div>}
       {!failed && !drills && <Loader />}
       {drills && (
