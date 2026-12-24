@@ -124,8 +124,9 @@ export function recordPuzzleResult(state: PuzzleState, puzzle: PuzzleInfo, outco
 }
 
 /** Puzzles already worked on whose review is due (failed ones first). */
-export function duePuzzleCount(state: PuzzleState, now: number): number {
-  return Object.values(state.entries).filter((entry) => isDue(entry, now)).length;
+export function duePuzzleCount(state: PuzzleState, now: number, all: Puzzle[]): number {
+  // Counted from the bank: a puzzle since removed from it can no longer be reviewed.
+  return all.filter((puzzle) => state.entries[puzzle.id] && isDue(state.entries[puzzle.id], now)).length;
 }
 
 /**

@@ -45,6 +45,7 @@ const EN: Record<string, string> = {
   "Le pion va à dame : compte qui peut encore l’arrêter avant sa case de promotion.": "The pawn is heading for a queen: count who can still stop it before its promotion square.",
   "Avant de jouer, demande-toi : “que ferait l’adversaire s’il avait le trait ?” Le bon coup est celui qui pare cette menace.": "Before moving, ask yourself: “what would the opponent do if it were their move?” The right move is the one that parries that threat.",
   "Ton roi a peu de défenseurs : ferme les lignes qui mènent à lui avant de jouer ailleurs.": "Your king has few defenders: close the lines leading to it before playing elsewhere.",
+  "En finale, le roi est une pièce active : rapproche-le, et compte les coups des pions passés.": "In an endgame, the king is an active piece: bring it closer, and count the moves of the passed pawns.",
   // Phases
   "Ouverture": "Opening",
   "Milieu de partie": "Middlegame",

@@ -523,3 +523,9 @@ describe("pièce piégée selon la règle de Lichess", () => {
     expect(solutionExplanation(fen, line[0], line)).toContain("ensuite c4, sa dame d5 est piégée");
   });
 });
+
+describe("échec paré par un coup calme", () => {
+  it("dit d'abord que le coup pare l'échec, puis ce qu'il menace", () => {
+    expect(solutionExplanation("3R4/Pp3kpp/4p3/8/8/4Br2/P4P1P/1q3K1R w - - 1 24", "f1g2", ["f1g2", "b1g6", "g2f3"])).toMatch(/^Kg2 pour parer l’échec : menace sa tour f3/);
+  });
+});

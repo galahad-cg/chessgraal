@@ -1,0 +1,97 @@
+import { writeFileSync } from "node:fs";
+import { Chess } from "chess.js";
+import { describe, expect, it } from "vitest";
+import data from "../data/puzzles.json";
+import { solutionThemes } from "../lib/hints";
+import { captureGain, opponentTurnFen } from "../lib/hints/question";
+import type { TacticThemeId } from "../lib/tacticThemes";
+
+/** A mate, worth more than any material. */
+const MATE = 100;
+/** A threat to a single pawn is not what a move is played for. */
+const SERIOUS = 2;
+
+/** The most the side to move could win at once: a mate, a safe queen, or a capture (in points). */
+function bestStrike(chess: Chess): number {
+  return chess.moves({ verbose: true }).reduce((most, move) => {
+    if (move.san.endsWith("#")) return MATE;
+    if (move.promotion === "q" && !new Chess(move.after).moves({ verbose: true }).some((reply) => reply.to === move.to)) return Math.max(most, 8);
+    return move.captured ? Math.max(most, captureGain(chess, move)) : most;
+  }, 0);
+}
+
+/** The move answers a check without capturing, or is a quiet move after which the opponent can no longer carry out what they threatened. */
+function isDefensiveMove(fen: string, uci: string): boolean {
+  try {
+    const before = new Chess(fen);
+    const after = new Chess(fen);
+    const move = after.move({ from: uci.slice(0, 2), to: uci.slice(2, 4), promotion: uci[4] });
+    if (move.captured || move.promotion) return false;
+    if (before.isCheck()) return true;
+    if (after.isCheck()) return false;
+    return bestStrike(new Chess(opponentTurnFen(fen))) >= SERIOUS && bestStrike(after) < SERIOUS;
+  } catch {
+    return false;
+  }
+}
+
+/** Pieces other than kings and pawns, both sides together, from which a position is no longer an endgame. */
+const ENDGAME_PIECES = 4;
+
+/**
+ * Theme of a puzzle that Lichess tags “defensiveMove”. Their rule only asks that the last move be quiet: many of these puzzles
+ * defend nothing. Kept when the first move really defends; otherwise the tactic the solution shows (`detected`), the endgame,
+ * or null: nothing true to say of it, the puzzle is left out.
+ */
+function defensivePuzzleTheme(fen: string, uci: string, detected: TacticThemeId[]): TacticThemeId | null {
+  const pieces = fen.split(" ")[0].replace(/[^nbrq]/gi, "").length;
+  if (pieces > 0 && isDefensiveMove(fen, uci)) return "defense";
+  // A mate theme would promise a mate that these solutions only threaten.
+  const known = detected.filter((id) => !["mate", "back-rank", "smothered"].includes(id));
+  const tactic = known.find((id) => id !== "hanging" && id !== "promotion");
+  if (tactic) return tactic;
+  if (pieces <= ENDGAME_PIECES) return "endgame";
+  return known[0] ?? null;
+}
+
+type Row = [string, string, string, number, TacticThemeId];
+
+/** Position the player sees, and the solution. */
+function start([, fen, moves]: Row) {
+  const [setup, ...solution] = moves.split(" ");
+  const chess = new Chess(fen);
+  const move = chess.move({ from: setup.slice(0, 2), to: setup.slice(2, 4), promotion: setup[4] });
+  return { fen: chess.fen(), solution, taken: move.captured ? move.to : null };
+}
+
+function themeOf(row: Row): TacticThemeId | null {
+  const { fen, solution, taken } = start(row);
+  return defensivePuzzleTheme(fen, solution[0], solutionThemes(fen, solution[0], solution, taken));
+}
+
+/** After `scripts/build-puzzles.mjs`: CHESSGRAAL_RELABEL=1 npx vitest run src/__tests__/defensivePuzzles.test.ts */
+it.runIf(process.env.CHESSGRAAL_RELABEL)("range les problèmes “defensiveMove” de Lichess sous leur vrai thème", () => {
+  const rows = (data as Row[]).flatMap((row): Row[] => {
+    if (row[4] !== "defense") return [row];
+    const theme = themeOf(row);
+    return theme ? [[row[0], row[1], row[2], row[3], theme]] : [];
+  });
+  writeFileSync("src/data/puzzles.json", JSON.stringify(rows));
+});
+
+describe("coup défensif", () => {
+  it.skipIf(process.env.CHESSGRAAL_RELABEL)("chaque problème “Coup défensif” pare un échec ou une menace dès le premier coup", () => {
+    const rows = (data as Row[]).filter((row) => row[4] === "defense");
+    expect(rows.length).toBeGreaterThan(30);
+    expect(rows.filter((row) => { const { fen, solution } = start(row); return !isDefensiveMove(fen, solution[0]); }).map(([id]) => id)).toEqual([]);
+  });
+
+  it("reconnaît la parade d'une menace, pas une poussée de pion en finale", () => {
+    expect(isDefensiveMove("1k1r4/pp1bq3/5p2/2p5/2PQ4/6P1/PP4B1/3R2K1 w - - 0 27", "d4d5")).toBe(true);
+    expect(isDefensiveMove("8/8/7p/1p2k3/1Pp4P/2P1K3/8/8 b - - 0 44", "h6h5")).toBe(false);
+  });
+
+  it("range une course de pions parmi les finales", () => {
+    expect(defensivePuzzleTheme("8/p7/1p6/1r5R/1k4K1/7P/8/8 w - - 0 75", "h5b5", [])).toBe("endgame");
+  });
+});

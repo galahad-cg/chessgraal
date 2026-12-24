@@ -386,10 +386,12 @@ export function solutionExplanation(fen: string, bestUci: string, pv?: string[],
     const joined = kept.length ? kept.join(" ; ") : pick("quiet-move", quietLines(), seed);
     // “(2 attaquants contre 1 défenseur) ; élimination du défenseur”: the count keeps its number, the word is said once.
     const shown = /élimination du défenseur|defender removal/.test(joined) ? joined.replace(/ (\d+) (défenseurs?|defenders?)\)/, " $1)") : joined;
+    // Out of check by a quiet move: that comes first, whatever the move also threatens or wins.
+    const parried = before.isCheck() && !move.captured && !move.promotion && !check && kept.length > 0 && !/échec|check/.test(joined) ? L(" pour parer l’échec", " to parry the check") : "";
     // A capture (or promotion) followed by a reason that starts with a verb: “Nxe5 to capture a pawn and puts his knight to safety”, no colon.
     const VERB_START = inFrench() ? /^(met|menace|pare|attaque(?! à la découverte)) / : /^(moves|threatens|parries|attacks) /;
-    const joinsWithAnd = Boolean(captured || promotion) && kept.length > 0 && kept.every((reason) => VERB_START.test(reason));
-    return `${move.san}${captured}${promotion}${joinsWithAnd ? L(" et ", " and ") : colon}${shown}.`;
+    const joinsWithAnd = Boolean(captured || promotion || parried) && kept.length > 0 && kept.every((reason) => VERB_START.test(reason));
+    return `${move.san}${captured}${promotion}${parried}${joinsWithAnd ? L(" et ", " and ") : colon}${shown}.`;
   } catch {
     return null;
   }

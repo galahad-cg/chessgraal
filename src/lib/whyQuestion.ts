@@ -23,8 +23,8 @@ export function whyQuestion(move: ReviewMove, ...known: (string | null | undefin
   const themes = solvedThemes(move);
   const asked = themes.filter((id) => !NOT_ASKED.includes(id));
   // What is taught comes before what accompanies it: pin, skewer and discovered attack before the incidental fork, and the piece en prise (the motif of every gain) last.
-  // The defensive move (the mistake ignored a threat) comes before everything: it is what the exercise teaches to see.
-  const rank = (id: TacticThemeId) => (id === "defense" ? -1 : SPECIFIC.includes(id) ? 0 : id === "hanging" ? 2 : 1);
+  // The defensive move (the mistake ignored a threat) comes before everything: it is what the exercise teaches to see. So does an endgame puzzle, whose capture on the way is not the theme.
+  const rank = (id: TacticThemeId) => (id === "defense" || id === "endgame" ? -1 : SPECIFIC.includes(id) ? 0 : id === "hanging" ? 2 : 1);
   const answer = [...asked].sort((a, b) => rank(a) - rank(b))[0];
   if (!answer || answer === move.puzzle?.theme || known.includes(answer)) return null;
   const seed = seeded(`${move.fenBefore}${move.bestUci ?? ""}`);

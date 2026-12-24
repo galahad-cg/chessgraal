@@ -55,7 +55,7 @@ export default function PuzzleTrainer({ busy, onStart, stage = null, onBack, tim
   }, [puzzles]);
   const results = useMemo(() => new Map(themeResults(state.log, 1).map((result) => [result.theme, result])), [state]);
   const weakest = useMemo(() => themeResults(state.log)[0] ?? null, [state]);
-  const due = duePuzzleCount(state, Date.now());
+  const due = duePuzzleCount(state, Date.now(), puzzles ?? []);
   const solved = state.log.filter((entry) => entry.ok).length;
 
   function start(theme: TacticThemeId | null) {

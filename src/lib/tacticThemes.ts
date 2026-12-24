@@ -23,7 +23,8 @@ export type TacticThemeId =
   | "removal"
   | "promotion"
   | "defense"
-  | "exposed-king";
+  | "exposed-king"
+  | "endgame";
 
 /** Display order, from the most decisive to the most discreet. */
 export const TACTIC_THEMES: { id: TacticThemeId; label: string; idea: string }[] = ([
@@ -45,6 +46,8 @@ export const TACTIC_THEMES: { id: TacticThemeId; label: string; idea: string }[]
   { id: "promotion", label: "Promotion", idea: "Le pion va à dame : compte qui peut encore l’arrêter avant sa case de promotion." },
   { id: "defense", label: "Coup défensif", idea: "Avant de jouer, demande-toi : “que ferait l’adversaire s’il avait le trait ?” Le bon coup est celui qui pare cette menace." },
   { id: "exposed-king", label: "Roi exposé", idea: "Ton roi a peu de défenseurs : ferme les lignes qui mènent à lui avant de jouer ailleurs." },
+  // Puzzles only: never detected in a game.
+  { id: "endgame", label: "Finale", idea: "En finale, le roi est une pièce active : rapproche-le, et compte les coups des pions passés." },
 ] as { id: TacticThemeId; label: string; idea: string }[]).map((theme) => localizedFields(theme, ["label", "idea"]));
 
 /** Plays `uci` on `fen`; `null` if the move is unreadable or illegal. */
