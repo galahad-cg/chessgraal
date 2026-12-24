@@ -147,9 +147,15 @@ export function solutionExplanation(fen: string, bestUci: string, pv?: string[],
       const [laterFr, laterEn] = attraction.later ? [`ensuite ${attraction.later}, `, `then ${attraction.later}, `] : ["", ""];
       findings.push(finding("tactic", L(`${laterFr}${fr} attire ${article} ${PIECE_NAMES[type]} adverse en ${attraction.square}, où ${attraction.san} ${hitFr}`, `${laterEn}${en} lures the enemy ${PIECE_NAMES[type]} to ${attraction.square}, where ${attraction.san} ${hitEn}`), 20));
     }
+    // Once mated, a pinned piece is worth naming only for the mating piece it cannot take.
+    const held = [pv?.[0] === bestUci ? heldPin(fen, pv) : null].find((pin) => pin && (pin.target || !pin.san.endsWith("#"))) ?? null;
+    const pinFinding = held ? finding("tactic", heldPinText(held), PIECE_VALUES[held.piece] + 2) : null;
     // A line that ends in mate is said as such: the pawn taken on the way is not the reason for the move.
     const mateIn = pv?.[0] === bestUci ? lineMate(fen, pv) : null;
-    if (mateIn) return `${move.san} ${L("force le mat en", "forces mate in")} ${mateIn}${findings.length ? `${colon}${findings.map((item) => item.text).join(" ; ")}` : ""}.`;
+    if (mateIn) {
+      const said = pinFinding ? [...findings, pinFinding] : findings;
+      return `${move.san} ${L("force le mat en", "forces mate in")} ${mateIn}${said.length ? `${colon}${said.map((item) => item.text).join(" ; ")}` : ""}.`;
+    }
     // Defensive move: the opponent was mating on the next move, they no longer can (a check only delays the threat).
     const mateThreat = before.isCheck() || chess.isCheck() ? null : mateThreatSquare(fen, me);
     if (mateThreat && !mateThreatSquare(chess.fen(), me)) findings.push(finding("tactic", L(`pare la menace de mat en ${mateThreat}`, `parries the mate threat on ${mateThreat}`), 50));
@@ -172,6 +178,13 @@ export function solutionExplanation(fen: string, bestUci: string, pv?: string[],
     // A pinned pawn is said only when it is also attacked (“menace son pion…, cloué”): a bare pin on a pawn gives nothing to exploit.
     const barePawnPin = (text: string) => text.startsWith(L("ton pion", "your pawn")) && /est cloué|is pinned/.test(text);
     findings.push(...describeThreatFindings(chess, move.to, move.color).filter(({ text }) => !barePawnPin(text)).map((item) => ({ ...item, text: aboutOpponent(item.text) })));
+    if (pinFinding && held && !findings.some(({ text }) => /cloué|pinned/.test(text))) {
+      // The piece already threatened right now (“menace sa dame f5”) is said pinned in the same breath.
+      const named = `${theirs(held.piece)} ${PIECE_NAMES[held.piece]} ${held.square}`;
+      const threat = !held.ply && !held.target ? findings.find(({ text }) => text.endsWith(named)) : undefined;
+      if (threat) threat.text += L(`, cloué${feminine(held.piece)} contre son roi`, ", pinned to their king");
+      else findings.push(pinFinding);
+    }
     const played = { san: move.san, uci: bestUci, color: move.color, fenBefore: fen, fenAfter: chess.fen(), moveNumber: 0 };
     for (const motif of detectExtraMotifs(played, before, chess)) findings.push(finding("tactic", motifText(motif), 3));
     const deflection = lineDeflection(fen, pv?.[0] === bestUci ? pv : [bestUci]);
@@ -484,6 +497,91 @@ function linePin(fen: string, line: string[]): boolean {
   });
 }
 
+/** A pin to the king that holds after one of the moves of the line: the pinned piece, and the piece of ours it cannot take (or none: it cannot get away). */
+type HeldPin = { ply: number; san: string; square: Square; piece: keyof typeof PIECE_NAMES; target?: { square: Square; piece: keyof typeof PIECE_NAMES } };
+
+/** Squares a piece attacks, whether or not it may legally move there. */
+function attackedBy(chess: Chess, square: Square, color: "w" | "b"): Square[] {
+  return SQUARES.filter((target) => chess.attackers(target, color).includes(square));
+}
+
+/** A piece is defended, also through the attacker that x-rays it (a queen behind a bishop of the same side). */
+function defendedSquare(chess: Chess, square: Square, color: "w" | "b"): boolean {
+  if (chess.attackers(square, color).length) return true;
+  return chess.attackers(square, color === "w" ? "b" : "w").some((attacker) => {
+    if (!["q", "r", "b"].includes(chess.get(attacker)!.type)) return false;
+    const without = new Chess(chess.fen());
+    without.remove(attacker);
+    return without.attackers(square, color).length > 0;
+  });
+}
+
+/**
+ * After a move of the line, an enemy piece pinned to its king either cannot take a piece of ours worth more (or left undefended),
+ * or cannot get away from an attacker worth less than itself (or, left undefended, from the pinner it cannot take back).
+ * The combination wins material or mates.
+ */
+function heldPin(fen: string, line: string[]): HeldPin | null {
+  const chess = new Chess(fen);
+  const me = chess.turn();
+  const foe = me === "w" ? "b" : "w";
+  const plies = line.slice(0, COMBINATION_MOVES * 2 + 1);
+  for (let ply = 0; ply < plies.length; ply++) {
+    const move = playUci(chess, plies[ply]);
+    if (!move) return null;
+    if (ply % 2) continue;
+    const king = chess.findPiece({ type: "k", color: foe })[0];
+    if (!king) return null;
+    for (const direction of SLIDER_DIRECTIONS.q) {
+      const [pinned, pinner] = piecesAlongRay(chess, king, direction);
+      if (!pinned || !pinner || pinned.color !== foe || pinner.color !== me) continue;
+      if (pinner.type !== "q" && pinner.type !== (direction[0] && direction[1] ? "b" : "r")) continue;
+      // The line of the pin, both ways through the king: the pinned piece may still move along it.
+      const along = new Set<Square>(SQUARES.filter((square) => {
+        const df = square.charCodeAt(0) - king.charCodeAt(0);
+        const dr = Number(square[1]) - Number(king[1]);
+        return df * direction[1] === dr * direction[0];
+      }));
+      const reach = attackedBy(chess, pinned.square, foe);
+      const held: HeldPin = { ply, san: move.san, square: pinned.square, piece: pinned.type };
+      let pin: HeldPin | null = null;
+      {
+        const ahead = `${pinned.square[0]}${Number(pinned.square[1]) + (foe === "w" ? 1 : -1)}` as Square;
+        const wouldMove = pinned.type === "p"
+          ? reach.some((square) => !along.has(square) && chess.get(square)?.color === me) || (!along.has(ahead) && !chess.get(ahead))
+          : reach.some((square) => !along.has(square) && chess.get(square)?.color !== foe);
+        const caught = chess.attackers(pinned.square, me).some((attacker) => along.has(attacker) && (PIECE_VALUES[pinned.type] > PIECE_VALUES[chess.get(attacker)!.type]
+          || (!defendedSquare(chess, pinned.square, foe) && !chess.attackers(attacker, foe).includes(pinned.square) && wouldMove)));
+        if (caught) pin = held;
+      }
+      const target = pin ? undefined : reach.find((square) => {
+        const piece = chess.get(square);
+        return piece?.color === me && !along.has(square) && (PIECE_VALUES[piece.type] > PIECE_VALUES[pinned.type] || !defendedSquare(chess, square, me));
+      });
+      if (target) {
+        // A pawn it cannot take is named only when that pawn plays on in the line (it takes, or advances): otherwise the pin alone is said.
+        const pawn = chess.get(target)!.type === "p";
+        pin = !pawn || plies.slice(ply + 1).some((uci, index) => index % 2 === 1 && uci.startsWith(target)) ? { ...held, target: { square: target, piece: chess.get(target)!.type } } : held;
+      }
+      if (!pin) continue;
+      const gain = lineYield(fen, line, 0, ply + 6);
+      // A pinned piece that cannot get away, at the end of the line: the line stops because it falls.
+      if (gain.mate || gain.balance >= 1 || (!pin.target && ply + 2 >= plies.length)) return pin;
+    }
+  }
+  return null;
+}
+
+/** The pin that holds, said from the solver's side: the piece pinned, and what it cannot take. */
+function heldPinText(pin: HeldPin): string {
+  const after = pin.ply ? L(`après ${pin.san}, `, `after ${pin.san}, `) : "";
+  const pinned = `${theirs(pin.piece)} ${PIECE_NAMES[pin.piece]} ${pin.square}`;
+  const pinnedFr = `cloué${feminine(pin.piece)} contre son roi`;
+  if (!pin.target) return L(`${after}${pinned} est ${pinnedFr}`, `${after}${pinned} is pinned to their king`);
+  const target = `${PIECE_POSSESSIVES[pin.target.piece]} ${PIECE_NAMES[pin.target.piece]} ${pin.target.square}`;
+  return L(`${after}${pinned}, ${pinnedFr}, ne peut pas prendre ${target}`, `${after}${pinned}, pinned to their king, cannot take ${target}`);
+}
+
 /** Motifs of a check that strikes a lured king by themselves. */
 const KING_STRIKES = new Set<TacticThemeId>(["fork", "skewer", "discovered", "double-check", "promotion", "mate", "back-rank", "smothered"]);
 
@@ -605,7 +703,7 @@ function walkCombination(fen: string, line: string[], exchangeSquare: string | n
     else for (const kind of laterDeflections(fen, line)) themes.add(kind);
     if (lineTrapped(fen, line)) themes.add("trapped");
     if (lineDiscovered(fen, line)) themes.add("discovered");
-    if (linePin(fen, line)) themes.add("pin");
+    if (linePin(fen, line) || heldPin(fen, line)) themes.add("pin");
   } catch {
     // Unreadable line: we keep what we have seen so far.
   }

@@ -259,6 +259,21 @@ describe("solutionThemes : clouage né dans la suite de la ligne", () => {
   it("voit le cavalier qui saute sur une case gardée par une pièce clouée", () => {
     expect(solutionThemes("8/6pk/6p1/Pp3n2/1B4R1/6P1/2r2PKP/8 b - - 2 32", "f5e3", ["f5e3", "g2f3", "e3g4"])).toContain("pin");
   });
+  it("nomme la pièce clouée contre son roi qui ne peut plus s'échapper au bout de la ligne", () => {
+    const fen = "8/1b3p2/4p2k/1N4p1/3P3p/3qPP1P/4QKP1/8 b - - 8 39";
+    const line = ["d3e2", "f2e2", "b7a6"];
+    expect(solutionThemes(fen, "d3e2", line)).toContain("pin");
+    expect(solutionExplanation(fen, "d3e2", line)).toContain("après Ba6, son cavalier b5 est cloué contre son roi");
+  });
+  it("dit ce que la pièce clouée ne peut pas prendre, quand ce pion joue ensuite", () => {
+    const line = ["f4g5", "f7f6", "e5f6"];
+    expect(solutionExplanation("7r/2Rnkppp/4p3/3bP3/3N1B2/8/rP4PP/5R1K w - - 2 22", "f4g5", line)).toContain("son cavalier d7, cloué contre son roi, ne peut pas prendre ton pion e5");
+  });
+  it("ajoute le clouage à la menace sur la pièce clouée, sans le répéter", () => {
+    const text = solutionExplanation("8/8/4k3/1r6/4p2P/3p1PP1/8/3R1K2 b - - 0 46", "b5f5", ["b5f5", "f1g2", "f5f3"]);
+    expect(text).toContain("menace son pion f3, cloué contre son roi");
+    expect(text?.match(/cloué/g)).toHaveLength(1);
+  });
 });
 
 describe("solutionThemes : élimination du défenseur plus loin dans la ligne", () => {

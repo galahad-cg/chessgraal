@@ -141,8 +141,8 @@ it.skipIf(!enabled)("audit des textes d’exercice sur le lot de puzzles", { tim
     // A rejected move (the wrong move of the exercise).
     texts.push(["coup refusé", explainRejectedMove({ fenBefore, fenAfter: move.fenAfter, color: move.color })]);
 
-    // “ton cavalier e5” is the player’s knight on e5, “son cavalier e5” the opponent’s: before the solution or in its first two moves.
-    const boards = [board, new Chess(move.fenAfter), ...pv.slice(0, 2).map((_, index) => { const chess = new Chess(fenBefore); for (const step of pv.slice(0, index + 1)) chess.move({ from: step.slice(0, 2), to: step.slice(2, 4), promotion: step[4] }); return chess; })];
+    // “ton cavalier e5” is the player’s knight on e5, “son cavalier e5” the opponent’s: before the solution or along its line (“après Ba6, son cavalier b5…”).
+    const boards = [board, new Chess(move.fenAfter), ...pv.map((_, index) => { const chess = new Chess(fenBefore); for (const step of pv.slice(0, index + 1)) chess.move({ from: step.slice(0, 2), to: step.slice(2, 4), promotion: step[4] }); return chess; })];
     for (const [where, text] of texts) {
       if (!text) continue;
       for (const [, owner, name, square] of text.matchAll(/\b(ton|ta|son|sa) (pion|cavalier|fou|tour|dame|roi) ([a-h][1-8])\b/giu)) {
