@@ -245,8 +245,8 @@ describe("attraction : la pièce attirée est frappée ensuite", () => {
     expect(solutionExplanation(fen, "e3f3", line)).toContain("la reprise attire le roi adverse en f3, où Nd2+ le frappe ensuite");
   });
 
-  it("pas d'attraction quand la prise gagnait déjà et que l'échec suivant ne prend qu'un pion", () => {
-    const line = ["c6b5", "d3d2", "b5e2", "d2e2", "e7e5"];
+  it("sur une ligne du moteur, pas d'attraction quand la prise gagnait déjà et que l'échec suivant ne prend qu'un pion", () => {
+    const line = ["c6b5", "d3d2", "b5e2", "d2e2", "e7e5", "e2f2", "e5e4", "d4e4", "d5e4"];
     expect(solutionThemes("8/1p2rpk1/p1b3p1/P2pP1Pp/1P1R3P/3K4/4R3/8 b - - 5 41", "c6b5", line)).not.toContain("attraction");
   });
 
@@ -479,5 +479,28 @@ describe("clouage selon la règle de Lichess", () => {
     const [fen, line] = ["5r1k/p2n2p1/4Q3/1q6/1B1P4/PKP5/5r1P/3R3R b - - 2 28", ["d7b6", "e6h3", "h8g8"]];
     const long = [...line, "d1c1", "a7a6", "c1d1", "a6a5", "d1c1"];
     expect(solutionThemes(fen, line[0], long)).not.toContain("pin");
+  });
+});
+
+describe("attraction selon la règle de Lichess", () => {
+  it("compte le roi attiré par la reprise d'une pièce déjà gagnée", () => {
+    const [fen, line] = ["4r3/1p4rk/pqb1pB1p/2p1P3/8/2PPQ3/P1P3PP/5RK1 w - - 2 23", ["f6g7", "h7g7", "e3g3", "g7h8", "g3g6"]];
+    expect(solutionThemes(fen, line[0], line)).toContain("attraction");
+    expect(solutionExplanation(fen, line[0], line)).toContain("la reprise attire le roi adverse en g7, où Qg3+ le met en échec");
+  });
+
+  it("n'appelle pas attraction la pièce mineure éloignée de ce qu'elle gardait", () => {
+    const [fen, line] = ["r3r1k1/ppQP1p1p/6p1/8/5P2/2N2R2/PPqb2PP/3R3K b - - 0 27", ["c2d1", "c3d1", "e8e1", "f3f1", "e1f1"]];
+    expect(solutionThemes(fen, line[0], line)).not.toContain("attraction");
+    expect(solutionExplanation(fen, line[0], line)).not.toContain("attire");
+  });
+});
+
+describe("promotion plus loin dans la ligne", () => {
+  it("dit que le pion se promeut, et quand", () => {
+    const soon = ["5R2/p4P2/3k3r/b1nb4/P1P5/7P/6P1/7K w - - 0 41", ["f8d8", "a5d8", "f7f8q"]] as [string, string[]];
+    expect(solutionExplanation(soon[0], soon[1][0], soon[1])).toContain("ensuite f8=Q+, promotion du pion");
+    const later = ["8/8/8/R4pk1/4p3/3n3K/6P1/8 b - - 1 48", ["e4e3", "a5a3", "e3e2", "a3d3", "e2e1q"]] as [string, string[]];
+    expect(solutionExplanation(later[0], later[1][0], later[1])).toBe("e3 : 2 coups plus tard, e1=Q, promotion du pion.");
   });
 });

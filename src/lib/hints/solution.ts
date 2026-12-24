@@ -302,6 +302,8 @@ export function solutionExplanation(fen: string, bestUci: string, pv?: string[],
       const known = at >= 0 ? findings.splice(at, 1)[0] : null;
       const host = findings.find(({ text }) => ply ? text.includes(` ${san}`) && !/^(après|after) /.test(text) : hosts?.test(text));
       const added = strike.by && strike.target && host?.text.includes(strike.target) ? strike.by : label;
+      // “le met en échec, avec double échec”: the check is said once.
+      if (host && !strike.attack) host.text = host.text.replace(/ (l[ea]) met en échec$/, " $1 frappe ensuite").replace(/ checks it$/, " then strikes it");
       if (host) host.text += L(`, avec ${added}`, `, with ${added}`);
       if (!ply) {
         for (const item of findings) if (item.kind === "capture") item.weight = Math.min(item.weight, 100);
@@ -332,6 +334,16 @@ export function solutionExplanation(fen: string, bestUci: string, pv?: string[],
         shown.weight = Math.max(shown.weight, 110);
         for (const item of findings) if (item.kind === "capture") item.weight = Math.min(item.weight, 100);
       }
+    }
+    // A pawn that queens further on is the point of the moves before it: said unless another idea already names that move.
+    const queening = pv?.[0] === bestUci ? laterPromotion(fen, motif) : null;
+    if (queening && !findings.some(({ text }) => text.includes(` ${queening.san}`))) {
+      const then = findings.some(({ text }) => text.includes("ensuite")) ? L("puis", "then") : L("ensuite", "then");
+      // A pawn brought to safety on its way to promotion: the promotion says it better.
+      const kept = findings.findIndex(({ kind, text }) => kind === "saved" && /^(met ton pion|moves your pawn)\b(?!.* (et|and) )/.test(text));
+      if (kept >= 0) findings.splice(kept, 1);
+      const when = queening.moves > 1 ? L(`${queening.moves} coups plus tard,`, `${queening.moves} moves later,`) : then;
+      findings.push(finding("tactic", L(`${when} ${queening.san}, promotion du pion`, `${when} ${queening.san}, promoting the pawn`), 12));
     }
     const swing = pv && pv[0] === bestUci ? firstMoverGain(fen, pv) : null;
     const gain = swing ? `${afterMoves(swing.moves, fen, L("après sa réponse", "after their reply"))}, ${L("tu gagnes", "you win")} ${materialPoints(swing.gain)}` : null;
@@ -699,8 +711,8 @@ function heldPin(fen: string, line: string[], short: boolean): HeldPin | null {
 }
 
 /** Lichess's attraction: a piece offered is taken by the king, the queen or a rook, the next move attacks it on that square,
- * and either checks the king there or takes the piece on the move after. */
-function luredAndTaken(fen: string, line: string[]): Attraction | null {
+ * and either checks the king there or takes the piece on the move after. On a `short` line, that of a puzzle, the rule is taken as it is. */
+function luredAndTaken(fen: string, line: string[], short: boolean): Attraction | null {
   const chess = new Chess(fen);
   const moves: Move[] = [];
   for (const uci of line) {
@@ -714,9 +726,20 @@ function luredAndTaken(fen: string, line: string[]): Attraction | null {
     if (!new Chess(blow.after).attackers(reply.to, blow.color).includes(blow.to)) continue;
     if (reply.piece !== "k" && moves[ply + 4]?.to !== reply.to) continue;
     const lost = PIECE_VALUES[bait.piece] - (bait.captured ? PIECE_VALUES[bait.captured] : 0);
-    // A capture that already won material is taken back, not offered: a king recapturing it was not lured to a mere check.
-    if (lost < 0 && reply.piece === "k") continue;
+    // In an engine line, a capture that already won material is taken back, not offered: a king recapturing it was not lured to a mere check.
+    if (!short && lost < 0 && reply.piece === "k") continue;
     return { square: reply.to, piece: reply.piece, san: blow.san, exchange: lost <= 0, check: reply.piece === "k" || undefined, later: ply ? bait.san : undefined };
+  }
+  return null;
+}
+
+/** The first pawn that promotes after the first move of the line, for the side that starts it. */
+function laterPromotion(fen: string, line: string[]): { san: string; moves: number } | null {
+  const chess = new Chess(fen);
+  for (let ply = 0; ply < line.length; ply++) {
+    const move = playUci(chess, line[ply]);
+    if (!move) return null;
+    if (move.promotion && ply % 2 === 0) return ply ? { san: move.san, moves: ply / 2 } : null;
   }
   return null;
 }
@@ -859,7 +882,9 @@ function walkCombination(fen: string, whole: string[], exchangeSquare: string | 
       // A sacrifice the king took, at once checked on the square it was drawn to: the engine line plays it for the attack that follows.
       const kingHunt = lured === "k" && chess.isCheck() && !exchange && !won;
       // A mate that only passes by a lured piece other than the king does not strike it: that piece was moved out of the way (a deflection).
-      if (bait && lured && !(lured !== "k" && chess.isCheckmate()) && (chess.attackers(bait, move.color).includes(move.to) || (lured === "k" && chess.isCheck()))
+      // Likewise a pawn or a minor piece that recaptures, or a rook or queen the line then leaves alone: it was led away, not led somewhere.
+      const drawn = lured === "k" || ((lured === "q" || lured === "r") && !move.promotion && (found.has("skewer") || found.has("fork") || lineYield(fen, line, ply, ply + 5, bait!).taken));
+      if (bait && lured && drawn && !(lured !== "k" && chess.isCheckmate()) && (chess.attackers(bait, move.color).includes(move.to) || (lured === "k" && chess.isCheck()))
         && (((found.size || putOff) && !exchange) || kingStrike || kingHunt || (!won && (!exchange || lured === "k") && blowPaysOff(fen, line, ply, bait, lured === "k" && chess.isCheck())))) {
         attraction ??= { square: bait, piece: lured, san: move.san, exchange, check: (kingHunt && !found.size && !kingStrike) || undefined, later: baitSan };
         found.add("attraction");
@@ -916,7 +941,7 @@ function walkCombination(fen: string, whole: string[], exchangeSquare: string | 
     if (lineTrapped(fen, line)) themes.add("trapped");
     if (lineDiscovery(fen, line)) themes.add("discovered");
     if (heldPin(fen, line, short) || cashedPin(fen, line)) themes.add("pin");
-    attraction ??= luredAndTaken(fen, line);
+    attraction ??= luredAndTaken(fen, line, short);
     if (attraction) themes.add("attraction");
   } catch {
     // Unreadable line: we keep what we have seen so far.
