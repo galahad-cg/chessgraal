@@ -2,7 +2,7 @@
 import { Chess, type Move, type Square } from "chess.js";
 import { detectExtraMotifs } from "../tacticalExtra";
 import type { TacticThemeId } from "../tacticThemes";
-import { capturedDefender, deflectionText, exchangeResult, guardLeft, guardTaken, lineDeflection, lineSkewer, type Deflection } from "../deflection";
+import { capturedDefender, deflectionText, exchangeResult, guardLeft, guardTaken, lineDeflection, lineFork, lineSkewer, type Deflection } from "../deflection";
 import { lineTrapped } from "../trappedPiece";
 import { firstMatingSquare, legalMoves } from "../legalMoves";
 import type { TacticalMotif } from "../types";
@@ -239,8 +239,35 @@ export function solutionExplanation(fen: string, bestUci: string, pv?: string[],
         findings.splice(postponed, 1);
       }
     }
-    // The same blow, already told as a skewer, is not told again as a deflection.
-    if (left && (left.deflection.blow.captured || left.deflection.mate) && !(skewer?.aim && left.deflection.blow.to === skewer.blow.to)) {
+    // A fork that wins one of its targets in the line: it is the idea of the move, before the capture made on the way or a check called intermediate.
+    const forked = pv?.[0] === bestUci ? lineFork(fen, pv) : null;
+    const forkTold = forked?.cashed && !(skewer?.aim && skewer.aim.san === forked.fork.san) ? forked : null;
+    if (forkTold) {
+      const { fork, targets, ply } = forkTold;
+      const type = fork.promotion ?? fork.piece;
+      const and = L(" et ", " and ");
+      const list = (of: typeof targets) => {
+        const names = of.map((target) => `${theirs(target.type)} ${PIECE_NAMES[target.type]}${target.type === "k" ? "" : L(` ${target.square}`, ` on ${target.square}`)}`);
+        return names.length > 2 ? `${names.slice(0, -1).join(", ")}${and}${names[names.length - 1]}` : names.join(and);
+      };
+      const text = L(`fourchette ${feminine(type) ? "de la" : "du"} ${PIECE_NAMES[type]}, qui attaque ${list(targets)}`, `fork by the ${PIECE_NAMES[type]}, attacking ${list(targets)}`);
+      // The piece a lure has just drawn is said forked in the same breath.
+      const lured = ply && attraction?.san === fork.san && targets.some(({ square }) => square === attraction.square) ? findings.find((item) => item.text.includes(` ${fork.san} `)) : undefined;
+      if (lured) {
+        const others = list(targets.filter(({ square }) => square !== attraction!.square));
+        lured.text += L(`, en fourchette avec ${others}`, `, forking it with ${others}`);
+      } else if (ply) {
+        const then = findings.some((item) => item.text.includes("ensuite")) ? L("puis", "then") : L("ensuite", "then");
+        findings.push(finding("tactic", `${then} ${fork.san}, ${text}`, 18));
+      } else {
+        const known = findings.findIndex((item) => /^(fourchette|fork)/.test(item.text));
+        if (known >= 0) findings.splice(known, 1);
+        for (const item of findings) item.weight = Math.min(item.weight, 100);
+        findings.push(finding("tactic", text, 200));
+      }
+    }
+    // The same blow, already told as a skewer or a fork, is not told again as a deflection.
+    if (left && (left.deflection.blow.captured || left.deflection.mate) && !(skewer?.aim && left.deflection.blow.to === skewer.blow.to) && left.deflection.blow.to !== forkTold?.cashed) {
       const { lure, blow, check, mate } = left.deflection;
       // The check that strikes a lured king is the one that drives it away: said in the same breath as the attraction.
       const lured = attraction && check && !mate && left.ply && attraction.san === lure.san ? findings.find(({ text }) => text.includes(` ${lure.san} `)) : undefined;
@@ -782,7 +809,9 @@ function walkCombination(fen: string, line: string[], exchangeSquare: string | n
       // A skewer that only lines up further on is told only when the line plays it out (`lineSkewer` below).
       // Likewise a back-rank mate that is only threatened: it counts for the first move, unless the reply takes the piece that threatens it.
       const idleThreat = !chess.isCheckmate() && (ply > 0 || takesBack(line));
-      for (const theme of found) if (!(ply && theme === "skewer") && !(idleThreat && theme === "back-rank")) themes.add(theme);
+      // A fork further on counts when it ends the line; before that, only when `lineFork` below sees it.
+      const passing = ply > 0 && ply + 1 < line.length;
+      for (const theme of found) if (!(ply && theme === "skewer") && !(passing && theme === "fork") && !(idleThreat && theme === "back-rank")) themes.add(theme);
       if (chess.isGameOver() || !(chess.isCheck() || move.captured)) break;
       if (!line[ply + 1]) break;
       forcedReply = legalMoves(chess).length === 1;
@@ -817,6 +846,7 @@ function walkCombination(fen: string, line: string[], exchangeSquare: string | n
     if (guardLeft(fen, line)) themes.add("deflection");
     if (guardTaken(fen, line)) themes.add("removal");
     if (lineSkewer(fen, line)) themes.add("skewer");
+    if (lineFork(fen, line)) themes.add("fork");
     if (lineTrapped(fen, line)) themes.add("trapped");
     if (lineDiscovered(fen, line)) themes.add("discovered");
     if (linePin(fen, line) || heldPin(fen, line)) themes.add("pin");

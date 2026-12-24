@@ -264,6 +264,27 @@ describe("solutionExplanation : élimination du défenseur selon la règle de Li
   });
 });
 
+describe("solutionExplanation : fourchette selon la règle de Lichess", () => {
+  it("la voit et la dit plus loin dans la ligne, avec le coup qui la donne", () => {
+    const fen = "2kr1b1r/pbpp2p1/1p2pq2/4P2p/3P2nP/2PB2PK/PP6/RNBQ1R2 b - - 0 15";
+    const line = ["f6f2", "f1f2", "g4f2", "h3h2", "f2d1"];
+    expect(solutionThemes(fen, "f6f2", line)).toContain("fork");
+    expect(solutionExplanation(fen, "f6f2", line)).toContain("ensuite Nxf2+, fourchette du cavalier, qui attaque son roi et sa dame d1");
+  });
+  it("la dit avec l'attraction qui amène une des deux pièces", () => {
+    const fen = "6r1/6P1/1p2Pk2/p1pr1N1p/P4K1P/2P1R3/8/8 w - - 1 43";
+    const line = ["f5h6", "g8g7", "e6e7", "g7e7", "h6g8", "f6f7", "g8e7"];
+    expect(solutionThemes(fen, "f5h6", line)).toContain("fork");
+    expect(solutionExplanation(fen, "f5h6", line)).toContain("où Ng8+ la frappe ensuite, en fourchette avec son roi");
+  });
+  it("n'appelle pas fourchette l'échec à la dame qui propose l'échange", () => {
+    const fen = "8/8/8/Q1p3K1/8/6P1/8/3qk3 b - - 7 65";
+    const line = ["d1d2", "a5d2", "e1d2", "g3g4", "c5c4"];
+    expect(solutionThemes(fen, "d1d2", line)).not.toContain("fork");
+    expect(solutionExplanation(fen, "d1d2", line)).not.toContain("fourchette");
+  });
+});
+
 describe("solutionExplanation : mat du couloir", () => {
   it("le voit au bout d'un mat en 4, sans parler de coup intermédiaire", () => {
     const fen = "5rk1/p5pp/2p2q2/Q1p5/2P1R3/1B6/PP1r1PPP/R2N2K1 b - - 1 26";

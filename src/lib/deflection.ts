@@ -1,4 +1,4 @@
-import { Chess, type Square } from "chess.js";
+import { Chess, type PieceSymbol, type Square } from "chess.js";
 import { legalMoves, type LegalMove } from "./legalMoves";
 import { getActiveLanguage, inLanguage } from "../i18n";
 import { PIECE_NAMES, pieceValue } from "./pieceInfo";
@@ -216,6 +216,34 @@ export function lineSkewer(fen: string, line: string[]): { aim: LegalMove | null
     }
   }
   return null;
+}
+
+/**
+ * Lichess's fork, on any move of the line but the last: a piece that does not stand badly attacks at least two pieces (pawns left out),
+ * each worth more than itself, or undefended and not attacking it back. `targets` go from the king down, `ply` is the half-move of the
+ * fork in the line, `cashed` the square where the forking piece then takes one of its targets (such a fork is preferred; null otherwise).
+ */
+export function lineFork(fen: string, line: string[]): { fork: LegalMove; targets: { type: PieceSymbol; square: Square }[]; ply: number; cashed: Square | null } | null {
+  const steps = lineSteps(fen, line);
+  let first: ReturnType<typeof lineFork> = null;
+  for (let ply = 0; ply + 1 < steps.length; ply += 2) {
+    const fork = steps[ply];
+    const from = fork.to as Square;
+    if (badSpot(fork.after, from)) continue;
+    const board = new Chess(fork.after);
+    const rival = fork.color === "w" ? "b" : "w";
+    const back = board.attackers(from, rival);
+    const targets = board.board().flat().filter((piece) => piece !== null).filter(({ type, color, square }) => color === rival && type !== "p" && board.attackers(square, fork.color).includes(from)
+      && (LICHESS_VALUES[type] > LICHESS_VALUES[fork.promotion ?? fork.piece] || (!back.includes(square) && !defendedOn(fork.after, rival, square))))
+      .sort((a, b) => LICHESS_VALUES[b.type] - LICHESS_VALUES[a.type]).map(({ type, square }) => ({ type, square }));
+    if (targets.length < 2) continue;
+    const next = steps[ply + 2];
+    const cashed = next?.captured && next.from === from && targets.some(({ square }) => square === next.to) ? (next.to as Square) : null;
+    const found = { fork, targets, ply, cashed };
+    if (cashed) return found;
+    first ??= found;
+  }
+  return first;
 }
 
 /**
