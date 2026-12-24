@@ -247,6 +247,23 @@ describe("attraction : la pièce attirée est frappée ensuite", () => {
   });
 });
 
+describe("solutionExplanation : élimination du défenseur selon la règle de Lichess", () => {
+  it("voit la prise du défenseur qui laisse une pièce sans garde au coup suivant", () => {
+    const fen = "r7/4kpp1/p4q2/1p1ppP2/8/1Br1n2P/P5P1/3QRRK1 w - - 4 29";
+    const line = ["e1e3", "c3e3", "d1d5", "a8d8", "d5c5"];
+    expect(solutionThemes(fen, "e1e3", line)).toContain("removal");
+    expect(solutionExplanation(fen, "e1e3", line)).toContain("élimination du défenseur : la prise en e3 laisse son pion d5 sans garde");
+  });
+  it("ne redit pas le coup plus loin dans la ligne qu'une attraction vient de nommer", () => {
+    const fen = "rn5r/ppp3k1/3p1p1p/6b1/4PBQ1/3P4/1qPK2PR/7R w - - 0 23";
+    const line = ["f4g5", "f6g5", "h2h6", "h8h6", "g4g5"];
+    expect(solutionThemes(fen, "f4g5", line)).toContain("removal");
+    const text = solutionExplanation(fen, "f4g5", line);
+    expect(text).toContain("; élimination du défenseur : la prise en h6 laisse son pion g5 sans garde");
+    expect(text.split("Rxh6")).toHaveLength(2);
+  });
+});
+
 describe("solutionExplanation : déviation selon la règle de Lichess", () => {
   it("voit plus loin dans la ligne le roi chassé de la case qu'il gardait", () => {
     const fen = "8/6p1/5p2/7k/6RP/4PK2/3r1P2/8 b - - 1 44";

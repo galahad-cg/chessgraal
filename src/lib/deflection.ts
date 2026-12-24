@@ -133,14 +133,7 @@ function attackedFrom(fen: string, from: Square): Set<Square> {
  * `ply` is the half-move of the lure in the line.
  */
 export function guardLeft(fen: string, line: string[]): { deflection: Deflection; ply: number } | null {
-  const steps: LegalMove[] = [];
-  let position = fen;
-  for (const uci of line) {
-    const move = played(position, uci);
-    if (!move) break;
-    steps.push(move);
-    position = move.after;
-  }
+  const steps = lineSteps(fen, line);
   for (let ply = 0; ply + 2 < steps.length; ply += 2) {
     const [lure, reply, blow] = [steps[ply], steps[ply + 1], steps[ply + 2]];
     if (!blow.captured && !blow.promotion) continue;
@@ -154,6 +147,51 @@ export function guardLeft(fen: string, line: string[]): { deflection: Deflection
     if (attackedFrom(reply.after, reply.to).has(blow.to)) continue;
     const mate = new Chess(blow.after).isCheckmate();
     return { deflection: { kind: "deflection", lure, reply, blow, mate, ...(reply.to !== lure.to ? { check: true } : {}) }, ply };
+  }
+  return null;
+}
+
+/** The legal moves of `line`, up to the first that is not. */
+function lineSteps(fen: string, line: string[]): LegalMove[] {
+  const steps: LegalMove[] = [];
+  let position = fen;
+  for (const uci of line) {
+    const move = played(position, uci);
+    if (!move) break;
+    steps.push(move);
+    position = move.after;
+  }
+  return steps;
+}
+
+/** Lichess's `is_defended`: a guard of the piece's side, also through an enemy line piece that would take first. */
+function defendedOn(fen: string, color: "w" | "b", square: Square): boolean {
+  const board = new Chess(fen);
+  if (board.attackers(square, color).length) return true;
+  return board.attackers(square, color === "w" ? "b" : "w").some((from) => {
+    if (!"qrb".includes(board.get(from)?.type ?? "")) return false;
+    const without = new Chess(fen);
+    without.remove(from);
+    return without.attackers(square, color).length > 0;
+  });
+}
+
+/**
+ * Lichess's removal of the defender, on any move of the line: a capture that is no check takes a piece guarding a square,
+ * and two moves later another piece mates or takes there what is left unguarded (not a bigger piece with a smaller one).
+ * `ply` is the half-move of the capture in the line.
+ */
+export function guardTaken(fen: string, line: string[]): { deflection: Deflection; ply: number } | null {
+  const steps = lineSteps(fen, line);
+  for (let ply = 0; ply + 2 < steps.length; ply += 2) {
+    const [lure, reply, blow] = [steps[ply], steps[ply + 1], steps[ply + 2]];
+    const mate = new Chess(blow.after).isCheckmate();
+    const moved = blow.promotion ?? blow.piece;
+    const unguarded = blow.captured && moved !== "k" && LICHESS_VALUES[blow.captured] <= LICHESS_VALUES[moved] && reply.to !== blow.to && !defendedOn(blow.before, reply.color, blow.to as Square);
+    if (!mate && !unguarded) continue;
+    if (!lure.captured || new Chess(lure.after).isCheck() || lure.to === blow.from || new Chess(lure.before).isCheck()) continue;
+    if (!new Chess(lure.before).attackers(blow.to as Square, reply.color).includes(lure.to as Square)) continue;
+    return { deflection: { kind: "removal", lure, reply, blow, mate }, ply };
   }
   return null;
 }

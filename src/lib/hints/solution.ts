@@ -2,7 +2,7 @@
 import { Chess, type Move, type Square } from "chess.js";
 import { detectExtraMotifs } from "../tacticalExtra";
 import type { TacticThemeId } from "../tacticThemes";
-import { capturedDefender, deflectionText, exchangeResult, guardLeft, lineDeflection, type Deflection } from "../deflection";
+import { capturedDefender, deflectionText, exchangeResult, guardLeft, guardTaken, lineDeflection, type Deflection } from "../deflection";
 import { lineTrapped } from "../trappedPiece";
 import { firstMatingSquare, legalMoves } from "../legalMoves";
 import type { TacticalMotif } from "../types";
@@ -189,17 +189,19 @@ export function solutionExplanation(fen: string, bestUci: string, pv?: string[],
     for (const motif of detectExtraMotifs(played, before, chess)) findings.push(finding("tactic", motifText(motif), 3));
     const deflection = lineDeflection(fen, pv?.[0] === bestUci ? pv : [bestUci]);
     if (deflection) findings.push(finding("tactic", deflectionText(deflection, "son", Boolean(move.captured)), deflectionWeight(deflection)));
-    // Otherwise a guard left further on in the line, said with the move that drives it away (a promotion without capture is not told).
-    const left = deflection || pv?.[0] !== bestUci ? null : guardLeft(fen, pv);
+    // Otherwise a guard left or taken further on in the line, said with the move that drives it away or takes it (a promotion without capture is not told).
+    const left = deflection || pv?.[0] !== bestUci ? null : (guardLeft(fen, pv) ?? guardTaken(fen, pv));
     if (left && (left.deflection.blow.captured || left.deflection.mate)) {
       const { lure, blow, check, mate } = left.deflection;
       // The check that strikes a lured king is the one that drives it away: said in the same breath as the attraction.
       const lured = attraction && check && !mate && left.ply && attraction.san === lure.san ? findings.find(({ text }) => text.includes(` ${lure.san} `)) : undefined;
       if (lured) lured.text += L(` et lui fait lâcher ${theirs(blow.captured!)} ${PIECE_NAMES[blow.captured!]} ${blow.to}`, ` and makes it let go of their ${PIECE_NAMES[blow.captured!]} ${blow.to}`);
       else {
+        // A later move another finding already names is not said again: “the capture on h6” refers to it.
+        const named = left.ply > 0 && findings.some(({ text }) => text.includes(` ${lure.san}`));
         const then = findings.some(({ text }) => text.includes("ensuite")) ? L("puis", "then") : L("ensuite", "then");
-        const later = left.ply ? `${then} ${lure.san}, ` : "";
-        findings.push(finding("tactic", `${later}${deflectionText(left.deflection, "son", !left.ply && Boolean(move.captured))}`, deflectionWeight(left.deflection)));
+        const later = left.ply && !named ? `${then} ${lure.san}, ` : "";
+        findings.push(finding("tactic", `${later}${deflectionText(left.deflection, "son", named || (!left.ply && Boolean(move.captured)))}`, deflectionWeight(left.deflection)));
       }
     }
     const swing = pv && pv[0] === bestUci ? firstMoverGain(fen, pv) : null;
@@ -216,7 +218,9 @@ export function solutionExplanation(fen: string, bestUci: string, pv?: string[],
     const seed = `${fen}${bestUci}`;
     // Two ideas at most; the material gain remains one, it is what justifies the move.
     const kept = mergeSavedThreat(gain && reasons.indexOf(gain) > 1 ? [reasons[0], gain] : reasons.slice(0, 2));
-    const shown = kept.length ? kept.join(" ; ") : pick("quiet-move", quietLines(), seed);
+    const joined = kept.length ? kept.join(" ; ") : pick("quiet-move", quietLines(), seed);
+    // “(2 attaquants contre 1 défenseur) ; élimination du défenseur”: the count keeps its number, the word is said once.
+    const shown = /élimination du défenseur|defender removal/.test(joined) ? joined.replace(/ (\d+) (défenseurs?|defenders?)\)/, " $1)") : joined;
     // A capture (or promotion) followed by a reason that starts with a verb: “Nxe5 to capture a pawn and puts his knight to safety”, no colon.
     const VERB_START = inFrench() ? /^(met|menace|pare|attaque) / : /^(moves|threatens|parries|attacks) /;
     const joinsWithAnd = Boolean(captured || promotion) && kept.length > 0 && kept.every((reason) => VERB_START.test(reason));
@@ -738,6 +742,7 @@ function walkCombination(fen: string, line: string[], exchangeSquare: string | n
     if (deflection) themes.add(deflection.kind);
     else for (const kind of laterDeflections(fen, line)) themes.add(kind);
     if (guardLeft(fen, line)) themes.add("deflection");
+    if (guardTaken(fen, line)) themes.add("removal");
     if (lineTrapped(fen, line)) themes.add("trapped");
     if (lineDiscovered(fen, line)) themes.add("discovered");
     if (linePin(fen, line) || heldPin(fen, line)) themes.add("pin");
