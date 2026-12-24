@@ -2,7 +2,7 @@
 import { Chess, type Move, type Square } from "chess.js";
 import { detectExtraMotifs } from "../tacticalExtra";
 import type { TacticThemeId } from "../tacticThemes";
-import { capturedDefender, deflectionText, exchangeResult, guardLeft, guardTaken, lineDeflection, lineDoubleCheck, lineFork, lineIntermezzo, lineSkewer, type Deflection } from "../deflection";
+import { capturedDefender, deflectionText, exchangeResult, guardLeft, guardTaken, lineDeflection, lineDiscovery, lineDoubleCheck, lineFork, lineIntermezzo, lineSkewer, type Deflection } from "../deflection";
 import { lineTrapped } from "../trappedPiece";
 import { firstMatingSquare, legalMoves } from "../legalMoves";
 import type { TacticalMotif } from "../types";
@@ -128,6 +128,7 @@ export function solutionExplanation(fen: string, bestUci: string, pv?: string[],
       : finalMate(fen, [bestUci])?.includes("back-rank") ? L(`${move.san.replace("#", "")} : mat du couloir, le roi est enfermé derrière ses propres pièces.`, `${move.san.replace("#", "")}: back-rank mate, the king is shut in behind its own pieces.`)
       : L(`${move.san.replace("#", "")} : échec et mat.`, `${move.san.replace("#", "")}: checkmate.`);
     const findings: Finding[] = [];
+    const motif = pv?.[0] === bestUci ? motifLine(fen, pv) : [bestUci];
     const { attraction, intermezzo } = pv?.[0] === bestUci ? walkCombination(fen, pv, exchangeSquare) : { attraction: null, intermezzo: null };
     if (intermezzo) {
       const name = PIECE_NAMES[intermezzo.piece];
@@ -154,7 +155,7 @@ export function solutionExplanation(fen: string, bestUci: string, pv?: string[],
       findings.push(finding("tactic", L(`${laterFr}${fr} attire ${article} ${PIECE_NAMES[type]} adverse en ${attraction.square}, où ${attraction.san} ${hitFr}`, `${laterEn}${en} lures the enemy ${PIECE_NAMES[type]} to ${attraction.square}, where ${attraction.san} ${hitEn}`), 20));
     }
     // Once mated, a pinned piece is worth naming only for the mating piece it cannot take.
-    const held = [pv?.[0] === bestUci ? heldPin(fen, pv) : null].find((pin) => pin && (pin.target || !pin.san.endsWith("#"))) ?? null;
+    const held = [pv?.[0] === bestUci ? heldPin(fen, motif) : null].find((pin) => pin && (pin.target || !pin.san.endsWith("#"))) ?? null;
     const pinFinding = held ? finding("tactic", heldPinText(held), PIECE_VALUES[held.piece] + 2) : null;
     // A line that ends in mate is said as such: the pawn taken on the way is not the reason for the move.
     const mateIn = pv?.[0] === bestUci ? lineMate(fen, pv) : null;
@@ -196,11 +197,11 @@ export function solutionExplanation(fen: string, bestUci: string, pv?: string[],
     const played = { san: move.san, uci: bestUci, color: move.color, fenBefore: fen, fenAfter: chess.fen(), moveNumber: 0 };
     // A threat of mate that the reply cancels by taking the piece is not the reason for the move.
     const cancelled = pv?.[0] === bestUci && takesBack(pv);
-    for (const motif of detectExtraMotifs(played, before, chess)) if (!(cancelled && motif.type === "back-rank-threat")) findings.push(finding("tactic", motifText(motif), 3));
-    const deflection = lineDeflection(fen, pv?.[0] === bestUci ? pv : [bestUci]);
+    for (const extra of detectExtraMotifs(played, before, chess)) if (!(cancelled && extra.type === "back-rank-threat") && !(extra.type === "discovered-attack" && pv?.[0] === bestUci && pv.length > 2)) findings.push(finding("tactic", motifText(extra), 3));
+    const deflection = lineDeflection(fen, motif);
     if (deflection) findings.push(finding("tactic", deflectionText(deflection, "son", Boolean(move.captured)), deflectionWeight(deflection)));
     // A skewer the line plays out, said with the move that lines it up (one the threats of the first move already tell is not repeated).
-    const skewer = pv?.[0] === bestUci && !findings.some(({ text }) => /enfilade|skewer/.test(text)) ? lineSkewer(fen, pv) : null;
+    const skewer = pv?.[0] === bestUci && !findings.some(({ text }) => /enfilade|skewer/.test(text)) ? lineSkewer(fen, motif) : null;
     if (skewer?.aim) {
       const { aim, front, blow } = skewer;
       const [first, last] = [front.piece, blow.captured!];
@@ -222,7 +223,7 @@ export function solutionExplanation(fen: string, bestUci: string, pv?: string[],
       }
     }
     // Otherwise a guard left or taken further on in the line, said with the move that drives it away or takes it (a promotion without capture is not told).
-    const left = deflection || pv?.[0] !== bestUci ? null : (guardLeft(fen, pv) ?? guardTaken(fen, pv));
+    const left = deflection || pv?.[0] !== bestUci ? null : (guardLeft(fen, motif) ?? guardTaken(fen, motif));
     // A skewer of the first move is said with the piece the move already threatens (“menace sa dame e3, qui doit s’écarter…”),
     // and above the piece it saves when it hits the king.
     const skewerParts = inFrench() ? /^(.+) (doit (?:prendre ou )?s’écarter et laisser .+ \(enfilade\))$/ : /^(.+) (must (?:capture or )?move away and leave .+ \(skewer\))$/;
@@ -245,7 +246,7 @@ export function solutionExplanation(fen: string, bestUci: string, pv?: string[],
       }
     }
     // A fork that wins one of its targets in the line: it is the idea of the move, before the capture made on the way or a check called intermediate.
-    const forked = pv?.[0] === bestUci ? lineFork(fen, pv) : null;
+    const forked = pv?.[0] === bestUci ? lineFork(fen, motif) : null;
     const forkTold = forked?.cashed && !(skewer?.aim && skewer.aim.san === forked.fork.san) ? forked : null;
     if (forkTold) {
       const { fork, targets, ply } = forkTold;
@@ -292,28 +293,28 @@ export function solutionExplanation(fen: string, bestUci: string, pv?: string[],
       const at = findings.findIndex(({ text }) => PUT_OFF.test(text) || (lureToo && /, (coup intermédiaire|intermediate move)/.test(text)));
       if (at >= 0) findings.splice(at, 1);
     }
-    // A double check is why neither piece can be taken: said with the fork or the lure it goes with, otherwise before the capture made on the way.
-    const double = pv?.[0] === bestUci ? lineDoubleCheck(fen, pv) : null;
-    if (double) {
-      const DOUBLE = /^(double échec|double check)/;
-      const { san } = double.move;
-      const forking = double.ply ? undefined : findings.find(({ text }) => /^(fourchette|fork) /.test(text));
-      const host = forking ?? (double.ply ? findings.find(({ text }) => text.includes(` ${san}`)) : undefined);
-      const own = double.ply ? -1 : findings.findIndex(({ text }) => DOUBLE.test(text));
-      if (host) {
-        host.text += L(", avec double échec", ", with a double check");
-        if (own >= 0) findings.splice(own, 1);
-      } else if (own >= 0) {
+    // A double or discovered check is why the target cannot be saved: said with the fork, the threat or the lure it goes with; a discovered
+    // attack names the piece whose line opens and what it aims at. All come before the capture made on the way.
+    const strike = pv?.[0] === bestUci ? uncovering(fen, motif) : null;
+    if (strike) {
+      const { san, to, ply, label, alone, own, hosts } = strike;
+      const at = ply ? -1 : findings.findIndex(({ text }) => own.test(text));
+      const known = at >= 0 ? findings.splice(at, 1)[0] : null;
+      const host = findings.find(({ text }) => ply ? text.includes(` ${san}`) && !/^(après|after) /.test(text) : hosts?.test(text));
+      const added = strike.by && strike.target && host?.text.includes(strike.target) ? strike.by : label;
+      if (host) host.text += L(`, avec ${added}`, `, with ${added}`);
+      if (!ply) {
         for (const item of findings) if (item.kind === "capture") item.weight = Math.min(item.weight, 100);
-        findings[own].weight = 120;
-      } else if (double.ply && double.ply <= 4) {
-        // The capture put off is the double check itself: told once.
-        const same = intermezzo?.unnamed && intermezzo.square === double.move.to ? findings.findIndex(({ text }) => PUT_OFF.test(text)) : -1;
+        if (host) host.weight = Math.max(host.weight, 120);
+        else findings.push(finding("tactic", known && !strike.attack ? known.text : alone, 120));
+      } else if (!host && ply <= 4) {
+        // The capture put off is this very move: told once.
+        const same = intermezzo?.unnamed && intermezzo.square === to ? findings.findIndex(({ text }) => PUT_OFF.test(text)) : -1;
         if (same >= 0) findings.splice(same, 1);
         // An earlier move of the line keeps its place before this one.
         const earlier = findings.filter(({ text }) => /^(ensuite|then) /.test(text)).map(({ weight }) => weight - 0.5);
         const then = findings.some(({ text }) => text.includes("ensuite")) ? L("puis", "then") : L("ensuite", "then");
-        findings.push(finding("tactic", L(`${then} ${san}, double échec : seul le roi peut bouger`, `${then} ${san}, double check: only the king can move`), Math.min(14, ...earlier)));
+        findings.push(finding("tactic", `${then} ${san}, ${alone}`, Math.min(strike.attack ? 16 : 14, ...earlier)));
       }
     }
     const swing = pv && pv[0] === bestUci ? firstMoverGain(fen, pv) : null;
@@ -334,7 +335,7 @@ export function solutionExplanation(fen: string, bestUci: string, pv?: string[],
     // “(2 attaquants contre 1 défenseur) ; élimination du défenseur”: the count keeps its number, the word is said once.
     const shown = /élimination du défenseur|defender removal/.test(joined) ? joined.replace(/ (\d+) (défenseurs?|defenders?)\)/, " $1)") : joined;
     // A capture (or promotion) followed by a reason that starts with a verb: “Nxe5 to capture a pawn and puts his knight to safety”, no colon.
-    const VERB_START = inFrench() ? /^(met|menace|pare|attaque) / : /^(moves|threatens|parries|attacks) /;
+    const VERB_START = inFrench() ? /^(met|menace|pare|attaque(?! à la découverte)) / : /^(moves|threatens|parries|attacks) /;
     const joinsWithAnd = Boolean(captured || promotion) && kept.length > 0 && kept.every((reason) => VERB_START.test(reason));
     return `${move.san}${captured}${promotion}${joinsWithAnd ? L(" et ", " and ") : colon}${shown}.`;
   } catch {
@@ -564,38 +565,6 @@ function blowPaysOff(fen: string, line: string[], ply: number, bait: Square, kin
   return (king || blow.taken) && blow.balance >= 1 && lineYield(fen, line, 0, end).balance >= 1;
 }
 
-/** Squares strictly between `from` and `to` on a straight line or a diagonal (none if they are not aligned). */
-function squaresBetween(from: Square, to: Square): Square[] {
-  const df = to.charCodeAt(0) - from.charCodeAt(0);
-  const dr = to.charCodeAt(1) - from.charCodeAt(1);
-  if (df && dr && Math.abs(df) !== Math.abs(dr)) return [];
-  const steps = Math.max(Math.abs(df), Math.abs(dr));
-  return Array.from({ length: Math.max(steps - 1, 0) }, (_, step) =>
-    `${String.fromCharCode(from.charCodeAt(0) + Math.sign(df) * (step + 1))}${String.fromCharCode(from.charCodeAt(1) + Math.sign(dr) * (step + 1))}` as Square);
-}
-
-/** Discovered attack in the line: a move steps off the line of one of its own long-range pieces, which then takes along that line, on
- * the next move, the enemy piece that stood there once the line opened; the combination wins material or mates. */
-function lineDiscovered(fen: string, line: string[]): boolean {
-  const chess = new Chess(fen);
-  const moves: { move: Move; after: Chess }[] = [];
-  for (const uci of line.slice(0, COMBINATION_MOVES * 2 + 1)) {
-    const move = playUci(chess, uci);
-    if (!move) break;
-    moves.push({ move, after: new Chess(chess.fen()) });
-  }
-  return moves.some(({ move: unmask, after }, ply) => {
-    const blow = moves[ply + 2]?.move;
-    if (ply % 2 || !blow?.captured || blow.from === unmask.to) return false;
-    const target = after.get(blow.to);
-    if (!target || target.color === unmask.color) return false;
-    const between = squaresBetween(blow.from, blow.to);
-    if (!between.includes(unmask.from) || between.includes(unmask.to) || unmask.to === blow.to) return false;
-    const gain = lineYield(fen, line, 0, ply + 5);
-    return gain.mate || (gain.balance >= 1 && lineYield(fen, line, ply + 2, ply + 5).balance >= 1);
-  });
-}
-
 /** The enemy piece (not a pawn) that the long-range piece on `square` pins: to its king, or to a piece worth more than both the pinned piece
  * and the pinner, and that cannot take the pinner along the line without loss. */
 function pinnedBy(chess: Chess, square: Square): { pinned: Square; behind: keyof typeof PIECE_NAMES } | null {
@@ -754,6 +723,31 @@ const KING_STRIKES = new Set<TacticThemeId>(["fork", "skewer", "discovered", "do
 /** A finding that tells a capture put off, named intermediate move or not. */
 const PUT_OFF = /^(coup intermédiaire|intermediate move|l’échec d’abord|check first|cette prise d’abord|this capture first)|peut attendre, |can wait, /;
 
+/** The first double check, discovered check or discovered attack of the line (the double check first on a same move), with its wording:
+ * `label` after “avec” (`by` alone when the sentence already names the `target`), `alone` as a sentence of its own, `own` what the first move's threats already say of it, `hosts` what it is said with. */
+function uncovering(fen: string, line: string[]): { san: string; to: string; ply: number; attack: boolean; label: string; alone: string; own: RegExp; hosts?: RegExp; by?: string; target?: string } | null {
+  const double = lineDoubleCheck(fen, line);
+  const found = lineDiscovery(fen, line);
+  const discovery = found?.seen ? found : null;
+  if (double && !(discovery && discovery.ply < double.ply)) {
+    return { san: double.move.san, to: double.move.to, ply: double.ply, attack: false, label: L("double échec", "a double check"),
+      alone: L("double échec : seul le roi peut bouger", "double check: only the king can move"), own: /^(double échec|double check)/, hosts: /^(fourchette|fork) / };
+  }
+  if (!discovery) return null;
+  const { move, ply, blow } = discovery;
+  const base = { san: move.san, to: move.to, ply, attack: Boolean(blow) };
+  if (!blow) {
+    return { ...base, label: L("échec à la découverte", "a discovered check"), alone: L("échec à la découverte", "discovered check"),
+      own: /^(échec à la découverte|discovered check)/, hosts: /^(fourchette|fork|menace|threatens) / };
+  }
+  const [slider, target] = [blow.piece, blow.captured!];
+  const by = L(`attaque à la découverte de ${PIECE_POSSESSIVES[slider]} ${PIECE_NAMES[slider]} ${blow.from}`, `discovered attack by your ${PIECE_NAMES[slider]} on ${blow.from}`);
+  const on = slider === target
+    ? L(`${theirs(target) === "sa" ? "la sienne" : "le sien"} en ${blow.to}`, `theirs on ${blow.to}`)
+    : L(`${theirs(target)} ${PIECE_NAMES[target]} ${blow.to}`, `their ${PIECE_NAMES[target]} on ${blow.to}`);
+  return { ...base, label: L(`${by} sur ${on}`, `${by} against ${on}`), alone: L(`${by} sur ${on}`, `${by} against ${on}`), by, target: blow.to, own: /découverte possible|possible discovered/ };
+}
+
 /** The intermediate move of the line: what is slipped in (a check unless `first` says otherwise), before taking `piece` on `square`; `later` when it is not the first move.
  * `unnamed`: a capture merely put off, that the opponent had not just invited: told, but it is not the motif called intermediate move. */
 type Intermezzo = { square: Square; piece: keyof typeof PIECE_NAMES; first?: "capture" | "move"; later?: string; unnamed?: boolean };
@@ -800,7 +794,14 @@ function postponedCapture(fen: string, line: string[], exchangeSquare: string | 
   return null;
 }
 
-function walkCombination(fen: string, line: string[], exchangeSquare: string | null = null): { themes: Set<TacticThemeId>; attraction: Attraction | null; intermezzo: Intermezzo | null } {
+/** Half-moves in which a motif is looked for: beyond the length of a Lichess puzzle, an engine line drifts away from the point of its first move. */
+const MOTIF_PLIES = 7;
+
+/** The part of an engine line where a motif counts: all of it when it mates. */
+const motifLine = (fen: string, line: string[]): string[] => line.length <= MOTIF_PLIES || lineMate(fen, line) ? line : line.slice(0, MOTIF_PLIES);
+
+function walkCombination(fen: string, whole: string[], exchangeSquare: string | null = null): { themes: Set<TacticThemeId>; attraction: Attraction | null; intermezzo: Intermezzo | null } {
+  const line = motifLine(fen, whole);
   const themes = new Set<TacticThemeId>();
   let attraction: Attraction | null = null;
   let intermezzo: Intermezzo | null = null;
@@ -853,7 +854,9 @@ function walkCombination(fen: string, line: string[], exchangeSquare: string | n
       const idleThreat = !chess.isCheckmate() && (ply > 0 || takesBack(line));
       // A fork further on counts when it ends the line; before that, only when `lineFork` below sees it.
       const passing = ply > 0 && ply + 1 < line.length;
-      for (const theme of found) if (!(ply && theme === "skewer") && !(passing && theme === "fork") && !(idleThreat && theme === "back-rank")) themes.add(theme);
+      // A line opened on a piece counts when the line plays it out (`lineDiscovery` below); only a line too short to tell leaves the first impression.
+      const opening = ply > 0 || line.length > 2;
+      for (const theme of found) if (!(ply && theme === "skewer") && !(passing && theme === "fork") && !(opening && theme === "discovered") && !(idleThreat && theme === "back-rank")) themes.add(theme);
       if (chess.isGameOver() || !(chess.isCheck() || move.captured)) break;
       if (!line[ply + 1]) break;
       forcedReply = legalMoves(chess).length === 1;
@@ -880,7 +883,9 @@ function walkCombination(fen: string, line: string[], exchangeSquare: string | n
     }
     // In a mating attack, the capture on the way is not what the move put off.
     const slipped = mate ? null : lineIntermezzo(fen, line, exchangeSquare);
-    if (slipped) {
+    // In an engine line, longer than a puzzle, a quiet move played later before a recapture is worth telling only if the line wins something.
+    const idle = whole.length > MOTIF_PLIES && slipped && slipped.ply > 0 && !slipped.slipped.captured && !slipped.slipped.san.includes("+") && lineYield(fen, line, 0, line.length).balance < 1;
+    if (slipped && !idle) {
       themes.add("intermezzo");
       const { san, captured } = slipped.slipped;
       intermezzo = { square: slipped.capture.to as Square, piece: slipped.capture.captured!, first: captured ? "capture" : san.includes("+") ? undefined : "move", later: slipped.ply ? san : undefined };
@@ -894,7 +899,7 @@ function walkCombination(fen: string, line: string[], exchangeSquare: string | n
     if (lineFork(fen, line)) themes.add("fork");
     if (lineDoubleCheck(fen, line)) themes.add("double-check");
     if (lineTrapped(fen, line)) themes.add("trapped");
-    if (lineDiscovered(fen, line)) themes.add("discovered");
+    if (lineDiscovery(fen, line)) themes.add("discovered");
     if (linePin(fen, line) || heldPin(fen, line)) themes.add("pin");
     attraction ??= luredAndTaken(fen, line);
     if (attraction) themes.add("attraction");

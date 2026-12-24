@@ -434,3 +434,30 @@ describe("solutionThemes : pièce piégée dans la ligne", () => {
     expect(solutionThemes("1k1r3r/ppp3pp/1n1bRp2/8/1PPq4/P2B3Q/3B2PP/1K3R2 w - - 3 22", "e6e4", ["e6e4", "d4e4", "d3e4"])).toContain("trapped");
   });
 });
+
+describe("attaque à la découverte selon la règle de Lichess", () => {
+  it("nomme la pièce dont la ligne s'ouvre et celle qu'elle vise", () => {
+    const [fen, line] = ["3r2k1/1p3ppp/p7/2rB4/P4P2/8/1PP3PP/3R2K1 w - - 1 22", ["d5f7", "g8f7", "d1d8"]];
+    expect(solutionThemes(fen, line[0], line)).toContain("discovered");
+    expect(solutionExplanation(fen, line[0], line)).toContain("attaque à la découverte de ta tour d1 sur la sienne en d8");
+  });
+
+  it("voit l'échec à la découverte joué plus loin dans la ligne", () => {
+    const [fen, line] = ["3r2k1/R4ppp/5P2/4p3/2B4P/1Pb5/P1n3P1/7K w - - 0 36", ["a7f7", "d8d1", "h1h2", "g7f6", "f7d7", "g8f8", "d7d1"]];
+    expect(solutionThemes(fen, line[0], line)).toContain("discovered");
+    expect(solutionExplanation(fen, line[0], line)).toContain("ensuite Rd7+, échec à la découverte");
+  });
+
+  it("ne promet rien quand la pièce visée peut se défendre et que la ligne ne la prend pas", () => {
+    const [fen, line] = ["3r2k1/1p3ppp/p7/2rB4/P4P2/8/1PP3PP/3R2K1 w - - 1 22", ["d5f7", "g8f8", "f7b3"]];
+    expect(solutionThemes(fen, line[0], line)).not.toContain("discovered");
+  });
+});
+
+describe("solutionThemes : longue ligne du moteur", () => {
+  it("ignore un motif qui n'arrive que loin après le premier coup", () => {
+    const [fen, tail] = ["3r2k1/1p3ppp/p7/2rB4/P4P2/8/1PP3PP/3R2K1 w - - 1 22", ["d5f7", "g8f7", "d1d8"]];
+    const quiet = ["g1h1", "g8h8", "h1g1", "h8g8", "g1h1", "g8h8", "h1g1", "h8g8"];
+    expect(solutionThemes(fen, quiet[0], [...quiet, ...tail])).toEqual([]);
+  });
+});

@@ -230,6 +230,29 @@ export function lineDoubleCheck(fen: string, line: string[]): { move: LegalMove;
 }
 
 /**
+ * Lichess's discovered attack, on any move of the line: a check given by another piece than the one that moves (`blow` null), or a move that
+ * steps off a line of its own side, along which the next move takes. `seen`: the piece taken was already attacked once the line opened.
+ */
+export function lineDiscovery(fen: string, line: string[]): { move: LegalMove; ply: number; blow: LegalMove | null; seen: boolean } | null {
+  const steps = lineSteps(fen, line);
+  for (let ply = 0; ply < steps.length; ply += 2) {
+    const board = new Chess(steps[ply].after);
+    const king = board.findPiece({ type: "k", color: board.turn() })[0];
+    const checkers = king ? board.attackers(king, steps[ply].color) : [];
+    if (checkers.length && !checkers.includes(steps[ply].to as Square)) return { move: steps[ply], ply, blow: null, seen: true };
+  }
+  for (let ply = 0; ply + 2 < steps.length; ply += 2) {
+    const [move, reply, blow] = [steps[ply], steps[ply + 1], steps[ply + 2]];
+    if (!blow.captured) continue;
+    if (reply.to === blow.to) return null;
+    if (!squaresBetween(blow.from, blow.to).includes(move.from) || blow.to === move.to || blow.from === move.to || /[kq]/.test(move.flags)) continue;
+    const opened = new Chess(move.after);
+    return { move, ply, blow, seen: opened.get(blow.to as Square)?.color === reply.color && opened.attackers(blow.to as Square, move.color).includes(blow.from as Square) };
+  }
+  return null;
+}
+
+/**
  * Lichess's intermediate move: the opponent has just captured on a square, taking back at once was legal, but another move is slipped in
  * first and the same capture follows. The reply in between must not be made by a guard of that square (that would be a deflection).
  * `exchangeSquare`: where the opponent captured just before the line. `slipped` is the intermediate move, `capture` the one put off,
