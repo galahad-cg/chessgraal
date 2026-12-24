@@ -146,14 +146,20 @@ export default function ReviewSummary({
             <td aria-hidden="true" />
             <td><CountUp value={accuracy[sides[1]]} suffix={percentSuffix()} />{accuracyMeter(accuracy[sides[1]])}</td>
           </tr>
-          {visibleClasses.map((classification) => (
-            <tr key={classification}>
-              <th scope="row">{classificationLabel(classification)}</th>
-              <td className={onSelectMove ? "has-link" : undefined} style={{ color: `var(--cls-${classification})` }}>{countCell(sides[0], classification)}</td>
-              <td className="summary-dot-cell"><span className={`classification-dot ${classification}`} aria-hidden="true" /></td>
-              <td className={onSelectMove ? "has-link" : undefined} style={{ color: `var(--cls-${classification})` }}>{countCell(sides[1], classification)}</td>
-            </tr>
-          ))}
+          {visibleClasses.map((classification) => {
+            // A zero is muted (no category colour, no link look) so the rows that hold data stand out.
+            const zero = (side: Side) => (stats.bySide[side].counts[classification] ?? 0) === 0;
+            const countClass = (side: Side) => [onSelectMove && !zero(side) ? "has-link" : "", zero(side) ? "is-zero" : ""].filter(Boolean).join(" ") || undefined;
+            const countStyle = (side: Side) => (zero(side) ? undefined : { color: `var(--cls-${classification})` });
+            return (
+              <tr key={classification} className={zero("w") && zero("b") ? "summary-row-empty" : undefined}>
+                <th scope="row">{classificationLabel(classification)}</th>
+                <td className={countClass(sides[0])} style={countStyle(sides[0])}>{countCell(sides[0], classification)}</td>
+                <td className="summary-dot-cell"><span className={`classification-dot ${classification}`} aria-hidden="true" /></td>
+                <td className={countClass(sides[1])} style={countStyle(sides[1])}>{countCell(sides[1], classification)}</td>
+              </tr>
+            );
+          })}
         </tbody>
       </table>
   );

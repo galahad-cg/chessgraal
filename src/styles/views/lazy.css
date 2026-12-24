@@ -811,6 +811,9 @@ body.arrow-dragging [data-piece][style*="grabbing"] { opacity: 0 !important; }
 @media (hover: hover) { .summary-count:hover { background:color-mix(in srgb, currentColor 14%, transparent); } }
 .summary-count:focus-visible { outline:2px solid currentColor; outline-offset:-2px; }
 .summary-table .classification-dot { flex:none; width:9px; height:9px; margin:0; }
+.summary-table tbody td.is-zero { color:var(--c-mut); font-weight:600; }
+.summary-table tbody tr.summary-row-empty th { color:var(--c-mut); font-weight:600; }
+.summary-table tbody tr.summary-row-empty .classification-dot { opacity:.4; }
 .summary-opening { margin:10px 0 0; font-size: var(--fs-sm); line-height:1.45; color:var(--c-text2); }
 .summary-opening strong { color:var(--c-strong); }
 .highlight-chart-wrap { position:relative; }
