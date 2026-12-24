@@ -247,6 +247,21 @@ describe("attraction : la pièce attirée est frappée ensuite", () => {
   });
 });
 
+describe("solutionExplanation : déviation selon la règle de Lichess", () => {
+  it("voit plus loin dans la ligne le roi chassé de la case qu'il gardait", () => {
+    const fen = "8/6p1/5p2/7k/6RP/4PK2/3r1P2/8 b - - 1 44";
+    const line = ["d2f2", "f3g3", "f2g2", "g3g2", "h5g4"];
+    expect(solutionThemes(fen, "d2f2", line)).toContain("deflection");
+    expect(solutionExplanation(fen, "d2f2", line)).toContain("ensuite Rg2+, déviation : son roi g3 ne peut pas prendre en g2 sans lâcher sa tour g4");
+  });
+  it("dit dans l'attraction l'échec qui chasse le roi attiré", () => {
+    const fen = "1n1k3r/1Q3ppp/2pb4/8/3Pq3/2P2N1b/P4PPP/1R3R1K b - - 3 22";
+    const line = ["h3g2", "h1g2", "e4g4", "g2h1", "g4f3"];
+    expect(solutionThemes(fen, "h3g2", line)).toContain("deflection");
+    expect(solutionExplanation(fen, "h3g2", line)).toContain("où Qg4+ le met en échec et lui fait lâcher son cavalier f3");
+  });
+});
+
 describe("solutionExplanation : attraction selon la règle de Lichess", () => {
   it("voit l'échange qui attire le roi sur la case où l'échec suivant le frappe", () => {
     const fen = "2Rr4/3Pk1p1/5p2/pBR5/P3Pp1p/5n1K/3r4/8 w - - 4 39";

@@ -2,7 +2,7 @@
 import { Chess, type Move, type Square } from "chess.js";
 import { detectExtraMotifs } from "../tacticalExtra";
 import type { TacticThemeId } from "../tacticThemes";
-import { capturedDefender, deflectionText, exchangeResult, lineDeflection, type Deflection } from "../deflection";
+import { capturedDefender, deflectionText, exchangeResult, guardLeft, lineDeflection, type Deflection } from "../deflection";
 import { lineTrapped } from "../trappedPiece";
 import { firstMatingSquare, legalMoves } from "../legalMoves";
 import type { TacticalMotif } from "../types";
@@ -189,6 +189,19 @@ export function solutionExplanation(fen: string, bestUci: string, pv?: string[],
     for (const motif of detectExtraMotifs(played, before, chess)) findings.push(finding("tactic", motifText(motif), 3));
     const deflection = lineDeflection(fen, pv?.[0] === bestUci ? pv : [bestUci]);
     if (deflection) findings.push(finding("tactic", deflectionText(deflection, "son", Boolean(move.captured)), deflectionWeight(deflection)));
+    // Otherwise a guard left further on in the line, said with the move that drives it away (a promotion without capture is not told).
+    const left = deflection || pv?.[0] !== bestUci ? null : guardLeft(fen, pv);
+    if (left && (left.deflection.blow.captured || left.deflection.mate)) {
+      const { lure, blow, check, mate } = left.deflection;
+      // The check that strikes a lured king is the one that drives it away: said in the same breath as the attraction.
+      const lured = attraction && check && !mate && left.ply && attraction.san === lure.san ? findings.find(({ text }) => text.includes(` ${lure.san} `)) : undefined;
+      if (lured) lured.text += L(` et lui fait lâcher ${theirs(blow.captured!)} ${PIECE_NAMES[blow.captured!]} ${blow.to}`, ` and makes it let go of their ${PIECE_NAMES[blow.captured!]} ${blow.to}`);
+      else {
+        const then = findings.some(({ text }) => text.includes("ensuite")) ? L("puis", "then") : L("ensuite", "then");
+        const later = left.ply ? `${then} ${lure.san}, ` : "";
+        findings.push(finding("tactic", `${later}${deflectionText(left.deflection, "son", !left.ply && Boolean(move.captured))}`, deflectionWeight(left.deflection)));
+      }
+    }
     const swing = pv && pv[0] === bestUci ? firstMoverGain(fen, pv) : null;
     const gain = swing ? `${afterMoves(swing.moves, fen, L("après sa réponse", "after their reply"))}, ${L("tu gagnes", "you win")} ${materialPoints(swing.gain)}` : null;
     if (swing && gain) findings.push(finding("line", gain, swing.gain));
@@ -724,6 +737,7 @@ function walkCombination(fen: string, line: string[], exchangeSquare: string | n
     const deflection = lineDeflection(fen, line);
     if (deflection) themes.add(deflection.kind);
     else for (const kind of laterDeflections(fen, line)) themes.add(kind);
+    if (guardLeft(fen, line)) themes.add("deflection");
     if (lineTrapped(fen, line)) themes.add("trapped");
     if (lineDiscovered(fen, line)) themes.add("discovered");
     if (linePin(fen, line) || heldPin(fen, line)) themes.add("pin");

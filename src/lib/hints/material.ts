@@ -28,7 +28,21 @@ function materialStory(moves: Move[], me: "w" | "b"): string | null {
   const queenTaken = moves.some((move) => move.color === me && move.captured === "q");
   const biggest = [...lost].sort((a, b) => PIECE_VALUES[b.captured!] - PIECE_VALUES[a.captured!]).slice(0, 2);
   const named = lost.filter((move) => biggest.includes(move));
-  const square = (move: Move) => (move.isEnPassant() ? `${move.to[0]}${move.from[1]}` : move.to);
+  const taken = (move: Move) => (move.isEnPassant() ? `${move.to[0]}${move.from[1]}` : move.to);
+  // A piece is named by its square on the board shown (your move played, their reply announced), not where it is taken later.
+  const square = (move: Move) => {
+    let at = taken(move);
+    for (let index = moves.indexOf(move) - 1; index >= 2; index -= 1) {
+      const step = moves[index];
+      if (step.color === move.color) continue;
+      if (step.to === at) {
+        if (step.promotion) return taken(move);
+        at = step.from;
+      } else if (step.isKingsideCastle() && at === `f${step.to[1]}`) at = `h${step.to[1]}`;
+      else if (step.isQueensideCastle() && at === `d${step.to[1]}`) at = `a${step.to[1]}`;
+    }
+    return at;
+  };
   const [first, second] = named;
   const pieces = second && first.captured === second.captured
     ? L(

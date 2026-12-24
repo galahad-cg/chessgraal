@@ -115,6 +115,49 @@ export function lineDeflection(fen: string, line: string[]): Deflection | null {
   return luredDefender(fen, line) ?? chasedDefender(fen, line) ?? capturedDefender(fen, line);
 }
 
+/** Lichess's values, the king above all (`king_values`), and its piece type numbers (a guard of its rule compares a value with one). */
+const LICHESS_VALUES: Record<string, number> = { p: 1, n: 3, b: 3, r: 5, q: 9, k: 99 };
+const LICHESS_TYPES: Record<string, number> = { p: 1, n: 2, b: 3, r: 4, q: 5, k: 6 };
+
+/** Squares the piece standing on `from` attacks in `fen`. */
+function attackedFrom(fen: string, from: Square): Set<Square> {
+  const chess = new Chess(fen);
+  const piece = chess.get(from);
+  if (!piece) return new Set();
+  return new Set(chess.board().flat().map((_, index) => `${"abcdefgh"[index % 8]}${8 - Math.floor(index / 8)}` as Square).filter((square) => chess.attackers(square, piece.color).includes(from)));
+}
+
+/**
+ * Lichess's deflection, on any move of the line: after a check, or a piece taken where it was offered, the piece that answered
+ * no longer guards a square it guarded, where the next move takes (not a bigger piece with a smaller one) or promotes.
+ * `ply` is the half-move of the lure in the line.
+ */
+export function guardLeft(fen: string, line: string[]): { deflection: Deflection; ply: number } | null {
+  const steps: LegalMove[] = [];
+  let position = fen;
+  for (const uci of line) {
+    const move = played(position, uci);
+    if (!move) break;
+    steps.push(move);
+    position = move.after;
+  }
+  for (let ply = 0; ply + 2 < steps.length; ply += 2) {
+    const [lure, reply, blow] = [steps[ply], steps[ply + 1], steps[ply + 2]];
+    if (!blow.captured && !blow.promotion) continue;
+    if (blow.captured && LICHESS_VALUES[blow.captured] > LICHESS_VALUES[blow.piece]) continue;
+    if (lure.captured && LICHESS_VALUES[lure.captured] >= LICHESS_TYPES[lure.piece]) continue;
+    if (blow.to === reply.to || blow.to === lure.to) continue;
+    const check = new Chess(lure.after).isCheck();
+    if (reply.to !== lure.to && !check) continue;
+    const guarded = attackedFrom(lure.after, reply.from);
+    if (!guarded.has(blow.to) && !(blow.promotion && blow.to[0] === reply.from[0] && guarded.has(blow.from))) continue;
+    if (attackedFrom(reply.after, reply.to).has(blow.to)) continue;
+    const mate = new Chess(blow.after).isCheckmate();
+    return { deflection: { kind: "deflection", lure, reply, blow, mate, ...(reply.to !== lure.to ? { check: true } : {}) }, ply };
+  }
+  return null;
+}
+
 /** Squares strictly between two squares on a common line (empty otherwise). */
 function between(from: Square, to: Square): Square[] {
   const df = to.charCodeAt(0) - from.charCodeAt(0);

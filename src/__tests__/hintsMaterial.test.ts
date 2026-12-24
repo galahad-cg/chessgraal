@@ -22,6 +22,11 @@ describe("bilan matériel comparé", () => {
     const text = materialComparison(fen, "a2a3", ["d5e4", "b1c3"], ["e4d5", "d8d5", "b1c3"]);
     expect(text?.text).toBe("Ça te coûte 1 point.");
   });
+  it("nomme la pièce perdue par sa case sur l'échiquier montré, pas par celle où elle est prise plus loin", () => {
+    // Kf1?, then d4 and exd4: the pawn the player sees is on d2.
+    const text = materialComparison("4k3/8/8/R3p3/8/8/3P4/4K3 w - - 0 1", "e1f1", ["e8e7", "d2d4", "e5d4"], ["a5e5", "e8d7", "e5d5", "d7e6"]);
+    expect(text?.text).toContain("Ton pion d2 tombe.");
+  });
   it("ne promet plus un gain que l'écart de score dément, sans taire une perte réelle", () => {
     // The knight on e5 hangs: dxe5 wins 3 points, but a 50 cp gap says a3 wins it too, later.
     const hanging = "rnbqkb1r/pppppppp/8/4n3/3P4/8/PPP1PPPP/RNBQKBNR w KQkq - 0 1";
@@ -36,7 +41,7 @@ describe("bilan matériel comparé", () => {
     after.move("e5");
     const pv = ["d1h5", "g7g6", "d3g6", "h7g6", "h5h8", "e5f4", "h8g8", "c8f5"];
     const material = materialComparison(before, "e7e5", pv, ["c8e6", "a2a3", "d8d7", "g1f3", "e8c8", "e1g1"]);
-    expect(material?.text).toBe("Ton pion g6 puis ta tour h8 tombent, contre un fou f4. Ça te coûte 3 points.");
+    expect(material?.text).toBe("Ton pion g7 puis ta tour h8 tombent, contre un fou f4. Ça te coûte 3 points.");
     const text = replyExplanation(after.fen(), "d1h5", pv, { playedCp: -168, bestCp: -73 }, undefined, { playedTo: "e5", material });
     expect(text).not.toContain("tombent");
   });
