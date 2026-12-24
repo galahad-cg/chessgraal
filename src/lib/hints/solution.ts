@@ -124,7 +124,9 @@ export function solutionExplanation(fen: string, bestUci: string, pv?: string[],
     const move = chess.move(parts);
     if (!move) return null;
     const colon = L(" : ", ": ");
-    if (chess.isCheckmate()) return smotheredMate(chess, move) ? L(`${move.san.replace("#", "")} : mat étouffé, le roi est muré par ses propres pièces.`, `${move.san.replace("#", "")}: smothered mate, the king is walled in by its own pieces.`) : L(`${move.san.replace("#", "")} : échec et mat.`, `${move.san.replace("#", "")}: checkmate.`);
+    if (chess.isCheckmate()) return smotheredMate(chess, move) ? L(`${move.san.replace("#", "")} : mat étouffé, le roi est muré par ses propres pièces.`, `${move.san.replace("#", "")}: smothered mate, the king is walled in by its own pieces.`)
+      : finalMate(fen, [bestUci])?.includes("back-rank") ? L(`${move.san.replace("#", "")} : mat du couloir, le roi est enfermé derrière ses propres pièces.`, `${move.san.replace("#", "")}: back-rank mate, the king is shut in behind its own pieces.`)
+      : L(`${move.san.replace("#", "")} : échec et mat.`, `${move.san.replace("#", "")}: checkmate.`);
     const findings: Finding[] = [];
     const { attraction, intermezzo } = pv?.[0] === bestUci ? walkCombination(fen, pv, exchangeSquare) : { attraction: null, intermezzo: null };
     if (intermezzo) {
@@ -154,7 +156,8 @@ export function solutionExplanation(fen: string, bestUci: string, pv?: string[],
     const mateIn = pv?.[0] === bestUci ? lineMate(fen, pv) : null;
     if (mateIn) {
       const said = pinFinding ? [...findings, pinFinding] : findings;
-      return `${move.san} ${L("force le mat en", "forces mate in")} ${mateIn}${said.length ? `${colon}${said.map((item) => item.text).join(" ; ")}` : ""}.`;
+      const corridor = finalMate(fen, pv!)?.includes("back-rank") ? L(" (mat du couloir)", " (back-rank mate)") : "";
+      return `${move.san} ${L("force le mat en", "forces mate in")} ${mateIn}${corridor}${said.length ? `${colon}${said.map((item) => item.text).join(" ; ")}` : ""}.`;
     }
     // Defensive move: the opponent was mating on the next move, they no longer can (a check only delays the threat).
     const mateThreat = before.isCheck() || chess.isCheck() ? null : mateThreatSquare(fen, me);
@@ -186,7 +189,9 @@ export function solutionExplanation(fen: string, bestUci: string, pv?: string[],
       else findings.push(pinFinding);
     }
     const played = { san: move.san, uci: bestUci, color: move.color, fenBefore: fen, fenAfter: chess.fen(), moveNumber: 0 };
-    for (const motif of detectExtraMotifs(played, before, chess)) findings.push(finding("tactic", motifText(motif), 3));
+    // A threat of mate that the reply cancels by taking the piece is not the reason for the move.
+    const cancelled = pv?.[0] === bestUci && takesBack(pv);
+    for (const motif of detectExtraMotifs(played, before, chess)) if (!(cancelled && motif.type === "back-rank-threat")) findings.push(finding("tactic", motifText(motif), 3));
     const deflection = lineDeflection(fen, pv?.[0] === bestUci ? pv : [bestUci]);
     if (deflection) findings.push(finding("tactic", deflectionText(deflection, "son", Boolean(move.captured)), deflectionWeight(deflection)));
     // A skewer the line plays out, said with the move that lines it up (one the threats of the first move already tell is not repeated).
@@ -433,6 +438,20 @@ function lineMate(fen: string, line: string[]): number | null {
   for (const uci of line) if (!playUci(chess, uci)) return null;
   return chess.isCheckmate() && chess.turn() !== me ? Math.ceil(line.length / 2) : null;
 }
+
+/** Kinds of mate that end the line of the side on the move, however long the line is; null when it does not end with its mate. */
+function finalMate(fen: string, line: string[]): TacticThemeId[] | null {
+  if (!lineMate(fen, line)) return null;
+  const chess = new Chess(fen);
+  for (const uci of line.slice(0, -1)) playUci(chess, uci);
+  const before = new Chess(chess.fen());
+  const move = playUci(chess, line[line.length - 1]);
+  if (!move) return null;
+  return [...moveThemes(before, chess, move, false)].filter((theme) => theme === "mate" || theme === "back-rank" || theme === "smothered");
+}
+
+/** The reply of the line takes the piece that has just moved. */
+const takesBack = (line: string[]): boolean => line.length > 1 && line[1].slice(2, 4) === line[0].slice(2, 4);
 
 /** Square where the opponent of `color` would mate in one move if they had the move on `fen`; null otherwise (or if `color` gives check). */
 function mateThreatSquare(fen: string, color: "w" | "b"): Square | null {
@@ -761,7 +780,9 @@ function walkCombination(fen: string, line: string[], exchangeSquare: string | n
         found.add("attraction");
       }
       // A skewer that only lines up further on is told only when the line plays it out (`lineSkewer` below).
-      for (const theme of found) if (!ply || theme !== "skewer") themes.add(theme);
+      // Likewise a back-rank mate that is only threatened: it counts for the first move, unless the reply takes the piece that threatens it.
+      const idleThreat = !chess.isCheckmate() && (ply > 0 || takesBack(line));
+      for (const theme of found) if (!(ply && theme === "skewer") && !(idleThreat && theme === "back-rank")) themes.add(theme);
       if (chess.isGameOver() || !(chess.isCheck() || move.captured)) break;
       if (!line[ply + 1]) break;
       forcedReply = legalMoves(chess).length === 1;
@@ -778,7 +799,14 @@ function walkCombination(fen: string, line: string[], exchangeSquare: string | n
       won = lost < 0;
       baitSan = ply > 0 ? move.san : undefined;
     }
-    const postponedOne = intermezzo ? null : postponedCapture(fen, line, exchangeSquare);
+    const mate = finalMate(fen, line);
+    if (mate) {
+      for (const theme of mate) themes.add(theme);
+      // In a mating attack, the capture on the way is not what the first move put off.
+      themes.delete("intermezzo");
+      intermezzo = null;
+    }
+    const postponedOne = intermezzo || mate ? null : postponedCapture(fen, line, exchangeSquare);
     if (postponedOne) {
       themes.add("intermezzo");
       intermezzo = postponedOne;

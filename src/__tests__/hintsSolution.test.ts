@@ -264,6 +264,26 @@ describe("solutionExplanation : élimination du défenseur selon la règle de Li
   });
 });
 
+describe("solutionExplanation : mat du couloir", () => {
+  it("le voit au bout d'un mat en 4, sans parler de coup intermédiaire", () => {
+    const fen = "5rk1/p5pp/2p2q2/Q1p5/2P1R3/1B6/PP1r1PPP/R2N2K1 b - - 1 26";
+    const line = ["d2d1", "a1d1", "f6f2", "g1h1", "f2f1", "d1f1", "f8f1"];
+    const themes = solutionThemes(fen, "d2d1", line);
+    expect(themes).toContain("back-rank");
+    expect(themes).not.toContain("intermezzo");
+    expect(solutionExplanation(fen, "d2d1", line)).toBe("Rxd1+ force le mat en 4 (mat du couloir).");
+  });
+  it("nomme le mat du couloir donné en un coup", () => {
+    expect(solutionExplanation("6k1/5ppp/8/8/8/8/8/R5K1 w - - 0 1", "a1a8")).toBe("Ra8 : mat du couloir, le roi est enfermé derrière ses propres pièces.");
+  });
+  it("ne compte pas une menace que la reprise annule", () => {
+    const fen = "6k1/4r3/1p3p1B/pN3P2/P1P1b3/1p1q2Q1/6PP/4R2K b - - 3 36";
+    const line = ["d3g3", "h2g3", "e4g2", "h1g2", "e7e1"];
+    expect(solutionThemes(fen, "d3g3", line)).not.toContain("back-rank");
+    expect(solutionExplanation(fen, "d3g3", line)).not.toContain("couloir");
+  });
+});
+
 describe("solutionExplanation : enfilade selon la règle de Lichess", () => {
   it("voit plus loin dans la ligne l'échec qui aligne le roi devant la dame", () => {
     const fen = "8/6p1/2R4p/p7/1p1q3P/1P3BP1/5PK1/4k3 w - - 15 46";
