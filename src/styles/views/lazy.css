@@ -2735,6 +2735,8 @@ button.step-button:not(#_):disabled { opacity: .35; cursor: not-allowed; }
   .drill-entry > :is(.drill-entry-head, .drill-entry-actions), .drill-entry-idle { display: none; }
 }
 @media (--phone) {
-  .training-queue-item .drill-mobile-only { display: inline-flex; }
+  .training-queue-item .drill-mobile-only { display: inline-flex; justify-content: center; min-height: var(--tap-l); }
+  /* The two launches share the card's width, like every other control of the list; a lone one takes it all. */
+  .drill-entry-actions { display: grid; flex: 1 1 100%; grid-auto-flow: column; grid-auto-columns: 1fr; }
   .training-queue-item .drill-desktop-note { display: none; }
 }
