@@ -399,8 +399,8 @@ describe("solutionThemes : clouage né dans la suite de la ligne", () => {
   it("Dh4+ n'est pas un clouage : g3 n'est pas forcé, Db4 ne clouerait le cavalier c3 qu'ensuite", () => {
     expect(solutionThemes(fen, "d8h4", ["d8h4", "g2g3", "h4b4"])).not.toContain("pin");
   });
-  it("compte le clouage de la pièce qui s'interpose devant l'échec, si la prendre gagne du matériel", () => {
-    expect(solutionThemes("2kr4/Q7/1p2r3/1P3p1p/3q4/3p4/3K2nP/R7 w - - 0 34", "a1c1", ["a1c1", "d4c5", "c1c5"])).toContain("pin");
+  it("ne compte pas la pièce qui s'interpose devant l'échec et que l'on prend : le clouage n'y est pour rien", () => {
+    expect(solutionThemes("2kr4/Q7/1p2r3/1P3p1p/3q4/3p4/3K2nP/R7 w - - 0 34", "a1c1", ["a1c1", "d4c5", "c1c5"])).not.toContain("pin");
     expect(solutionThemes("2rr2k1/1p3pp1/p4q1p/8/1P2P3/P2B4/6Q1/R4R1K b - - 2 31", "f6h4", ["f6h4", "g2h2", "h4h2", "h1h2"])).not.toContain("pin");
   });
   it("voit le cavalier qui saute sur une case gardée par une pièce clouée", () => {
@@ -459,5 +459,25 @@ describe("solutionThemes : longue ligne du moteur", () => {
     const [fen, tail] = ["3r2k1/1p3ppp/p7/2rB4/P4P2/8/1PP3PP/3R2K1 w - - 1 22", ["d5f7", "g8f7", "d1d8"]];
     const quiet = ["g1h1", "g8h8", "h1g1", "h8g8", "g1h1", "g8h8", "h1g1", "h8g8"];
     expect(solutionThemes(fen, quiet[0], [...quiet, ...tail])).toEqual([]);
+  });
+});
+
+describe("clouage selon la règle de Lichess", () => {
+  it("dit avec la fourchette que le pion cloué ne peut pas prendre le cavalier", () => {
+    const [fen, line] = ["2r1r1k1/p3p3/2n3p1/3R4/6P1/2PB1P2/P1K5/7R b - - 2 28", ["c6b4", "c2d2", "b4d5"]];
+    expect(solutionThemes(fen, line[0], line)).toContain("pin");
+    expect(solutionExplanation(fen, line[0], line)).toMatch(/fourchette du cavalier.*\(son pion c3, cloué, ne peut pas le prendre\)/);
+  });
+
+  it("voit la pièce clouée qui ne peut pas prendre, même sans gain dans la ligne", () => {
+    const [fen, line] = ["5r1k/p2n2p1/4Q3/1q6/1B1P4/PKP5/5r1P/3R3R b - - 2 28", ["d7b6", "e6h3", "h8g8"]];
+    expect(solutionThemes(fen, line[0], line)).toContain("pin");
+    expect(solutionExplanation(fen, line[0], line)).toContain("son fou b4, cloué contre son roi, ne peut pas prendre ta tour f8");
+  });
+
+  it("sur une longue ligne du moteur, ne garde le clouage que s'il rapporte", () => {
+    const [fen, line] = ["5r1k/p2n2p1/4Q3/1q6/1B1P4/PKP5/5r1P/3R3R b - - 2 28", ["d7b6", "e6h3", "h8g8"]];
+    const long = [...line, "d1c1", "a7a6", "c1d1", "a6a5", "d1c1"];
+    expect(solutionThemes(fen, line[0], long)).not.toContain("pin");
   });
 });
