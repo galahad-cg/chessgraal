@@ -192,6 +192,20 @@ describe("attaque à la découverte dans la ligne", () => {
 });
 
 describe("attraction : la pièce attirée est frappée ensuite", () => {
+  it("le sacrifice que le roi prend, suivi d'un échec sur sa case, est une attraction dite comme un échec", () => {
+    const fen = "r1q1r1k1/pppb1ppp/3b4/3P2RQ/2B5/7P/PP3PP1/R1B3K1 w - - 3 16";
+    const line = ["g5g7", "g8g7", "c1h6", "g7h8", "h5f7"];
+    expect(solutionThemes(fen, "g5g7", line)).toContain("attraction");
+    expect(solutionExplanation(fen, "g5g7", line)).toContain("sacrifice qui attire le roi adverse en g7, où Bh6+ le met en échec");
+  });
+  it("le sacrifice qui vient plus loin dans la ligne est nommé", () => {
+    const fen = "8/5ppk/4p3/p6q/1bNPpQ1p/1P2P1P1/5P1P/6K1 b - - 3 32";
+    const line = ["h5d1", "g1g2", "h4h3", "g2h3", "d1f1"];
+    expect(solutionExplanation(fen, "h5d1", line)).toContain("Qd1+ : ensuite h3+, sacrifice qui attire le roi adverse en h3, où Qf1+ le met en échec");
+  });
+  it("un échange suivi d'un échec n'est pas un sacrifice", () => {
+    expect(solutionExplanation("2Rr4/3Pk1p1/5p2/pBR5/P3Pp1p/5n1K/3r4/8 w - - 4 39", "c8d8", ["c8d8", "e7d8", "c5c8"]) ?? "").not.toContain("sacrifice");
+  });
   it("l'échange attire le roi sur une case où l'échec est une fourchette", () => {
     const fen = "8/1p3p1p/p2p4/2pP2k1/2P1nN2/1P2rR1P/P5K1/5B2 b - - 8 40";
     const line = ["e3f3", "g2f3", "e4d2"];
