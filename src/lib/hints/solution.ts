@@ -2,7 +2,7 @@
 import { Chess, type Move, type Square } from "chess.js";
 import { detectExtraMotifs } from "../tacticalExtra";
 import type { TacticThemeId } from "../tacticThemes";
-import { capturedDefender, deflectionText, exchangeResult, guardLeft, guardTaken, lineDeflection, lineFork, lineSkewer, type Deflection } from "../deflection";
+import { capturedDefender, deflectionText, exchangeResult, guardLeft, guardTaken, lineDeflection, lineFork, lineIntermezzo, lineSkewer, type Deflection } from "../deflection";
 import { lineTrapped } from "../trappedPiece";
 import { firstMatingSquare, legalMoves } from "../legalMoves";
 import type { TacticalMotif } from "../types";
@@ -137,7 +137,11 @@ export function solutionExplanation(fen: string, bestUci: string, pv?: string[],
         : intermezzo.first === "capture"
           ? [`cette prise d’abord, ${target} se prendra ensuite`, `this capture first, the ${name} on ${intermezzo.square} will be taken afterwards`]
           : [`l’échec d’abord, ${target} se prendra ensuite`, `check first, the ${name} on ${intermezzo.square} will be taken afterwards`];
-      findings.push(finding("tactic", L(`coup intermédiaire : ${fr}`, `intermediate move: ${en}`), 15));
+      if (intermezzo.unnamed) findings.push(finding("tactic", L(fr, en), PIECE_VALUES[intermezzo.piece] + 1));
+      else if (intermezzo.later) {
+        const [whatFr, whatEn] = intermezzo.first === "move" ? ["", ""] : intermezzo.first === "capture" ? [" : cette prise", ": this capture"] : [" : l’échec", ": the check"];
+        findings.push(finding("tactic", L(`ensuite ${intermezzo.later}, coup intermédiaire${whatFr} avant de reprendre ${target}`, `then ${intermezzo.later}, intermediate move${whatEn} before taking back the ${name} on ${intermezzo.square}`), 15));
+      } else findings.push(finding("tactic", L(`coup intermédiaire : ${fr}`, `intermediate move: ${en}`), Infinity));
     }
     if (attraction) {
       const type = attraction.piece;
@@ -206,7 +210,7 @@ export function solutionExplanation(fen: string, bestUci: string, pv?: string[],
       if (lured) lured.text += L(`, en enfilade devant ${theirs(last)} ${PIECE_NAMES[last]} ${blow.to}`, `, skewering it in front of their ${PIECE_NAMES[last]} on ${blow.to}`);
       else if (skewer.ply === 2) {
         // The first move lines it up: said like the skewers its threats tell. The capture it makes possible is no intermediate move.
-        const postponed = intermezzo?.square === blow.to ? findings.findIndex(({ text }) => /^(coup intermédiaire|intermediate move)/.test(text)) : -1;
+        const postponed = intermezzo?.square === blow.to ? findings.findIndex(({ text }) => PUT_OFF.test(text)) : -1;
         const weight = postponed >= 0 ? findings.splice(postponed, 1)[0].weight : PIECE_VALUES[last] + 2;
         findings.push(finding("tactic", L(`${ahead} doit s’écarter et laisser ${behind} (enfilade)`, `${ahead} must move away and leave ${behind} (skewer)`), weight));
       }
@@ -232,7 +236,7 @@ export function solutionExplanation(fen: string, bestUci: string, pv?: string[],
       } else if (/^(son roi|their king)/.test(ahead)) skewered.weight = Math.max(skewered.weight, KING_WEIGHT + 4);
       // The capture the skewer wins is no intermediate move.
       const postponed = intermezzo && new RegExp(` (on )?${intermezzo.square} attaqu|${intermezzo.square} attacked`).test(rest)
-        ? findings.findIndex(({ text }) => /^(coup intermédiaire|intermediate move)/.test(text)) : -1;
+        ? findings.findIndex(({ text }) => PUT_OFF.test(text)) : -1;
       if (postponed >= 0) {
         const kept = threat ?? skewered;
         kept.weight = Math.max(kept.weight, findings[postponed].weight);
@@ -279,6 +283,13 @@ export function solutionExplanation(fen: string, bestUci: string, pv?: string[],
         const later = left.ply && !named ? `${then} ${lure.san}, ` : "";
         findings.push(finding("tactic", `${later}${deflectionText(left.deflection, "son", named || (!left.ply && Boolean(move.captured)))}`, deflectionWeight(left.deflection)));
       }
+    }
+    // “L’échec d’abord…” only says when the capture comes: the motif that explains why it works is enough.
+    // Nor is a later move told twice, once as a lure and once as an intermediate move.
+    const lureToo = intermezzo?.later && attraction?.later === intermezzo.later;
+    if (lureToo || intermezzo?.unnamed && (attraction || findings.some(({ text }) => /découverte|discovered/.test(text)) || [deflection?.blow.to, left?.deflection.blow.to, forkTold?.cashed].includes(intermezzo.square))) {
+      const at = findings.findIndex(({ text }) => PUT_OFF.test(text) || (lureToo && /, (coup intermédiaire|intermediate move)/.test(text)));
+      if (at >= 0) findings.splice(at, 1);
     }
     const swing = pv && pv[0] === bestUci ? firstMoverGain(fen, pv) : null;
     const gain = swing ? `${afterMoves(swing.moves, fen, L("après sa réponse", "after their reply"))}, ${L("tu gagnes", "you win")} ${materialPoints(swing.gain)}` : null;
@@ -715,8 +726,12 @@ function heldPinText(pin: HeldPin): string {
 /** Motifs of a check that strikes a lured king by themselves. */
 const KING_STRIKES = new Set<TacticThemeId>(["fork", "skewer", "discovered", "double-check", "promotion", "mate", "back-rank", "smothered"]);
 
-/** The intermediate move of the first move: the check slipped in before an already possible capture, and the square of that capture. */
-type Intermezzo = { square: Square; piece: keyof typeof PIECE_NAMES; first?: "capture" | "move" };
+/** A finding that tells a capture put off, named intermediate move or not. */
+const PUT_OFF = /^(coup intermédiaire|intermediate move|l’échec d’abord|check first|cette prise d’abord|this capture first)|peut attendre, |can wait, /;
+
+/** The intermediate move of the line: what is slipped in (a check unless `first` says otherwise), before taking `piece` on `square`; `later` when it is not the first move.
+ * `unnamed`: a capture merely put off, that the opponent had not just invited: told, but it is not the motif called intermediate move. */
+type Intermezzo = { square: Square; piece: keyof typeof PIECE_NAMES; first?: "capture" | "move"; later?: string; unnamed?: boolean };
 
 /**
  * A winning capture already possible before the first move, put off for another capture or a threat, then played once the opponent
@@ -764,6 +779,7 @@ function walkCombination(fen: string, line: string[], exchangeSquare: string | n
   const themes = new Set<TacticThemeId>();
   let attraction: Attraction | null = null;
   let intermezzo: Intermezzo | null = null;
+  let waiting: Intermezzo | null = null;
   try {
     const chess = new Chess(fen);
     let bait: Square | null = null;
@@ -776,8 +792,8 @@ function walkCombination(fen: string, line: string[], exchangeSquare: string | n
     // The opponent's last reply was forced: their only legal move, or an answer to a check (then only the piece that answered it counts).
     let forcedReply = false;
     let checkAnswer: Square | null = null;
-    // Captures possible before a check: if the same capture follows the check, that check was an intermediate move.
-    let postponed: { ply: number; captures: Map<Square, string> } | null = null;
+    // Captures possible before a check: the same capture after the check is a blow of its own on a lured piece.
+    let postponed: { captures: Map<Square, string> } | null = null;
     for (let ply = 0; ply < line.length && ply < COMBINATION_MOVES * 2; ply += 2) {
       const before = new Chess(chess.fen());
       const move = playUci(chess, line[ply]);
@@ -785,13 +801,14 @@ function walkCombination(fen: string, line: string[], exchangeSquare: string | n
       const found = moveThemes(before, chess, move, ply === 0);
       // A pin born on a later move depends on a reply the opponent was free not to play: it is not the motif of the move shown.
       if (ply > 0 && !forcedReply && !pinsCheckAnswer(before, chess, move, checkAnswer)) found.delete("pin");
+      let putOff = false;
       if (postponed && move.captured && postponed.captures.get(move.to) === move.captured) {
-        found.add("intermezzo");
-        if (postponed.ply === 0) intermezzo ??= { square: move.to, piece: move.captured };
+        putOff = true;
+        if (ply === 2) waiting ??= { square: move.to, piece: move.captured, unnamed: true };
       }
       // The captures possible before the move are only listed when it gives check (the light generator skips the notation of each move).
       postponed = chess.isCheck()
-        ? { ply, captures: new Map(legalMoves(before).filter((option) => option.captured && option.to !== move.to).map((option) => [option.to, option.captured!] as [Square, string])) }
+        ? { captures: new Map(legalMoves(before).filter((option) => option.captured && option.to !== move.to).map((option) => [option.to, option.captured!] as [Square, string])) }
         : null;
       // Attraction: the piece offered was taken, and the next move hits the one that took it. After a sacrifice, a blow that is itself
       // a motif is enough, and so is a check on the lured king that is itself a fork, a skewer, a discovery or a promotion; otherwise
@@ -802,7 +819,7 @@ function walkCombination(fen: string, line: string[], exchangeSquare: string | n
       const kingHunt = lured === "k" && chess.isCheck() && !exchange && !won;
       // A mate that only passes by a lured piece other than the king does not strike it: that piece was moved out of the way (a deflection).
       if (bait && lured && !(lured !== "k" && chess.isCheckmate()) && (chess.attackers(bait, move.color).includes(move.to) || (lured === "k" && chess.isCheck()))
-        && ((found.size && !exchange) || kingStrike || kingHunt || (!won && (!exchange || lured === "k") && blowPaysOff(fen, line, ply, bait, lured === "k" && chess.isCheck())))) {
+        && (((found.size || putOff) && !exchange) || kingStrike || kingHunt || (!won && (!exchange || lured === "k") && blowPaysOff(fen, line, ply, bait, lured === "k" && chess.isCheck())))) {
         attraction ??= { square: bait, piece: lured, san: move.san, exchange, check: (kingHunt && !found.size && !kingStrike) || undefined, later: baitSan };
         found.add("attraction");
       }
@@ -831,14 +848,17 @@ function walkCombination(fen: string, line: string[], exchangeSquare: string | n
     const mate = finalMate(fen, line);
     if (mate) {
       for (const theme of mate) themes.add(theme);
-      // In a mating attack, the capture on the way is not what the first move put off.
-      themes.delete("intermezzo");
-      intermezzo = null;
     }
-    const postponedOne = intermezzo || mate ? null : postponedCapture(fen, line, exchangeSquare);
-    if (postponedOne) {
+    if (!mate) {
+      const delayed = waiting ? null : postponedCapture(fen, line, exchangeSquare);
+      intermezzo = waiting ?? (delayed && { ...delayed, unnamed: true });
+    }
+    // In a mating attack, the capture on the way is not what the move put off.
+    const slipped = mate ? null : lineIntermezzo(fen, line, exchangeSquare);
+    if (slipped) {
       themes.add("intermezzo");
-      intermezzo = postponedOne;
+      const { san, captured } = slipped.slipped;
+      intermezzo = { square: slipped.capture.to as Square, piece: slipped.capture.captured!, first: captured ? "capture" : san.includes("+") ? undefined : "move", later: slipped.ply ? san : undefined };
     }
     const deflection = lineDeflection(fen, line);
     if (deflection) themes.add(deflection.kind);

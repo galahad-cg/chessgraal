@@ -78,12 +78,13 @@ describe("coup intermédiaire", () => {
   const fen = "6k1/5pp1/7p/3n4/2B5/8/8/R3K3 w - - 0 1";
   const line = ["a1a8", "g8h7", "c4d5"];
 
-  it("voit l'échec glissé avant une prise déjà possible", () => {
-    expect(solutionThemes(fen, "a1a8", line)).toContain("intermezzo");
+  it("voit l'échec glissé avant une reprise attendue, pas avant une simple prise", () => {
+    expect(solutionThemes(fen, "a1a8", line, "d5")).toContain("intermezzo");
+    expect(solutionThemes(fen, "a1a8", line)).not.toContain("intermezzo");
   });
 
   it("l'explique dans la bulle", () => {
-    expect(solutionExplanation(fen, "a1a8", line)).toContain("coup intermédiaire : l’échec d’abord, le cavalier en d5 se prendra ensuite");
+    expect(solutionExplanation(fen, "a1a8", line, false, "d5")).toContain("coup intermédiaire : l’échec d’abord, le cavalier en d5 se prendra ensuite");
   });
 
   it("ne le voit pas si la prise n'était pas possible avant l'échec", () => {

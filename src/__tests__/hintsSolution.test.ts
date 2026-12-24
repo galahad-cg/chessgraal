@@ -134,8 +134,11 @@ describe("coup intermédiaire : une prise remise à plus tard", () => {
   it("prend le cavalier e4 d’abord, le cavalier h4 se prendra ensuite", () => {
     const fen = "r2q1rk1/pp1bb1pp/n1pp4/5p2/2PPN2N/P2B4/1P3PPP/R1BQR1K1 b - - 0 13";
     const line = ["f5e4", "d3e4", "e7h4"];
-    expect(solutionThemes(fen, line[0], line)).toContain("intermezzo");
-    expect(solutionExplanation(fen, line[0], line)).toContain("coup intermédiaire : cette prise d’abord, le cavalier en h4 se prendra ensuite");
+    // The opponent had not just captured on h4: the capture is put off, but no intermediate move is named.
+    expect(solutionThemes(fen, line[0], line)).not.toContain("intermezzo");
+    const text = solutionExplanation(fen, line[0], line);
+    expect(text).toContain("cette prise d’abord, le cavalier en h4 se prendra ensuite");
+    expect(text).not.toContain("coup intermédiaire");
   });
 
   it("laisse l’élimination du défenseur quand la première prise ôte la garde de la case", () => {
@@ -148,7 +151,23 @@ describe("coup intermédiaire : une prise remise à plus tard", () => {
   it("glisse une menace avant de prendre la tour a1", () => {
     const fen = "rnb1k2r/ppQ2ppp/4p3/8/3P4/3B4/PqP1K2P/RN4NR b kq - 0 13";
     const line = ["b8c6", "g1f3", "b2a1"];
-    expect(solutionExplanation(fen, line[0], line)).toContain("coup intermédiaire : la tour en a1 peut attendre, elle se prendra ensuite");
+    expect(solutionExplanation(fen, line[0], line)).toContain("Nc6 : la tour en a1 peut attendre, elle se prendra ensuite");
+  });
+
+  it("le voit plus loin dans la ligne, avant la reprise", () => {
+    const fen = "3r1k2/2q1pp2/p5p1/1p4P1/8/4Q3/PPPR4/2K5 w - - 1 29";
+    const line = ["e3c3", "c7c3", "d2d8", "f8g7", "b2c3"];
+    expect(solutionThemes(fen, "e3c3", line)).toContain("intermezzo");
+    expect(solutionExplanation(fen, "e3c3", line)).toContain("ensuite Rxd8+, coup intermédiaire : cette prise avant de reprendre la dame en c3");
+  });
+
+  it("dit une déviation, pas un coup intermédiaire, quand l'échec attire la tour qui gardait la dame", () => {
+    const fen = "3r2k1/p4pp1/5p1p/8/2Q1qP2/P5P1/1P3P1P/2R3K1 b - - 0 26";
+    const line = ["d8d1", "c1d1", "e4c4"];
+    expect(solutionThemes(fen, "d8d1", line, "c4")).not.toContain("intermezzo");
+    const text = solutionExplanation(fen, "d8d1", line, false, "c4");
+    expect(text).toContain("déviation");
+    expect(text).not.toContain("coup intermédiaire");
   });
 
   it("ne le dit pas d’une prise qui mate au bout d’une attaque", () => {

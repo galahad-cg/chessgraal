@@ -219,6 +219,25 @@ export function lineSkewer(fen: string, line: string[]): { aim: LegalMove | null
 }
 
 /**
+ * Lichess's intermediate move: the opponent has just captured on a square, taking back at once was legal, but another move is slipped in
+ * first and the same capture follows. The reply in between must not be made by a guard of that square (that would be a deflection).
+ * `exchangeSquare`: where the opponent captured just before the line. `slipped` is the intermediate move, `capture` the one put off,
+ * `ply` the half-move of `slipped` in the line.
+ */
+export function lineIntermezzo(fen: string, line: string[], exchangeSquare: string | null = null): { slipped: LegalMove; capture: LegalMove; ply: number } | null {
+  const steps = lineSteps(fen, line);
+  for (let at = 2; at < steps.length; at += 2) {
+    const [slipped, reply, capture] = [steps[at - 2], steps[at - 1], steps[at]];
+    if (!capture.captured || slipped.to === capture.to) continue;
+    if (new Chess(slipped.after).attackers(capture.to as Square, reply.color).includes(reply.from as Square)) continue;
+    const before = steps[at - 3];
+    const justTaken = before ? Boolean(before.captured) && before.to === capture.to : exchangeSquare === capture.to;
+    return justTaken && played(slipped.before, line[at]) ? { slipped, capture, ply: at - 2 } : null;
+  }
+  return null;
+}
+
+/**
  * Lichess's fork, on any move of the line but the last: a piece that does not stand badly attacks at least two pieces (pawns left out),
  * each worth more than itself, or undefended and not attacking it back. `targets` go from the king down, `ply` is the half-move of the
  * fork in the line, `cashed` the square where the forking piece then takes one of its targets (such a fork is preferred; null otherwise).
