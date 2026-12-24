@@ -1,7 +1,8 @@
 import { Chess, type Square } from "chess.js";
 import { getActiveLanguage } from "../i18n";
 import { lbl, localizedFields } from "../i18n/labels";
-import { endgameLesson } from "./endgameIdea";
+import { endgameLesson, missedEndgameLesson } from "./endgameIdea";
+import { endgamePrinciple } from "./endgamePrinciples";
 import { opponentTurnFen, replayLine, solutionThemes } from "./hints";
 import type { ReviewMove } from "./types";
 
@@ -132,11 +133,21 @@ export function themeLabel(move: ReviewMove, id: TacticThemeId): string {
   return lbl(tryMove(move.fenBefore, move.bestUci)?.move.captured === "p" ? "Pion en prise" : "Pièce en prise");
 }
 
-/** “To remember: …”, the idea of the first motif, to recognise the next one alone; `null` without a recognised motif. */
+/**
+ * The endgame idea missed in one of the player's games; `null` when a tactic says more, or when the endgame principle, shown beside,
+ * already names what the move neglected (opposition, rule of the square, passed pawn…).
+ */
+function missedEndgame(move: ReviewMove, tactic: TacticThemeId | undefined): string | null {
+  if (move.puzzle || !move.bestUci || move.uci === move.bestUci || (tactic && tactic !== "hanging") || endgamePrinciple([move], 0, true)) return null;
+  const line = move.pv?.[0] === move.bestUci ? move.pv : [move.bestUci];
+  return missedEndgameLesson(replayLine(move.fenBefore, line) ?? [], replayLine(move.fenBefore, [move.uci, ...(move.refutationPv ?? [])]) ?? [], Boolean(tactic));
+}
+
+/** “To remember: …”, the idea of the first motif, to recognise the next one alone; `null` without a recognised motif or endgame idea. */
 export function motifLesson(move: ReviewMove): string | null {
   const [id, tactic] = solvedThemes(move);
   // “Endgame” says nothing of the move: its lesson is that of the idea played (opposition, rule of the square…).
-  const idea = id === "endgame" ? endgameLesson(replayLine(move.fenBefore, move.pv) ?? [], tactic ? puzzleIdea(tactic) : null) : id && id === move.puzzle?.theme ? puzzleIdea(id) : id ? TACTIC_THEMES.find((theme) => theme.id === id)?.idea : undefined;
+  const idea = id === "endgame" ? endgameLesson(replayLine(move.fenBefore, move.pv) ?? [], tactic ? puzzleIdea(tactic) : null) : missedEndgame(move, id) ?? (id && id === move.puzzle?.theme ? puzzleIdea(id) : id ? TACTIC_THEMES.find((theme) => theme.id === id)?.idea : undefined);
   return idea ? `${getActiveLanguage() === "fr" ? "À retenir :" : "Key point:"} ${idea}` : null;
 }
 

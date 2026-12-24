@@ -1,5 +1,8 @@
 import { describe, expect, it } from "vitest";
+import { Chess } from "chess.js";
 import data from "../data/puzzles.json";
+import { endgamePrincipleNote } from "../lib/endgamePrinciples";
+import type { ReviewMove } from "../lib/types";
 import { puzzleToMove } from "../lib/puzzles";
 import { motifLesson, solvedThemes } from "../lib/tacticThemes";
 import { solutionExplanation } from "../lib/hints";
@@ -59,5 +62,32 @@ describe("à retenir d'une finale", () => {
   it("parle des échecs quand une pièce les enchaîne, et du roi quand il marche", () => {
     expect(lesson("8/8/8/6P1/4p2R/5k2/1r6/5K2 w - - 0 60", "f1e1", "b2b1", "e1d2", "b1b2")).toContain("regarde d’abord tous les échecs");
     expect(lesson("8/8/8/2p1p3/2N2k2/5p2/5K2/8 w - - 0 57", "f2f1", "f4e4")).toContain("le roi est une pièce active");
+  });
+});
+
+describe("à retenir d'une finale de ses parties", () => {
+  const mistake = (fen: string, uci: string, ...pv: string[]): ReviewMove => {
+    const chess = new Chess(fen);
+    const color = chess.turn();
+    const san = chess.move({ from: uci.slice(0, 2), to: uci.slice(2, 4) }).san;
+    return { ply: 1, moveNumber: 40, color, san, uci, fenBefore: fen, fenAfter: chess.fen(), evalBefore: 0, evalAfterForMover: 0, cpLoss: 150, classification: "mistake", bestUci: pv[0], bestSan: "", pv, tacticalMotifs: [] };
+  };
+  const trade = "7k/6p1/1qp4p/p7/PP6/2PQ2P1/5P1P/6K1 w - - 0 40";
+  const line = ["d3c4", "c6c5", "c4c5", "b6c5", "b4c5"];
+
+  it("nomme la finale de pions manquée, sauf si le coup joué y menait aussi", () => {
+    expect(motifLesson(mistake(trade, "d3d4", ...line))).toContain("évalue la finale de pions");
+    expect(motifLesson({ ...mistake(trade, "d3d4", ...line), refutationPv: ["b6d4", "c3d4"] })).toBeNull();
+  });
+
+  it("parle du roi quand il restait en arrière, pas quand il marchait déjà", () => {
+    expect(motifLesson(mistake("8/8/8/P6k/1K3p1r/6p1/5NR1/8 w - - 0 58", "a5a6", "b4b5", "g3f2", "g2f2"))).toContain("le roi est une pièce active");
+    expect(motifLesson(mistake("8/2p5/1p1p3p/1P1P4/2Pk2PK/8/8/8 b - - 6 46", "d4c4", "d4e4", "h4h5", "e4f3"))).toBeNull();
+  });
+
+  it("se tait quand le principe de finale le dit déjà", () => {
+    const missed = mistake("6k1/6pp/8/4p3/3p4/2pK4/P5PP/8 w - - 0 37", "d3c2", "a2a4", "e5e4", "d3c2");
+    expect(endgamePrincipleNote([missed], 0, true)).toContain("règle du carré");
+    expect(motifLesson(missed)).toBeNull();
   });
 });

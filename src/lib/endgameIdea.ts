@@ -125,6 +125,23 @@ function lessonOf(kind: IdeaKind | "check" | "any"): string {
   }
 }
 
+/** The idea carried by the first move alone, a king's errand included; null when it is only further along the line. */
+const ideaNow = (moves: Move[]): IdeaKind | null => {
+  const known = endgameIdea(moves);
+  return known?.now ? known.kind : !known && moves[0] && kingErrand(moves[0]) ? "king" : null;
+};
+
+/**
+ * The lesson of an endgame mistake: the idea of the engine's line, unless the move played had the same one (it is then not what was
+ * missed). `nowOnly`: a tactic already speaks, only an idea carried by the first move comes before it.
+ */
+export function missedEndgameLesson(best: Move[], played: Move[], nowOnly: boolean): string | null {
+  const kind = ideaNow(best) ?? (nowOnly ? null : endgameIdea(best)?.kind ?? null);
+  // Their king was already on the move: telling them to activate it would miss the point.
+  if (kind === "king" && played[0]?.piece === "k") return null;
+  return kind && kind !== ideaNow(played) && kind !== endgameIdea(played)?.kind ? lessonOf(kind) : null;
+}
+
 /**
  * The lesson of an endgame solution, from what its first move does. `tactic`: the idea of the tactic it carries (a fork…), which comes
  * before an idea that only appears further along the line, and before the general advice.
