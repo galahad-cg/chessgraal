@@ -197,7 +197,7 @@ export function solutionExplanation(fen: string, bestUci: string, pv?: string[],
     const played = { san: move.san, uci: bestUci, color: move.color, fenBefore: fen, fenAfter: chess.fen(), moveNumber: 0 };
     // A threat of mate that the reply cancels by taking the piece is not the reason for the move.
     const cancelled = pv?.[0] === bestUci && takesBack(pv);
-    for (const extra of detectExtraMotifs(played, before, chess)) if (!(cancelled && extra.type === "back-rank-threat") && !(extra.type === "discovered-attack" && pv?.[0] === bestUci && pv.length > 2)) findings.push(finding("tactic", motifText(extra), 3));
+    for (const extra of detectExtraMotifs(played, before, chess)) if (!(cancelled && extra.type === "back-rank-threat") && !((extra.type === "discovered-attack" || extra.type === "trapped-piece") && pv?.[0] === bestUci && pv.length > 2)) findings.push(finding("tactic", motifText(extra), 3));
     const deflection = lineDeflection(fen, motif);
     if (deflection) findings.push(finding("tactic", deflectionText(deflection, "son", Boolean(move.captured)), deflectionWeight(deflection)));
     // A skewer the line plays out, said with the move that lines it up (one the threats of the first move already tell is not repeated).
@@ -333,6 +333,30 @@ export function solutionExplanation(fen: string, bestUci: string, pv?: string[],
       if (shown) {
         shown.weight = Math.max(shown.weight, 110);
         for (const item of findings) if (item.kind === "capture") item.weight = Math.min(item.weight, 100);
+      }
+    }
+    // A piece with no safe square left is why the threat wins it: said in the same breath as the threat, before the capture made on the way.
+    const caged = pv?.[0] === bestUci ? lineTrapped(fen, motif, pv.length <= MOTIF_PLIES) : null;
+    if (caged) {
+      const name = `${theirs(caged.piece)} ${PIECE_NAMES[caged.piece]} ${caged.square}`;
+      const she = feminine(caged.piece);
+      const why = L(`piégé${she} : ${she ? "elle" : "il"} n’a plus de case sûre`, "trapped: it has no safe square left");
+      // A capture put off: the trap is why it can wait.
+      const waiting = findings.find(({ text }) => PUT_OFF.test(text) && text.includes(L(` en ${caged.square} `, ` on ${caged.square} `)));
+      if (waiting) {
+        waiting.text += L(`, car ${she ? "elle" : "il"} est piégé${she}`, ", as it is trapped");
+      } else if (!caged.ply) {
+        // Moving away is what it cannot do: the skewer that supposed it does is dropped.
+        const threat = findings.find(({ text }) => text === L(`menace ${name}`, `threatens ${name}`) || text.startsWith(L(`menace ${name}, qui doit`, `threatens ${name}, which must`)));
+        if (threat) {
+          threat.text = `${L("menace", "threatens")} ${name}, ${why}`;
+          threat.weight = Math.max(threat.weight, 110);
+        } else findings.push(finding("tactic", `${name} ${L("est", "is")} ${why}`, 110));
+        for (const item of findings) if (item.kind === "capture") item.weight = Math.min(item.weight, 100);
+      } else {
+        const then = findings.some(({ text }) => text.includes("ensuite")) ? L("puis", "then") : L("ensuite", "then");
+        const when = caged.ply > 2 ? L(`${caged.ply / 2} coups plus tard,`, `${caged.ply / 2} moves later,`) : then;
+        findings.push(finding("tactic", `${when} ${caged.san}, ${name} ${L("est", "is")} ${why}`, 14));
       }
     }
     // A pawn that queens further on is the point of the moves before it: said unless another idea already names that move.
@@ -938,7 +962,7 @@ function walkCombination(fen: string, whole: string[], exchangeSquare: string | 
     if (lineSkewer(fen, line)) themes.add("skewer");
     if (lineFork(fen, line)) themes.add("fork");
     if (lineDoubleCheck(fen, line)) themes.add("double-check");
-    if (lineTrapped(fen, line)) themes.add("trapped");
+    if (lineTrapped(fen, line, short)) themes.add("trapped");
     if (lineDiscovery(fen, line)) themes.add("discovered");
     if (heldPin(fen, line, short) || cashedPin(fen, line)) themes.add("pin");
     attraction ??= luredAndTaken(fen, line, short);

@@ -1,4 +1,4 @@
-import { Chess, type Move, type Square } from "chess.js";
+import { Chess, type Move, type PieceSymbol, type Square } from "chess.js";
 import { exchangeResult } from "./deflection";
 import { legalMoves } from "./legalMoves";
 import { pieceValue } from "./pieceInfo";
@@ -48,8 +48,22 @@ function isTrapped(board: Chess, square: Square): boolean {
   });
 }
 
-/** Square where the line captures a trapped piece (where it was trapped), or null. The first move does not count: a piece taken at once simply hangs. */
-export function lineTrapped(fen: string, line: string[]): Square | null {
+/** A piece trapped in the line: where it stands, and the move (`ply`, `san`) after which it can no longer be saved. */
+export type TrappedPiece = { square: Square; piece: PieceSymbol; ply: number; san: string };
+
+/** The piece the last move of a line traps, although the line stops before taking it. */
+function trappedAtTheEnd(before: Chess, after: Chess, last: Move): Square | null {
+  if (last.captured || after.isCheck()) return null;
+  const foe = after.turn();
+  const attacked = after.board().flat().filter((piece) => piece && piece.color === foe && piece.type !== "p" && piece.type !== "k" && after.attackers(piece.square, last.color).includes(last.to));
+  return attacked.find((piece) => value(piece!.type) > value(last.piece) && !before.attackers(piece!.square, last.color).length && isTrapped(after, piece!.square))?.square ?? null;
+}
+
+/**
+ * The trapped piece that the line captures, or null. The first move does not count: a piece taken at once simply hangs.
+ * On a `complete` line, that of a puzzle, a piece trapped by the very last move counts too: the line stops because it falls.
+ */
+export function lineTrapped(fen: string, line: string[], complete = false): TrappedPiece | null {
   try {
     const chess = new Chess(fen);
     const fens = [chess.fen()];
@@ -58,6 +72,12 @@ export function lineTrapped(fen: string, line: string[]): Square | null {
       moves.push(chess.move({ from: uci.slice(0, 2), to: uci.slice(2, 4), promotion: uci[4] }));
       fens.push(chess.fen());
     }
+    const found = (square: Square, last: number): TrappedPiece => {
+      // Already trapped by an earlier move, and left there since: that move is the one to name.
+      let ply = last;
+      while (ply >= 2 && moves[ply - 1].to !== square && isTrapped(new Chess(fens[ply - 1]), square)) ply -= 2;
+      return { square, piece: new Chess(fens[ply + 1]).get(square)!.type, ply, san: moves[ply].san };
+    };
     for (let ply = 2; ply < moves.length; ply += 2) {
       const capture = moves[ply];
       if (!capture.captured || capture.captured === "p") continue;
@@ -67,7 +87,12 @@ export function lineTrapped(fen: string, line: string[]): Square | null {
       if (!isTrapped(new Chess(fens[ply - 1]), square)) continue;
       const taken = legalMoves(new Chess(fens[ply])).find((option) => option.from === capture.from && option.to === capture.to);
       // Taking it must win material, not start an even exchange.
-      if (taken && exchangeResult(new Chess(fens[ply]), taken) > 0) return square;
+      if (taken && exchangeResult(new Chess(fens[ply]), taken) > 0) return found(square, ply - 2);
+    }
+    const end = moves.length - 1;
+    if (complete && end >= 2 && end % 2 === 0) {
+      const square = trappedAtTheEnd(new Chess(fens[end]), new Chess(fens[end + 1]), moves[end]);
+      if (square) return found(square, end);
     }
   } catch {
     // Illegal or unreadable line: no trapped piece claimed.

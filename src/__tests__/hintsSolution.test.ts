@@ -151,7 +151,7 @@ describe("coup intermédiaire : une prise remise à plus tard", () => {
   it("glisse une menace avant de prendre la tour a1", () => {
     const fen = "rnb1k2r/ppQ2ppp/4p3/8/3P4/3B4/PqP1K2P/RN4NR b kq - 0 13";
     const line = ["b8c6", "g1f3", "b2a1"];
-    expect(solutionExplanation(fen, line[0], line)).toContain("Nc6 : la tour en a1 peut attendre, elle se prendra ensuite");
+    expect(solutionExplanation(fen, line[0], line)).toContain("Nc6 : la tour en a1 peut attendre, elle se prendra ensuite, car elle est piégée");
   });
 
   it("le voit plus loin dans la ligne, avant la reprise", () => {
@@ -502,5 +502,24 @@ describe("promotion plus loin dans la ligne", () => {
     expect(solutionExplanation(soon[0], soon[1][0], soon[1])).toContain("ensuite f8=Q+, promotion du pion");
     const later = ["8/8/8/R4pk1/4p3/3n3K/6P1/8 b - - 1 48", ["e4e3", "a5a3", "e3e2", "a3d3", "e2e1q"]] as [string, string[]];
     expect(solutionExplanation(later[0], later[1][0], later[1])).toBe("e3 : 2 coups plus tard, e1=Q, promotion du pion.");
+  });
+});
+
+describe("pièce piégée selon la règle de Lichess", () => {
+  it("dit que la dame menacée n'a plus de case sûre", () => {
+    const [fen, line] = ["4k3/6p1/2qp3p/Q2p2p1/2rP4/P1P2N1P/1P3PP1/6K1 b - - 0 26", ["c4a4", "a5b4", "a4b4"]];
+    expect(solutionExplanation(fen, line[0], line)).toContain("Ra4 : menace sa dame a5, piégée : elle n’a plus de case sûre");
+  });
+
+  it("nomme le coup qui piège la pièce plus loin dans la ligne", () => {
+    const [fen, line] = ["1r5r/Q2n1kp1/2pq1pp1/3p4/3P4/4PN1P/PP3PP1/R4RK1 b - - 0 17", ["b8a8", "a7b7", "h8b8", "b7a8", "b8a8"]];
+    expect(solutionThemes(fen, line[0], line)).toContain("trapped");
+    expect(solutionExplanation(fen, line[0], line)).toContain("ensuite Rhb8, sa dame b7 est piégée");
+  });
+
+  it("voit la dame piégée par le dernier coup de la ligne", () => {
+    const [fen, line] = ["r1b2rk1/1pp1nppp/p1np4/2b5/3NqP2/2P1B3/PPN1B1PP/R2Q1RK1 w - - 0 12", ["e2d3", "e4d5", "c3c4"]];
+    expect(solutionThemes(fen, line[0], line)).toContain("trapped");
+    expect(solutionExplanation(fen, line[0], line)).toContain("ensuite c4, sa dame d5 est piégée");
   });
 });
