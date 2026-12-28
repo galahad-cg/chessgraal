@@ -3,7 +3,7 @@ import { DrillStage } from "./DrillStage";
 import { createPortal } from "react-dom";
 import { SessionStrip, SessionStripSlot } from "./SessionStrip";
 import { Chess } from "chess.js";
-import { ArrowRight, Play, RotateCcw, Star } from "lucide-react";
+import { ArrowRight, Flame, Play, RotateCcw, Star } from "lucide-react";
 import AccessibleChessboard from "../board/AccessibleChessboard";
 import { MoveStripBar, lineStripItems } from "../MoveStrip";
 import CoachSays from "./CoachSays";
@@ -72,7 +72,11 @@ export function DrillEntry({ favorites, kind, busy, onStart }: { favorites: Favo
   const count = favorites.openings.length + favorites.traps.length;
   const own = favorites[kind].length;
   const ownScope: Scope = kind === "openings" ? "mine-openings" : "mine-traps";
-  if (!count) return <p className="training-footnote">{L("Touche l’étoile d’une ouverture ou d’un piège pour composer ton entraînement.", "Tap the star of an opening or a trap to build your training.")}</p>;
+  if (!count) return (<>
+    {/* The mixed series needs no favourite: on a phone, where the workshop hub is not on screen, it starts from here. */}
+    {kind === "traps" && <button type="button" className="drill-mobile-series primary-button" disabled={busy} onClick={() => onStart("traps")}><Flame size={16} aria-hidden="true" />{L("Pièges", "Traps")} · {DRILL_ROUNDS}</button>}
+    <p className="training-footnote">{L("Touche l’étoile d’une ouverture ou d’un piège pour composer ton entraînement.", "Tap the star of an opening or a trap to build your training.")}</p>
+  </>);
   // On a large display the workshop hub launches the series: all that can be left here is the note of an empty tab.
   const idle = own > 0;
   return (

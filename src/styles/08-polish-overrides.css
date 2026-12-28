@@ -244,3 +244,7 @@
   --ba-hi: #a98757; --ba-mid: #4a3216; --ba-lo: #150c04; color: #3a2008; --av-plate-1: #fbf0d6; --av-plate-2: #dcc08c;
   box-shadow: inset 0 0 0 1px rgb(40 24 6 / .7), 0 0 0 1px rgb(40 24 6 / .8), 0 2px 5px rgb(60 40 10 / .35);
 }
+/* A computer has the room for it: the most used small size goes up one step. */
+@media (--desktop) { :root { --fs-s: 13px; } }
+/* Training at rest, on a computer: the board's slot holds a few buttons, so it draws no frame around the emptiness. */
+@media (--desktop) { .review-live-board > .training-board-empty { border-color: transparent; background: transparent; } }
