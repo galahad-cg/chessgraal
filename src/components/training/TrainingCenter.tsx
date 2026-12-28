@@ -48,7 +48,8 @@ import { useI18n } from "../../hooks/useI18n";
 import { useBackToClose } from "../../hooks/useBackToClose";
 import { flawSessionVerdict } from "../../lib/recurringFlaw";
 import SessionSummaryDialog from "./SessionSummaryDialog";
-import { activeStreak, dailyGoalLine, todayPositions, weekDays } from "../../lib/dailyGoal";
+import { activeStreak, dailyGoalLine, dayKey, todayPositions, weekDays } from "../../lib/dailyGoal";
+import { markRecapSeen, pastWeeks, readRecapSeen, recapDue } from "../../lib/weekCups";
 import { loadOpeningTable, openingName, type OpeningTable } from "../../lib/openings";
 import { WEAKNESS_META, type WeaknessId } from "../../lib/diagnostic";
 import { inputPending } from "../../lib/inputPending";
@@ -58,7 +59,8 @@ import { NO_DATA, keepIfSame, sameTrainingData } from "./trainingRefresh";
 import { FOCUS_SESSIONS, ATELIERS, BILAN, isAtelier, isBilan, type AtelierId, type BilanId, type InspectorTab } from "./trainingTabs";
 import { clearPausedSession, clearPausedWorkshop, loadPausedSession, loadPausedWorkshop, savePausedSession, savePausedWorkshop, type PausedSession, type WorkshopKind } from "../../lib/pausedSession";
 import { readSessions, saveSession, sessionEnd, subscribePractice, type SessionRecord } from "./trainingSessions";
-import { StreakHeading } from "./WeekCard";
+import { CupShelf, StreakHeading } from "./WeekCard";
+import WeekRecapDialog from "./WeekRecapDialog";
 import { rememberReminderWeakness, resyncTrainingReminder } from "../../lib/trainingReminder";
 import { SegmentedControl } from "../SegmentedControl";
 import { SessionStrip, SessionStripSlot } from "./SessionStrip";
@@ -290,6 +292,9 @@ function TrainingCenter({ active = true, sessionRequest = null, onOpenGame, onBa
   const rate = stats.attempts ? Math.round(stats.successes / stats.attempts * 100) : 0;
   const now = new Date();
   const week = weekDays(sessions, now);
+  const today = dayKey(now);
+  const weeks = useMemo(() => pastWeeks(sessions), [sessions, today]);
+  const [recapSeen, setRecapSeen] = useState(readRecapSeen);
   const streak = activeStreak(sessions, now);
   const dayPositions = todayPositions(sessions, now);
 
@@ -534,7 +539,7 @@ function TrainingCenter({ active = true, sessionRequest = null, onOpenGame, onBa
     if (shownTab === "exercise") {
       tabContent = exerciseContent;
     } else if (shownTab === "progress") {
-      tabContent = <TrainingProgressPanel stats={stats} rate={rate} dueCount={due.length} level={levelAssessment} dayPositions={dayPositions} week={week} streak={streak} showWeek={mobile} accuracyTrend={accuracyTrend} onOpenGame={onOpenGame}>
+      tabContent = <TrainingProgressPanel stats={stats} rate={rate} dueCount={due.length} level={levelAssessment} dayPositions={dayPositions} week={week} weeks={weeks} streak={streak} showWeek={mobile} accuracyTrend={accuracyTrend} onOpenGame={onOpenGame}>
         {diagnosis.analyzedGames > 0 && diagnosisPanel()}
       </TrainingProgressPanel>;
     } else if (shownTab === "themes") {
@@ -724,6 +729,8 @@ function TrainingCenter({ active = true, sessionRequest = null, onOpenGame, onBa
       {others.length > 0 && <div className="training-focus-sessions">{others.map((button, index) => <Fragment key={index}>{button}</Fragment>)}</div>}
     </>;
   }
+  // Only on the resting screen: never over an exercise, a session's summary or another tab.
+  const recap = active && !sessionActive && !activeMove && !sessionFinished ? recapDue(weeks.at(-1), recapSeen) : null;
   const habitRows = sessionFinished ? sessionHabits(loadThreatReading().log, Date.parse(sessionFinished.startedAt)) : [];
   // Galahad comments on the flaw worked on, then on the thinking habit that changed the most during the session.
   const sessionComment = [sessionFinished ? flawSessionVerdict(sessionFinished, sessions) : null, sessionHabitsComment(habitRows)].filter(Boolean).join(" ") || null;
@@ -775,7 +782,7 @@ function TrainingCenter({ active = true, sessionRequest = null, onOpenGame, onBa
                 ? <div className="calc-stage-slot" ref={setCalcStage} />
                 : <section className="training-board-empty" data-idle="true">
                   {streakHub ? <>
-                    <StreakHeading week={week} dayPositions={dayPositions} streak={streak} />
+                    <StreakHeading week={week} dayPositions={dayPositions} />
                     {(needsGames || needsPseudo) && <p>{wrongPseudo ? wrongPseudoExplanation() : needsPseudo ? L("Donne ton pseudo : tes erreurs deviendront des exercices.", "Give your username: your mistakes will become exercises.") : L("Importe une partie : tes erreurs deviendront des exercices.", "Import a game: your mistakes will become exercises.")}</p>}
                   </> : <>
                   <span className="review-eyebrow">{fromGames ? L("MON JEU", "MY GAME") : L("ATELIERS", "WORKSHOPS")}</span>
@@ -784,12 +791,14 @@ function TrainingCenter({ active = true, sessionRequest = null, onOpenGame, onBa
                   {!fromGames && <p className="training-daily-line" role="status">{dailyGoalLine(dayPositions, streak)}</p>}
                   </>}
                   {fromGames ? (needsPseudo || needsGames ? firstStepActions() : homeActions()) : atelierActions()}
+                  {streakHub && <CupShelf weeks={weeks} />}
                 </section>}
               inspector={renderInspector(null)}
             />
           </section>
         </section>}
     </div>
+    {recap && <WeekRecapDialog week={recap} onClose={() => setRecapSeen(markRecapSeen(recap))} />}
     {sessionFinished && !activeMove && <SessionSummaryDialog record={sessionFinished} daily={dailyResult} closeX={!dailyResult} onClose={() => setSessionFinished(null)}>
       {dailyResult ? <div className="training-home-actions"><button type="button" className="primary-button" onClick={() => setSessionFinished(null)}><X size={16} aria-hidden="true" />{L("Fermer", "Close")}</button></div> : <>
         {!sessionBank && <p className="training-daily-line" role="status">{dailyGoalLine(dayPositions, streak)}</p>}

@@ -4,7 +4,6 @@ import { getActiveLanguage } from "../i18n";
 
 /** Positions to go through each day: a session of ten positions. */
 export const DAILY_GOAL = 10;
-export const WEEKLY_GOAL = 50;
 
 /** `earlier`: what a session resumed on a later day had already done on each previous day (part of `completed`). */
 type DaySession = { completedAt: string; status: string; attempts: number; completed: number; earlier?: Record<string, number> };
