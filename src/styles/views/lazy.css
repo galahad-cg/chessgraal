@@ -396,8 +396,11 @@ body.arrow-dragging [data-piece][style*="grabbing"] { opacity: 0 !important; }
 .theme-row-level { flex:none; min-width:52px; margin:0; text-align:right; }
 .training-queue-item .theme-row-level strong { font-size: var(--fs-m); font-variant-numeric:tabular-nums; }
 .training-queue-item .theme-row-level span { margin-top:0; }
-.training-streak > .week-cup { --cup:132px; margin-bottom:18px; }
-.training-week-card .training-streak > .week-cup { --cup:98px; }
+.training-streak-cups { --cup:132px; position:relative; margin-bottom:18px; }
+.training-week-card .training-streak-cups { --cup:98px; }
+/* The next cup: half the size, on the same line; out of the flow, so this week's cup stays centred. */
+.training-streak-next { position:absolute; bottom:calc(var(--cup) * .019); left:calc(100% + 14px); opacity:.6; }
+.training-streak-next .week-cup { width:calc(var(--cup) * .5); }
 .week-shelf { width:min(310px, 100%); margin:28px auto 0; text-align:center; }
 .training-week-card .week-shelf { margin-top:20px; }
 .week-shelf ol, .week-recap-steps { margin:0; padding:0; list-style:none; }
@@ -1014,7 +1017,7 @@ body.arrow-dragging [data-piece][style*="grabbing"] { opacity: 0 !important; }
 .training-progress-panel .training-theme { grid-template-columns:minmax(85px,1fr) 2fr 24px; gap:7px; color:var(--c-text2); font-size: var(--fs-s); }
 .training-progress-panel .training-footnote { color:var(--c-mut); font-size: var(--fs-s); line-height:1.5; }
 .training-progress-fresh { display:grid; gap:8px; margin:0; padding:22px 12px; border:1px dashed var(--app-border); border-radius: var(--app-radius-md); color:var(--c-mut); font-size: var(--fs-s); line-height:1.5; text-align:center; }
-.training-board-empty { display:flex; flex-direction:column; align-items:center; justify-content:center; min-width:0; min-height:0; padding:28px; border:1px solid var(--app-border); border-radius:var(--app-radius-lg); background:var(--app-surface); text-align:center; }
+.training-board-empty { display:flex; flex-direction:column; align-items:center; justify-content:safe center; min-width:0; min-height:0; padding:28px; border:1px solid var(--app-border); border-radius:var(--app-radius-lg); background:var(--app-surface); text-align:center; }
 .review-live-board > .training-board-empty { box-sizing:border-box; width:100%; height:100%; min-height:0; }
 /* The title stays at the same height on every hub tab, however many rows of buttons follow it: a spacer of fixed size
    above instead of centring the content (138 px is half of the tallest content, so that one is still centred). */
@@ -2830,6 +2833,6 @@ button.step-button:not(#_):disabled { opacity: .35; cursor: not-allowed; }
   /* A single second launch takes the width of the first, not the whole row. */
   .app-shell .training-board-empty .training-focus-sessions > button:only-child { flex: 0 0 auto; min-width: min(100%, 180px); }
   .app-shell .training-streak-days { --disc: 28px; --link: 4px; }
-  .training-streak > .week-cup { --cup: 74px; margin-bottom: 10px; }
+  .app-shell .training-streak-cups { --cup: 74px; margin-bottom: 10px; }
   .week-shelf { margin-top: 14px; }
 }

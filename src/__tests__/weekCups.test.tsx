@@ -2,7 +2,7 @@ import { fireEvent, render, screen } from "@testing-library/react";
 import WeekRecapDialog from "../components/training/WeekRecapDialog";
 import WeekCard, { CupShelf } from "../components/training/WeekCard";
 import { dayKey, weekDays } from "../lib/dailyGoal";
-import { cupFor, markRecapSeen, pastWeeks, readRecapSeen, recapDue } from "../lib/weekCups";
+import { cupFor, markRecapSeen, nextCup, pastWeeks, readRecapSeen, recapDue } from "../lib/weekCups";
 
 // 17 November 2026 is a Tuesday; the week before runs from Monday 9 to Sunday 15.
 const now = new Date(2026, 10, 17, 15, 0);
@@ -13,6 +13,16 @@ beforeEach(() => localStorage.clear());
 describe("cups", () => {
   it("gives one more step every day, from plastic to diamond", () => {
     expect([0, 1, 2, 3, 4, 5, 6, 7].map(cupFor)).toEqual([null, "plastic", "wood", "bronze", "silver", "gold", "platinum", "diamond"]);
+  });
+  it("announces the next cup only while it can still be won", () => {
+    const week = (reached: number) => Array.from({ length: 7 }, (_, index) => ({ date: new Date(2026, 10, 16 + index), positions: index < reached ? 10 : 0, practised: index < reached }));
+    const day = (index: number) => new Date(2026, 10, 16 + index, 12);
+    expect(nextCup(week(0), day(0))).toBeNull();
+    expect(nextCup(week(1), day(0))).toBe("wood");
+    expect(nextCup(week(6), day(6))).toBe("diamond");
+    expect(nextCup(week(7), day(6))).toBeNull();
+    const sundayDone = week(3).map((entry, index) => index === 6 ? { ...entry, positions: 10 } : entry);
+    expect(nextCup(sundayDone, day(6))).toBeNull();
   });
   it("counts the days at the goal of each past week, oldest first, without the current one", () => {
     const weeks = pastWeeks([on(16), on(9), on(10), on(12), on(13, 9), on(8)], now);

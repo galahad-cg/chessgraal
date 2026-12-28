@@ -19,6 +19,14 @@ export type PastWeek = { monday: Date; days: number };
 export const reachedDays = (week: WeekDay[]): number => week.filter((day) => day.positions >= DAILY_GOAL).length;
 export const cupFor = (days: number): MedalId | null => CUP_STEPS.filter((step) => days >= step.days).at(-1)?.cup ?? null;
 
+/** The cup after this week's, while a day is left to win it; none before the first cup, whose outline is already shown. */
+export function nextCup(week: WeekDay[], now: Date = new Date()): MedalId | null {
+  const reached = reachedDays(week);
+  const today = dayKey(now);
+  const dayLeft = week.some((day) => dayKey(day.date) >= today && day.positions < DAILY_GOAL);
+  return reached > 0 && dayLeft ? CUP_STEPS[reached]?.cup ?? null : null;
+}
+
 export function cupName(cup: MedalId): string {
   switch (cup) {
     case "plastic": return L("Coupe en plastique", "Plastic cup");

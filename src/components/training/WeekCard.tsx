@@ -1,7 +1,7 @@
 import type { CSSProperties } from "react";
 import { DAILY_GOAL, dayKey, type WeekDay } from "../../lib/dailyGoal";
 import { L } from "../../lib/hints/core";
-import { cupFor, cupName, reachedDays, type PastWeek } from "../../lib/weekCups";
+import { cupFor, cupName, nextCup, reachedDays, type PastWeek } from "../../lib/weekCups";
 import WeekCup from "./WeekCup";
 
 const locale = () => L("fr-FR", "en-GB");
@@ -16,13 +16,17 @@ function todayLine(dayPositions: number): string {
   return L("Objectif du jour atteint", "Today’s goal reached");
 }
 
-/** The hub's heading on a large screen: this week's cup, the days in discs, what is left today. */
+/** The hub's heading on a large screen: this week's cup with the next one faded beside it, the days in discs, what is left today. */
 export function StreakHeading({ week, dayPositions }: { week: WeekDay[]; dayPositions: number }) {
   const today = dayKey(new Date());
   const cup = cupFor(reachedDays(week));
+  const next = nextCup(week);
   return <div className="training-streak">
-    <h2 className="sr-only">{`${L("Semaine en cours : ", "This week: ")}${cup ? cupName(cup) : L("pas encore de coupe", "no cup yet")}`}</h2>
-    <WeekCup cup={cup ?? "plastic"} won={cup !== null} engraved />
+    <h2 className="sr-only">{`${L("Semaine en cours : ", "This week: ")}${cup ? cupName(cup) : L("pas encore de coupe", "no cup yet")}${next ? `${L(". Prochaine : ", ". Next: ")}${cupName(next)}` : ""}`}</h2>
+    <div className="training-streak-cups">
+      <WeekCup cup={cup ?? "plastic"} won={cup !== null} engraved />
+      {next && <div className="training-streak-next"><WeekCup cup={next} won /></div>}
+    </div>
     <ol className="training-streak-days" aria-label={L("Semaine", "Week")}>
       {week.map((day, index) => {
         const key = dayKey(day.date);
