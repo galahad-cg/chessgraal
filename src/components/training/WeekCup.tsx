@@ -1,28 +1,74 @@
-import { useId } from "react";
-import type { Cup } from "../../lib/weekCups";
-import { KNIGHT_PATH } from "../../lib/boardPieces";
+import { useId, type ReactNode } from "react";
+import type { MedalId } from "../../lib/themeRatings";
+import { PIECE_OUTLINES } from "../../lib/boardPieces";
 
-const BODY = "M8 11C8 31 18 43 28.5 44.5L28.5 47.5C25.5 48 25.5 52 28.5 52.5C28 58 25 61.5 17 63C14.5 63.5 14 65 14 68L50 68C50 65 49.5 63.5 47 63C39 61.5 36 58 35.5 52.5C38.5 52 38.5 48 35.5 47.5L35.5 44.5C46 43 56 31 56 11Z";
+const CHALICE = "M16 21C16 41 26 53 36.5 54.5L36.5 57.5C33.5 58 33.5 62 36.5 62.5C36 68 33 71.5 25 73C22.5 73.5 22 76 22 79H58C58 76 57.5 73.5 55 73C47 71.5 44 68 43.5 62.5C46.5 62 46.5 58 43.5 57.5L43.5 54.5C54 53 64 41 64 21Z";
+/** The same cup on a straight stem, without the knop. */
+const PLAIN = "M16 21C16 41 26 53 36.5 54.5V63C36 68 33 71.5 25 73C22.5 73.5 22 76 22 79H58C58 76 57.5 73.5 55 73C47 71.5 44 68 43.5 63V54.5C54 53 64 41 64 21Z";
+const HANDLES = { d: "M18 28C5 24 5 45 23 44M62 28C75 24 75 45 57 44", width: 3 };
 
-/** A week's cup: in its metal once won, an outline before. `engraved` adds the knight, unreadable on a small one. Decorative: the text next to it says the same. */
-export default function WeekCup({ cup, engraved = false }: { cup: Cup | null; engraved?: boolean }) {
+type Drawing = {
+  /** Piece engraved on the bowl, in the order of their value. */
+  piece: "P" | "N" | "B" | "R" | "Q";
+  /** Outline of the bowl, the stem and the foot. */
+  body: string;
+  /** Handles, drawn as thick strokes behind the bowl. */
+  handles?: { d: string; width: number };
+  /** Crown behind the rim. */
+  crown?: string;
+  /** Ornaments, over the cup. */
+  front?: ReactNode;
+};
+
+const SCROLLS = { d: "M17 27C6 20 1 31 7 38C11 43 17 44 23 45M12 31C10 30 8.5 32 10 34M63 27C74 20 79 31 73 38C69 43 63 44 57 45M68 31C70 30 71.5 32 70 34", width: 2.6 };
+/** Lines engraved under the rim and on the foot, clear of the piece. */
+const SILVER_LINES = "M17 27.5C26 31 54 31 63 27.5M25 74.5H55";
+const GOLD_LINES = SILVER_LINES + "M28 49C35 53 45 53 52 49";
+const STONE = <circle className="cup-gem" data-gem="red" cx="40" cy="60" r="2.6" />;
+
+/**
+ * One cup, richer at each step: it keeps what the one before had and adds to it, never moving or dropping a detail.
+ * Plastic: bare and matt. Bronze: handles, shine. Silver: engraved lines, knop. Gold: scrolls, one more line, a stone. Platinum: a crown.
+ * The piece engraved goes up too, from the pawn to the queen.
+ */
+const CUPS: Record<MedalId, Drawing> = {
+  plastic: { piece: "P", body: PLAIN },
+  bronze: { piece: "N", body: PLAIN, handles: HANDLES },
+  silver: { piece: "B", body: CHALICE, handles: HANDLES, front: <path className="cup-engraving" d={SILVER_LINES} /> },
+  gold: { piece: "R", body: CHALICE, handles: SCROLLS, front: <><path className="cup-engraving" d={GOLD_LINES} />{STONE}</> },
+  platinum: {
+    piece: "Q",
+    body: CHALICE,
+    handles: SCROLLS,
+    crown: "M20 21L18 7L29 13L40 3L51 13L62 7L60 21Z",
+    front: <><path className="cup-engraving" d={GOLD_LINES} />{STONE}<circle className="cup-gem" data-gem="blue" cx="40" cy="11.5" r="2.4" /></>,
+  },
+};
+
+/** A week's cup: in its material once won, its outline before. `engraved` adds the piece, unreadable on a small one. Decorative: the text next to it says the same. */
+export default function WeekCup({ cup, won, engraved = false }: { cup: MedalId; won: boolean; engraved?: boolean }) {
   const clip = useId();
-  return <svg className="week-cup" data-metal={cup ?? "none"} viewBox="0 0 64 72" fill="none" strokeLinejoin="round" aria-hidden="true">
-    {cup ? <>
-      <clipPath id={clip}><path d={BODY} /></clipPath>
-      <path className="metal-base" d={BODY} />
+  const { piece, body, handles, crown, front } = CUPS[cup];
+  return <svg className="week-cup" data-metal={won ? cup : "none"} viewBox="0 0 80 82" fill="none" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    {won ? <>
+      <clipPath id={clip}><path d={body} /></clipPath>
+      {crown && <path className="metal-base metal-line" d={crown} />}
+      {handles && <><path className="cup-handle-line" d={handles.d} strokeWidth={handles.width + 3} /><path className="cup-handle" d={handles.d} strokeWidth={handles.width} /></>}
+      <path className="metal-base" d={body} />
       <g clipPath={`url(#${clip})`}>
-        <path className="metal-shade" d="M40 8C42 28 38 40 33 46L33 70L60 70L60 8Z" opacity=".6" />
-        <path className="metal-light" d="M12 12C13 27 18 36 25 41C20 33 17.5 24 17.5 12Z" />
-        <path className="metal-shade" d="M14 65.5H50V68H14Z" />
+        <path className="metal-shade" d="M48 18C50 38 46 50 41 56V80H68V18Z" opacity=".6" />
+        {cup !== "plastic" && <path className="metal-light" d="M21 24C22 38 27 46 33 51C28.5 44 26.5 35 26.5 24Z" />}
       </g>
-      <path className="metal-line" d={BODY} />
-      <ellipse className="metal-light metal-line" cx="32" cy="11" rx="24" ry="5" />
-      <ellipse className="metal-dark" cx="32" cy="11.6" rx="20" ry="3.2" />
-      {engraved && <path className="metal-dark" d={KNIGHT_PATH} transform="translate(22 18.5) scale(.62)" />}
+      {front}
+      <path className="metal-line" d={body} />
+      <ellipse className="metal-light metal-line" cx="40" cy="21" rx="24" ry="5" />
+      <ellipse className="metal-dark" cx="40" cy="21.6" rx="20" ry="3.2" />
+      {engraved && <path className="metal-dark" d={PIECE_OUTLINES[piece]} transform="translate(30.7 29.8) scale(.58)" />}
     </> : <>
-      <path className="metal-empty" d={BODY} />
-      <ellipse className="metal-empty" cx="32" cy="11" rx="24" ry="5" />
+      {crown && <path className="metal-empty" d={crown} />}
+      {handles && <path className="metal-empty cup-handle-empty" d={handles.d} />}
+      <path className="metal-empty" d={body} />
+      <ellipse className="metal-empty" cx="40" cy="21" rx="24" ry="5" />
     </>}
   </svg>;
 }

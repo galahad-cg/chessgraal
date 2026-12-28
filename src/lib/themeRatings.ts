@@ -2,9 +2,9 @@
 import { L } from "./hints/core";
 import type { TacticThemeId } from "./tacticThemes";
 
-/** From the first to the last; the wood one only asks for enough puzzles. */
+/** From the first to the last, the same scale as the weekly cups; the plastic one only asks for enough puzzles. */
 export const MEDALS = [
-  { id: "wood", from: 0 },
+  { id: "plastic", from: 0 },
   { id: "bronze", from: 1200 },
   { id: "silver", from: 1400 },
   { id: "gold", from: 1600 },
@@ -30,7 +30,7 @@ export function medalAfter(held: MedalId | null, rating: number, played: number)
 
 export function medalName(medal: MedalId): string {
   switch (medal) {
-    case "wood": return L("Bois", "Wood");
+    case "plastic": return L("Plastique", "Plastic");
     case "bronze": return L("Bronze", "Bronze");
     case "silver": return L("Argent", "Silver");
     case "gold": return L("Or", "Gold");
@@ -38,10 +38,10 @@ export function medalName(medal: MedalId): string {
   }
 }
 
-/** The metal inside a sentence: “encore 4 pour l’or”. */
+/** The material inside a sentence: “encore 4 pour l’or”. */
 export function medalMetal(medal: MedalId): string {
   switch (medal) {
-    case "wood": return L("le bois", "wood");
+    case "plastic": return L("le plastique", "plastic");
     case "bronze": return L("le bronze", "bronze");
     case "silver": return L("l’argent", "silver");
     case "gold": return L("l’or", "gold");

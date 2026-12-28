@@ -11,9 +11,9 @@ const on = (day: number, done = 10) => ({ completedAt: new Date(2026, 10, day, 1
 beforeEach(() => localStorage.clear());
 
 describe("cups", () => {
-  it("gives bronze at 3 days, silver at 5, gold at 7", () => {
-    expect([0, 2, 3, 4, 5, 6, 7].map(cupFor)).toEqual([null, null, "bronze", "bronze", "silver", "silver", "gold"]);
-    expect([0, 3, 5, 7].map((days) => nextStep(days)?.cup ?? null)).toEqual(["bronze", "silver", "gold", null]);
+  it("gives plastic on the first day, bronze at 3, silver at 5, gold at 6, platinum at 7", () => {
+    expect([0, 1, 2, 3, 4, 5, 6, 7].map(cupFor)).toEqual([null, "plastic", "plastic", "bronze", "bronze", "silver", "gold", "platinum"]);
+    expect([0, 1, 3, 5, 6, 7].map((days) => nextStep(days)?.cup ?? null)).toEqual(["plastic", "bronze", "silver", "gold", "platinum", null]);
   });
   it("counts the days at the goal of each past week, oldest first, without the current one", () => {
     const weeks = pastWeeks([on(16), on(9), on(10), on(12), on(13, 9), on(8)], now);
@@ -31,12 +31,12 @@ describe("weekly recap", () => {
     expect(recapDue({ ...last, days: 0 }, null)).toBeNull();
     expect(recapDue(undefined, null)).toBeNull();
   });
-  it("names the cup won, or what was missing", () => {
+  it("names the cup won, from the first day", () => {
     const onClose = vi.fn();
     const { rerender } = render(<WeekRecapDialog week={{ ...last, days: 5 }} onClose={onClose} />);
     expect(screen.getByRole("dialog", { name: "Coupe d’argent" })).toHaveAccessibleDescription("5 jours réussis la semaine dernière");
     rerender(<WeekRecapDialog week={last} onClose={onClose} />);
-    expect(screen.getByRole("dialog")).toHaveAccessibleDescription("La semaine dernière, il manquait 1 jour pour le bronze");
+    expect(screen.getByRole("dialog", { name: "Coupe en plastique" })).toHaveAccessibleDescription("2 jours réussis la semaine dernière");
     fireEvent.click(screen.getByRole("button", { name: "Fermer" }));
     expect(onClose).toHaveBeenCalled();
   });
@@ -44,10 +44,10 @@ describe("weekly recap", () => {
 
 describe("week card", () => {
   it("shows no shelf before the first cup", () => {
-    const { container, rerender } = render(<CupShelf weeks={[{ monday: now, days: 2 }]} />);
+    const { container, rerender } = render(<CupShelf weeks={[{ monday: now, days: 0 }]} />);
     expect(container).toBeEmptyDOMElement();
     rerender(<CupShelf weeks={[{ monday: now, days: 7 }]} />);
-    expect(screen.getByRole("listitem")).toHaveTextContent("Coupe d’or, 7 jours réussis");
+    expect(screen.getByRole("listitem")).toHaveTextContent("Coupe de platine, 7 jours réussis");
   });
   it("says what is left today, then the days to the next cup", () => {
     vi.useFakeTimers({ now });

@@ -13,7 +13,7 @@ const play = (state: PuzzleState, theme: TacticThemeId, ok: boolean, rating = 13
 describe("Elo and medal per theme", () => {
   it("gives no medal before ten puzzles, then the one of the Elo reached", () => {
     expect(medalAfter(null, 1900, 9)).toBeNull();
-    expect([900, 1200, 1400, 1600, 1800].map((rating) => medalAfter(null, rating, 10))).toEqual(["wood", "bronze", "silver", "gold", "platinum"]);
+    expect([900, 1200, 1400, 1600, 1800].map((rating) => medalAfter(null, rating, 10))).toEqual(["plastic", "bronze", "silver", "gold", "platinum"]);
   });
 
   it("moves only the theme played, and keeps the medal when the Elo drops", () => {

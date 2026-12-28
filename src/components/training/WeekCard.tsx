@@ -1,7 +1,8 @@
 import type { CSSProperties } from "react";
 import { DAILY_GOAL, dayKey, type WeekDay } from "../../lib/dailyGoal";
 import { L } from "../../lib/hints/core";
-import { cupFor, cupMetal, cupName, nextStep, reachedDays, type PastWeek } from "../../lib/weekCups";
+import { medalMetal } from "../../lib/themeRatings";
+import { cupFor, cupName, nextStep, reachedDays, type PastWeek } from "../../lib/weekCups";
 import WeekCup from "./WeekCup";
 
 const locale = () => L("fr-FR", "en-GB");
@@ -17,7 +18,7 @@ function todayLine(week: WeekDay[], dayPositions: number): string {
   const next = nextStep(reached);
   const daysAhead = 6 - week.findIndex((day) => dayKey(day.date) === dayKey(new Date()));
   if (!next || next.days - reached > daysAhead) return L("Objectif du jour atteint, bravo", "Today’s goal reached, well done");
-  return L(`Objectif du jour atteint, encore ${next.days - reached} jour(s) pour ${cupMetal(next.cup)}`, `Today’s goal reached, ${next.days - reached} more day(s) to ${cupMetal(next.cup)}`);
+  return L(`Objectif du jour atteint, encore ${next.days - reached} jour(s) pour ${medalMetal(next.cup)}`, `Today’s goal reached, ${next.days - reached} more day(s) to ${medalMetal(next.cup)}`);
 }
 
 /** The hub's heading on a large screen: this week's cup, the days in discs, what is left today. */
@@ -26,7 +27,7 @@ export function StreakHeading({ week, dayPositions }: { week: WeekDay[]; dayPosi
   const cup = cupFor(reachedDays(week));
   return <div className="training-streak">
     <h2 className="sr-only">{`${L("Semaine en cours : ", "This week: ")}${cup ? cupName(cup) : L("pas encore de coupe", "no cup yet")}`}</h2>
-    <WeekCup cup={cup} engraved />
+    <WeekCup cup={cup ?? "plastic"} won={cup !== null} engraved />
     <ol className="training-streak-days" aria-label={L("Semaine", "Week")}>
       {week.map((day, index) => {
         const key = dayKey(day.date);
@@ -51,7 +52,7 @@ export function CupShelf({ weeks }: { weeks: PastWeek[] }) {
       {weeks.map((week) => {
         const cup = cupFor(week.days);
         const label = `${L("Semaine du", "Week of")} ${monday.format(week.monday)}${L(" : ", ": ")}${cup ? `${cupName(cup)}, ` : ""}${L(`${week.days} jour(s) réussi(s)`, `${week.days} day(s) reached`)}`;
-        return <li key={dayKey(week.monday)} title={label}><WeekCup cup={cup} /><span className="sr-only">{label}</span></li>;
+        return <li key={dayKey(week.monday)} title={label}><WeekCup cup={cup ?? "plastic"} won={cup !== null} /><span className="sr-only">{label}</span></li>;
       })}
     </ol>
     <p id="week-shelf-label">{L(`${weeks.length} dernières semaines`, `Last ${weeks.length} weeks`)}</p>

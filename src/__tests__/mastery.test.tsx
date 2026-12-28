@@ -9,8 +9,8 @@ beforeEach(() => localStorage.clear());
 describe("mastery medals", () => {
   it("goes from the first one learned to all of them", () => {
     expect(masterySteps(21).map(({ from }) => from)).toEqual([1, 6, 11, 16, 21]);
-    expect([0, 1, 6, 12, 16, 20, 21].map((learned) => masteryMedal(learned, 21))).toEqual([null, "wood", "bronze", "silver", "gold", "gold", "platinum"]);
-    expect([0, 1, 12].map((learned) => masteryMedal(learned, null))).toEqual([null, "wood", "platinum"]);
+    expect([0, 1, 6, 12, 16, 20, 21].map((learned) => masteryMedal(learned, 21))).toEqual([null, "plastic", "bronze", "silver", "gold", "gold", "platinum"]);
+    expect([0, 1, 12].map((learned) => masteryMedal(learned, null))).toEqual([null, "plastic", "platinum"]);
   });
 
   it("keeps the medal when some are forgotten, and aims at a better one only", () => {

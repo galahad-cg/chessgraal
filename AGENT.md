@@ -61,8 +61,8 @@ The three boards (Review, Position, Exercise) must stay identical visually and f
 | Search field (magnifier + cross) | `SearchField` (`components/`): Games and Openings; the caller only passes a placement class |
 | Drop-down list | `SelectField` (`components/`): a real `<select>` in the `SearchField` style (Games, Settings, Line, depth); never a bare `<select>` |
 | Drop-down menu (⋯) | `PopupMenu` (`components/`): rows take `popup-menu-item`; Games and Position |
-| Weekly cup (bronze, silver, gold, outline) | `WeekCup` (`training/`), steps and past weeks in `lib/weekCups` |
-| Medal (wood to platinum) | `Medal` (`training/`), same metals as `WeekCup` (`data-metal`); `ThemeMedal` for a tactical theme (Elo, `lib/themeRatings`), `MasteryHeading` on top of Traps, Openings and Endgames (`lib/mastery`) |
+| Weekly cup (plastic to platinum, one drawing each, outline before it is won) | `WeekCup` (`training/`), steps and past weeks in `lib/weekCups` |
+| Medal (plastic to platinum) | `Medal` (`training/`), same materials as `WeekCup` (`data-metal`); `ThemeMedal` for a tactical theme (Elo, `lib/themeRatings`), `MasteryHeading` on top of Traps, Openings and Endgames (`lib/mastery`) |
 | Round close cross | `CloseButton` (`components/`): Settings, exercise, session summary |
 | Window, menu or on-screen “Back” step | `useBackToClose` (`hooks/`): the phone's back closes it (or goes up that step) before leaving the screen |
 | "Hint n/N" button (+ key I) | `HintButton` (`training/`) + `useActionShortcuts`: exercises, openings, traps |

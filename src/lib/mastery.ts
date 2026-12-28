@@ -8,7 +8,7 @@ import { readStoredJson } from "./storageSafety";
 export type MasteryKind = "traps" | "openings" | "endgames";
 const MASTERY_KEY = "chessgraal-mastery-v1";
 
-/** Share of the whole for each medal; the first one learned gives the wood. */
+/** Share of the whole for each medal; the first one learned gives the plastic. */
 const SHARES = [0, 0.25, 0.5, 0.75, 1];
 /** The opening base is too large to be learned whole: a number of openings instead. */
 const OPENING_STEPS = [1, 3, 5, 8, 12];

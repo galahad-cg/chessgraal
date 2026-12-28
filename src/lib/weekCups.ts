@@ -1,11 +1,13 @@
-/** Weekly cups: the days at the daily goal give bronze, silver or gold. Computed on the recorded sessions, for past weeks too. */
+/** Weekly cups: the days at the daily goal give a cup, from plastic to platinum like the medals. Computed on the recorded sessions, for past weeks too. */
 
 import { DAILY_GOAL, dayKey, weekDays, type WeekDay } from "./dailyGoal";
 import { L } from "./hints/core";
+import type { MedalId } from "./themeRatings";
 
-export type Cup = "bronze" | "silver" | "gold";
-/** Days at the goal needed for each cup, from the first to the last. */
-export const CUP_STEPS: { cup: Cup; days: number }[] = [{ cup: "bronze", days: 3 }, { cup: "silver", days: 5 }, { cup: "gold", days: 7 }];
+/** Days at the goal needed for each cup, from the first to the last; the first day already gives one. */
+export const CUP_STEPS: { cup: MedalId; days: number }[] = [
+  { cup: "plastic", days: 1 }, { cup: "bronze", days: 3 }, { cup: "silver", days: 5 }, { cup: "gold", days: 6 }, { cup: "platinum", days: 7 },
+];
 /** Past weeks on the shelf: as many as the days shown above it. */
 const SHELF_WEEKS = 7;
 /** Monday of the last week whose recap was closed. */
@@ -15,17 +17,18 @@ type Sessions = Parameters<typeof weekDays>[0];
 export type PastWeek = { monday: Date; days: number };
 
 export const reachedDays = (week: WeekDay[]): number => week.filter((day) => day.positions >= DAILY_GOAL).length;
-export const cupFor = (days: number): Cup | null => CUP_STEPS.filter((step) => days >= step.days).at(-1)?.cup ?? null;
+export const cupFor = (days: number): MedalId | null => CUP_STEPS.filter((step) => days >= step.days).at(-1)?.cup ?? null;
 /** The first cup not won yet. */
 export const nextStep = (days: number) => CUP_STEPS.find((step) => days < step.days) ?? null;
 
-export function cupName(cup: Cup): string {
-  if (cup === "gold") return L("Coupe d’or", "Gold cup");
-  return cup === "silver" ? L("Coupe d’argent", "Silver cup") : L("Coupe de bronze", "Bronze cup");
-}
-export function cupMetal(cup: Cup): string {
-  if (cup === "gold") return L("l’or", "gold");
-  return cup === "silver" ? L("l’argent", "silver") : L("le bronze", "bronze");
+export function cupName(cup: MedalId): string {
+  switch (cup) {
+    case "plastic": return L("Coupe en plastique", "Plastic cup");
+    case "bronze": return L("Coupe de bronze", "Bronze cup");
+    case "silver": return L("Coupe d’argent", "Silver cup");
+    case "gold": return L("Coupe d’or", "Gold cup");
+    case "platinum": return L("Coupe de platine", "Platinum cup");
+  }
 }
 
 /** The weeks before the current one, oldest first. */
