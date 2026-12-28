@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import WorkshopHeading from "./WorkshopHeading";
+import MasteryHeading from "./MasteryHeading";
 import { DrillStage } from "./DrillStage";
-import { Play, RotateCcw } from "lucide-react";
+import { Flame, Play, RotateCcw } from "lucide-react";
 import QueueRowOpen from "./QueueRowOpen";
 import AccessibleChessboard from "../board/AccessibleChessboard";
 import SideSelector from "./SideSelector";
@@ -24,7 +25,7 @@ import { isTypingTarget } from "../../lib/keyboard";
 import { L } from "../../lib/hints/core";
 import { givenMove } from "../../lib/hints/moveIdea";
 import { paradeNote, trapText } from "../../lib/trapsEn";
-import { trapToReview } from "../../lib/drill";
+import { trapKnown, trapToReview } from "../../lib/drill";
 import { TRAPS, linePositions, lineSteps, loadTrapProgress, numberedMove, paradeLine, recordTrapResult, userMoveCount, userParity, variantLine, type Trap, type TrapVariant } from "../../lib/traps";
 import { frenchSan } from "../../lib/reviewFormat";
 import { START_FEN } from "../../lib/fenEditor";
@@ -354,7 +355,8 @@ export default function TrapTrainer({ stage = null, busy = false, autoStart = fa
     );
   }
 
-  const learned = TRAPS.filter((trap) => progress[trap.id]?.clean).length;
+  const learned = TRAPS.filter((trap) => trapKnown(trap, progress)).length;
+  const played = TRAPS.filter((trap) => progress[trap.id]).length;
   // Hearted traps first: those worth a review, then the others, each group alphabetical; the rest keeps the book's order.
   const favoriteRank = (trap: Trap) => listed.traps.includes(trap.id) ? (trapToReview(trap, progress) ? 0 : 1) : 2;
   const byFavorite = (a: Trap, b: Trap) => favoriteRank(a) - favoriteRank(b) || (favoriteRank(a) < 2 ? trapText(a).name.localeCompare(trapText(b).name, undefined, { sensitivity: "base" }) : 0);
@@ -365,8 +367,10 @@ export default function TrapTrainer({ stage = null, busy = false, autoStart = fa
     <div className="theme-exercises">
       <DrillStage stage={stage} board={board} fen={shownFen} orientation={orientation} />
       <WorkshopHeading title={L("Pièges d’ouverture", "Opening traps")} started={Object.keys(progress).length > 0}
-        intro={L("Des lignes courtes où l’adversaire perd gros s’il se trompe. Apprends à les jouer, et à les éviter.", "Short lines where one wrong move costs your opponent dearly. Learn to play them, and to avoid them.")}
-        metrics={[[L("Pièges", "Traps"), TRAPS.length], [L("Sus sans faute", "Known without error"), learned]]} />
+        intro={L("Des lignes courtes où l’adversaire perd gros s’il se trompe. Apprends à les jouer, et à les éviter.", "Short lines where one wrong move costs your opponent dearly. Learn to play them, and to avoid them.")}>
+        <MasteryHeading kind="traps" icon={Flame} learned={learned} total={TRAPS.length} due={played - learned}
+          label={L(`${learned} piège(s) appris sur ${TRAPS.length}`, `${learned} of ${TRAPS.length} traps learned`)} />
+      </WorkshopHeading>
       <SearchField className="opening-search" value={search} onChange={setSearch} label={L("Chercher un piège", "Search a trap")} placeholder={L("Chercher un piège…", "Search a trap…")} clearLabel={L("Effacer la recherche", "Clear the search")} />
       {!query && <SideSelector value={listSide} onChange={setListSide} counts={{ w: TRAPS.filter((trap) => trap.side === "w").length, b: TRAPS.filter((trap) => trap.side === "b").length }} />}
       {!query && <DrillEntry favorites={favorites} kind="traps" busy={busy} onStart={setDrilling} />}
@@ -378,7 +382,7 @@ export default function TrapTrainer({ stage = null, busy = false, autoStart = fa
             <article key={trap.id} className="training-queue-item">
               <QueueRowOpen label={`${L("Jouer", "Play")} · ${trapText(trap).name}`} disabled={busy} onClick={() => begin(trap, "practice")}>
                 <strong>{trapText(trap).name}</strong>
-                <span>1.{trap.moves[0]} · {goalLabel(trap)}{entry ? ` · ${entry.clean} ${L("sans faute", "flawless")} / ${entry.played}` : ""}</span>
+                <span>1.{trap.moves[0]} · {goalLabel(trap)}{entry ? ` · ${trapKnown(trap, progress) ? L("appris", "learned") : L("à revoir", "to review")}` : ""}</span>
               </QueueRowOpen>
               <div className="training-queue-actions">
                 <FavoriteButton on={favorites.traps.includes(trap.id)} name={trapText(trap).name} onToggle={() => setFavorites(toggleTrapFavorite(trap.id))} />

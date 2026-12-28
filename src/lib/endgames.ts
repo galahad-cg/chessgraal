@@ -137,6 +137,9 @@ export function endgameStatus(state: EndgameState, id: string, now: number): End
   return isDue(entry, now) || entry.streak < 2 ? "due" : "solid";
 }
 
+/** Learned: held twice in a row, even when its next review is due. */
+export const endgameLearned = (state: EndgameState, id: string): boolean => (state.entries[id]?.streak ?? 0) >= 2;
+
 export function dueEndgameCount(state: EndgameState, drills: EndgameDrill[], now: number): number {
   return drills.filter((drill) => endgameStatus(state, drill.id, now) === "due").length;
 }

@@ -1,7 +1,15 @@
-import { useId } from "react";
-import { BrickWall, CheckCheck, ChevronsUp, CornerUpRight, Crown, Eye, Fence, GitFork, Hand, Hash, Lock, Magnet, Pin, Shield, ShieldAlert, ShieldOff, Sword, Weight, Zap, type LucideIcon } from "lucide-react";
+import { BrickWall, CheckCheck, ChevronsUp, CornerUpRight, Crown, Eye, Fence, GitFork, Hand, Hash, Magnet, Pin, Shield, ShieldAlert, ShieldOff, Sword, Weight, Zap, createLucideIcon, type LucideIcon } from "lucide-react";
 import type { TacticThemeId } from "../../lib/tacticThemes";
 import type { MedalId } from "../../lib/themeRatings";
+import Medal from "./Medal";
+
+/** A bird cage, which lucide does not have: the piece has nowhere left to go. */
+const Cage = createLucideIcon("cage", [
+  ["path", { d: "M12 2v2.5", key: "ring" }],
+  ["path", { d: "M4.5 20.5V12a7.5 7.5 0 0 1 15 0v8.5", key: "dome" }],
+  ["path", { d: "M3 20.5h18", key: "floor" }],
+  ["path", { d: "M9.5 5v15.5M14.5 5v15.5", key: "bars" }],
+]);
 
 const THEME_ICON: Record<TacticThemeId, LucideIcon> = {
   mate: Hash,
@@ -14,7 +22,7 @@ const THEME_ICON: Record<TacticThemeId, LucideIcon> = {
   "double-check": CheckCheck,
   intermezzo: Zap,
   hanging: Hand,
-  trapped: Lock,
+  trapped: Cage,
   overload: Weight,
   deflection: CornerUpRight,
   attraction: Magnet,
@@ -25,19 +33,7 @@ const THEME_ICON: Record<TacticThemeId, LucideIcon> = {
   endgame: Crown,
 };
 
-/** A tactical theme's coin: its symbol struck in the metal earned, an outline before. Decorative: the row says the same in words. */
+/** A tactical theme's medal: its own symbol on the shared coin. */
 export default function ThemeMedal({ theme, medal }: { theme: TacticThemeId; medal: MedalId | null }) {
-  const clip = useId();
-  const Icon = THEME_ICON[theme];
-  return <svg className="theme-medal" data-metal={medal ?? "none"} viewBox="0 0 48 48" fill="none" aria-hidden="true">
-    {medal ? <>
-      <clipPath id={clip}><circle cx="24" cy="24" r="22" /></clipPath>
-      <circle className="metal-base" cx="24" cy="24" r="22" />
-      <g clipPath={`url(#${clip})`}><path className="metal-shade" d="M48 4V48H8Z" opacity=".45" /></g>
-      <circle className="metal-line" cx="24" cy="24" r="22" />
-      <circle className="metal-light" cx="24" cy="24" r="17.5" />
-      <path className="metal-rim" d="M7.8 24A16.2 16.2 0 0 1 24 7.8" />
-    </> : <circle className="metal-empty" cx="24" cy="24" r="22" />}
-    <Icon className="theme-medal-icon" x={14} y={14} width={20} height={20} strokeWidth={2.2} />
-  </svg>;
+  return <Medal icon={THEME_ICON[theme]} medal={medal} />;
 }

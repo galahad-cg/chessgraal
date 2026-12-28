@@ -366,7 +366,16 @@ body.arrow-dragging [data-piece][style*="grabbing"] { opacity: 0 !important; }
 .metal-line { stroke:var(--metal-line); stroke-width:1.5; }
 .metal-empty { fill:color-mix(in srgb, var(--c-mut) 10%, transparent); stroke:var(--c-mut); stroke-width:1.4px; vector-effect:non-scaling-stroke; opacity:.7; }
 .metal-rim { stroke:#fff; stroke-width:1.6; stroke-linecap:round; opacity:.55; }
-.theme-medal { flex:none; width:44px; height:44px; color:var(--metal-line, var(--c-mut)); }
+.medal { flex:none; width:44px; height:44px; color:var(--metal-line, var(--c-mut)); }
+/* Top of the traps, openings and endgames workshops: the medal, what is learned, the metal in words. */
+.mastery-heading { display:flex; align-items:center; gap:12px; padding:12px; border:1px solid var(--app-border); border-radius:var(--app-radius-md); background:var(--app-surface-2); }
+.mastery-heading .medal { width:56px; height:56px; }
+.mastery-heading p { flex:1; min-width:0; margin:0; }
+.mastery-heading :is(strong, p span) { display:block; }
+.mastery-heading strong { color:var(--c-text); font-size: var(--fs-m); line-height:1.35; }
+.mastery-heading span { color:var(--app-muted); font-size: var(--fs-s); }
+.mastery-heading p span { margin-top:3px; text-wrap:balance; }
+.mastery-metal { flex:none; }
 .theme-row-level { flex:none; min-width:52px; margin:0; text-align:right; }
 .training-queue-item .theme-row-level strong { font-size: var(--fs-m); font-variant-numeric:tabular-nums; }
 .training-queue-item .theme-row-level span { margin-top:0; }

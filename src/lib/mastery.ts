@@ -1,0 +1,44 @@
+/**
+ * Mastery of the workshops without rated positions (traps, openings, endgames): how many are learned, and the medal it
+ * gives. The medal is kept when some are forgotten. The puzzles have an Elo instead (`themeRatings`).
+ */
+import { isBetterMedal, MEDALS, type MedalId } from "./themeRatings";
+import { readStoredJson } from "./storageSafety";
+
+export type MasteryKind = "traps" | "openings" | "endgames";
+const MASTERY_KEY = "chessgraal-mastery-v1";
+
+/** Share of the whole for each medal; the first one learned gives the wood. */
+const SHARES = [0, 0.25, 0.5, 0.75, 1];
+/** The opening base is too large to be learned whole: a number of openings instead. */
+const OPENING_STEPS = [1, 3, 5, 8, 12];
+
+/** Number to learn for each medal; `total` null for a base nobody finishes. */
+export function masterySteps(total: number | null): { id: MedalId; from: number }[] {
+  return MEDALS.map(({ id }, index) => ({ id, from: total === null ? OPENING_STEPS[index] : Math.max(1, Math.ceil(total * SHARES[index])) }));
+}
+export const masteryMedal = (learned: number, total: number | null): MedalId | null => masterySteps(total).filter((step) => learned >= step.from).at(-1)?.id ?? null;
+
+/** The next medal worth more than the one held, and how many are left to learn for it. */
+export function nextMedal(learned: number, total: number | null, held: MedalId | null): { id: MedalId; left: number } | null {
+  const step = masterySteps(total).find(({ id, from }) => from > learned && isBetterMedal(id, held));
+  return step ? { id: step.id, left: step.from - learned } : null;
+}
+
+function loadKept(): Partial<Record<MasteryKind, MedalId>> {
+  const raw = readStoredJson(MASTERY_KEY, null) as Record<string, unknown> | null;
+  if (!raw || typeof raw !== "object") return {};
+  return Object.fromEntries((["traps", "openings", "endgames"] as const).flatMap((kind) => {
+    const medal = MEDALS.find(({ id }) => id === raw[kind])?.id;
+    return medal ? [[kind, medal]] : [];
+  }));
+}
+
+/** The best medal of this workshop, saved the day it is reached. */
+export function keepMedal(kind: MasteryKind, reached: MedalId | null): MedalId | null {
+  const kept = loadKept();
+  const held = kept[kind] ?? null;
+  if (!reached || !isBetterMedal(reached, held)) return held;
+  try { localStorage.setItem(MASTERY_KEY, JSON.stringify({ ...kept, [kind]: reached })); } catch { /* Shown all the same, saved another time. */ }
+  return reached;
+}

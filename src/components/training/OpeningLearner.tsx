@@ -1,8 +1,9 @@
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import WorkshopHeading from "./WorkshopHeading";
+import MasteryHeading from "./MasteryHeading";
 import { DrillStage } from "./DrillStage";
 import { Chess } from "chess.js";
-import { FastForward, Flag, Play, RotateCcw } from "lucide-react";
+import { BookOpen, FastForward, Flag, Play, RotateCcw } from "lucide-react";
 import QueueRowOpen from "./QueueRowOpen";
 import AccessibleChessboard from "../board/AccessibleChessboard";
 import { MoveStripBar, lineStripItems } from "../MoveStrip";
@@ -31,7 +32,7 @@ import { sideToMoveLine } from "./exerciseConstants";
 import { englishFamilyName, openingName, variationName } from "../../lib/openings";
 import { FEATURED_FAMILIES, openingIdea, positionVerdict } from "../../lib/openingIdeas";
 import {
-  buildFamilies, dueStudies, familyOf, familySide, findFamily, loadOpeningLines, loadOpeningStudy, mainMove, nameAt, nodeAt, loadOpeningVary, pickReply, recordOpeningStudy, saveOpeningVary, VARY_CHANCE, studyId, studyStatus, treeFor, variedTree, withCollections,
+  buildFamilies, dueStudies, learnedOpenings, familyOf, familySide, findFamily, loadOpeningLines, loadOpeningStudy, mainMove, nameAt, nodeAt, loadOpeningVary, pickReply, recordOpeningStudy, saveOpeningVary, VARY_CHANCE, studyId, studyStatus, treeFor, variedTree, withCollections,
   type BookFamily, type BookLine, type BookNode,
 } from "../../lib/openingBook";
 import type { EngineEval } from "../../lib/types";
@@ -503,17 +504,20 @@ allowDragging: userTurn,
   // The list is the same for both sides: the study state indicates, per side already worked, whether it is known or to be reviewed.
   const statusText = (family: BookFamily) => (["w", "b"] as const).map((side) => {
     const status = studyStatus(study, studyId(side, family.id, null), now);
-    return status === "new" ? "" : ` · ${camp(side)} : ${status === "solid" ? L("sue", "known") : L("à revoir", "to review")}`;
+    return status === "new" ? "" : ` · ${camp(side)} : ${status === "solid" ? L("apprise", "learned") : L("à revoir", "to review")}`;
   }).join("");
   const studied = Object.keys(study).length;
+  const learned = learnedOpenings(study);
 
   return (
     <div className="theme-exercises">
       <DrillStage stage={stage} board={board} fen={shownFen} orientation={orientation} />
       {/* Once an opening is chosen, only its card remains: no counters nor favourites/reviews above it to wonder about. */}
       {!selected && <WorkshopHeading title={L("Apprendre une ouverture", "Learn an opening")} started={studied > 0}
-        intro={L("Joue la théorie avec les Blancs ou les Noirs : l'adversaire répond, Galahad commente, puis Stockfish prend le relais.", "Play opening theory as White or Black: your opponent answers, Galahad comments, then Stockfish takes over.")}
-        metrics={[[L("Ouvertures connues", "Openings in the base"), families ? all.filter((family) => !family.collection).length : "…"], [L("Déjà travaillées", "Already studied"), studied]]} />}
+        intro={L("Joue la théorie avec les Blancs ou les Noirs : l'adversaire répond, Galahad commente, puis Stockfish prend le relais.", "Play opening theory as White or Black: your opponent answers, Galahad comments, then Stockfish takes over.")}>
+        <MasteryHeading kind="openings" icon={BookOpen} learned={learned} total={null} due={dueList.length}
+          label={L(`${learned} ouverture(s) apprise(s)`, `${learned} opening(s) learned`)} />
+      </WorkshopHeading>}
       {/* The search stays right under the counters: its place does not depend on how many favourites or reviews there are. */}
       {!selected && <SearchField className="opening-search" value={search} onChange={setSearch} label={L("Chercher une ouverture", "Search an opening")} placeholder={L("Chercher une ouverture…", "Search an opening…")} clearLabel={L("Effacer la recherche", "Clear the search")} />}
       {/* The list’s setting comes right under the search, where the Traps tab has its side: switching tabs does not move it. */}

@@ -19,11 +19,13 @@ export type ThemeRatings = Partial<Record<TacticThemeId, ThemeRating>>;
 
 const rank = (medal: MedalId | null) => MEDALS.findIndex((step) => step.id === medal);
 
+export const isBetterMedal = (medal: MedalId, held: MedalId | null): boolean => rank(medal) > rank(held);
+
 /** The medal after a puzzle: the best of the one already held and the one this Elo gives. */
 export function medalAfter(held: MedalId | null, rating: number, played: number): MedalId | null {
   if (played < MEDAL_MIN_PUZZLES) return held;
   const reached = MEDALS.filter((step) => rating >= step.from).at(-1)!.id;
-  return rank(reached) > rank(held) ? reached : held;
+  return isBetterMedal(reached, held) ? reached : held;
 }
 
 export function medalName(medal: MedalId): string {
@@ -33,6 +35,17 @@ export function medalName(medal: MedalId): string {
     case "silver": return L("Argent", "Silver");
     case "gold": return L("Or", "Gold");
     case "platinum": return L("Platine", "Platinum");
+  }
+}
+
+/** The metal inside a sentence: “encore 4 pour l’or”. */
+export function medalMetal(medal: MedalId): string {
+  switch (medal) {
+    case "wood": return L("le bois", "wood");
+    case "bronze": return L("le bronze", "bronze");
+    case "silver": return L("l’argent", "silver");
+    case "gold": return L("l’or", "gold");
+    case "platinum": return L("le platine", "platinum");
   }
 }
 
