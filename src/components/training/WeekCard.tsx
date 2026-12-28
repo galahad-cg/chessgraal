@@ -1,4 +1,5 @@
 import type { CSSProperties } from "react";
+import { ChevronRight } from "lucide-react";
 import { DAILY_GOAL, dayKey, type WeekDay } from "../../lib/dailyGoal";
 import { L } from "../../lib/hints/core";
 import { cupFor, cupName, nextCup, reachedDays, type PastWeek } from "../../lib/weekCups";
@@ -25,7 +26,7 @@ export function StreakHeading({ week, dayPositions }: { week: WeekDay[]; dayPosi
     <h2 className="sr-only">{`${L("Semaine en cours : ", "This week: ")}${cup ? cupName(cup) : L("pas encore de coupe", "no cup yet")}${next ? `${L(". Prochaine : ", ". Next: ")}${cupName(next)}` : ""}`}</h2>
     <div className="training-streak-cups">
       <WeekCup cup={cup ?? "plastic"} won={cup !== null} engraved />
-      {next && <div className="training-streak-next"><WeekCup cup={next} won /></div>}
+      {next && <div className="training-streak-next"><ChevronRight size={18} aria-hidden="true" /><WeekCup cup={next} won /></div>}
     </div>
     <ol className="training-streak-days" aria-label={L("Semaine", "Week")}>
       {week.map((day, index) => {
