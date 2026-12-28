@@ -8,6 +8,7 @@ import { useI18n } from '../../hooks/useI18n';
 import { GameThumb } from './GameThumb';
 import { gameOpening } from '../../lib/gameOpening';
 import { openingName, type OpeningTable } from '../../lib/openings';
+import type { ReviewMove } from '../../lib/types';
 
 /** Progress passed to the cards that are not being analysed (constant: the memoised card is not redone). */
 export const NO_PROGRESS = { done: 0, total: 0 };
@@ -19,6 +20,8 @@ export type LibraryCardProps = {
   game: LibraryGame;
   summary: GameSummary;
   analyzed: boolean;
+  /** Moves of its analysis, if any: they give the opening without replaying the game. */
+  analysedMoves?: ReviewMove[];
   isAnalyzing: boolean;
   isNewGame: boolean;
   accuracy: number | null;
@@ -53,14 +56,14 @@ function errorsText({ blunders, mistakes }: { blunders: number; mistakes: number
 }
 
 /** A game card. Memoised: a list of several hundred games is not redone at every render of the panel. */
-export const LibraryCard = memo(function LibraryCard({ game, summary, analyzed, isAnalyzing, isNewGame, accuracy, errors, shallowDepth, currentDepth, openings, selected, fullDate, analysisBusy, progress, notes, selecting, onAnalyze, onToggle, focused = false }: LibraryCardProps) {
+export const LibraryCard = memo(function LibraryCard({ game, summary, analyzed, analysedMoves, isAnalyzing, isNewGame, accuracy, errors, shallowDepth, currentDepth, openings, selected, fullDate, analysisBusy, progress, notes, selecting, onAnalyze, onToggle, focused = false }: LibraryCardProps) {
   useI18n(); // memoised card: it must redraw when the language changes
   const white = game.white || L('Blancs', 'White');
   const black = game.black || L('Noirs', 'Black');
   const toggleLabel = selected ? L('Désélectionner', 'Deselect') : L('Sélectionner', 'Select');
   const toggleShort = selected ? L('Retirer', 'Remove') : toggleLabel;
   const open = () => (selecting ? onToggle(game.id) : onAnalyze(game));
-  const opening = useMemo(() => (openings ? gameOpening(game.id, game.pgn, openings) : null), [openings, game.id, game.pgn]);
+  const opening = useMemo(() => (openings ? gameOpening(game.id, game.pgn, openings, analysedMoves) : null), [openings, game.id, game.pgn, analysedMoves]);
   const versus = L(`${game.white} contre ${game.black}`, `${game.white} vs ${game.black}`);
   // Long press with a finger: (de)selects the card, as in a gallery; the “click” that follows the release is ignored.
   const press = useRef<{ timer: number; x: number; y: number; fired: boolean } | null>(null);

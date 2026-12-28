@@ -1,4 +1,5 @@
 import type { LibraryGame } from "./library";
+import { movetextTokens } from "./pgnMoves";
 
 /** From this many games, a series asks for a confirmation before it starts. */
 export const BULK_CONFIRM_FROM = 50;
@@ -18,18 +19,7 @@ function load(): Speeds {
 
 /** Number of half-moves written in a PGN (comments, variations, headers and move numbers left out). */
 export function countPlies(pgn: string): number {
-  const movetext = pgn
-    .replace(/^\s*\[.*\]\s*$/gm, " ")
-    .replace(/\{[^}]*\}/g, " ")
-    .replace(/;[^\n]*/g, " ")
-    .replace(/\$\d+/g, " ");
-  let flat = movetext;
-  for (let pass = 0; pass < 4; pass += 1) flat = flat.replace(/\([^()]*\)/g, " ");
-  return flat
-    .split(/\s+/)
-    .filter((token) => token && !/^\d+\.+$/.test(token) && !/^(1-0|0-1|1\/2-1\/2|\*)$/.test(token))
-    .map((token) => token.replace(/^\d+\.+/, ""))
-    .filter(Boolean).length;
+  return movetextTokens(pgn).length;
 }
 
 /**

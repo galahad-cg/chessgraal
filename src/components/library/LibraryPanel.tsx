@@ -147,7 +147,7 @@ export default function LibraryPanel({
           dateMatchesQuery(game.date, query) ||
           game.result.toLowerCase().includes(query) ||
           noteSearchText(notes, game.id).includes(query) ||
-          (openingTable !== null && openingMatchesQuery(gameOpening(game.id, game.pgn, openingTable), query));
+          (openingTable !== null && openingMatchesQuery(gameOpening(game.id, game.pgn, openingTable, analyses.get(game.id)?.moves), query));
 
         const matchesResult =
           resultFilter === 'all' ||
@@ -336,6 +336,7 @@ export default function LibraryPanel({
         game={game}
         summary={summaryOf(game)}
         analyzed={analyses.has(game.id)}
+        analysedMoves={analyses.get(game.id)?.moves}
         isAnalyzing={analyzing}
         isNewGame={isNew(game.id)}
         accuracy={accuracyOf(game)}

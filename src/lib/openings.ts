@@ -18,7 +18,7 @@ export type OpeningMatch = {
 };
 
 /** Beyond that, a known position would be a coincidence (transposed endgame) and not theory. */
-const MAX_THEORY_PLY = 40;
+export const MAX_THEORY_PLY = 40;
 
 let tablePromise: Promise<OpeningTable> | null = null;
 
@@ -31,8 +31,8 @@ export function loadOpeningTable(): Promise<OpeningTable> {
 /** Position key of a FEN: pieces, side to move, castling and en passant (without the move counters). */
 export const fenPositionKey = (fen: string) => fen.split(" ").slice(0, 4).join(" ");
 
-/** `fensAfter[i]`: position after half-move i + 1. Returns the most advanced opening reached, or null. */
-export function matchOpening(fensAfter: string[], table: OpeningTable): OpeningMatch | null {
+/** Most advanced opening reached, without its continuations (they replay moves: a list of games has no use for them). */
+export function lastOpening(fensAfter: string[], table: OpeningTable): Omit<OpeningMatch, "continuations"> | null {
   let found: Omit<OpeningMatch, "continuations"> | null = null;
   fensAfter.slice(0, MAX_THEORY_PLY).forEach((fen, index) => {
     const entry = table[fenPositionKey(fen)];
@@ -40,8 +40,13 @@ export function matchOpening(fensAfter: string[], table: OpeningTable): OpeningM
     const [eco, name] = entry.split("|");
     found = { eco, name, lastTheoryPly: index + 1 };
   });
-  if (!found) return null;
-  const last: Omit<OpeningMatch, "continuations"> = found;
+  return found;
+}
+
+/** `fensAfter[i]`: position after half-move i + 1. Returns the most advanced opening reached, or null. */
+export function matchOpening(fensAfter: string[], table: OpeningTable): OpeningMatch | null {
+  const last = lastOpening(fensAfter, table);
+  if (!last) return null;
   return { ...last, continuations: bookContinuations(fensAfter[last.lastTheoryPly - 1], table) };
 }
 

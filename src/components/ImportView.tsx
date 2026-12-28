@@ -25,7 +25,7 @@ type ImportViewProps = {
   onImportFileToLibrary: (file: File | undefined) => void;
   onAddToLibrary: () => void;
   /** Adds the retrieved games directly to the library (without going through the PGN area); returns the number of new games. */
-  onAddFetched: (pgn: string) => number;
+  onAddFetched: (pgn: string) => Promise<number>;
   /** Switches to the Games tab (offered as the next step once games were added). */
   onOpenLibrary: () => void;
   onAnalyze: () => void;
@@ -102,7 +102,7 @@ export default function ImportView({
     setImported("");
     try {
       const { pgn: fetched, games } = await fetchLichessRange(lichessUser, dateFrom, dateTo);
-      const added = onAddFetched(fetched);
+      const added = await onAddFetched(fetched);
       if (games > 0) adoptDefaultPlayer(lichessUser);
       rememberAccount("lichess", lichessUser);
       setImported(`${t("import.fetched", { games })}${t("import.fetchedLimit")}${t("import.fetchedAdded", { added })}${added < games ? t("import.fetchedRest") : ""}.`);
@@ -119,7 +119,7 @@ export default function ImportView({
     setImported("");
     try {
       const { pgn: fetched, games, skipped } = await fetchChessComRange(chessComUser, dateFrom, dateTo);
-      const added = onAddFetched(fetched);
+      const added = await onAddFetched(fetched);
       if (games > 0) adoptDefaultPlayer(chessComUser);
       rememberAccount("chesscom", chessComUser);
       setImported(`${t("import.fetched", { games })}${skipped ? t("import.fetchedSkipped", { skipped }) : ""}${t("import.fetchedAdded", { added })}${added < games ? t("import.fetchedRest") : ""}.`);
@@ -130,8 +130,8 @@ export default function ImportView({
     }
   }
 
-  function addSample() {
-    setImported(onAddFetched(SAMPLE_PGN) > 0 ? t("import.sampleAdded") : t("import.sampleKnown"));
+  async function addSample() {
+    setImported(await onAddFetched(SAMPLE_PGN) > 0 ? t("import.sampleAdded") : t("import.sampleKnown"));
   }
 
   /** The button stays solid with an empty username: it leads to the field rather than looking broken. */
@@ -190,7 +190,7 @@ export default function ImportView({
           <button type="button" className="tertiary-button" aria-expanded={pasteShown} disabled={pasteForced} onClick={() => setPasteOpen(!pasteShown)}>
             <ClipboardPaste size={16} aria-hidden="true" />{t("import.paste")}
           </button>
-          <button type="button" className="tertiary-button" title={t("import.loadSample")} disabled={busy} onClick={addSample}>
+          <button type="button" className="tertiary-button" title={t("import.loadSample")} disabled={busy} onClick={() => void addSample()}>
             <FileText size={16} aria-hidden="true" />{t("import.sampleShort")}
           </button>
         </div>

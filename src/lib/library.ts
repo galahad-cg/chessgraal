@@ -2,6 +2,7 @@ import { Chess } from "chess.js";
 import { clearAnalyses, loadAnalyses, removeAnalyses } from "./analysisStore";
 import { readStoredJson } from "./storageSafety";
 import { L } from "./hints/core";
+import { plainMoves } from "./pgnMoves";
 
 export type LibraryGame = {
   id: string;
@@ -15,7 +16,8 @@ export type LibraryGame = {
 
 const KEY = "chessgraal-library";
 
-export function splitPgnGames(content: string): string[] {
+/** Splits a PGN text into its valid games; pauses after each one, so that the caller may let the page respond. */
+function* readPgnGames(content: string): Generator<undefined, string[]> {
   const normalized = content
     .replace(/^\uFEFF/, "")
     .replace(/\r\n?/g, "\n")
@@ -29,20 +31,46 @@ export function splitPgnGames(content: string): string[] {
     .filter(Boolean);
 
   const validGames: string[] = [];
+  // A game already in the library is known to be valid: retrieving the same month again replays nothing.
+  const known = new Set(loadLibrary().map((game) => gameKey(game.pgn)));
 
   for (const chunk of chunks) {
     try {
-      const chess = new Chess();
-      chess.loadPgn(chunk);
-      // The import keys the normalised text next: remember it now rather than replay the game a second time.
-      rememberGameKey(normalizePgn(chunk), keyOf(chunk, chess));
+      if (!known.has(gameKey(normalizePgn(chunk)))) new Chess().loadPgn(chunk);
       validGames.push(chunk);
     } catch {
       // Ignores invalid PGN games.
     }
+    yield;
   }
 
   return validGames;
+}
+
+export function splitPgnGames(content: string): string[] {
+  const reading = readPgnGames(content);
+  let step = reading.next();
+  while (!step.done) step = reading.next();
+  return step.value;
+}
+
+/** Longest stretch of an import before the page gets to respond. */
+const SLICE_MS = 25;
+
+/** Adds the games of a PGN text (file, or games retrieved from a site) without freezing the page, however many there are. */
+export async function importPgn(content: string): Promise<LibraryGame[]> {
+  const reading = readPgnGames(content);
+  let sliceStart = performance.now();
+  let step = reading.next();
+  while (!step.done) {
+    // No pause in a hidden tab: nobody waits for it, and its timers are slowed down to one per second.
+    if (performance.now() - sliceStart > SLICE_MS && !document.hidden) {
+      await new Promise((resolve) => setTimeout(resolve, 0));
+      sliceStart = performance.now();
+    }
+    step = reading.next();
+  }
+  return addPgnToLibrary(step.value);
 }
 
 function getHeader(
@@ -72,35 +100,33 @@ function normalizePgn(pgn: string): string {
 /**
  * Identity of a game, independent of the PGN's formatting (extra headers, clocks, line breaks):
  * players and moves (the date is ignored). The same PGN downloaded from the site or via the API gives the same key.
+ * The moves are read from the text; the game is replayed only if one is not in standard notation.
  */
 function gameKey(pgn: string): string {
   const known = gameKeys.get(pgn);
   if (known !== undefined) return known;
   let key: string;
   try {
-    const chess = new Chess();
-    chess.loadPgn(pgn);
-    key = keyOf(pgn, chess);
+    const players = `${getHeader(pgn, "White", "")}|${getHeader(pgn, "Black", "")}`.toLowerCase();
+    key = `${players}|${(plainMoves(pgn) ?? replayedMoves(pgn)).join(" ")}`;
   } catch {
     key = pgn.trim();
   }
-  rememberGameKey(pgn, key);
+  if (gameKeys.size >= pruneGameKeysAt) pruneGameKeys();
+  gameKeys.set(pgn, key);
   return key;
 }
 
-function keyOf(pgn: string, chess: Chess): string {
-  const players = `${getHeader(pgn, "White", "")}|${getHeader(pgn, "Black", "")}`.toLowerCase();
-  return `${players}|${chess.history().join(" ")}`;
-}
-
-function rememberGameKey(pgn: string, key: string): void {
-  if (gameKeys.size >= pruneGameKeysAt) pruneGameKeys();
-  gameKeys.set(pgn, key);
+/** Moves in standard notation, without check signs (as `plainMoves`), whatever the notation of the PGN. Throws if it is invalid. */
+function replayedMoves(pgn: string): string[] {
+  const chess = new Chess();
+  chess.loadPgn(pgn);
+  return chess.history().map((move) => move.replace(/[+#]$/, ""));
 }
 
 /**
  * Drops the keys of games no longer in the library (deleted, or imports that were not kept). The library's own keys stay:
- * clearing them all made a library past the limit replay every game at each search. The next pass waits until the map has doubled.
+ * clearing them all made a library past the limit read every game again at each search. The next pass waits until the map has doubled.
  */
 function pruneGameKeys(): void {
   const kept = new Set(libraryCache?.games.map((game) => game.pgn));
@@ -108,7 +134,7 @@ function pruneGameKeys(): void {
   pruneGameKeysAt = Math.max(MIN_PRUNE_AT, gameKeys.size * 2);
 }
 
-/** Keys already computed (replaying each PGN of the library at every search is costly). */
+/** Keys already computed (reading each PGN of the library at every search is costly). */
 const gameKeys = new Map<string, string>();
 const MIN_PRUNE_AT = 5000;
 let pruneGameKeysAt = MIN_PRUNE_AT;
@@ -275,8 +301,3 @@ export function removeLibraryGames(ids: string[]): number {
   return games.length - kept.length;
 }
 
-export async function importPgnFile(
-  content: string,
-): Promise<number> {
-  return addPgnToLibrary(content).length;
-}

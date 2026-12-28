@@ -1,6 +1,6 @@
 import { clearAnalyses, hasValidAnalysis, saveAnalysis, type StoredAnalysis } from "../lib/analysisStore";
 import { BACKUP_KEYS } from "../lib/backup";
-import { addPgnToLibrary, clearAllData, findLibraryGame, loadLibrary, pruneOrphanAnalyses, removeLibraryDuplicates } from "../lib/library";
+import { addPgnToLibrary, clearAllData, findLibraryGame, importPgn, loadLibrary, pruneOrphanAnalyses, removeLibraryDuplicates } from "../lib/library";
 import type { ReviewResult } from "../lib/types";
 
 const GAME_A = `[Event "A"]
@@ -55,6 +55,25 @@ describe("library", () => {
     const [game] = addPgnToLibrary(GAME_A);
     expect(findLibraryGame(GAME_A_REFORMATTED)?.id).toBe(game.id);
     expect(findLibraryGame(GAME_B)).toBeUndefined();
+  });
+
+  it("recognises a game with clocks, comments, variations, check signs left out or long notation", () => {
+    const players = '[White "Alice"]\n[Black "Bob"]\n\n';
+    const [game] = addPgnToLibrary(`${players}1. e4 e5 2. Bc4 Nc6 3. Qh5 Nf6 4. Qxf7# 1-0`);
+    for (const moves of [
+      "1. e4 { [%clk 0:05:00] } 1... e5 $1 2. Bc4 (2. Nf3 Nc6 (2... d6)) 2... Nc6 3. Qh5?! Nf6?? 4. Qxf7 1-0",
+      "1.e4 e5 2.Bc4 Nc6 ; the threat\n3.Qh5 Nf6 4.Qxf7+ *",
+      "1. e2e4 e7e5 2. Bf1c4 Nb8c6 3. Qd1h5 Ng8f6 4. Qh5xf7 1-0",
+    ]) expect(findLibraryGame(players + moves)?.id, moves).toBe(game.id);
+    expect(findLibraryGame(`${players}1. e4 e5 2. Bc4 Nc6 3. Qh5 g6 1-0`)).toBeUndefined();
+  });
+
+  it("importPgn adds the valid games, then nothing the second time", async () => {
+    const text = `${GAME_A}\n[Event "Cassée"]\n\n1. e4 e4\n\n${GAME_B}`;
+    expect(await importPgn(text)).toHaveLength(2);
+    expect(await importPgn(text)).toHaveLength(0);
+    expect(loadLibrary()).toHaveLength(2);
+    await expect(importPgn("n'importe quoi")).rejects.toThrow();
   });
 
   it("extrait les en-têtes de la partie", () => {

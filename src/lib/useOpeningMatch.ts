@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { startTransition, useEffect, useMemo, useState } from "react";
 import { openingName, loadOpeningTable, matchOpening, type OpeningMatch, type OpeningTable } from "./openings";
 
 /** The table of openings, null while it loads. */
@@ -6,7 +6,8 @@ export function useOpeningTable(): OpeningTable | null {
   const [table, setTable] = useState<OpeningTable | null>(null);
   useEffect(() => {
     let cancelled = false;
-    loadOpeningTable().then((loaded) => !cancelled && setTable(loaded)).catch(() => undefined);
+    // Transition: hundreds of game cards read their opening when the table arrives, the page must keep responding meanwhile.
+    loadOpeningTable().then((loaded) => startTransition(() => { if (!cancelled) setTable(loaded); })).catch(() => undefined);
     return () => { cancelled = true; };
   }, []);
   return table;

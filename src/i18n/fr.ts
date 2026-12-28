@@ -42,6 +42,7 @@ export const fr = {
   "app.resetWarning": "Sans sauvegarde, rien de tout cela ne pourra être récupéré",
   "app.resetWarningRest": " (les parties, elles, peuvent être réimportées depuis leurs PGN). Les réglages sont conservés.",
   "app.fileEmpty": "Le fichier sélectionné est vide.",
+  "app.importing": "Import en cours…",
   "app.importAdded": "{count} partie(s) ajoutée(s) dans Parties.",
   "app.importNone": "Aucune nouvelle partie ajoutée : elle est peut-être déjà présente.",
   "app.importFailed": "L’import du fichier PGN a échoué.",

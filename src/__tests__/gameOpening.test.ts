@@ -1,3 +1,4 @@
+import { Chess } from "chess.js";
 import { describe, expect, it } from "vitest";
 import { gameOpening, openingMatchesQuery, sideErrors } from "../lib/gameOpening";
 import { loadOpeningTable } from "../lib/openings";
@@ -29,6 +30,18 @@ describe("gameOpening", () => {
     expect(found?.name).toMatch(/Sicilian/);
     expect(found?.eco).toMatch(/^B/);
     expect(gameOpening("test-sicilian", "garbage", table)).toBe(found);
+  });
+
+  it("gives the same opening from the text, a full replay or the analysed moves", async () => {
+    const table = await loadOpeningTable();
+    const pgn = "1. e4 e5 2. Nf3 Nc6 3. Bc4 Bc5 4. O-O Nf6 5. d3 d6";
+    const chess = new Chess();
+    chess.loadPgn(pgn);
+    const analysed = chess.history({ verbose: true }).map((move) => ({ fenAfter: move.after }));
+    const found = gameOpening("test-text", pgn, table);
+    expect(found?.name).toMatch(/Italian/);
+    expect(gameOpening("test-long", "1. e2e4 e7e5 2. Ng1f3 Nb8c6 3. Bf1c4 Bf8c5 4. O-O Ng8f6 5. d2d3 d7d6", table)).toEqual(found);
+    expect(gameOpening("test-analysed", "unused", table, analysed)).toEqual(found);
   });
 
   it("returns null for an unreadable game", async () => {
