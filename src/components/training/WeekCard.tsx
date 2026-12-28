@@ -51,7 +51,7 @@ export function CupShelf({ weeks }: { weeks: PastWeek[] }) {
     <ol aria-labelledby="week-shelf-label">
       {weeks.map((week) => {
         const cup = cupFor(week.days);
-        const label = `${L("Semaine du", "Week of")} ${monday.format(week.monday)}${L(" : ", ": ")}${cup ? `${cupName(cup)}, ` : ""}${L(`${week.days} jour(s) réussi(s)`, `${week.days} day(s) reached`)}`;
+        const label = `${L("Semaine du", "Week of")} ${monday.format(week.monday)}${L(" : ", ": ")}${cup ? `${cupName(cup)}, ` : ""}${L(`objectif atteint ${week.days} jour(s) sur 7`, `goal reached ${week.days} day(s) out of 7`)}`;
         return <li key={dayKey(week.monday)} title={label}><WeekCup cup={cup ?? "plastic"} won={cup !== null} /><span className="sr-only">{label}</span></li>;
       })}
     </ol>

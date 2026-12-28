@@ -20,8 +20,8 @@ describe("cup won", () => {
     expect(cupWon(week([23], 23), readCupSeen())).toBe("plastic");
   });
   it("counts the days reached this week", () => {
-    expect(cupLine(week([16], 16))).toBe("1 jour réussi cette semaine");
-    expect(cupLine(week([21, 22], 22))).toBe("2 jours réussis cette semaine");
+    expect(cupLine(week([16], 16))).toBe("Objectif atteint 1 jour sur 7");
+    expect(cupLine(week([21, 22], 22))).toBe("Objectif atteint 2 jours sur 7");
   });
   it("takes the place of the gauge in the session's summary", () => {
     const record = { id: "s", startedAt: "", completedAt: "", status: "completed", planned: 10, completed: 10, attempts: 10, successes: 8, durationSeconds: 46 } as const;
@@ -32,7 +32,7 @@ describe("cup won", () => {
   it("shows in its own window outside a session", () => {
     const onClose = vi.fn();
     render(<CupWonDialog cup="bronze" week={week([16, 17, 18], 18)} onClose={onClose} />);
-    expect(screen.getByRole("dialog", { name: "Coupe de bronze gagnée !" })).toHaveAccessibleDescription(/3 jours réussis cette semaine/);
+    expect(screen.getByRole("dialog", { name: "Coupe de bronze gagnée !" })).toHaveAccessibleDescription(/Objectif atteint 3 jours sur 7/);
     fireEvent.click(screen.getByRole("button", { name: "Fermer" }));
     expect(onClose).toHaveBeenCalled();
   });

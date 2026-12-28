@@ -43,9 +43,9 @@ describe("weekly recap", () => {
   it("names the cup won, from the first day", () => {
     const onClose = vi.fn();
     const { rerender } = render(<WeekRecapDialog week={{ ...last, days: 4 }} onClose={onClose} />);
-    expect(screen.getByRole("dialog", { name: "Coupe d’argent" })).toHaveAccessibleDescription("4 jours réussis la semaine dernière");
+    expect(screen.getByRole("dialog", { name: "Coupe d’argent" })).toHaveAccessibleDescription("La semaine dernière : 4 jours sur 7");
     rerender(<WeekRecapDialog week={last} onClose={onClose} />);
-    expect(screen.getByRole("dialog", { name: "Coupe en bois" })).toHaveAccessibleDescription("2 jours réussis la semaine dernière");
+    expect(screen.getByRole("dialog", { name: "Coupe en bois" })).toHaveAccessibleDescription("La semaine dernière : 2 jours sur 7");
     fireEvent.click(screen.getByRole("button", { name: "Fermer" }));
     expect(onClose).toHaveBeenCalled();
   });
@@ -56,7 +56,7 @@ describe("week card", () => {
     const { container, rerender } = render(<CupShelf weeks={[{ monday: now, days: 0 }]} />);
     expect(container).toBeEmptyDOMElement();
     rerender(<CupShelf weeks={[{ monday: now, days: 7 }]} />);
-    expect(screen.getByRole("listitem")).toHaveTextContent("Coupe de diamant, 7 jours réussis");
+    expect(screen.getByRole("listitem")).toHaveTextContent("Coupe de diamant, objectif atteint 7 jours sur 7");
   });
   it("says what is left today, then that the goal is reached", () => {
     vi.useFakeTimers({ now });

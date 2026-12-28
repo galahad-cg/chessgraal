@@ -62,10 +62,10 @@ export function markRecapSeen(week: PastWeek): string {
   return key;
 }
 
-/** “3 jours réussis cette semaine”. */
+/** “Objectif atteint 3 jours sur 7”. */
 export function cupLine(week: WeekDay[]): string {
   const reached = reachedDays(week);
-  return L(`${reached} jour(s) réussi(s) cette semaine`, `${reached} day(s) reached this week`);
+  return L(`Objectif atteint ${reached} jour(s) sur 7`, `Goal reached ${reached} day(s) out of 7`);
 }
 
 /** This week's cup, until it is announced; a better one later in the week is announced again. */

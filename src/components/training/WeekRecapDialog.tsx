@@ -49,7 +49,7 @@ function WeekDialog({ title, line, onClose, before, children }: { title: string;
 /** Last week's result, shown once on the first visit of the new week. */
 export default function WeekRecapDialog({ week, onClose }: { week: PastWeek; onClose: () => void }) {
   const won = cupFor(week.days);
-  return <WeekDialog title={won ? cupName(won) : ""} line={L(`${week.days} jour(s) réussi(s) la semaine dernière`, `${week.days} day(s) reached last week`)} onClose={onClose}>
+  return <WeekDialog title={won ? cupName(won) : ""} line={L(`La semaine dernière : ${week.days} jour(s) sur 7`, `Last week: ${week.days} day(s) out of 7`)} onClose={onClose}>
     <ol className="week-recap-steps">
       {CUP_STEPS.map((step) => <li key={step.cup} aria-current={step.cup === won ? "step" : undefined}>
         <span><WeekCup cup={step.cup} won={week.days >= step.days} engraved={step.cup === won} /></span>
