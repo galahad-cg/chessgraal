@@ -26,7 +26,7 @@ export function StreakHeading({ week, dayPositions }: { week: WeekDay[]; dayPosi
     <h2 className="sr-only">{`${L("Semaine en cours : ", "This week: ")}${cup ? cupName(cup) : L("pas encore de coupe", "no cup yet")}${next ? `${L(". Prochaine : ", ". Next: ")}${cupName(next)}` : ""}`}</h2>
     <div className="training-streak-cups">
       <WeekCup cup={cup ?? "plastic"} won={cup !== null} engraved />
-      {next && <div className="training-streak-next"><ChevronRight size={18} aria-hidden="true" /><WeekCup cup={next} won /></div>}
+      {next && <div className="training-streak-next"><ChevronRight size={30} aria-hidden="true" /><WeekCup cup={next} won /></div>}
     </div>
     <ol className="training-streak-days" aria-label={L("Semaine", "Week")}>
       {week.map((day, index) => {
