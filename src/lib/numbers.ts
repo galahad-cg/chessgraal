@@ -11,6 +11,17 @@ export function formatApproxDuration(ms: number, language: string): string {
   return `${about} ${rest ? `${hours} h ${String(rest).padStart(2, '0')}` : `${hours} h`}`;
 }
 
+/** Same for a single game, where seconds matter: “about 6 s”, “about 35 s”, “about 1 min 20”. */
+export function formatApproxGameDuration(ms: number, language: string): string {
+  const about = language === 'fr' ? 'environ' : 'about';
+  const seconds = Math.max(1, Math.round(ms / 1000));
+  const rounded = seconds < 20 ? seconds : seconds < 60 ? Math.round(seconds / 5) * 5 : Math.round(seconds / 10) * 10;
+  if (rounded < 60) return `${about} ${rounded} s`;
+  if (rounded >= 300) return formatApproxDuration(ms, language);
+  const rest = rounded % 60;
+  return `${about} ${Math.floor(rounded / 60)} min${rest ? ` ${rest}` : ''}`;
+}
+
 /** Rounding to one decimal. */
 export function round1(value: number): number {
   return Math.round(value * 10) / 10;

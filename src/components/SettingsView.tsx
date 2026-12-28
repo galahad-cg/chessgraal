@@ -24,6 +24,8 @@ import { isLanguage, LANGUAGE_OPTIONS } from "../i18n";
 import { L } from "../lib/hints/core";
 import { Flag } from "./LanguageChoice";
 import SelectField from "./SelectField";
+import { typicalGameMs } from "../lib/analysisSpeed";
+import { formatApproxGameDuration } from "../lib/numbers";
 import { prefersReducedMotion, useIsMobile } from "../lib/mobile";
 
 /** Expanded group of the settings, remembered from one opening to the next; all closed until one is opened. */
@@ -96,6 +98,11 @@ export default function SettingsView({
   highlightPlayer = false,
 }: SettingsViewProps) {
   const { t, language, setLanguage } = useI18n();
+  // Measured on this device: a depth never used here says so instead of guessing.
+  const gameMs = typicalGameMs(depth);
+  const gameTime = gameMs === null
+    ? L("temps pas encore mesuré", "time not measured yet")
+    : L(`${formatApproxGameDuration(gameMs, language)} par partie`, `${formatApproxGameDuration(gameMs, language)} per game`);
   const fileInput = useRef<HTMLInputElement>(null);
   const playerRow = useRef<HTMLLabelElement>(null);
   const [playerGlow, setPlayerGlow] = useState(highlightPlayer);
@@ -281,7 +288,7 @@ export default function SettingsView({
           <ChoiceChips label={t("settings.stockfishLines")} value={settings.bestLines} options={BEST_LINES_OPTIONS} onChange={(bestLines) => { if (bestLines === 1 || bestLines === 2 || bestLines === 3 || bestLines === 4 || bestLines === 5) update({ bestLines }); }} />
         </div>
         <div className="review-setting-row choice-chips-row">
-          <span><strong>{t("settings.depth")}</strong><small>{depthName(depth)}</small></span>
+          <span><strong>{t("settings.depth")}</strong><small>{[depthName(depth), gameTime].filter(Boolean).join(" · ")}</small></span>
           <ChoiceChips label={t("settings.depth")} value={depth} options={depthChoices()} disabled={busy} onChange={onDepthChange} />
         </div>
         <div className="review-setting-row app-theme-row" role="radiogroup" aria-label={t("settings.theme")}>

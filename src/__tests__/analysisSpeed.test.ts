@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it } from "vitest";
-import { BULK_CONFIRM_FROM, countPlies, estimateSeriesMs, livePerPly, pliesFromEnd, recordAnalysisSpeed, remainingSeriesMs } from "../lib/analysisSpeed";
+import { BULK_CONFIRM_FROM, countPlies, estimateSeriesMs, livePerPly, pliesFromEnd, recordAnalysisSpeed, remainingSeriesMs, typicalGameMs } from "../lib/analysisSpeed";
 import type { LibraryGame } from "../lib/library";
+import { formatApproxGameDuration } from "../lib/numbers";
 
 const game = (pgn: string): LibraryGame => ({ id: "g", date: "", white: "A", black: "B", result: "*", pgn });
 
@@ -25,6 +26,19 @@ describe("analysis speed", () => {
     recordAnalysisSpeed(15, 4000, 40);
     recordAnalysisSpeed(15, 8000, 40);
     expect(estimateSeriesMs([game("1. e4")], 15)).toBeCloseTo(130);
+  });
+
+  it("prices a 40-move game at a measured depth only", () => {
+    expect(typicalGameMs(17)).toBeNull();
+    recordAnalysisSpeed(17, 4000, 40);
+    expect(typicalGameMs(17)).toBeCloseTo(8000);
+    expect(typicalGameMs(20)).toBeNull();
+  });
+
+  it("writes the time of one game in seconds, then in minutes", () => {
+    expect([300, 6300, 33000, 59000, 80000, 120000, 320000].map((ms) => formatApproxGameDuration(ms, "fr"))).toEqual([
+      "environ 1 s", "environ 6 s", "environ 35 s", "environ 1 min", "environ 1 min 20", "environ 2 min", "environ 5 min",
+    ]);
   });
 
   it("asks for a confirmation from 50 games", () => {

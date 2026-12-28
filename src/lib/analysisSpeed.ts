@@ -63,6 +63,15 @@ export function livePerPly(elapsedMs: number, fraction: number, plies: number): 
   return elapsedMs / (Math.min(1, fraction) * plies);
 }
 
+/** Half-moves of the typical game (40 moves) the Settings price a depth on. */
+const TYPICAL_PLIES = 80;
+
+/** Time a 40-move game takes on this device at this depth, in milliseconds, or null while none was analysed at it. */
+export function typicalGameMs(depth: number): number | null {
+  const perPly = load()[String(depth)];
+  return perPly && Number.isFinite(perPly) ? perPly * TYPICAL_PLIES : null;
+}
+
 /** Estimated duration of a series in milliseconds, or null while this device has not analysed a game at this depth. */
 export function estimateSeriesMs(games: LibraryGame[], depth: number): number | null {
   const perPly = load()[String(depth)];
