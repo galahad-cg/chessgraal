@@ -1,4 +1,4 @@
-import { useId, type CSSProperties, type ReactNode } from "react";
+import { useId, useState, type CSSProperties, type ReactNode } from "react";
 import type { MedalId } from "../../lib/themeRatings";
 import { PIECE_OUTLINES } from "../../lib/boardPieces";
 
@@ -37,6 +37,8 @@ const BOWL_LINES = RIM_LINE + "M28 49C35 53 45 53 52 49";
 const STONE = <circle className="cup-gem" data-gem="red" cx="40" cy="60" r="2.6" />;
 
 const CROWN = "M20 21L18 7L29 13L40 3L51 13L62 7L60 21Z";
+/** Sparkles around the last cup, clockwise from the top left. */
+const SPARKS = ["M7 9Q7 14 12 14Q7 14 7 19Q7 14 2 14Q7 14 7 9Z", "M74 12Q74 16 78 16Q74 16 74 20Q74 16 70 16Q74 16 74 12Z", "M70 57.5Q70 62 74.5 62Q70 62 70 66.5Q70 62 65.5 62Q70 62 70 57.5Z", "M11 56.5Q11 60 14.5 60Q11 60 11 63.5Q11 60 7.5 60Q11 60 11 56.5Z"];
 const PLINTH_FRONT = <><path className="cup-engraving" d={BOWL_LINES + "M24 73.5H56"} />{STONE}</>;
 const CROWN_STONE = <circle className="cup-gem" data-gem="blue" cx="40" cy="11.5" r="2.4" />;
 
@@ -66,18 +68,42 @@ const CUPS: Record<MedalId, Drawing> = {
     crown: CROWN,
     front: <><path className="cup-engraving" d={BOWL_LINES + "M27 69.5H53M21.5 74H58.5"} />{STONE}{CROWN_STONE}
       <circle className="cup-gem" data-gem="blue" cx="24" cy="14.2" r="1.9" /><circle className="cup-gem" data-gem="blue" cx="56" cy="14.2" r="1.9" />
-      <path className="cup-spark" d="M7 9Q7 14 12 14Q7 14 7 19Q7 14 2 14Q7 14 7 9ZM74 12Q74 16 78 16Q74 16 74 20Q74 16 70 16Q74 16 74 12ZM70 57.5Q70 62 74.5 62Q70 62 70 66.5Q70 62 65.5 62Q70 62 70 57.5ZM11 56.5Q11 60 14.5 60Q11 60 11 63.5Q11 60 7.5 60Q11 60 11 56.5Z" /></>,
+      {SPARKS.map((d, i) => <path key={d} className="cup-spark" style={{ "--i": i } as CSSProperties} d={d} />)}</>,
   },
 };
 
-/** Wrapped sweets heaped in the bowl, from the back to the front: where each one rests, its tilt and its colour. */
+/** Sweets heaped in the bowl, from the back to the front: a lollipop, then wrapped ones. Where each one rests and its tilt. */
+const LOLLIPOP = { x: 51, y: 24, tilt: 20 };
 const CANDIES = [
-  { x: 34, y: 14.5, tilt: -28, color: "yellow" },
-  { x: 47, y: 14, tilt: 24, color: "blue" },
-  { x: 28.5, y: 19.5, tilt: 14, color: "pink" },
-  { x: 52, y: 19.5, tilt: -30, color: "pink" },
-  { x: 40.5, y: 19, tilt: 68, color: "orange" },
+  { x: 34, y: 14.5, tilt: -28 },
+  { x: 46, y: 14.5, tilt: 24 },
+  { x: 28.5, y: 19.5, tilt: 14 },
+  { x: 52, y: 19.5, tilt: -30 },
+  { x: 40.5, y: 19, tilt: 68 },
 ];
+const CANDY_COLORS = ["pink", "red", "orange", "yellow", "green", "blue", "violet"];
+/** One colour per sweet, drawn at random, never the same twice in a bowl. */
+const drawColors = () => CANDY_COLORS.map((color) => ({ color, rank: Math.random() })).sort((a, b) => a.rank - b.rank).map(({ color }) => color);
+
+/** The sweets that drop into the bowl one by one; their colours change with each cup won. */
+function Candies() {
+  const [colors] = useState(drawColors);
+  const drop = (i: number, { x, y, tilt }: typeof LOLLIPOP, shape: ReactNode) => <g key={i} transform={`translate(${x} ${y})`}>
+    <g className="cup-candy" data-candy={colors[i]} style={{ "--i": i } as CSSProperties}><g transform={`rotate(${tilt})`}>{shape}</g></g>
+  </g>;
+  return <>
+    {drop(0, LOLLIPOP, <>
+      <path className="cup-candy-stick" d="M-1 0V-16H1V0Z" />
+      <circle cy="-21" r="7.5" />
+      <path className="cup-candy-shine" d="M0 -21C1.4 -22.6 3 -20.4 1.4 -18.8C-.6 -17 -4 -18.6 -3.8 -21.6C-3.6 -25 .6 -26.6 3.4 -24.6C4.6 -23.7 5.2 -22.4 5.2 -21" />
+    </>)}
+    {CANDIES.map((candy, i) => drop(i + 1, candy, <>
+      <path d="M-4 0L-9.5 -3.6L-8.4 0L-9.5 3.6ZM4 0L9.5 -3.6L8.4 0L9.5 3.6Z" />
+      <circle r="5" />
+      <path className="cup-candy-shine" d="M-2.6 -1.6A3.2 3.2 0 0 1 .4 -3.1" />
+    </>))}
+  </>;
+}
 /** All that is above the front lip of the bowl, which hides the bottom of the sweets. */
 const ABOVE_LIP = "M-20 -120H100V21.6H60A20 3.2 0 0 1 20 21.6H-20Z";
 
@@ -101,13 +127,7 @@ export default function WeekCup({ cup, won, engraved = false, candies = false }:
       <ellipse className="metal-dark" cx="40" cy="21.6" rx="20" ry="3.2" />
       {candies && <>
         <clipPath id={`${clip}-lip`}><path d={ABOVE_LIP} /></clipPath>
-        <g clipPath={`url(#${clip}-lip)`}>{CANDIES.map(({ x, y, tilt, color }, i) => <g key={x} transform={`translate(${x} ${y})`}>
-          <g className="cup-candy" data-candy={color} style={{ "--i": i } as CSSProperties}><g transform={`rotate(${tilt})`}>
-            <path d="M-4 0L-9.5 -3.6L-8.4 0L-9.5 3.6ZM4 0L9.5 -3.6L8.4 0L9.5 3.6Z" />
-            <circle r="5" />
-            <path className="cup-candy-shine" d="M-2.6 -1.6A3.2 3.2 0 0 1 .4 -3.1" />
-          </g></g>
-        </g>)}</g>
+        <g clipPath={`url(#${clip}-lip)`}><Candies /></g>
       </>}
       {engraved && piece && <path className="metal-dark" d={PIECE_OUTLINES[piece]} transform="translate(31 31.5) scale(.56)" />}
     </> : <>
