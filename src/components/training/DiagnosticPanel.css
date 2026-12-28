@@ -34,3 +34,13 @@
 .dx-views { display: grid; gap: 10px; }
 .dx-view h3, .dx-view .training-footnote { display: none; }
 .dx-view .opening-group + .opening-group { margin-top: 10px; }
+/* Your repertoire, folded at the head of the Openings workshop. */
+.repertoire-fold { margin-bottom: 12px; }
+.repertoire-fold > summary { display: flex; align-items: center; gap: 8px; min-height: var(--tap-l); padding: 0 12px; border: 1px solid var(--app-border); border-radius: var(--app-radius-md); background: var(--app-surface); color: var(--c-text); font-size: var(--fs-sm); font-weight: 600; cursor: pointer; }
+.repertoire-fold > summary::after { content: "▾"; margin-left: auto; color: var(--app-muted); }
+.repertoire-fold[open] > summary { margin-bottom: 10px; }
+.repertoire-fold[open] > summary::after { content: "▴"; }
+.repertoire-fold > summary > small { color: var(--app-muted); font-size: var(--fs-s); font-variant-numeric: tabular-nums; }
+.repertoire-fold .theme-exercises > .training-card-heading:first-child h3 { display: none; }
+/* Under the figures of the Progress tab. */
+.training-progress-panel > .dx-panel { margin-top: 6px; }

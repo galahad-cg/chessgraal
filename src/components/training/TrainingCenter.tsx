@@ -75,11 +75,13 @@ function hasTheme(themesByKey: Map<string, WeaknessId[]>, item: PracticeItem, id
 /** `onOpenGame`: opens the analysis of a game (point of the accuracy curve). */
 /** Tab shown, kept for the life of the browser tab so that a reload does not go back to “Mon jeu”. */
 const TAB_KEY = "chessgraal-training-tab";
-const SAVED_TABS: readonly InspectorTab[] = ["themes", "puzzles", "finales", "repertoire", "openings", "traps", "progress", "diagnostic"];
+const SAVED_TABS: readonly InspectorTab[] = ["themes", "puzzles", "finales", "openings", "traps", "progress"];
+/** Sections that have since moved: the diagnosis into Progress, the repertoire into the Openings workshop. */
+const MOVED_TABS: Record<string, InspectorTab> = { diagnostic: "progress", repertoire: "openings" };
 function readSavedTab(): InspectorTab {
   try {
     const saved = sessionStorage.getItem(TAB_KEY);
-    return SAVED_TABS.find((tab) => tab === saved) ?? "progress";
+    return SAVED_TABS.find((tab) => tab === saved) ?? MOVED_TABS[saved ?? ""] ?? "progress";
   } catch { return "progress"; }
 }
 
@@ -502,6 +504,24 @@ function TrainingCenter({ active = true, sessionRequest = null, onOpenGame, onBa
     };
   }
 
+  /** The diagnosis, under the figures of the Progress tab: its priority is the only “weak point” of the screen. */
+  const diagnosisPanel = () => <DiagnosticPanel
+      diagnosis={diagnosis}
+      busy={sessionActive}
+      openingCost={openingCost}
+      theoryExit={theoryExit}
+      endgameCost={costlyEndgame ? endgameCostLine(costlyEndgame) : null}
+      trainCount={topWeaknessCount}
+      onTrain={startSession}
+      onOpenMove={(move) => { setSelected(move); showExercise(); }}
+      views={[
+        { id: "openings", label: L("Ouvertures", "Openings"), content: <OpeningStats stats={openingStats} onLearn={sessionActive ? undefined : (stat) => { setLearnFocus({ opening: stat.opening, color: stat.color, at: Date.now() }); setInspectorTab("openings"); }} theoryExit={theoryExit ? { line: theoryExit, positions: theoryExitItems.length, onTrain: sessionActive ? undefined : startTheoryExitSession } : null} training={costlyOpening ? { stat: costlyOpening, positions: openingItems.length, onTrain: sessionActive ? undefined : startOpeningSession } : null} /> },
+        ...(endgameStats.length > 0 ? [{ id: "endgames", label: L("Finales", "Endgames"), content: <EndgameStats stats={endgameStats} training={costlyEndgame ? { stat: costlyEndgame, positions: endgameItems.length, onTrain: sessionActive ? undefined : startEndgameSession } : null} /> }] : []),
+        ...(motifsReady ? [{ id: "themes", label: L("Thèmes", "Themes"), content: <MotifStats {...motifs} trainable={trainableThemes} onTrain={sessionActive ? undefined : (id) => { setFocusTheme(id); setInspectorTab("themes"); }} /> }] : []),
+        ...(flaws.length > 0 ? [{ id: "mistakes", label: L("Erreurs", "Mistakes"), content: <FlawStats stats={flaws} total={diagnosticSamples.length} positions={flawKeys.size} onTrain={sessionActive ? undefined : startFlawSession} /> }] : []),
+      ]}
+    />;
+
   function renderInspector(exerciseContent: ReactNode) {
     // With no exercise running, we land back on the tab it was launched from.
     const shownTab = !activeMove && inspectorTab === "exercise" ? exerciseOrigin.current : inspectorTab;
@@ -509,7 +529,9 @@ function TrainingCenter({ active = true, sessionRequest = null, onOpenGame, onBa
     if (shownTab === "exercise") {
       tabContent = exerciseContent;
     } else if (shownTab === "progress") {
-      tabContent = <TrainingProgressPanel stats={stats} rate={rate} dueCount={due.length} level={levelAssessment} dayPositions={dayPositions} week={week} streak={streak} showWeek={mobile} topWeakness={topWeakness} topWeaknessCount={topWeaknessCount} sessionActive={sessionActive} onTrain={startSession} accuracyTrend={accuracyTrend} onOpenGame={onOpenGame} />;
+      tabContent = <TrainingProgressPanel stats={stats} rate={rate} dueCount={due.length} level={levelAssessment} dayPositions={dayPositions} week={week} streak={streak} showWeek={mobile} accuracyTrend={accuracyTrend} onOpenGame={onOpenGame}>
+        {diagnosis.analyzedGames > 0 && diagnosisPanel()}
+      </TrainingProgressPanel>;
     } else if (shownTab === "themes") {
       // Before the end of the calculation, the positions already done are listed (sessions wait, the lists are incomplete).
       const waiting = <p className="training-footnote" role="status">{L("Calcul des thèmes de tes erreurs…", "Working out the themes of your mistakes…")}{themesProgress > 0 ? ` ${themesProgress} %` : ""}</p>;
@@ -523,29 +545,17 @@ function TrainingCenter({ active = true, sessionRequest = null, onOpenGame, onBa
       tabContent = <PuzzleTrainer busy={sessionActive} onStart={(moves, name) => launchBankSession(moves, "puzzle", false, name)} stage={calcStage} onBack={setTrainerBack} timed={timedRun} onTimedChange={setTimedRun} shortcuts={mobile ? dailyRushButtons() : undefined} resume={panelResume("puzzle")} />;
     } else if (shownTab === "finales") {
       tabContent = <EndgameTrainer busy={sessionActive} onStart={(moves) => launchBankSession(moves, "endgame")} resume={panelResume("endgame")} />;
-    } else if (shownTab === "repertoire") {
-      tabContent = <RepertoireTrainer lines={repertoireLines} busy={sessionActive} onStart={(moves) => launchBankSession(moves, "repertoire")} withSession={mobile} noPlayer={!followedPlayer} />;
     } else if (shownTab === "openings") {
-      tabContent = <OpeningLearner stage={calcStage} busy={Boolean(activeMove)} focus={learnFocus} autoStart={autoStart && autoStart !== "traps" ? autoStart : null} onStarted={autoStarted} onBack={setTrainerBack} onRunChange={setLearningRun} />;
+      tabContent = <>
+        {/* Your own lines, above the theory: folded, and gone while an opening or a drill is open. */}
+        {!trainerBack && !learningRun && <details className="repertoire-fold">
+          <summary><BookMarked size={16} aria-hidden="true" />{t("rep.title")}{repertoireLines.length > 0 && <small>{repertoireLines.length}</small>}</summary>
+          <RepertoireTrainer lines={repertoireLines} busy={sessionActive} onStart={(moves) => launchBankSession(moves, "repertoire")} noPlayer={!followedPlayer} />
+        </details>}
+        <OpeningLearner stage={calcStage} busy={Boolean(activeMove)} focus={learnFocus} autoStart={autoStart && autoStart !== "traps" ? autoStart : null} onStarted={autoStarted} onBack={setTrainerBack} onRunChange={setLearningRun} />
+      </>;
     } else if (shownTab === "traps") {
       tabContent = <TrapTrainer stage={calcStage} busy={Boolean(activeMove)} autoStart={autoStart === "traps"} onStarted={autoStarted} onBack={setTrainerBack} onRunChange={setLearningRun} />;
-    } else if (shownTab === "diagnostic") {
-      tabContent = <DiagnosticPanel
-        diagnosis={diagnosis}
-        busy={sessionActive}
-        openingCost={openingCost}
-        theoryExit={theoryExit}
-        endgameCost={costlyEndgame ? endgameCostLine(costlyEndgame) : null}
-        trainCount={topWeaknessCount}
-        onTrain={startSession}
-        onOpenMove={(move) => { setSelected(move); showExercise(); }}
-        views={[
-          { id: "openings", label: L("Ouvertures", "Openings"), content: <OpeningStats stats={openingStats} onLearn={sessionActive ? undefined : (stat) => { setLearnFocus({ opening: stat.opening, color: stat.color, at: Date.now() }); setInspectorTab("openings"); }} theoryExit={theoryExit ? { line: theoryExit, positions: theoryExitItems.length, onTrain: sessionActive ? undefined : startTheoryExitSession } : null} training={costlyOpening ? { stat: costlyOpening, positions: openingItems.length, onTrain: sessionActive ? undefined : startOpeningSession } : null} /> },
-          ...(endgameStats.length > 0 ? [{ id: "endgames", label: L("Finales", "Endgames"), content: <EndgameStats stats={endgameStats} training={costlyEndgame ? { stat: costlyEndgame, positions: endgameItems.length, onTrain: sessionActive ? undefined : startEndgameSession } : null} /> }] : []),
-          ...(motifsReady ? [{ id: "themes", label: L("Thèmes", "Themes"), content: <MotifStats {...motifs} trainable={trainableThemes} onTrain={sessionActive ? undefined : (id) => { setFocusTheme(id); setInspectorTab("themes"); }} /> }] : []),
-          ...(flaws.length > 0 ? [{ id: "mistakes", label: L("Erreurs", "Mistakes"), content: <FlawStats stats={flaws} total={diagnosticSamples.length} positions={flawKeys.size} onTrain={sessionActive ? undefined : startFlawSession} /> }] : []),
-        ]}
-      />;
     }
 
     const group = isAtelier(shownTab) ? { label: t("training.tabWorkshops"), entries: ATELIERS } : isBilan(shownTab) ? { label: t("training.tabReview"), entries: BILAN } : null;
@@ -567,7 +577,7 @@ function TrainingCenter({ active = true, sessionRequest = null, onOpenGame, onBa
         { id: lastBilan, label: t("training.tabReview") },
         { id: lastAtelier, label: t("training.tabWorkshops") },
       ]} />}
-      {!activeMove && sessionActive && shownTab !== "puzzles" && shownTab !== "finales" && shownTab !== "traps" && shownTab !== "openings" && <div className="training-toolbar">
+      {!activeMove && sessionActive && shownTab !== "puzzles" && shownTab !== "finales" && shownTab !== "traps" && (shownTab !== "openings" || sessionItems[0]?.classification === "repertoire") && <div className="training-toolbar">
         <button className="tertiary-button" type="button" onClick={quitSession}><X size={16} aria-hidden="true" />{t("training.quit")}</button>
       </div>}
       {sessionActive && <SessionStrip wording={L("Exercice ", "Exercise ")} now={sessionOffset + sessionIndex + 1} total={sessionOffset + sessionItems.length} />}
