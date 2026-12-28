@@ -8,7 +8,7 @@ export const DESKTOP_DEPTHS = [13, 15, 17, 20, 25] as const;
 export const TOUCH_DEPTHS = [13, 15, 17] as const;
 export type AnalysisDepth = (typeof DESKTOP_DEPTHS)[number] | (typeof TOUCH_DEPTHS)[number];
 const DEFAULT_DEPTH: AnalysisDepth = 17;
-const TOUCH_DEFAULT_DEPTH: AnalysisDepth = 15;
+const TOUCH_DEFAULT_DEPTH: AnalysisDepth = 13;
 
 /** Depths proposed in the Settings on this device; a stored value outside the list falls back to the default. */
 export function analysisDepths(): readonly AnalysisDepth[] {
