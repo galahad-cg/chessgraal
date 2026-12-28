@@ -25,7 +25,7 @@ describe("célébration de fin de séance", () => {
 
   it("drops sweets into the plastic cup only, confetti over the others", () => {
     const plastic = render(<CupCelebration cup="plastic" />).container;
-    expect(plastic.querySelectorAll(".cup-candy").length).toBeGreaterThan(0);
+    expect(plastic.querySelectorAll(".cup-candy")).toHaveLength(6);
     expect(plastic.querySelector(".session-confetti")).toBeNull();
     const wood = render(<CupCelebration cup="wood" />).container;
     expect(wood.querySelector(".cup-candy")).toBeNull();
