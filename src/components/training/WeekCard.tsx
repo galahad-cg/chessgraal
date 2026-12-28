@@ -1,8 +1,7 @@
 import type { CSSProperties } from "react";
 import { DAILY_GOAL, dayKey, type WeekDay } from "../../lib/dailyGoal";
 import { L } from "../../lib/hints/core";
-import { medalMetal } from "../../lib/themeRatings";
-import { cupFor, cupName, nextStep, reachedDays, type PastWeek } from "../../lib/weekCups";
+import { cupFor, cupName, reachedDays, tomorrowClause, type PastWeek } from "../../lib/weekCups";
 import WeekCup from "./WeekCup";
 
 const locale = () => L("fr-FR", "en-GB");
@@ -10,15 +9,11 @@ const weekdayName = (date: Date) => new Intl.DateTimeFormat(locale(), { weekday:
 
 const dayState = (day: WeekDay) => day.positions >= DAILY_GOAL ? L("objectif atteint", "goal reached") : day.positions ? `${day.positions} / ${DAILY_GOAL} ${L("exercices", "exercises")}` : L("aucun exercice", "no exercise");
 
-/** What is left today; once done, the days left to the next cup when the week still allows it. */
+/** What is left today; once done, the cup within reach tomorrow. */
 function todayLine(week: WeekDay[], dayPositions: number): string {
   const left = DAILY_GOAL - dayPositions;
   if (left > 0) return L(`Encore ${left} exercice(s) aujourd’hui`, `${left} more exercise(s) today`);
-  const reached = reachedDays(week);
-  const next = nextStep(reached);
-  const daysAhead = 6 - week.findIndex((day) => dayKey(day.date) === dayKey(new Date()));
-  if (!next || next.days - reached > daysAhead) return L("Objectif du jour atteint, bravo", "Today’s goal reached, well done");
-  return L(`Objectif du jour atteint, encore ${next.days - reached} jour(s) pour ${medalMetal(next.cup)}`, `Today’s goal reached, ${next.days - reached} more day(s) to ${medalMetal(next.cup)}`);
+  return L("Objectif du jour atteint", "Today’s goal reached") + (tomorrowClause(week) || L(", bravo", ", well done"));
 }
 
 /** The hub's heading on a large screen: this week's cup, the days in discs, what is left today. */

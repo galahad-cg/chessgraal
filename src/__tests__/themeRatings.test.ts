@@ -13,7 +13,7 @@ const play = (state: PuzzleState, theme: TacticThemeId, ok: boolean, rating = 13
 describe("Elo and medal per theme", () => {
   it("gives no medal before ten puzzles, then the one of the Elo reached", () => {
     expect(medalAfter(null, 1900, 9)).toBeNull();
-    expect([900, 1200, 1400, 1600, 1800].map((rating) => medalAfter(null, rating, 10))).toEqual(["plastic", "bronze", "silver", "gold", "platinum"]);
+    expect([900, 1000, 1200, 1400, 1600, 1800, 2000].map((rating) => medalAfter(null, rating, 10))).toEqual(["plastic", "wood", "bronze", "silver", "gold", "platinum", "diamond"]);
   });
 
   it("moves only the theme played, and keeps the medal when the Elo drops", () => {
@@ -31,7 +31,7 @@ describe("Elo and medal per theme", () => {
     const { themes, ...old } = state;
     expect(parsePuzzleState(JSON.parse(JSON.stringify(old))).themes).toEqual(themes);
     expect(parsePuzzleState(JSON.parse(JSON.stringify(state))).themes).toEqual(themes);
-    expect(parsePuzzleState({ ...old, themes: { fork: { rating: 1500, played: 20, medal: "iron" }, pin: "bad" } }).themes).toEqual({ fork: { rating: 1500, played: 20, medal: null } });
+    expect(parsePuzzleState({ ...old, themes: { fork: { rating: 1500, played: 20, medal: "unknown" }, pin: "bad" } }).themes).toEqual({ fork: { rating: 1500, played: 20, medal: null } });
   });
 
   it("chooses a theme's puzzles around the level reached in that theme", () => {

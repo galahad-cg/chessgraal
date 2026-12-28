@@ -49,7 +49,7 @@ import { useBackToClose } from "../../hooks/useBackToClose";
 import { flawSessionVerdict } from "../../lib/recurringFlaw";
 import SessionSummaryDialog from "./SessionSummaryDialog";
 import { activeStreak, dailyGoalLine, dayKey, todayPositions, weekDays } from "../../lib/dailyGoal";
-import { markRecapSeen, pastWeeks, readRecapSeen, recapDue } from "../../lib/weekCups";
+import { cupLine, cupWon, markCupSeen, markRecapSeen, pastWeeks, readCupSeen, readRecapSeen, recapDue } from "../../lib/weekCups";
 import { loadOpeningTable, openingName, type OpeningTable } from "../../lib/openings";
 import { WEAKNESS_META, type WeaknessId } from "../../lib/diagnostic";
 import { inputPending } from "../../lib/inputPending";
@@ -60,7 +60,7 @@ import { FOCUS_SESSIONS, ATELIERS, BILAN, isAtelier, isBilan, type AtelierId, ty
 import { clearPausedSession, clearPausedWorkshop, loadPausedSession, loadPausedWorkshop, savePausedSession, savePausedWorkshop, type PausedSession, type WorkshopKind } from "../../lib/pausedSession";
 import { readSessions, saveSession, sessionEnd, subscribePractice, type SessionRecord } from "./trainingSessions";
 import { CupShelf, StreakHeading } from "./WeekCard";
-import WeekRecapDialog from "./WeekRecapDialog";
+import WeekRecapDialog, { CupWonDialog } from "./WeekRecapDialog";
 import { rememberReminderWeakness, resyncTrainingReminder } from "../../lib/trainingReminder";
 import { SegmentedControl } from "../SegmentedControl";
 import { SessionStrip, SessionStripSlot } from "./SessionStrip";
@@ -295,6 +295,7 @@ function TrainingCenter({ active = true, sessionRequest = null, onOpenGame, onBa
   const today = dayKey(now);
   const weeks = useMemo(() => pastWeeks(sessions), [sessions, today]);
   const [recapSeen, setRecapSeen] = useState(readRecapSeen);
+  const [cupSeen, setCupSeen] = useState(readCupSeen);
   const streak = activeStreak(sessions, now);
   const dayPositions = todayPositions(sessions, now);
 
@@ -730,7 +731,11 @@ function TrainingCenter({ active = true, sessionRequest = null, onOpenGame, onBa
     </>;
   }
   // Only on the resting screen: never over an exercise, a session's summary or another tab.
-  const recap = active && !sessionActive && !activeMove && !sessionFinished ? recapDue(weeks.at(-1), recapSeen) : null;
+  const resting = active && !sessionActive && !activeMove && !sessionFinished;
+  const recap = resting ? recapDue(weeks.at(-1), recapSeen) : null;
+  // The cup is announced in the session's summary, otherwise on leaving the workshop where the day was completed.
+  const newCup = cupWon(week, cupSeen);
+  const cupAlone = resting && !recap && !learningRun && !timedRun ? newCup : null;
   const habitRows = sessionFinished ? sessionHabits(loadThreatReading().log, Date.parse(sessionFinished.startedAt)) : [];
   // Galahad comments on the flaw worked on, then on the thinking habit that changed the most during the session.
   const sessionComment = [sessionFinished ? flawSessionVerdict(sessionFinished, sessions) : null, sessionHabitsComment(habitRows)].filter(Boolean).join(" ") || null;
@@ -799,9 +804,10 @@ function TrainingCenter({ active = true, sessionRequest = null, onOpenGame, onBa
         </section>}
     </div>
     {recap && <WeekRecapDialog week={recap} onClose={() => setRecapSeen(markRecapSeen(recap))} />}
-    {sessionFinished && !activeMove && <SessionSummaryDialog record={sessionFinished} daily={dailyResult} closeX={!dailyResult} onClose={() => setSessionFinished(null)}>
+    {cupAlone && <CupWonDialog cup={cupAlone} week={week} onClose={() => setCupSeen(markCupSeen(week, cupAlone))} />}
+    {sessionFinished && !activeMove && <SessionSummaryDialog record={sessionFinished} daily={dailyResult} cup={newCup} closeX={!dailyResult} onClose={() => { if (newCup && !dailyResult) setCupSeen(markCupSeen(week, newCup)); setSessionFinished(null); }}>
       {dailyResult ? <div className="training-home-actions"><button type="button" className="primary-button" onClick={() => setSessionFinished(null)}><X size={16} aria-hidden="true" />{L("Fermer", "Close")}</button></div> : <>
-        {!sessionBank && <p className="training-daily-line" role="status">{dailyGoalLine(dayPositions, streak)}</p>}
+        {(newCup || !sessionBank) && <p className="training-daily-line" role="status">{newCup ? cupLine(week) : dailyGoalLine(dayPositions, streak)}</p>}
         {/* Galahad's comment already summarises the thinking habits: no extra table. */}
         {!sessionBank && sessionComment && <div className="coach-chat" role="log" aria-label={L("Commentaire de Galahad", "Galahad’s comment")}>
           <CoachBubble white={sessionItems[0]?.move?.color === "w"} mood="hint" speech={sessionComment}>

@@ -8,8 +8,8 @@ const PLAIN = "M16 21C16 41 26 53 36.5 54.5V63C36 68 33 71.5 25 73C22.5 73.5 22 
 const HANDLES = { d: "M18 28C5 24 5 45 23 44M62 28C75 24 75 45 57 44", width: 3 };
 
 type Drawing = {
-  /** Piece engraved on the bowl, in the order of their value. */
-  piece: "P" | "N" | "B" | "R" | "Q";
+  /** Piece engraved on the bowl, in the order of their value; none on the first cup. */
+  piece?: "P" | "N" | "B" | "R" | "Q" | "K";
   /** Outline of the bowl, the stem and the foot. */
   body: string;
   /** Handles, drawn as thick strokes behind the bowl. */
@@ -26,13 +26,18 @@ const SILVER_LINES = "M17 27.5C26 31 54 31 63 27.5M25 74.5H55";
 const GOLD_LINES = SILVER_LINES + "M28 49C35 53 45 53 52 49";
 const STONE = <circle className="cup-gem" data-gem="red" cx="40" cy="60" r="2.6" />;
 
+const CROWN = "M20 21L18 7L29 13L40 3L51 13L62 7L60 21Z";
+const PLATINUM_FRONT = <><path className="cup-engraving" d={GOLD_LINES} />{STONE}<circle className="cup-gem" data-gem="blue" cx="40" cy="11.5" r="2.4" /></>;
+
 /**
  * One cup, richer at each step: it keeps what the one before had and adds to it, never moving or dropping a detail.
- * Plastic: bare and matt. Bronze: handles, shine. Silver: engraved lines, knop. Gold: scrolls, one more line, a stone. Platinum: a crown.
- * The piece engraved goes up too, from the pawn to the queen.
+ * Plastic: bare and matt. Wood: varnish, a piece engraved. Bronze: handles. Silver: engraved lines, knop. Gold: scrolls, one more line, a stone. Platinum: a crown.
+ * Diamond: two more stones, sparkles.
+ * The piece engraved goes up too, from the pawn to the king.
  */
 const CUPS: Record<MedalId, Drawing> = {
-  plastic: { piece: "P", body: PLAIN },
+  plastic: { body: PLAIN },
+  wood: { piece: "P", body: PLAIN },
   bronze: { piece: "N", body: PLAIN, handles: HANDLES },
   silver: { piece: "B", body: CHALICE, handles: HANDLES, front: <path className="cup-engraving" d={SILVER_LINES} /> },
   gold: { piece: "R", body: CHALICE, handles: SCROLLS, front: <><path className="cup-engraving" d={GOLD_LINES} />{STONE}</> },
@@ -40,8 +45,17 @@ const CUPS: Record<MedalId, Drawing> = {
     piece: "Q",
     body: CHALICE,
     handles: SCROLLS,
-    crown: "M20 21L18 7L29 13L40 3L51 13L62 7L60 21Z",
-    front: <><path className="cup-engraving" d={GOLD_LINES} />{STONE}<circle className="cup-gem" data-gem="blue" cx="40" cy="11.5" r="2.4" /></>,
+    crown: CROWN,
+    front: PLATINUM_FRONT,
+  },
+  diamond: {
+    piece: "K",
+    body: CHALICE,
+    handles: SCROLLS,
+    crown: CROWN,
+    front: <>{PLATINUM_FRONT}
+      <circle className="cup-gem" data-gem="blue" cx="24" cy="14.2" r="1.9" /><circle className="cup-gem" data-gem="blue" cx="56" cy="14.2" r="1.9" />
+      <path className="cup-spark" d="M7 9Q7 14 12 14Q7 14 7 19Q7 14 2 14Q7 14 7 9ZM74 12Q74 16 78 16Q74 16 74 20Q74 16 70 16Q74 16 74 12ZM70 57.5Q70 62 74.5 62Q70 62 70 66.5Q70 62 65.5 62Q70 62 70 57.5ZM11 56.5Q11 60 14.5 60Q11 60 11 63.5Q11 60 7.5 60Q11 60 11 56.5Z" /></>,
   },
 };
 
@@ -63,7 +77,7 @@ export default function WeekCup({ cup, won, engraved = false }: { cup: MedalId; 
       <path className="metal-line" d={body} />
       <ellipse className="metal-light metal-line" cx="40" cy="21" rx="24" ry="5" />
       <ellipse className="metal-dark" cx="40" cy="21.6" rx="20" ry="3.2" />
-      {engraved && <path className="metal-dark" d={PIECE_OUTLINES[piece]} transform="translate(30.7 29.8) scale(.58)" />}
+      {engraved && piece && <path className="metal-dark" d={PIECE_OUTLINES[piece]} transform="translate(31 31.5) scale(.56)" />}
     </> : <>
       {crown && <path className="metal-empty" d={crown} />}
       {handles && <path className="metal-empty cup-handle-empty" d={handles.d} />}

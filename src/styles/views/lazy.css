@@ -352,13 +352,15 @@ body.arrow-dragging [data-piece][style*="grabbing"] { opacity: 0 !important; }
 .training-streak .training-streak-line, .training-progress-panel .training-progress-card .training-streak-line { max-width:460px; margin:4px 0 0; color:color-mix(in srgb, var(--c-text) 75%, var(--c-mut)); font-size: var(--fs-m); line-height:1.6; text-align:center; text-wrap:balance; }
 .training-board-empty .training-streak { margin-bottom:16px; }
 .training-week-card { text-align:center; }
-/* Materials of the weekly cups and of the medals, one scale from plastic to platinum: the same in every theme, the outline follows the text. */
+/* Materials of the weekly cups and of the medals, one scale from plastic to diamond: the same in every theme, the outline follows the text. */
 .week-cup { display:block; flex:none; width:var(--cup, 34px); height:auto; aspect-ratio:80 / 82; overflow:visible; }
 [data-metal="plastic"] { --metal-light:#b4d8c1; --metal-base:#5da47e; --metal-shade:#3d7859; --metal-line:#1c4230; }
+[data-metal="wood"] { --metal-light:#b98f66; --metal-base:#8a6240; --metal-shade:#614228; --metal-line:#33200f; }
 [data-metal="bronze"] { --metal-light:#e3a77b; --metal-base:#c07f50; --metal-shade:#8a5230; --metal-line:#5d3319; }
 [data-metal="silver"] { --metal-light:#f1f0ec; --metal-base:#c9c8c4; --metal-shade:#92918e; --metal-line:#5b5a58; }
 [data-metal="gold"] { --metal-light:#fbdf8c; --metal-base:#e3b040; --metal-shade:#a87718; --metal-line:#6d4a0a; }
-[data-metal="platinum"] { --metal-light:#eefbff; --metal-base:#a9d3e2; --metal-shade:#5f97ad; --metal-line:#1f4a5c; }
+[data-metal="platinum"] { --metal-light:#fafaff; --metal-base:#ccd0ee; --metal-shade:#9196c8; --metal-line:#383c6b; }
+[data-metal="diamond"] { --metal-light:#eafaff; --metal-base:#74d0f7; --metal-shade:#3193d1; --metal-line:#0d3f68; }
 .metal-base { fill:var(--metal-base); }
 .metal-shade { fill:var(--metal-shade); }
 .metal-light { fill:var(--metal-light); }
@@ -371,6 +373,7 @@ body.arrow-dragging [data-piece][style*="grabbing"] { opacity: 0 !important; }
 .cup-gem { stroke:var(--metal-line); stroke-width:1.2; }
 .cup-gem[data-gem="red"] { fill:#d8433c; }
 .cup-gem[data-gem="blue"] { fill:#4a63d8; }
+.cup-spark { fill:#fff; stroke:var(--metal-line); stroke-width:.8; }
 .metal-empty { fill:color-mix(in srgb, var(--c-mut) 10%, transparent); stroke:var(--c-mut); stroke-width:1.4px; vector-effect:non-scaling-stroke; opacity:.7; }
 .metal-empty.cup-handle-empty { fill:none; }
 .metal-rim { stroke:#fff; stroke-width:1.6; stroke-linecap:round; opacity:.55; }
@@ -400,15 +403,15 @@ body.arrow-dragging [data-piece][style*="grabbing"] { opacity: 0 !important; }
 .week-shelf ol, .week-recap-steps { margin:0; padding:0; list-style:none; }
 .week-shelf ol { display:flex; align-items:flex-end; justify-content:space-between; padding:0 4px; border-bottom:2px solid color-mix(in srgb, var(--c-mut) 45%, transparent); }
 .week-shelf p, .training-board-empty .week-shelf p, .training-progress-panel .training-progress-card .week-shelf p { margin:8px 0 0; color:var(--c-mut); font-size: var(--fs-s); }
-/* Last week's recap: the five cups on the same shelf, the one won in large. */
+/* Last week's recap: the seven cups on the same shelf, with their number of days, the one won in large. */
 .week-recap { width:min(360px, 100%); text-align:center; }
 .week-recap h2 { margin:0 0 4px; color:var(--c-text); font-family:var(--font-display); font-size: var(--fs-2xl); font-weight:600; }
 .week-recap > p { margin:0 0 22px; color:var(--c-mut); font-size: var(--fs-m); text-wrap:balance; }
-.week-recap-steps { display:grid; grid-template-columns:repeat(5, auto); align-items:end; margin-bottom:22px; }
+.week-recap-steps { display:grid; grid-template-columns:repeat(7, auto); align-items:end; margin-bottom:22px; }
 .week-recap-steps li { display:grid; justify-items:center; color:var(--c-mut); font-size: var(--fs-s); }
 .week-recap-steps li > span:first-child { display:grid; justify-items:center; width:100%; margin-bottom:8px; border-bottom:2px solid color-mix(in srgb, var(--c-mut) 45%, transparent); }
-.week-recap-steps .week-cup { --cup:44px; }
-.week-recap-steps [aria-current] .week-cup { --cup:min(116px, 26vw); }
+.week-recap-steps .week-cup { --cup:min(34px, 8.4vw); }
+.week-recap-steps [aria-current] .week-cup { --cup:min(110px, 26vw); }
 .week-recap-steps strong { font-weight:500; }
 .week-recap-steps [aria-current] strong { color:var(--c-text); font-weight:700; }
 .week-recap > .primary-button { justify-content:center; width:100%; min-height:44px; }
@@ -2084,6 +2087,10 @@ details.settings-column[open]::details-content { block-size: auto; }
 .session-summary .coach-chat { margin: 0 0 14px; text-align: left; }
 .session-summary-x { position: absolute; top: 8px; right: 8px; }
 .session-celebration { display: grid; place-items: center; margin-bottom: 12px; }
+/* The cup just won, on a session's summary or alone: it lands once. */
+.cup-celebration .week-cup { --cup:min(132px, 30vh); animation: cup-land .35s ease-out; }
+@keyframes cup-land { from { opacity:0; transform:scale(.8); } }
+@media (prefers-reduced-motion: reduce) { .cup-celebration .week-cup { animation:none; } }
 .session-gauge { position: relative; display: grid; place-items: center; width: 88px; height: 88px; }
 .session-gauge svg { transform: rotate(-90deg); overflow: visible; }
 .session-gauge-track { fill: none; stroke: var(--c-line2); stroke-width: 7; }
