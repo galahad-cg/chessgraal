@@ -1,12 +1,15 @@
 /* The layout's named media queries, written once: a CSS file that uses them starts with `@import` of this file (Lightning CSS, vite.config.ts, replaces each name by its query at build time).
    Tap target sizes alone stay `(pointer: coarse)`, so that a tablet held in landscape keeps them. */
 
-/* A touch screen that is not a tablet held in landscape: a phone, or a tablet held upright. */
-@custom-media --phone-touch (pointer: coarse) and ((max-width: 999.98px) or (not (min-aspect-ratio: 6/5)));
+/* A low and wide window: a phone on its side, or a computer zoomed to 200 %. A stacked column does not fit there, the two columns of the desktop do.
+   A shape rather than `orientation`, and a marked one (7/5): an on-screen keyboard shortening an upright screen must not match. */
+@custom-media --short-landscape ((max-height: 600px) and (min-width: 560px) and (min-aspect-ratio: 7/5));
+/* A touch screen that is neither a tablet held in landscape nor low and wide: a phone, or a tablet held upright. */
+@custom-media --phone-touch (pointer: coarse) and ((max-width: 999.98px) or (not (min-aspect-ratio: 6/5))) and (not (--short-landscape));
 /* A tablet held in landscape: the desktop layout, with a finger. */
 @custom-media --tablet-landscape (pointer: coarse) and (min-width: 1000px) and (min-aspect-ratio: 6/5);
 
 /* The phone layout: a narrow window, or a touch screen that is not a landscape tablet. */
-@custom-media --phone (max-width: 900px), (--phone-touch);
-/* The desktop layout: a wide window with a mouse, or a landscape tablet. */
-@custom-media --desktop (min-width: 901px) and (pointer: fine), (--tablet-landscape);
+@custom-media --phone (max-width: 900px) and (not (--short-landscape)), (--phone-touch);
+/* The desktop layout: a wide window with a mouse, a landscape tablet, or a low and wide window. */
+@custom-media --desktop (min-width: 901px) and (pointer: fine), (--tablet-landscape), (--short-landscape);

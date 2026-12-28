@@ -1,8 +1,9 @@
 import { useCallback, useSyncExternalStore } from "react";
 
-/** Phone view (the styles' `--phone`, src/styles/media.css, which a test keeps equal): narrow screen, or touch screen other than a tablet held in landscape. The Review fits on the screen, the variations have their own page.
+/** Phone view (the styles' `--phone`, src/styles/media.css, which a test keeps equal): narrow screen, or touch screen other than a tablet held in landscape, unless low and wide (a phone on its side, a 200 % zoom). The Review fits on the screen, the variations have their own page.
  * A shape rather than `orientation`: an on-screen keyboard that shortens a tablet held upright must not switch it to the desktop view. */
-export const MOBILE_QUERY = "(max-width: 900px), (pointer: coarse) and ((max-width: 999.98px) or (not (min-aspect-ratio: 6/5)))";
+const SHORT_LANDSCAPE = "(max-height: 600px) and (min-width: 560px) and (min-aspect-ratio: 7/5)";
+export const MOBILE_QUERY = `(max-width: 900px) and (not (${SHORT_LANDSCAPE})), (pointer: coarse) and ((max-width: 999.98px) or (not (min-aspect-ratio: 6/5))) and (not (${SHORT_LANDSCAPE}))`;
 
 /** Finger or narrow screen: what depends on the gestures and the missing keyboard rather than on the layout, which a landscape tablet takes from the desktop. */
 const TOUCH_QUERY = "(pointer: coarse), (max-width: 900px)";

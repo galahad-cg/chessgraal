@@ -1,11 +1,8 @@
 import type { OpponentChoice } from "../../lib/hints";
-import { avoidOverlaps, BestMovesArrows, spreadOffsets } from "../review/BoardOverlays";
+import { avoidOverlaps, BestMovesArrows, labelShifts, spreadOffsets } from "../review/BoardOverlays";
 
 // The answers that have an arrow, in order: also the letter written on it.
 const ARROW_LETTERS = ["A", "B", "C"];
-/** Step back along the arrow, in squares, for each earlier answer aiming at the same square: their letters stay apart. */
-const LABEL_STEP = 0.5;
-const LABEL_BACK = 0.33;
 
 // Neither red nor green: the colour links an answer to its arrow, it does not say whether the answer is right.
 // Three colours: at most A, B and C are drawn, “?” never is.
@@ -25,6 +22,7 @@ export function OpponentArrows({ choices, only, orientation, highlighted = null 
   const offsets = spreadOffsets(shown.map(({ choice, index }) => ({ uci: choice.uci!, rank: index })));
   // Different pieces along the same line (a queen's arrow and the last leg of a knight's L): the knight takes its other route, straight arrows move apart.
   const avoid = avoidOverlaps(shown.map(({ choice }) => choice.uci!), offsets);
-  const labelBack = (choice: OpponentChoice, index: number) => LABEL_BACK + LABEL_STEP * list.slice(0, index).filter((other) => other.uci?.slice(2, 4) === choice.uci!.slice(2, 4)).length;
-  return <>{shown.map(({ choice, index }) => <BestMovesArrows key={choice.uci} orientation={orientation} highlightedRank={highlighted === null || highlighted === index ? null : -1} color={ARROW_COLORS[index]} arrows={[{ uci: choice.uci!, rank: 1, label: choices.includes(choice) ? ARROW_LETTERS[index] : undefined, labelBack: labelBack(choice, index), offset: offsets.get(choice.uci!) ?? avoid.offsets.get(choice.uci!) ?? 0, bend: avoid.bend.has(choice.uci!) }]} />)}</>;
+  const labelled = shown.filter(({ choice }) => choices.includes(choice));
+  const shifts = labelShifts(labelled.map(({ choice }) => ({ uci: choice.uci!, offset: offsets.get(choice.uci!) ?? avoid.offsets.get(choice.uci!) ?? 0, bend: avoid.bend.has(choice.uci!) })), 1);
+  return <>{shown.map(({ choice, index }) => <BestMovesArrows key={choice.uci} orientation={orientation} highlightedRank={highlighted === null || highlighted === index ? null : -1} color={ARROW_COLORS[index]} arrows={[{ uci: choice.uci!, rank: 1, label: choices.includes(choice) ? ARROW_LETTERS[index] : undefined, labelShift: shifts[labelled.findIndex((item) => item.choice === choice)], offset: offsets.get(choice.uci!) ?? avoid.offsets.get(choice.uci!) ?? 0, bend: avoid.bend.has(choice.uci!) }]} />)}</>;
 }
