@@ -1,4 +1,4 @@
-import { useId, type ReactNode } from "react";
+import { useId, type CSSProperties, type ReactNode } from "react";
 import type { MedalId } from "../../lib/themeRatings";
 import { PIECE_OUTLINES } from "../../lib/boardPieces";
 
@@ -70,8 +70,19 @@ const CUPS: Record<MedalId, Drawing> = {
   },
 };
 
-/** A week's cup: in its material once won, its outline before. `engraved` adds the piece, unreadable on a small one. Decorative: the text next to it says the same. */
-export default function WeekCup({ cup, won, engraved = false }: { cup: MedalId; won: boolean; engraved?: boolean }) {
+/** Wrapped sweets heaped in the bowl, from the back to the front: where each one rests, its tilt and its colour. */
+const CANDIES = [
+  { x: 34, y: 14.5, tilt: -28, color: "yellow" },
+  { x: 47, y: 14, tilt: 24, color: "blue" },
+  { x: 28.5, y: 19.5, tilt: 14, color: "pink" },
+  { x: 52, y: 19.5, tilt: -30, color: "pink" },
+  { x: 40.5, y: 19, tilt: 68, color: "orange" },
+];
+/** All that is above the front lip of the bowl, which hides the bottom of the sweets. */
+const ABOVE_LIP = "M-20 -120H100V21.6H60A20 3.2 0 0 1 20 21.6H-20Z";
+
+/** A week's cup: in its material once won, its outline before. `engraved` adds the piece, unreadable on a small one; `candies` drops sweets into the bowl. Decorative: the text next to it says the same. */
+export default function WeekCup({ cup, won, engraved = false, candies = false }: { cup: MedalId; won: boolean; engraved?: boolean; candies?: boolean }) {
   const clip = useId();
   const { piece, body, drop, handles, crown, front } = CUPS[cup];
   return <svg className="week-cup" data-metal={won ? cup : "none"} viewBox="0 0 80 82" fill="none" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -88,6 +99,16 @@ export default function WeekCup({ cup, won, engraved = false }: { cup: MedalId; 
       <path className="metal-line" d={body} />
       <ellipse className="metal-light metal-line" cx="40" cy="21" rx="24" ry="5" />
       <ellipse className="metal-dark" cx="40" cy="21.6" rx="20" ry="3.2" />
+      {candies && <>
+        <clipPath id={`${clip}-lip`}><path d={ABOVE_LIP} /></clipPath>
+        <g clipPath={`url(#${clip}-lip)`}>{CANDIES.map(({ x, y, tilt, color }, i) => <g key={x} transform={`translate(${x} ${y})`}>
+          <g className="cup-candy" data-candy={color} style={{ "--i": i } as CSSProperties}><g transform={`rotate(${tilt})`}>
+            <path d="M-4 0L-9.5 -3.6L-8.4 0L-9.5 3.6ZM4 0L9.5 -3.6L8.4 0L9.5 3.6Z" />
+            <circle r="5" />
+            <path className="cup-candy-shine" d="M-2.6 -1.6A3.2 3.2 0 0 1 .4 -3.1" />
+          </g></g>
+        </g>)}</g>
+      </>}
       {engraved && piece && <path className="metal-dark" d={PIECE_OUTLINES[piece]} transform="translate(31 31.5) scale(.56)" />}
     </> : <>
       {crown && <path className="metal-empty" d={crown} />}
