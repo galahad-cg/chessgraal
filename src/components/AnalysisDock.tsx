@@ -68,7 +68,7 @@ export default function AnalysisDock({ running, finished, games, progress, depth
       );
     }
     return (
-      <div className="undo-toast analysis-dock" role="status" aria-live="polite">
+      <div className="undo-toast analysis-dock is-running" role="status" aria-live="polite">
         <span className={`analysis-dock-text${lead && timed ? " is-series" : ""}`}>{lead && <><span className="analysis-dock-lead">{lead}</span><span className="analysis-dock-sep"> · </span></>}<span className="analysis-dock-versus">{versus(running.gameId)}</span></span>
         {progress.total > 0 && <strong className="analysis-dock-pct">{pct} %</strong>}
         <button type="button" className="analysis-dock-close" onClick={() => setCollapsed(true)} aria-label={L("Réduire", "Minimise")} title={L("Réduire", "Minimise")}><Minus size={14} aria-hidden="true" /></button>
