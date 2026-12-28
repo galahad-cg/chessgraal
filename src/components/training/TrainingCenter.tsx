@@ -1,7 +1,7 @@
 import "../../styles/views/lazy.css";
 import { Fragment, memo, useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import type { ReactNode } from "react";
-import { BookMarked, BookOpen, Crown, Download, Play, Puzzle as PuzzleIcon, Target, X } from "lucide-react";
+import { BookMarked, BookOpen, Crown, Download, Play, Puzzle as PuzzleIcon, Target, X, ScanSearch } from "lucide-react";
 import type { ReviewMove } from "../../lib/types";
 import ExercisePanel from "./ExercisePanel";
 import DiagnosticPanel from "./DiagnosticPanel";
@@ -16,6 +16,7 @@ import { resolvePlayerColor } from "../../lib/diagnosticSamples";
 import { SAMPLE_PLAYER } from "../../lib/samplePgn";
 import PlayerPrompt from "./PlayerPrompt";
 import { L } from "../../lib/hints/core";
+import type { LibraryGame } from "../../lib/library";
 import { TrainingSkeleton } from "../TrainingSkeleton";
 import ConfirmDialog from "../ConfirmDialog";
 import TrainingProgressPanel from "./TrainingProgressPanel";
@@ -75,6 +76,8 @@ function hasTheme(themesByKey: Map<string, WeaknessId[]>, item: PracticeItem, id
 /** `onOpenGame`: opens the analysis of a game (point of the accuracy curve). */
 /** Tab shown, kept for the life of the browser tab so that a reload does not go back to “Mon jeu”. */
 const TAB_KEY = "chessgraal-training-tab";
+/** Games analysed by the first launch from Training: a diagnosis asks for 5, ideally 10. */
+const FIRST_ANALYSIS_GAMES = 10;
 const SAVED_TABS: readonly InspectorTab[] = ["themes", "puzzles", "finales", "openings", "traps", "progress"];
 /** Sections that have since moved: the diagnosis into Progress, the repertoire into the Openings workshop. */
 const MOVED_TABS: Record<string, InspectorTab> = { diagnostic: "progress", repertoire: "openings" };
@@ -85,7 +88,7 @@ function readSavedTab(): InspectorTab {
   } catch { return "progress"; }
 }
 
-function TrainingCenter({ active = true, sessionRequest = null, onOpenGame, onBackChange, onImport, onOpenPosition }: { active?: boolean; sessionRequest?: { at: number; focus: "weakness" | "any" } | null; onOpenGame?: (gameId: string, ply?: number) => void; onBackChange?: (back: { label: string; go: () => void } | null) => void; onImport?: () => void; onOpenPosition?: (fen: string, flipped: boolean, past: string[]) => void }) {
+function TrainingCenter({ active = true, sessionRequest = null, onOpenGame, onBackChange, onImport, onAnalyzeGames, analysisBusy = false, onOpenPosition }: { active?: boolean; sessionRequest?: { at: number; focus: "weakness" | "any" } | null; onOpenGame?: (gameId: string, ply?: number) => void; onBackChange?: (back: { label: string; go: () => void } | null) => void; onImport?: () => void; onAnalyzeGames?: (games: LibraryGame[]) => void; analysisBusy?: boolean; onOpenPosition?: (fen: string, flipped: boolean, past: string[]) => void }) {
   const [stats, setStats] = useState<PracticeStats>(readStats);
   const [sessions, setSessions] = useState<SessionRecord[]>(readSessions);
   // Read at step 1 (outside the first render): reading and parsing the JSON is what weighs the most.
@@ -299,6 +302,8 @@ function TrainingCenter({ active = true, sessionRequest = null, onOpenGame, onBa
     if (!mounted.current) { mounted.current = true; return; }
     if (active) refresh();
   }, [active]);
+  // An analysis launched from here ends while the tab is shown: its exercises appear without leaving it.
+  useEffect(() => { if (active && !analysisBusy) refresh(); }, [analysisBusy]);
   // Openings, traps and the time trial record their work themselves: the streak follows at once.
   useEffect(() => subscribePractice((firstToday) => { setSessions(readSessions()); if (firstToday) resyncTrainingReminder(); }), []);
   // Unchanged states keep their reference: returning to the tab does not rerun all the calculations.
@@ -601,16 +606,23 @@ function TrainingCenter({ active = true, sessionRequest = null, onOpenGame, onBa
   // Only a player who has not done any exercise yet gets the plain welcome message.
   const streakHub = !mobile && (!(needsGames || needsPseudo) || sessions.some((record) => record.completed > 0));
   const wrongPseudoExplanation = () => L(`“${followedPlayer}” n’apparaît dans aucune de tes parties analysées. Corrige ton pseudo : tes erreurs deviendront des exercices.`, `“${followedPlayer}” is in none of your analysed games. Correct your username: your mistakes will then become exercises.`);
-  const gamesExplanation = () => L("Ici, les exercices viennent de tes propres parties : importe une partie (PGN), l’analyse repère tes erreurs et en fait des exercices.", "Exercises here come from your own games: import a game (PGN), the analysis spots your mistakes and turns them into exercises.");
+  // Imported games waiting for an analysis: that is the step to offer, not another import. The latest ones, enough for a diagnosis.
+  const toAnalyze = needsGames && onAnalyzeGames ? [...trainingData.games].sort((a, b) => b.date.localeCompare(a.date)).slice(0, FIRST_ANALYSIS_GAMES) : [];
+  const gamesExplanation = () => toAnalyze.length
+    ? L(`Parties importées : ${trainingData.games.length}. Lance leur analyse : elle repère tes erreurs et en fait des exercices.`, `Imported games: ${trainingData.games.length}. Analyse them: the analysis spots your mistakes and turns them into exercises.`)
+    : L("Ici, les exercices viennent de tes propres parties : importe une partie (PGN), l’analyse repère tes erreurs et en fait des exercices.", "Exercises here come from your own games: import a game (PGN), the analysis spots your mistakes and turns them into exercises.");
   function savePseudo(name: string) { setDefaultPlayer(name); refresh(); }
   function firstStepActions() {
     if (needsPseudo) return <PlayerPrompt players={availablePlayers} onSave={savePseudo} />;
     return <>
       <div className="training-empty-actions">
-        {onImport && <button type="button" className="primary-button" title={L("Importer une partie", "Import a game")} onClick={onImport}><Download size={16} aria-hidden="true" />{L("Importer une partie", "Import a game")}</button>}
+        {toAnalyze.length > 0
+          ? <button type="button" className="primary-button" disabled={analysisBusy} onClick={() => onAnalyzeGames?.(toAnalyze)}><ScanSearch size={16} aria-hidden="true" />{analysisBusy ? L("Analyse en cours…", "Analysing…")
+            : toAnalyze.length === 1 ? L("Analyser ma partie", "Analyse my game") : trainingData.games.length > toAnalyze.length ? L(`Analyser mes ${toAnalyze.length} dernières parties`, `Analyse my last ${toAnalyze.length} games`) : L(`Analyser mes ${toAnalyze.length} parties`, `Analyse my ${toAnalyze.length} games`)}</button>
+          : onImport && <button type="button" className="primary-button" title={L("Importer une partie", "Import a game")} onClick={onImport}><Download size={16} aria-hidden="true" />{L("Importer une partie", "Import a game")}</button>}
       </div>
       {/* The workshops need no game: offered right away so the tab is never a dead end. */}
-      <p className="training-empty-note">{L("Pas de partie ? Ces ateliers n’en ont pas besoin :", "No game? These workshops do not need one:")}</p>
+      <p className="training-empty-note">{toAnalyze.length ? L("Sans attendre, ces ateliers se passent de tes parties :", "No need to wait, these workshops do without your games:") : L("Pas de partie ? Ces ateliers n’en ont pas besoin :", "No game? These workshops do not need one:")}</p>
       <div className="training-empty-actions training-empty-workshops">
         <button type="button" className="secondary-button" title={L("Essayer les problèmes", "Try the puzzles")} onClick={() => { void loadPuzzles().then((bank) => { const moves = puzzleMoves(bank); if (moves.length) launchBankSession(moves, "puzzle"); }).catch(() => {}); }}><PuzzleIcon size={16} aria-hidden="true" />{L("Problèmes", "Puzzles")} · {PUZZLE_SESSION_SIZE}</button>
         {trapsButton()}

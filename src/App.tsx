@@ -402,6 +402,9 @@ export default function App() {
   });
   const openGameFromTraining = useCallback((gameId: string, ply?: number) => trainingOpenRef.current(gameId, ply), []);
   const openImportFromTraining = useCallback(() => setActiveTab("import"), []);
+  const trainingAnalyzeRef = useRef<(games: LibraryGame[]) => void>(() => undefined);
+  useEffect(() => { trainingAnalyzeRef.current = (games) => void analyzeSelectedGames(games); });
+  const analyzeFromTraining = useCallback((games: LibraryGame[]) => trainingAnalyzeRef.current(games), []);
   // “Explore” in a workshop: the Position view opens on the displayed position, free to play and analyse.
   const openPositionFromTraining = useCallback((fen: string, flipped: boolean, past: string[]) => { openPositionSession(fen, flipped, past); setActiveTab("position"); }, []);
 
@@ -507,6 +510,8 @@ export default function App() {
                   sessionRequest={sessionRequest}
                   onBackChange={setTrainingBack}
                   onImport={openImportFromTraining}
+                  onAnalyzeGames={analyzeFromTraining}
+                  analysisBusy={busy || bulkAnalysis !== null}
                   onOpenPosition={openPositionFromTraining}
                   onOpenGame={openGameFromTraining}
                 />
