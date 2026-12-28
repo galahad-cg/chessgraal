@@ -31,6 +31,8 @@ const NEVER_ONE: Record<string, string> = {
     "src/components/library/LibrarySummary.tsx ${recentForm.length} games",
     "src/components/training/WeekCard.tsx ${weeks.length} dernières semaines",
     "src/components/training/WeekCard.tsx ${weeks.length} weeks",
+    "src/components/training/PuzzleTrainer.tsx ${MEDAL_MIN_PUZZLES} problèmes",
+    "src/components/training/PuzzleTrainer.tsx ${MEDAL_MIN_PUZZLES} puzzles",
     "src/components/training/WeekRecapDialog.tsx ${step.days} jours",
     "src/components/training/WeekRecapDialog.tsx ${step.days} days",
     "src/lib/dailyGoal.ts ${streak} jours",

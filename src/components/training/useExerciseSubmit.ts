@@ -200,7 +200,7 @@ export function useExerciseSubmit({
   function submitPuzzleMove(played: ReturnType<Chess["move"]>, position: Chess, seconds: number) {
     const solution = move.pv;
     const nextFen = position.fen();
-    const before = loadPuzzleState().rating;
+    const before = loadPuzzleState();
     if (uciForMove(played) !== solution[stepIndex * 2] && !position.isCheckmate()) {
       let after: PuzzleState | null = null;
       if (!attemptRecordedRef.current) {

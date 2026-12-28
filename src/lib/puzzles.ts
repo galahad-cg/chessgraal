@@ -7,6 +7,7 @@
 import { Chess } from "chess.js";
 import { HABIT_SHARE, scheduleNext, isDue, type AdaptiveEntry, type AttemptOutcome, type Difficulty } from "./adaptive";
 import type { TacticThemeId } from "./tacticThemes";
+import { medalAfter, parseThemeRatings, type ThemeRatings } from "./themeRatings";
 import type { ReviewMove } from "./types";
 import { readStoredJson } from "./storageSafety";
 
@@ -28,6 +29,8 @@ export type PuzzleState = {
   rating: number;
   entries: Record<string, AdaptiveEntry>;
   log: PuzzleLogEntry[];
+  /** Elo and medal of each theme, kept beyond the bounded log. */
+  themes: ThemeRatings;
 };
 
 /* ------------------------------------------------------------------ loading and conversion */
@@ -92,7 +95,7 @@ export function puzzleToMove(puzzle: Puzzle): ReviewMove | null {
 /* ------------------------------------------------------------------ rating and choice */
 
 export function emptyPuzzleState(): PuzzleState {
-  return { version: 1, rating: PUZZLE_START_RATING, entries: {}, log: [] };
+  return { version: 1, rating: PUZZLE_START_RATING, entries: {}, log: [], themes: {} };
 }
 
 /** Elo coefficient: large at the start, more stable afterwards. */
@@ -111,6 +114,14 @@ export function nextRating(rating: number, puzzleRating: number, success: boolea
   return Math.max(400, Math.round(rating + kFactor(played) * ((success ? 1 : 0) - expected)));
 }
 
+/** The theme's own Elo after a puzzle, on the same scale and with the same formula as the general one. */
+function rateTheme(themes: ThemeRatings, theme: TacticThemeId, puzzleRating: number, ok: boolean): ThemeRatings {
+  const before = themes[theme] ?? { rating: PUZZLE_START_RATING, played: 0, medal: null };
+  const rating = nextRating(before.rating, puzzleRating, ok, before.played);
+  const played = before.played + 1;
+  return { ...themes, [theme]: { rating, played, medal: medalAfter(before.medal, rating, played) } };
+}
+
 export function recordPuzzleResult(state: PuzzleState, puzzle: PuzzleInfo, outcome: AttemptOutcome, now: number = Date.now()): PuzzleState {
   const ok = isCleanSolve(outcome);
   const rating = nextRating(state.rating, puzzle.rating, ok, state.log.length);
@@ -120,7 +131,7 @@ export function recordPuzzleResult(state: PuzzleState, puzzle: PuzzleInfo, outco
     ids.sort((a, b) => Date.parse(entries[a].lastAt) - Date.parse(entries[b].lastAt)).slice(0, ids.length - MAX_ENTRIES).forEach((id) => delete entries[id]);
   }
   const entry: PuzzleLogEntry = { id: puzzle.id, theme: puzzle.theme, puzzleRating: puzzle.rating, ok, ratingAfter: rating, at: new Date(now).toISOString() };
-  return { version: 1, rating, entries, log: [entry, ...state.log].slice(0, MAX_LOG) };
+  return { version: 1, rating, entries, log: [entry, ...state.log].slice(0, MAX_LOG), themes: rateTheme(state.themes, puzzle.theme, puzzle.rating, ok) };
 }
 
 /** Puzzles already worked on whose review is due (failed ones first). */
@@ -141,6 +152,8 @@ export function pickPuzzles(
 ): Puzzle[] {
   const { theme = null, missed, count = PUZZLE_SESSION_SIZE, now = Date.now(), random = Math.random } = options;
   const pool = theme ? all.filter((puzzle) => puzzle.theme === theme) : all;
+  // A session on one theme follows the level reached in that theme.
+  const level = (theme && state.themes[theme]?.rating) || state.rating;
   const toReview = pool
     .filter((puzzle) => state.entries[puzzle.id] && isDue(state.entries[puzzle.id], now))
     .sort((a, b) => Date.parse(state.entries[a.id].dueAt) - Date.parse(state.entries[b.id].dueAt))
@@ -148,7 +161,7 @@ export function pickPuzzles(
   const taken = new Set(toReview.map((puzzle) => puzzle.id));
   const unseen = pool
     .filter((puzzle) => !state.entries[puzzle.id] && !taken.has(puzzle.id))
-    .map((puzzle) => ({ puzzle, distance: Math.abs(puzzle.rating - state.rating) + random() * 150 }))
+    .map((puzzle) => ({ puzzle, distance: Math.abs(puzzle.rating - level) + random() * 150 }))
     .sort((a, b) => a.distance - b.distance);
   const slots = count - toReview.length;
   const favoured = new Set(unseen.filter(({ puzzle }) => missed?.has(puzzle.theme)).slice(0, Math.round(slots * HABIT_SHARE)));
@@ -192,7 +205,9 @@ export function parsePuzzleState(value: unknown): PuzzleState {
   const log = Array.isArray(data.log)
     ? data.log.filter((entry): entry is PuzzleLogEntry => !!entry && typeof entry.id === "string" && typeof entry.ok === "boolean" && Number.isFinite(entry.puzzleRating) && typeof entry.theme === "string")
     : [];
-  return { version: 1, rating: Number(data.rating), entries: entries as Record<string, AdaptiveEntry>, log: log.slice(0, MAX_LOG) };
+  // Saved before the Elo per theme: rebuilt from the log, oldest puzzle first.
+  const themes = parseThemeRatings(data.themes) ?? log.reduceRight<ThemeRatings>((rated, entry) => rateTheme(rated, entry.theme, entry.puzzleRating, entry.ok), {});
+  return { version: 1, rating: Number(data.rating), entries: entries as Record<string, AdaptiveEntry>, log: log.slice(0, MAX_LOG), themes };
 }
 
 export function loadPuzzleState(): PuzzleState {

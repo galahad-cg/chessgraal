@@ -352,17 +352,24 @@ body.arrow-dragging [data-piece][style*="grabbing"] { opacity: 0 !important; }
 .training-streak .training-streak-line, .training-progress-panel .training-progress-card .training-streak-line { max-width:460px; margin:4px 0 0; color:color-mix(in srgb, var(--c-text) 75%, var(--c-mut)); font-size: var(--fs-m); line-height:1.6; text-align:center; text-wrap:balance; }
 .training-board-empty .training-streak { margin-bottom:16px; }
 .training-week-card { text-align:center; }
-/* Weekly cups: the metals are the same in every theme, the outline follows the text. */
+/* Metals of the weekly cups and of the theme medals: the same in every theme, the outline follows the text. */
 .week-cup { display:block; flex:none; width:var(--cup, 26px); height:auto; aspect-ratio:64 / 72; overflow:visible; }
-.week-cup[data-cup="bronze"] { --cup-light:#e3a77b; --cup-base:#c07f50; --cup-shade:#8a5230; --cup-line:#5d3319; }
-.week-cup[data-cup="silver"] { --cup-light:#f1f0ec; --cup-base:#c9c8c4; --cup-shade:#92918e; --cup-line:#5b5a58; }
-.week-cup[data-cup="gold"] { --cup-light:#fbdf8c; --cup-base:#e3b040; --cup-shade:#a87718; --cup-line:#6d4a0a; }
-.week-cup-body { fill:var(--cup-base); }
-.week-cup-shade { fill:var(--cup-shade); }
-.week-cup-light { fill:var(--cup-light); }
-.week-cup-dark { fill:var(--cup-line); }
-.week-cup-line { stroke:var(--cup-line); stroke-width:1.5; }
-.week-cup-empty { fill:color-mix(in srgb, var(--c-mut) 10%, transparent); stroke:var(--c-mut); stroke-width:1.4px; vector-effect:non-scaling-stroke; opacity:.7; }
+[data-metal="wood"] { --metal-light:#b98f66; --metal-base:#8f6844; --metal-shade:#65462b; --metal-line:#3a2614; }
+[data-metal="bronze"] { --metal-light:#e3a77b; --metal-base:#c07f50; --metal-shade:#8a5230; --metal-line:#5d3319; }
+[data-metal="silver"] { --metal-light:#f1f0ec; --metal-base:#c9c8c4; --metal-shade:#92918e; --metal-line:#5b5a58; }
+[data-metal="gold"] { --metal-light:#fbdf8c; --metal-base:#e3b040; --metal-shade:#a87718; --metal-line:#6d4a0a; }
+[data-metal="platinum"] { --metal-light:#eefbff; --metal-base:#a9d3e2; --metal-shade:#5f97ad; --metal-line:#1f4a5c; }
+.metal-base { fill:var(--metal-base); }
+.metal-shade { fill:var(--metal-shade); }
+.metal-light { fill:var(--metal-light); }
+.metal-dark { fill:var(--metal-line); }
+.metal-line { stroke:var(--metal-line); stroke-width:1.5; }
+.metal-empty { fill:color-mix(in srgb, var(--c-mut) 10%, transparent); stroke:var(--c-mut); stroke-width:1.4px; vector-effect:non-scaling-stroke; opacity:.7; }
+.metal-rim { stroke:#fff; stroke-width:1.6; stroke-linecap:round; opacity:.55; }
+.theme-medal { flex:none; width:44px; height:44px; color:var(--metal-line, var(--c-mut)); }
+.theme-row-level { flex:none; min-width:52px; margin:0; text-align:right; }
+.training-queue-item .theme-row-level strong { font-size: var(--fs-m); font-variant-numeric:tabular-nums; }
+.training-queue-item .theme-row-level span { margin-top:0; }
 .training-streak > .week-cup { --cup:104px; margin-bottom:18px; }
 .training-week-card .training-streak > .week-cup { --cup:76px; }
 .week-shelf { width:min(310px, 100%); margin:28px auto 0; text-align:center; }

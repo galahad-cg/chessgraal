@@ -1,0 +1,46 @@
+/** One Elo per tactical theme, on the Lichess puzzle scale, and the medal it has earned. A medal is kept when the Elo drops. */
+import { L } from "./hints/core";
+import type { TacticThemeId } from "./tacticThemes";
+
+/** From the first to the last; the wood one only asks for enough puzzles. */
+export const MEDALS = [
+  { id: "wood", from: 0 },
+  { id: "bronze", from: 1200 },
+  { id: "silver", from: 1400 },
+  { id: "gold", from: 1600 },
+  { id: "platinum", from: 1800 },
+] as const;
+export type MedalId = (typeof MEDALS)[number]["id"];
+/** Below this number of puzzles the Elo says too little: no medal yet. */
+export const MEDAL_MIN_PUZZLES = 10;
+
+export type ThemeRating = { rating: number; played: number; medal: MedalId | null };
+export type ThemeRatings = Partial<Record<TacticThemeId, ThemeRating>>;
+
+const rank = (medal: MedalId | null) => MEDALS.findIndex((step) => step.id === medal);
+
+/** The medal after a puzzle: the best of the one already held and the one this Elo gives. */
+export function medalAfter(held: MedalId | null, rating: number, played: number): MedalId | null {
+  if (played < MEDAL_MIN_PUZZLES) return held;
+  const reached = MEDALS.filter((step) => rating >= step.from).at(-1)!.id;
+  return rank(reached) > rank(held) ? reached : held;
+}
+
+export function medalName(medal: MedalId): string {
+  switch (medal) {
+    case "wood": return L("Bois", "Wood");
+    case "bronze": return L("Bronze", "Bronze");
+    case "silver": return L("Argent", "Silver");
+    case "gold": return L("Or", "Gold");
+    case "platinum": return L("Platine", "Platinum");
+  }
+}
+
+/** Rereads what was saved; an entry without the right format is left out. */
+export function parseThemeRatings(value: unknown): ThemeRatings | null {
+  if (!value || typeof value !== "object" || Array.isArray(value)) return null;
+  return Object.fromEntries(Object.entries(value as Record<string, Partial<ThemeRating> | null>).flatMap(([theme, entry]) =>
+    entry && Number.isFinite(entry.rating) && Number.isFinite(entry.played)
+      ? [[theme, { rating: Number(entry.rating), played: Number(entry.played), medal: MEDALS.find((step) => step.id === entry.medal)?.id ?? null }]]
+      : []));
+}

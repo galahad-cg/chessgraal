@@ -2,6 +2,8 @@ import { useEffect, useMemo, useState, type ReactNode } from "react";
 import WorkshopHeading from "./WorkshopHeading";
 import { Shuffle } from "lucide-react";
 import QueueRowOpen from "./QueueRowOpen";
+import ThemeMedal from "./ThemeMedal";
+import { MEDAL_MIN_PUZZLES, MEDALS, medalName } from "../../lib/themeRatings";
 import SearchField from "../SearchField";
 import { Loader } from "../Loader";
 import TimedPuzzles from "./TimedPuzzles";
@@ -54,7 +56,6 @@ export default function PuzzleTrainer({ busy, onStart, stage = null, onBack, tim
     for (const puzzle of puzzles ?? []) byTheme.set(puzzle.theme, (byTheme.get(puzzle.theme) ?? 0) + 1);
     return byTheme;
   }, [puzzles]);
-  const results = useMemo(() => new Map(themeResults(state.log, 1).map((result) => [result.theme, result])), [state]);
   const weakest = useMemo(() => themeResults(state.log)[0] ?? null, [state]);
   const due = duePuzzleCount(state, Date.now(), puzzles ?? []);
   const solved = state.log.filter((entry) => entry.ok).length;
@@ -94,13 +95,18 @@ export default function PuzzleTrainer({ busy, onStart, stage = null, onBack, tim
           )}
           <div className="training-queue">
             {themes.map(({ id, label }) => {
-              const result = results.get(id);
+              const rated = state.themes[id];
+              const medal = rated?.medal ?? null;
               return (
-                <article key={id} className="training-queue-item">
+                <article key={id} className="training-queue-item theme-row">
+                  <ThemeMedal theme={id} medal={medal} />
                   <QueueRowOpen label={`${L("Séance aléatoire", "Random session")} · ${label}`} disabled={busy} onClick={() => start(id)}>
                     <strong>{label}</strong>
-                    <span>{puzzleIdea(id)}{result ? ` · ${Math.round(result.rate * 100)} % ${L(`réussis sur ${result.played}`, `solved out of ${result.played}`)}` : ""}</span>
+                    <span>{puzzleIdea(id)}</span>
                   </QueueRowOpen>
+                  {rated && <p className="theme-row-level">{rated.played >= MEDAL_MIN_PUZZLES || medal
+                    ? <><strong>{rated.rating}</strong><span>{medal && medalName(medal)}</span></>
+                    : <><strong>{rated.played} / {MEDAL_MIN_PUZZLES}</strong><span>{L("à découvrir", "to discover")}</span></>}</p>}
                 </article>
               );
             })}
@@ -108,6 +114,7 @@ export default function PuzzleTrainer({ busy, onStart, stage = null, onBack, tim
           </div>
         </>
       )}
+      <p className="training-footnote">{L(`Chaque thème a son Elo. Sa médaille arrive après ${MEDAL_MIN_PUZZLES} problèmes et reste acquise : `, `Each theme has its own Elo. Its medal comes after ${MEDAL_MIN_PUZZLES} puzzles and is kept: `)}{MEDALS.filter((step) => step.from).map((step) => `${medalName(step.id).toLowerCase()} ${step.from}`).join(", ")}.</p>
       <p className="training-footnote">{L("Problèmes issus de la base ouverte de Lichess (CC0). Le classement est un repère personnel sur leur échelle, pas un classement de parties.", "Puzzles from the open Lichess database (CC0). The rating is a personal marker on their scale, not a game rating.")}</p>
 
     </div>
