@@ -90,7 +90,7 @@ export function avoidOverlaps(ucis: string[], taken: Map<string, number> = new M
   return { bend, offsets };
 }
 
-export function BestMovesArrows({ arrows, orientation, highlightedRank, color = "var(--arrow-w, #f59e0b)", opacity = 1 }: { arrows: { uci: string; rank: number; offset?: number; bend?: boolean }[]; orientation: "white" | "black"; highlightedRank: number | null; color?: string; opacity?: number }) {
+export function BestMovesArrows({ arrows, orientation, highlightedRank, color = "var(--arrow-w, #f59e0b)", opacity = 1 }: { arrows: { uci: string; rank: number; offset?: number; bend?: boolean; /** Letter of the answer the arrow stands for, written on it: the colour is not its only link to the button. */ label?: string; /** Squares between the tip and the letter (default: the base of the head). */ labelBack?: number }[]; orientation: "white" | "black"; highlightedRank: number | null; color?: string; opacity?: number }) {
   const center = (square: string) => squareCenter(square, orientation);
   const spread = spreadOffsets(arrows);
   const avoid = avoidOverlaps(arrows.map((arrow) => arrow.uci), spread);
@@ -101,7 +101,7 @@ export function BestMovesArrows({ arrows, orientation, highlightedRank, color = 
         const a = center(arrow.uci.slice(0, 2));
         const b = center(arrow.uci.slice(2, 4));
         return { ...arrow, offset: (arrow.offset ?? 0) + (spread.get(arrow.uci) ?? 0) + (avoid.offsets.get(arrow.uci) ?? 0), bend: arrow.bend || avoid.bend.has(arrow.uci), length: Math.hypot(b.x - a.x, b.y - a.y) };
-      }).sort((a, b) => b.length - a.length || b.rank - a.rank).map(({ uci, rank, offset = 0, bend }) => {
+      }).sort((a, b) => b.length - a.length || b.rank - a.rank).map(({ uci, rank, offset = 0, bend, label, labelBack }) => {
         const rawFrom = center(uci.slice(0, 2));
         const rawTo = center(uci.slice(2, 4));
         // Two opposite arrows (c5→d4 and d4→c5) overlap: each is shifted to its right so that both can be seen.
@@ -129,12 +129,21 @@ export function BestMovesArrows({ arrows, orientation, highlightedRank, color = 
         const baseX = to.x - ux * headLength;
         const baseY = to.y - uy * headLength;
         const shaft = `${from.x},${from.y} ${corner ? `${corner.x},${corner.y} ` : ""}${baseX},${baseY}`;
+        const back = Math.min(labelBack ?? headLength, length);
+        const labelX = to.x - ux * back;
+        const labelY = to.y - uy * back;
         const head = `${to.x},${to.y} ${baseX - uy * headHalf},${baseY + ux * headHalf} ${baseX + uy * headHalf},${baseY - ux * headHalf}`;
         return (
           <g key={uci} opacity={highlightedRank === null || highlightedRank === rank ? 1 : 0.18}>
             <g className="best-arrow-shape">
               <polyline fill="none" style={{ stroke: tint }} strokeWidth={width} points={shaft} />
               <polygon style={{ fill: tint }} points={head} />
+              {label && (
+                <g className="best-arrow-label">
+                  <circle cx={labelX} cy={labelY} r="0.23" style={{ fill: tint }} stroke={ARROW_EDGE_COLOR} strokeWidth={2 * ARROW_EDGE} />
+                  <text x={labelX} y={labelY} dy="0.115" textAnchor="middle" fontSize="0.33" fontWeight="800" fill={ARROW_EDGE_COLOR}>{label}</text>
+                </g>
+              )}
             </g>
           </g>
         );

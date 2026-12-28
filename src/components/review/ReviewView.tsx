@@ -478,6 +478,11 @@ export default function ReviewView({ result, pgn, index, onIndexChange: setIndex
   // Galahad holds his slot: a comment, the typing dots, the idle avatar before the first move, or the invitation to play.
   const coachShown = blind || (coachInfo !== null && !coachScrubbing) || coachScrubbing || currentMove === null || !coachInfo && !coachFresh;
   const startLabel = currentMove ? tr("rv.startReviewAt", { move: `${currentMove.moveNumber}${currentMove.color === "w" ? "." : "…"} ${L(frenchSan(currentMove.san), currentMove.san)}` }) : tr("rv.startReview");
+  // What ends the summary, on the phone's opening screen as in the desktop tab: the game note and the annotated PGN.
+  const summaryExtras = <>
+    <MoveNote gameId={gameId} ply={0} label={L("Ma note sur la partie", "My note on this game")} onEdit={mobile ? undefined : () => setNoteDialogPly(0)} />
+    <button type="button" className="summary-export" onClick={() => void downloadTextFile(`${whitePlayer}-${blackPlayer}-${tr("rv.exportSuffix")}.pgn`.replace(/[^\w.-]+/g, "_"), annotatedPgn(result, gameId ? notes.games[gameId]?.plies : undefined), "application/x-chess-pgn").catch(() => undefined)}>{tr("rv.exportPgn")}</button>
+  </>;
   if (mobile && !started) {
     return (
       <section className="review-intro" aria-label={tr("rv.gameSummary")}>
@@ -493,6 +498,7 @@ export default function ReviewView({ result, pgn, index, onIndexChange: setIndex
           deferSelect
           onAim={(ply) => goTo(ply, true)}
         />
+        {summaryExtras}
         <button type="button" className="primary-button" title={currentMove ? startLabel : tr("rv.startReviewTitle")} onClick={() => setStarted(true)}><Play size={16} aria-hidden="true" />{startLabel}</button>
       </section>
     );
@@ -599,9 +605,7 @@ export default function ReviewView({ result, pgn, index, onIndexChange: setIndex
                 caption={tr("rv.captionChart")}
                 onSelect={goTo}
               />
-              <MoveNote gameId={gameId} ply={0} label={L("Ma note sur la partie", "My note on this game")} onEdit={mobile ? undefined : () => setNoteDialogPly(0)} />
-              <button type="button" className="summary-export" onClick={() => void downloadTextFile(`${whitePlayer}-${blackPlayer}-${tr("rv.exportSuffix")}.pgn`.replace(/[^\w.-]+/g, "_"), annotatedPgn(result, gameId ? notes.games[gameId]?.plies : undefined), "application/x-chess-pgn").catch(() => undefined)}>{tr("rv.exportPgn")}</button>
-
+              {summaryExtras}
             </div>}
           </aside>
           }
