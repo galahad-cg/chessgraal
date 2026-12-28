@@ -41,6 +41,7 @@ export const en: Record<MessageKey, string> = {
   "app.resetWarning": "Without a backup, none of this can be recovered",
   "app.resetWarningRest": " (the games themselves can be re-imported from their PGN files). Your settings are kept.",
   "app.fileEmpty": "The selected file is empty.",
+  "app.importing": "Importing…",
   "app.importAdded": "{count} game(s) added to Games.",
   "app.importNone": "No new game added: it may already be in Games.",
   "app.importFailed": "Importing the PGN file failed.",

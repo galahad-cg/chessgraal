@@ -1,6 +1,7 @@
 import { getActiveLanguage } from "../i18n";
 import { localizedFields } from "../i18n/labels";
 import { positionalDefect, type DefectKind } from "./hints";
+import { moveCache } from "./moveFacts";
 import type { ReviewMove } from "./types";
 
 /** A flaw seen only once is an accident: it has to come back to become a point to work on. */
@@ -36,7 +37,7 @@ const moveList = (numbers: number[]) => `${numbers.slice(0, -1).join(", ")} ${ge
  * Families already computed, per move: Training asks for them for its statistics then for its exercises, and again at
  * each language change. The family depends only on the position and the moves, never modified after the analysis.
  */
-const kindCache = new WeakMap<ReviewMove, DefectKind | null>();
+const kindCache = moveCache<DefectKind | null>("flaw");
 
 /** The positional flaw of this move, if it has one that matters. */
 function defectKind(move: ReviewMove): DefectKind | null {

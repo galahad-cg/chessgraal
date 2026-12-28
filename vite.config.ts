@@ -1,5 +1,6 @@
 import { defineConfig, type Connect, type Plugin } from 'vite';
 import react from '@vitejs/plugin-react';
+import { moveFactsVersion } from './scripts/move-facts-version.ts';
 // Origin isolation: without it, Galahad's voice is synthesised on a single thread, hence much slower.
 // Not `server.headers`: Vite forgets them on its 304s, and the browser then refuses the Stockfish worker it kept in cache without these headers.
 const isolate: Connect.NextHandleFunction = (_request, response, next) => {
@@ -26,7 +27,9 @@ const frenchRedirect: Plugin = {
   configurePreviewServer: (server) => { server.middlewares.use(frenchSlash); },
 };
 
-export default defineConfig({
+export default defineConfig(({ command }) => ({
+  // Production only: in development the code changes under the running app, nothing is kept.
+  define: command === "build" ? { __MOVE_FACTS_VERSION__: JSON.stringify(moveFactsVersion(import.meta.dirname)) } : {},
   plugins: [react(), crossOriginIsolation, frenchRedirect],
   server: { port: 5173 },
   worker: { format: "es" },
@@ -51,4 +54,4 @@ export default defineConfig({
       },
     },
   },
-});
+}));

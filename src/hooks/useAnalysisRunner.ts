@@ -148,6 +148,9 @@ export function useAnalysisRunner({ pgn, depth, setLibrary, setPgn, setResult, s
         createdAt: new Date().toISOString(),
         review: data,
       });
+      // Training works on it right away, so as not to do it all when it is opened after a series.
+      const { id } = libraryGame;
+      import("../lib/trainingWarmup").then(({ warmTraining }) => warmTraining(id)).catch(() => undefined);
 
       setLibrary(loadLibrary());
       if (options.openResult !== false) {

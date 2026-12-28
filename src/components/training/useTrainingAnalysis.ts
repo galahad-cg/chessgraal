@@ -9,6 +9,8 @@ import { flawLabel, flawStats, warmFlawKind } from "../../lib/recurringFlaw";
 import { matchOpening, withRecognizedOpenings, type OpeningTable } from "../../lib/openings";
 import { buildDiagnosis, collectPlayerSamples, playersByGames, computeAccuracyTrend, computeOpeningStats, costliestOpening, costliestTheoryExit, matchesWeakness, openingCostLine, theoryExitLine, weaknessIdsOf, type WeaknessId } from "../../lib/diagnostic";
 import { inputPending } from "../../lib/inputPending";
+import { loadAnalyses } from "../../lib/analysisStore";
+import { restoreMoveFacts, saveMoveFacts } from "../../lib/moveFacts";
 import { useI18n } from "../../hooks/useI18n";
 import { phasesForMoves, type GamePhase } from "../../lib/phases";
 import { buildAnalysisItems, buildLatestItems, dueItems, positionKey, type PracticeStats, type TrainingData } from "../../lib/trainingQueue";
@@ -21,6 +23,8 @@ import { NO_DATA } from "./trainingRefresh";
  */
 export const LAST_STAGE = 13;
 const NO_SAMPLES: never[] = [];
+/** A first calculation interrupted (app closed) resumes from its last save. */
+const SAVE_EVERY_MS = 10_000;
 const NO_KEYS = new Set<string>();
 
 /**
@@ -46,7 +50,7 @@ export function useTrainingAnalysis({ trainingData, stage, followedPlayer, stats
     () => collectPlayerSamples(trainingData.analyses, trainingData.games, trainingPlayer),
     [trainingData, trainingPlayer, followedPlayer],
   );
-  const r2 = ready(2), r3 = ready(3), r4 = ready(4), r5 = ready(5), r6 = ready(6), r8 = ready(8), r10 = ready(10), r11 = ready(11), r12 = ready(12), r13 = ready(13);
+  const r1 = ready(1), r2 = ready(2), r3 = ready(3), r4 = ready(4), r5 = ready(5), r6 = ready(6), r8 = ready(8), r10 = ready(10), r11 = ready(11), r12 = ready(12), r13 = ready(13);
   const accuracyTrend = useMemo(() => computeAccuracyTrend(r2 ? diagnosticSamples : NO_SAMPLES), [r2, diagnosticSamples]);
 
   // The tactical motifs (chess.js on each mistake) weigh several seconds and are only used by the collapsed “Erreurs et thèmes” panel:
@@ -79,11 +83,20 @@ export function useTrainingAnalysis({ trainingData, stage, followedPlayer, stats
     const games = openingSamples.filter((sample) => sample.opening === costlyOpening.opening && sample.color === costlyOpening.color);
     return new Set(games.flatMap((sample) => sample.moves.filter((playerMove) => matchesWeakness("opening", playerMove)).map(({ move }) => positionKey(move))));
   }, [r5, openingSamples, costlyOpening]);
+  // Themes and flaws of the games already worked out in an earlier launch: read before the calculations below, which then skip them.
+  const [factsFor, setFactsFor] = useState<TrainingData | null>(null);
+  useEffect(() => {
+    if (!r1) return;
+    let cancelled = false;
+    void restoreMoveFacts(trainingData.analyses).then(() => { if (!cancelled) setFactsFor(trainingData); });
+    return () => { cancelled = true; };
+  }, [r1, trainingData]);
+  const factsRead = factsFor === trainingData;
   // Position flaws are expensive (each move is replayed; ~2 s per third of a 500-game library on a slow phone): they are computed ahead
   // of time in 25 ms batches that yield control, then `flaws` only reads the cache. `flawsFor` names the samples already warmed.
   const [flawsFor, setFlawsFor] = useState<typeof diagnosticSamples | null>(null);
   useEffect(() => {
-    if (!r6 || flawsFor === diagnosticSamples) return;
+    if (!r6 || !factsRead || flawsFor === diagnosticSamples) return;
     const moves = diagnosticSamples.flatMap((sample) => sample.moves.filter(({ move }) => move.color === sample.color).map(({ move }) => move));
     let index = 0;
     let timer = 0;
@@ -91,18 +104,19 @@ export function useTrainingAnalysis({ trainingData, stage, followedPlayer, stats
       if (inputPending()) { timer = window.setTimeout(run, 100); return; }
       const until = performance.now() + 25;
       while (index < moves.length && performance.now() < until) warmFlawKind(moves[index++]);
+      saveMoveFacts(loadAnalyses, SAVE_EVERY_MS);
       if (index < moves.length) timer = window.setTimeout(run, 4);
       else setFlawsFor(diagnosticSamples);
     };
     timer = window.setTimeout(run, 0);
     return () => window.clearTimeout(timer);
-  }, [r6, flawsFor, diagnosticSamples]);
+  }, [r6, factsRead, flawsFor, diagnosticSamples]);
   const flaws = useMemo(() => flawStats(r8 && flawsFor === diagnosticSamples ? diagnosticSamples : NO_SAMPLES), [r8, flawsFor, diagnosticSamples, language]);
   const diagnosis = useMemo(() => buildDiagnosis(r10 ? diagnosticSamples : NO_SAMPLES, trainingPlayer), [r10, diagnosticSamples, trainingPlayer, followedPlayer, language]);
   const analysisItems = useMemo(() => buildAnalysisItems(r11 ? trainingData : NO_DATA, trainingPlayer), [r11, trainingData, trainingPlayer, followedPlayer]);
   const latestItems = useMemo(() => buildLatestItems(r12 ? analysisItems : [], stats, adaptive), [r12, analysisItems, stats, adaptive]);
   useEffect(() => {
-    if (stage < LAST_STAGE || motifsReady) return;
+    if (stage < LAST_STAGE || !factsRead || motifsReady) return;
     const heads = latestItems.flatMap((item) => (item.move ? [item.move] : []));
     const moves = diagnosticSamples.flatMap((sample) => sample.moves.map(({ move }) => move)).filter(isFault);
     // First the positions of the “Mes erreurs” tab (which waits for this calculation), then the offered motifs of the collapsed panel.
@@ -117,6 +131,7 @@ export function useTrainingAnalysis({ trainingData, stage, followedPlayer, stats
         exerciseThemes(move);
         if (withPunish) punishThemes(move);
       }
+      saveMoveFacts(loadAnalyses, SAVE_EVERY_MS);
       if (index >= heads.length) setErrorsReady(true);
       else setThemesProgress(Math.floor((index * 20) / heads.length) * 5);
       if (index < queue.length) timer = window.setTimeout(run, index < heads.length ? 4 : 20);
@@ -124,7 +139,9 @@ export function useTrainingAnalysis({ trainingData, stage, followedPlayer, stats
     };
     timer = window.setTimeout(run, 0);
     return () => window.clearTimeout(timer);
-  }, [stage, motifsReady, diagnosticSamples, latestItems]);
+  }, [stage, factsRead, motifsReady, diagnosticSamples, latestItems]);
+  // Everything is worked out, or the games changed and the calculations above did the new ones.
+  useEffect(() => { if (motifsReady && factsRead) saveMoveFacts(loadAnalyses); }, [motifsReady, factsRead, flawsFor, trainingData, latestItems]);
   // While the themes are being worked out, the positions already done (their themes are cached) can be shown: the progress is a
   // floor, so the first `floor(heads × progress %)` positions of the queue are certainly computed.
   const themeItems = useMemo(() => {

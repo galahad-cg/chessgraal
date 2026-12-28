@@ -1,5 +1,6 @@
 import { moveExpectedLoss, sideAccuracy } from "./accuracy";
 import { classifyMove, keptMateClassification } from "./exploration";
+import { idbRequest } from "./kvStore";
 import type { ReviewMove, ReviewResult } from "./types";
 import { L } from "./hints/core";
 
@@ -32,56 +33,54 @@ function isValidReview(value: unknown): value is ReviewResult {
 }
 
 /*
- * Analyses (several MB) are stored in IndexedDB, far less limited than localStorage (~5 MB).
- * The API stays synchronous: `initAnalysisStore()` loads the value into memory at startup, writes are propagated.
- * Without IndexedDB (or on failure), we fall back to localStorage as before.
+ * Analyses (several MB) are stored in IndexedDB, far less limited than localStorage (~5 MB), one record per game: saving a game
+ * writes that game alone. The API stays synchronous: `initAnalysisStore()` loads them into memory at startup, writes are propagated.
+ * Without IndexedDB, they are one JSON list in localStorage, under KEY.
  */
-const DB_NAME = "chessgraal";
-const STORE = "kv";
-let idbReady = false;
-let memoryRaw: string | null = null;
+const RECORD = `${KEY}/`;
+/** Every record: “0” is the character after “/”. */
+const allRecords = () => IDBKeyRange.bound(RECORD, `${KEY}0`, false, true);
+/** The analyses, last saved first; null: localStorage is used. */
+let memory: StoredAnalysis[] | null = null;
 
-function openDb(): Promise<IDBDatabase> {
-  return new Promise((resolve, reject) => {
-    const request = indexedDB.open(DB_NAME, 1);
-    request.onupgradeneeded = () => request.result.createObjectStore(STORE);
-    request.onsuccess = () => resolve(request.result);
-    request.onerror = () => reject(request.error);
+/** To call once before the first render: loads the analyses into memory and moves in those kept elsewhere. */
+export async function initAnalysisStore(): Promise<void> {
+  if (memory || typeof indexedDB === "undefined") return;
+  try {
+    const records = await idbRequest("readonly", (store) => store.getAll(allRecords())) as string[];
+    // Older versions kept the whole list under KEY; localStorage holds older data still, or the records IndexedDB refused.
+    const list = await idbRequest("readonly", (store) => store.get(KEY));
+    const local = readLocal();
+    const byGame = new Map(records.flatMap((raw) => parseAnalyses(`[${raw}]`)).map((entry) => [entry.gameId, entry]));
+    const moved = new Map<string, StoredAnalysis>();
+    for (const entry of [list, local].flatMap((raw) => (typeof raw === "string" ? parseAnalyses(raw) : []))) {
+      if ((byGame.get(entry.gameId)?.createdAt ?? "") > entry.createdAt) continue;
+      byGame.set(entry.gameId, entry);
+      moved.set(entry.gameId, entry);
+    }
+    memory = [...byGame.values()].sort((a, b) => (a.createdAt < b.createdAt ? 1 : a.createdAt > b.createdAt ? -1 : 0));
+    if (list === undefined && local === null) return;
+    // One transaction: if it fails, the list stays where it is for the next startup.
+    await putRecords([...moved.values()], (store) => store.delete(KEY));
+    removeLocal();
+  } catch {
+    // Unreadable: localStorage. Read but not moved: memory is complete.
+  }
+}
+
+/** Writes these analyses in one transaction, after what `before` erases. */
+function putRecords(entries: StoredAnalysis[], before: (store: IDBObjectStore) => IDBRequest): Promise<unknown> {
+  return idbRequest("readwrite", (store) => {
+    let request = before(store);
+    for (const entry of entries) request = store.put(toJson(entry), RECORD + entry.gameId);
+    return request;
   });
 }
 
-async function idbRequest(mode: IDBTransactionMode, run: (store: IDBObjectStore) => IDBRequest): Promise<unknown> {
-  const db = await openDb();
-  try {
-    return await new Promise<unknown>((resolve, reject) => {
-      const transaction = db.transaction(STORE, mode);
-      const request = run(transaction.objectStore(STORE));
-      transaction.oncomplete = () => resolve(request.result);
-      transaction.onerror = () => reject(transaction.error);
-      transaction.onabort = () => reject(transaction.error);
-    });
-  } finally {
-    db.close();
-  }
-}
-
-
-/** To call once before the first render: loads the analyses into memory and migrates the old localStorage storage. */
-export async function initAnalysisStore(): Promise<void> {
-  if (idbReady || typeof indexedDB === "undefined") return;
-  try {
-    const stored = await idbRequest("readonly", (store) => store.get(KEY));
-    const legacy = readLocal();
-    // A localStorage copy exists: old data to migrate, or fallback after an IndexedDB write failure (the most recent).
-    if (legacy !== null) {
-      await idbRequest("readwrite", (store) => store.put(legacy, KEY));
-      removeLocal();
-    }
-    memoryRaw = legacy ?? (typeof stored === "string" ? stored : null);
-    idbReady = true;
-  } catch {
-    idbReady = false;
-  }
+/** IndexedDB refused the write (quota, private mode): backup copy in localStorage, picked up at the next startup. */
+function keepInLocal(entry: StoredAnalysis): void {
+  const others = parseAnalyses(readLocal() ?? "[]").filter((other) => other.gameId !== entry.gameId);
+  localStorage.setItem(KEY, joinJson([entry, ...others].map(toJson)));
 }
 
 function readLocal(): string | null {
@@ -89,6 +88,14 @@ function readLocal(): string | null {
     return localStorage.getItem(KEY);
   } catch {
     return null;
+  }
+}
+
+function writeLocal(raw: string): void {
+  try {
+    localStorage.setItem(KEY, raw);
+  } catch {
+    // Quota: the text read no longer matches the cache key and everything is reread.
   }
 }
 
@@ -100,43 +107,31 @@ function removeLocal(): void {
   }
 }
 
-function readRaw(): string | null {
-  return idbReady ? memoryRaw : readLocal();
-}
-
-async function writeRaw(raw: string | null): Promise<void> {
-  if (!idbReady) {
-    if (raw === null) removeLocal();
-    else localStorage.setItem(KEY, raw);
-    return;
-  }
-  memoryRaw = raw;
-  try {
-    await idbRequest("readwrite", (store) => (raw === null ? store.delete(KEY) : store.put(raw, KEY)));
-  } catch (error) {
-    // Write refused (quota, private mode): backup copy in localStorage, picked up at the next startup.
-    if (raw !== null) localStorage.setItem(KEY, raw);
-    else throw error;
-  }
-}
-
 /** Raw content (JSON) of the analyses, for the backup. */
 export function exportRawAnalyses(): string | null {
-  return readRaw();
+  return memory ? joinJson(memory.map(toJson)) : readLocal();
 }
 
-/** Replaces all the analyses with already validated raw content (restore). */
-export function importRawAnalyses(raw: string): Promise<void> {
-  return writeRaw(raw);
+/** Replaces all the analyses with already validated raw content (restore). If the write is refused, the previous ones stay. */
+export async function importRawAnalyses(raw: string): Promise<void> {
+  if (!memory) {
+    localStorage.setItem(KEY, raw);
+    return;
+  }
+  const analyses = [...new Map(parseAnalyses(raw).reverse().map((entry) => [entry.gameId, entry])).values()].reverse();
+  await putRecords(analyses, (store) => { store.delete(KEY); return store.delete(allRecords()); });
+  removeLocal();
+  memory = analyses;
 }
 
-// Last validated reading: the entry may weigh several MB and the library queries it at each render.
+// Last validated reading of localStorage: the entry may weigh several MB and the library queries it at each render.
 let parsedCache: { raw: string; analyses: StoredAnalysis[] } | null = null;
 
 /** Shared list (not to be modified): avoids a copy at each search. */
 function cachedAnalyses(): readonly StoredAnalysis[] {
+  if (memory) return memory;
   try {
-    const raw = readRaw() ?? "[]";
+    const raw = readLocal() ?? "[]";
     if (parsedCache?.raw !== raw) parsedCache = { raw, analyses: parseAnalyses(raw) };
     return parsedCache.analyses;
   } catch {
@@ -209,7 +204,7 @@ function parseAnalyses(raw: string): StoredAnalysis[] {
 }
 
 /**
- * JSON of each cached analysis, computed once: a save now serialises only the new analysis (a series
+ * JSON of each cached analysis, computed once: in localStorage, a save serialises only the new analysis (a series
  * of analyses otherwise reserialised the whole library at each game). Cache objects are never modified, and
  * the `[a,b,…]` assembled this way is exactly what JSON.stringify of the list would give.
  */
@@ -249,13 +244,18 @@ export function saveAnalysis(entry: StoredAnalysis): void {
     (analysis) => analysis.gameId !== entry.gameId,
   );
 
-  // The IndexedDB write goes in the background: memory is up to date right away.
+  // As on rereading.
+  const saved = { ...entry, review: migrateReview(entry.review) };
+  if (memory) {
+    memory = [saved, ...others];
+    // The write goes in the background: memory is up to date right away.
+    idbRequest("readwrite", (store) => store.put(JSON.stringify(entry), RECORD + entry.gameId)).catch(() => keepInLocal(entry)).catch(() => undefined);
+    return;
+  }
   const raw = joinJson([JSON.stringify(entry), ...others.map(toJson)]);
   // The cache follows the write: otherwise the next read would reread and revalidate all the analyses (several MB).
-  // The others come from the cache (already migrated); the new one is too, as on rereading. If the write fails, the text read no longer
-  // matches the cache key and everything is reread.
-  parsedCache = { raw, analyses: [{ ...entry, review: migrateReview(entry.review) }, ...others] };
-  writeRaw(raw).catch(() => undefined);
+  parsedCache = { raw, analyses: [saved, ...others] };
+  writeLocal(raw);
 }
 
 /** Deletes the analyses of the games removed from the library. */
@@ -264,11 +264,20 @@ export function removeAnalyses(gameIds: string[]): void {
   const all = loadAnalyses();
   const kept = all.filter((analysis) => !drop.has(analysis.gameId));
   if (kept.length === all.length) return;
+  if (memory) {
+    memory = kept;
+    // A refused deletion leaves an analysis without a game, removed at the next startup (`pruneOrphanAnalyses`).
+    idbRequest("readwrite", (store) => gameIds.map((id) => store.delete(RECORD + id))[gameIds.length - 1]).catch(() => undefined);
+    return;
+  }
   const raw = joinJson(kept.map(toJson));
   parsedCache = { raw, analyses: kept };
-  writeRaw(raw).catch(() => undefined);
+  writeLocal(raw);
 }
 
-export function clearAnalyses(): Promise<void> {
-  return writeRaw(null).catch(() => undefined);
+export async function clearAnalyses(): Promise<void> {
+  removeLocal();
+  if (!memory) return;
+  memory = [];
+  await idbRequest("readwrite", (store) => { store.delete(KEY); return store.delete(allRecords()); }).catch(() => undefined);
 }

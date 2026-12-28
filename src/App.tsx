@@ -10,7 +10,7 @@ import type { ReviewResult } from "./lib/types";
 import { SAMPLE_PGN } from "./lib/samplePgn";
 import { adoptSamplePlayer } from "./lib/defaultPlayer";
 import { askPersistentStorageOnce, isFirefox } from "./lib/persistentStorage";
-import { loadLibrary, findLibraryGame,importPgnFile, addPgnToLibrary, removeLibraryDuplicates, removeLibraryGames, restoreLibraryGames, clearAllData, type LibraryGame } from "./lib/library";
+import { loadLibrary, findLibraryGame, importPgn, addPgnToLibrary, removeLibraryDuplicates, removeLibraryGames, restoreLibraryGames, clearAllData, type LibraryGame } from "./lib/library";
 import { getAnalysis, hasValidAnalysis, loadAnalyses, removeAnalyses, saveAnalysis, type StoredAnalysis } from "./lib/analysisStore";
 import { useTouchBoardArrows } from "./hooks/useTouchBoardArrows";
 import { useTrainingMount } from "./hooks/useTrainingMount";
@@ -90,7 +90,7 @@ export default function App() {
     return () => window.clearTimeout(timer);
   }, [hasGames, infoToast, t]);
   // Remembered Chess.com / Lichess accounts: their new games arrive on their own in the library.
-  const sync = useGameSync((fetched) => { const added = addPgnToLibrary(fetched); setLibrary(loadLibrary()); return added; });
+  const sync = useGameSync(async (fetched) => { const added = await importPgn(fetched); setLibrary(loadLibrary()); return added; });
   const [trainingBack, setTrainingBack] = useState<{ label: string; go: () => void } | null>(null);
   const [depth, setDepthState] = useState<AnalysisDepth>(loadAnalysisDepth);
   const [result, setResult] = useState<ReviewResult | null>(initial.review);
@@ -311,7 +311,8 @@ export default function App() {
         return;
       }
 
-      const imported = await importPgnFile(content);
+      setProgress({ done: 0, total: 0, label: t("app.importing") });
+      const imported = (await importPgn(content)).length;
 
       setLibrary(loadLibrary());
 
@@ -324,6 +325,7 @@ export default function App() {
             : t("app.importNone"),
       });
     } catch (err) {
+      setProgress({ done: 0, total: 0, label: "" });
       setError(
         err instanceof Error
           ? err.message
@@ -560,7 +562,7 @@ export default function App() {
             error={error}
             onImportFileToLibrary={(file) => void handleImportToLibrary(file)}
             onAddToLibrary={handleAddPgnToLibrary}
-            onAddFetched={(fetched) => { const added = addPgnToLibrary(fetched).length; setLibrary(loadLibrary()); return added; }}
+            onAddFetched={async (fetched) => { const added = (await importPgn(fetched)).length; setLibrary(loadLibrary()); return added; }}
             onOpenLibrary={() => setActiveTab("library")}
             onAnalyze={() => void analyze()}
             onStopAnalysis={stopAnalysis}
