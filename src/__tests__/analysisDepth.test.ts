@@ -15,10 +15,10 @@ describe("analysis depth", () => {
     expect(loadAnalysisDepth()).toBe(17);
   });
 
-  it("proposes 13 to 17 on a touch screen, 15 by default", () => {
+  it("proposes 13 to 20 on a touch screen, 13 by default", () => {
     touch(true);
-    expect(analysisDepths()).toEqual([13, 15, 17]);
-    expect(loadAnalysisDepth()).toBe(15);
+    expect(analysisDepths()).toEqual([13, 15, 17, 20]);
+    expect(loadAnalysisDepth()).toBe(13);
   });
 
   it("keeps a depth still in the list, and replaces a withdrawn one by the default", () => {
@@ -30,8 +30,8 @@ describe("analysis depth", () => {
       expect(loadAnalysisDepth()).toBe(17);
     }
     touch(true);
-    localStorage.setItem(KEY, "20");
-    expect(loadAnalysisDepth()).toBe(15);
+    localStorage.setItem(KEY, "25");
+    expect(loadAnalysisDepth()).toBe(13);
   });
 
   it("names every depth of the list differently", () => {

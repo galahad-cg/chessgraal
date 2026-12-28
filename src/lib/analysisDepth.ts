@@ -4,11 +4,11 @@ const ANALYSIS_DEPTH_KEY = "chessgraal-analysis-depth-v1";
  * 8.2 % at 17, 7.5 % at 20, for 2.4 s, 6.3 s and 20 s per game: 17 is the default, 20 is close to the amount of calculation of a Lichess analysis.
  */
 export const DESKTOP_DEPTHS = [13, 15, 17, 20, 25] as const;
-/** Touch screen (phone): single-threaded Stockfish WASM is much slower and heats the battery, so nothing beyond 17. */
-export const TOUCH_DEPTHS = [13, 15, 17] as const;
+/** Touch screen (phone): single-threaded Stockfish WASM is much slower and heats the battery, so nothing beyond 20. */
+export const TOUCH_DEPTHS = [13, 15, 17, 20] as const;
 export type AnalysisDepth = (typeof DESKTOP_DEPTHS)[number] | (typeof TOUCH_DEPTHS)[number];
 const DEFAULT_DEPTH: AnalysisDepth = 17;
-const TOUCH_DEFAULT_DEPTH: AnalysisDepth = 15;
+const TOUCH_DEFAULT_DEPTH: AnalysisDepth = 13;
 
 /** Depths proposed in the Settings on this device; a stored value outside the list falls back to the default. */
 export function analysisDepths(): readonly AnalysisDepth[] {
