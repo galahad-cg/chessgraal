@@ -54,7 +54,7 @@ function store(): Map<string, EngineEval[]> {
 const countKey = (key: string, n: number) => (n === CANDIDATE_COUNT ? key : `${key}|${n}`);
 
 /**
- * A deeper search of the same position satisfies a shallower request, as for `evaluationCache`: going back from depth 30 to 25 shows the lines at 30 straight away.
+ * A deeper search of the same position satisfies a shallower request, as for `evaluationCache`: going back from depth 25 to 20 shows the lines at 25 straight away.
  * What counts is the depth the lines really reached (the time budget may have cut a search short), never the depth that was asked for.
  */
 function deeperLines(key: string, count: number): EngineEval[] | undefined {
