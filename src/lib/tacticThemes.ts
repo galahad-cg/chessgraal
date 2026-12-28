@@ -4,6 +4,7 @@ import { lbl, localizedFields } from "../i18n/labels";
 import { endgameLesson, missedEndgameLesson } from "./endgameIdea";
 import { endgamePrinciple } from "./endgamePrinciples";
 import { opponentTurnFen, replayLine, solutionThemes } from "./hints";
+import { moveCache } from "./moveFacts";
 import type { ReviewMove } from "./types";
 
 /** Tactical themes that can be recognised in an exercise's solution. */
@@ -164,8 +165,8 @@ export function recurringMotifNote(move: ReviewMove, stats: { faults: number; mi
     : `This motif keeps coming back: it was in ${entry.count} of your ${stats.faults} faults. Looking for it first helps you avoid falling for it again.`;
 }
 
-/** Loaded analyses keep the same objects: the tactic offered is searched only once. */
-const punishCache = new WeakMap<ReviewMove, TacticThemeId[]>();
+/** The tactic offered is searched only once per move. */
+const punishCache = moveCache<TacticThemeId[]>("punish");
 
 /** Tactic that the mistake offered to the opponent: themes of its reply (and the mate it allows). Old analyses have only the first move of the reply. */
 export function punishThemes(move: ReviewMove): TacticThemeId[] {
@@ -194,8 +195,8 @@ export function punishNote(move: ReviewMove): string | null {
   return getActiveLanguage() === "fr" ? `Dans ta partie, l’adversaire pouvait enchaîner : ${labels.join(", ")}.` : `In your game, your opponent could have followed up with: ${labels.join(", ")}.`;
 }
 
-/** Loaded analyses keep the same objects: each position is examined only once. */
-const cache = new WeakMap<ReviewMove, TacticThemeId[]>();
+/** Each position is examined only once. */
+const cache = moveCache<TacticThemeId[]>("themes");
 
 /** Themes of the exercise drawn from `move`: those of the engine's solution, and the mate it announced. */
 export function exerciseThemes(move: ReviewMove): TacticThemeId[] {

@@ -1,5 +1,6 @@
 import { moveExpectedLoss, sideAccuracy } from "./accuracy";
 import { classifyMove, keptMateClassification } from "./exploration";
+import { idbRequest } from "./kvStore";
 import type { ReviewMove, ReviewResult } from "./types";
 import { L } from "./hints/core";
 
@@ -36,35 +37,8 @@ function isValidReview(value: unknown): value is ReviewResult {
  * The API stays synchronous: `initAnalysisStore()` loads the value into memory at startup, writes are propagated.
  * Without IndexedDB (or on failure), we fall back to localStorage as before.
  */
-const DB_NAME = "chessgraal";
-const STORE = "kv";
 let idbReady = false;
 let memoryRaw: string | null = null;
-
-function openDb(): Promise<IDBDatabase> {
-  return new Promise((resolve, reject) => {
-    const request = indexedDB.open(DB_NAME, 1);
-    request.onupgradeneeded = () => request.result.createObjectStore(STORE);
-    request.onsuccess = () => resolve(request.result);
-    request.onerror = () => reject(request.error);
-  });
-}
-
-async function idbRequest(mode: IDBTransactionMode, run: (store: IDBObjectStore) => IDBRequest): Promise<unknown> {
-  const db = await openDb();
-  try {
-    return await new Promise<unknown>((resolve, reject) => {
-      const transaction = db.transaction(STORE, mode);
-      const request = run(transaction.objectStore(STORE));
-      transaction.oncomplete = () => resolve(request.result);
-      transaction.onerror = () => reject(transaction.error);
-      transaction.onabort = () => reject(transaction.error);
-    });
-  } finally {
-    db.close();
-  }
-}
-
 
 /** To call once before the first render: loads the analyses into memory and migrates the old localStorage storage. */
 export async function initAnalysisStore(): Promise<void> {

@@ -1,5 +1,6 @@
 import { Chess } from "chess.js";
 import { clearAnalyses, loadAnalyses, removeAnalyses } from "./analysisStore";
+import { clearMoveFacts } from "./moveFacts";
 import { readStoredJson } from "./storageSafety";
 import { L } from "./hints/core";
 import { plainMoves } from "./pgnMoves";
@@ -214,13 +215,13 @@ const KEPT_ON_RESET = [
 ];
 
 /** Erases everything but the settings. Resolves once the analyses (IndexedDB) are gone too. */
-export function clearAllData(): Promise<void> {
-  const analysesGone = clearAnalyses();
+export async function clearAllData(): Promise<void> {
+  const gone = Promise.all([clearAnalyses(), clearMoveFacts()]);
   for (const key of Object.keys(localStorage)) {
     // The phone voice is one key per language.
     if (key.startsWith("chessgraal-") && !/^chessgraal-native-voice-/.test(key) && !KEPT_ON_RESET.includes(key)) localStorage.removeItem(key);
   }
-  return analysesGone;
+  await gone;
 }
 
 /** `content`: PGN text, or games already split by `splitPgnGames`. */
