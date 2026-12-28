@@ -45,6 +45,7 @@ import PositionCoach, { usePositionCoach, useReferenceEval } from "./PositionCoa
 import { BestMovesArrows, VerdictBadge } from "./review/BoardOverlays";
 import PromotionPicker from "./board/PromotionPicker";
 import { BASE_BOARD_OPTIONS, boardIsMeasurable } from "../lib/boardTheme";
+import SquareKeys from "./board/SquareKeys";
 import { boardPiecesForTheme } from "../lib/boardPieces";
 import { useSettings } from "../hooks/useSettings";
 import { useI18n } from "../hooks/useI18n";
@@ -573,6 +574,7 @@ export default function PositionView({ depth, playBoardSound }: PositionViewProp
           board={
             <>
               <Chessboard />
+              <SquareKeys options={boardOptions} />
               {listedArrows.length > 0 && <BestMovesArrows orientation={orientation} highlightedRank={candidates.hovered} color={ARROW_COLORS[rootSide]} arrows={listedArrows} />}
               {hoverArrow && <BestMovesArrows orientation={orientation} highlightedRank={hoverArrow.rank} color={ARROW_COLORS[rootSide]} arrows={[hoverArrow]} />}
               {showArrows && lineArrow && <BestMovesArrows orientation={orientation} highlightedRank={null} color={ARROW_COLORS[lineArrow.side]} arrows={[{ uci: lineArrow.uci, rank: 0 }]} />}

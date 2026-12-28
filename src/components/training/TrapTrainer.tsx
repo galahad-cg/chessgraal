@@ -3,7 +3,7 @@ import WorkshopHeading from "./WorkshopHeading";
 import { DrillStage } from "./DrillStage";
 import { Play, RotateCcw } from "lucide-react";
 import QueueRowOpen from "./QueueRowOpen";
-import { Chessboard } from "react-chessboard";
+import AccessibleChessboard from "../board/AccessibleChessboard";
 import SideSelector from "./SideSelector";
 import { MoveStripBar, lineStripItems } from "../MoveStrip";
 import CoachSays from "./CoachSays";
@@ -189,7 +189,7 @@ export default function TrapTrainer({ stage = null, busy = false, autoStart = fa
 
   const board = (
     <>
-    <Chessboard
+    <AccessibleChessboard
       options={{
         ...BASE_BOARD_OPTIONS, id: "trap",
         pieces,

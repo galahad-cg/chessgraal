@@ -4,7 +4,7 @@ import { createPortal } from "react-dom";
 import { SessionStrip, SessionStripSlot } from "./SessionStrip";
 import { Chess } from "chess.js";
 import { ArrowRight, Play, RotateCcw, Star } from "lucide-react";
-import { Chessboard } from "react-chessboard";
+import AccessibleChessboard from "../board/AccessibleChessboard";
 import { MoveStripBar, lineStripItems } from "../MoveStrip";
 import CoachSays from "./CoachSays";
 import HintButton from "./HintButton";
@@ -239,7 +239,7 @@ export default function MyTraining({ stage = null, backLabel, onExit, onBack, sc
 
   const board = (
     <>
-      <Chessboard
+      <AccessibleChessboard
         options={{
           ...BASE_BOARD_OPTIONS, id: "drill",
           pieces,

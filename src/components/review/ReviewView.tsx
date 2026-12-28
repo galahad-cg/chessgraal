@@ -3,7 +3,7 @@ import { Play } from "lucide-react";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import type { Dispatch, SetStateAction } from "react";
 import { Chess } from "chess.js";
-import { Chessboard } from "react-chessboard";
+import AccessibleChessboard from "../board/AccessibleChessboard";
 import { useIsMobile } from "../../lib/mobile";
 import { ReviewPlayerProfile } from "../board/ReviewPlayerProfile";
 import { getCapturedPieces } from "../../lib/captured";
@@ -449,7 +449,7 @@ export default function ReviewView({ result, pgn, index, onIndexChange: setIndex
   }, [liveBoardFen]);
   const forkShown = forkArrows !== null;
   const chessboard = useMemo(() => (
-    <Chessboard key={`${stuckPieceKey}-${boardEpoch}`} options={{
+    <AccessibleChessboard key={`${stuckPieceKey}-${boardEpoch}`} options={{
       ...BASE_BOARD_OPTIONS, id: "review",
       pieces,
       position: liveBoardFen,

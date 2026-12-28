@@ -46,6 +46,7 @@ The three boards (Review, Position, Exercise) must stay identical visually and f
 | See all of Galahad's animations | `npm run dev` then `/?galahad` (`components/dev/GalahadGallery`, absent from the build): complete it when a mood or state is added |
 | Board options | `BASE_BOARD_OPTIONS` (`lib/boardTheme`): theme, notation, 180 ms animation, 100 % size |
 | Selection, legal moves, promotion | `useMoveInput({ fen, enabled, onMove })` + `PromotionPicker` (`board/`) |
+| The board itself | `AccessibleChessboard` (`board/`), never a bare `<Chessboard>`: named squares for the keyboard and screen readers (`SquareKeys`) |
 | Square styles | `lastMoveSquareStyles`, `threatSquareStyles`, `interactionSquareStyles`, `mergeSquareStyles` (`lib/lastMove`) |
 | Right click = red square (all boards) | `useSquareAnnotations` + `interactionSquareStyles(annotatedSquares, …)`; cleared by a left click |
 | Drawn arrows (all boards) | react-chessboard on right-click drag; by finger: long press then drag (`useTouchBoardArrows`, installed in `App`); a click clears them |

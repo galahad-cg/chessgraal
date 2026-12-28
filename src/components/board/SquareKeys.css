@@ -1,0 +1,5 @@
+/* Named squares over the board, for the keyboard only: the pointer goes through, nothing shows until a square has the focus. */
+.square-keys { position: absolute; inset: 0; z-index: 5; display: grid; grid-template-rows: repeat(8, 1fr); pointer-events: none; }
+.square-keys > [role="row"] { display: grid; grid-template-columns: repeat(8, 1fr); min-height: 0; }
+.square-keys button { min-width: 0; min-height: 0; margin: 0; padding: 0; border: 0; border-radius: 0; background: transparent; }
+.square-keys button:focus-visible { outline: 3px solid var(--c-acc); outline-offset: -3px; box-shadow: inset 0 0 0 5px var(--c-on-acc); }

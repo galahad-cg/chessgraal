@@ -4,7 +4,7 @@ import { DrillStage } from "./DrillStage";
 import { Chess } from "chess.js";
 import { FastForward, Flag, Play, RotateCcw } from "lucide-react";
 import QueueRowOpen from "./QueueRowOpen";
-import { Chessboard } from "react-chessboard";
+import AccessibleChessboard from "../board/AccessibleChessboard";
 import { MoveStripBar, lineStripItems } from "../MoveStrip";
 import CoachSays from "./CoachSays";
 import { isTypingTarget } from "../../lib/keyboard";
@@ -373,7 +373,7 @@ export default function OpeningLearner({ stage = null, busy = false, focus = nul
 
   const board = (
     <>
-      <Chessboard
+      <AccessibleChessboard
         options={{
           ...BASE_BOARD_OPTIONS, id: "opening",
           pieces,
