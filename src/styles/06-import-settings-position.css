@@ -29,6 +29,15 @@
   .undo-toast { min-width: 280px; gap: 16px; padding: 8px 8px 10px 16px; border-radius: var(--app-radius-lg); font-size: var(--fs-sm); bottom: 20px; }
   .undo-toast-action { min-height: 30px; padding: 0 12px; font-size: var(--fs-sm); }
 }
+/* A phone held sideways: the banners sit at the foot of the right-hand panel, off the board and the main button in the middle. */
+@media (--short-landscape) {
+  .undo-toast, .undo-toast.analysis-dock.is-running { left: auto; right: calc(12px + env(safe-area-inset-right)); bottom: calc(8px + env(safe-area-inset-bottom)); width: max-content; min-width: 0; max-width: 37vw; margin-inline: 0; }
+  .undo-toast.analysis-dock.is-running { width: 37vw; }
+  .undo-toast.analysis-dock { gap: 8px; }
+  /* Two short lines rather than a cut one; in a series the bar and the game's row already tell the percentage. */
+  .analysis-dock:not(.is-running) .analysis-dock-text, .analysis-dock-text.is-series { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; white-space: normal; }
+  .analysis-dock-text.is-series .analysis-dock-sep, .analysis-dock-text.is-series .analysis-dock-versus, .analysis-dock-text.is-series + .analysis-dock-pct { display: none; }
+}
 /* The summary that opens a review on a phone pins “Start” to the bottom: the banners sit above it, never over it. */
 @media (--phone) { :root:has(.review-intro) .undo-toast { bottom: calc(136px + env(safe-area-inset-bottom)); } }
 .back-bar-button.is-noted { color: var(--c-acc); border-color: var(--c-acc); }
