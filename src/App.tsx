@@ -567,6 +567,7 @@ export default function App() {
 
         {activeTab === "results" && result && (
           <Suspense fallback={<ReviewSkeleton />}>
+            <BackTitleSlot.Provider value={mobile ? backTitle : null}>
           <ReviewView
             result={result}
             pgn={pgn}
@@ -582,6 +583,7 @@ export default function App() {
             playBoardSound={playBoardSound}
             gameId={openGameIdRef.current}
           />
+            </BackTitleSlot.Provider>
           </Suspense>
         )}
       </div>

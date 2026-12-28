@@ -52,7 +52,7 @@ import ReviewBoardOverlays from "./ReviewBoardOverlays";
 import ReviewMoveList from "./ReviewMoveList";
 import ReviewNavControls from "./ReviewNavControls";
 import ReviewSummaryBlock from "./ReviewSummaryBlock";
-import { AnalysisProgress, GestureHint, LiveEngineBar } from "./ReviewInspectorParts";
+import { AnalysisProgress, GestureHint, LiveEngineBar, MoveNoteButton } from "./ReviewInspectorParts";
 import { loadSeenTips, markTipSeen, nextTip, type GestureTip } from "../../lib/gestureTips";
 import { useForkIllustration } from "./useForkIllustration";
 import { useMoveStripScroll } from "./useMoveStripScroll";
@@ -551,6 +551,7 @@ export default function ReviewView({ result, pgn, index, onIndexChange: setIndex
             {!mobile && <div className="review-inspector-bar">
               <InspectorTabs label={tr("rv.infoTabs")} value={inspectorTab} onChange={setInspectorTab} tabs={[{ id: "coup", label: tr("rv.tabMove") }, { id: "bilan", label: tr("nav.summary") }]} />
             </div>}
+            {mobile && !guessMasked && gameId && <MoveNoteButton label={noteLabel} noted={noted.has(index)} onOpen={() => { setNoteSheet(true); dismissTip("note"); }} />}
             {busy && <AnalysisProgress progress={analysisProgress} onStop={onStopAnalysis} />}
             {analysisError && <p className="review-inspector-error" role="alert">{analysisError}</p>}
             {!mobile && noteDialogPly !== null && <MoveNoteDialog gameId={gameId} ply={noteDialogPly} label={noteDialogPly ? noteLabel : L("Ma note sur la partie", "My note on this game")} onClose={() => setNoteDialogPly(null)} />}

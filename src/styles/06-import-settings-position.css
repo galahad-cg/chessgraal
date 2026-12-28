@@ -29,6 +29,9 @@
   .undo-toast { min-width: 280px; gap: 16px; padding: 8px 8px 10px 16px; border-radius: var(--app-radius-lg); font-size: var(--fs-sm); bottom: 20px; }
   .undo-toast-action { min-height: 30px; padding: 0 12px; font-size: var(--fs-sm); }
 }
+/* The summary that opens a review on a phone pins “Start” to the bottom: the banners sit above it, never over it. */
+@media (--phone) { :root:has(.review-intro) .undo-toast { bottom: calc(136px + env(safe-area-inset-bottom)); } }
+.back-bar-button.is-noted { color: var(--c-acc); border-color: var(--c-acc); }
 .confirm-backdrop { position: fixed; inset: 0; z-index: 100; display: grid; place-items: center; padding: 16px; background: rgba(0, 0, 0, .55); backdrop-filter: blur(2px); }
 .confirm-dialog { width: min(440px, 100%); padding: 22px; border: 1px solid var(--app-border); border-radius: var(--app-radius-lg); background: var(--app-surface-2); color: var(--app-text); box-shadow: 0 24px 60px rgba(0, 0, 0, .5); }
 .confirm-dialog h3 { margin: 0 0 10px; font-size: var(--fs-xl); font-weight: 800; }
