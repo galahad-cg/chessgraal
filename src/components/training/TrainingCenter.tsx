@@ -745,7 +745,7 @@ function TrainingCenter({ active = true, sessionRequest = null, onOpenGame, onBa
         <p>{t("training.replaceBody", { count: leftIn(pendingStart.slot) })}</p>
       </ConfirmDialog>
     )}
-    <main className="training-workspace">
+    <div className="training-workspace">
       {activeMove
         ? <ExercisePanel
           visible={active}
@@ -789,7 +789,7 @@ function TrainingCenter({ active = true, sessionRequest = null, onOpenGame, onBa
             />
           </section>
         </section>}
-    </main>
+    </div>
     {sessionFinished && !activeMove && <SessionSummaryDialog record={sessionFinished} daily={dailyResult} closeX={!dailyResult} onClose={() => setSessionFinished(null)}>
       {dailyResult ? <div className="training-home-actions"><button type="button" className="primary-button" onClick={() => setSessionFinished(null)}><X size={16} aria-hidden="true" />{L("Fermer", "Close")}</button></div> : <>
         {!sessionBank && <p className="training-daily-line" role="status">{dailyGoalLine(dayPositions, streak)}</p>}

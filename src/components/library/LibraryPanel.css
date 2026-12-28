@@ -88,7 +88,7 @@
 .library-filters-field { display: grid; gap: 4px; }
 .library-filters-field > span { color: var(--c-text2); font-size: var(--fs-s); font-weight: 700; }
 .library-filters-field .select-field { width: 100%; }
-.library-player-hint { flex: 0 0 100%; justify-self: start; width: fit-content; padding: 0; border: 0; background: none; color: var(--c-acc); font: inherit; font-size: var(--fs-s); font-weight: 600; text-align: left; text-decoration: underline; cursor: pointer; order: 1; }
+.library-player-hint { flex: 0 0 100%; justify-self: start; width: fit-content; min-height: 24px; padding: 0; border: 0; background: none; color: var(--c-acc-text); font: inherit; font-size: var(--fs-s); font-weight: 600; text-align: left; text-decoration: underline; cursor: pointer; order: 1; }
 .library-player-hint:hover { color: var(--c-text); }
 
 /* Analysis bar: appears only when something is selected or in progress. */

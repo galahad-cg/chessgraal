@@ -392,6 +392,11 @@ export default function App() {
     window.location.reload();
   }
 
+  // Each screen is named in the browser tab and, for screen readers, by a heading; the home screen keeps the app's title.
+  const screenName = t(settingsOpen ? "nav.settings" : ({ library: "nav.library", training: "nav.training", position: "nav.position", results: "nav.review", import: "import.title", settings: "nav.settings" } as const)[activeTab]);
+  const atHome = activeTab === "library" && !settingsOpen;
+  useEffect(() => { document.title = atHome ? t("app.tabTitle") : `${screenName} · Chessgraal`; }, [atHome, screenName, t]);
+
   // Stable callbacks: Training (memoised, kept mounted) does not re-render on every move of the Review.
   const trainingOpenRef = useRef<(gameId: string, ply?: number) => void>(() => undefined);
   useEffect(() => {
@@ -413,6 +418,8 @@ export default function App() {
     <main className="app-shell">
       <button type="button" className="skip-link" onClick={() => document.getElementById("app-view")?.focus()}>{t("nav.skip")}</button>
       <h1 className="sr-only">Chessgraal</h1>
+      {/* The other screens have their own visible heading. */}
+      {(activeTab === "results" || activeTab === "position") && <h2 className="sr-only">{screenName}</h2>}
       {pendingSeries && (
         <BulkAnalysisConfirm games={pendingSeries} depth={depth} onCancel={() => setPendingSeries(null)} onConfirm={() => { const games = pendingSeries; setPendingSeries(null); void analyzeSelectedGames(games); }} />
       )}
