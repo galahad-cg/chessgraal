@@ -179,21 +179,6 @@ export function pickPuzzles(
   return [...toReview, ...fresh, ...filler];
 }
 
-/** Clean success rate per theme over the recent log, from the weakest to the strongest (at least `minimum` puzzles). */
-export function themeResults(log: PuzzleLogEntry[], minimum = 3): { theme: TacticThemeId; played: number; rate: number }[] {
-  const byTheme = new Map<TacticThemeId, { played: number; solved: number }>();
-  for (const entry of log) {
-    const stat = byTheme.get(entry.theme) ?? { played: 0, solved: 0 };
-    stat.played += 1;
-    stat.solved += entry.ok ? 1 : 0;
-    byTheme.set(entry.theme, stat);
-  }
-  return [...byTheme.entries()]
-    .filter(([, stat]) => stat.played >= minimum)
-    .map(([theme, stat]) => ({ theme, played: stat.played, rate: stat.solved / stat.played }))
-    .sort((a, b) => a.rate - b.rate);
-}
-
 /* ------------------------------------------------------------------ stockage */
 
 /** Rereads the saved state; anything that does not have the right format is ignored (we do not guess). */

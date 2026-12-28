@@ -376,6 +376,12 @@ body.arrow-dragging [data-piece][style*="grabbing"] { opacity: 0 !important; }
 .mastery-heading span { color:var(--app-muted); font-size: var(--fs-s); }
 .mastery-heading p span { margin-top:3px; text-wrap:balance; }
 .mastery-metal { flex:none; }
+/* Suggested theme of the day: the same row, in the accent colour until it is done. */
+.theme-of-day { border-color:var(--c-acc-line); }
+.theme-of-day[data-done] { border-color:var(--app-border); }
+.training-queue-item .theme-of-day-eyebrow { margin:0 0 2px; color:var(--c-acc-text); font-weight:600; }
+.theme-of-day-done svg { display:block; margin:0 auto 2px; color:var(--app-green-text); }
+.theme-row-level.theme-of-day-done { text-align:center; }
 .theme-row-level { flex:none; min-width:52px; margin:0; text-align:right; }
 .training-queue-item .theme-row-level strong { font-size: var(--fs-m); font-variant-numeric:tabular-nums; }
 .training-queue-item .theme-row-level span { margin-top:0; }
