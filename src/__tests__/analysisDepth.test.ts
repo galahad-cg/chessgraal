@@ -15,9 +15,9 @@ describe("analysis depth", () => {
     expect(loadAnalysisDepth()).toBe(17);
   });
 
-  it("proposes 13 to 17 on a touch screen, 13 by default", () => {
+  it("proposes 13 to 20 on a touch screen, 13 by default", () => {
     touch(true);
-    expect(analysisDepths()).toEqual([13, 15, 17]);
+    expect(analysisDepths()).toEqual([13, 15, 17, 20]);
     expect(loadAnalysisDepth()).toBe(13);
   });
 
@@ -30,7 +30,7 @@ describe("analysis depth", () => {
       expect(loadAnalysisDepth()).toBe(17);
     }
     touch(true);
-    localStorage.setItem(KEY, "20");
+    localStorage.setItem(KEY, "25");
     expect(loadAnalysisDepth()).toBe(13);
   });
 
