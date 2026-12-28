@@ -64,8 +64,7 @@
 @media (prefers-reduced-motion: reduce) { .library-sync-button .is-pulsing { animation: none; } }
 
 .library-menu { position: relative; }
-.library-menu-trigger { display: grid; place-items: center; width: 38px; height: 38px; border: 1px solid var(--c-line); border-radius: var(--app-radius-md); background: transparent; color: var(--c-mut); cursor: pointer; }
-.library-menu-trigger:hover { color: var(--c-text); border-color: var(--c-acc-line); }
+.library-menu-trigger { display: grid; place-items: center; width: 38px; height: 38px; cursor: pointer; }
 
 /* Filters: a single row. */
 .library-toolbar { display: flex; flex-shrink: 0; flex-wrap: wrap; align-items: center; gap: 8px; padding-bottom: 12px; }

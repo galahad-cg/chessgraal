@@ -377,7 +377,7 @@ export default function LibraryPanel({
             </button>
           )}
           {(onRemoveDuplicates || onResetAll || (onSync && sync.available)) && (
-            <PopupMenu className="library-menu" triggerClassName="library-menu-trigger" icon={<MoreHorizontal size={18} aria-hidden="true" />} label={t("library.manage")} title={t("library.manage")} role="menu">{(closeMenu) => <>
+            <PopupMenu className="library-menu" triggerClassName="library-menu-trigger menu-more" icon={<MoreHorizontal size={18} aria-hidden="true" />} label={t("library.manage")} title={t("library.manage")} role="menu">{(closeMenu) => <>
               {onSync && sync.available && (["chesscom", "lichess"] as const).map((site) => (
                 <button key={site} type="button" role="menuitem" className="popup-menu-item" disabled={syncing} title={sync.hintOf(site)} onClick={() => { closeMenu(); sync.run(site); }}><CloudDownload size={16} aria-hidden="true" />{t("library.syncFrom", { site: SITE_LABEL[site] })}</button>
               ))}
