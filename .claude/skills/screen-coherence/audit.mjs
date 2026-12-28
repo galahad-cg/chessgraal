@@ -142,7 +142,7 @@ async function run(label, viewport) {
       // A button partly scrolled out of its list or move strip is not covered.
       const clipped = (x, b) => { for (let p = x.parentElement; p; p = p.parentElement) { const s = getComputedStyle(p); if (s.overflowX === "visible" && s.overflowY === "visible") continue; const c = p.getBoundingClientRect(); if (b.left < c.left - 1 || b.right > c.right + 1 || b.top < c.top - 1 || b.bottom > c.bottom + 1) return true; } return false; };
       for (const x of document.querySelectorAll("button:not(:disabled)")) {
-        if (!shown(x) || x.closest(".react-chessboard, [id*=chessboard]")) continue;
+        if (!shown(x) || x.closest(".react-chessboard, [id*=chessboard], .square-keys")) continue; // .square-keys: keyboard and screen reader only, never hit by a pointer
         const b = x.getBoundingClientRect();
         if (clipped(x, b)) continue;
         const cx = b.x + b.width / 2, cy = b.y + b.height / 2;
@@ -157,7 +157,7 @@ async function run(label, viewport) {
       }
       // A button's icon and label stay inside it: a squeezed button lets them spill over its edges.
       for (const x of document.querySelectorAll("button")) {
-        if (!shown(x) || x.closest(".react-chessboard, [id*=chessboard]")) continue;
+        if (!shown(x) || x.closest(".react-chessboard, [id*=chessboard], .square-keys")) continue; // .square-keys: keyboard and screen reader only, never hit by a pointer
         const b = x.getBoundingClientRect();
         const parts = [];
         const walk = (node, left, right) => {
