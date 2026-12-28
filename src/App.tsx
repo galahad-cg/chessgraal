@@ -392,6 +392,11 @@ export default function App() {
     window.location.reload();
   }
 
+  // Each screen is named in the browser tab and, for screen readers, by a heading; the home screen keeps the app's title.
+  const screenName = t(settingsOpen ? "nav.settings" : ({ library: "nav.library", training: "nav.training", position: "nav.position", results: "nav.review", import: "import.title", settings: "nav.settings" } as const)[activeTab]);
+  const atHome = activeTab === "library" && !settingsOpen;
+  useEffect(() => { document.title = atHome ? t("app.tabTitle") : `${screenName} · Chessgraal`; }, [atHome, screenName, t]);
+
   // Stable callbacks: Training (memoised, kept mounted) does not re-render on every move of the Review.
   const trainingOpenRef = useRef<(gameId: string, ply?: number) => void>(() => undefined);
   useEffect(() => {
@@ -402,6 +407,9 @@ export default function App() {
   });
   const openGameFromTraining = useCallback((gameId: string, ply?: number) => trainingOpenRef.current(gameId, ply), []);
   const openImportFromTraining = useCallback(() => setActiveTab("import"), []);
+  const trainingAnalyzeRef = useRef<(games: LibraryGame[]) => void>(() => undefined);
+  useEffect(() => { trainingAnalyzeRef.current = (games) => void analyzeSelectedGames(games); });
+  const analyzeFromTraining = useCallback((games: LibraryGame[]) => trainingAnalyzeRef.current(games), []);
   // “Explore” in a workshop: the Position view opens on the displayed position, free to play and analyse.
   const openPositionFromTraining = useCallback((fen: string, flipped: boolean, past: string[]) => { openPositionSession(fen, flipped, past); setActiveTab("position"); }, []);
 
@@ -410,6 +418,8 @@ export default function App() {
     <main className="app-shell">
       <button type="button" className="skip-link" onClick={() => document.getElementById("app-view")?.focus()}>{t("nav.skip")}</button>
       <h1 className="sr-only">Chessgraal</h1>
+      {/* The other screens have their own visible heading. */}
+      {(activeTab === "results" || activeTab === "position") && <h2 className="sr-only">{screenName}</h2>}
       {pendingSeries && (
         <BulkAnalysisConfirm games={pendingSeries} depth={depth} onCancel={() => setPendingSeries(null)} onConfirm={() => { const games = pendingSeries; setPendingSeries(null); void analyzeSelectedGames(games); }} />
       )}
@@ -507,6 +517,8 @@ export default function App() {
                   sessionRequest={sessionRequest}
                   onBackChange={setTrainingBack}
                   onImport={openImportFromTraining}
+                  onAnalyzeGames={analyzeFromTraining}
+                  analysisBusy={busy || bulkAnalysis !== null}
                   onOpenPosition={openPositionFromTraining}
                   onOpenGame={openGameFromTraining}
                 />
@@ -562,6 +574,7 @@ export default function App() {
 
         {activeTab === "results" && result && (
           <Suspense fallback={<ReviewSkeleton />}>
+            <BackTitleSlot.Provider value={mobile ? backTitle : null}>
           <ReviewView
             result={result}
             pgn={pgn}
@@ -577,6 +590,7 @@ export default function App() {
             playBoardSound={playBoardSound}
             gameId={openGameIdRef.current}
           />
+            </BackTitleSlot.Provider>
           </Suspense>
         )}
       </div>

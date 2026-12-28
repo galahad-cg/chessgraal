@@ -23,6 +23,7 @@ export const BACKUP_KEYS = [
   "chessgraal-repertoire-v1",
   "chessgraal-calc-v1",
   "chessgraal-traps-v1",
+  "chessgraal-mastery-v1",
   "chessgraal-opening-study-v1",
   "chessgraal-opening-vary-v1",
   "chessgraal-favorites-v1",

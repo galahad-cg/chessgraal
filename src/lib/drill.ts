@@ -110,7 +110,7 @@ export function drillItems(favorites: Favorites, families: readonly BookFamily[]
 }
 
 /** The trap was played flawlessly last time (or at least once, for older entries). */
-const trapKnown = (trap: Trap, progress: TrapProgress): boolean => {
+export const trapKnown = (trap: Trap, progress: TrapProgress): boolean => {
   const entry = progress[trap.id];
   return Boolean(entry && (entry.lastClean ?? entry.clean > 0));
 };

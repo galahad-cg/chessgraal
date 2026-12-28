@@ -5,12 +5,18 @@ import { applyUci } from "../../lib/exerciseSequence";
 import { solutionExplanation } from "../../lib/hints";
 import { L } from "../../lib/hints/core";
 import type { PuzzleState } from "../../lib/puzzles";
+import { TACTIC_THEMES } from "../../lib/tacticThemes";
+import { medalName } from "../../lib/themeRatings";
 import type { EngineEval, ReviewMove } from "../../lib/types";
 import { acceptableSentence, reasonTail, solutionSentence } from "./exerciseHelpers";
 
-/** Change in the rating after a problem, following the message (empty if nothing was recorded). */
-export function puzzleRatingDelta(after: PuzzleState | null, before: number): string {
-  return after ? ` ${L("Classement", "Rating")} ${after.rating} (${after.rating >= before ? "+" : "−"}${Math.abs(after.rating - before)}).` : "";
+/** Change in the rating after a problem, and the theme's medal when this one earned it, following the message (empty if nothing was recorded). */
+export function puzzleRatingDelta(after: PuzzleState | null, before: PuzzleState): string {
+  if (!after) return "";
+  const theme = after.log[0]?.theme;
+  const medal = theme && after.themes[theme]?.medal;
+  const won = medal && medal !== before.themes[theme]?.medal ? ` ${L("Nouvelle médaille", "New medal")} · ${TACTIC_THEMES.find(({ id }) => id === theme)?.label}${L(" : ", ": ")}${medalName(medal).toLowerCase()}.` : "";
+  return ` ${L("Classement", "Rating")} ${after.rating} (${after.rating >= before.rating ? "+" : "−"}${Math.abs(after.rating - before.rating)}).${won}`;
 }
 
 /** The best move was found: it is said as it is, without an interjection (“Bien vu”, “Oui”…) that would only lengthen the bubble. */

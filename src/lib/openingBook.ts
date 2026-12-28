@@ -279,6 +279,11 @@ export function studyStatus(study: OpeningStudy, id: string, now: number): Study
   return isDue(entry, now) || entry.streak < 2 ? "due" : "solid";
 }
 
+/** Openings learned: played through twice in a row on one side, whatever the variation. */
+export function learnedOpenings(study: OpeningStudy): number {
+  return new Set(Object.entries(study).filter(([, entry]) => entry.streak >= 2).map(([id]) => id.split("|").slice(0, 2).join("|"))).size;
+}
+
 /** Openings already worked on whose review is due, the most overdue first. */
 export function dueStudies(study: OpeningStudy, now: number): string[] {
   return Object.entries(study)

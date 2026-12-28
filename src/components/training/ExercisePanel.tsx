@@ -11,7 +11,7 @@ import { useMateReaction } from "../../hooks/useMateReaction";
 import { L } from "../../lib/hints/core";
 import { useIsMobile, useTouchGestures } from "../../lib/mobile";
 import type { ReactNode } from "react";
-import { Chessboard } from "react-chessboard";
+import AccessibleChessboard from "../board/AccessibleChessboard";
 import { BASE_BOARD_OPTIONS, boardIsMeasurable, canDragSideToMove } from "../../lib/boardTheme";
 import { useSettings } from "../../hooks/useSettings";
 import { hintSquareStyles, interactionSquareStyles, lastMoveFromFen, lastMoveSquareStyles, mergeSquareStyles } from "../../lib/lastMove";
@@ -399,8 +399,10 @@ export default function ExercisePanel({
             />
           }
           board={<>
-          <Chessboard
+          <AccessibleChessboard
             key={`${stuckPieceKey}-${boardKey}`}
+            // Arrows to draw: the keyboard enters them as moves, two squares.
+            onKeySquare={candidates.asking ? candidates.input.handleSquareClick : asksQuestion ? askInput.handleSquareClick : undefined}
             options={{
               ...BASE_BOARD_OPTIONS, id: "exercise",
               pieces,

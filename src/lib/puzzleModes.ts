@@ -22,7 +22,7 @@ export type DailyState = { version: 1; day: string; id: string; done: string[] }
 export type DailyStatus = "todo" | "solved" | "failed";
 
 /** Stable fingerprint of a text (FNV-1a): the same day gives the same draw. */
-function hash(text: string): number {
+export function hash(text: string): number {
   let value = 0x811c9dc5;
   for (let index = 0; index < text.length; index += 1) value = Math.imul(value ^ text.charCodeAt(index), 0x01000193);
   return value >>> 0;

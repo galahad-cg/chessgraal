@@ -1,18 +1,33 @@
 import type { CSSProperties } from "react";
-import { DAILY_GOAL, WEEKLY_GOAL, dayKey, type WeekDay } from "../../lib/dailyGoal";
+import { ChevronRight } from "lucide-react";
+import { DAILY_GOAL, dayKey, type WeekDay } from "../../lib/dailyGoal";
 import { L } from "../../lib/hints/core";
+import { cupFor, cupName, nextCup, reachedDays, type PastWeek } from "../../lib/weekCups";
+import WeekCup from "./WeekCup";
 
-const weekdayName = (date: Date) => new Intl.DateTimeFormat(L("fr-FR", "en-GB"), { weekday: "long" }).format(date);
+const locale = () => L("fr-FR", "en-GB");
+const weekdayName = (date: Date) => new Intl.DateTimeFormat(locale(), { weekday: "long" }).format(date);
 
 const dayState = (day: WeekDay) => day.positions >= DAILY_GOAL ? L("objectif atteint", "goal reached") : day.positions ? `${day.positions} / ${DAILY_GOAL} ${L("exercices", "exercises")}` : L("aucun exercice", "no exercise");
 
-/** The hub's heading on a large screen: the week in discs, the streak as the title, what is left today. */
-export function StreakHeading({ week, dayPositions, streak }: { week: WeekDay[]; dayPositions: number; streak: number }) {
-  const today = dayKey(new Date());
+/** What is left today. */
+function todayLine(dayPositions: number): string {
   const left = DAILY_GOAL - dayPositions;
-  const weekPositions = week.reduce((sum, day) => sum + day.positions, 0);
-  const todayLine = left <= 0 ? L("Objectif du jour atteint, bravo", "Today’s goal reached, well done") : L(`Encore ${left} exercice(s) aujourd’hui`, `${left} more exercise(s) today`);
+  if (left > 0) return L(`Encore ${left} exercice(s) aujourd’hui`, `${left} more exercise(s) today`);
+  return L("Objectif du jour atteint", "Today’s goal reached");
+}
+
+/** The hub's heading on a large screen: this week's cup with the next one faded beside it, the days in discs, what is left today. */
+export function StreakHeading({ week, dayPositions }: { week: WeekDay[]; dayPositions: number }) {
+  const today = dayKey(new Date());
+  const cup = cupFor(reachedDays(week));
+  const next = nextCup(week);
   return <div className="training-streak">
+    <h2 className="sr-only">{`${L("Semaine en cours : ", "This week: ")}${cup ? cupName(cup) : L("pas encore de coupe", "no cup yet")}${next ? `${L(". Prochaine : ", ". Next: ")}${cupName(next)}` : ""}`}</h2>
+    <div className="training-streak-cups">
+      <WeekCup cup={cup ?? "plastic"} won={cup !== null} engraved />
+      {next && <div className="training-streak-next"><ChevronRight size={30} aria-hidden="true" /><WeekCup cup={next} won /></div>}
+    </div>
     <ol className="training-streak-days" aria-label={L("Semaine", "Week")}>
       {week.map((day, index) => {
         const key = dayKey(day.date);
@@ -24,14 +39,30 @@ export function StreakHeading({ week, dayPositions, streak }: { week: WeekDay[];
         </li>;
       })}
     </ol>
-    <h2 className="training-streak-title">{streak > 1 ? L(`${streak} jours d’affilée`, `${streak} days in a row`) : streak ? L("Série lancée", "Streak started") : L("Lance ta série", "Start your streak")}</h2>
-    <p className="training-streak-line" role="status"><span>{todayLine}</span><span>{weekPositions} / {WEEKLY_GOAL} {L("cette semaine", "this week")}</span></p>
+    <p className="training-streak-line" role="status">{todayLine(dayPositions)}</p>
+  </div>;
+}
+
+/** The cups of the past weeks, standing on a shelf; nothing before the first one is won. */
+export function CupShelf({ weeks }: { weeks: PastWeek[] }) {
+  if (!weeks.some((week) => cupFor(week.days))) return null;
+  const monday = new Intl.DateTimeFormat(locale(), { day: "numeric", month: "long" });
+  return <div className="week-shelf">
+    <ol aria-labelledby="week-shelf-label">
+      {weeks.map((week) => {
+        const cup = cupFor(week.days);
+        const label = `${L("Semaine du", "Week of")} ${monday.format(week.monday)}${L(" : ", ": ")}${cup ? `${cupName(cup)}, ` : ""}${L(`objectif atteint ${week.days} jour(s) sur 7`, `goal reached ${week.days} day(s) out of 7`)}`;
+        return <li key={dayKey(week.monday)} title={label}><WeekCup cup={cup ?? "plastic"} won={cup !== null} /><span className="sr-only">{label}</span></li>;
+      })}
+    </ol>
+    <p id="week-shelf-label">{L(`${weeks.length} dernières semaines`, `Last ${weeks.length} weeks`)}</p>
   </div>;
 }
 
 /** The same week in a card, for the phone's Progress tab: one design on every screen. */
-export default function WeekCard({ week, dayPositions, streak }: { week: WeekDay[]; dayPositions: number; streak: number }) {
+export default function WeekCard({ week, dayPositions, weeks }: { week: WeekDay[]; dayPositions: number; weeks: PastWeek[] }) {
   return <section className="training-progress-card training-week-card" aria-label={L("Semaine", "Week")}>
-    <StreakHeading week={week} dayPositions={dayPositions} streak={streak} />
+    <StreakHeading week={week} dayPositions={dayPositions} />
+    <CupShelf weeks={weeks} />
   </section>;
 }

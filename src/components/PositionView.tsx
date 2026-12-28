@@ -45,6 +45,7 @@ import PositionCoach, { usePositionCoach, useReferenceEval } from "./PositionCoa
 import { BestMovesArrows, VerdictBadge } from "./review/BoardOverlays";
 import PromotionPicker from "./board/PromotionPicker";
 import { BASE_BOARD_OPTIONS, boardIsMeasurable } from "../lib/boardTheme";
+import SquareKeys from "./board/SquareKeys";
 import { boardPiecesForTheme } from "../lib/boardPieces";
 import { useSettings } from "../hooks/useSettings";
 import { useI18n } from "../hooks/useI18n";
@@ -456,7 +457,7 @@ export default function PositionView({ depth, playBoardSound }: PositionViewProp
   };
 
   /** Menu of the play bar (analysis, Galahad, Restart, Starting position, Flip), the same under “Previous / Next” and under the variation navigation. */
-  const menu = <PopupMenu className="position-menu" triggerClassName="position-icon-button" icon={<MoreHorizontal size={18} aria-hidden="true" />} label="Menu" title={t("position.menuTitle")}>{(closeMenu) => <>
+  const menu = <PopupMenu className="position-menu" triggerClassName="position-icon-button menu-more" icon={<MoreHorizontal size={18} aria-hidden="true" />} label="Menu" title={t("position.menuTitle")}>{(closeMenu) => <>
     <label className="popup-menu-item">
       <input type="checkbox" className="switch" checked={analysisOn} onChange={(event) => setAnalysing(event.target.checked)} />
       {t("position.analysis")}
@@ -529,7 +530,7 @@ export default function PositionView({ depth, playBoardSound }: PositionViewProp
     </button>
   );
   const editMenu = (
-    <PopupMenu className="position-menu" triggerClassName="position-icon-button" icon={<MoreHorizontal size={18} aria-hidden="true" />} label="Menu" title={t("position.actionsTitle")}>{(closeMenu) => <>
+    <PopupMenu className="position-menu" triggerClassName="position-icon-button menu-more" icon={<MoreHorizontal size={18} aria-hidden="true" />} label="Menu" title={t("position.actionsTitle")}>{(closeMenu) => <>
       <label className="popup-menu-item">
         <input type="checkbox" className="switch" checked={current.turn === "b"} onChange={(event) => update({ ...current, turn: event.target.checked ? "b" : "w" })} />
         {t("position.blackToMove")}
@@ -573,6 +574,7 @@ export default function PositionView({ depth, playBoardSound }: PositionViewProp
           board={
             <>
               <Chessboard />
+              <SquareKeys options={boardOptions} />
               {listedArrows.length > 0 && <BestMovesArrows orientation={orientation} highlightedRank={candidates.hovered} color={ARROW_COLORS[rootSide]} arrows={listedArrows} />}
               {hoverArrow && <BestMovesArrows orientation={orientation} highlightedRank={hoverArrow.rank} color={ARROW_COLORS[rootSide]} arrows={[hoverArrow]} />}
               {showArrows && lineArrow && <BestMovesArrows orientation={orientation} highlightedRank={null} color={ARROW_COLORS[lineArrow.side]} arrows={[{ uci: lineArrow.uci, rank: 0 }]} />}

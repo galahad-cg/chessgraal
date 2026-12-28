@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { avoidOverlaps, spreadOffsets } from "./BoardOverlays";
+import { avoidOverlaps, labelShifts, spreadOffsets } from "./BoardOverlays";
 
 describe("spreadOffsets", () => {
   it("écarte de part et d'autre deux flèches parties de la même case dans la même direction", () => {
@@ -51,5 +51,18 @@ describe("avoidOverlaps", () => {
     expect(avoidOverlaps(["f3b3", "b1b2"]).offsets.size).toBe(0);
     expect(avoidOverlaps(["e7e6", "e7e5"]).offsets.size).toBe(0);
     expect(avoidOverlaps(["d4d7", "g8f6"]).bend.size).toBe(0);
+  });
+});
+
+describe("labelShifts", () => {
+  it("steps the second letter back only a little when two arrows aim at the same square from different sides", () => {
+    const [first, second] = labelShifts([{ uci: "c4d5" }, { uci: "c3d5" }], 1);
+    expect(first).toBe(0);
+    expect(second).toBeGreaterThan(0);
+    expect(second).toBeLessThanOrEqual(0.25);
+  });
+
+  it("leaves letters in place when their arrows do not meet", () => {
+    expect(labelShifts([{ uci: "c4d5" }, { uci: "g8f6" }], 1)).toEqual([0, 0]);
   });
 });

@@ -3,7 +3,7 @@ import { Play } from "lucide-react";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import type { Dispatch, SetStateAction } from "react";
 import { Chess } from "chess.js";
-import { Chessboard } from "react-chessboard";
+import AccessibleChessboard from "../board/AccessibleChessboard";
 import { useIsMobile } from "../../lib/mobile";
 import { ReviewPlayerProfile } from "../board/ReviewPlayerProfile";
 import { getCapturedPieces } from "../../lib/captured";
@@ -52,7 +52,7 @@ import ReviewBoardOverlays from "./ReviewBoardOverlays";
 import ReviewMoveList from "./ReviewMoveList";
 import ReviewNavControls from "./ReviewNavControls";
 import ReviewSummaryBlock from "./ReviewSummaryBlock";
-import { AnalysisProgress, GestureHint, LiveEngineBar } from "./ReviewInspectorParts";
+import { AnalysisProgress, GestureHint, LiveEngineBar, MoveNoteButton } from "./ReviewInspectorParts";
 import { loadSeenTips, markTipSeen, nextTip, type GestureTip } from "../../lib/gestureTips";
 import { useForkIllustration } from "./useForkIllustration";
 import { useMoveStripScroll } from "./useMoveStripScroll";
@@ -449,7 +449,7 @@ export default function ReviewView({ result, pgn, index, onIndexChange: setIndex
   }, [liveBoardFen]);
   const forkShown = forkArrows !== null;
   const chessboard = useMemo(() => (
-    <Chessboard key={`${stuckPieceKey}-${boardEpoch}`} options={{
+    <AccessibleChessboard key={`${stuckPieceKey}-${boardEpoch}`} options={{
       ...BASE_BOARD_OPTIONS, id: "review",
       pieces,
       position: liveBoardFen,
@@ -478,6 +478,11 @@ export default function ReviewView({ result, pgn, index, onIndexChange: setIndex
   // Galahad holds his slot: a comment, the typing dots, the idle avatar before the first move, or the invitation to play.
   const coachShown = blind || (coachInfo !== null && !coachScrubbing) || coachScrubbing || currentMove === null || !coachInfo && !coachFresh;
   const startLabel = currentMove ? tr("rv.startReviewAt", { move: `${currentMove.moveNumber}${currentMove.color === "w" ? "." : "…"} ${L(frenchSan(currentMove.san), currentMove.san)}` }) : tr("rv.startReview");
+  // What ends the summary, on the phone's opening screen as in the desktop tab: the game note and the annotated PGN.
+  const summaryExtras = <>
+    <MoveNote gameId={gameId} ply={0} label={L("Ma note sur la partie", "My note on this game")} onEdit={mobile ? undefined : () => setNoteDialogPly(0)} />
+    <button type="button" className="summary-export" onClick={() => void downloadTextFile(`${whitePlayer}-${blackPlayer}-${tr("rv.exportSuffix")}.pgn`.replace(/[^\w.-]+/g, "_"), annotatedPgn(result, gameId ? notes.games[gameId]?.plies : undefined), "application/x-chess-pgn").catch(() => undefined)}>{tr("rv.exportPgn")}</button>
+  </>;
   if (mobile && !started) {
     return (
       <section className="review-intro" aria-label={tr("rv.gameSummary")}>
@@ -493,6 +498,7 @@ export default function ReviewView({ result, pgn, index, onIndexChange: setIndex
           deferSelect
           onAim={(ply) => goTo(ply, true)}
         />
+        {summaryExtras}
         <button type="button" className="primary-button" title={currentMove ? startLabel : tr("rv.startReviewTitle")} onClick={() => setStarted(true)}><Play size={16} aria-hidden="true" />{startLabel}</button>
       </section>
     );
@@ -545,6 +551,7 @@ export default function ReviewView({ result, pgn, index, onIndexChange: setIndex
             {!mobile && <div className="review-inspector-bar">
               <InspectorTabs label={tr("rv.infoTabs")} value={inspectorTab} onChange={setInspectorTab} tabs={[{ id: "coup", label: tr("rv.tabMove") }, { id: "bilan", label: tr("nav.summary") }]} />
             </div>}
+            {mobile && !guessMasked && gameId && <MoveNoteButton label={noteLabel} noted={noted.has(index)} onOpen={() => { setNoteSheet(true); dismissTip("note"); }} />}
             {busy && <AnalysisProgress progress={analysisProgress} onStop={onStopAnalysis} />}
             {analysisError && <p className="review-inspector-error" role="alert">{analysisError}</p>}
             {!mobile && noteDialogPly !== null && <MoveNoteDialog gameId={gameId} ply={noteDialogPly} label={noteDialogPly ? noteLabel : L("Ma note sur la partie", "My note on this game")} onClose={() => setNoteDialogPly(null)} />}
@@ -599,9 +606,7 @@ export default function ReviewView({ result, pgn, index, onIndexChange: setIndex
                 caption={tr("rv.captionChart")}
                 onSelect={goTo}
               />
-              <MoveNote gameId={gameId} ply={0} label={L("Ma note sur la partie", "My note on this game")} onEdit={mobile ? undefined : () => setNoteDialogPly(0)} />
-              <button type="button" className="summary-export" onClick={() => void downloadTextFile(`${whitePlayer}-${blackPlayer}-${tr("rv.exportSuffix")}.pgn`.replace(/[^\w.-]+/g, "_"), annotatedPgn(result, gameId ? notes.games[gameId]?.plies : undefined), "application/x-chess-pgn").catch(() => undefined)}>{tr("rv.exportPgn")}</button>
-
+              {summaryExtras}
             </div>}
           </aside>
           }

@@ -182,12 +182,13 @@ export default function LibraryPanel({
         return b.date.localeCompare(a.date);
       });
   }, [games, summaries, search, resultFilter, analysisFilter, sortOrder, notes, openingTable, language]);
-  // In the order of the displayed list (top to bottom); a game hidden by a filter comes after.
-  const selectedGames = useMemo(() => {
-    const shown = filteredGames.filter((game) => selectedGameIds.has(game.id));
+  // In the order of the displayed list (top to bottom), so that a series is analysed as read; a game hidden by a filter comes after.
+  const inDisplayOrder = useCallback((wanted: (game: LibraryGame) => boolean) => {
+    const shown = filteredGames.filter(wanted);
     const shownIds = new Set(shown.map((game) => game.id));
-    return [...shown, ...games.filter((game) => selectedGameIds.has(game.id) && !shownIds.has(game.id))];
-  }, [filteredGames, games, selectedGameIds]);
+    return [...shown, ...games.filter((game) => wanted(game) && !shownIds.has(game.id))];
+  }, [filteredGames, games]);
+  const selectedGames = useMemo(() => inDisplayOrder((game) => selectedGameIds.has(game.id)), [inDisplayOrder, selectedGameIds]);
   const allVisibleSelected = filteredGames.length > 0 &&
     filteredGames.every((game) => selectedGameIds.has(game.id));
 
@@ -364,7 +365,7 @@ export default function LibraryPanel({
         <h2 className="library-title">{t("library.title")}</h2>
 
         {games.length > 0 && (
-          <LibrarySummary playedGames={playedGames} recentForm={recentForm} summaryOf={summaryOf} pendingCount={games.length - analyzedCount} analysisBusy={analysisBusy} onAnalyzeAll={() => onAnalyzeSelected(games.filter((game) => !analyses.has(game.id)))} />
+          <LibrarySummary playedGames={playedGames} recentForm={recentForm} summaryOf={summaryOf} pendingCount={games.length - analyzedCount} analysisBusy={analysisBusy} onAnalyzeAll={() => onAnalyzeSelected(inDisplayOrder((game) => !analyses.has(game.id)))} />
         )}
 
         {games.length > 0 && <div className="library-header-actions">
@@ -376,7 +377,7 @@ export default function LibraryPanel({
             </button>
           )}
           {(onRemoveDuplicates || onResetAll || (onSync && sync.available)) && (
-            <PopupMenu className="library-menu" triggerClassName="library-menu-trigger" icon={<MoreHorizontal size={18} aria-hidden="true" />} label={t("library.manage")} title={t("library.manage")} role="menu">{(closeMenu) => <>
+            <PopupMenu className="library-menu" triggerClassName="library-menu-trigger menu-more" icon={<MoreHorizontal size={18} aria-hidden="true" />} label={t("library.manage")} title={t("library.manage")} role="menu">{(closeMenu) => <>
               {onSync && sync.available && (["chesscom", "lichess"] as const).map((site) => (
                 <button key={site} type="button" role="menuitem" className="popup-menu-item" disabled={syncing} title={sync.hintOf(site)} onClick={() => { closeMenu(); sync.run(site); }}><CloudDownload size={16} aria-hidden="true" />{t("library.syncFrom", { site: SITE_LABEL[site] })}</button>
               ))}

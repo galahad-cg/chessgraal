@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react"
 import { DrillStage } from "./DrillStage";
 import { Chess } from "chess.js";
 import { Flag, RotateCcw } from "lucide-react";
-import { Chessboard } from "react-chessboard";
+import AccessibleChessboard from "../board/AccessibleChessboard";
 import CoachSays from "./CoachSays";
 import PromotionPicker from "../board/PromotionPicker";
 import { VerdictBadge } from "../review/BoardOverlays";
@@ -196,7 +196,7 @@ export default function TimedPuzzles({ puzzles, rating, best, stage, onBack, onE
 
   const board = (
     <>
-      <Chessboard
+      <AccessibleChessboard
         options={{
           ...BASE_BOARD_OPTIONS, id: "puzzle",
           pieces,

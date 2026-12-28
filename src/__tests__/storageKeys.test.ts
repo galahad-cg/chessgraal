@@ -21,6 +21,9 @@ const NOT_BACKED_UP: Record<string, string> = {
   "chessgraal-paused-session-v1": "séance interrompue à reprendre, transitoire (clés de positions de cet appareil)",
   "chessgraal-position-session-v1": "board and line left open in Position, a transient state of this device",
   "chessgraal-analysis-speed-v1": "durée d'analyse par demi-coup mesurée sur cet appareil, propre à l'appareil",
+  "chessgraal-cup-seen-v1": "weekly cup already announced on this device, a transient display state",
+  "chessgraal-week-recap-v1": "last weekly recap closed on this device, a transient display state",
+  "chessgraal-theme-of-day-v1": "theme suggested today, drawn again every day",
   "chessgraal-language-v1": "langue choisie sur cet appareil au premier lancement, propre à l'appareil",
   "chessgraal-backup":"marqueur du format de fichier de sauvegarde",
 };

@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useState, type ReactNode } from "react";
 import { DEFAULT_LANGUAGE, detectBrowserLanguage, loadStoredLanguage, saveLanguage, setActiveLanguage, translate, type Language } from "../i18n";
 import { I18nContext, type I18n } from "../hooks/useI18n";
 import { loadReviewSettings, saveReviewSettings } from "../lib/reviewSettings";
@@ -18,10 +18,12 @@ export default function LanguageProvider({ children }: { children: ReactNode }) 
   const language = stored ?? auto ?? DEFAULT_LANGUAGE;
   setActiveLanguage(language);
 
+  // Before every passive effect, so that a screen's own title (set by the app) wins over this one, on load and on a language change.
+  // The choice made in the app wins over the address: /fr/ read in English gets the English title.
+  useLayoutEffect(() => { document.title = translate(language, "app.tabTitle"); }, [language]);
+
   useEffect(() => {
     document.documentElement.lang = language;
-    // The choice made in the app wins over the address: /fr/ read in English gets the English title.
-    document.title = translate(language, "app.tabTitle");
     if (language === "fr") return;
     // /fr/ announces French: in English the address becomes the root, without reloading and on the same screen.
     // Also on going back, which can reach an entry written before the language changed.

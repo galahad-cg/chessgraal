@@ -1,7 +1,7 @@
 import "../../styles/views/lazy.css";
 import { Fragment, memo, useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import type { ReactNode } from "react";
-import { BookMarked, BookOpen, Crown, Download, Play, Puzzle as PuzzleIcon, Target, X } from "lucide-react";
+import { BookMarked, BookOpen, Crown, Download, Play, Puzzle as PuzzleIcon, Target, X, ScanSearch } from "lucide-react";
 import type { ReviewMove } from "../../lib/types";
 import ExercisePanel from "./ExercisePanel";
 import DiagnosticPanel from "./DiagnosticPanel";
@@ -16,6 +16,7 @@ import { resolvePlayerColor } from "../../lib/diagnosticSamples";
 import { SAMPLE_PLAYER } from "../../lib/samplePgn";
 import PlayerPrompt from "./PlayerPrompt";
 import { L } from "../../lib/hints/core";
+import type { LibraryGame } from "../../lib/library";
 import { TrainingSkeleton } from "../TrainingSkeleton";
 import ConfirmDialog from "../ConfirmDialog";
 import TrainingProgressPanel from "./TrainingProgressPanel";
@@ -47,7 +48,8 @@ import { useI18n } from "../../hooks/useI18n";
 import { useBackToClose } from "../../hooks/useBackToClose";
 import { flawSessionVerdict } from "../../lib/recurringFlaw";
 import SessionSummaryDialog from "./SessionSummaryDialog";
-import { activeStreak, dailyGoalLine, todayPositions, weekDays } from "../../lib/dailyGoal";
+import { activeStreak, dailyGoalLine, dayKey, todayPositions, weekDays } from "../../lib/dailyGoal";
+import { cupLine, cupWon, markCupSeen, markRecapSeen, pastWeeks, readCupSeen, readRecapSeen, recapDue } from "../../lib/weekCups";
 import { loadOpeningTable, openingName, type OpeningTable } from "../../lib/openings";
 import { WEAKNESS_META, type WeaknessId } from "../../lib/diagnostic";
 import { inputPending } from "../../lib/inputPending";
@@ -57,7 +59,8 @@ import { NO_DATA, keepIfSame, sameTrainingData } from "./trainingRefresh";
 import { FOCUS_SESSIONS, ATELIERS, BILAN, isAtelier, isBilan, type AtelierId, type BilanId, type InspectorTab } from "./trainingTabs";
 import { clearPausedSession, clearPausedWorkshop, loadPausedSession, loadPausedWorkshop, savePausedSession, savePausedWorkshop, type PausedSession, type WorkshopKind } from "../../lib/pausedSession";
 import { readSessions, saveSession, sessionEnd, subscribePractice, type SessionRecord } from "./trainingSessions";
-import { StreakHeading } from "./WeekCard";
+import { CupShelf, StreakHeading } from "./WeekCard";
+import WeekRecapDialog, { CupWonDialog } from "./WeekRecapDialog";
 import { rememberReminderWeakness, resyncTrainingReminder } from "../../lib/trainingReminder";
 import { SegmentedControl } from "../SegmentedControl";
 import { SessionStrip, SessionStripSlot } from "./SessionStrip";
@@ -75,15 +78,19 @@ function hasTheme(themesByKey: Map<string, WeaknessId[]>, item: PracticeItem, id
 /** `onOpenGame`: opens the analysis of a game (point of the accuracy curve). */
 /** Tab shown, kept for the life of the browser tab so that a reload does not go back to “Mon jeu”. */
 const TAB_KEY = "chessgraal-training-tab";
-const SAVED_TABS: readonly InspectorTab[] = ["themes", "puzzles", "finales", "repertoire", "openings", "traps", "progress", "diagnostic"];
+/** Games analysed by the first launch from Training: a diagnosis asks for 5, ideally 10. */
+const FIRST_ANALYSIS_GAMES = 10;
+const SAVED_TABS: readonly InspectorTab[] = ["themes", "puzzles", "finales", "openings", "traps", "progress"];
+/** Sections that have since moved: the diagnosis into Progress, the repertoire into the Openings workshop. */
+const MOVED_TABS: Record<string, InspectorTab> = { diagnostic: "progress", repertoire: "openings" };
 function readSavedTab(): InspectorTab {
   try {
     const saved = sessionStorage.getItem(TAB_KEY);
-    return SAVED_TABS.find((tab) => tab === saved) ?? "progress";
+    return SAVED_TABS.find((tab) => tab === saved) ?? MOVED_TABS[saved ?? ""] ?? "progress";
   } catch { return "progress"; }
 }
 
-function TrainingCenter({ active = true, sessionRequest = null, onOpenGame, onBackChange, onImport, onOpenPosition }: { active?: boolean; sessionRequest?: { at: number; focus: "weakness" | "any" } | null; onOpenGame?: (gameId: string, ply?: number) => void; onBackChange?: (back: { label: string; go: () => void } | null) => void; onImport?: () => void; onOpenPosition?: (fen: string, flipped: boolean, past: string[]) => void }) {
+function TrainingCenter({ active = true, sessionRequest = null, onOpenGame, onBackChange, onImport, onAnalyzeGames, analysisBusy = false, onOpenPosition }: { active?: boolean; sessionRequest?: { at: number; focus: "weakness" | "any" } | null; onOpenGame?: (gameId: string, ply?: number) => void; onBackChange?: (back: { label: string; go: () => void } | null) => void; onImport?: () => void; onAnalyzeGames?: (games: LibraryGame[]) => void; analysisBusy?: boolean; onOpenPosition?: (fen: string, flipped: boolean, past: string[]) => void }) {
   const [stats, setStats] = useState<PracticeStats>(readStats);
   const [sessions, setSessions] = useState<SessionRecord[]>(readSessions);
   // Read at step 1 (outside the first render): reading and parsing the JSON is what weighs the most.
@@ -285,6 +292,10 @@ function TrainingCenter({ active = true, sessionRequest = null, onOpenGame, onBa
   const rate = stats.attempts ? Math.round(stats.successes / stats.attempts * 100) : 0;
   const now = new Date();
   const week = weekDays(sessions, now);
+  const today = dayKey(now);
+  const weeks = useMemo(() => pastWeeks(sessions), [sessions, today]);
+  const [recapSeen, setRecapSeen] = useState(readRecapSeen);
+  const [cupSeen, setCupSeen] = useState(readCupSeen);
   const streak = activeStreak(sessions, now);
   const dayPositions = todayPositions(sessions, now);
 
@@ -297,6 +308,8 @@ function TrainingCenter({ active = true, sessionRequest = null, onOpenGame, onBa
     if (!mounted.current) { mounted.current = true; return; }
     if (active) refresh();
   }, [active]);
+  // An analysis launched from here ends while the tab is shown: its exercises appear without leaving it.
+  useEffect(() => { if (active && !analysisBusy) refresh(); }, [analysisBusy]);
   // Openings, traps and the time trial record their work themselves: the streak follows at once.
   useEffect(() => subscribePractice((firstToday) => { setSessions(readSessions()); if (firstToday) resyncTrainingReminder(); }), []);
   // Unchanged states keep their reference: returning to the tab does not rerun all the calculations.
@@ -502,6 +515,24 @@ function TrainingCenter({ active = true, sessionRequest = null, onOpenGame, onBa
     };
   }
 
+  /** The diagnosis, under the figures of the Progress tab: its priority is the only “weak point” of the screen. */
+  const diagnosisPanel = () => <DiagnosticPanel
+      diagnosis={diagnosis}
+      busy={sessionActive}
+      openingCost={openingCost}
+      theoryExit={theoryExit}
+      endgameCost={costlyEndgame ? endgameCostLine(costlyEndgame) : null}
+      trainCount={topWeaknessCount}
+      onTrain={startSession}
+      onOpenMove={(move) => { setSelected(move); showExercise(); }}
+      views={[
+        { id: "openings", label: L("Ouvertures", "Openings"), content: <OpeningStats stats={openingStats} onLearn={sessionActive ? undefined : (stat) => { setLearnFocus({ opening: stat.opening, color: stat.color, at: Date.now() }); setInspectorTab("openings"); }} theoryExit={theoryExit ? { line: theoryExit, positions: theoryExitItems.length, onTrain: sessionActive ? undefined : startTheoryExitSession } : null} training={costlyOpening ? { stat: costlyOpening, positions: openingItems.length, onTrain: sessionActive ? undefined : startOpeningSession } : null} /> },
+        ...(endgameStats.length > 0 ? [{ id: "endgames", label: L("Finales", "Endgames"), content: <EndgameStats stats={endgameStats} training={costlyEndgame ? { stat: costlyEndgame, positions: endgameItems.length, onTrain: sessionActive ? undefined : startEndgameSession } : null} /> }] : []),
+        ...(motifsReady ? [{ id: "themes", label: L("Thèmes", "Themes"), content: <MotifStats {...motifs} trainable={trainableThemes} onTrain={sessionActive ? undefined : (id) => { setFocusTheme(id); setInspectorTab("themes"); }} /> }] : []),
+        ...(flaws.length > 0 ? [{ id: "mistakes", label: L("Erreurs", "Mistakes"), content: <FlawStats stats={flaws} total={diagnosticSamples.length} positions={flawKeys.size} onTrain={sessionActive ? undefined : startFlawSession} /> }] : []),
+      ]}
+    />;
+
   function renderInspector(exerciseContent: ReactNode) {
     // With no exercise running, we land back on the tab it was launched from.
     const shownTab = !activeMove && inspectorTab === "exercise" ? exerciseOrigin.current : inspectorTab;
@@ -509,7 +540,9 @@ function TrainingCenter({ active = true, sessionRequest = null, onOpenGame, onBa
     if (shownTab === "exercise") {
       tabContent = exerciseContent;
     } else if (shownTab === "progress") {
-      tabContent = <TrainingProgressPanel stats={stats} rate={rate} dueCount={due.length} level={levelAssessment} dayPositions={dayPositions} week={week} streak={streak} showWeek={mobile} topWeakness={topWeakness} topWeaknessCount={topWeaknessCount} sessionActive={sessionActive} onTrain={startSession} accuracyTrend={accuracyTrend} onOpenGame={onOpenGame} />;
+      tabContent = <TrainingProgressPanel stats={stats} rate={rate} dueCount={due.length} level={levelAssessment} dayPositions={dayPositions} week={week} weeks={weeks} streak={streak} showWeek={mobile} accuracyTrend={accuracyTrend} onOpenGame={onOpenGame}>
+        {diagnosis.analyzedGames > 0 && diagnosisPanel()}
+      </TrainingProgressPanel>;
     } else if (shownTab === "themes") {
       // Before the end of the calculation, the positions already done are listed (sessions wait, the lists are incomplete).
       const waiting = <p className="training-footnote" role="status">{L("Calcul des thèmes de tes erreurs…", "Working out the themes of your mistakes…")}{themesProgress > 0 ? ` ${themesProgress} %` : ""}</p>;
@@ -523,29 +556,17 @@ function TrainingCenter({ active = true, sessionRequest = null, onOpenGame, onBa
       tabContent = <PuzzleTrainer busy={sessionActive} onStart={(moves, name) => launchBankSession(moves, "puzzle", false, name)} stage={calcStage} onBack={setTrainerBack} timed={timedRun} onTimedChange={setTimedRun} shortcuts={mobile ? dailyRushButtons() : undefined} resume={panelResume("puzzle")} />;
     } else if (shownTab === "finales") {
       tabContent = <EndgameTrainer busy={sessionActive} onStart={(moves) => launchBankSession(moves, "endgame")} resume={panelResume("endgame")} />;
-    } else if (shownTab === "repertoire") {
-      tabContent = <RepertoireTrainer lines={repertoireLines} busy={sessionActive} onStart={(moves) => launchBankSession(moves, "repertoire")} withSession={mobile} noPlayer={!followedPlayer} />;
     } else if (shownTab === "openings") {
-      tabContent = <OpeningLearner stage={calcStage} busy={Boolean(activeMove)} focus={learnFocus} autoStart={autoStart && autoStart !== "traps" ? autoStart : null} onStarted={autoStarted} onBack={setTrainerBack} onRunChange={setLearningRun} />;
+      tabContent = <>
+        {/* Your own lines, above the theory: folded, and gone while an opening or a drill is open. */}
+        {!trainerBack && !learningRun && <details className="repertoire-fold">
+          <summary><BookMarked size={16} aria-hidden="true" />{t("rep.title")}{repertoireLines.length > 0 && <small>{repertoireLines.length}</small>}</summary>
+          <RepertoireTrainer lines={repertoireLines} busy={sessionActive} onStart={(moves) => launchBankSession(moves, "repertoire")} noPlayer={!followedPlayer} />
+        </details>}
+        <OpeningLearner stage={calcStage} busy={Boolean(activeMove)} focus={learnFocus} autoStart={autoStart && autoStart !== "traps" ? autoStart : null} onStarted={autoStarted} onBack={setTrainerBack} onRunChange={setLearningRun} />
+      </>;
     } else if (shownTab === "traps") {
       tabContent = <TrapTrainer stage={calcStage} busy={Boolean(activeMove)} autoStart={autoStart === "traps"} onStarted={autoStarted} onBack={setTrainerBack} onRunChange={setLearningRun} />;
-    } else if (shownTab === "diagnostic") {
-      tabContent = <DiagnosticPanel
-        diagnosis={diagnosis}
-        busy={sessionActive}
-        openingCost={openingCost}
-        theoryExit={theoryExit}
-        endgameCost={costlyEndgame ? endgameCostLine(costlyEndgame) : null}
-        trainCount={topWeaknessCount}
-        onTrain={startSession}
-        onOpenMove={(move) => { setSelected(move); showExercise(); }}
-        views={[
-          { id: "openings", label: L("Ouvertures", "Openings"), content: <OpeningStats stats={openingStats} onLearn={sessionActive ? undefined : (stat) => { setLearnFocus({ opening: stat.opening, color: stat.color, at: Date.now() }); setInspectorTab("openings"); }} theoryExit={theoryExit ? { line: theoryExit, positions: theoryExitItems.length, onTrain: sessionActive ? undefined : startTheoryExitSession } : null} training={costlyOpening ? { stat: costlyOpening, positions: openingItems.length, onTrain: sessionActive ? undefined : startOpeningSession } : null} /> },
-          ...(endgameStats.length > 0 ? [{ id: "endgames", label: L("Finales", "Endgames"), content: <EndgameStats stats={endgameStats} training={costlyEndgame ? { stat: costlyEndgame, positions: endgameItems.length, onTrain: sessionActive ? undefined : startEndgameSession } : null} /> }] : []),
-          ...(motifsReady ? [{ id: "themes", label: L("Thèmes", "Themes"), content: <MotifStats {...motifs} trainable={trainableThemes} onTrain={sessionActive ? undefined : (id) => { setFocusTheme(id); setInspectorTab("themes"); }} /> }] : []),
-          ...(flaws.length > 0 ? [{ id: "mistakes", label: L("Erreurs", "Mistakes"), content: <FlawStats stats={flaws} total={diagnosticSamples.length} positions={flawKeys.size} onTrain={sessionActive ? undefined : startFlawSession} /> }] : []),
-        ]}
-      />;
     }
 
     const group = isAtelier(shownTab) ? { label: t("training.tabWorkshops"), entries: ATELIERS } : isBilan(shownTab) ? { label: t("training.tabReview"), entries: BILAN } : null;
@@ -567,7 +588,7 @@ function TrainingCenter({ active = true, sessionRequest = null, onOpenGame, onBa
         { id: lastBilan, label: t("training.tabReview") },
         { id: lastAtelier, label: t("training.tabWorkshops") },
       ]} />}
-      {!activeMove && sessionActive && shownTab !== "puzzles" && shownTab !== "finales" && shownTab !== "traps" && shownTab !== "openings" && <div className="training-toolbar">
+      {!activeMove && sessionActive && shownTab !== "puzzles" && shownTab !== "finales" && shownTab !== "traps" && (shownTab !== "openings" || sessionItems[0]?.classification === "repertoire") && <div className="training-toolbar">
         <button className="tertiary-button" type="button" onClick={quitSession}><X size={16} aria-hidden="true" />{t("training.quit")}</button>
       </div>}
       {sessionActive && <SessionStrip wording={L("Exercice ", "Exercise ")} now={sessionOffset + sessionIndex + 1} total={sessionOffset + sessionItems.length} />}
@@ -591,16 +612,23 @@ function TrainingCenter({ active = true, sessionRequest = null, onOpenGame, onBa
   // Only a player who has not done any exercise yet gets the plain welcome message.
   const streakHub = !mobile && (!(needsGames || needsPseudo) || sessions.some((record) => record.completed > 0));
   const wrongPseudoExplanation = () => L(`“${followedPlayer}” n’apparaît dans aucune de tes parties analysées. Corrige ton pseudo : tes erreurs deviendront des exercices.`, `“${followedPlayer}” is in none of your analysed games. Correct your username: your mistakes will then become exercises.`);
-  const gamesExplanation = () => L("Ici, les exercices viennent de tes propres parties : importe une partie (PGN), l’analyse repère tes erreurs et en fait des exercices.", "Exercises here come from your own games: import a game (PGN), the analysis spots your mistakes and turns them into exercises.");
+  // Imported games waiting for an analysis: that is the step to offer, not another import. The latest ones, enough for a diagnosis.
+  const toAnalyze = needsGames && onAnalyzeGames ? [...trainingData.games].sort((a, b) => b.date.localeCompare(a.date)).slice(0, FIRST_ANALYSIS_GAMES) : [];
+  const gamesExplanation = () => toAnalyze.length
+    ? L(`Parties importées : ${trainingData.games.length}. Lance leur analyse : elle repère tes erreurs et en fait des exercices.`, `Imported games: ${trainingData.games.length}. Analyse them: the analysis spots your mistakes and turns them into exercises.`)
+    : L("Ici, les exercices viennent de tes propres parties : importe une partie (PGN), l’analyse repère tes erreurs et en fait des exercices.", "Exercises here come from your own games: import a game (PGN), the analysis spots your mistakes and turns them into exercises.");
   function savePseudo(name: string) { setDefaultPlayer(name); refresh(); }
   function firstStepActions() {
     if (needsPseudo) return <PlayerPrompt players={availablePlayers} onSave={savePseudo} />;
     return <>
       <div className="training-empty-actions">
-        {onImport && <button type="button" className="primary-button" title={L("Importer une partie", "Import a game")} onClick={onImport}><Download size={16} aria-hidden="true" />{L("Importer une partie", "Import a game")}</button>}
+        {toAnalyze.length > 0
+          ? <button type="button" className="primary-button" disabled={analysisBusy} onClick={() => onAnalyzeGames?.(toAnalyze)}><ScanSearch size={16} aria-hidden="true" />{analysisBusy ? L("Analyse en cours…", "Analysing…")
+            : toAnalyze.length === 1 ? L("Analyser ma partie", "Analyse my game") : trainingData.games.length > toAnalyze.length ? L(`Analyser mes ${toAnalyze.length} dernières parties`, `Analyse my last ${toAnalyze.length} games`) : L(`Analyser mes ${toAnalyze.length} parties`, `Analyse my ${toAnalyze.length} games`)}</button>
+          : onImport && <button type="button" className="primary-button" title={L("Importer une partie", "Import a game")} onClick={onImport}><Download size={16} aria-hidden="true" />{L("Importer une partie", "Import a game")}</button>}
       </div>
       {/* The workshops need no game: offered right away so the tab is never a dead end. */}
-      <p className="training-empty-note">{L("Pas de partie ? Ces ateliers n’en ont pas besoin :", "No game? These workshops do not need one:")}</p>
+      <p className="training-empty-note">{toAnalyze.length ? L("Sans attendre, ces ateliers se passent de tes parties :", "No need to wait, these workshops do without your games:") : L("Pas de partie ? Ces ateliers n’en ont pas besoin :", "No game? These workshops do not need one:")}</p>
       <div className="training-empty-actions training-empty-workshops">
         <button type="button" className="secondary-button" title={L("Essayer les problèmes", "Try the puzzles")} onClick={() => { void loadPuzzles().then((bank) => { const moves = puzzleMoves(bank); if (moves.length) launchBankSession(moves, "puzzle"); }).catch(() => {}); }}><PuzzleIcon size={16} aria-hidden="true" />{L("Problèmes", "Puzzles")} · {PUZZLE_SESSION_SIZE}</button>
         {trapsButton()}
@@ -702,6 +730,12 @@ function TrainingCenter({ active = true, sessionRequest = null, onOpenGame, onBa
       {others.length > 0 && <div className="training-focus-sessions">{others.map((button, index) => <Fragment key={index}>{button}</Fragment>)}</div>}
     </>;
   }
+  // Only on the resting screen: never over an exercise, a session's summary or another tab.
+  const resting = active && !sessionActive && !activeMove && !sessionFinished;
+  const recap = resting ? recapDue(weeks.at(-1), recapSeen) : null;
+  // The cup is announced in the session's summary, otherwise on leaving the workshop where the day was completed.
+  const newCup = cupWon(week, cupSeen);
+  const cupAlone = resting && !recap && !learningRun && !timedRun ? newCup : null;
   const habitRows = sessionFinished ? sessionHabits(loadThreatReading().log, Date.parse(sessionFinished.startedAt)) : [];
   // Galahad comments on the flaw worked on, then on the thinking habit that changed the most during the session.
   const sessionComment = [sessionFinished ? flawSessionVerdict(sessionFinished, sessions) : null, sessionHabitsComment(habitRows)].filter(Boolean).join(" ") || null;
@@ -723,7 +757,7 @@ function TrainingCenter({ active = true, sessionRequest = null, onOpenGame, onBa
         <p>{t("training.replaceBody", { count: leftIn(pendingStart.slot) })}</p>
       </ConfirmDialog>
     )}
-    <main className="training-workspace">
+    <div className="training-workspace">
       {activeMove
         ? <ExercisePanel
           visible={active}
@@ -753,7 +787,7 @@ function TrainingCenter({ active = true, sessionRequest = null, onOpenGame, onBa
                 ? <div className="calc-stage-slot" ref={setCalcStage} />
                 : <section className="training-board-empty" data-idle="true">
                   {streakHub ? <>
-                    <StreakHeading week={week} dayPositions={dayPositions} streak={streak} />
+                    <StreakHeading week={week} dayPositions={dayPositions} />
                     {(needsGames || needsPseudo) && <p>{wrongPseudo ? wrongPseudoExplanation() : needsPseudo ? L("Donne ton pseudo : tes erreurs deviendront des exercices.", "Give your username: your mistakes will become exercises.") : L("Importe une partie : tes erreurs deviendront des exercices.", "Import a game: your mistakes will become exercises.")}</p>}
                   </> : <>
                   <span className="review-eyebrow">{fromGames ? L("MON JEU", "MY GAME") : L("ATELIERS", "WORKSHOPS")}</span>
@@ -762,15 +796,18 @@ function TrainingCenter({ active = true, sessionRequest = null, onOpenGame, onBa
                   {!fromGames && <p className="training-daily-line" role="status">{dailyGoalLine(dayPositions, streak)}</p>}
                   </>}
                   {fromGames ? (needsPseudo || needsGames ? firstStepActions() : homeActions()) : atelierActions()}
+                  {streakHub && <CupShelf weeks={weeks} />}
                 </section>}
               inspector={renderInspector(null)}
             />
           </section>
         </section>}
-    </main>
-    {sessionFinished && !activeMove && <SessionSummaryDialog record={sessionFinished} daily={dailyResult} closeX={!dailyResult} onClose={() => setSessionFinished(null)}>
+    </div>
+    {recap && <WeekRecapDialog week={recap} onClose={() => setRecapSeen(markRecapSeen(recap))} />}
+    {cupAlone && <CupWonDialog cup={cupAlone} week={week} onClose={() => setCupSeen(markCupSeen(week, cupAlone))} />}
+    {sessionFinished && !activeMove && <SessionSummaryDialog record={sessionFinished} daily={dailyResult} cup={newCup} closeX={!dailyResult} onClose={() => { if (newCup && !dailyResult) setCupSeen(markCupSeen(week, newCup)); setSessionFinished(null); }}>
       {dailyResult ? <div className="training-home-actions"><button type="button" className="primary-button" onClick={() => setSessionFinished(null)}><X size={16} aria-hidden="true" />{L("Fermer", "Close")}</button></div> : <>
-        {!sessionBank && <p className="training-daily-line" role="status">{dailyGoalLine(dayPositions, streak)}</p>}
+        {(newCup || !sessionBank) && <p className="training-daily-line" role="status">{newCup ? cupLine(week) : dailyGoalLine(dayPositions, streak)}</p>}
         {/* Galahad's comment already summarises the thinking habits: no extra table. */}
         {!sessionBank && sessionComment && <div className="coach-chat" role="log" aria-label={L("Commentaire de Galahad", "Galahad’s comment")}>
           <CoachBubble white={sessionItems[0]?.move?.color === "w"} mood="hint" speech={sessionComment}>

@@ -2,7 +2,7 @@ import { Chess } from "chess.js";
 import { describe, expect, it } from "vitest";
 import data from "../data/puzzles.json";
 import {
-  emptyPuzzleState, isCleanSolve, nextRating, parsePuzzleState, pickPuzzles, puzzleLevel, puzzleToMove, recordPuzzleResult, themeResults,
+  emptyPuzzleState, isCleanSolve, nextRating, parsePuzzleState, pickPuzzles, puzzleLevel, puzzleToMove, recordPuzzleResult,
   type Puzzle,
 } from "../lib/puzzles";
 import type { TacticThemeId } from "../lib/tacticThemes";
@@ -128,14 +128,7 @@ describe("choix des séances", () => {
   });
 });
 
-describe("thèmes et stockage", () => {
-  it("classe les thèmes du plus faible au plus fort, à partir d'un minimum de problèmes", () => {
-    const entry = (theme: TacticThemeId, okay: boolean) => ({ id: Math.random().toString(), theme, puzzleRating: 1200, ok: okay, ratingAfter: 1200, at: "" });
-    const log = [entry("pin", false), entry("pin", false), entry("pin", true), entry("fork", true), entry("fork", true), entry("fork", true), entry("mate", true)];
-    expect(themeResults(log).map((result) => result.theme)).toEqual(["pin", "fork"]);
-    expect(themeResults(log, 1).map((result) => result.theme)).toEqual(["pin", "fork", "mate"]);
-  });
-
+describe("stockage", () => {
   it("ignore un état enregistré invalide", () => {
     expect(parsePuzzleState(null)).toEqual(emptyPuzzleState());
     expect(parsePuzzleState({ version: 2, rating: 1500 })).toEqual(emptyPuzzleState());

@@ -348,14 +348,79 @@ body.arrow-dragging [data-piece][style*="grabbing"] { opacity: 0 !important; }
 .training-streak-days li[aria-current] { color:var(--c-text); font-weight:700; }
 .training-streak-days li[aria-current]:not(.is-reached)::after { content:""; position:absolute; inset:0; border-radius:50%; background:conic-gradient(var(--app-green) var(--goal), var(--app-border) 0); -webkit-mask:radial-gradient(closest-side, transparent calc(100% - 3px), #000 calc(100% - 3px)); mask:radial-gradient(closest-side, transparent calc(100% - 3px), #000 calc(100% - 3px)); }
 .training-streak-days li.is-reached[aria-current] { color:var(--c-on-acc); outline:2px solid var(--app-green); outline-offset:2px; }
-.training-streak .training-streak-title { margin:12px 0 5px; color:var(--c-text); font-family:var(--font-display); font-size: var(--fs-2xl); font-weight:600; }
 /* The card's own paragraph rule (smaller text, margins) must not reach the streak line. */
 .training-streak .training-streak-line, .training-progress-panel .training-progress-card .training-streak-line { max-width:460px; margin:4px 0 0; color:color-mix(in srgb, var(--c-text) 75%, var(--c-mut)); font-size: var(--fs-m); line-height:1.6; text-align:center; text-wrap:balance; }
-/* Two short segments: one under the other on a phone, on one line with a dot between them where there is room. */
-.training-streak-line > span { display:block; }
-@media (--desktop) { .training-streak-line > span { display:inline; } .training-streak-line > span + span::before { content:" · "; } }
 .training-board-empty .training-streak { margin-bottom:16px; }
 .training-week-card { text-align:center; }
+/* Materials of the weekly cups and of the medals, one scale from plastic to diamond: the same in every theme, the outline follows the text. */
+.week-cup { display:block; flex:none; width:var(--cup, 34px); height:auto; aspect-ratio:80 / 82; overflow:visible; }
+[data-metal="plastic"] { --metal-light:#b4d8c1; --metal-base:#5da47e; --metal-shade:#3d7859; --metal-line:#1c4230; }
+[data-metal="wood"] { --metal-light:#b98f66; --metal-base:#8a6240; --metal-shade:#614228; --metal-line:#33200f; }
+[data-metal="bronze"] { --metal-light:#e3a77b; --metal-base:#c07f50; --metal-shade:#8a5230; --metal-line:#5d3319; }
+[data-metal="silver"] { --metal-light:#f1f0ec; --metal-base:#c9c8c4; --metal-shade:#92918e; --metal-line:#5b5a58; }
+[data-metal="gold"] { --metal-light:#fbdf8c; --metal-base:#e3b040; --metal-shade:#a87718; --metal-line:#6d4a0a; }
+[data-metal="platinum"] { --metal-light:#fafaff; --metal-base:#ccd0ee; --metal-shade:#9196c8; --metal-line:#383c6b; }
+[data-metal="diamond"] { --metal-light:#eafaff; --metal-base:#74d0f7; --metal-shade:#3193d1; --metal-line:#0d3f68; }
+.metal-base { fill:var(--metal-base); }
+.metal-shade { fill:var(--metal-shade); }
+.metal-light { fill:var(--metal-light); }
+.metal-dark { fill:var(--metal-line); }
+.metal-line { stroke:var(--metal-line); stroke-width:1.5; }
+/* Ornaments of the cups: handles, engraved lines, stones. */
+.cup-handle-line { stroke:var(--metal-line); }
+.cup-handle { stroke:var(--metal-base); }
+.cup-engraving { stroke:var(--metal-line); stroke-width:1.4; opacity:.75; }
+.cup-gem { stroke:var(--metal-line); stroke-width:1.2; }
+.cup-gem[data-gem="red"] { fill:#d8433c; }
+.cup-gem[data-gem="blue"] { fill:#4a63d8; }
+.cup-spark { fill:#fff; stroke:var(--metal-line); stroke-width:.8; }
+.metal-empty { fill:color-mix(in srgb, var(--c-mut) 10%, transparent); stroke:var(--c-mut); stroke-width:1.4px; vector-effect:non-scaling-stroke; opacity:.7; }
+.metal-empty.cup-handle-empty { fill:none; }
+.metal-rim { stroke:#fff; stroke-width:1.6; stroke-linecap:round; opacity:.55; }
+.medal { flex:none; width:44px; height:44px; color:var(--metal-line, var(--c-mut)); }
+/* Top of the traps, openings and endgames workshops: the medal, what is learned, the metal in words. */
+.mastery-heading { display:flex; align-items:center; gap:12px; padding:12px; border:1px solid var(--app-border); border-radius:var(--app-radius-md); background:var(--app-surface-2); }
+.mastery-heading .medal { width:56px; height:56px; }
+.mastery-heading p { flex:1; min-width:0; margin:0; }
+.mastery-heading :is(strong, p span) { display:block; }
+.mastery-heading strong { color:var(--c-text); font-size: var(--fs-m); line-height:1.35; }
+.mastery-heading span { color:var(--app-muted); font-size: var(--fs-s); }
+.mastery-heading p span { margin-top:3px; text-wrap:balance; }
+.mastery-metal { flex:none; }
+/* Suggested theme of the day: the same row, in the accent colour until it is done. */
+.theme-of-day { border-color:var(--c-acc-line); }
+.theme-of-day[data-done] { border-color:var(--app-border); }
+.training-queue-item .theme-of-day-eyebrow { margin:0 0 2px; color:var(--c-acc-text); font-weight:600; }
+.theme-of-day-done svg { display:block; margin:0 auto 2px; color:var(--app-green-text); }
+.theme-row-level.theme-of-day-done { text-align:center; }
+.theme-row-level { flex:none; min-width:52px; margin:0; text-align:right; }
+.training-queue-item .theme-row-level strong { font-size: var(--fs-m); font-variant-numeric:tabular-nums; }
+.training-queue-item .theme-row-level span { margin-top:0; }
+.training-streak-cups { --cup:132px; position:relative; margin-bottom:18px; }
+.training-week-card .training-streak-cups { --cup:98px; }
+/* The next cup: half the size, on the same line; out of the flow, so this week's cup stays centred. */
+.training-streak-next { position:absolute; bottom:calc(var(--cup) * .019); left:calc(100% + 4px); display:flex; align-items:center; gap:4px; color:var(--c-mut); }
+.training-streak-next > .lucide { flex:none; opacity:.5; }
+.training-streak-next .week-cup { width:calc(var(--cup) * .5); opacity:.6; }
+.week-shelf { width:min(310px, 100%); margin:28px auto 0; text-align:center; }
+.training-week-card .week-shelf { margin-top:20px; }
+.week-shelf ol, .week-recap-steps { margin:0; padding:0; list-style:none; }
+.week-shelf ol { display:flex; align-items:flex-end; justify-content:space-between; padding:0 4px; border-bottom:2px solid color-mix(in srgb, var(--c-mut) 45%, transparent); }
+.week-shelf p, .training-board-empty .week-shelf p, .training-progress-panel .training-progress-card .week-shelf p { margin:8px 0 0; color:var(--c-mut); font-size: var(--fs-s); }
+/* Last week's recap: the seven cups on the same shelf, with their number of days, the one won in large. */
+.week-recap { width:min(360px, 100%); text-align:center; }
+.week-recap h2 { margin:0 0 4px; color:var(--c-text); font-family:var(--font-display); font-size: var(--fs-2xl); font-weight:600; }
+.week-recap > p { margin:0 0 22px; color:var(--c-mut); font-size: var(--fs-m); text-wrap:balance; }
+.week-recap-steps { display:grid; grid-template-columns:repeat(7, auto); align-items:end; margin-bottom:22px; }
+.week-recap-steps li { display:grid; justify-items:center; color:var(--c-mut); font-size: var(--fs-s); }
+.week-recap-steps li > span:first-child { display:grid; justify-items:center; width:100%; margin-bottom:8px; border-bottom:2px solid color-mix(in srgb, var(--c-mut) 45%, transparent); }
+.week-recap-steps .week-cup { --cup:min(34px, 8.4vw); }
+.week-recap-steps [aria-current] .week-cup { --cup:min(110px, 26vw); }
+.week-recap-steps strong { font-weight:500; }
+.week-recap-steps [aria-current] strong { color:var(--c-text); font-weight:700; }
+.week-recap > .primary-button { justify-content:center; width:100%; min-height:44px; }
+/* Nothing of the current week shows around the recap. */
+.training-center:has(> .week-recap-backdrop) .training-board-empty > * { visibility:hidden; }
 /* Iteration 11 — the board and the analysis become the entry point. */
 @media (--desktop) {
   .app-shell:has(.review-layout) .review-layout {
@@ -941,10 +1006,13 @@ body.arrow-dragging [data-piece][style*="grabbing"] { opacity: 0 !important; }
 .training-progress-panel .training-themes-card { display:block; padding:12px; }
 .training-progress-panel .training-progress-card p { margin:7px 0 10px; color:var(--c-text2); font-size: var(--fs-s); line-height:1.5; }
 /* One strip for every set of counters: the numbers on one line, their labels under them, so that what can be done comes up. */
-.training-progress-metrics { display:grid; grid-auto-flow:column; grid-auto-columns:minmax(0,1fr); border:1px solid var(--app-border); border-radius: var(--app-radius-md); background:var(--app-bg); }
+.training-progress-metrics { display:grid; grid-auto-flow:column; grid-auto-columns:minmax(0,1fr); overflow:hidden; border:1px solid var(--app-border); border-radius: var(--app-radius-md); background:var(--app-bg); }
+/* Four counters: two rows of two in a strip under 300 px (small phone held sideways), where the labels ran into each other. The timed puzzle, short labels and little height, keeps one row. */
+.training-progress-metrics:has(> article:nth-child(4)):not(.timed-session > *) { grid-auto-flow:row; grid-template-columns:repeat(auto-fit, minmax(clamp(24%, (300px - 100%) * 999, 40%), 1fr)); }
 /* The label stays first in the page (read before its value) and is drawn under the number; a label on two lines leaves the numbers aligned. */
 .training-progress-metrics article { display:flex; flex-direction:column-reverse; justify-content:flex-end; min-width:0; padding:8px 4px; text-align:center; }
-.training-progress-metrics article + article { border-left:1px solid var(--app-border); }
+/* Lines between the counters, on one row or two: those of the outer edges fall outside the strip, which cuts them. */
+.training-progress-metrics article { margin:-1px 0 0 -1px; border:solid var(--app-border); border-width:1px 0 0 1px; }
 .training-progress-metrics span,.training-progress-metrics strong { display:block; }
 .training-progress-metrics span { color:var(--c-mut); font-size: var(--fs-s); }
 .training-progress-metrics strong { color:var(--c-text); font-size: var(--fs-2xl); }
@@ -953,7 +1021,7 @@ body.arrow-dragging [data-piece][style*="grabbing"] { opacity: 0 !important; }
 .training-progress-panel .training-theme { grid-template-columns:minmax(85px,1fr) 2fr 24px; gap:7px; color:var(--c-text2); font-size: var(--fs-s); }
 .training-progress-panel .training-footnote { color:var(--c-mut); font-size: var(--fs-s); line-height:1.5; }
 .training-progress-fresh { display:grid; gap:8px; margin:0; padding:22px 12px; border:1px dashed var(--app-border); border-radius: var(--app-radius-md); color:var(--c-mut); font-size: var(--fs-s); line-height:1.5; text-align:center; }
-.training-board-empty { display:flex; flex-direction:column; align-items:center; justify-content:center; min-width:0; min-height:0; padding:28px; border:1px solid var(--app-border); border-radius:var(--app-radius-lg); background:var(--app-surface); text-align:center; }
+.training-board-empty { display:flex; flex-direction:column; align-items:center; justify-content:safe center; min-width:0; min-height:0; padding:28px; border:1px solid var(--app-border); border-radius:var(--app-radius-lg); background:var(--app-surface); text-align:center; }
 .review-live-board > .training-board-empty { box-sizing:border-box; width:100%; height:100%; min-height:0; }
 /* The title stays at the same height on every hub tab, however many rows of buttons follow it: a spacer of fixed size
    above instead of centring the content (138 px is half of the tallest content, so that one is still centred). */
@@ -1219,8 +1287,6 @@ details.settings-column[open]::details-content { block-size: auto; }
 .position-icon-button[aria-pressed="true"] { border-color: var(--c-acc); background: color-mix(in srgb, var(--c-text) 14%, transparent); box-shadow: inset 0 0 0 1px var(--c-acc); }
 .position-menu { position: relative; }
 /* The ⋯ button is tertiary everywhere: no frame or fill. `:not(#_)` outranks the sizes and fills set per bar. */
-.position-menu .position-icon-button:not(#_) { border-color: transparent; background: transparent; color: var(--c-mut); box-shadow: none; }
-.position-menu .position-icon-button:not(#_):is(:hover, [aria-expanded="true"]) { background: color-mix(in srgb, var(--c-text) 8%, transparent); color: var(--c-text); }
 .popup-menu .position-castling { padding: 4px 10px; }
 .position-tool { min-width: 0; aspect-ratio: 1; padding: 2px; border: 1px solid var(--app-border); border-radius: var(--app-radius-sm); background: transparent; cursor: pointer; }
 .position-tool[aria-pressed="true"] { border-color: var(--c-acc); background: color-mix(in srgb, var(--c-text) 10%, transparent); }
@@ -1327,7 +1393,7 @@ details.settings-column[open]::details-content { block-size: auto; }
 /* Computer: Galahad (the verdict) first, then the moves; the Stockfish lines are collapsed behind their title. On mobile, they keep their page. */
 @media (--desktop) {
   .inspector-coach-tab > .coach-chat.position-coach { order: -1; margin-top: 0; position: static; padding: 0 0 18px; background: none; }
-  .review-live-inspector .candidate-fold { display: flex; align-items: center; gap: 6px; width: 100%; padding: 4px 0; border: 0; background: none; color: var(--c-text2); font-size: var(--fs-s); font-weight: 700; cursor: pointer; }
+  .review-live-inspector .candidate-fold { display: flex; align-items: center; gap: 6px; width: 100%; min-height: 24px; padding: 4px 0; border: 0; background: none; color: var(--c-text2); font-size: var(--fs-s); font-weight: 700; cursor: pointer; }
   .review-live-inspector .candidate-fold:hover:not(:disabled) { color: var(--c-text); }
   .review-live-inspector .candidate-fold:disabled { cursor: default; }
   /* Depth reached by the search still running: it counts up, then goes once the verdict is final. Folded, the title takes the fill the lines would have. */
@@ -1777,7 +1843,7 @@ details.settings-column[open]::details-content { block-size: auto; }
 .summary-export { display: block; margin: 8px auto 4px; padding: 6px 10px; border: 0; background: transparent; color: var(--c-text2); font-size: var(--fs-s); text-decoration: underline; cursor: pointer; }
 .summary-export:hover { color: var(--c-text); }
 .summary-fold { border-top: 1px solid var(--c-border, color-mix(in srgb, var(--c-text) 8%, transparent)); padding: 10px 0; }
-.summary-fold > summary { cursor: pointer; color: var(--c-strong); font-size: var(--fs-m); font-weight: 800; list-style: none; display: flex; justify-content: space-between; align-items: center; }
+.summary-fold > summary { min-height: 24px; cursor: pointer; color: var(--c-strong); font-size: var(--fs-m); font-weight: 800; list-style: none; display: flex; justify-content: space-between; align-items: center; }
 .summary-fold > summary::-webkit-details-marker { display: none; }
 .summary-fold > summary::after { content: "▾"; color: var(--c-text2); transition: transform .15s; }
 .summary-fold[open] > summary::after { transform: rotate(180deg); }
@@ -2028,6 +2094,36 @@ details.settings-column[open]::details-content { block-size: auto; }
 .session-summary .coach-chat { margin: 0 0 14px; text-align: left; }
 .session-summary-x { position: absolute; top: 8px; right: 8px; }
 .session-celebration { display: grid; place-items: center; margin-bottom: 12px; }
+/* The cup just won, on a session's summary or alone: it lands once. */
+.cup-celebration .week-cup { --cup:min(132px, 30vh); animation: cup-land .35s ease-out; }
+@keyframes cup-land { from { opacity:0; transform:scale(.8); } }
+/* The sweets of the plastic cup; they drop into it one by one when it has just been won. */
+.cup-candy { stroke:var(--metal-line); stroke-width:1.2; }
+.cup-celebration .cup-candy { animation:candy-drop .7s calc(.35s + var(--i) * .13s) both; }
+.cup-celebration .cup-candy.is-sunk { animation-name:candy-sink; animation-duration:.5s; animation-timing-function:ease-in; }
+.cup-candy[data-candy="pink"] { fill:#ff7a90; }
+.cup-candy[data-candy="yellow"] { fill:#f4c542; }
+.cup-candy[data-candy="blue"] { fill:#6fb7f2; }
+.cup-candy[data-candy="red"] { fill:#e5484d; }
+.cup-candy[data-candy="green"] { fill:#a8d84e; }
+.cup-candy[data-candy="violet"] { fill:#a98bf0; }
+.cup-candy-stick { fill:#fff; }
+.cup-candy[data-candy="orange"] { fill:#f2894a; }
+.cup-candy-shine { fill:none; stroke:#fff; stroke-width:1.3; opacity:.8; }
+@keyframes candy-sink { 0% { opacity:0; transform:translateY(-78px) rotate(-200deg); } 20% { opacity:1; } }
+@keyframes candy-drop {
+  0% { opacity:0; transform:translateY(-62px) rotate(-200deg); animation-timing-function:ease-in; }
+  20% { opacity:1; }
+  65% { transform:translateY(0) rotate(0); animation-timing-function:ease-out; }
+  82% { transform:translateY(-5px) rotate(8deg); animation-timing-function:ease-in; }
+}
+/* The sparkles of the diamond cup light up one after the other. */
+.cup-celebration .cup-spark { transform-box:fill-box; transform-origin:center; animation:cup-twinkle .9s calc(.35s + var(--i) * .28s) backwards; }
+@keyframes cup-twinkle {
+  0% { opacity:0; transform:scale(0) rotate(-45deg); }
+  45% { opacity:1; transform:scale(2) rotate(0); }
+}
+@media (prefers-reduced-motion: reduce) { .cup-celebration :is(.week-cup, .cup-candy, .cup-spark) { animation:none; } }
 .session-gauge { position: relative; display: grid; place-items: center; width: 88px; height: 88px; }
 .session-gauge svg { transform: rotate(-90deg); overflow: visible; }
 .session-gauge-track { fill: none; stroke: var(--c-line2); stroke-width: 7; }
@@ -2071,16 +2167,6 @@ details.settings-column[open]::details-content { block-size: auto; }
   .review-layout.highlights-mode .review-material-stack:not([data-count="1"])::after { content: "×" attr(data-count); margin-left: -2px; color: var(--c-text); font-size: 10px; font-weight: 800; letter-spacing: -.5px; font-variant-numeric: tabular-nums; }
   .review-layout.highlights-mode [data-player-color="b"] .review-material-stack::after { color: #f4eddc; }
   .review-layout.highlights-mode [data-player-color="w"] .review-material-stack::after { color: #2a2018; }
-  /* Phone in landscape (low screen): no vertical stack fits, so the column keeps its portrait size (the width of a phone held upright), centred, and the page scrolls. */
-  @media (max-height: 500px) and (orientation: landscape) {
-    .review-layout.highlights-mode { --col-w: min(100vw, 400px); --edge: 8px; }
-    .review-layout.highlights-mode .review-live-workspace { width: min(100%, 400px); }
-    .app-shell:has(.review-layout) .app-view:is([data-tab="results"], [data-tab="training"]) .back-bar:not(.settings-overlay *) { padding-left: max(10px, calc((100% - min(100%, 400px)) / 2)); }
-    /* Review and Position are fixed screens (height of the viewport, nothing scrolls): here the column takes its natural height and the layout scrolls. */
-    .app-shell:has(.review-layout) .review-layout.highlights-mode { overflow-y: auto; }
-    .app-shell:has(.review-layout) .review-layout.highlights-mode .game-review-highlights { height: auto; overflow: visible; }
-    .app-shell:has(.review-layout) .review-layout.highlights-mode .review-live-workspace { height: auto; flex: 0 0 auto; }
-  }
   /* Training home (Review / Off-game tabs, no board): the column does not depend on the screen's height, it takes the full width (--col-max). */
   .review-layout.highlights-mode.training-home:not(:has(.trap-session, .calc-session)) .review-live-workspace { width: min(100%, var(--col-max)); }
   /* Full-width tab background and hairline (like the bottom navigation); only the active underline stays in the column. Height = that of the tab bar (45 px). */
@@ -2684,24 +2770,38 @@ button.step-button:not(#_):disabled { opacity: .35; cursor: not-allowed; }
   .exercise-panel-workspace .trap-session .trap-line-chips .app-theme-chip { min-height: 30px; }
 }
 /* Tablet held in landscape: the desktop view with touch targets. The tabs keep their desktop height (what is under them is placed from it) and every ‹ › takes 44 px. */
-@media (--tablet-landscape) {
+@media (--tablet-landscape), (pointer: coarse) and (--short-landscape) {
   .app-shell .inspector-tabs button { min-height: var(--tap-xl); }
   .app-shell .candidate-fold { min-height: var(--tap-l); }
   /* The taller ‹ › push the heading 4 px lower on the other session screens: the exercise's empty row follows. */
   .app-shell .exercise-inspector-body:not(:has(.line-nav, .exercise-actions > .step-button)) > .session-identity > .trap-practice-bar { margin-bottom: 4px; }
   .app-shell :is(.game-review-layout, .position-moves, .exercise-panel-workspace) button:is([aria-keyshortcuts="ArrowLeft"], [aria-keyshortcuts="ArrowRight"], .line-nav-return) { height: var(--tap-l); }
 }
-/* Very short phone (320x568): the Review and Position house Galahad small in the corner of his bubble; the workshops do the same, in the same box, so that
-   neither he nor the board moves from one screen to another. The column only follows a narrow board there: the bubble takes the screen's width. */
-@media (--phone) and (orientation: portrait) and (max-height: 639.98px) {
+/* Short phones (iPhone SE and down): the column follows a narrowed board, which left the bubble a few words per line. Galahad's row takes the screen's width on every board screen, without moving the board. */
+@media (--phone) and (orientation: portrait) and (max-width: 700px) and (max-height: 699.98px) {
   .app-shell .review-layout.highlights-mode .review-live-workspace:has(.coach-chat) { overflow: visible; }
   .app-shell .review-layout.highlights-mode .review-live-workspace .coach-chat { width: auto; margin-inline: calc((100% - 100vw) / 2); padding-inline: 8px; }
+  .app-shell .review-layout.highlights-mode .coach-message:not(.plain) .coach-bubble.coach-bubble { padding-inline-end: 4px; padding-block: 4px 5px; }
+  .app-shell .game-review-layout .position-coach .coach-step-body { line-height: 1.3; letter-spacing: 0; }
+}
+/* Beside the head (not in the bubble's corner), the bubble gives up a little of its own margin: a verdict line holds on one row at 360 px. */
+@media (--phone) and (orientation: portrait) and (min-height: 640px) and (max-height: 699.98px) {
+  .app-shell .review-layout.highlights-mode .coach-message:not(.plain) .coach-bubble.coach-bubble { padding-inline-start: 8px; }
+  /* The exercise has no inset on its message: its row takes the 2 px, so the head stays where Review and Position have it. */
+  .app-shell .review-layout.highlights-mode.exercise-panel-workspace .review-live-workspace .coach-chat { padding-inline: 10px; }
+}
+/* Very short phone (320x568): the Review and Position house Galahad small in the corner of his bubble; the workshops do the same, in the same box, so that
+   neither he nor the board moves from one screen to another. */
+@media (--phone) and (orientation: portrait) and (max-height: 639.98px) {
   .app-shell .game-review-layout .position-coach > .coach-message { flex: 1 1 0; align-items: stretch; }
   .app-shell .exercise-panel-workspace .review-live-workspace:has(.review-live-board-panel) .coach-chat { order: -4; flex: 0 0 calc(var(--board-top) - 36px); height: auto; min-height: 0; max-height: none; padding-block: 28px 8px; }
   .app-shell .exercise-panel-workspace .coach-message:not(.plain) { position: relative; align-items: stretch; margin: 0; }
   .app-shell .exercise-panel-workspace .coach-message:not(.plain) .coach-avatar { position: absolute; z-index: 1; top: 9px; left: 10px; width: 38px; height: 38px; margin: 0; }
   .app-shell .exercise-panel-workspace .coach-message:not(.plain) .coach-tail { display: none; }
   .app-shell .exercise-panel-workspace .coach-message:not(.plain) .coach-bubble { padding-left: 57px; }
+  /* Review and Position: the whole bubble steps aside from the corner head, as in the exercise (the engine line ran under it). */
+  .app-shell .game-review-layout .position-coach .coach-message:not(.plain) .coach-bubble { padding-left: 57px; }
+  .app-shell .game-review-layout .position-coach .coach-message:not(.plain) :is(.coach-opening, .coach-step-body) { padding-left: 0; }
 }
 
 .inspector-session-slot { display: contents; }
@@ -2727,7 +2827,7 @@ button.step-button:not(#_):disabled { opacity: .35; cursor: not-allowed; }
 .back-bar-title h3 { color: var(--c-strong); font-size: var(--fs-sm); }
 .back-bar-title p { color: var(--c-mut); font-size: var(--fs-s); }
 /* Favourites card: the series buttons are for the phone (the workshop hub is on screen on a large display); the note replaces them there. */
-.training-queue-item .drill-mobile-only { display: none; }
+.training-queue-item .drill-mobile-only, .drill-mobile-series { display: none; }
 .drill-entry-actions { display: flex; flex-wrap: wrap; gap: 8px; }
 /* On a large display it is not a card: no frame, title or buttons, only what it sets. */
 @media (--desktop) {
@@ -2735,8 +2835,34 @@ button.step-button:not(#_):disabled { opacity: .35; cursor: not-allowed; }
   .drill-entry > :is(.drill-entry-head, .drill-entry-actions), .drill-entry-idle { display: none; }
 }
 @media (--phone) {
-  .training-queue-item .drill-mobile-only { display: inline-flex; justify-content: center; min-height: var(--tap-l); }
+  .training-queue-item .drill-mobile-only, .app-shell .drill-mobile-series { display: inline-flex; justify-content: center; min-height: var(--tap-l); }
   /* The two launches share the card's width, like every other control of the list; a lone one takes it all. */
   .drill-entry-actions { display: grid; flex: 1 1 100%; grid-auto-flow: column; grid-auto-columns: 1fr; }
   .training-queue-item .drill-desktop-note { display: none; }
+}
+/* Low and wide (a phone on its side, a 200 % zoom): the two columns of the desktop without its minimum sizes. The board follows the height, the panel keeps 260 px. */
+@media (--short-landscape) {
+  .app-shell:has(.review-layout) .review-layout.highlights-mode .review-live-workspace { --board-size: calc(100dvh - 72px); grid-template-columns: 24px minmax(0, var(--board-size)) clamp(260px, calc(100% - var(--board-size) - 40px), 460px); gap: 8px; }
+  /* Position keeps the two rows of the piece palette above and below the board. */
+  .app-shell:has(.review-layout) .review-layout.position-layout.highlights-mode .review-live-workspace { --board-size: calc(100dvh - 112px); }
+  .app-shell:has(.review-layout) .review-layout.highlights-mode .review-live-workspace[data-no-eval-bar] { grid-template-columns: minmax(0, var(--board-size)) clamp(260px, calc(100% - var(--board-size) - 8px), 460px); }
+  .app-shell:has(.review-layout) .review-layout.highlights-mode .review-live-workspace > .review-eval-bar { width: 24px; height: min(var(--board-size), calc(100cqw - 300px)); }
+  /* The panel's height goes to what is pressed: Galahad's row follows its message instead of reserving room, and the lines that only remind go. */
+  .app-shell .review-layout.highlights-mode .review-live-inspector > .inspector-coach-tab > .coach-chat.position-coach,
+  .app-shell .review-layout.highlights-mode .exercise-inspector-body > .coach-chat.coach-chat,
+  .app-shell .review-layout.highlights-mode .trap-session > .coach-chat.coach-chat { flex: none; height: auto; min-height: 0; padding-bottom: 8px !important; }
+  .app-shell .review-layout.highlights-mode .live-engine-depth { display: none; }
+  .app-shell .review-layout.highlights-mode .exercise-inspector-body > .session-identity > .trap-practice-bar { display: none; }
+  /* Four sections do not fit on one row of a 260 px panel. */
+  @media (max-width: 900px) { .app-shell .review-layout .segmented:has(> button:nth-child(4)) { grid-auto-flow: row; grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  /* A launch keeps its label on one line and goes to the next row rather than squeezing it. */
+  .app-shell .training-board-empty :is(.training-home-actions, .training-focus-sessions) > button { flex: 1 1 0; width: auto; min-width: 0; }
+  .app-shell .training-board-empty :is(.training-home-actions, .training-focus-sessions) > button.primary-button { flex: 0 0 auto; min-width: min(100%, 180px); white-space: nowrap; }
+  .app-shell .training-board-empty :is(.training-home-actions, .training-focus-sessions) > button:not(.primary-button) > svg { display: none; }
+  .app-shell .training-board-empty :is(.training-home-actions, .training-focus-sessions) { display: flex; flex-wrap: wrap; justify-content: center; }
+  /* A single second launch takes the width of the first, not the whole row. */
+  .app-shell .training-board-empty .training-focus-sessions > button:only-child { flex: 0 0 auto; min-width: min(100%, 180px); }
+  .app-shell .training-streak-days { --disc: 28px; --link: 4px; }
+  .app-shell .training-streak-cups { --cup: 74px; margin-bottom: 10px; }
+  .week-shelf { margin-top: 14px; }
 }

@@ -1,4 +1,7 @@
-import { X } from "lucide-react";
+import { useContext } from "react";
+import { createPortal } from "react-dom";
+import { NotebookPen, X } from "lucide-react";
+import { BackTitleSlot } from "../training/SessionHeading";
 import { tr } from "../../i18n";
 import type { GestureTip } from "../../lib/gestureTips";
 
@@ -26,6 +29,16 @@ function GestureDemo({ tip }: { tip: GestureTip }) {
 }
 
 /** One gesture tip at a time, with a short animated demo; it goes away once the gesture is done or with its close button. */
+/** Phone: the note of the displayed move, at the right end of the back band (the long press on a move stays). */
+export function MoveNoteButton({ label, noted, onOpen }: { label: string; noted: boolean; onOpen: () => void }) {
+  const slot = useContext(BackTitleSlot);
+  if (!slot) return null;
+  return createPortal(
+    <button type="button" className={noted ? "back-bar-button heading-action is-noted" : "back-bar-button heading-action"} aria-label={label} title={label} onClick={onOpen}><NotebookPen size={18} aria-hidden="true" /></button>,
+    slot,
+  );
+}
+
 export function GestureHint({ tip, onDismiss }: { tip: GestureTip; onDismiss: () => void }) {
   return (
     <div className="review-gesture-hint" role="note" aria-label={tr("rv.gestures.title")}>
