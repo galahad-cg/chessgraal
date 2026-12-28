@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import { ChevronUp, Minus, Square, X } from "lucide-react";
 import type { LibraryGame } from "../lib/library";
 import { L } from "../lib/hints/core";
@@ -8,9 +8,12 @@ import { formatApproxDuration } from "../lib/numbers";
 
 type Progress = { done: number; total: number; label: string };
 
+/** Longer than an “Undo” banner: the end of an analysis arrives while the user is busy elsewhere. */
+export const FINISHED_MS = 10000;
+
 /**
  * Analysis banner present on all tabs (the library has its own): progress and “Arrêter” during the computation,
- * then “terminée” until it is opened or closed. A single game: it opens it; several: it goes back to the list, at the last one.
+ * then “terminée” for a few seconds (or until opened or closed). A single game: it opens it; several: it goes back to the list, at the last one.
  */
 export default function AnalysisDock({ running, finished, games, progress, depth, onStop, onOpen, onDismiss }: {
   /** Game in progress (and its rank in the batch); null outside a computation. */
@@ -29,6 +32,11 @@ export default function AnalysisDock({ running, finished, games, progress, depth
   const [collapsed, setCollapsed] = useState(false);
   const isRunning = running !== null;
   useEffect(() => { if (!isRunning) setCollapsed(false); }, [isRunning]);
+  useEffect(() => {
+    if (!finished || isRunning) return;
+    const timer = window.setTimeout(onDismiss, FINISHED_MS);
+    return () => window.clearTimeout(timer);
+  }, [finished, isRunning, onDismiss]);
   const startedAt = useRef({ id: "", at: 0 });
   const series = running?.games;
   const fromEnd = useMemo(() => (series && series.length > 1 ? pliesFromEnd(series) : null), [series]);
@@ -72,10 +80,11 @@ export default function AnalysisDock({ running, finished, games, progress, depth
   if (!finished) return null;
   const many = finished.gameIds.length > 1;
   return (
-    <div className="undo-toast analysis-dock" role="status" aria-live="polite">
+    <div className="undo-toast analysis-dock" role="status" aria-live="polite" style={{ "--undo-duration": `${FINISHED_MS}ms` } as CSSProperties}>
       <span className="analysis-dock-text">{many ? L(`${finished.gameIds.length} parties analysées`, `${finished.gameIds.length} games analysed`) : `${L("Analyse terminée", "Analysis finished")} · ${versus(finished.gameIds[0])}`}</span>
       <button type="button" className="undo-toast-action" onClick={onOpen}>{many ? L("Voir les parties", "Show games") : L("Ouvrir", "Open")}</button>
       <button type="button" className="analysis-dock-close" onClick={onDismiss} aria-label={L("Fermer", "Close")}><X size={14} aria-hidden="true" /></button>
+      <span className="undo-toast-timer" aria-hidden="true" />
     </div>
   );
 }
