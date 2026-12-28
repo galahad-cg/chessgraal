@@ -373,7 +373,7 @@ body.arrow-dragging [data-piece][style*="grabbing"] { opacity: 0 !important; }
 /* Last week's recap: the three cups on the same shelf, the one won in large. */
 .week-recap { width:min(360px, 100%); text-align:center; }
 .week-recap h2 { margin:0 0 4px; color:var(--c-text); font-family:var(--font-display); font-size: var(--fs-2xl); font-weight:600; }
-.week-recap > p { margin:0 0 22px; color:var(--c-mut); font-size: var(--fs-m); }
+.week-recap > p { margin:0 0 22px; color:var(--c-mut); font-size: var(--fs-m); text-wrap:balance; }
 .week-recap-steps { display:grid; grid-template-columns:repeat(3, 1fr); align-items:end; margin-bottom:22px; }
 .week-recap-steps li { display:grid; justify-items:center; color:var(--c-mut); font-size: var(--fs-s); }
 .week-recap-steps li > span:first-child { display:grid; justify-items:center; width:100%; margin-bottom:8px; border-bottom:2px solid color-mix(in srgb, var(--c-mut) 45%, transparent); }
