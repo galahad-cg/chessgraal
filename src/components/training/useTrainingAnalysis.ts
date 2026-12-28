@@ -9,6 +9,7 @@ import { flawLabel, flawStats, warmFlawKind } from "../../lib/recurringFlaw";
 import { matchOpening, withRecognizedOpenings, type OpeningTable } from "../../lib/openings";
 import { buildDiagnosis, collectPlayerSamples, playersByGames, computeAccuracyTrend, computeOpeningStats, costliestOpening, costliestTheoryExit, matchesWeakness, openingCostLine, theoryExitLine, weaknessIdsOf, type WeaknessId } from "../../lib/diagnostic";
 import { inputPending } from "../../lib/inputPending";
+import { loadAnalyses } from "../../lib/analysisStore";
 import { restoreMoveFacts, saveMoveFacts } from "../../lib/moveFacts";
 import { useI18n } from "../../hooks/useI18n";
 import { phasesForMoves, type GamePhase } from "../../lib/phases";
@@ -103,7 +104,7 @@ export function useTrainingAnalysis({ trainingData, stage, followedPlayer, stats
       if (inputPending()) { timer = window.setTimeout(run, 100); return; }
       const until = performance.now() + 25;
       while (index < moves.length && performance.now() < until) warmFlawKind(moves[index++]);
-      saveMoveFacts(trainingData.analyses, SAVE_EVERY_MS);
+      saveMoveFacts(loadAnalyses, SAVE_EVERY_MS);
       if (index < moves.length) timer = window.setTimeout(run, 4);
       else setFlawsFor(diagnosticSamples);
     };
@@ -130,7 +131,7 @@ export function useTrainingAnalysis({ trainingData, stage, followedPlayer, stats
         exerciseThemes(move);
         if (withPunish) punishThemes(move);
       }
-      saveMoveFacts(trainingData.analyses, SAVE_EVERY_MS);
+      saveMoveFacts(loadAnalyses, SAVE_EVERY_MS);
       if (index >= heads.length) setErrorsReady(true);
       else setThemesProgress(Math.floor((index * 20) / heads.length) * 5);
       if (index < queue.length) timer = window.setTimeout(run, index < heads.length ? 4 : 20);
@@ -140,7 +141,7 @@ export function useTrainingAnalysis({ trainingData, stage, followedPlayer, stats
     return () => window.clearTimeout(timer);
   }, [stage, factsRead, motifsReady, diagnosticSamples, latestItems]);
   // Everything is worked out, or the games changed and the calculations above did the new ones.
-  useEffect(() => { if (motifsReady && factsRead) saveMoveFacts(trainingData.analyses); }, [motifsReady, factsRead, flawsFor, trainingData, latestItems]);
+  useEffect(() => { if (motifsReady && factsRead) saveMoveFacts(loadAnalyses); }, [motifsReady, factsRead, flawsFor, trainingData, latestItems]);
   // While the themes are being worked out, the positions already done (their themes are cached) can be shown: the progress is a
   // floor, so the first `floor(heads × progress %)` positions of the queue are certainly computed.
   const themeItems = useMemo(() => {

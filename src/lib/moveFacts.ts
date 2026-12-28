@@ -62,13 +62,13 @@ export async function restoreMoveFacts(analyses: StoredAnalysis[]): Promise<void
   }
 }
 
-/** Keeps the facts of these analyses (only them: those of deleted games go), at most once every `everyMs`. To call after `restoreMoveFacts`. */
-export function saveMoveFacts(analyses: StoredAnalysis[], everyMs = 0): void {
+/** Keeps the facts of the analyses listed (all those stored: the others are dropped), at most once every `everyMs`. To call after `restoreMoveFacts`. */
+export function saveMoveFacts(list: () => StoredAnalysis[], everyMs = 0): void {
   if (!changed || !version() || typeof indexedDB === "undefined" || performance.now() - savedAt < everyMs) return;
   changed = false;
   savedAt = performance.now();
   const games: SavedFacts["games"] = {};
-  for (const { gameId, createdAt, review } of analyses) {
+  for (const { gameId, createdAt, review } of list()) {
     const facts: GameFacts["facts"] = {};
     for (const [name, cache] of caches) {
       review.moves.forEach((move, index) => {

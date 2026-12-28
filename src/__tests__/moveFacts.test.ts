@@ -31,7 +31,7 @@ describe("moveFacts", () => {
     app.themes.set(games[0].review.moves[1], ["fork"]);
     app.flaw.set(games[0].review.moves[0], null);
     app.flaw.set(games[1].review.moves[0], "king");
-    app.saveMoveFacts(games);
+    app.saveMoveFacts(() => games);
   }
 
   it("gives the moves their facts back at the next launch, “no flaw” included", async () => {
@@ -66,16 +66,16 @@ describe("moveFacts", () => {
     const b = analysis("b");
     await app.restoreMoveFacts([b]);
     const before = db.get("chessgraal-move-facts-v1");
-    app.saveMoveFacts([b]);
+    app.saveMoveFacts(() => [b]);
     expect(db.get("chessgraal-move-facts-v1")).toBe(before);
     app.themes.set(b.review.moves[1], ["pin"]);
-    app.saveMoveFacts([b]);
+    app.saveMoveFacts(() => [b]);
     expect(Object.keys((db.get("chessgraal-move-facts-v1") as { games: object }).games)).toEqual(["b"]);
 
     await app.clearMoveFacts();
     vi.stubGlobal("__MOVE_FACTS_VERSION__", "");
     app.themes.set(b.review.moves[0], ["mate"]);
-    app.saveMoveFacts([b]);
+    app.saveMoveFacts(() => [b]);
     expect(db.size).toBe(0);
   });
 
