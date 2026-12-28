@@ -1,7 +1,7 @@
 import { analysisDepths, type AnalysisDepth } from "../lib/analysisDepth";
 import { tr } from "../i18n";
 
-const DEPTH_LABEL_KEYS = { 10: "settings.depth.veryFast", 15: "settings.depth.fast", 20: "settings.depth.balanced", 25: "settings.depth.precise", 30: "settings.depth.veryPrecise" } as const satisfies Record<AnalysisDepth, string>;
+const DEPTH_LABEL_KEYS = { 13: "settings.depth.veryFast", 15: "settings.depth.fast", 17: "settings.depth.balanced", 20: "settings.depth.precise", 25: "settings.depth.veryPrecise" } as const satisfies Record<AnalysisDepth, string>;
 
 /** Descriptive name of a Stockfish depth (“Équilibré”), without the number. */
 export function depthName(depth: number): string {
