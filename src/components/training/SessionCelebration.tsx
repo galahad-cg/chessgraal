@@ -31,7 +31,7 @@ function Confetti() {
 
 /** The week's cup just won, in large, under the same confetti. The first one, bare, gets sweets dropped into its bowl instead. */
 export function CupCelebration({ cup }: { cup: MedalId }) {
-  return <div className="session-celebration cup-celebration">{cup !== "plastic" && <Confetti />}<WeekCup cup={cup} won engraved candies={cup === "plastic"} /></div>;
+  return <div className="session-celebration cup-celebration">{cup !== "plastic" && <Confetti />}<WeekCup cup={cup} won engraved /></div>;
 }
 
 /** End of session: circular success gauge that fills, and confetti rain as soon as at least one answer was accepted. */

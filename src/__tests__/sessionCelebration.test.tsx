@@ -1,5 +1,6 @@
 import { cleanup, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
+import WeekCup from "../components/training/WeekCup";
 import SessionCelebration, { CupCelebration } from "../components/training/SessionCelebration";
 
 afterEach(cleanup);
@@ -29,5 +30,11 @@ describe("célébration de fin de séance", () => {
     const wood = render(<CupCelebration cup="wood" />).container;
     expect(wood.querySelector(".cup-candy")).toBeNull();
     expect(wood.querySelector(".session-confetti")).toBeTruthy();
+  });
+  it("keeps the sweets of the week in the cup, in the same colours", () => {
+    const colors = (node: Element) => [...node.querySelectorAll("[data-candy]")].map((sweet) => sweet.getAttribute("data-candy"));
+    const won = colors(render(<CupCelebration cup="plastic" />).container);
+    expect(colors(render(<WeekCup cup="plastic" won engraved />).container)).toEqual(won);
+    expect(colors(render(<WeekCup cup="plastic" won />).container)).toEqual([]);
   });
 });

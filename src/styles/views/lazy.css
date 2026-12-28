@@ -2094,9 +2094,10 @@ details.settings-column[open]::details-content { block-size: auto; }
 /* The cup just won, on a session's summary or alone: it lands once. */
 .cup-celebration .week-cup { --cup:min(132px, 30vh); animation: cup-land .35s ease-out; }
 @keyframes cup-land { from { opacity:0; transform:scale(.8); } }
-/* The sweets drop one by one into the plastic cup, once it has landed. */
-.cup-candy { stroke:var(--metal-line); stroke-width:1.2; animation:candy-drop .7s calc(.35s + var(--i) * .13s) both; }
-.cup-candy.is-sunk { animation-name:candy-sink; animation-duration:.5s; animation-timing-function:ease-in; }
+/* The sweets of the plastic cup; they drop into it one by one when it has just been won. */
+.cup-candy { stroke:var(--metal-line); stroke-width:1.2; }
+.cup-celebration .cup-candy { animation:candy-drop .7s calc(.35s + var(--i) * .13s) both; }
+.cup-celebration .cup-candy.is-sunk { animation-name:candy-sink; animation-duration:.5s; animation-timing-function:ease-in; }
 .cup-candy[data-candy="pink"] { fill:#ff7a90; }
 .cup-candy[data-candy="yellow"] { fill:#f4c542; }
 .cup-candy[data-candy="blue"] { fill:#6fb7f2; }

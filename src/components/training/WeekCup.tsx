@@ -1,6 +1,8 @@
-import { useId, useState, type CSSProperties, type ReactNode } from "react";
+import { useId, type CSSProperties, type ReactNode } from "react";
 import type { MedalId } from "../../lib/themeRatings";
 import { PIECE_OUTLINES } from "../../lib/boardPieces";
+import { dayKey, weekDays } from "../../lib/dailyGoal";
+import { hash } from "../../lib/puzzleModes";
 
 /** The same bowl for every cup; `foot` runs from the left of the stem (36.5 54.5) to its right (43.5 54.5). */
 const onFoot = (foot: string) => `M16 21C16 41 26 53 36.5 54.5${foot}C54 53 64 41 64 21Z`;
@@ -92,8 +94,8 @@ const HEAP: Sweet[] = [
   { x: 40.5, y: 19, tilt: 68, turn: 10 },
 ];
 const CANDY_COLORS = ["pink", "red", "orange", "yellow", "green", "blue", "violet"];
-/** The colours in a random order: a heap takes the first ones, never the same twice. */
-const drawColors = () => CANDY_COLORS.map((color) => ({ color, rank: Math.random() })).sort((a, b) => a.rank - b.rank).map(({ color }) => color);
+/** The colours shuffled by a seed: a heap takes the first ones, never the same twice. */
+const drawColors = (seed: string) => CANDY_COLORS.map((color) => ({ color, rank: hash(`${color}|${seed}`) })).sort((a, b) => a.rank - b.rank).map(({ color }) => color);
 
 const WRAPPED = <>
   <path d="M-4 0L-9.5 -3.6L-8.4 0L-9.5 3.6ZM4 0L9.5 -3.6L8.4 0L9.5 3.6Z" />
@@ -101,9 +103,10 @@ const WRAPPED = <>
   <path className="cup-candy-shine" d="M-2.6 -1.6A3.2 3.2 0 0 1 .4 -3.1" />
 </>;
 
-/** The sweets that drop into the bowl one by one, the bottom first, then the heap; their colours change with each cup won. */
-function Candies() {
-  const [[heap, sunk]] = useState(() => [drawColors(), drawColors()]);
+/** The sweets that drop into the bowl one by one, the bottom first, then the heap. Their colours change every week, and stay the same wherever that week's cup is shown. */
+function Candies({ monday }: { monday: Date }) {
+  const heap = drawColors(dayKey(monday));
+  const sunk = drawColors(`${dayKey(monday)}|sunk`);
   const drop = ({ x, y, tilt, turn }: Sweet, color: string, shape: ReactNode, atBottom = false) => <g key={turn} transform={`translate(${x} ${y})`}>
     <g className={atBottom ? "cup-candy is-sunk" : "cup-candy"} data-candy={color} style={{ "--i": turn } as CSSProperties}><g transform={`rotate(${tilt})`}>{shape}</g></g>
   </g>;
@@ -120,8 +123,8 @@ function Candies() {
 /** All that is above the front lip of the bowl, which hides the bottom of the sweets. */
 const ABOVE_LIP = "M-20 -120H100V21.6H60A20 3.2 0 0 1 20 21.6H-20Z";
 
-/** A week's cup: in its material once won, its outline before. `engraved` adds the piece, unreadable on a small one; `candies` drops sweets into the bowl. Decorative: the text next to it says the same. */
-export default function WeekCup({ cup, won, engraved = false, candies = false }: { cup: MedalId; won: boolean; engraved?: boolean; candies?: boolean }) {
+/** A week's cup: in its material once won, its outline before. `engraved` adds what is unreadable on a small one: the piece, or the sweets in the plastic bowl, in the colours of the week of `monday` (this week by default). Decorative: the text next to it says the same. */
+export default function WeekCup({ cup, won, engraved = false, monday }: { cup: MedalId; won: boolean; engraved?: boolean; monday?: Date }) {
   const clip = useId();
   const { piece, body, drop, handles, crown, front } = CUPS[cup];
   return <svg className="week-cup" data-metal={won ? cup : "none"} viewBox="0 0 80 82" fill="none" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -138,9 +141,9 @@ export default function WeekCup({ cup, won, engraved = false, candies = false }:
       <path className="metal-line" d={body} />
       <ellipse className="metal-light metal-line" cx="40" cy="21" rx="24" ry="5" />
       <ellipse className="metal-dark" cx="40" cy="21.6" rx="20" ry="3.2" />
-      {candies && <>
+      {engraved && cup === "plastic" && <>
         <clipPath id={`${clip}-lip`}><path d={ABOVE_LIP} /></clipPath>
-        <g clipPath={`url(#${clip}-lip)`}><Candies /></g>
+        <g clipPath={`url(#${clip}-lip)`}><Candies monday={monday ?? weekDays([])[0].date} /></g>
       </>}
       {engraved && piece && <path className="metal-dark" d={PIECE_OUTLINES[piece]} transform="translate(31 31.5) scale(.56)" />}
     </> : <>

@@ -52,7 +52,7 @@ export default function WeekRecapDialog({ week, onClose }: { week: PastWeek; onC
   return <WeekDialog title={won ? cupName(won) : ""} line={L(`La semaine dernière : ${week.days} jour(s) sur 7`, `Last week: ${week.days} day(s) out of 7`)} onClose={onClose}>
     <ol className="week-recap-steps">
       {CUP_STEPS.map((step) => <li key={step.cup} aria-current={step.cup === won ? "step" : undefined}>
-        <span><WeekCup cup={step.cup} won={week.days >= step.days} engraved={step.cup === won} /></span>
+        <span><WeekCup cup={step.cup} won={week.days >= step.days} engraved={step.cup === won} monday={week.monday} /></span>
         <span className="sr-only">{`${cupName(step.cup)}${L(" : ", ": ")}${L(`${step.days} jour(s)`, `${step.days} day(s)`)}`}</span>
         <strong aria-hidden="true">{step.days}</strong>
       </li>)}
