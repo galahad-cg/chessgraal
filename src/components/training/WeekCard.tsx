@@ -1,7 +1,7 @@
 import type { CSSProperties } from "react";
 import { DAILY_GOAL, dayKey, type WeekDay } from "../../lib/dailyGoal";
 import { L } from "../../lib/hints/core";
-import { cupFor, cupName, reachedDays, tomorrowClause, type PastWeek } from "../../lib/weekCups";
+import { cupFor, cupName, reachedDays, type PastWeek } from "../../lib/weekCups";
 import WeekCup from "./WeekCup";
 
 const locale = () => L("fr-FR", "en-GB");
@@ -9,11 +9,11 @@ const weekdayName = (date: Date) => new Intl.DateTimeFormat(locale(), { weekday:
 
 const dayState = (day: WeekDay) => day.positions >= DAILY_GOAL ? L("objectif atteint", "goal reached") : day.positions ? `${day.positions} / ${DAILY_GOAL} ${L("exercices", "exercises")}` : L("aucun exercice", "no exercise");
 
-/** What is left today; once done, the cup within reach tomorrow. */
-function todayLine(week: WeekDay[], dayPositions: number): string {
+/** What is left today. */
+function todayLine(dayPositions: number): string {
   const left = DAILY_GOAL - dayPositions;
   if (left > 0) return L(`Encore ${left} exercice(s) aujourd’hui`, `${left} more exercise(s) today`);
-  return L("Objectif du jour atteint", "Today’s goal reached") + (tomorrowClause(week) || L(", bravo", ", well done"));
+  return L("Objectif du jour atteint", "Today’s goal reached");
 }
 
 /** The hub's heading on a large screen: this week's cup, the days in discs, what is left today. */
@@ -34,7 +34,7 @@ export function StreakHeading({ week, dayPositions }: { week: WeekDay[]; dayPosi
         </li>;
       })}
     </ol>
-    <p className="training-streak-line" role="status">{todayLine(week, dayPositions)}</p>
+    <p className="training-streak-line" role="status">{todayLine(dayPositions)}</p>
   </div>;
 }
 

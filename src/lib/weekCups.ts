@@ -54,20 +54,10 @@ export function markRecapSeen(week: PastWeek): string {
   return key;
 }
 
-/** The cup within reach tomorrow; none once the week is over. */
-export function tomorrowCup(week: WeekDay[], now: Date = new Date()): MedalId | null {
-  const lastDay = dayKey(week[6].date) === dayKey(now);
-  return lastDay ? null : CUP_STEPS[reachedDays(week)]?.cup ?? null;
-}
-/** “, la coupe d’argent t’attend demain”, or nothing. */
-export function tomorrowClause(week: WeekDay[], now: Date = new Date()): string {
-  const cup = tomorrowCup(week, now);
-  return cup ? L(`, la ${cupName(cup).toLowerCase()} t’attend demain`, `, the ${cupName(cup).toLowerCase()} awaits you tomorrow`) : "";
-}
-/** “3 jours réussis cette semaine, la coupe d’argent t’attend demain”. */
-export function cupLine(week: WeekDay[], now: Date = new Date()): string {
+/** “3 jours réussis cette semaine”. */
+export function cupLine(week: WeekDay[]): string {
   const reached = reachedDays(week);
-  return L(`${reached} jour(s) réussi(s) cette semaine`, `${reached} day(s) reached this week`) + tomorrowClause(week, now);
+  return L(`${reached} jour(s) réussi(s) cette semaine`, `${reached} day(s) reached this week`);
 }
 
 /** This week's cup, until it is announced; a better one later in the week is announced again. */

@@ -19,9 +19,9 @@ describe("cup won", () => {
     expect(cupWon(week([16, 17], 17), readCupSeen())).toBe("wood");
     expect(cupWon(week([23], 23), readCupSeen())).toBe("plastic");
   });
-  it("says the cup within reach tomorrow, except on the last day", () => {
-    expect(cupLine(week([16], 16), at(16))).toBe("1 jour réussi cette semaine, la coupe en bois t’attend demain");
-    expect(cupLine(week([21, 22], 22), at(22))).toBe("2 jours réussis cette semaine");
+  it("counts the days reached this week", () => {
+    expect(cupLine(week([16], 16))).toBe("1 jour réussi cette semaine");
+    expect(cupLine(week([21, 22], 22))).toBe("2 jours réussis cette semaine");
   });
   it("takes the place of the gauge in the session's summary", () => {
     const record = { id: "s", startedAt: "", completedAt: "", status: "completed", planned: 10, completed: 10, attempts: 10, successes: 8, durationSeconds: 46 } as const;

@@ -48,13 +48,13 @@ describe("week card", () => {
     rerender(<CupShelf weeks={[{ monday: now, days: 7 }]} />);
     expect(screen.getByRole("listitem")).toHaveTextContent("Coupe de diamant, 7 jours réussis");
   });
-  it("says what is left today, then the cup within reach tomorrow", () => {
+  it("says what is left today, then that the goal is reached", () => {
     vi.useFakeTimers({ now });
     const card = (sessions: Parameters<typeof weekDays>[0], done: number) => <WeekCard week={weekDays(sessions)} dayPositions={done} weeks={[]} />;
     const { rerender } = render(card([on(17, 9)], 9));
     expect(screen.getByRole("status")).toHaveTextContent("Encore 1 exercice aujourd’hui");
     rerender(card([on(16), on(17)], 10));
-    expect(screen.getByRole("status")).toHaveTextContent("Objectif du jour atteint, la coupe de bronze t’attend demain");
+    expect(screen.getByRole("status")).toHaveTextContent(/^Objectif du jour atteint$/);
     vi.useRealTimers();
   });
 });
