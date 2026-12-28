@@ -1006,10 +1006,13 @@ body.arrow-dragging [data-piece][style*="grabbing"] { opacity: 0 !important; }
 .training-progress-panel .training-themes-card { display:block; padding:12px; }
 .training-progress-panel .training-progress-card p { margin:7px 0 10px; color:var(--c-text2); font-size: var(--fs-s); line-height:1.5; }
 /* One strip for every set of counters: the numbers on one line, their labels under them, so that what can be done comes up. */
-.training-progress-metrics { display:grid; grid-auto-flow:column; grid-auto-columns:minmax(0,1fr); border:1px solid var(--app-border); border-radius: var(--app-radius-md); background:var(--app-bg); }
+.training-progress-metrics { display:grid; grid-auto-flow:column; grid-auto-columns:minmax(0,1fr); overflow:hidden; border:1px solid var(--app-border); border-radius: var(--app-radius-md); background:var(--app-bg); }
+/* Four counters: two rows of two in a strip under 300 px (small phone held sideways), where the labels ran into each other. The timed puzzle, short labels and little height, keeps one row. */
+.training-progress-metrics:has(> article:nth-child(4)):not(.timed-session > *) { grid-auto-flow:row; grid-template-columns:repeat(auto-fit, minmax(clamp(24%, (300px - 100%) * 999, 40%), 1fr)); }
 /* The label stays first in the page (read before its value) and is drawn under the number; a label on two lines leaves the numbers aligned. */
 .training-progress-metrics article { display:flex; flex-direction:column-reverse; justify-content:flex-end; min-width:0; padding:8px 4px; text-align:center; }
-.training-progress-metrics article + article { border-left:1px solid var(--app-border); }
+/* Lines between the counters, on one row or two: those of the outer edges fall outside the strip, which cuts them. */
+.training-progress-metrics article { margin:-1px 0 0 -1px; border:solid var(--app-border); border-width:1px 0 0 1px; }
 .training-progress-metrics span,.training-progress-metrics strong { display:block; }
 .training-progress-metrics span { color:var(--c-mut); font-size: var(--fs-s); }
 .training-progress-metrics strong { color:var(--c-text); font-size: var(--fs-2xl); }
