@@ -72,36 +72,49 @@ const CUPS: Record<MedalId, Drawing> = {
   },
 };
 
-/** Sweets heaped in the bowl, from the back to the front: a lollipop, then wrapped ones. Where each one rests and its tilt. */
-const LOLLIPOP = { x: 51, y: 24, tilt: 20 };
-const CANDIES = [
-  { x: 34, y: 14.5, tilt: -28 },
-  { x: 46, y: 14.5, tilt: 24 },
-  { x: 28.5, y: 19.5, tilt: 14 },
-  { x: 52, y: 19.5, tilt: -30 },
-  { x: 40.5, y: 19, tilt: 68 },
+/** Where a sweet rests, its tilt, and its turn to drop. */
+type Sweet = { x: number; y: number; tilt: number; turn: number };
+/** The first ones fill the bottom of the bowl, out of sight behind its front. */
+const SUNK: Sweet[] = [
+  { x: 38, y: 35, tilt: 40, turn: 0 },
+  { x: 45, y: 35, tilt: -20, turn: 1 },
+  { x: 33, y: 35, tilt: 10, turn: 2 },
+  { x: 48, y: 35, tilt: 65, turn: 3 },
+  { x: 40, y: 35, tilt: -50, turn: 4 },
+];
+/** The heap on top of them, from the back to the front: a lollipop, then wrapped sweets. */
+const LOLLIPOP: Sweet = { x: 51, y: 24, tilt: 20, turn: 7 };
+const HEAP: Sweet[] = [
+  { x: 34, y: 14.5, tilt: -28, turn: 5 },
+  { x: 46, y: 14.5, tilt: 24, turn: 6 },
+  { x: 28.5, y: 19.5, tilt: 14, turn: 8 },
+  { x: 52, y: 19.5, tilt: -30, turn: 9 },
+  { x: 40.5, y: 19, tilt: 68, turn: 10 },
 ];
 const CANDY_COLORS = ["pink", "red", "orange", "yellow", "green", "blue", "violet"];
-/** One colour per sweet, drawn at random, never the same twice in a bowl. */
+/** The colours in a random order: a heap takes the first ones, never the same twice. */
 const drawColors = () => CANDY_COLORS.map((color) => ({ color, rank: Math.random() })).sort((a, b) => a.rank - b.rank).map(({ color }) => color);
 
-/** The sweets that drop into the bowl one by one; their colours change with each cup won. */
+const WRAPPED = <>
+  <path d="M-4 0L-9.5 -3.6L-8.4 0L-9.5 3.6ZM4 0L9.5 -3.6L8.4 0L9.5 3.6Z" />
+  <circle r="5" />
+  <path className="cup-candy-shine" d="M-2.6 -1.6A3.2 3.2 0 0 1 .4 -3.1" />
+</>;
+
+/** The sweets that drop into the bowl one by one, the bottom first, then the heap; their colours change with each cup won. */
 function Candies() {
-  const [colors] = useState(drawColors);
-  const drop = (i: number, { x, y, tilt }: typeof LOLLIPOP, shape: ReactNode) => <g key={i} transform={`translate(${x} ${y})`}>
-    <g className="cup-candy" data-candy={colors[i]} style={{ "--i": i } as CSSProperties}><g transform={`rotate(${tilt})`}>{shape}</g></g>
+  const [[heap, sunk]] = useState(() => [drawColors(), drawColors()]);
+  const drop = ({ x, y, tilt, turn }: Sweet, color: string, shape: ReactNode, atBottom = false) => <g key={turn} transform={`translate(${x} ${y})`}>
+    <g className={atBottom ? "cup-candy is-sunk" : "cup-candy"} data-candy={color} style={{ "--i": turn } as CSSProperties}><g transform={`rotate(${tilt})`}>{shape}</g></g>
   </g>;
   return <>
-    {drop(0, LOLLIPOP, <>
+    {SUNK.map((sweet, i) => drop(sweet, sunk[i], WRAPPED, true))}
+    {drop(LOLLIPOP, heap[HEAP.length], <>
       <path className="cup-candy-stick" d="M-1 0V-16H1V0Z" />
       <circle cy="-21" r="7.5" />
       <path className="cup-candy-shine" d="M0 -21C1.4 -22.6 3 -20.4 1.4 -18.8C-.6 -17 -4 -18.6 -3.8 -21.6C-3.6 -25 .6 -26.6 3.4 -24.6C4.6 -23.7 5.2 -22.4 5.2 -21" />
     </>)}
-    {CANDIES.map((candy, i) => drop(i + 1, candy, <>
-      <path d="M-4 0L-9.5 -3.6L-8.4 0L-9.5 3.6ZM4 0L9.5 -3.6L8.4 0L9.5 3.6Z" />
-      <circle r="5" />
-      <path className="cup-candy-shine" d="M-2.6 -1.6A3.2 3.2 0 0 1 .4 -3.1" />
-    </>))}
+    {HEAP.map((sweet, i) => drop(sweet, heap[i], WRAPPED))}
   </>;
 }
 /** All that is above the front lip of the bowl, which hides the bottom of the sweets. */
