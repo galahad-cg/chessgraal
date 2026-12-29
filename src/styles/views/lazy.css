@@ -372,6 +372,7 @@ body.arrow-dragging [data-piece][style*="grabbing"] { opacity: 0 !important; }
 .cup-engraving { stroke:var(--metal-line); stroke-width:1.4; opacity:.75; }
 /* Cut stones of gold, platinum and diamond, in a setting of the metal around them. */
 .gem[data-gem="ruby"] { --gem-light:#ff8a8f; --gem-base:#e02440; --gem-shade:#8f0b28; }
+.cup-depth { fill:#000; opacity:.45; }
 .gem[data-gem="emerald"] { --gem-light:#7fe6ae; --gem-base:#129a5c; --gem-shade:#075437; }
 .gem[data-gem="sapphire"] { --gem-light:#8db4ff; --gem-base:#2f5be0; --gem-shade:#14297f; }
 .gem-setting { fill:var(--metal-light); stroke:var(--metal-line); stroke-width:3.4; }

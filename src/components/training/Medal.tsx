@@ -9,21 +9,18 @@ const turns = (count: number) => Array.from({ length: count }, (_, i) => i / cou
 const disc = (radius: number) => `M${at(0, radius)}A${radius} ${radius} 0 1 1 ${at(.5, radius)}A${radius} ${radius} 0 1 1 ${at(0, radius)}Z`;
 /** An edge of round lobes. */
 const lobes = (count: number, radius: number, bulge: number) => `M${at(0, radius)}${turns(count).map((turn) => `A${bulge} ${bulge} 0 0 1 ${at(turn + 1 / count, radius)}`).join("")}Z`;
-/** Pointed rays around the coin, long and short in turn; `crowned` leaves the top free for the crown. */
-const rays = (count: number, long: number, short: number, crowned = false) => turns(count).map((turn, i) => crowned && Math.min(turn, 1 - turn) < .12 ? ""
-  : `M${at(turn - .42 / count, 18.5)}L${at(turn, i % 2 ? short : long)}L${at(turn + .42 / count, 18.5)}Z`).join("");
+/** Pointed rays around the coin, long and short in turn. */
+const rays = (count: number, long: number, short: number) => turns(count).map((turn, i) => `M${at(turn - .42 / count, 18.5)}L${at(turn, i % 2 ? short : long)}L${at(turn + .42 / count, 18.5)}Z`).join("");
 
 /** The side of each ray turned away from the light. */
-const raysShade = (count: number, long: number, short: number, crowned = false) => turns(count).map((turn, i) => crowned && Math.min(turn, 1 - turn) < .12 ? ""
-  : `M${at(turn, 18.5)}L${at(turn, i % 2 ? short : long)}L${at(turn + .42 / count, 18.5)}Z`).join("");
+const raysShade = (count: number, long: number, short: number) => turns(count).map((turn, i) => `M${at(turn, 18.5)}L${at(turn, i % 2 ? short : long)}L${at(turn + .42 / count, 18.5)}Z`).join("");
 /** A slice of the coin between two angles, the way a struck metal throws the light back. */
 const slice = (from: number, to: number) => `M24 24L${at(from, 32)}L${at((from + to) / 2, 34)}L${at(to, 32)}Z`;
 
 const LOBED = lobes(14, 20.6, 4.9);
 const COIN = disc(19.4);
 const BEADS = turns(24).map((turn) => `M${at(turn, 17.2)}h.01`).join("");
-const CROWN = "M14.5 9.5L12.5 -1L18.8 3L24 -3.5L29.2 3L35.5 -1L33.5 9.5Q24 6.5 14.5 9.5Z";
-const SPARKS = ["M4 1Q4 5.5 8.5 5.5Q4 5.5 4 10Q4 5.5 -.5 5.5Q4 5.5 4 1Z", "M45.5 2Q45.5 5.5 49 5.5Q45.5 5.5 45.5 9Q45.5 5.5 42 5.5Q45.5 5.5 45.5 2Z"];
+const SPARKS = ["M8 -3.3Q8 0.5 11.8 0.5Q8 0.5 8 4.3Q8 0.5 4.2 0.5Q8 0.5 8 -3.3Z", "M40 -2.5Q40 0.5 43 0.5Q40 0.5 40 3.5Q40 0.5 37 0.5Q40 0.5 40 -2.5Z"];
 
 type Drawing = {
   /** Outline of the coin. */
@@ -61,12 +58,11 @@ const FACETS = turns(8).map((turn) => `M${at(turn, 11)}L${at(turn + 1 / 8, 11)}L
 const GIRDLE = turns(8).map((turn) => `M${at(turn, 11)}L${at(turn - 1 / 16, 15.5)}L${at(turn, 17)}L${at(turn + 1 / 16, 15.5)}Z`);
 const CUT_FACE = <><path className="metal-base" d={[0, 1, 2, 3, 4].map((i) => FACETS[i]).join("") + [1, 4, 6].map((i) => GIRDLE[i]).join("")} /><path className="metal-shade" d={FACETS[2] + FACETS[3] + GIRDLE[3]} opacity=".7" /><path className="metal-glint" d={FACETS[6] + FACETS[7] + GIRDLE[7]} />
   <path className="cut-edge" d={FACETS.join("") + GIRDLE.join("")} /></>;
-const CROWN_FRONT = <><path className="metal-base" d={CROWN} /><path className="metal-shade" d="M24 -3.5L29.2 3L35.5 -1L33.5 9.5Q29 8 24 8Z" opacity=".5" /><path className="metal-line" d={CROWN} strokeLinejoin="round" /></>;
 
 /**
  * One coin, richer at each step like the cups: it keeps what the one before had, or a grander version of it, and adds to it.
  * Plastic: bare and shiny. Wood: a slice of a trunk, its bark and its rings. Bronze: satin, a lobed edge. Silver: polished, a ring of beads. Gold: rays.
- * Platinum: brushed, a crown. Diamond: cut in facets, longer rays, sparkles.
+ * Platinum: brushed, more rays, long and short in turn. Diamond: cut in facets, longer rays, sparkles.
  * No stones, unlike the cups: at the size of a list they are mere dots that compete with the symbol.
  */
 const COINS: Record<MedalId, Drawing> = {
@@ -75,10 +71,10 @@ const COINS: Record<MedalId, Drawing> = {
   bronze: { edge: LOBED, face: 17, edgeLight: SATIN_EDGE, faceLight: SATIN_FACE },
   silver: { edge: LOBED, face: 14.8, beads: true, ...POLISHED },
   gold: { edge: COIN, face: 14.8, beads: true, behind: rays(12, 24, 24), behindShade: raysShade(12, 24, 24), ...POLISHED },
-  platinum: { edge: COIN, face: 14.8, beads: true, behind: rays(12, 24, 24, true), behindShade: raysShade(12, 24, 24, true), edgeLight: POLISHED_EDGE, faceLight: BRUSHED_FACE, front: CROWN_FRONT },
+  platinum: { edge: COIN, face: 14.8, beads: true, behind: rays(16, 25.5, 22.5), behindShade: raysShade(16, 25.5, 22.5), edgeLight: POLISHED_EDGE, faceLight: BRUSHED_FACE },
   diamond: {
-    edge: COIN, face: 14.8, beads: true, behind: rays(16, 26.5, 23.5, true), behindShade: raysShade(16, 26.5, 23.5, true), edgeLight: POLISHED_EDGE, faceLight: CUT_FACE,
-    front: <>{CROWN_FRONT}{SPARKS.map((d) => <path key={d} className="cup-spark" d={d} />)}</>,
+    edge: COIN, face: 14.8, beads: true, behind: rays(16, 28, 24.5), behindShade: raysShade(16, 28, 24.5), edgeLight: POLISHED_EDGE, faceLight: CUT_FACE,
+    front: <>{SPARKS.map((d) => <path key={d} className="cup-spark" d={d} />)}</>,
   },
 };
 

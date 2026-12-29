@@ -29,8 +29,6 @@ type Drawing = {
   handles?: { d: string; width: number };
   /** How the material takes the light. */
   light: ReactNode;
-  /** Crown behind the rim. */
-  crown?: string;
   /** Ornaments, over the cup. */
   front?: ReactNode;
 };
@@ -81,18 +79,18 @@ const CUT = (() => {
     <path className="cut-edge" d={drawn(-9, 9)} /></>;
 })();
 
-const CROWN_SHADE = "M40 3L51 13L62 7L60 21H40Z";
-const CROWN = "M20 21L18 7L29 13L40 3L51 13L62 7L60 21Z";
 /** Sparkles around the last cup, clockwise from the top left. */
 const SPARKS = ["M7 9Q7 14 12 14Q7 14 7 19Q7 14 2 14Q7 14 7 9Z", "M74 12Q74 16 78 16Q74 16 74 20Q74 16 70 16Q74 16 74 12Z", "M70 57.5Q70 62 74.5 62Q70 62 70 66.5Q70 62 65.5 62Q70 62 70 57.5Z", "M11 56.5Q11 60 14.5 60Q11 60 11 63.5Q11 60 7.5 60Q11 60 11 56.5Z"];
+/** The opening: the far wall catches the light under the rim, then the inside darkens towards the bottom. */
+const OPENING = { cx: 40, cy: 21.4, rx: 20.4, ry: 3.5 };
 /** Where the stone sits, the same on the three cups that have one. */
-const SETTING = { x: 40, y: 60, size: 3.1 };
-const PLINTH_LINES = <path className="cup-engraving" d={BOWL_LINES + "M24 73.5H56"} />;
+const SETTING = { x: 40, y: 60, size: 2.4 };
+const STEPS_LINES = <path className="cup-engraving" d={BOWL_LINES + "M27 69.5H53M21.5 74H58.5"} />;
 
 /**
  * One cup, richer at each step: it keeps what the one before had, or a grander version of it, and adds to it.
  * Plastic: bare and shiny, on a stub of a foot. Wood: a short stem, its grain, a piece engraved. Bronze: satin, a tall stem, small handles. Silver: polished, large handles, engraved lines, a knop.
- * Gold: scrolls, one more line, a sapphire on the knop, a plinth. Platinum: brushed, a crown, an emerald. Diamond: cut in facets, a ruby, a second step under the plinth, sparkles.
+ * Gold: scrolls, one more line, a sapphire on the knop, a plinth. Platinum: brushed, an emerald, a second step under the plinth. Diamond: cut in facets, a ruby, sparkles.
  * One stone at most, rarer each time: more of them compete with the piece. The piece engraved goes up too, from the pawn to the king.
  */
 const CUPS: Record<MedalId, Drawing> = {
@@ -100,22 +98,20 @@ const CUPS: Record<MedalId, Drawing> = {
   wood: { light: WOOD, piece: "P", body: SHORT, drop: 5.5 },
   bronze: { light: BRONZE, piece: "N", body: TALL, handles: RINGS },
   silver: { light: POLISHED, piece: "B", body: KNOPPED, handles: HANDLES, front: <path className="cup-engraving" d={RIM_LINE + "M25 74.5H55"} /> },
-  gold: { light: POLISHED, piece: "R", body: PLINTH, handles: SCROLLS, front: <>{PLINTH_LINES}<Gem stone="sapphire" {...SETTING} /></> },
+  gold: { light: POLISHED, piece: "R", body: PLINTH, handles: SCROLLS, front: <><path className="cup-engraving" d={BOWL_LINES + "M24 73.5H56"} /><Gem stone="sapphire" {...SETTING} /></> },
   platinum: {
     light: BRUSHED,
     piece: "Q",
-    body: PLINTH,
+    body: STEPS,
     handles: SCROLLS,
-    crown: CROWN,
-    front: <>{PLINTH_LINES}<Gem stone="emerald" {...SETTING} /></>,
+    front: <>{STEPS_LINES}<Gem stone="emerald" {...SETTING} /></>,
   },
   diamond: {
     light: CUT,
     piece: "K",
     body: STEPS,
     handles: SCROLLS,
-    crown: CROWN,
-    front: <><path className="cup-engraving" d={BOWL_LINES + "M27 69.5H53M21.5 74H58.5"} /><Gem stone="ruby" {...SETTING} />
+    front: <>{STEPS_LINES}<Gem stone="ruby" {...SETTING} />
       {SPARKS.map((d, i) => <path key={d} className="cup-spark" style={{ "--i": i } as CSSProperties} d={d} />)}</>,
   },
 };
@@ -163,11 +159,10 @@ const ABOVE_LIP = "M-20 -120H100V21.6H60A20 3.2 0 0 1 20 21.6H-20Z";
 /** A week's cup: in its material once won, its outline before. `engraved` adds what is unreadable on a small one: the piece, or the sweets in the plastic bowl, in the colours of the week of `monday` (this week by default). Decorative: the text next to it says the same. */
 export default function WeekCup({ cup, won, engraved = false, monday }: { cup: MedalId; won: boolean; engraved?: boolean; monday?: Date }) {
   const clip = useId();
-  const { light, piece, body, drop, handles, crown, front } = CUPS[cup];
+  const { light, piece, body, drop, handles, front } = CUPS[cup];
   return <svg className="week-cup" data-metal={won ? cup : "none"} data-engraved={engraved || undefined} viewBox="0 0 80 82" fill="none" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
     <g transform={drop ? `translate(0 ${drop})` : undefined}>{won ? <>
       <clipPath id={clip}><path d={body} /></clipPath>
-      {crown && <><path className="metal-base" d={crown} /><path className="metal-shade" d={CROWN_SHADE} opacity=".5" /><path className="metal-line" d={crown} /></>}
       {handles && <><path className="cup-handle-line" d={handles.d} strokeWidth={handles.width + 3} /><path className="cup-handle" d={handles.d} strokeWidth={handles.width} /><path className="cup-handle-light" d={handles.d} /></>}
       <path className="metal-base" d={body} />
       <g clipPath={`url(#${clip})`}>
@@ -176,14 +171,18 @@ export default function WeekCup({ cup, won, engraved = false, monday }: { cup: M
       {front}
       <path className="metal-line" d={body} />
       <ellipse className="metal-light metal-line" cx="40" cy="21" rx="24" ry="5" />
-      <ellipse className="metal-dark" cx="40" cy="21.6" rx="20" ry="3.2" />
+      <clipPath id={`${clip}-inside`}><ellipse {...OPENING} /></clipPath>
+      <g clipPath={`url(#${clip}-inside)`}>
+        <ellipse className="metal-shade" {...OPENING} />
+        <ellipse className="metal-dark" cx="38.5" cy="23.6" rx="20.5" ry="4.1" />
+        <ellipse className="cup-depth" cx="37.5" cy="25.2" rx="17" ry="3.7" />
+      </g>
       {engraved && cup === "plastic" && <>
         <clipPath id={`${clip}-lip`}><path d={ABOVE_LIP} /></clipPath>
         <g clipPath={`url(#${clip}-lip)`}><Candies monday={monday ?? weekDays([])[0].date} /></g>
       </>}
       {engraved && piece && <path className="metal-dark" d={PIECE_OUTLINES[piece]} transform="translate(31 31.5) scale(.56)" />}
     </> : <>
-      {crown && <path className="metal-empty" d={crown} />}
       {handles && <path className="metal-empty cup-handle-empty" d={handles.d} />}
       <path className="metal-empty" d={body} />
       <ellipse className="metal-empty" cx="40" cy="21" rx="24" ry="5" />
