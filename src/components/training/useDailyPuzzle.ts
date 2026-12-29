@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import type { ReviewMove } from "../../lib/types";
 import { dailyStatus, dailyStreak, loadDailyState, saveDailyState, syncDaily } from "../../lib/puzzleModes";
-import { loadPuzzles, loadPuzzleState, puzzleToMove, type Puzzle } from "../../lib/puzzles";
+import { loadPuzzles, loadPuzzleState, puzzleToMove, withinMedals, type Puzzle } from "../../lib/puzzles";
 
 /**
  * Problem of the day: drawn once a day, marked played as soon as it enters the log. Reread at the end of each session
@@ -19,7 +19,7 @@ export function useDailyPuzzle(busy: boolean) {
   }, []);
   useEffect(() => {
     if (!puzzles || busy) return;
-    const next = syncDaily(loadDailyState(), puzzles, state.rating, state.log, (id) => Boolean(state.entries[id]));
+    const next = syncDaily(loadDailyState(), puzzles, state.rating, state.log, (id) => Boolean(state.entries[id]), new Date(), withinMedals(puzzles, state.themes));
     if (next) saveDailyState(next);
     setDaily(next);
   }, [puzzles, busy, state]);

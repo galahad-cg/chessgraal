@@ -7,7 +7,7 @@
 import { Chess } from "chess.js";
 import { HABIT_SHARE, scheduleNext, isDue, type AdaptiveEntry, type AttemptOutcome, type Difficulty } from "./adaptive";
 import type { TacticThemeId } from "./tacticThemes";
-import { medalAfter, parseThemeRatings, type ThemeRatings } from "./themeRatings";
+import { longestMate, medalAfter, parseThemeRatings, type ThemeRatings } from "./themeRatings";
 import type { ReviewMove } from "./types";
 import { readStoredJson } from "./storageSafety";
 
@@ -20,6 +20,13 @@ const MAX_LOG = 200;
 const MAX_ENTRIES = 1500;
 
 export type Puzzle = { id: string; fen: string; moves: string[]; rating: number; theme: TacticThemeId };
+const MATE_THEMES: ReadonlySet<TacticThemeId> = new Set(["mate", "back-rank", "smothered"]);
+/** Moves the player has to find in a puzzle that ends in mate, null in the others. The first move of a puzzle is the opponent's. */
+export const mateLength = (puzzle: Pick<Puzzle, "theme" | "moves">): number | null => (MATE_THEMES.has(puzzle.theme) ? Math.ceil((puzzle.moves.length - 1) / 2) : null);
+/** The bank without the mates too long for the medal of their theme: in 1 at first, then one more move per medal. */
+export const withinMedals = (all: Puzzle[], themes: ThemeRatings): Puzzle[] =>
+  all.filter((puzzle) => (mateLength(puzzle) ?? 0) <= longestMate(themes[puzzle.theme]?.medal ?? null));
+
 /** What the exercise keeps from the original puzzle (read by `ExercisePanel` so as not to treat it as a game mistake). */
 export type PuzzleInfo = { id: string; rating: number; theme: TacticThemeId; setupUci: string };
 
@@ -76,7 +83,7 @@ export function puzzleToMove(puzzle: Puzzle): ReviewMove | null {
       fenBefore,
       fenAfter: fenBefore,
       evalBefore: 0,
-      evalBeforeMate: puzzle.theme === "mate" || puzzle.theme === "back-rank" || puzzle.theme === "smothered" ? Math.ceil(solution.length / 2) : null,
+      evalBeforeMate: mateLength(puzzle),
       evalAfterForMover: 0,
       cpLoss: 0,
       classification: "blunder",
@@ -137,13 +144,36 @@ export function recordPuzzleResult(state: PuzzleState, puzzle: PuzzleInfo, outco
 /** Puzzles already worked on whose review is due (failed ones first). */
 export function duePuzzleCount(state: PuzzleState, now: number, all: Puzzle[]): number {
   // Counted from the bank: a puzzle since removed from it can no longer be reviewed.
-  return all.filter((puzzle) => state.entries[puzzle.id] && isDue(state.entries[puzzle.id], now)).length;
+  return withinMedals(all, state.themes).filter((puzzle) => state.entries[puzzle.id] && isDue(state.entries[puzzle.id], now)).length;
+}
+
+/**
+ * Same list, where the places held by the mates of a theme are given out again by length: a mate in 3 comes three times as often as a
+ * mate in 1. Drawn place by place, so the order says nothing of the length; within a length, the closest to the level comes first.
+ */
+function longerMatesFirst(sorted: { puzzle: Puzzle; distance: number }[], random: () => number): { puzzle: Puzzle; distance: number }[] {
+  const waiting = new Map<TacticThemeId, Map<number, Puzzle[]>>();
+  for (const { puzzle } of sorted) {
+    const length = mateLength(puzzle);
+    if (length === null) continue;
+    const lengths = waiting.get(puzzle.theme) ?? new Map<number, Puzzle[]>();
+    waiting.set(puzzle.theme, lengths.set(length, [...(lengths.get(length) ?? []), puzzle]));
+  }
+  return sorted.map((place) => {
+    const lengths = waiting.get(place.puzzle.theme);
+    if (!lengths) return place;
+    const left = [...lengths].filter(([, puzzles]) => puzzles.length);
+    let ticket = random() * left.reduce((sum, [length]) => sum + length, 0);
+    const [, puzzles] = left.find(([length]) => (ticket -= length) < 0) ?? left[left.length - 1];
+    return { puzzle: puzzles.shift()!, distance: place.distance };
+  });
 }
 
 /**
  * Session: the puzzles to review first (at most 40 %), then new puzzles close to the player's rating, with a bit
  * of randomness so as not to replay always the same ones. `theme` limits the session to one motif; `missed`
- * gives up to half of the new places to the tactical signals the player missed in their own games.
+ * gives up to half of the new places to the tactical signals the player missed in their own games. The mates follow
+ * the medal of their theme (`withinMedals`), the longer ones more often.
  */
 export function pickPuzzles(
   all: Puzzle[],
@@ -151,7 +181,8 @@ export function pickPuzzles(
   options: { theme?: TacticThemeId | null; missed?: ReadonlySet<TacticThemeId>; count?: number; now?: number; random?: () => number } = {},
 ): Puzzle[] {
   const { theme = null, missed, count = PUZZLE_SESSION_SIZE, now = Date.now(), random = Math.random } = options;
-  const pool = theme ? all.filter((puzzle) => puzzle.theme === theme) : all;
+  const allowed = withinMedals(all, state.themes);
+  const pool = theme ? allowed.filter((puzzle) => puzzle.theme === theme) : allowed;
   // A session on one theme follows the level reached in that theme.
   const level = (theme && state.themes[theme]?.rating) || state.rating;
   const toReview = pool
@@ -159,10 +190,10 @@ export function pickPuzzles(
     .sort((a, b) => Date.parse(state.entries[a.id].dueAt) - Date.parse(state.entries[b.id].dueAt))
     .slice(0, Math.floor(count * REVIEW_SHARE));
   const taken = new Set(toReview.map((puzzle) => puzzle.id));
-  const unseen = pool
+  const unseen = longerMatesFirst(pool
     .filter((puzzle) => !state.entries[puzzle.id] && !taken.has(puzzle.id))
     .map((puzzle) => ({ puzzle, distance: Math.abs(puzzle.rating - level) + random() * 150 }))
-    .sort((a, b) => a.distance - b.distance);
+    .sort((a, b) => a.distance - b.distance), random);
   const slots = count - toReview.length;
   const favoured = new Set(unseen.filter(({ puzzle }) => missed?.has(puzzle.theme)).slice(0, Math.round(slots * HABIT_SHARE)));
   // Closest first; shuffled when a motif is favoured, since a block of the same one would give the answers away.

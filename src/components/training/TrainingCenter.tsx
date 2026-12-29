@@ -42,6 +42,7 @@ import { endgameCostLine } from "../../lib/endgameStats";
 import MotifStats from "./MotifStats";
 import { type TacticThemeId } from "../../lib/tacticThemes";
 import { PUZZLE_SESSION_SIZE, loadPuzzles, loadPuzzleState, pickPuzzles, puzzleToMove, type Puzzle } from "../../lib/puzzles";
+import { longestMate } from "../../lib/themeRatings";
 import FlawStats from "./FlawStats";
 import { CoachBubble, TypedText } from "./ExerciseFeedback";
 import { useI18n } from "../../hooks/useI18n";
@@ -83,6 +84,8 @@ const FIRST_ANALYSIS_GAMES = 10;
 const SAVED_TABS: readonly InspectorTab[] = ["themes", "puzzles", "finales", "openings", "traps", "progress"];
 /** Sections that have since moved: the diagnosis into Progress, the repertoire into the Openings workshop. */
 const MOVED_TABS: Record<string, InspectorTab> = { diagnostic: "progress", repertoire: "openings" };
+const readMateLimit = () => longestMate(loadPuzzleState().themes.mate?.medal ?? null);
+
 function readSavedTab(): InspectorTab {
   try {
     const saved = sessionStorage.getItem(TAB_KEY);
@@ -113,6 +116,8 @@ function TrainingCenter({ active = true, sessionRequest = null, onOpenGame, onBa
   // Username from the Settings reread at every return to the tab: the calculations that depend on it (fallback of `resolvePlayerColor`) are redone when it changes.
   const [followedPlayer, setFollowedPlayer] = useState(getDefaultPlayer);
   const [adaptive, setAdaptive] = useState(loadAdaptive);
+  // The mates of your games follow the medal of the “Mate” theme, like the puzzles.
+  const [mateLimit, setMateLimit] = useState(readMateLimit);
   const centerRef = useRef<HTMLElement | null>(null);
   // We arrive on “Mon jeu” (first tab); the Workshops stay one click away. A reload of the page comes back to the tab it was on.
   const [inspectorTab, setInspectorTab] = useState<InspectorTab>(readSavedTab);
@@ -197,7 +202,7 @@ function TrainingCenter({ active = true, sessionRequest = null, onOpenGame, onBa
     loadOpeningTable().then((table) => !cancelled && setOpeningTable(table)).catch(() => undefined).finally(() => !cancelled && setTableSettled(true));
     return () => { cancelled = true; };
   }, []);
-  const { availablePlayers, diagnosticSamples, accuracyTrend, motifsReady, errorsReady, themesProgress, themeItems, motifs, openingStats, costlyOpening, openingCost, endgameStats, costlyEndgame, repertoireLines, theoryExitStat, theoryExit, flaws, diagnosis, latestItems, openingItems, endgameItems, theoryExitItems, exitKeys, trainableThemes, levelAssessment, themesByKey, due, flawKeys } = useTrainingAnalysis({ trainingData, stage, followedPlayer, stats, adaptive, openingTable });
+  const { availablePlayers, diagnosticSamples, accuracyTrend, motifsReady, errorsReady, themesProgress, themeItems, motifs, openingStats, costlyOpening, openingCost, endgameStats, costlyEndgame, repertoireLines, theoryExitStat, theoryExit, flaws, diagnosis, latestItems, offeredItems, openingItems, endgameItems, theoryExitItems, exitKeys, trainableThemes, levelAssessment, themesByKey, due, flawKeys } = useTrainingAnalysis({ trainingData, stage, followedPlayer, stats, adaptive, openingTable, mateLimit });
   const items = due;
   // Diagnosis weak point no. 1, with the number of positions in the queue that work on it.
   const topWeakness = diagnosis.weaknesses[0] ?? null;
@@ -284,11 +289,11 @@ function TrainingCenter({ active = true, sessionRequest = null, onOpenGame, onBa
     if (!activeMove || !themeId) return null;
     const currentKey = positionKey(activeMove);
     const now = Date.now();
-    const candidates = latestItems.filter(
+    const candidates = offeredItems.filter(
       (item) => item.move && positionKey(item.move) !== currentKey && themesByKey.get(positionKey(item.move))?.includes(themeId),
     );
     return candidates.sort((first, second) => preference(first, now) - preference(second, now))[0]?.move ?? null;
-  }, [activeMove, exerciseContext, latestItems, themesByKey, levelAssessment]);
+  }, [activeMove, exerciseContext, offeredItems, themesByKey, levelAssessment]);
   const rate = stats.attempts ? Math.round(stats.successes / stats.attempts * 100) : 0;
   const now = new Date();
   const week = weekDays(sessions, now);
@@ -319,6 +324,7 @@ function TrainingCenter({ active = true, sessionRequest = null, onOpenGame, onBa
     setSessions((previous) => keepIfSame(previous, readSessions()));
     setTrainingData((previous) => { const next = readTrainingData(); return previous !== NO_DATA && sameTrainingData(previous, next) ? previous : next; });
     setAdaptive((previous) => keepIfSame(previous, loadAdaptive()));
+    setMateLimit(readMateLimit());
   }
   function persistSession(status: "completed" | "abandoned", completed: number, progress = sessionProgress) {
     if (!sessionStartedAt) return null;
@@ -376,7 +382,7 @@ function TrainingCenter({ active = true, sessionRequest = null, onOpenGame, onBa
     launchSession(theoryExitItems, theoryExitStat ? `${openingName(theoryExitStat.opening)} · ${L("sortie de théorie", "leaving theory")}` : undefined);
   }
   function startFlawSession() {
-    launchSession(latestItems.filter((item) => item.move && flawKeys.has(positionKey(item.move))), flaws[0]?.label);
+    launchSession(offeredItems.filter((item) => item.move && flawKeys.has(positionKey(item.move))), flaws[0]?.label);
   }
   function levelOfItem(item: PracticeItem) {
     const move = item.move as ReviewMove;
@@ -549,7 +555,7 @@ function TrainingCenter({ active = true, sessionRequest = null, onOpenGame, onBa
       tabContent = errorsReady || themeItems.length > 0
         ? <>
           {!errorsReady && waiting}
-          <ThemeExercises key={focusTheme ?? ""} initialTheme={focusTheme} items={themeItems} levelOf={levelOfItem} busy={sessionActive || !errorsReady} onStart={(list, name) => launchSession(list, undefined, undefined, name)} onOpen={openOne} />
+          <ThemeExercises key={focusTheme ?? ""} initialTheme={focusTheme} items={themeItems} levelOf={levelOfItem} mateLimit={mateLimit} busy={sessionActive || !errorsReady} onStart={(list, name) => launchSession(list, undefined, undefined, name)} onOpen={openOne} />
         </>
         : waiting;
     } else if (shownTab === "puzzles") {

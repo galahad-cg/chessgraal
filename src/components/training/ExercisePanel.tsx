@@ -34,7 +34,6 @@ import type { ReviewMove } from "../../lib/types";
 import { recordPracticeAttempt } from "../../lib/trainingQueue";
 import { difficultyOf, positionKeyOf, type AttemptOutcome, type HintLevel } from "../../lib/adaptive";
 import { recordAdaptiveAttempt } from "../../lib/adaptiveStore";
-import { loadMateFadeStart, mateFadeMessage } from "../../lib/mateFade";
 import { puzzleLevel, recordPuzzleAttempt, type PuzzleState } from "../../lib/puzzles";
 import { recordEndgameAttempt } from "../../lib/endgames";
 import { recordRepertoireAttempt } from "../../lib/repertoire";
@@ -213,16 +212,15 @@ export default function ExercisePanel({
   const actionsRef = useRef<HTMLDivElement>(null);
   useActionShortcuts(actionsRef);
 
-  /** Starting position: that of the exercise, or a faded mate in N of which Galahad first plays the opening moves (according to the review series). */
+  /** Back to the position of the exercise. */
   function resetStart() {
-    const start = loadMateFadeStart(move);
-    setFen(start?.fen ?? move.fenBefore);
-    setCurrentStepFen(start?.fen ?? move.fenBefore);
-    setStepIndex(start?.stepIndex ?? 0);
-    setStepExpectedUci(start?.expectedUci ?? move.bestUci ?? move.pv?.[0] ?? null);
-    setMateMovesRemaining(start?.mateLeft ?? null);
-    setTentative(start ? { uci: start.lastUci, capture: null } : null);
-    setMessage(start ? mateFadeMessage(move, start) : "");
+    setFen(move.fenBefore);
+    setCurrentStepFen(move.fenBefore);
+    setStepIndex(0);
+    setStepExpectedUci(move.bestUci ?? move.pv?.[0] ?? null);
+    setMateMovesRemaining(null);
+    setTentative(null);
+    setMessage("");
   }
 
   useEffect(() => {

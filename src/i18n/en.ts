@@ -449,6 +449,7 @@ export const en: Record<MessageKey, string> = {
   "thx.level": "Level",
   "thx.all": "All",
   "thx.levelOne": "Level {level}",
+  "thx.longMates": "Sessions: mates in {limit} at most. {count} longer one(s) to open one by one, or as you earn medals in the Mate theme, in Puzzles.",
   "thx.session": "Session · {count}",
   "thx.sessionTitle": "{label} session · {count} exercise(s)",
   "thx.itemLine": "Level {level} · {status}",

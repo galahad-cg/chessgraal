@@ -450,6 +450,7 @@ export const fr = {
   "thx.level": "Niveau",
   "thx.all": "Tous",
   "thx.levelOne": "Niveau {level}",
+  "thx.longMates": "Séances : mats en {limit} coup(s) au plus. {count} mat(s) plus long(s) à ouvrir un par un, ou au fil de tes médailles du thème Mat, dans les Problèmes.",
   "thx.session": "Séance · {count}",
   "thx.sessionTitle": "Séance {label} · {count} exercice(s)",
   "thx.itemLine": "Niveau {level} · {status}",

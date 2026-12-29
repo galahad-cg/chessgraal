@@ -177,6 +177,9 @@ export function buildLatestItems(analysisItems: PracticeItem[], stats: PracticeS
   return [...sourcedItems, ...previousOnly];
 }
 
+/** False for a mate longer than `longest`, the length opened by the medal of the “Mate” theme (`longestMate`). */
+export const withinMateLength = (item: PracticeItem, longest: number): boolean => (item.move?.evalBeforeMate ?? 0) <= longest;
+
 /** Positions to work on now: never worked on or whose due date has been reached. */
 export function dueItems(latestItems: PracticeItem[], now: number): PracticeItem[] {
   return latestItems.filter((item) => {

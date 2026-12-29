@@ -13,7 +13,7 @@ import type { ReviewMove } from "../../lib/types";
 import { loadTimedState } from "../../lib/puzzleModes";
 import { loadThreatReading, missedSignals } from "../../lib/threatReading";
 import { themeDoneToday, themeOfDay, type ThemeReason } from "../../lib/themeOfDay";
-import { duePuzzleCount, loadPuzzles, loadPuzzleState, pickPuzzles, puzzleToMove, PUZZLE_SESSION_SIZE, type Puzzle } from "../../lib/puzzles";
+import { duePuzzleCount, loadPuzzles, loadPuzzleState, pickPuzzles, puzzleToMove, PUZZLE_SESSION_SIZE, withinMedals, type Puzzle } from "../../lib/puzzles";
 
 type Props = {
   /** A session is in progress: another cannot be started. */
@@ -79,7 +79,7 @@ export default function PuzzleTrainer({ busy, onStart, stage = null, onBack, tim
   const themes = TACTIC_THEMES.filter((theme) => counts.has(theme.id) && (!query || plain(theme.label).includes(query) || plain(puzzleIdea(theme.id)).includes(query)));
 
   if (timed && puzzles) {
-    return <TimedPuzzles puzzles={puzzles} rating={state.rating} best={timedBest} stage={stage} onBack={onBack} onExit={() => onTimedChange(false)} />;
+    return <TimedPuzzles puzzles={withinMedals(puzzles, state.themes)} rating={state.rating} best={timedBest} stage={stage} onBack={onBack} onExit={() => onTimedChange(false)} />;
   }
 
   return (
@@ -131,7 +131,7 @@ export default function PuzzleTrainer({ busy, onStart, stage = null, onBack, tim
           </div>
         </>
       )}
-      <p className="training-footnote">{L(`Chaque thème a son Elo. Sa médaille arrive après ${MEDAL_MIN_PUZZLES} problèmes et reste acquise : `, `Each theme has its own Elo. Its medal comes after ${MEDAL_MIN_PUZZLES} puzzles and is kept: `)}{MEDALS.filter((step) => step.from).map((step) => `${medalName(step.id).toLowerCase()} ${step.from}`).join(", ")}.</p>
+      <p className="training-footnote">{L(`Chaque thème a son Elo. Sa médaille arrive après ${MEDAL_MIN_PUZZLES} problèmes et reste acquise : `, `Each theme has its own Elo. Its medal comes after ${MEDAL_MIN_PUZZLES} puzzles and is kept: `)}{MEDALS.filter((step) => step.from).map((step) => `${medalName(step.id).toLowerCase()} ${step.from}`).join(", ")}. {L("Dans les thèmes de mat, tu commences par des mats en 1, puis chaque médaille ajoute un coup.", "In the mate themes, you start with mates in 1, then each medal adds one move.")}</p>
       <p className="training-footnote">{L("Problèmes issus de la base ouverte de Lichess (CC0). Le classement est un repère personnel sur leur échelle, pas un classement de parties.", "Puzzles from the open Lichess database (CC0). The rating is a personal marker on their scale, not a game rating.")}</p>
 
     </div>

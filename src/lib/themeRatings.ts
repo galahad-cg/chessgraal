@@ -30,6 +30,9 @@ export function medalAfter(held: MedalId | null, rating: number, played: number)
   return isBetterMedal(reached, held) ? reached : held;
 }
 
+/** Longest mate asked at this medal: in 1 without any, then one more move per medal, and no limit at the last one. */
+export const longestMate = (medal: MedalId | null): number => (medal === MEDALS.at(-1)!.id ? Infinity : rank(medal) + 2);
+
 export function medalName(medal: MedalId): string {
   switch (medal) {
     case "plastic": return L("Plastique", "Plastic");

@@ -2,10 +2,11 @@ import { Chess } from "chess.js";
 import { describe, expect, it } from "vitest";
 import data from "../data/puzzles.json";
 import {
-  emptyPuzzleState, isCleanSolve, nextRating, parsePuzzleState, pickPuzzles, puzzleLevel, puzzleToMove, recordPuzzleResult,
+  duePuzzleCount, emptyPuzzleState, isCleanSolve, mateLength, nextRating, parsePuzzleState, pickPuzzles, puzzleLevel, puzzleToMove, recordPuzzleResult,
   type Puzzle,
 } from "../lib/puzzles";
 import type { TacticThemeId } from "../lib/tacticThemes";
+import type { MedalId } from "../lib/themeRatings";
 
 const ok = { ok: true, hints: 0 as const, solutionShown: false, seconds: 5 };
 const miss = { ok: false, hints: 0 as const, solutionShown: false, seconds: 5 };
@@ -118,6 +119,43 @@ describe("choix des séances", () => {
     const favoured = forks(new Set(["fork"]));
     expect(favoured).toHaveLength(5);
     for (const puzzle of favoured) expect(Math.abs(puzzle.rating - 1200)).toBeLessThan(400);
+  });
+
+  /** Lengths of the mates drawn over many sessions of the “Mate” theme at this medal. */
+  const matesAt = (medal: MedalId | null, sessions = 40) => {
+    let seed = 7;
+    const random = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+    const state = { ...emptyPuzzleState(), themes: { mate: { rating: 1200, played: 12, medal } } };
+    return Array.from({ length: sessions }, () => pickPuzzles(bank, state, { theme: "mate", now: NOW, random })).flat().map((puzzle) => mateLength(puzzle)!);
+  };
+
+  it("asks only mates in 1 without a medal, then one more move per medal", () => {
+    expect([null, "plastic", "wood", "bronze"].map((medal) => [...new Set(matesAt(medal as MedalId | null))].sort())).toEqual([[1], [1, 2], [1, 2, 3], [1, 2, 3, 4]]);
+  });
+
+  it("asks the longer mates more often, without sorting them", () => {
+    const lengths = matesAt("wood");
+    const share = [1, 2, 3].map((length) => lengths.filter((drawn) => drawn === length).length / lengths.length);
+    expect(share[0]).toBeLessThan(share[1]);
+    expect(share[1]).toBeLessThan(share[2]);
+    const firsts = lengths.filter((_, index) => index % 10 === 0);
+    expect(new Set(firsts).size).toBe(3);
+  });
+
+  it("holds the long mates out of mixed sessions, never the other themes, and never doubles a puzzle", () => {
+    for (let session = 0; session < 20; session += 1) {
+      const picks = pickPuzzles(bank, emptyPuzzleState(), { missed: new Set(["mate"]), now: NOW });
+      expect(new Set(picks.map((puzzle) => puzzle.id)).size).toBe(10);
+      expect(picks.every((puzzle) => (mateLength(puzzle) ?? 1) === 1)).toBe(true);
+      expect(picks.some((puzzle) => mateLength(puzzle) === null)).toBe(true);
+    }
+  });
+
+  it("holds the review of a mate too long until its medal", () => {
+    const long = bank.find((puzzle) => puzzle.theme === "mate" && mateLength(puzzle) === 3)!;
+    const state = recordPuzzleResult(emptyPuzzleState(), { id: long.id, rating: long.rating, theme: long.theme, setupUci: "" }, miss, NOW);
+    expect(duePuzzleCount(state, NOW + 1000, bank)).toBe(0);
+    expect(duePuzzleCount({ ...state, themes: { mate: { rating: 1000, played: 10, medal: "wood" } } }, NOW + 1000, bank)).toBe(1);
   });
 
   it("complète avec des problèmes déjà vus quand le thème est épuisé", () => {

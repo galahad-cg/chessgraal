@@ -42,12 +42,12 @@ export function pickDailyPuzzle(all: Puzzle[], rating: number, day: string, seen
 
 /**
  * Up-to-date daily puzzle: the one already drawn today (the rating may move during the day, the puzzle does not change),
- * otherwise a new draw; the day is marked as played as soon as it appears in the puzzle log.
+ * otherwise a new draw among `offered`; the day is marked as played as soon as it appears in the puzzle log.
  */
-export function syncDaily(previous: DailyState | null, all: Puzzle[], rating: number, log: PuzzleLogEntry[], seen: (id: string) => boolean, now: Date = new Date()): DailyState | null {
+export function syncDaily(previous: DailyState | null, all: Puzzle[], rating: number, log: PuzzleLogEntry[], seen: (id: string) => boolean, now: Date = new Date(), offered: Puzzle[] = all): DailyState | null {
   const day = dayKey(now);
   const kept = previous?.day === day && all.some((puzzle) => puzzle.id === previous.id) ? previous.id : null;
-  const id = kept ?? pickDailyPuzzle(all, rating, day, seen)?.id;
+  const id = kept ?? pickDailyPuzzle(offered, rating, day, seen)?.id;
   if (!id) return null;
   const done = previous?.done ?? [];
   const played = log.some((entry) => entry.id === id && dayKey(new Date(entry.at)) === day);

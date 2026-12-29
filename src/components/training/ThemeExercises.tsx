@@ -4,7 +4,7 @@ import { ChevronDown, ChevronRight, Play } from "lucide-react";
 import QueueRowOpen from "./QueueRowOpen";
 import type { Difficulty } from "../../lib/adaptive";
 import { TACTIC_THEMES, exerciseThemes, type TacticThemeId } from "../../lib/tacticThemes";
-import type { PracticeItem } from "../../lib/trainingQueue";
+import { withinMateLength, type PracticeItem } from "../../lib/trainingQueue";
 import type { ReviewMove } from "../../lib/types";
 import { tr } from "../../i18n";
 import { useI18n } from "../../hooks/useI18n";
@@ -20,6 +20,8 @@ type GroupId = TacticThemeId | typeof OTHER;
 type Props = {
   items: PracticeItem[];
   levelOf: (item: PracticeItem) => Difficulty;
+  /** Longest mate a session may ask; the longer ones can still be opened one by one. */
+  mateLimit: number;
   /** A session is in progress: a separate exercise can still be opened, but not another session started. */
   busy: boolean;
   /** `name`: the theme picked, shown as the session's title. */
@@ -33,7 +35,7 @@ const statusOf = (item: PracticeItem) => tr(item.accepted ? "thx.done" : item.at
 const labelOf = (id: TacticThemeId) => TACTIC_THEMES.find((theme) => theme.id === id)!.label;
 
 /** Exercises from your games sorted by tactical theme of their solution, to play one by one or in a session, by level. */
-export default function ThemeExercises({ items, levelOf, busy, onStart, onOpen, initialTheme = null }: Props) {
+export default function ThemeExercises({ items, levelOf, mateLimit, busy, onStart, onOpen, initialTheme = null }: Props) {
   const { t } = useI18n();
   const [open, setOpen] = useSessionState<GroupId | null>("theme-exercises-open", initialTheme);
   // A theme chosen from Progress opens even if another one was left open.
@@ -63,6 +65,8 @@ export default function ThemeExercises({ items, levelOf, busy, onStart, onOpen, 
       {groups.map(({ id, label, idea, entries }) => {
         const expanded = open === id;
         const shown = entries.filter((entry) => level === null || entry.level === level);
+        const offered = shown.filter((entry) => withinMateLength(entry.item, mateLimit));
+        const held = shown.length - offered.length;
         return (
           <section key={id} className={`theme-group${expanded ? " is-open" : ""}`}>
             <button type="button" className="theme-group-head has-chevron" aria-expanded={expanded} onClick={() => { setOpen(expanded ? null : id); setLevel(null); setLimit(PAGE); }}>
@@ -80,9 +84,10 @@ export default function ThemeExercises({ items, levelOf, busy, onStart, onOpen, 
                     return { value, label: t("thx.levelOne", { level: value }), count, disabled: !count };
                   }),
                 ]} />
-                <button type="button" className="secondary-button" disabled={busy || !shown.length} title={t("thx.sessionTitle", { label: label.toLowerCase(), count: Math.min(SESSION_SIZE, shown.length) })} onClick={() => onStart(shown.map((entry) => entry.item), id === OTHER ? undefined : label)}>
-                  <Play size={16} aria-hidden="true" />{t("thx.session", { count: Math.min(SESSION_SIZE, shown.length) })}
+                <button type="button" className="secondary-button" disabled={busy || !offered.length} title={t("thx.sessionTitle", { label: label.toLowerCase(), count: Math.min(SESSION_SIZE, offered.length) })} onClick={() => onStart(offered.map((entry) => entry.item), id === OTHER ? undefined : label)}>
+                  <Play size={16} aria-hidden="true" />{t("thx.session", { count: Math.min(SESSION_SIZE, offered.length) })}
                 </button>
+                {held > 0 && <p className="training-footnote">{t("thx.longMates", { count: held, limit: mateLimit })}</p>}
                 <div className="training-queue">
                   {shown.slice(0, limit).map(({ item, move, level: itemLevel, themes }) => {
                     const others = themes.filter((theme) => theme !== id).map(labelOf);

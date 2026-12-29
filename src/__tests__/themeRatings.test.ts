@@ -1,7 +1,7 @@
 import { puzzleRatingDelta } from "../components/training/exerciseMessages";
 import { emptyPuzzleState, parsePuzzleState, pickPuzzles, recordPuzzleResult, type Puzzle, type PuzzleState } from "../lib/puzzles";
 import type { TacticThemeId } from "../lib/tacticThemes";
-import { medalAfter } from "../lib/themeRatings";
+import { longestMate, MEDALS, medalAfter } from "../lib/themeRatings";
 
 const NOW = Date.parse("2026-11-17T12:00:00Z");
 const play = (state: PuzzleState, theme: TacticThemeId, ok: boolean, rating = 1300, times = 1) => {
@@ -38,6 +38,10 @@ describe("Elo and medal per theme", () => {
     const bank: Puzzle[] = [1000, 1200, 1800, 2000].map((rating) => ({ id: String(rating), fen: "", moves: [], rating, theme: "fork" }));
     const state: PuzzleState = { ...emptyPuzzleState(), themes: { fork: { rating: 1900, played: 40, medal: "platinum" } } };
     expect(pickPuzzles(bank, state, { theme: "fork", count: 2, now: NOW, random: () => 0 }).map((puzzle) => puzzle.rating).sort()).toEqual([1800, 2000]);
+  });
+
+  it("opens one more mating move per medal, from a mate in 1 without any", () => {
+    expect([null, ...MEDALS.map(({ id }) => id)].map(longestMate)).toEqual([1, 2, 3, 4, 5, 6, 7, Infinity]);
   });
 
   it("announces a medal on the puzzle that earns it, not on the next one", () => {
