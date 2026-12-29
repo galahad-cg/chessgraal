@@ -39,12 +39,10 @@
 .coach-message[data-robot] .coach-avatar { padding: 0; }
 .coach-knight-eye { transition: transform .28s ease; transform-box: fill-box; transform-origin: center; }
 .coach-iris { fill: var(--iris); transition: fill .3s ease; }
-.coach-iris-shade { fill: color-mix(in srgb, var(--iris) 74%, #000); }
-.coach-iris-shine { fill: color-mix(in srgb, var(--iris) 68%, #fff); }
+/* The mouth is made of the eye's own tones (theme and mood): its dark facet at the back, its light one on the tongue. */
+.coach-iris-shade, .coach-mouth-inside { fill: color-mix(in srgb, var(--iris) 74%, #000); }
+.coach-iris-shine, .coach-tongue { fill: color-mix(in srgb, var(--iris) 68%, #fff); }
 /* While Galahad speaks, `useTalkingMotion` varies these two values to the rhythm of the voice. */
-/* The mouth follows the eye (theme and mood): dark at the back, the tongue in its colour. */
-.coach-mouth-inside { fill: color-mix(in srgb, var(--iris) 42%, #000); }
-.coach-tongue { fill: color-mix(in srgb, var(--iris) 88%, #fff); }
 .coach-mouth { transform: scaleY(max(.16, calc((var(--talk-mouth, .14) - .14) * 1.16))); transform-box: fill-box; transform-origin: 100% 0; }
 /* Robot knight's eye: thin outline, darker than the iris (as on the favicon), instead of the thick stroke in the mood colour. */
 /* The eye and the open mouth share one hairline, the same thickness at every avatar size. */
