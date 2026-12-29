@@ -1,9 +1,10 @@
-import { useEffect, useMemo, useState } from "react";
+import { Fragment, useEffect, useMemo, useState } from "react";
 import { useSessionState } from "../../hooks/useSessionState";
 import { ChevronDown, ChevronRight, Play } from "lucide-react";
 import QueueRowOpen from "./QueueRowOpen";
 import ThemeMedal from "./ThemeMedal";
-import { TACTIC_THEMES, exerciseThemes, type TacticThemeId } from "../../lib/tacticThemes";
+import { TACTIC_THEMES, exerciseThemes, puzzleIdea, type TacticThemeId } from "../../lib/tacticThemes";
+import { PHASE_LABELS, PHASE_ORDER, phasesForMoves, type GamePhase } from "../../lib/phases";
 import { withinMateLength, type PracticeItem } from "../../lib/trainingQueue";
 import { longestMate, medalName, type ThemeRatings } from "../../lib/themeRatings";
 import type { ReviewMove } from "../../lib/types";
@@ -12,9 +13,9 @@ import { useI18n } from "../../hooks/useI18n";
 
 const SESSION_SIZE = 10;
 const PAGE = 20;
-/** Group of exercises with no recognised theme: they stay accessible. */
-const OTHER = "other" as const;
-type GroupId = TacticThemeId | typeof OTHER;
+/** Exercises with no recognised tactic are sorted by phase of the game; the endgame is also a theme of the puzzles, with its medal. */
+type GroupId = TacticThemeId | GamePhase;
+const isPhase = (id: GroupId): id is GamePhase => PHASE_ORDER.includes(id as GamePhase);
 
 type Props = {
   items: PracticeItem[];
@@ -43,7 +44,7 @@ export default function ThemeExercises({ items, medals, busy, onStart, onOpen, i
   /** Lines displayed in the open theme: there may be hundreds, they are unrolled in batches. */
   const [limit, setLimit] = useState(PAGE);
   const tagged = useMemo(
-    () => items.flatMap((item) => (item.move ? [{ item, move: item.move, themes: exerciseThemes(item.move) }] : [])),
+    () => items.flatMap((item) => (item.move ? [{ item, move: item.move, themes: exerciseThemes(item.move), phase: phasesForMoves([item.move])[0] }] : [])),
     [items],
   );
   const untagged = tagged.filter((entry) => entry.themes.length === 0);
@@ -51,8 +52,11 @@ export default function ThemeExercises({ items, medals, busy, onStart, onOpen, i
     ...TACTIC_THEMES
       .map((theme) => ({ ...theme, entries: tagged.filter((entry) => entry.themes.includes(theme.id)) }))
       .filter((group) => group.entries.length > 0),
-    ...(untagged.length ? [{ id: OTHER, label: t("thx.other"), idea: t("thx.otherIdea"), entries: untagged }] : []),
+    ...PHASE_ORDER
+      .map((phase) => ({ id: phase, label: PHASE_LABELS[phase], idea: phase === "endgame" ? puzzleIdea(phase) : t(`thx.${phase}Idea`), entries: untagged.filter((entry) => entry.phase === phase) }))
+      .filter((group) => group.entries.length > 0),
   ];
+  const firstPhase = groups.find((group) => isPhase(group.id))?.id;
 
   return (
     <div className="theme-exercises">
@@ -63,21 +67,24 @@ export default function ThemeExercises({ items, medals, busy, onStart, onOpen, i
       {groups.length === 0 && <div className="training-empty"><p>{t("thx.empty")}</p></div>}
       {groups.map(({ id, label, idea, entries }) => {
         const expanded = open === id;
-        const medal = id === OTHER ? null : medals[id]?.medal ?? null;
+        const theme = id === "opening" || id === "middlegame" ? undefined : id;
+        const medal = theme ? medals[theme]?.medal ?? null : null;
         const offered = entries.filter((entry) => withinMateLength(entry.item, mateLimit));
         const held = entries.length - offered.length;
         return (
-          <section key={id} className={`theme-group${expanded ? " is-open" : ""}`}>
+          <Fragment key={id}>
+          {id === firstPhase && <h4 className="theme-exercises-part">{t("thx.noTactic")}</h4>}
+          <section className={`theme-group${expanded ? " is-open" : ""}`}>
             <button type="button" className="theme-group-head has-chevron" aria-expanded={expanded} onClick={() => { setOpen(expanded ? null : id); setLimit(PAGE); }}>
               {expanded ? <ChevronDown size={16} aria-hidden="true" /> : <ChevronRight size={16} aria-hidden="true" />}
-              {id === OTHER ? <i className="medal" aria-hidden="true" /> : <ThemeMedal theme={id} medal={medal} />}
+              <ThemeMedal theme={id} medal={medal} />
               <span className="theme-group-titles"><strong>{label}</strong>{medal && <span>{medalName(medal)}</span>}</span>
               <span>{t("thx.count", { count: entries.length })}</span>
             </button>
             {expanded && (
               <div className="theme-group-body">
                 <p className="theme-group-idea">{idea}</p>
-                <button type="button" className="secondary-button" disabled={busy || !offered.length} title={t("thx.sessionTitle", { label: label.toLowerCase(), count: Math.min(SESSION_SIZE, offered.length) })} onClick={() => onStart(offered.map((entry) => entry.item), ...(id === OTHER ? [] : [label, id] as const))}>
+                <button type="button" className="secondary-button" disabled={busy || !offered.length} title={t("thx.sessionTitle", { label: label.toLowerCase(), count: Math.min(SESSION_SIZE, offered.length) })} onClick={() => onStart(offered.map((entry) => entry.item), label, theme)}>
                   <Play size={16} aria-hidden="true" />{t("thx.session", { count: Math.min(SESSION_SIZE, offered.length) })}
                 </button>
                 {held > 0 && <p className="training-footnote">{t("thx.longMates", { count: held, limit: mateLimit })}</p>}
@@ -99,6 +106,7 @@ export default function ThemeExercises({ items, medals, busy, onStart, onOpen, i
               </div>
             )}
           </section>
+          </Fragment>
         );
       })}
     </div>

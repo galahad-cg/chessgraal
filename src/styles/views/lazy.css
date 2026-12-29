@@ -297,6 +297,7 @@ body.arrow-dragging [data-piece][style*="grabbing"] { opacity: 0 !important; }
 .theme-group.is-open { border-color:var(--app-border-strong); }
 .theme-group-head { display:flex; width:100%; align-items:baseline; justify-content:space-between; gap:12px; padding:10px 12px; background:none; border:0; color:var(--app-text); font:inherit; text-align:left; cursor:pointer; }
 .theme-group-head span { color:var(--app-muted); font-size: var(--fs-sm); }
+.theme-exercises-part { margin:12px 0 0; }
 .theme-group-body { display:grid; gap:10px; padding:0 12px 12px; }
 .theme-group-idea { margin:0; color:var(--app-muted); font-size: var(--fs-m); }
 .theme-group-body .training-queue { margin-top:0; }
