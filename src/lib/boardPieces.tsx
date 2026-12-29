@@ -70,11 +70,13 @@ const PAWN_HEIGHT = 22.2;
 /** Common horizontal scale (all bases have the same width): the pawn, smaller, follows its height. */
 const SHARED_WIDTH = 1;
 const CYBER_STRETCH = 1.1;
-/** On the board, the knight's head moves right over its centred base: drawn as on the avatar, its muzzle pulls the piece to the left of the square. */
-const KNIGHT_HEAD_SHIFT = 0.9;
+/** On the board, the knight's head fits within the width of its centred base, so the whole piece is centred in the square: drawn as on the avatar, the muzzle (x = 4.7) reaches past the base (x = 6.5). */
+const KNIGHT_MUZZLE = 4.7;
+const BASE_LEFT = 6.5;
+const KNIGHT_HEAD_WIDTH = 0.95;
 /** Moves the absolute points above the collar (y < 23), so that the neck keeps its foot on the base. */
 const overBase = (path: string) => path.replace(/([MLC])([^A-Za-z]+)/g, (_, command: string, points: string) =>
-  command + points.replace(/(-?[\d.]+)[ ,]+(-?[\d.]+)/g, (_pair, x: string, y: string) => `${Number(y) < 23 ? +(Number(x) + KNIGHT_HEAD_SHIFT).toFixed(2) : x} ${y}`));
+  command + points.replace(/(-?[\d.]+)[ ,]+(-?[\d.]+)/g, (_pair, x: string, y: string) => `${Number(y) < 23 ? +(BASE_LEFT + (Number(x) - KNIGHT_MUZZLE) * KNIGHT_HEAD_WIDTH).toFixed(2) : x} ${y}`));
 function renderCyberPiece(kind: string, color: "w" | "b", view = CYBER_VIEW, stretch = CYBER_STRETCH) {
   const place = kind === "N" ? overBase : (path: string) => path;
   const shape = CYBER_SHAPES[kind];
