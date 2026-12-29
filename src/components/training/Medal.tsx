@@ -61,25 +61,24 @@ const FACETS = turns(8).map((turn) => `M${at(turn, 11)}L${at(turn + 1 / 8, 11)}L
 const GIRDLE = turns(8).map((turn) => `M${at(turn, 11)}L${at(turn - 1 / 16, 15.5)}L${at(turn, 17)}L${at(turn + 1 / 16, 15.5)}Z`);
 const CUT_FACE = <><path className="metal-base" d={[0, 1, 2, 3, 4].map((i) => FACETS[i]).join("") + [1, 4, 6].map((i) => GIRDLE[i]).join("")} /><path className="metal-shade" d={FACETS[2] + FACETS[3] + GIRDLE[3]} opacity=".7" /><path className="metal-glint" d={FACETS[6] + FACETS[7] + GIRDLE[7]} />
   <path className="cut-edge" d={FACETS.join("") + GIRDLE.join("")} /></>;
-const STONE = <circle className="cup-gem" data-gem="red" cx="24" cy="41.2" r="2.8" />;
-const SIDE_STONES = <><circle className="cup-gem" data-gem="blue" cx="6.8" cy="24" r="2.3" /><circle className="cup-gem" data-gem="blue" cx="41.2" cy="24" r="2.3" /></>;
-const CROWN_FRONT = <><path className="metal-base" d={CROWN} /><path className="metal-shade" d="M24 -3.5L29.2 3L35.5 -1L33.5 9.5Q29 8 24 8Z" opacity=".5" /><path className="metal-line" d={CROWN} strokeLinejoin="round" /><circle className="cup-gem" data-gem="blue" cx="24" cy="4" r="2" /></>;
+const CROWN_FRONT = <><path className="metal-base" d={CROWN} /><path className="metal-shade" d="M24 -3.5L29.2 3L35.5 -1L33.5 9.5Q29 8 24 8Z" opacity=".5" /><path className="metal-line" d={CROWN} strokeLinejoin="round" /></>;
 
 /**
  * One coin, richer at each step like the cups: it keeps what the one before had, or a grander version of it, and adds to it.
- * Plastic: bare and shiny. Wood: a slice of a trunk, its bark and its rings. Bronze: satin, a lobed edge. Silver: polished, a ring of beads. Gold: rays, a stone.
- * Platinum: brushed, a crown. Diamond: cut in facets, longer rays, two more stones, sparkles.
+ * Plastic: bare and shiny. Wood: a slice of a trunk, its bark and its rings. Bronze: satin, a lobed edge. Silver: polished, a ring of beads. Gold: rays.
+ * Platinum: brushed, a crown. Diamond: cut in facets, longer rays, sparkles.
+ * No stones, unlike the cups: at the size of a list they are mere dots that compete with the symbol.
  */
 const COINS: Record<MedalId, Drawing> = {
   plastic: { edge: disc(20.5), face: 0, front: SHINE },
   wood: { edge: disc(21.5), face: 17.5, front: RINGS },
   bronze: { edge: LOBED, face: 17, edgeLight: SATIN_EDGE, faceLight: SATIN_FACE },
   silver: { edge: LOBED, face: 14.8, beads: true, ...POLISHED },
-  gold: { edge: COIN, face: 14.8, beads: true, behind: rays(12, 24, 24), behindShade: raysShade(12, 24, 24), ...POLISHED, front: STONE },
-  platinum: { edge: COIN, face: 14.8, beads: true, behind: rays(12, 24, 24, true), behindShade: raysShade(12, 24, 24, true), edgeLight: POLISHED_EDGE, faceLight: BRUSHED_FACE, front: <>{CROWN_FRONT}{STONE}</> },
+  gold: { edge: COIN, face: 14.8, beads: true, behind: rays(12, 24, 24), behindShade: raysShade(12, 24, 24), ...POLISHED },
+  platinum: { edge: COIN, face: 14.8, beads: true, behind: rays(12, 24, 24, true), behindShade: raysShade(12, 24, 24, true), edgeLight: POLISHED_EDGE, faceLight: BRUSHED_FACE, front: CROWN_FRONT },
   diamond: {
     edge: COIN, face: 14.8, beads: true, behind: rays(16, 26.5, 23.5, true), behindShade: raysShade(16, 26.5, 23.5, true), edgeLight: POLISHED_EDGE, faceLight: CUT_FACE,
-    front: <>{CROWN_FRONT}{STONE}{SIDE_STONES}{SPARKS.map((d) => <path key={d} className="cup-spark" d={d} />)}</>,
+    front: <>{CROWN_FRONT}{SPARKS.map((d) => <path key={d} className="cup-spark" d={d} />)}</>,
   },
 };
 

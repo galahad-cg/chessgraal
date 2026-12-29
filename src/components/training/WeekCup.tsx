@@ -1,5 +1,6 @@
 import { useId, type CSSProperties, type ReactNode } from "react";
 import type { MedalId } from "../../lib/themeRatings";
+import Gem from "./Gem";
 import { PIECE_OUTLINES } from "../../lib/boardPieces";
 import { dayKey, weekDays } from "../../lib/dailyGoal";
 import { hash } from "../../lib/puzzleModes";
@@ -79,14 +80,14 @@ const CUT = (() => {
     <path className="metal-base" d={drawn(-9, 9)} /><path className="metal-glint" d={drawn(-9, -.62)} /><path className="metal-light" d={drawn(-.62, -.1)} /><path className="metal-shade" d={drawn(.36, .7)} opacity=".6" /><path className="metal-shade" d={drawn(.7, 9)} />
     <path className="cut-edge" d={drawn(-9, 9)} /></>;
 })();
-const STONE = <circle className="cup-gem" data-gem="red" cx="40" cy="60" r="2.6" />;
+const STONE = <Gem stone="ruby" x={40} y={60} size={3.1} />;
 
 const CROWN_SHADE = "M40 3L51 13L62 7L60 21H40Z";
 const CROWN = "M20 21L18 7L29 13L40 3L51 13L62 7L60 21Z";
 /** Sparkles around the last cup, clockwise from the top left. */
 const SPARKS = ["M7 9Q7 14 12 14Q7 14 7 19Q7 14 2 14Q7 14 7 9Z", "M74 12Q74 16 78 16Q74 16 74 20Q74 16 70 16Q74 16 74 12Z", "M70 57.5Q70 62 74.5 62Q70 62 70 66.5Q70 62 65.5 62Q70 62 70 57.5Z", "M11 56.5Q11 60 14.5 60Q11 60 11 63.5Q11 60 7.5 60Q11 60 11 56.5Z"];
 const PLINTH_FRONT = <><path className="cup-engraving" d={BOWL_LINES + "M24 73.5H56"} />{STONE}</>;
-const CROWN_STONE = <circle className="cup-gem" data-gem="blue" cx="40" cy="11.5" r="2.4" />;
+const CROWN_STONE = <Gem stone="sapphire" x={40} y={11.5} size={2.9} />;
 
 /**
  * One cup, richer at each step: it keeps what the one before had, or a grander version of it, and adds to it.
@@ -115,7 +116,7 @@ const CUPS: Record<MedalId, Drawing> = {
     handles: SCROLLS,
     crown: CROWN,
     front: <><path className="cup-engraving" d={BOWL_LINES + "M27 69.5H53M21.5 74H58.5"} />{STONE}{CROWN_STONE}
-      <circle className="cup-gem" data-gem="blue" cx="24" cy="14.2" r="1.9" /><circle className="cup-gem" data-gem="blue" cx="56" cy="14.2" r="1.9" />
+      <Gem stone="sapphire" x={24} y={12.9} size={2.3} /><Gem stone="sapphire" x={56} y={12.9} size={2.3} />
       {SPARKS.map((d, i) => <path key={d} className="cup-spark" style={{ "--i": i } as CSSProperties} d={d} />)}</>,
   },
 };

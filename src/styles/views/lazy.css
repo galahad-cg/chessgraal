@@ -354,7 +354,7 @@ body.arrow-dragging [data-piece][style*="grabbing"] { opacity: 0 !important; }
 .training-week-card { text-align:center; }
 /* Materials of the weekly cups and of the medals, one scale from plastic to diamond: the same in every theme, the outline follows the text. */
 .week-cup { display:block; flex:none; width:var(--cup, 34px); height:auto; aspect-ratio:80 / 82; overflow:visible; }
-[data-metal="plastic"] { --metal-light:#ffd5d5; --metal-base:#f9a3a4; --metal-shade:#e27b80; --metal-line:#6e2530; }
+[data-metal="plastic"] { --metal-light:#fffaf0; --metal-base:#f2e9d9; --metal-shade:#bda98a; --metal-line:#463a2f; }
 [data-metal="wood"] { --metal-light:#f2d29c; --metal-base:#d9a566; --metal-shade:#9f6b34; --metal-line:#4a2e14; }
 [data-metal="bronze"] { --metal-light:#e8a672; --metal-base:#bd743f; --metal-shade:#804522; --metal-line:#48240e; }
 [data-metal="silver"] { --metal-light:#f1f4f6; --metal-base:#c0c6cc; --metal-shade:#7c848d; --metal-line:#3d434a; }
@@ -370,9 +370,14 @@ body.arrow-dragging [data-piece][style*="grabbing"] { opacity: 0 !important; }
 .cup-handle-line { stroke:var(--metal-line); }
 .cup-handle { stroke:var(--metal-base); }
 .cup-engraving { stroke:var(--metal-line); stroke-width:1.4; opacity:.75; }
-.cup-gem { stroke:var(--metal-line); stroke-width:1.2; }
-.cup-gem[data-gem="red"] { fill:#d8433c; }
-.cup-gem[data-gem="blue"] { fill:#4a63d8; }
+/* Cut stones of gold, platinum and diamond, in a setting of the metal around them. */
+.gem[data-gem="ruby"] { --gem-light:#ff8a8f; --gem-base:#e02440; --gem-shade:#8f0b28; }
+.gem[data-gem="sapphire"] { --gem-light:#8db4ff; --gem-base:#2f5be0; --gem-shade:#14297f; }
+.gem-setting { fill:var(--metal-light); stroke:var(--metal-line); stroke-width:3.4; }
+.gem-base, .gem-table { fill:var(--gem-base); }
+.gem-light { fill:var(--gem-light); }
+.gem-shade { fill:var(--gem-shade); }
+.gem-glint { fill:#fff; opacity:.9; }
 .cup-spark { fill:#fff; stroke:var(--metal-line); stroke-width:.8; }
 .metal-empty { fill:color-mix(in srgb, var(--c-mut) 10%, transparent); stroke:var(--c-mut); stroke-width:1.4px; vector-effect:non-scaling-stroke; opacity:.7; }
 .metal-empty.cup-handle-empty { fill:none; }
