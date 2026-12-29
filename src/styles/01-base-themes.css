@@ -51,7 +51,7 @@
   --board-light: #f0e0c4; --board-dark: #a9744f; --lm-w: #e6c35a; --lm-b: #e6c35a; --arrow-w: #2f9e6a; --arrow-b: #2a9462; --arrow-cue: #2f9e6a; --arrow-choice: #00b866; --arrow-choice-2: #1e90ff; --arrow-choice-3: #f03ec8; --lm-fill: 42%; --lm-thick: 0px; --lm-edge-light: transparent; --lm-edge-dark: transparent;
   /* Black pieces (and Galahad's black knight): those of dark Sienne. */
   --pc-outline: #0d0907; --pc-outline-w: 2.4;
-  --pc-w-fill: #d9cbb6; --pc-w-rim: #f6eee2; --pc-w-shine: #f4efe9; --pc-w-shade: #c3b7a4; --pc-w-detail: #f9f7f4;
+  --pc-w-fill: #cdbda3; --pc-w-rim: #f6eee2; --pc-w-shine: #f4efe9; --pc-w-shade: #b6a68d; --pc-w-detail: #f9f7f4;
   --pc-b-fill: #261f1a; --pc-b-rim: #d2c5b3; --pc-b-shine: #6e6256; --pc-b-shade: #1b1511; --pc-b-detail: #d2c5b3;
 }:root[data-app-theme="broceliande-clair"] {
   /* Light Brocéliande: neutral off-white, white cards, green accent with white text. Board and pieces as in “Brocéliande”. */
@@ -69,7 +69,7 @@
   --board-light: #e0dfc6; --board-dark: #758d5d; --lm-w: #e6c35a; --lm-b: #e6c35a; --arrow-w: #4d66c0; --arrow-b: #4860b6; --arrow-cue: #4b8fbd; --arrow-choice: #1e90ff; --arrow-choice-2: #ff6a00; --arrow-choice-3: #f03ec8; --lm-fill: 42%; --lm-thick: 0px; --lm-edge-light: transparent; --lm-edge-dark: transparent;
   /* Black pieces: those of dark Brocéliande. */
   --pc-outline: #0b0d0a; --pc-outline-w: 2.4;
-  --pc-w-fill: #c9c7c0; --pc-w-rim: #f1f0ec; --pc-w-shine: #efeeec; --pc-w-shade: #b5b3ad; --pc-w-detail: #f7f7f6;
+  --pc-w-fill: #bdbbb4; --pc-w-rim: #f1f0ec; --pc-w-shine: #efeeec; --pc-w-shade: #a8a69f; --pc-w-detail: #f7f7f6;
   --pc-b-fill: #21221f; --pc-b-rim: #c4c2bc; --pc-b-shine: #66645f; --pc-b-shade: #171815; --pc-b-detail: #c4c2bc;
 }/* Light themes: white cards that stand out from the paper by a soft tinted shadow, instead of a simple hairline. */:root[data-app-scheme="light"] .library-card,
 :root[data-app-scheme="light"] .segmented { box-shadow: 0 1px 2px rgb(var(--shadow-rgb) / .06), 0 8px 18px -12px rgb(var(--shadow-rgb) / .28); }:root[data-app-scheme="light"] .library-card:hover { box-shadow: 0 1px 2px rgb(var(--shadow-rgb) / .08), 0 12px 22px -12px rgb(var(--shadow-rgb) / .36); }/* Light themes: Galahad and his bubble without a dark halo or heavy shadow (designed for the black background); light shadows instead. */:root[data-app-scheme="light"] .coach-avatar { box-shadow: 0 0 0 1px color-mix(in srgb, var(--coach-tint) 45%, transparent), 0 3px 8px -3px rgb(var(--shadow-rgb) / .35); }:root[data-app-scheme="light"] .coach-bubble,
