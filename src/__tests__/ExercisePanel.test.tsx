@@ -653,7 +653,7 @@ describe("ExercisePanel : séquence de mat forcé", () => {
     Element.prototype.scrollTo = () => {};
   });
 
-  /** Review series recorded for the mate in 2: 0 = first time (Galahad plays the first move). */
+  /** Review series recorded for the mate in 2: 0 = first time. */
   const withStreak = (streak: number) => vi.mocked(loadAdaptive).mockReturnValue({ version: 1, entries: { [positionKeyOf(mateInTwo)]: { streak } }, log: [] } as unknown as AdaptiveState);
 
   beforeEach(() => {
@@ -661,13 +661,12 @@ describe("ExercisePanel : séquence de mat forcé", () => {
     withStreak(0);
   });
 
-  it("l'adversaire répond seul après le premier coup du mat, puis le mat termine l'exercice", async () => {
-    withStreak(1);
+  it("l'adversaire répond seul après le premier coup du mat, puis le mat termine l'exercice, dès la première fois", async () => {
     engineResults.push(mateEval(2, mateInTwo.pv), mateEval(-1, ["h8g8", "a7a8"]));
     const onAttemptRecorded = vi.fn();
     render(<ExercisePanel move={mateInTwo} onClose={vi.fn()} onAttemptRecorded={onAttemptRecorded} />);
     play("a1", "a7");
-    expect(await screen.findByText(/L’adversaire a répondu Rg8\. Mat en 1 restant : trouve la suite !/, {}, { timeout: 3000 })).toBeInTheDocument();
+    expect(await screen.findByText(/L’adversaire a répondu Rg8\. Trouve la suite !/, {}, { timeout: 3000 })).toBeInTheDocument();
     expect(onAttemptRecorded).not.toHaveBeenCalled();
 
     play("a7", "a8");
@@ -675,13 +674,21 @@ describe("ExercisePanel : séquence de mat forcé", () => {
     expect(onAttemptRecorded).toHaveBeenCalledWith(true, true);
   });
 
-  it("première fois : Galahad joue les premiers coups du mat, le joueur trouve le dernier", async () => {
-    const onAttemptRecorded = vi.fn();
-    render(<ExercisePanel move={mateInTwo} onClose={vi.fn()} onAttemptRecorded={onAttemptRecorded} />);
-    await waitFor(() => expect(screen.getByRole("log").textContent).toContain("Mat en 2 (1. Ta7 Rg8). Trouve le mat !"));
-    play("a7", "a8");
-    expect(await screen.findByText("Échec et mat !")).toBeInTheDocument();
-    expect(onAttemptRecorded).toHaveBeenCalledWith(true, true);
+  it("première fois sur un mat long : Galahad joue le début et laisse les 5 derniers coups", async () => {
+    const mateInSeven = { ...mateInTwo, fenBefore: "8/8/3k4/8/8/8/8/RR4K1 w - - 0 40", uci: "g1h1", evalBeforeMate: 7, pv: ["g1g2", "d6d5", "g2g1", "d5d6", "b1b5", "d6c6", "b5h5", "c6d6", "a1a6", "d6e7", "h5h7", "e7f8", "a6a8"], bestUci: "g1g2", bestSan: "Kg2" } as unknown as ReviewMove;
+    render(<ExercisePanel move={mateInSeven} onClose={vi.fn()} onAttemptRecorded={vi.fn()} />);
+    await waitFor(() => expect(screen.getByRole("log").textContent).toContain("J’ai joué le début (40. Rg2 Rd5 41. Rg1 Rd6). Trouve la suite !"));
+    // The hint counts from the board shown, not from the start of the sequence.
+    fireEvent.click(screen.getByRole("button", { name: /Indice/ }));
+    await waitFor(() => expect(screen.getByRole("log").textContent).toContain("Il y a un mat en 5."));
+  });
+
+  it("la longueur du mat n'est donnée que par le premier indice", async () => {
+    render(<ExercisePanel move={mateInTwo} onClose={vi.fn()} onAttemptRecorded={vi.fn()} />);
+    closeCandidates("a1", "a7");
+    expect(screen.getByRole("log").textContent).not.toContain("mat en");
+    fireEvent.click(screen.getByRole("button", { name: /Indice/ }));
+    await waitFor(() => expect(screen.getByRole("log").textContent).toContain("Il y a un mat en 2."));
   });
 
   it("un mat en un coup joué directement est accepté sans interroger le moteur", async () => {

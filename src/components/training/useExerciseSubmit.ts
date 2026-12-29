@@ -162,7 +162,7 @@ export function useExerciseSubmit({
   }) {
     const goal = move.endgame!.goal;
     if (!comparison.acceptable && !(stepIndex > 0 && keepsEndgameGoal(goal, candidate))) {
-      return rejectMove({ played, candidateFen, reference, candidate, comparison, candidateWhitePov, thinkingSeconds, offMateLine: false, mateTarget: null, candidateMateLength: null, sequence: false });
+      return rejectMove({ played, candidateFen, reference, candidate, comparison, candidateWhitePov, thinkingSeconds, offMateLine: false, candidateMateLength: null, sequence: false });
     }
     see(candidateFen);
     if (goal === "draw" && stepIndex + 1 >= ENDGAME_DRAW_MOVES) {
@@ -254,7 +254,7 @@ export function useExerciseSubmit({
       // Forecast of the next move expected from the player
       nextExpectedUci: candidate.pv?.[1] || move.pv?.[(stepIndex + 1) * 2] || null,
       remainingMate: remainingMate || null,
-      message: (san) => L(`L’adversaire a répondu ${san}. ${remainingMate ? `Mat en ${remainingMate} restant : ` : ""}trouve la suite !`, `Your opponent replied ${san}. ${remainingMate ? `Mate in ${remainingMate} to go: ` : ""}${remainingMate ? "find" : "Find"} the follow-up!`),
+      message: (san) => L(`L’adversaire a répondu ${san}. Trouve la suite !`, `Your opponent replied ${san}. Find the follow-up!`),
       onUnplayable: () => {
         setFinished(true);
         setMessage(L("Jusqu’au bout, et proprement. Exercice réussi.", "Right to the end, and cleanly. Exercise completed."));
@@ -285,7 +285,7 @@ export function useExerciseSubmit({
   }
 
   /** Unacceptable move: records the failure and displays the coach's verdict. */
-  function rejectMove({ played, candidateFen, reference, candidate, comparison, candidateWhitePov, thinkingSeconds, offMateLine, mateTarget, candidateMateLength, sequence = inMateSequence }: {
+  function rejectMove({ played, candidateFen, reference, candidate, comparison, candidateWhitePov, thinkingSeconds, offMateLine, candidateMateLength, sequence = inMateSequence }: {
     played: ReturnType<Chess["move"]>;
     candidateFen: string;
     reference: EngineEval;
@@ -294,14 +294,13 @@ export function useExerciseSubmit({
     candidateWhitePov: number | null;
     thinkingSeconds: number;
     offMateLine: boolean;
-    mateTarget: number | null;
     candidateMateLength: number | null;
     /** In a forced-mate sequence (an endgame played out is judged as a fresh position at every move). */
     sequence?: boolean;
   }) {
     recordFailure(thinkingSeconds);
 
-    const feedback = rejectedMoveFeedback({ move, theme: context?.theme, played, currentStepFen, candidateFen, reference, candidate, comparison, inMateSequence: sequence, stepExpectedUci, stepIndex, question, questionAnswered, revealUnused, offMateLine, mateTarget, candidateMateLength });
+    const feedback = rejectedMoveFeedback({ move, theme: context?.theme, played, currentStepFen, candidateFen, reference, candidate, comparison, inMateSequence: sequence, stepExpectedUci, stepIndex, question, questionAnswered, revealUnused, offMateLine, candidateMateLength });
     setMessage(feedback.message);
     setVerdict(feedback.verdict);
     setAttemptScore(candidateWhitePov);
@@ -411,7 +410,7 @@ export function useExerciseSubmit({
 
       // Mate exercise: only the main line (PV of the initial analysis) is expected. Another move is accepted
       // only if it keeps an equally fast mate; otherwise we warn that it is not the right path, without calling it bad.
-      const { mateTarget, candidateMateLength, offMateLine } = mateLineStatus({ move, stepIndex, stepExpectedUci, playedUci: uciForMove(played), candidate });
+      const { candidateMateLength, offMateLine } = mateLineStatus({ move, stepIndex, stepExpectedUci, playedUci: uciForMove(played), candidate });
 
       if (comparison.acceptable && !offMateLine) {
         if (isForcedMate && !candidatePosition.isGameOver() && continueMateSequence({ candidate, candidatePosition, candidateFen, fallbackOpponentUci, remainingMate })) return;
@@ -420,7 +419,7 @@ export function useExerciseSubmit({
         completeWithAcceptedMove({ played, comparison, candidate, candidateWhitePov, thinkingSeconds });
       } else {
         // Coup non acceptable
-        rejectMove({ played, candidateFen, reference, candidate, comparison, candidateWhitePov, thinkingSeconds, offMateLine, mateTarget, candidateMateLength });
+        rejectMove({ played, candidateFen, reference, candidate, comparison, candidateWhitePov, thinkingSeconds, offMateLine, candidateMateLength });
       }
 
     } catch (error) {

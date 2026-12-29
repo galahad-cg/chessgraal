@@ -43,7 +43,7 @@ export function mateLineStatus({ move, stepIndex, stepExpectedUci, playedUci, ca
   stepExpectedUci: string | null;
   playedUci: string;
   candidate: EngineEval;
-}): { mateTarget: number | null; candidateMateLength: number | null; offMateLine: boolean } {
+}): { candidateMateLength: number | null; offMateLine: boolean } {
   const mateTarget = move.evalBeforeMate && move.evalBeforeMate > 0 ? move.evalBeforeMate - stepIndex : null;
   const candidateMateLength = mateLengthAfterMove(candidate);
   const offMateLine =
@@ -52,7 +52,7 @@ export function mateLineStatus({ move, stepIndex, stepExpectedUci, playedUci, ca
     Boolean(stepExpectedUci) &&
     playedUci !== stepExpectedUci &&
     !(candidateMateLength !== null && candidateMateLength <= mateTarget);
-  return { mateTarget, candidateMateLength, offMateLine };
+  return { candidateMateLength, offMateLine };
 }
 
 /** “Solution” message: the expected best move and its explanation. */

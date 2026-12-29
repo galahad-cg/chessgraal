@@ -18,16 +18,19 @@ export type MateFadeStart = {
   mateLeft: number;
 };
 
+/** Moves always left to the player: mates up to this length are played whole, only longer ones are shortened. */
+const MIN_PLAYER_MOVES = 5;
+
 /**
- * Backwards fading of a mate sequence: the first time, Galahad plays all the moves but the last;
+ * Backwards fading of a long mate sequence: the first time, Galahad plays all the moves but the last five;
  * each independent success (review streak) gives one more back to the player, up to the whole sequence.
- * Null when there is nothing to play in advance (mate in 1, sufficient streak, missing line or one that does not mate).
+ * Null when there is nothing to play in advance (mate in 5 or less, sufficient streak, missing line or one that does not mate).
  */
 export function mateFadeStart(move: ReviewMove, streak: number): MateFadeStart | null {
   const mate = move.evalBeforeMate;
   const pv = move.pv;
-  if (move.repertoire || move.endgame || !mate || mate < 2 || !pv || pv.length < 2 * mate - 1) return null;
-  const skip = mate - 1 - Math.max(0, streak);
+  if (move.repertoire || move.endgame || !mate || !pv || pv.length < 2 * mate - 1) return null;
+  const skip = mate - MIN_PLAYER_MOVES - Math.max(0, streak);
   if (skip <= 0) return null;
   const chess = new Chess(move.fenBefore);
   const sans: string[] = [];
@@ -51,7 +54,7 @@ export function loadMateFadeStart(move: ReviewMove): MateFadeStart | null {
   }
 }
 
-/** What Galahad announces while playing the first moves: the numbered line, then what remains to be found. */
+/** What Galahad announces after playing the first moves: the numbered line. The length of the mate is left to the first hint. */
 export function mateFadeMessage(move: ReviewMove, start: MateFadeStart): string {
   const [, turn, , , , fullmove] = move.fenBefore.split(" ");
   let number = Number(fullmove) || 1;
@@ -63,8 +66,5 @@ export function mateFadeMessage(move: ReviewMove, start: MateFadeStart): string 
     white = !white;
   });
   const line = parts.join(" ");
-  const total = start.stepIndex + start.mateLeft;
-  return start.mateLeft === 1
-    ? L(`Mat en ${total} (${line}). Trouve le mat !`, `Mate in ${total} (${line}). Find the mate!`)
-    : L(`Mat en ${total} (${line}). Trouve les ${start.mateLeft} derniers !`, `Mate in ${total} (${line}). Find the last ${start.mateLeft}!`);
+  return L(`J’ai joué le début (${line}). Trouve la suite !`, `I played the start (${line}). Find the rest!`);
 }
