@@ -354,8 +354,8 @@ body.arrow-dragging [data-piece][style*="grabbing"] { opacity: 0 !important; }
 .training-week-card { text-align:center; }
 /* Materials of the weekly cups and of the medals, one scale from plastic to diamond: the same in every theme, the outline follows the text. */
 .week-cup { display:block; flex:none; width:var(--cup, 34px); height:auto; aspect-ratio:80 / 82; overflow:visible; }
-[data-metal="plastic"] { --metal-light:#fffaf0; --metal-base:#f2e9d9; --metal-shade:#bda98a; --metal-line:#463a2f; }
-[data-metal="wood"] { --metal-light:#f2d29c; --metal-base:#d9a566; --metal-shade:#9f6b34; --metal-line:#4a2e14; }
+[data-metal="plastic"] { --metal-light:#fffaf0; --metal-base:#f2e9d9; --metal-shade:#bda98a; --metal-line:#463a2f; --metal-hollow:#a48f70; --metal-depth:#8b7759; }
+[data-metal="wood"] { --metal-light:#f2d29c; --metal-base:#d9a566; --metal-shade:#9f6b34; --metal-line:#4a2e14; --metal-hollow:#7c4f24; --metal-depth:#5f3a18; }
 [data-metal="bronze"] { --metal-light:#e8a672; --metal-base:#bd743f; --metal-shade:#804522; --metal-line:#48240e; }
 [data-metal="silver"] { --metal-light:#f1f4f6; --metal-base:#c0c6cc; --metal-shade:#7c848d; --metal-line:#3d434a; }
 [data-metal="gold"] { --metal-light:#ffe17a; --metal-base:#ecb530; --metal-shade:#b3700f; --metal-line:#613b05; }
@@ -370,9 +370,11 @@ body.arrow-dragging [data-piece][style*="grabbing"] { opacity: 0 !important; }
 .cup-handle-line { stroke:var(--metal-line); }
 .cup-handle { stroke:var(--metal-base); }
 .cup-engraving { stroke:var(--metal-line); stroke-width:1.4; opacity:.75; }
-/* Cut stones of gold, platinum and diamond, in a setting of the metal around them. */
+/* Inside of the cups: dark in the metals, which mirror it; a matt material stays close to its own colour. */
+.cup-hollow { fill:var(--metal-hollow, var(--metal-line)); }
+.cup-depth { fill:var(--metal-depth, color-mix(in srgb, #000 45%, var(--metal-line))); }
+/* Cut stones of platinum and diamond, in a setting of the metal around them. */
 .gem[data-gem="ruby"] { --gem-light:#ff8a8f; --gem-base:#e02440; --gem-shade:#8f0b28; }
-.cup-depth { fill:#000; opacity:.45; }
 .gem[data-gem="emerald"] { --gem-light:#7fe6ae; --gem-base:#129a5c; --gem-shade:#075437; }
 .gem-setting { fill:var(--metal-light); stroke:var(--metal-line); stroke-width:3.4; }
 .gem-base, .gem-table { fill:var(--gem-base); }

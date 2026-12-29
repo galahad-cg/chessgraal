@@ -18,6 +18,11 @@ const STEPS = onFoot(`${KNOP}C36 65 33.5 66.6 29.5 67.2C27.8 67.5 27 68.3 27 69.
 const RINGS = { d: "M18 28C8 25 8 40 21 40M62 28C72 25 72 40 59 40", width: 3 };
 const HANDLES = { d: "M18 28C5 24 5 45 23 44M62 28C75 24 75 45 57 44", width: 3 };
 
+/** The queen of the board has thin points that vanish once engraved: here five points each with its ball, a collar and a narrow waist. */
+const QUEEN = [[4.8, 8], [10.2, 5], [16, 3.8], [21.8, 5], [27.2, 8]].map(([x, y]) => `M${x - 2} ${y}a2 2 0 0 1 4 0a2 2 0 0 1 -4 0Z`).join("")
+  + "M4.8 8L10.2 13.5V5L14 12.5L16 3.8L18 12.5L21.8 5V13.5L27.2 8L22.6 18H9.4ZM9.4 18H22.6V20H9.4ZM12 20H20C20.3 22.4 21.6 24.2 23.6 25.4H8.4C10.4 24.2 11.7 22.4 12 20ZM6.5 29.5L6.8 26.9C6.9 26 7.9 25.4 9 25.2H23C24.1 25.4 25.1 26 25.2 26.9L25.5 29.5Z";
+const ENGRAVED: typeof PIECE_OUTLINES = { ...PIECE_OUTLINES, Q: QUEEN };
+
 type Drawing = {
   /** Piece engraved on the bowl, in the order of their value; none on the first cup. */
   piece?: "P" | "N" | "B" | "R" | "Q" | "K";
@@ -83,7 +88,7 @@ const CUT = (() => {
 const SPARKS = ["M7 9Q7 14 12 14Q7 14 7 19Q7 14 2 14Q7 14 7 9Z", "M74 12Q74 16 78 16Q74 16 74 20Q74 16 70 16Q74 16 74 12Z", "M70 57.5Q70 62 74.5 62Q70 62 70 66.5Q70 62 65.5 62Q70 62 70 57.5Z", "M11 56.5Q11 60 14.5 60Q11 60 11 63.5Q11 60 7.5 60Q11 60 11 56.5Z"];
 /** The opening: the far wall catches the light under the rim, then the inside darkens towards the bottom. */
 const OPENING = { cx: 40, cy: 21.4, rx: 20.4, ry: 3.5 };
-/** Where the stone sits, the same on the three cups that have one. */
+/** Where the stone sits, the same on the two cups that have one. */
 const SETTING = { x: 40, y: 60, size: 2.4 };
 const STEPS_LINES = <path className="cup-engraving" d={BOWL_LINES + "M27 69.5H53M21.5 74H58.5"} />;
 
@@ -174,14 +179,14 @@ export default function WeekCup({ cup, won, engraved = false, monday }: { cup: M
       <clipPath id={`${clip}-inside`}><ellipse {...OPENING} /></clipPath>
       <g clipPath={`url(#${clip}-inside)`}>
         <ellipse className="metal-shade" {...OPENING} />
-        <ellipse className="metal-dark" cx="40" cy="23.6" rx="19.6" ry="4.1" />
+        <ellipse className="cup-hollow" cx="40" cy="23.6" rx="19.6" ry="4.1" />
         <ellipse className="cup-depth" cx="40" cy="25.2" rx="17" ry="3.7" />
       </g>
       {engraved && cup === "plastic" && <>
         <clipPath id={`${clip}-lip`}><path d={ABOVE_LIP} /></clipPath>
         <g clipPath={`url(#${clip}-lip)`}><Candies monday={monday ?? weekDays([])[0].date} /></g>
       </>}
-      {engraved && piece && <path className="metal-dark" d={PIECE_OUTLINES[piece]} transform="translate(31 31.5) scale(.56)" />}
+      {engraved && piece && <path className="metal-dark" d={ENGRAVED[piece]} transform="translate(31 31.5) scale(.56)" />}
     </> : <>
       {handles && <path className="metal-empty cup-handle-empty" d={handles.d} />}
       <path className="metal-empty" d={body} />
