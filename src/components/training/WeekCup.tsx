@@ -118,7 +118,7 @@ const ABOVE_LIP = "M-20 -120H100V21.6H60A20 3.2 0 0 1 20 21.6H-20Z";
 export default function WeekCup({ cup, won, engraved = false, monday }: { cup: MedalId; won: boolean; engraved?: boolean; monday?: Date }) {
   const clip = useId();
   const { piece, body, drop, handles, crown, front } = CUPS[cup];
-  return <svg className="week-cup" data-metal={won ? cup : "none"} viewBox="0 0 80 82" fill="none" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+  return <svg className="week-cup" data-metal={won ? cup : "none"} data-engraved={engraved || undefined} viewBox="0 0 80 82" fill="none" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
     <g transform={drop ? `translate(0 ${drop})` : undefined}>{won ? <>
       <clipPath id={clip}><path d={body} /></clipPath>
       {crown && <path className="metal-base metal-line" d={crown} />}

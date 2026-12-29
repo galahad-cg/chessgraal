@@ -2118,13 +2118,14 @@ details.settings-column[open]::details-content { block-size: auto; }
   60% { transform:translateY(8px) rotate(0); animation-timing-function:ease-out; }
   82% { transform:translateY(-2px) rotate(5deg); animation-timing-function:ease-in-out; }
 }
-/* The sparkles of the diamond cup light up one after the other. */
-.cup-celebration .cup-spark { transform-box:fill-box; transform-origin:center; animation:cup-twinkle .9s calc(.35s + var(--i) * .28s) backwards; }
+/* The sparkles of a large diamond cup never stop: they light up one after the other, each at rest most of the time. */
+.week-cup[data-engraved] .cup-spark { transform-box:fill-box; transform-origin:center; animation:cup-twinkle 3.2s calc(.35s + var(--i) * .8s) infinite; }
 @keyframes cup-twinkle {
-  0% { opacity:0; transform:scale(0) rotate(-45deg); }
-  45% { opacity:1; transform:scale(2) rotate(0); }
+  0%, 45%, 100% { opacity:1; transform:none; }
+  10% { opacity:.2; transform:scale(.2) rotate(-45deg); }
+  25% { opacity:1; transform:scale(1.8); }
 }
-@media (prefers-reduced-motion: reduce) { .cup-celebration :is(.week-cup, .cup-candy, .cup-spark) { animation:none; } }
+@media (prefers-reduced-motion: reduce) { .cup-celebration :is(.week-cup, .cup-candy), .week-cup[data-engraved] .cup-spark { animation:none; } }
 .session-gauge { position: relative; display: grid; place-items: center; width: 88px; height: 88px; }
 .session-gauge svg { transform: rotate(-90deg); overflow: visible; }
 .session-gauge-track { fill: none; stroke: var(--c-line2); stroke-width: 7; }
