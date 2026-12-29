@@ -4,9 +4,9 @@ import { avoidOverlaps, BestMovesArrows, labelShifts, spreadOffsets } from "../r
 // The answers that have an arrow, in order: also the letter written on it.
 const ARROW_LETTERS = ["A", "B", "C"];
 
-// Neither red nor green: the colour links an answer to its arrow, it does not say whether the answer is right.
-// Three colours: at most A, B and C are drawn, “?” never is.
-export const ARROW_COLORS = ["var(--arrow-choice, #4aa8ff)", "#f5a524", "#e0709f"];
+// The colour links an answer to its arrow, it does not say whether the answer is right.
+// Three colours: at most A, B and C are drawn, “?” never is. Each theme picks the three that stand out on its own squares.
+export const ARROW_COLORS = ["var(--arrow-choice, #1e90ff)", "var(--arrow-choice-2, #ff6a00)", "var(--arrow-choice-3, #f03ec8)"];
 
 /** One arrow per answer, in the colour and with the letter of its button; `only` keeps just one, that of the answer given. */
 export function OpponentArrows({ choices, only, orientation, highlighted = null }: { choices: OpponentChoice[]; only?: OpponentChoice; orientation: "white" | "black"; /** Index of the hovered answer: the other arrows fade. */ highlighted?: number | null }) {
@@ -24,5 +24,6 @@ export function OpponentArrows({ choices, only, orientation, highlighted = null 
   const avoid = avoidOverlaps(shown.map(({ choice }) => choice.uci!), offsets);
   const labelled = shown.filter(({ choice }) => choices.includes(choice));
   const shifts = labelShifts(labelled.map(({ choice }) => ({ uci: choice.uci!, offset: offsets.get(choice.uci!) ?? avoid.offsets.get(choice.uci!) ?? 0, bend: avoid.bend.has(choice.uci!) })), 1);
-  return <>{shown.map(({ choice, index }) => <BestMovesArrows key={choice.uci} orientation={orientation} highlightedRank={highlighted === null || highlighted === index ? null : -1} color={ARROW_COLORS[index]} arrows={[{ uci: choice.uci!, rank: 1, label: choices.includes(choice) ? ARROW_LETTERS[index] : undefined, labelShift: shifts[labelled.findIndex((item) => item.choice === choice)], offset: offsets.get(choice.uci!) ?? avoid.offsets.get(choice.uci!) ?? 0, bend: avoid.bend.has(choice.uci!) }]} />)}</>;
+  // The letters in a second pass: an arrow crossing another one never covers its letter.
+  return <>{(["shapes", "labels"] as const).flatMap((layer) => shown.map(({ choice, index }) => <BestMovesArrows key={`${layer}-${choice.uci}`} layer={layer} orientation={orientation} highlightedRank={highlighted === null || highlighted === index ? null : -1} color={ARROW_COLORS[index]} arrows={[{ uci: choice.uci!, rank: 1, pure: true, label: choices.includes(choice) ? ARROW_LETTERS[index] : undefined, labelShift: shifts[labelled.findIndex((item) => item.choice === choice)], offset: offsets.get(choice.uci!) ?? avoid.offsets.get(choice.uci!) ?? 0, bend: avoid.bend.has(choice.uci!) }]} />))}</>;
 }

@@ -116,6 +116,9 @@ function labelPoint({ to, ux, uy, length }: ReturnType<typeof arrowLine>, width:
   return { x: to.x - ux * back, y: to.y - uy * back };
 }
 
+/** Space kept between two letters, in squares. */
+const LABEL_GAP = 0.06;
+
 /** For each labelled arrow, the few squares its letter steps back so as not to cover an earlier one. */
 export function labelShifts(arrows: { uci: string; offset?: number; bend?: boolean }[], rank: number): number[] {
   const placed: { x: number; y: number }[] = [];
@@ -123,7 +126,7 @@ export function labelShifts(arrows: { uci: string; offset?: number; bend?: boole
     const line = arrowLine(squareCenter(uci.slice(0, 2), "white"), squareCenter(uci.slice(2, 4), "white"), offset, bend);
     const covers = (shift: number) => {
       const point = labelPoint(line, BEST_ARROW_WIDTHS[rank], shift);
-      return placed.some((other) => Math.hypot(other.x - point.x, other.y - point.y) < 2 * LABEL_RADIUS);
+      return placed.some((other) => Math.hypot(other.x - point.x, other.y - point.y) < 2 * LABEL_RADIUS + LABEL_GAP);
     };
     let shift = 0;
     while (shift < 0.6 && covers(shift)) shift += 0.05;
@@ -132,7 +135,7 @@ export function labelShifts(arrows: { uci: string; offset?: number; bend?: boole
   });
 }
 
-export function BestMovesArrows({ arrows, orientation, highlightedRank, color = "var(--arrow-w, #f59e0b)", opacity = 1 }: { arrows: { uci: string; rank: number; offset?: number; bend?: boolean; /** Letter of the answer the arrow stands for, written on it: the colour is not its only link to the button. */ label?: string; /** Squares added between the letter and the head, to keep two letters apart. */ labelShift?: number }[]; orientation: "white" | "black"; highlightedRank: number | null; color?: string; opacity?: number }) {
+export function BestMovesArrows({ arrows, orientation, highlightedRank, color = "var(--arrow-w, #f59e0b)", opacity = 1, layer }: { /** Draws only the arrows or only their letters, for letters above every arrow. */ layer?: "shapes" | "labels"; arrows: { uci: string; rank: number; offset?: number; bend?: boolean; /** Letter of the answer the arrow stands for, written on it: the colour is not its only link to the button. */ label?: string; /** Squares added between the letter and the head, to keep two letters apart. */ labelShift?: number; /** Full colour whatever the rank: the colour identifies the arrow. */ pure?: boolean }[]; orientation: "white" | "black"; highlightedRank: number | null; color?: string; opacity?: number }) {
   const center = (square: string) => squareCenter(square, orientation);
   const spread = spreadOffsets(arrows);
   const avoid = avoidOverlaps(arrows.map((arrow) => arrow.uci), spread);
@@ -143,12 +146,12 @@ export function BestMovesArrows({ arrows, orientation, highlightedRank, color = 
         const a = center(arrow.uci.slice(0, 2));
         const b = center(arrow.uci.slice(2, 4));
         return { ...arrow, offset: (arrow.offset ?? 0) + (spread.get(arrow.uci) ?? 0) + (avoid.offsets.get(arrow.uci) ?? 0), bend: arrow.bend || avoid.bend.has(arrow.uci), length: Math.hypot(b.x - a.x, b.y - a.y) };
-      }).sort((a, b) => b.length - a.length || b.rank - a.rank).map(({ uci, rank, offset = 0, bend, label, labelShift = 0 }) => {
+      }).sort((a, b) => b.length - a.length || b.rank - a.rank).map(({ uci, rank, offset = 0, bend, label, labelShift = 0, pure }) => {
         const line = arrowLine(center(uci.slice(0, 2)), center(uci.slice(2, 4)), offset, bend);
         const { from, to, corner, ux, uy } = line;
         const width = BEST_ARROW_WIDTHS[rank] ?? BEST_ARROW_WIDTHS[BEST_ARROW_WIDTHS.length - 1];
         // The lower the variation, the lighter the arrow: superimposed arrows can be told apart.
-        const tint = rank === 0 ? color : `color-mix(in srgb, ${color} ${BEST_ARROW_STRENGTH[rank] ?? BEST_ARROW_STRENGTH[BEST_ARROW_STRENGTH.length - 1]}%, #fff)`;
+        const tint = rank === 0 || pure ? color : `color-mix(in srgb, ${color} ${BEST_ARROW_STRENGTH[rank] ?? BEST_ARROW_STRENGTH[BEST_ARROW_STRENGTH.length - 1]}%, #fff)`;
         // The arrow goes from the centre of the starting square to the centre of the arrival square, like the arrows drawn with a right click
         // (at least one square long: the head always fits).
         const headLength = 2.2 * width;
@@ -161,9 +164,9 @@ export function BestMovesArrows({ arrows, orientation, highlightedRank, color = 
         return (
           <g key={uci} opacity={highlightedRank === null || highlightedRank === rank ? 1 : 0.18}>
             <g className="best-arrow-shape">
-              <polyline fill="none" style={{ stroke: tint }} strokeWidth={width} points={shaft} />
-              <polygon style={{ fill: tint }} points={head} />
-              {label && (
+              {layer !== "labels" && <polyline fill="none" style={{ stroke: tint }} strokeWidth={width} points={shaft} />}
+              {layer !== "labels" && <polygon style={{ fill: tint }} points={head} />}
+              {label && layer !== "shapes" && (
                 <g className="best-arrow-label">
                   <circle cx={letter.x} cy={letter.y} r={LABEL_RADIUS} style={{ fill: tint }} />
                   <text x={letter.x} y={letter.y} dy="0.115" textAnchor="middle" fontSize="0.33" fontWeight="800" fill={ARROW_EDGE_COLOR}>{label}</text>

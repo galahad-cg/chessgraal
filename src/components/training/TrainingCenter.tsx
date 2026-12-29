@@ -666,7 +666,7 @@ function TrainingCenter({ active = true, sessionRequest = null, onOpenGame, onBa
       <div className="training-focus-sessions">
         {FOCUS_SESSIONS.filter(({ id }) => (focusCounts.get(id) ?? 0) > 0).map(({ id }) => {
           const Icon = FOCUS_ICON[id] ?? Target;
-          return <button key={id} type="button" className="secondary-button" onClick={() => startSession(id)} disabled={!focusCounts.get(id) || sessionActive}><Icon size={16} aria-hidden="true" />{t(`training.focus.${id}`)} · {focusCounts.get(id)}</button>;
+          return <button key={id} type="button" className="secondary-button" onClick={() => startSession(id)} disabled={!focusCounts.get(id) || sessionActive}><Icon size={16} aria-hidden="true" />{t(`training.focus.${id}`)}{"\u00a0·\u00a0"}{focusCounts.get(id)}</button>;
         })}
         {repertoireLines.length > 0 && <button type="button" className="secondary-button" title={L("Rejouer de mémoire tes propres coups d’ouverture", "Replay your own opening moves from memory")} disabled={sessionActive}
           onClick={() => { const moves = pickRepertoire(repertoireLines, loadRepertoireState(), {}).flatMap((line) => repertoireToMove(line) ?? []); if (moves.length) launchBankSession(moves, "repertoire"); }}>
