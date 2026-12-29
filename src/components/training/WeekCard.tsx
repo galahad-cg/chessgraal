@@ -17,16 +17,16 @@ function todayLine(dayPositions: number): string {
   return L("Objectif du jour atteint", "Today’s goal reached");
 }
 
-/** The hub's heading on a large screen: this week's cup with the next one faded beside it, the days in discs, what is left today. */
+/** The hub's heading on a large screen: this week's cup with the shadow of the next one beside it (its material stays a surprise), the days in discs, what is left today. */
 export function StreakHeading({ week, dayPositions }: { week: WeekDay[]; dayPositions: number }) {
   const today = dayKey(new Date());
   const cup = cupFor(reachedDays(week));
   const next = nextCup(week);
   return <div className="training-streak">
-    <h2 className="sr-only">{`${L("Semaine en cours : ", "This week: ")}${cup ? cupName(cup) : L("pas encore de coupe", "no cup yet")}${next ? `${L(". Prochaine : ", ". Next: ")}${cupName(next)}` : ""}`}</h2>
+    <h2 className="sr-only">{`${L("Semaine en cours : ", "This week: ")}${cup ? cupName(cup) : L("pas encore de coupe", "no cup yet")}${next ? L(". La prochaine est encore dans l’ombre", ". The next one is still in the shadows") : ""}`}</h2>
     <div className="training-streak-cups">
       <WeekCup cup={cup ?? "plastic"} won={cup !== null} engraved />
-      {next && <div className="training-streak-next"><ChevronRight size={30} aria-hidden="true" /><WeekCup cup={next} won /></div>}
+      {next && <div className="training-streak-next"><ChevronRight size={30} aria-hidden="true" /><WeekCup cup={next} won={false} shadow /></div>}
     </div>
     <ol className="training-streak-days" aria-label={L("Semaine", "Week")}>
       {week.map((day, index) => {

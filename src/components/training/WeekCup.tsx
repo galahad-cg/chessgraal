@@ -156,8 +156,8 @@ function Candies({ monday }: { monday: Date }) {
 /** All that is above the front lip of the bowl, which hides the bottom of the sweets. */
 const ABOVE_LIP = "M-20 -120H100V21.6H60A20 3.2 0 0 1 20 21.6H-20Z";
 
-/** A week's cup: in its material once won, its outline before. `engraved` adds what is unreadable on a small one: the piece, or the sweets in the plastic bowl, in the colours of the week of `monday` (this week by default). Decorative: the text next to it says the same. */
-export default function WeekCup({ cup, won, engraved = false, monday }: { cup: MedalId; won: boolean; engraved?: boolean; monday?: Date }) {
+/** A week's cup: in its material once won, its outline before, or its bare silhouette with `shadow`. `engraved` adds what is unreadable on a small one: the piece, or the sweets in the plastic bowl, in the colours of the week of `monday` (this week by default). Decorative: the text next to it says the same. */
+export default function WeekCup({ cup, won, shadow = false, engraved = false, monday }: { cup: MedalId; won: boolean; shadow?: boolean; engraved?: boolean; monday?: Date }) {
   const clip = useId();
   const { light, piece, body, drop, handles, front } = CUPS[cup];
   return <svg className="week-cup" data-metal={won ? cup : "none"} data-engraved={engraved || undefined} viewBox="0 0 80 82" fill="none" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -182,7 +182,11 @@ export default function WeekCup({ cup, won, engraved = false, monday }: { cup: M
         <g clipPath={`url(#${clip}-lip)`}><Candies monday={monday ?? weekDays([])[0].date} /></g>
       </>}
       {engraved && piece && <path className="metal-dark" d={PIECE_OUTLINES[piece]} transform="translate(31 31.5) scale(.56)" />}
-    </> : <>
+    </> : shadow ? <g className="cup-shadow">
+      {handles && <path className="cup-shadow-handle" d={handles.d} strokeWidth={handles.width + 3} />}
+      <path d={body} />
+      <ellipse cx="40" cy="21" rx="24" ry="5" />
+    </g> : <>
       {handles && <path className="metal-empty cup-handle-empty" d={handles.d} />}
       <path className="metal-empty" d={body} />
       <ellipse className="metal-empty" cx="40" cy="21" rx="24" ry="5" />

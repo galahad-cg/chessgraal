@@ -420,7 +420,10 @@ body.arrow-dragging [data-piece][style*="grabbing"] { opacity: 0 !important; }
 /* The next cup: half the size, on the same line; out of the flow, so this week's cup stays centred. */
 .training-streak-next { position:absolute; bottom:calc(var(--cup) * .019); left:calc(100% + 4px); display:flex; align-items:center; gap:4px; color:var(--c-mut); }
 .training-streak-next > .lucide { flex:none; opacity:.5; }
-.training-streak-next .week-cup { width:calc(var(--cup) * .5); opacity:.6; }
+.training-streak-next .week-cup { width:calc(var(--cup) * .5); }
+/* One group opacity: the handles and the rim overlap the bowl without a darker seam. */
+.cup-shadow { fill:#000; stroke:#000; stroke-width:3; opacity:.42; }
+.cup-shadow .cup-shadow-handle { fill:none; }
 .week-shelf { width:min(310px, 100%); margin:28px auto 0; text-align:center; }
 .training-week-card .week-shelf { margin-top:20px; }
 .week-shelf ol, .week-recap-steps { margin:0; padding:0; list-style:none; }
