@@ -333,6 +333,39 @@ describe("CoachBubble : voix", () => {
     expect(cancel).toHaveBeenCalled();
   });
 
+  it("laisse les réactions ouvrir la bouche seulement quand la voix est coupée", () => {
+    const { container, rerender } = render(bubble(false));
+    const avatar = () => container.querySelector(".coach-avatar")!;
+    expect(avatar().hasAttribute("data-voiceless")).toBe(true);
+    rerender(bubble(true));
+    expect(avatar().hasAttribute("data-voiceless")).toBe(false);
+  });
+
+  it("ne balance pas la tête avec la voix pendant une réaction, puis reprend", async () => {
+    vi.useFakeTimers();
+    try {
+      const { container } = render(bubble(true, { speech: "Cavalier f6, puis tour e1 : le roi est exposé et la dame arrive." }));
+      const avatar = container.querySelector<HTMLElement>(".coach-avatar")!;
+      const run = (ms: number) => act(async () => { vi.advanceTimersByTime(ms); });
+      const lift = () => Math.abs(parseFloat(avatar.style.getPropertyValue("--talk-lift")));
+      const fire = (type: string) => { const event = new Event(type, { bubbles: true }); Object.assign(event, { animationName: "coach-recoil" }); avatar.querySelector(".coach-knight")!.dispatchEvent(event); };
+      await flush();
+      await run(600);
+      expect(avatar.hasAttribute("data-talking")).toBe(true);
+      expect(lift()).toBeGreaterThan(0);
+      fire("animationstart");
+      await run(500);
+      expect(avatar.hasAttribute("data-talking")).toBe(true);
+      expect(lift()).toBe(0);
+      expect(Math.abs(parseFloat(avatar.style.getPropertyValue("--talk-tilt")))).toBe(0);
+      fire("animationend");
+      await run(600);
+      expect(lift()).toBeGreaterThan(0);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   describe("écriture calée sur la voix", () => {
     const text = <TypedText text="Bien vu." />;
     const unwritten = (container: HTMLElement) => container.querySelector(".coach-rest")?.textContent;

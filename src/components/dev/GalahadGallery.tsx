@@ -1,4 +1,5 @@
 import { useState, type CSSProperties } from "react";
+import { useSettings } from "../../hooks/useSettings";
 import { CoachCyberAvatar, type CoachMood, type CoachTone } from "../training/ExerciseFeedback";
 
 /** Viewing page (development only, `?galahad`): all of Galahad's animations, replayable, with the real components and the real CSS. */
@@ -22,10 +23,11 @@ const ENTRIES: Entry[] = [
 
 function Card({ entry, white, run }: { entry: Entry; white: boolean; run: number }) {
   const [own, setOwn] = useState(0);
+  const voiceless = !useSettings().coachVoice;
   return (
     <div className="gg-card">
       <div className={`coach-message ${entry.asleep ? "asleep" : entry.tone}`} data-mood={entry.mood} data-robot="" style={{ "--coach-size": "96px", animation: "none" } as CSSProperties}>
-        <span key={`${run}-${own}`} className="coach-avatar" data-mood={entry.mood} data-robot="" data-white={white ? "" : undefined} data-startled={entry.startled ? "" : undefined}data-winning={entry.life === "won" ? "" : undefined} data-life={entry.life}>
+        <span key={`${run}-${own}`} className="coach-avatar" data-mood={entry.mood} data-robot="" data-white={white ? "" : undefined} data-startled={entry.startled ? "" : undefined} data-voiceless={voiceless ? "" : undefined} data-winning={entry.life === "won" ? "" : undefined} data-life={entry.life}>
           <CoachCyberAvatar white={white} />
           {entry.asleep && <span className="coach-zzz"><i>z</i><i>Z</i><i>Z</i></span>}
         </span>

@@ -8,7 +8,7 @@ import DiagnosticPanel from "./DiagnosticPanel";
 import InspectorTabs from "../InspectorTabs";
 import { useIsMobile } from "../../lib/mobile";
 import BoardWorkspace from "../review/BoardWorkspace";
-import { assessLevel, buildAdaptiveSession, difficultyOf, isDue } from "../../lib/adaptive";
+import { buildAdaptiveSession, difficultyOf, isDue } from "../../lib/adaptive";
 import { positionKey, readStats, readTrainingData, type PracticeItem, type PracticeStats, type TrainingData } from "../../lib/trainingQueue";
 import { loadAdaptive } from "../../lib/adaptiveStore";
 import { getDefaultPlayer, setDefaultPlayer } from "../../lib/defaultPlayer";
@@ -41,7 +41,8 @@ import EndgameStats from "./EndgameStats";
 import { endgameCostLine } from "../../lib/endgameStats";
 import MotifStats from "./MotifStats";
 import { type TacticThemeId } from "../../lib/tacticThemes";
-import { PUZZLE_SESSION_SIZE, loadPuzzles, loadPuzzleState, pickPuzzles, puzzleToMove, type Puzzle } from "../../lib/puzzles";
+import { PUZZLE_SESSION_SIZE, loadPuzzles, loadPuzzleState, pickPuzzles, puzzleToMove, type Puzzle, type PuzzleState } from "../../lib/puzzles";
+import { longestMate, medalWorth, mistakeLevel } from "../../lib/themeRatings";
 import FlawStats from "./FlawStats";
 import { CoachBubble, TypedText } from "./ExerciseFeedback";
 import { useI18n } from "../../hooks/useI18n";
@@ -58,6 +59,7 @@ import { LAST_STAGE, useTrainingAnalysis } from "./useTrainingAnalysis";
 import { NO_DATA, keepIfSame, sameTrainingData } from "./trainingRefresh";
 import { FOCUS_SESSIONS, ATELIERS, BILAN, isAtelier, isBilan, type AtelierId, type BilanId, type InspectorTab } from "./trainingTabs";
 import { clearPausedSession, clearPausedWorkshop, loadPausedSession, loadPausedWorkshop, savePausedSession, savePausedWorkshop, type PausedSession, type WorkshopKind } from "../../lib/pausedSession";
+import { retryPlaces, withRetry } from "../../lib/sessionRetry";
 import { readSessions, saveSession, sessionEnd, subscribePractice, type SessionRecord } from "./trainingSessions";
 import { CupShelf, StreakHeading } from "./WeekCard";
 import WeekRecapDialog, { CupWonDialog } from "./WeekRecapDialog";
@@ -70,6 +72,9 @@ import { OpenPositionContext } from "./ExploreButton";
 const FOCUS_ICON: Record<string, typeof Crown> = { endgame: Crown, opening: BookOpen };
 
 /** Does the item's position belong to this theme? */
+/** `retry`: position failed (or found with two hints) earlier in the session, back for a second try. */
+type SessionItem = PracticeItem & { retry?: boolean };
+
 function hasTheme(themesByKey: Map<string, WeaknessId[]>, item: PracticeItem, id: WeaknessId): boolean {
   return Boolean(item.move && themesByKey.get(positionKey(item.move))?.includes(id));
 }
@@ -83,6 +88,13 @@ const FIRST_ANALYSIS_GAMES = 10;
 const SAVED_TABS: readonly InspectorTab[] = ["themes", "puzzles", "finales", "openings", "traps", "progress"];
 /** Sections that have since moved: the diagnosis into Progress, the repertoire into the Openings workshop. */
 const MOVED_TABS: Record<string, InspectorTab> = { diagnostic: "progress", repertoire: "openings" };
+/**
+ * Level of your own mistakes a session starts with: the medal of its theme, or without a theme the one your puzzle rating is worth.
+ * A mate has its length for difficulty, already set by the medal: a missed one always stays at level 1.
+ */
+const sessionLevel = (puzzles: PuzzleState, theme?: TacticThemeId) =>
+  theme === "mate" ? 1 : mistakeLevel(theme ? puzzles.themes[theme]?.medal ?? null : medalWorth(puzzles.rating, puzzles.log.length));
+
 function readSavedTab(): InspectorTab {
   try {
     const saved = sessionStorage.getItem(TAB_KEY);
@@ -113,6 +125,9 @@ function TrainingCenter({ active = true, sessionRequest = null, onOpenGame, onBa
   // Username from the Settings reread at every return to the tab: the calculations that depend on it (fallback of `resolvePlayerColor`) are redone when it changes.
   const [followedPlayer, setFollowedPlayer] = useState(getDefaultPlayer);
   const [adaptive, setAdaptive] = useState(loadAdaptive);
+  // Your own mistakes follow the medals of the puzzles; their mates, the one of the “Mate” theme.
+  const [puzzleState, setPuzzleState] = useState(loadPuzzleState);
+  const mateLimit = longestMate(puzzleState.themes.mate?.medal ?? null);
   const centerRef = useRef<HTMLElement | null>(null);
   // We arrive on “Mon jeu” (first tab); the Workshops stay one click away. A reload of the page comes back to the tab it was on.
   const [inspectorTab, setInspectorTab] = useState<InspectorTab>(readSavedTab);
@@ -147,7 +162,7 @@ function TrainingCenter({ active = true, sessionRequest = null, onOpenGame, onBa
   const [selected, setSelected] = useState<ReviewMove | null>(null);
   // Exercise opened from the queue during a session: the session is paused and resumes on closing.
   const [detour, setDetour] = useState<ReviewMove | null>(null);
-  const [sessionItems, setSessionItems] = useState<PracticeItem[]>([]);
+  const [sessionItems, setSessionItems] = useState<SessionItem[]>([]);
   const [sessionIndex, setSessionIndex] = useState(0);
   // Problem of the day session: its summary is the problem's, not a session's.
   const [sessionDaily, setSessionDaily] = useState(false);
@@ -185,6 +200,8 @@ function TrainingCenter({ active = true, sessionRequest = null, onOpenGame, onBa
     const done = answeredIndex.current === sessionIndex ? 1 : 0;
     const common = { index: sessionIndex + done, offset: sessionOffset, startedAt: sessionStartedAt, id: sessionId, progress: { ...sessionProgress, completed: sessionProgress.completed + done }, seconds };
     if (sessionName) Object.assign(common, { name: sessionName });
+    const retries = retryPlaces(sessionItems);
+    if (retries.length) Object.assign(common, { retries });
     if (workshopKind) { savePausedWorkshop({ ...common, kind: workshopKind, moves: sessionItems.map((item) => item.move as ReviewMove) }); return; }
     // The problem of the day and the repertoire are not in the mistakes queue: they are not resumed.
     if (sessionItems.some((item) => !item.move || item.classification === "puzzle" || item.classification === "endgame" || item.classification === "repertoire")) return;
@@ -197,7 +214,7 @@ function TrainingCenter({ active = true, sessionRequest = null, onOpenGame, onBa
     loadOpeningTable().then((table) => !cancelled && setOpeningTable(table)).catch(() => undefined).finally(() => !cancelled && setTableSettled(true));
     return () => { cancelled = true; };
   }, []);
-  const { availablePlayers, diagnosticSamples, accuracyTrend, motifsReady, errorsReady, themesProgress, themeItems, motifs, openingStats, costlyOpening, openingCost, endgameStats, costlyEndgame, repertoireLines, theoryExitStat, theoryExit, flaws, diagnosis, latestItems, openingItems, endgameItems, theoryExitItems, exitKeys, trainableThemes, levelAssessment, themesByKey, due, flawKeys } = useTrainingAnalysis({ trainingData, stage, followedPlayer, stats, adaptive, openingTable });
+  const { availablePlayers, diagnosticSamples, accuracyTrend, motifsReady, errorsReady, themesProgress, themeItems, motifs, openingStats, costlyOpening, openingCost, endgameStats, costlyEndgame, repertoireLines, theoryExitStat, theoryExit, flaws, diagnosis, latestItems, offeredItems, openingItems, endgameItems, theoryExitItems, exitKeys, trainableThemes, themesByKey, due, flawKeys } = useTrainingAnalysis({ trainingData, stage, followedPlayer, stats, adaptive, openingTable, mateLimit });
   const items = due;
   // Diagnosis weak point no. 1, with the number of positions in the queue that work on it.
   const topWeakness = diagnosis.weaknesses[0] ?? null;
@@ -284,11 +301,11 @@ function TrainingCenter({ active = true, sessionRequest = null, onOpenGame, onBa
     if (!activeMove || !themeId) return null;
     const currentKey = positionKey(activeMove);
     const now = Date.now();
-    const candidates = latestItems.filter(
+    const candidates = offeredItems.filter(
       (item) => item.move && positionKey(item.move) !== currentKey && themesByKey.get(positionKey(item.move))?.includes(themeId),
     );
     return candidates.sort((first, second) => preference(first, now) - preference(second, now))[0]?.move ?? null;
-  }, [activeMove, exerciseContext, latestItems, themesByKey, levelAssessment]);
+  }, [activeMove, exerciseContext, offeredItems, themesByKey, puzzleState]);
   const rate = stats.attempts ? Math.round(stats.successes / stats.attempts * 100) : 0;
   const now = new Date();
   const week = weekDays(sessions, now);
@@ -319,6 +336,7 @@ function TrainingCenter({ active = true, sessionRequest = null, onOpenGame, onBa
     setSessions((previous) => keepIfSame(previous, readSessions()));
     setTrainingData((previous) => { const next = readTrainingData(); return previous !== NO_DATA && sameTrainingData(previous, next) ? previous : next; });
     setAdaptive((previous) => keepIfSame(previous, loadAdaptive()));
+    setPuzzleState((previous) => keepIfSame(previous, loadPuzzleState()));
   }
   function persistSession(status: "completed" | "abandoned", completed: number, progress = sessionProgress) {
     if (!sessionStartedAt) return null;
@@ -335,10 +353,13 @@ function TrainingCenter({ active = true, sessionRequest = null, onOpenGame, onBa
   const pausedItems = useMemo(() => {
     if (!paused) return [];
     const byKey = new Map(latestItems.flatMap((item) => (item.move ? [[positionKey(item.move), item] as const] : [])));
-    return paused.keys.slice(paused.index).flatMap((key) => byKey.get(key) ?? []);
+    return paused.keys.flatMap((key, place): SessionItem[] => {
+      const item = place >= paused.index ? byKey.get(key) : undefined;
+      return item ? [paused.retries?.includes(place) ? { ...item, retry: true } : item] : [];
+    });
   }, [paused, latestItems]);
   /** Opens a session on these exercises: progress at zero, first exercise displayed; `resume` continues an interrupted session. */
-  function beginSession(sessionItems: PracticeItem[], flaw: string | null = null, startedAt = new Date().toISOString(), resume?: Omit<PausedSession, "keys" | "flaw">) {
+  function beginSession(sessionItems: SessionItem[], flaw: string | null = null, startedAt = new Date().toISOString(), resume?: Omit<PausedSession, "keys" | "flaw">) {
     const offset = resume ? (resume.offset ?? 0) + resume.index : 0;
     setSessionItems(sessionItems); setSessionIndex(0); setSessionOffset(offset); setSessionFlaw(flaw);
     setSessionProgress(resume?.progress ?? { attempts: 0, successes: 0, held: 0, completed: offset });
@@ -376,7 +397,7 @@ function TrainingCenter({ active = true, sessionRequest = null, onOpenGame, onBa
     launchSession(theoryExitItems, theoryExitStat ? `${openingName(theoryExitStat.opening)} · ${L("sortie de théorie", "leaving theory")}` : undefined);
   }
   function startFlawSession() {
-    launchSession(latestItems.filter((item) => item.move && flawKeys.has(positionKey(item.move))), flaws[0]?.label);
+    launchSession(offeredItems.filter((item) => item.move && flawKeys.has(positionKey(item.move))), flaws[0]?.label);
   }
   function levelOfItem(item: PracticeItem) {
     const move = item.move as ReviewMove;
@@ -384,7 +405,7 @@ function TrainingCenter({ active = true, sessionRequest = null, onOpenGame, onBa
   }
   // Preferably due or never worked, then close to the current level.
   function preference(item: PracticeItem, now: number) {
-    return (!item.attempted || isDue(item.dueAt ? { dueAt: item.dueAt } : null, now) ? 0 : 10) + Math.abs(levelOfItem(item) - levelAssessment.level);
+    return (!item.attempted || isDue(item.dueAt ? { dueAt: item.dueAt } : null, now) ? 0 : 10) + Math.abs(levelOfItem(item) - sessionLevel(puzzleState));
   }
   function openOne(move: ReviewMove) {
     if (sessionActive) setDetour(move);
@@ -413,14 +434,13 @@ function TrainingCenter({ active = true, sessionRequest = null, onOpenGame, onBa
     setPendingStart(null);
     pendingStart.start();
   }
-  function launchSession(source: PracticeItem[], flaw?: string, leadKeys?: Set<string>, name?: string, confirmed = false) {
+  function launchSession(source: PracticeItem[], flaw?: string, leadKeys?: Set<string>, name?: string, theme?: TacticThemeId, confirmed = false) {
     if (sessionActive) return;
-    if (!confirmed && askReplacePaused("games", () => launchSession(source, flaw, leadKeys, name, true))) return;
+    if (!confirmed && askReplacePaused("games", () => launchSession(source, flaw, leadKeys, name, theme, true))) return;
     const pool = source.filter((item) => item.move);
     if (!pool.length) return;
-    // Adaptive selection: due reviews first, then the current level, a little easier and a little harder.
+    // Adaptive selection: due reviews first, then the level of the medal, a little easier and a little harder.
     const freshAdaptive = loadAdaptive();
-    const assessment = assessLevel(freshAdaptive.log);
     // The missed signals, then Galahad's least successful question: their positions come first in each level.
     const reading = loadThreatReading();
     const missed = missedSignals(reading.log);
@@ -436,7 +456,7 @@ function TrainingCenter({ active = true, sessionRequest = null, onOpenGame, onBa
         get habit() { return weakAnswer !== null && trainsAnswerKind(item.move as ReviewMove, weakAnswer); },
         get missed() { return missed.size > 0 && showsSignal(item.move as ReviewMove, missed); },
       })),
-      assessment.level,
+      sessionLevel(loadPuzzleState(), theme),
       Date.now(),
       10,
       Math.random,
@@ -464,9 +484,9 @@ function TrainingCenter({ active = true, sessionRequest = null, onOpenGame, onBa
   function resumeWorkshop(kind: WorkshopKind) {
     const session = workshops[kind];
     if (!session) return;
-    const { moves, index } = session;
+    const { moves, index, retries } = session;
     const date = new Date().toISOString();
-    beginSession(moves.slice(index).map((move) => ({ ply: move.ply, classification: kind, accepted: false, date, move })), null, date, session);
+    beginSession(moves.slice(index).map((move, place) => ({ ply: move.ply, classification: kind, accepted: false, date, move, retry: retries?.includes(index + place) })), null, date, session);
     setSessionBank(true);
     setWorkshopKind(kind);
   }
@@ -491,6 +511,16 @@ function TrainingCenter({ active = true, sessionRequest = null, onOpenGame, onBa
     setSessionProgress(next);
     persistSession("abandoned", next.completed + 1, next);
   }
+  /** A position failed, or found with two hints, comes back a few exercises later; the counter's total follows. */
+  const bringBack = () => setSessionItems((current) => withRetry(current, sessionIndex));
+  /** The second try counts as an exercise done, not in the score. */
+  function recordRetry() {
+    lastAnswerAt.current = Date.now();
+    answeredIndex.current = sessionIndex;
+    // New reference: the interrupted session is saved with this exercise done.
+    setSessionProgress({ ...sessionProgress });
+    persistSession("abandoned", sessionProgress.completed + 1);
+  }
   function quitSession() {
     setDetour(null);
     // Leaving after answering the last exercise ends the session: there is nothing left to resume.
@@ -508,10 +538,10 @@ function TrainingCenter({ active = true, sessionRequest = null, onOpenGame, onBa
       : L("Mes erreurs", "My mistakes");
     return {
       title: sessionDaily ? L("Problème du jour", "Problem of the day") : sessionName ?? sessionFlaw ?? family,
-      subtitle: puzzle ? `${L("Classement", "Rating")} ${puzzle.rating}`
+      subtitle: sessionItems[sessionIndex]?.retry ? L("Deuxième essai", "Second try")
+        : puzzle ? `${L("Classement", "Rating")} ${puzzle.rating}`
         : endgame ? `${L("Objectif : ", "Goal: ")}${ENDGAME_GOAL_LABELS[endgame.goal].toLowerCase()}`
-        : repertoire ? undefined
-        : `${L("Niveau", "Level")} ${difficultyOf({ classification: sessionMove.classification, cpLoss: sessionMove.cpLoss, missedMate: sessionMove.tacticalMotifs?.some((motif) => motif.type === "missed-mate") })}`,
+        : undefined,
     };
   }
 
@@ -540,7 +570,7 @@ function TrainingCenter({ active = true, sessionRequest = null, onOpenGame, onBa
     if (shownTab === "exercise") {
       tabContent = exerciseContent;
     } else if (shownTab === "progress") {
-      tabContent = <TrainingProgressPanel stats={stats} rate={rate} dueCount={due.length} level={levelAssessment} dayPositions={dayPositions} week={week} weeks={weeks} streak={streak} showWeek={mobile} accuracyTrend={accuracyTrend} onOpenGame={onOpenGame}>
+      tabContent = <TrainingProgressPanel stats={stats} rate={rate} dueCount={due.length} dayPositions={dayPositions} week={week} weeks={weeks} streak={streak} showWeek={mobile} accuracyTrend={accuracyTrend} onOpenGame={onOpenGame}>
         {diagnosis.analyzedGames > 0 && diagnosisPanel()}
       </TrainingProgressPanel>;
     } else if (shownTab === "themes") {
@@ -549,7 +579,7 @@ function TrainingCenter({ active = true, sessionRequest = null, onOpenGame, onBa
       tabContent = errorsReady || themeItems.length > 0
         ? <>
           {!errorsReady && waiting}
-          <ThemeExercises key={focusTheme ?? ""} initialTheme={focusTheme} items={themeItems} levelOf={levelOfItem} busy={sessionActive || !errorsReady} onStart={(list, name) => launchSession(list, undefined, undefined, name)} onOpen={openOne} />
+          <ThemeExercises key={focusTheme ?? ""} initialTheme={focusTheme} items={themeItems} medals={puzzleState.themes} busy={sessionActive || !errorsReady} onStart={(list, name, theme) => launchSession(list, undefined, undefined, name, theme)} onOpen={openOne} />
         </>
         : waiting;
     } else if (shownTab === "puzzles") {
@@ -666,7 +696,7 @@ function TrainingCenter({ active = true, sessionRequest = null, onOpenGame, onBa
       <div className="training-focus-sessions">
         {FOCUS_SESSIONS.filter(({ id }) => (focusCounts.get(id) ?? 0) > 0).map(({ id }) => {
           const Icon = FOCUS_ICON[id] ?? Target;
-          return <button key={id} type="button" className="secondary-button" onClick={() => startSession(id)} disabled={!focusCounts.get(id) || sessionActive}><Icon size={16} aria-hidden="true" />{t(`training.focus.${id}`)} · {focusCounts.get(id)}</button>;
+          return <button key={id} type="button" className="secondary-button" onClick={() => startSession(id)} disabled={!focusCounts.get(id) || sessionActive}><Icon size={16} aria-hidden="true" />{t(`training.focus.${id}`)}{"\u00a0·\u00a0"}{focusCounts.get(id)}</button>;
         })}
         {repertoireLines.length > 0 && <button type="button" className="secondary-button" title={L("Rejouer de mémoire tes propres coups d’ouverture", "Replay your own opening moves from memory")} disabled={sessionActive}
           onClick={() => { const moves = pickRepertoire(repertoireLines, loadRepertoireState(), {}).flatMap((line) => repertoireToMove(line) ?? []); if (moves.length) launchBankSession(moves, "repertoire"); }}>
@@ -771,6 +801,9 @@ function TrainingCenter({ active = true, sessionRequest = null, onOpenGame, onBa
           finishesSession={lastOfSession}
           onClose={detour ? () => setDetour(null) : sessionActive ? closeSessionExercise : () => { setSelected(null); refresh(); }}
           onAttemptRecorded={sessionActive && !detour ? recordAnswer : undefined}
+          onNeedsRetry={sessionActive && !detour ? bringBack : undefined}
+          retry={sessionActive && !detour && sessionItems[sessionIndex]?.retry === true}
+          onRetried={sessionActive && !detour ? recordRetry : undefined}
           renderInspectorContent={renderInspector}
         />
         : <section className="exercise-panel exercise-panel-workspace training-home review-layout highlights-mode" aria-label={inspectorTab === "traps" ? L("Pièges", "Traps") : inspectorTab === "openings" ? L("Ouvertures", "Openings") : fromGames ? L("Mon jeu", "My game") : L("Ateliers", "Workshops")}>

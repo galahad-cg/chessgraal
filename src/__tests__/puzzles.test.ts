@@ -2,10 +2,11 @@ import { Chess } from "chess.js";
 import { describe, expect, it } from "vitest";
 import data from "../data/puzzles.json";
 import {
-  emptyPuzzleState, isCleanSolve, nextRating, parsePuzzleState, pickPuzzles, puzzleLevel, puzzleToMove, recordPuzzleResult,
-  type Puzzle,
+  duePuzzleCount, emptyPuzzleState, isCleanSolve, mateLength, nextRating, parsePuzzleState, pickPuzzles, puzzleLevel, puzzleToMove, recordPuzzleResult,
+  solutionLength, type Puzzle,
 } from "../lib/puzzles";
 import type { TacticThemeId } from "../lib/tacticThemes";
+import type { MedalId } from "../lib/themeRatings";
 
 const ok = { ok: true, hints: 0 as const, solutionShown: false, seconds: 5 };
 const miss = { ok: false, hints: 0 as const, solutionShown: false, seconds: 5 };
@@ -70,11 +71,22 @@ describe("classement", () => {
     expect(isCleanSolve(miss)).toBe(false);
   });
 
+  it("a single hint costs half a failure, two hints or the solution cost a whole one, in the general rating and the theme's", () => {
+    const info = { id: "abc", rating: 1200, theme: "fork" as const, setupUci: "e2e4" };
+    const after = (outcome: typeof ok | typeof miss) => { const state = recordPuzzleResult(emptyPuzzleState(), info, outcome, NOW); return [state.rating, state.themes.fork?.rating]; };
+    expect(after(miss)).toEqual([1180, 1180]);
+    expect(after({ ...ok, hints: 2 })).toEqual([1190, 1190]);
+    expect(after({ ...ok, hints: 3 })).toEqual([1180, 1180]);
+    expect(after({ ...miss, hints: 2 })).toEqual([1180, 1180]);
+    expect(after({ ...ok, hints: 2, solutionShown: true })).toEqual([1180, 1180]);
+    expect(after(ok)).toEqual([1220, 1220]);
+  });
+
   it("enregistre le résultat, planifie la révision et garde un journal borné", () => {
     const info = { id: "abc", rating: 1500, theme: "fork" as const, setupUci: "e2e4" };
     let state = recordPuzzleResult(emptyPuzzleState(), info, miss, NOW);
     expect(state.rating).toBeLessThan(1200);
-    expect(state.entries.abc.dueAt).toBe(new Date(NOW).toISOString());
+    expect(state.entries.abc.dueAt).toBe(new Date(NOW + 86400000).toISOString());
     expect(state.log[0]).toMatchObject({ id: "abc", ok: false, theme: "fork", puzzleRating: 1500 });
     state = recordPuzzleResult(state, info, ok, NOW + 1000);
     expect(state.entries.abc.dueAt > new Date(NOW + 1000).toISOString()).toBe(true);
@@ -104,7 +116,7 @@ describe("choix des séances", () => {
   it("met les problèmes à revoir en tête, sans dépasser 40 % de la séance", () => {
     let state = emptyPuzzleState();
     const missed = bank.filter((puzzle) => puzzle.theme === "fork").slice(0, 8);
-    for (const puzzle of missed) state = recordPuzzleResult(state, { id: puzzle.id, rating: puzzle.rating, theme: puzzle.theme, setupUci: "" }, miss, NOW);
+    for (const puzzle of missed) state = recordPuzzleResult(state, { id: puzzle.id, rating: puzzle.rating, theme: puzzle.theme, setupUci: "" }, miss, NOW - 2 * 86400000);
     const picks = pickPuzzles(bank, state, { now: NOW + 1000, random: seeded });
     const review = picks.filter((puzzle) => state.entries[puzzle.id]);
     expect(review).toHaveLength(4);
@@ -120,8 +132,77 @@ describe("choix des séances", () => {
     for (const puzzle of favoured) expect(Math.abs(puzzle.rating - 1200)).toBeLessThan(400);
   });
 
+  /** Solution lengths drawn over many sessions of a theme at this medal. */
+  const lengthsAt = (theme: TacticThemeId, medal: MedalId | null, sessions = 40) => {
+    let seed = 7;
+    const random = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+    const state = { ...emptyPuzzleState(), themes: { [theme]: { rating: 1200, played: 12, medal } } };
+    return Array.from({ length: sessions }, () => pickPuzzles(bank, state, { theme, now: NOW, random })).flat().map(solutionLength);
+  };
+  const matesAt = (medal: MedalId | null) => lengthsAt("mate", medal);
+  const OTHER_THEMES = [...new Set(bank.map(({ theme }) => theme))].filter((theme) => !["mate", "back-rank", "smothered"].includes(theme));
+
+  it("asks two moves at most in the other themes, then three at bronze, four at gold and more at diamond", () => {
+    for (const theme of OTHER_THEMES) {
+      const first = theme === "exposed-king" ? 3 : 2;
+      const upTo = (last: number) => Array.from({ length: last - first + 1 }, (_, index) => first + index);
+      const drawn = (["wood", "bronze", "gold", "diamond"] as const).map((medal) => [...new Set(lengthsAt(theme, medal))].sort());
+      expect(drawn.slice(0, 3), theme).toEqual([upTo(first), upTo(3), upTo(4)]);
+      expect(Math.max(...drawn[3]), theme).toBeGreaterThan(4);
+    }
+  });
+
+  it("has enough puzzles behind each of these lengths, the longer ones coming more often", () => {
+    for (const theme of OTHER_THEMES) {
+      const count = (from: number, to: number) => bank.filter((puzzle) => puzzle.theme === theme && solutionLength(puzzle) >= from && solutionLength(puzzle) <= to).length;
+      for (const length of theme === "exposed-king" ? [3, 4] : [2, 3, 4]) expect(count(length, length), `${theme} ${length}`).toBeGreaterThanOrEqual(40);
+      expect(count(5, 99), theme).toBeGreaterThanOrEqual(40);
+    }
+    const forks = lengthsAt("fork", "gold");
+    const share = [2, 3, 4].map((length) => forks.filter((drawn) => drawn === length).length);
+    expect(share[0]).toBeLessThan(share[1]);
+    expect(share[1]).toBeLessThan(share[2]);
+  });
+
+  it("asks only mates in 1 without a medal, then one more move per medal", () => {
+    const medals: (MedalId | null)[] = [null, "plastic", "wood", "bronze", "silver", "gold", "platinum"];
+    expect(medals.map((medal) => [...new Set(matesAt(medal))].sort())).toEqual(medals.map((_, index) => Array.from({ length: index + 1 }, (_, moves) => moves + 1)));
+    expect(Math.max(...matesAt("diamond"))).toBeGreaterThan(7);
+  });
+
+  it("asks the longer mates more often, without sorting them", () => {
+    const lengths = matesAt("wood");
+    const share = [1, 2, 3].map((length) => lengths.filter((drawn) => drawn === length).length / lengths.length);
+    expect(share[0]).toBeLessThan(share[1]);
+    expect(share[1]).toBeLessThan(share[2]);
+    const firsts = lengths.filter((_, index) => index % 10 === 0);
+    expect(new Set(firsts).size).toBe(3);
+  });
+
+  it("has a full first session of mates in 1 in every mate theme, and keeps the rarest lengths rare", () => {
+    for (const theme of ["mate", "back-rank", "smothered"]) expect(bank.filter((puzzle) => puzzle.theme === theme && mateLength(puzzle) === 1).length).toBeGreaterThanOrEqual(40);
+    const lengths = matesAt("diamond");
+    expect(lengths.filter((length) => length > 7).length / lengths.length).toBeLessThan(0.25);
+  });
+
+  it("holds the long solutions out of mixed sessions, never a whole theme, and never doubles a puzzle", () => {
+    for (let session = 0; session < 20; session += 1) {
+      const picks = pickPuzzles(bank, emptyPuzzleState(), { missed: new Set(["mate"]), now: NOW });
+      expect(new Set(picks.map((puzzle) => puzzle.id)).size).toBe(10);
+      expect(picks.every((puzzle) => solutionLength(puzzle) <= (mateLength(puzzle) ? 1 : puzzle.theme === "exposed-king" ? 3 : 2))).toBe(true);
+      expect(picks.some((puzzle) => mateLength(puzzle) === null)).toBe(true);
+    }
+  });
+
+  it("holds the review of a mate too long until its medal", () => {
+    const long = bank.find((puzzle) => puzzle.theme === "mate" && mateLength(puzzle) === 3)!;
+    const state = recordPuzzleResult(emptyPuzzleState(), { id: long.id, rating: long.rating, theme: long.theme, setupUci: "" }, miss, NOW);
+    expect(duePuzzleCount(state, NOW + 86400000, bank)).toBe(0);
+    expect(duePuzzleCount({ ...state, themes: { mate: { rating: 1000, played: 10, medal: "wood" } } }, NOW + 86400000, bank)).toBe(1);
+  });
+
   it("complète avec des problèmes déjà vus quand le thème est épuisé", () => {
-    const small = bank.filter((puzzle) => puzzle.theme === "double-check").slice(0, 6);
+    const small = bank.filter((puzzle) => puzzle.theme === "double-check" && solutionLength(puzzle) === 2).slice(0, 6);
     let state = emptyPuzzleState();
     for (const puzzle of small) state = recordPuzzleResult(state, { id: puzzle.id, rating: puzzle.rating, theme: puzzle.theme, setupUci: "" }, ok, NOW);
     expect(pickPuzzles(small, state, { now: NOW + 1000, random: seeded })).toHaveLength(6);

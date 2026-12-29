@@ -11,7 +11,7 @@ import { L } from "../../lib/hints/core";
 import { ENGINE_SCORE_LINE, registerMistake, tipFits, uciForMove, type ExerciseContext } from "./exerciseHelpers";
 
 /** Move refused: what Galahad says, the displayed verdict, the theme's tip and the wrong move left on the board until “Réessayer”. */
-export function rejectedMoveFeedback({ move, theme, played, currentStepFen, candidateFen, reference, candidate, comparison, inMateSequence, stepExpectedUci, stepIndex, question, questionAnswered, revealUnused, offMateLine, mateTarget, candidateMateLength }: {
+export function rejectedMoveFeedback({ move, theme, played, currentStepFen, candidateFen, reference, candidate, comparison, inMateSequence, stepExpectedUci, stepIndex, question, questionAnswered, revealUnused, offMateLine, candidateMateLength }: {
   move: ReviewMove;
   theme: ExerciseContext["theme"];
   played: ReturnType<Chess["move"]>;
@@ -28,7 +28,6 @@ export function rejectedMoveFeedback({ move, theme, played, currentStepFen, cand
   /** No wrong answer to “Que veut l'adversaire ?” has been given (the right answer need not be recalled). */
   revealUnused: boolean;
   offMateLine: boolean;
-  mateTarget: number | null;
   candidateMateLength: number | null;
 }): { message: string; verdict: MoveClass; lessonTip: string | null; wrong: WrongAttempt } {
   const material = comparison.mateInvolved || inMateSequence ? null : materialComparison(currentStepFen, uciForMove(played), candidate.pv, reference.pv ?? [], reference.scoreCp - comparison.candidateForMover);
@@ -54,12 +53,12 @@ export function rejectedMoveFeedback({ move, theme, played, currentStepFen, cand
   const reminder = question && questionAnswered && stepIndex === 0 && candidate.pv[0] ? ignoredThreatLine(question, revealUnused, currentStepFen, candidateFen, candidate.pv[0]) : null;
   const message = offMateLine
     ? L(
-      `${played.san} sort de la ligne de mat en ${mateTarget}. Ce n’est pas forcément un mauvais coup, mais ${
+      `${played.san} sort de la ligne de mat. Ce n’est pas forcément un mauvais coup, mais ${
         candidateMateLength !== null
           ? `le mat ne viendrait qu’en ${candidateMateLength} coups`
           : "je ne vois plus de mat forcé aussi rapide"
       }. Réessaie pour rester sur la voie la plus courte.`,
-      `${played.san} leaves the mating line in ${mateTarget}. It is not necessarily a bad move, but ${
+      `${played.san} leaves the mating line. It is not necessarily a bad move, but ${
         candidateMateLength !== null
           ? `the mate would only come in ${candidateMateLength} moves`
           : "I no longer see a forced mate that fast"

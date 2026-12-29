@@ -58,6 +58,21 @@ describe("week card", () => {
     rerender(<CupShelf weeks={[{ monday: now, days: 7 }]} />);
     expect(screen.getByRole("listitem")).toHaveTextContent("Coupe de diamant, objectif atteint 7 jours sur 7");
   });
+  it("starts the shelf at the first cup and keeps the empty weeks after it", () => {
+    const weeks = [0, 0, 0, 1, 0, 4].map((days, index) => ({ monday: new Date(2026, 9, 5 + 7 * index, 12), days }));
+    render(<CupShelf weeks={weeks} />);
+    expect(screen.getAllByRole("listitem")).toHaveLength(3);
+    expect(screen.getByText("3 dernières semaines")).toBeInTheDocument();
+  });
+  it("shows the next cup as a shadow, without its material or its name", () => {
+    vi.useFakeTimers({ now });
+    const { container } = render(<WeekCard week={weekDays([on(16)])} dayPositions={0} weeks={[]} />);
+    expect(container.querySelector(".training-streak-next .cup-shadow")).toBeInTheDocument();
+    expect(container.querySelector("[data-metal=wood]")).toBeNull();
+    expect(screen.getByRole("heading")).toHaveTextContent("Coupe en plastique");
+    expect(screen.getByRole("heading")).not.toHaveTextContent("bois");
+    vi.useRealTimers();
+  });
   it("says what is left today, then that the goal is reached", () => {
     vi.useFakeTimers({ now });
     const card = (sessions: Parameters<typeof weekDays>[0], done: number) => <WeekCard week={weekDays(sessions)} dayPositions={done} weeks={[]} />;

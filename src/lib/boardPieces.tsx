@@ -20,22 +20,38 @@ export function isBoardPieceTheme(value: unknown): value is BoardPieceTheme {
   return BOARD_PIECE_THEME_OPTIONS.some((theme) => theme.value === value);
 }
 
-/** “Excalibur” set (metallic): same silhouette as the coach's knight (32 grid), light steel or anthracite body, highlights and shadows in solid strokes. */
-export const KNIGHT_PATH = "M7 29.5L7.3 26.9C7.4 26 8.4 25.4 9.5 25.2C10.5 22.5 12.2 21 13.6 19.6C12 19.8 10.2 20.8 8.4 20.4C6.4 20 5.2 18.4 5.6 16.8C6 15.2 8.2 13.6 10 11.2C11 9.6 11.6 8 12.2 6L13.8 3.8 15.4 5.9C18 5.2 21 6.2 23 9C26 13 26.6 19 24.4 25C25.4 25.2 25.8 25.8 25.8 26.9L26 29.5Z";
+/** “Excalibur” set (metallic): the knight has the head of the coach (32 grid), light steel or anthracite body, highlights and shadows in solid areas. */
 const CYBER_BASE = "M6.5 29.5L6.8 26.9C6.9 26 7.9 25.4 9 25.2H23C24.1 25.4 25.1 26 25.2 26.9L25.5 29.5Z";
-// shine = light highlight (left side), shade = shadow (right side): the metal effect is made of solid strokes, with no gradient or id.
-const CYBER_SHAPES: Record<string, { body: string; details?: string; shine?: string; shade?: string; extra?: "eye" | "crown" }> = {
-  P: { body: "M16 2.8a4.5 4.5 0 1 0 0 9 4.5 4.5 0 0 0 0-9zM12.8 11.8h6.4l1 3.8c2.2 1.3 3.5 4.1 3.5 9.6H8.3c0-5.1 1.3-7.9 3.5-9.6z", details: "M11.8 18.4h8.4", shine: "M13.4 5.8c-.9.7-1.3 1.6-1.2 2.8M11 18.4c-1 1.4-1.4 3.4-1.4 5.4", shade: "M18.8 8.6c.1 1.1-.3 2-1 2.7M21 18.4c1 1.4 1.4 3.4 1.4 5.4" },
-  R: { body: "M9 5h3.6v2.8h2.2V5h2.4v2.8h2.2V5H23v7l-2.6 2 .9 11.2H10.7l.9-11.2L9 12z", details: "M10.8 15.5h10.4", shine: "M10.7 6.8v3.4M12.3 17l-.9 6.6", shade: "M21.3 6.8v3.4M19.7 17l.9 6.6" },
-  B: { body: "M16 2.4a1.7 1.7 0 1 0 0 3.4 1.7 1.7 0 0 0 0-3.4zM16 6.2c3.4 2.6 5.4 5.4 5.4 8.2 0 1.9-1 3.3-2.6 4.2 2.4 1.2 3.8 3.1 4 7.1H9.2c.2-3.7 1.6-5.6 4-7.1-1.6-.9-2.6-2.3-2.6-4.2 0-2.8 2-5.6 5.4-8.2z", details: "M14.4 10.4l3.4 3.8M12.6 19.4h6.8", shine: "M12.9 12.4v2.8", shade: "M19.2 12.4v2.8" },
-  Q: { body: "M6.4 5.9l4.2 6L12.4 3.5l3.6 7.2 3.6-7.2 1.8 8.4 4.2-6-2.4 19.3H8.8z", details: "M9.8 19.1h12.4", shine: "M11.6 15.8l-.6 5", shade: "M20.4 15.8l.6 5", extra: "crown" },
-  K: { body: "M14.8 1.6h2.4v1.6h2v2.2h-2v2.2c3.3 0 7.6 1.6 7.6 5.4 0 2.4-1.6 3.8-3.2 4.6 1.8 1.4 2.4 3.9 2.4 7.6H8c0-3.7.6-6.2 2.4-7.6-1.6-.8-3.2-2.2-3.2-4.6 0-3.8 4.3-5.4 7.6-5.4V5.4h-2V3.2h2z", details: "M9.6 19.4h12.8M10.2 12.8h11.6", shine: "M10.4 11.2c-.7 1.2-.9 2.4-.5 3.6M10.8 21c-.5 1.3-.7 2.5-.7 3.4", shade: "M21.6 11.2c.7 1.2.9 2.4.5 3.6M21.2 21c.5 1.3.7 2.5.7 3.4" },
-  N: { body: KNIGHT_PATH, details: "M16 14L20.5 12M12.6 19.8L18 18 24.4 20M11 25h13M13 22.4h11", shine: "M13 8.2C12.4 10.6 11.2 12.6 9.4 14.6M11.6 17.4c.8-1 1.6-1.8 2.6-2.4", shade: "M19.6 8.4C22.6 10.2 23.8 16 22.4 22.2", extra: "eye" },
+/** The knight's eye, shared with Galahad's avatar. */
+export const KNIGHT_EYE = "M11.72 12.6L13.63 9.9 18.09 10.6 17.14 12.3 13.53 12.8Z";
+/** Drawn lines of the knight: base, nostril, brow. */
+export const KNIGHT_MARKS = "M9.8 23.1H22.2M8.3 14.7l.7-.6M16.85 10.4L20.66 8.8";
+/** Its closed mouth, a fine slit in the muzzle (a horse has no chin). Apart from the marks: Galahad's mouth moves. */
+export const KNIGHT_LIPS = "M7.35 16.7Q8.88 16.5 10.11 15.7";
+/** Thickness of the closed mouth, finer than the marks: the same on the board, on Galahad and in the icons. */
+export const KNIGHT_LIPS_WIDTH = 0.4;
+/** Light and shadow of the base, common to the six pieces. */
+const BASE_SHADE = "M20.6 25.2H23C24.1 25.4 25.1 26 25.2 26.9L25.5 29.5H19.8C20.6 28.2 20.8 26.6 20.6 25.2Z";
+const BASE_SHINE = "M8.8 26.3C8 26.6 7.8 27.4 7.7 28.6H8.6C8.6 27.6 8.8 26.9 9.6 26.3Z";
+/** Collar, narrow waist and spread skirt of the queen and the king (the other pieces spread the same way), from the right of the crown to its left. */
+const ROYAL_BODY = "H22.6V20H20C20.3 22.4 21.6 24.2 23.6 25.4H8.4C10.4 24.2 11.7 22.4 12 20H9.4V18";
+const ROYAL_SHADE = "M19.2 18H22.6V20H18.6ZM12 20H20L20.1 21.1C17.4 21.8 14.6 21.8 11.9 21.1ZM20 20C20.3 22.4 21.6 24.2 23.6 25.4H18.8C17.9 24 17.4 22.1 17.4 20Z";
+const ROYAL_SHINE = "M13.5 21.9C13.2 23.1 12.5 24 11.2 24.8H13C14 24 14.4 23 14.4 22Z";
+// Light from the top left: `shine` and `shade` are filled areas that follow the form (cast shadow under each collar, dark right side), under the rim, with no gradient or id.
+type PieceShape = { body: string; details?: string; shine: string; shade: string; extra?: "eye" | "crown" };
+const CYBER_SHAPES: Record<string, PieceShape> = {
+  P: { body: "M13.4 12.4A4.9 4.9 0 1 1 18.6 12.4H21.6V14.6H19.2C19.5 18.8 20.6 22.8 23.6 25.4H8.4C11.4 22.8 12.5 18.8 12.8 14.6H10.4V12.4Z", details: "M11 12.5H21", shine: "M14.6 4.9C12.4 5.9 11.7 8.2 12.4 10.4C12.8 8.4 13.6 6.8 15.4 5.2ZM13.9 17C13.6 20 12.7 22.6 11 24.6H12.6C13.9 22.4 14.4 19.8 14.5 17Z", shade: "M17.6 3.66A4.9 4.9 0 0 1 18.6 12.4H16.2C18.6 10.8 19.4 7 17.6 3.66ZM18.8 12.4H21.6V14.6H18.2ZM12.8 14.6H19.2L19.3 15.9C17 16.5 14.6 16.4 12.7 15.7ZM19.2 14.6C19.5 18.8 20.6 22.8 23.6 25.4H18.6C17.6 22 17 18.4 17 14.6Z" },
+  R: { body: "M9 5h3.6v2.8h2.2V5h2.4v2.8h2.2V5H23v7l-2.6 2C20.3 18.5 21 22.6 23.6 25.4H8.4C11 22.6 11.7 18.5 11.6 14L9 12z", details: "M11.8 14.2h8.4", shine: "M10.2 6.2H11.2C11 8.4 11 9.8 11.4 11.6C10.4 11.2 10.2 10.4 10.2 9.4ZM13 16.8C13 20 12.2 22.6 10.6 24.6H12.2C13.4 22.4 13.9 19.8 13.8 16.8Z", shade: "M19.4 7.8V5H23V12L20.4 14H17.8C19 12 19.6 10 19.4 7.8ZM11.6 14H20.4V15.3C17.6 16 14.4 16 11.6 15.3ZM20.4 14C20.3 18.5 21 22.6 23.6 25.4H18.8C18 22 17.7 18 17.8 14Z" },
+  B: { body: "M13 17.4C11.4 16.4 10.4 15 10.4 13.2C10.4 10.4 12.6 7.9 15.1 5.9A1.8 1.8 0 1 1 16.9 5.9C19.4 7.9 21.6 10.4 21.6 13.2C21.6 15 20.6 16.4 19 17.4H21.6V19.6H19.4C19.6 22 21 24.2 23.6 25.4H8.4C11 24.2 12.4 22 12.6 19.6H10.4V17.4Z", details: "M14.6 9.6l3.4 3.8M11 17.5H21", shine: "M13.4 9.2C11.6 10.8 11.2 13 12.2 15.4C12.3 13.2 12.6 11.2 14 9ZM13.7 21.6C13.4 22.9 12.6 23.9 11.2 24.8H13C14.1 23.9 14.5 22.8 14.5 21.7Z", shade: "M16.9 5.9C19.4 7.9 21.6 10.4 21.6 13.2C21.6 15 20.6 16.4 19 17.4H16.4C19 15.4 19.6 10.6 16.9 5.9ZM18.8 17.4H21.6V19.6H18.2ZM12.6 19.6H19.4L19.5 20.7C17 21.4 14.8 21.3 12.5 20.6ZM19.4 19.6C19.6 22 21 24.2 23.6 25.4H18.8C17.8 23.8 17.2 21.8 17.1 19.6Z" },
+  // The crown stays within the width of the base, like every other piece.
+  Q: { body: `M9.4 18L7.6 9.2A1.25 1.25 0 1 1 8.9 8.9L11.4 13L11.4 6.3A1.25 1.25 0 1 1 12.6 6.3L14.6 12.2L15.4 4.9A1.25 1.25 0 1 1 16.6 4.9L17.4 12.2L19.4 6.3A1.25 1.25 0 1 1 20.6 6.3L20.6 13L23.1 8.9A1.25 1.25 0 1 1 24.4 9.2L22.6 18${ROYAL_BODY}`, details: "M9.6 18.1H22.4", shine: `M9.6 11.4L10.9 14C10.7 15 10.8 16 11.2 17H10.2Z${ROYAL_SHINE}`, shade: `M20.6 13L23.1 8.9L24.4 9.2L22.6 18H18.6C19.8 15.8 20.4 14.6 20.6 13Z${ROYAL_SHADE}`, extra: "crown" },
+  K: { body: `M14.6 1.4H17.4V3.6H20.2V6.2H17.4V8.2C20.4 8.4 22.6 9.2 23.4 10.6H25.6V12.6H24.8L22 18${ROYAL_BODY}L7.2 12.6H6.4V10.6H8.6C9.4 9.2 11.6 8.4 14.6 8.2V6.2H11.8V3.6H14.6Z`, details: "M9.6 18.1H22.4M8 12.4H24", shine: `M9.4 14.4L10.9 17.2H12C11.2 16.2 10.9 15.3 10.7 14.5ZM13.6 9.2C11.6 9.5 10.4 10 9.8 10.8H11.2C11.8 10.2 12.6 9.7 13.6 9.2Z${ROYAL_SHINE}`, shade: `M16.6 1.4H17.4V3.6H20.2V6.2H17.4V8.2H16.6ZM17.4 8.2C20.4 8.4 22.6 9.2 23.4 10.6H25.6V12.6H24.8L22 18H18.4C20.4 14.4 20.4 10.6 17.4 8.2ZM8 12.6H24L23.4 13.7C18.6 14.4 13.4 14.4 8.5 13.6Z${ROYAL_SHADE}` },
+  N: { body: "M10 23C11.54 19.6 15.34 18.4 15.71 14.8C14.39 15.9 12.87 16.3 11.54 17.2C10.49 17.9 9.45 18.7 8.3 18.4C6.97 18 6.4 16.9 6.5 15.5C6.5 14.3 8.3 13.6 9.06 12.4C9.82 10.6 10.59 8.2 12.48 6.8L12.67 3.4 15.34 5.6C21.04 5.4 24.84 10.2 24.64 16.4C24.55 19 24.07 21.2 22.2 23H23.6V25.4H8.4V23Z", details: KNIGHT_MARKS, shine: "M12.48 6.8C10.59 8.2 9.82 10.6 9.06 12.4C8.68 13.2 7.92 13.7 7.35 14.2L7.83 14.5C9.25 14.3 10.39 13.6 10.96 12.2C11.54 10.6 12.11 8.9 13.81 7.6ZM18 16.6C17.05 18.8 14.95 19.9 13.72 22.3C15.71 21.2 18 19.6 18 16.6Z", shade: "M16.66 6C21.04 6.2 24.46 10.6 24.26 16.4C24.17 19 23.7 21 21.9 23H17.2C20.66 20.4 21.89 17.6 21.61 14.4C21.32 11 19.71 7.8 16.66 6ZM15.71 14.8C17.23 13.8 18.19 13 18.56 12C18.95 14.6 17.61 17 15.34 18.6C14.29 19.3 13.43 20 12.48 21.2C13.25 18.8 15.34 18 15.71 14.8ZM6.79 17.1C7.73 17.7 9.63 17.4 11.15 16.4C12.48 15.6 14.39 15.2 15.71 14.2V14.8C14.39 15.9 12.87 16.3 11.54 17.2C10.49 17.9 9.45 18.7 8.3 18.4C7.54 18.1 6.97 17.7 6.79 17.1ZM20.4 23H23.6V25.4H19.8Z", extra: "eye" },
 };
 
 /** Full outline of each piece (base included), for miniatures: they draw the same silhouettes as the board, so the two never diverge. */
 export const PIECE_OUTLINES: Record<string, string> = Object.fromEntries(
-  Object.entries(CYBER_SHAPES).map(([kind, shape]) => [kind, kind === "N" ? shape.body : `${shape.body}${CYBER_BASE}`]),
+  Object.entries(CYBER_SHAPES).map(([kind, shape]) => [kind, `${shape.body}${CYBER_BASE}`]),
 );
 
 const CYBER_PALETTE = {
@@ -44,16 +60,20 @@ const CYBER_PALETTE = {
   b: { fill: "#1a212b", rim: "#8fb4d6", shine: "#7d93ab", shade: "#05070a", detail: "#8fb4d6" },
 } as const;
 
-/** Knight's strokes and colours, reused by Galahad's cyber avatar. */
-export const BOARD_KNIGHT = { shape: CYBER_SHAPES.N, colors: CYBER_PALETTE };
+/** The knight's full shapes and colours, reused by Galahad's avatar. */
+export const BOARD_KNIGHT = { shape: { body: PIECE_OUTLINES.N, shine: `${CYBER_SHAPES.N.shine}${BASE_SHINE}`, shade: `${CYBER_SHAPES.N.shade}${BASE_SHADE}` }, colors: CYBER_PALETTE };
 
 const CYBER_VIEW = "0 0 32 32";
-/** Top of each piece's outline (the base is common, at 29.5): used to put them at the same height, centred in the square. */
-const CYBER_TOP: Record<string, number> = { P: 2.8, R: 5, B: 2.4, Q: 1.2, K: 1.6, N: 3.8 };
-/** Visible height (out of 32): all pieces alike, the pawn a bit shorter, as on chess.com. */
-const PIECE_HEIGHT = 27.5;
-const PAWN_HEIGHT = 24;
-/** Common horizontal scale (all bases have the same width): without it, the rook, being less tall, stood out wider than the others. The pawn, smaller, follows its height. */
+/** Top of the outline of the king and of the pawn (the base is common, at 29.5). */
+const CYBER_TOP = { K: 1.4, P: 3.4 };
+/** Visible height (out of 32) of the king and of the pawn. The others share the king's scale, so they step down as in a classic set: queen and bishop, knight, rook. */
+const KING_HEIGHT = 27.5;
+const PAWN_HEIGHT = 22.2;
+/** Bottom of the outline, common to all the pieces. */
+const CYBER_BOTTOM = 30.8;
+/** Height of the knight on the board relative to its drawing: Galahad's avatar takes it too, so both knights keep the same proportions. */
+export const KNIGHT_SQUASH = KING_HEIGHT / (CYBER_BOTTOM - (CYBER_TOP.K - 1.3));
+/** Common horizontal scale (all bases have the same width): the pawn, smaller, follows its height. */
 const SHARED_WIDTH = 1;
 const CYBER_STRETCH = 1.1;
 function renderCyberPiece(kind: string, color: "w" | "b", view = CYBER_VIEW, stretch = CYBER_STRETCH) {
@@ -64,24 +84,24 @@ function renderCyberPiece(kind: string, color: "w" | "b", view = CYBER_VIEW, str
   const c = (name: keyof typeof pal) => `var(--pc-${color}-${name}, ${pal[name]})`;
   const outlineColor = "var(--pc-outline, #0a1018)";
   const accent = c("rim");
-  const outline = kind === "N" ? shape.body : `${shape.body}${CYBER_BASE}`;
+  const outline = PIECE_OUTLINES[kind];
   const detail = c("detail");
-  // 1.3 outline on both sides: the piece is scaled on its height, then set on the same baseline (that of a centred piece): the shorter pawn therefore has the same space at the bottom.
-  const top = CYBER_TOP[kind] - 1.3;
-  const bottom = 30.8;
-  const scale = (kind === "P" ? PAWN_HEIGHT : PIECE_HEIGHT) / (bottom - top);
+  // 1.3 outline on both sides. Every piece stands on the same baseline, that of a king centred in the square.
+  const top = CYBER_TOP[kind === "P" ? "P" : "K"] - 1.3;
+  const scale = (kind === "P" ? PAWN_HEIGHT : KING_HEIGHT) / (CYBER_BOTTOM - top);
 
   return (props?: { svgStyle?: React.CSSProperties }) => (
     <svg xmlns="http://www.w3.org/2000/svg" viewBox={view} width="100%" height="100%" style={props?.svgStyle} aria-hidden="true" strokeLinecap="round" strokeLinejoin="round">
-      <g transform={`translate(16 ${16 + PIECE_HEIGHT / 2}) scale(${kind === "P" ? scale * stretch : SHARED_WIDTH} ${scale}) translate(-16 ${-bottom})`}>
+      <g transform={`translate(16 ${16 + KING_HEIGHT / 2}) scale(${kind === "P" ? scale * stretch : SHARED_WIDTH} ${scale}) translate(-16 ${-CYBER_BOTTOM})`}>
       {/* Dark outer outline + light thread: the piece stays readable on light and dark squares alike */}
       <path d={outline} fill="none" style={{ stroke: outlineColor, strokeWidth: "var(--pc-outline-w, 2.6)" }} />
-      <path d={outline} style={{ fill: c("fill"), stroke: accent }} strokeWidth="1.1" />
-      {shape.shade && <path d={shape.shade} fill="none" style={{ stroke: c("shade"), strokeWidth: "var(--pc-shade-w, 2.4)" }} />}
-      {shape.shine && <path d={shape.shine} fill="none" style={{ stroke: c("shine"), strokeWidth: "var(--pc-shine-w, 1.8)" }} />}
+      <path d={outline} style={{ fill: c("fill") }} />
+      <g style={{ opacity: "var(--pc-volume, 1)" }}><path d={`${shape.shade}${BASE_SHADE}`} style={{ fill: c("shade") }} /><path d={`${shape.shine}${BASE_SHINE}`} style={{ fill: c("shine") }} /></g>
+      <path d={outline} fill="none" style={{ stroke: accent }} strokeWidth="1.1" />
       {shape.details && <path d={shape.details} fill="none" style={{ stroke: detail }} strokeWidth="0.8" />}
-      {shape.extra === "crown" && [[6.4, 4.6], [12.4, 2.3], [19.6, 2.3], [25.6, 4.6]].map(([cx, cy]) => <circle key={cx} cx={cx} cy={cy} r="1.1" style={{ fill: accent, stroke: outlineColor }} strokeWidth="0.5" />)}
-      {shape.extra === "eye" && <path d="M9.9 16.2L12.4 13.1 18 14 16.9 15.8 12.1 16.3Z" style={{ fill: accent, stroke: isWhite ? c("shade") : outlineColor }} strokeWidth="0.4" />}
+      {kind === "N" && <path d={KNIGHT_LIPS} fill="none" style={{ stroke: detail }} strokeWidth={KNIGHT_LIPS_WIDTH} />}
+      {shape.extra === "crown" && [[8, 8], [12, 5.2], [16, 3.8], [20, 5.2], [24, 8]].map(([cx, cy]) => <circle key={cx} cx={cx} cy={cy} r="1.1" style={{ fill: accent }} />)}
+      {shape.extra === "eye" && <path d={KNIGHT_EYE} style={{ fill: accent, stroke: isWhite ? c("shade") : outlineColor }} strokeWidth="0.4" />}
       </g>
     </svg>
   );

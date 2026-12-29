@@ -1,6 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { ReviewResult } from "../../lib/types";
-import { assessLevel } from "../../lib/adaptive";
 import type { loadAdaptive } from "../../lib/adaptiveStore";
 import { buildRepertoire, repertoireGames } from "../../lib/repertoire";
 import { computeEndgameStats, costliestEndgame } from "../../lib/endgameStats";
@@ -13,7 +12,7 @@ import { loadAnalyses } from "../../lib/analysisStore";
 import { restoreMoveFacts, saveMoveFacts } from "../../lib/moveFacts";
 import { useI18n } from "../../hooks/useI18n";
 import { phasesForMoves, type GamePhase } from "../../lib/phases";
-import { buildAnalysisItems, buildLatestItems, dueItems, positionKey, type PracticeStats, type TrainingData } from "../../lib/trainingQueue";
+import { buildAnalysisItems, buildLatestItems, dueItems, positionKey, withinMateLength, type PracticeStats, type TrainingData } from "../../lib/trainingQueue";
 import { NO_DATA } from "./trainingRefresh";
 
 /**
@@ -31,13 +30,15 @@ const NO_KEYS = new Set<string>();
  * Everything the Training Center deduces from the analyses (player samples, statistics, exercise queue, themes).
  * `stage` paces the calculations: each memo works only on empty data until its step is reached.
  */
-export function useTrainingAnalysis({ trainingData, stage, followedPlayer, stats, adaptive, openingTable }: {
+export function useTrainingAnalysis({ trainingData, stage, followedPlayer, stats, adaptive, openingTable, mateLimit }: {
   trainingData: TrainingData;
   stage: number;
   followedPlayer: string;
   stats: PracticeStats;
   adaptive: ReturnType<typeof loadAdaptive>;
   openingTable: OpeningTable | null;
+  /** Longest mate the sessions may ask. */
+  mateLimit: number;
 }) {
   // Many results carry labels or sentences in the active language: they are recomputed when it changes.
   const { language } = useI18n();
@@ -115,6 +116,8 @@ export function useTrainingAnalysis({ trainingData, stage, followedPlayer, stats
   const diagnosis = useMemo(() => buildDiagnosis(r10 ? diagnosticSamples : NO_SAMPLES, trainingPlayer), [r10, diagnosticSamples, trainingPlayer, followedPlayer, language]);
   const analysisItems = useMemo(() => buildAnalysisItems(r11 ? trainingData : NO_DATA, trainingPlayer), [r11, trainingData, trainingPlayer, followedPlayer]);
   const latestItems = useMemo(() => buildLatestItems(r12 ? analysisItems : [], stats, adaptive), [r12, analysisItems, stats, adaptive]);
+  // What the sessions draw from: the longer mates wait for their medal, but stay in the lists by theme.
+  const offeredItems = useMemo(() => latestItems.filter((item) => withinMateLength(item, mateLimit)), [latestItems, mateLimit]);
   useEffect(() => {
     if (stage < LAST_STAGE || !factsRead || motifsReady) return;
     const heads = latestItems.flatMap((item) => (item.move ? [item.move] : []));
@@ -156,17 +159,17 @@ export function useTrainingAnalysis({ trainingData, stage, followedPlayer, stats
     }
     return done;
   }, [errorsReady, latestItems, themesProgress]);
-  const openingItems = useMemo(() => latestItems.filter((item) => item.move && openingKeys.has(positionKey(item.move))), [latestItems, openingKeys]);
+  const openingItems = useMemo(() => offeredItems.filter((item) => item.move && openingKeys.has(positionKey(item.move))), [offeredItems, openingKeys]);
   // Your endgame mistakes of the type that costs the most pawns, playable in a session.
   const endgameItems = useMemo(() => {
     const keys = new Set(costlyEndgame?.keys);
-    return latestItems.filter((item) => item.move && keys.has(positionKey(item.move)));
-  }, [latestItems, costlyEndgame]);
+    return offeredItems.filter((item) => item.move && keys.has(positionKey(item.move)));
+  }, [offeredItems, costlyEndgame]);
   // The exercises whose move is a faulty exit from the theory of the opening designated by the Diagnosis.
   const theoryExitItems = useMemo(() => {
     const keys = new Set(theoryExitStat?.keys);
-    return latestItems.filter((item) => item.move && keys.has(positionKey(item.move)));
-  }, [latestItems, theoryExitStat]);
+    return offeredItems.filter((item) => item.move && keys.has(positionKey(item.move)));
+  }, [offeredItems, theoryExitStat]);
   // Among them, the moves that left theory: the opening session starts there.
   const exitKeys = useMemo(() => {
     const keys = new Set<string>();
@@ -180,7 +183,6 @@ export function useTrainingAnalysis({ trainingData, stage, followedPlayer, stats
   }, [r13, openingItems, openingTable]);
   // Themes that have exercises in the Themes tab: the only ones Progress can send to.
   const trainableThemes = useMemo(() => new Set(r13 && motifsReady ? latestItems.flatMap((item) => (item.move ? exerciseThemes(item.move) : [])) : []), [r13, motifsReady, latestItems]);
-  const levelAssessment = useMemo(() => assessLevel(adaptive.log), [adaptive]);
 
   // Diagnosis themes (weaknesses) of each position worked on, .
   const themesByKey = useMemo(() => {
@@ -198,7 +200,7 @@ export function useTrainingAnalysis({ trainingData, stage, followedPlayer, stats
     }
     return map;
   }, [r13, latestItems]);
-  const due = useMemo(() => dueItems(latestItems, Date.now()), [latestItems]);
+  const due = useMemo(() => dueItems(offeredItems, Date.now()), [offeredItems]);
   // Computed on the analyses, not on the queue: the queue changes at every attempt and this calculation goes through all the positions.
   const flawKeys = useMemo(() => {
     const worst = flaws[0]?.label;
@@ -206,5 +208,5 @@ export function useTrainingAnalysis({ trainingData, stage, followedPlayer, stats
     if (!worst) return NO_KEYS;
     return new Set(analysisItems.flatMap((item) => (item.move && flawLabel(item.move) === worst ? [positionKey(item.move)] : [])));
   }, [analysisItems, flaws]);
-  return { availablePlayers, diagnosticSamples, accuracyTrend, motifsReady, errorsReady, themesProgress, themeItems, motifs, openingStats, costlyOpening, openingCost, endgameStats, costlyEndgame, repertoireLines, theoryExitStat, theoryExit, flaws, diagnosis, latestItems, openingItems, endgameItems, theoryExitItems, exitKeys, trainableThemes, levelAssessment, themesByKey, due, flawKeys };
+  return { availablePlayers, diagnosticSamples, accuracyTrend, motifsReady, errorsReady, themesProgress, themeItems, motifs, openingStats, costlyOpening, openingCost, endgameStats, costlyEndgame, repertoireLines, theoryExitStat, theoryExit, flaws, diagnosis, latestItems, offeredItems, openingItems, endgameItems, theoryExitItems, exitKeys, trainableThemes, themesByKey, due, flawKeys };
 }

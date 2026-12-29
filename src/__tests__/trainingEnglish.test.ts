@@ -1,7 +1,6 @@
 import { afterEach, describe, expect, it } from "vitest";
 import { setActiveLanguage } from "../i18n";
 import { hasEnglishLabel } from "../i18n/labels";
-import { DIFFICULTY_LABELS } from "../lib/adaptive";
 import { DAILY_GOAL, dailyGoalLine } from "../lib/dailyGoal";
 import { ENDGAME_FAMILIES, ENDGAME_GOAL_LABELS, endgameToMove, loadEndgames } from "../lib/endgames";
 import { OPPONENT_QUESTION_LINES, OPPONENT_QUESTION_LINES_EN, ENGINE_SCORE_LINE, nextQuestionLine, solutionSentence, reasonTail } from "../components/training/exerciseHelpers";
@@ -13,7 +12,6 @@ afterEach(() => setActiveLanguage("fr"));
 
 describe("Entraînement en anglais", () => {
   it("garde le français inchangé", () => {
-    expect(DIFFICULTY_LABELS[1]).toBe("Erreurs visibles");
     expect(ENDGAME_GOAL_LABELS.win).toBe("Gagner");
     expect(classificationName("blunder")).toBe("Gaffe");
     expect(sideToMoveLine("w")).toBe("Trait aux Blancs.");
@@ -23,7 +21,6 @@ describe("Entraînement en anglais", () => {
 
   it("traduit les libellés et l'objectif du jour", () => {
     setActiveLanguage("en");
-    expect(DIFFICULTY_LABELS[2]).toBe("Mistakes to fix");
     expect(ENDGAME_GOAL_LABELS.draw).toBe("Draw");
     expect(classificationName("missed-mate")).toBe("Missed mate in one");
     expect(opponentTurn()).toBe("Your opponent is playing…");

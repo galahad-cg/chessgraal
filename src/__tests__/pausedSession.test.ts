@@ -44,4 +44,11 @@ describe("pausedSession", () => {
     expect(loadPausedWorkshop("puzzle")).toBeNull();
     expect(loadPausedSession()?.keys).toEqual(["a"]);
   });
+
+  it("keeps the places of the second tries, and drops damaged ones", () => {
+    savePausedSession({ keys: ["a", "b", "c", "a"], index: 1, flaw: null, retries: [3] });
+    expect(loadPausedSession()?.retries).toEqual([3]);
+    localStorage.setItem(PAUSED_SESSION_KEY, JSON.stringify({ keys: ["a", "b"], index: 0, flaw: null, retries: ["x", -1] }));
+    expect(loadPausedSession()).not.toHaveProperty("retries");
+  });
 });

@@ -3,7 +3,7 @@ import WorkshopHeading from "./WorkshopHeading";
 import { CircleCheck, Shuffle } from "lucide-react";
 import QueueRowOpen from "./QueueRowOpen";
 import ThemeMedal from "./ThemeMedal";
-import { MEDAL_MIN_PUZZLES, MEDALS, medalName } from "../../lib/themeRatings";
+import { MEDAL_MIN_PUZZLES, medalAbove, MEDALS, medalName } from "../../lib/themeRatings";
 import SearchField from "../SearchField";
 import { Loader } from "../Loader";
 import TimedPuzzles from "./TimedPuzzles";
@@ -13,7 +13,7 @@ import type { ReviewMove } from "../../lib/types";
 import { loadTimedState } from "../../lib/puzzleModes";
 import { loadThreatReading, missedSignals } from "../../lib/threatReading";
 import { themeDoneToday, themeOfDay, type ThemeReason } from "../../lib/themeOfDay";
-import { duePuzzleCount, loadPuzzles, loadPuzzleState, pickPuzzles, puzzleToMove, PUZZLE_SESSION_SIZE, type Puzzle } from "../../lib/puzzles";
+import { duePuzzleCount, loadPuzzles, loadPuzzleState, pickPuzzles, puzzleToMove, PUZZLE_SESSION_SIZE, withinMedals, type Puzzle } from "../../lib/puzzles";
 
 type Props = {
   /** A session is in progress: another cannot be started. */
@@ -79,13 +79,13 @@ export default function PuzzleTrainer({ busy, onStart, stage = null, onBack, tim
   const themes = TACTIC_THEMES.filter((theme) => counts.has(theme.id) && (!query || plain(theme.label).includes(query) || plain(puzzleIdea(theme.id)).includes(query)));
 
   if (timed && puzzles) {
-    return <TimedPuzzles puzzles={puzzles} rating={state.rating} best={timedBest} stage={stage} onBack={onBack} onExit={() => onTimedChange(false)} />;
+    return <TimedPuzzles puzzles={withinMedals(puzzles, state.themes)} rating={state.rating} best={timedBest} stage={stage} onBack={onBack} onExit={() => onTimedChange(false)} />;
   }
 
   return (
     <div className="theme-exercises">
       <WorkshopHeading title={L("Problèmes tactiques", "Tactical puzzles")} started={state.log.length > 0}
-        intro={L("Des positions types, hors ligne, à jouer sans moteur : trouve le meilleur coup, puis la suite. Ton classement évolue à chaque problème réussi du premier coup, sans solution ni indice avancé.", "Typical positions, offline, to play without an engine: find the best move, then the follow-up. Your rating changes with each puzzle solved first time, without the solution or an advanced hint.")}
+        intro={L("Des positions types, hors ligne, à jouer sans moteur : trouve le meilleur coup, puis la suite. Ton classement monte à chaque problème réussi du premier coup et sans indice ; avec un seul indice, il baisse deux fois moins qu’après un échec.", "Typical positions, offline, to play without an engine: find the best move, then the follow-up. Your rating goes up with each puzzle solved first time and without a hint; with a single hint, it drops half as much as after a failure.")}
         metrics={[[L("Classement", "Rating"), state.rating], [L("Réussis", "Solved"), solved], [L("Joués", "Played"), state.log.length], [L("À revoir", "To review"), due]]} />
       {puzzles && <SearchField className="opening-search" value={search} onChange={setSearch} label={L("Chercher un thème", "Search a theme")} placeholder={L("Chercher un thème…", "Search a theme…")} clearLabel={L("Effacer la recherche", "Clear the search")} />}
       {failed && <div className="training-empty"><p>{L("La banque de problèmes n’a pas pu être chargée. Recharge la page.", "The puzzle bank could not be loaded. Reload the page.")}</p></div>}
@@ -114,6 +114,7 @@ export default function PuzzleTrainer({ busy, onStart, stage = null, onBack, tim
             {themes.map(({ id, label }) => {
               const rated = state.themes[id];
               const medal = rated?.medal ?? null;
+              const next = medalAbove(medal);
               return (
                 <article key={id} className="training-queue-item theme-row">
                   <ThemeMedal theme={id} medal={medal} />
@@ -122,7 +123,9 @@ export default function PuzzleTrainer({ busy, onStart, stage = null, onBack, tim
                     <span>{puzzleIdea(id)}</span>
                   </QueueRowOpen>
                   {rated && <p className="theme-row-level">{rated.played >= MEDAL_MIN_PUZZLES || medal
-                    ? <><strong>{rated.rating}</strong><span>{medal && medalName(medal)}</span></>
+                    ? <><strong>{rated.rating}</strong><span>{medal && medalName(medal)}</span>
+                      {/* What the next medal still asks for: its Elo first, then its number of puzzles. */}
+                      {next && <span className="theme-row-next">{medalName(next.id)}{L(" : ", ": ")}{rated.rating < next.from ? next.from : `${rated.played} / ${next.puzzles}`}</span>}</>
                     : <><strong>{rated.played} / {MEDAL_MIN_PUZZLES}</strong><span>{L("à découvrir", "to discover")}</span></>}</p>}
                 </article>
               );
@@ -131,7 +134,7 @@ export default function PuzzleTrainer({ busy, onStart, stage = null, onBack, tim
           </div>
         </>
       )}
-      <p className="training-footnote">{L(`Chaque thème a son Elo. Sa médaille arrive après ${MEDAL_MIN_PUZZLES} problèmes et reste acquise : `, `Each theme has its own Elo. Its medal comes after ${MEDAL_MIN_PUZZLES} puzzles and is kept: `)}{MEDALS.filter((step) => step.from).map((step) => `${medalName(step.id).toLowerCase()} ${step.from}`).join(", ")}.</p>
+      <p className="training-footnote">{L("Chaque thème a son Elo et ses médailles, qui se gagnent une par une et restent acquises. Chacune demande un nombre de problèmes joués dans le thème et un Elo : ", "Each theme has its own Elo and medals, earned one at a time and kept. Each asks for a number of puzzles played in the theme and an Elo: ")}{MEDALS.map((step) => `${medalName(step.id).toLowerCase()} ${step.puzzles}${step.from ? L(` et ${step.from}`, ` and ${step.from}`) : ""}`).join(", ")}. {L("Les solutions s’allongent avec les médailles : un coup de plus à chacune dans les thèmes de mat, à partir du mat en 1 ; ailleurs 2 coups, puis 3 au bronze, 4 à l’or et plus au diamant.", "Solutions get longer with the medals: one more move at each in the mate themes, from mate in 1; elsewhere 2 moves, then 3 at bronze, 4 at gold and more at diamond.")}</p>
       <p className="training-footnote">{L("Problèmes issus de la base ouverte de Lichess (CC0). Le classement est un repère personnel sur leur échelle, pas un classement de parties.", "Puzzles from the open Lichess database (CC0). The rating is a personal marker on their scale, not a game rating.")}</p>
 
     </div>

@@ -10,7 +10,7 @@ import { glossarySegments, type GlossaryEntry } from "../../lib/glossary";
 import { frenchSan } from "../../lib/reviewFormat";
 import { isTypingTarget } from "../../lib/keyboard";
 import { L } from "../../lib/hints/core";
-import { BOARD_KNIGHT } from "../../lib/boardPieces";
+import { BOARD_KNIGHT, KNIGHT_EYE, KNIGHT_LIPS, KNIGHT_LIPS_WIDTH, KNIGHT_MARKS, KNIGHT_SQUASH } from "../../lib/boardPieces";
 import { plainCoachText } from "../../lib/coachText";
 import { speak, speakAfter, stopSpeaking, voiceLevel, voiceNamesMove } from "../../lib/speech";
 
@@ -99,7 +99,11 @@ function CoachCrown({ placement, back = false }: { placement: string; back?: boo
 }
 
 /** Galahad's silhouette: knight's head in profile, nape and neck. */
-const KNIGHT_PATH = "M7 29.5L7.3 26.9C7.4 26 8.4 25.4 9.5 25.2C10.5 22.5 12.2 21 13.6 19.6C12 19.8 10.2 20.8 8.4 20.4C6.4 20 5.2 18.4 5.6 16.8C6 15.2 8.2 13.6 10 11.2C11 9.6 11.6 8 12.2 6L13.8 3.8 15.4 5.9C18 5.2 21 6.2 23 9C26 13 26.6 19 24.4 25C25.4 25.2 25.8 25.8 25.8 26.9L26 29.5Z";
+const KNIGHT_PATH = BOARD_KNIGHT.shape.body;
+/** Places the knight in the disc, with the proportions of the board's knight. Framed as a bust: the head carries the expression, so it fills the disc down to the collar and the base is left out, below the edge. */
+const KNIGHT_PLACE = `translate(16 16) scale(1.08 ${(1.08 * KNIGHT_SQUASH).toFixed(3)}) translate(-16 -14.5)`;
+/** Places the crown on the head; its height makes up for the knight's, so that it keeps its own shape. */
+const CROWN_PLACE = `translate(16.5 8.2) rotate(4) scale(.75 ${(0.75 / KNIGHT_SQUASH).toFixed(3)})`;
 /** Avatar frame: clipped disc, animated silhouette (`coach-knight`); the eye carries `coach-knight-eye` and takes the mood colour. */
 function RobotFrame({ children }: { children: (shapeClip: string) => ReactNode }) {
   // Identifiers specific to each avatar: with shared ids, `url(#…)` pointed to the <clipPath> of a hidden avatar (display: none), which clips nothing, and the knight's nape shadow spilled out as a grey rectangle as long as that avatar existed (on reload).
@@ -118,33 +122,32 @@ function RobotFrame({ children }: { children: (shapeClip: string) => ReactNode }
         <clipPath id={shape}><path d={KNIGHT_PATH} /></clipPath>
       </defs>
       {/* The disc clips from outside `coach-flip`: it stays fixed during its fall (the knight is visible only inside the circle: jumping, it passes behind and disappears) instead of carrying its disc away and being cut off sharply by the SVG's frame. */}
-      {/* The knight is reduced to fit inside the dotted ring (r = 14.4) instead of spilling over its frame. Raised one unit relative to the bounding box's centre (16.65): the wide base weighs at the bottom, the pointed head at the top, and the whole looked too low. */}
+      {/* Framed on the head (see KNIGHT_PLACE); the disc clips whatever the animations push past its edge. */}
       {/* Rear points of the crown: behind the knight, so that he has his head inside. */}
-      <g className="coach-flip"><g transform="translate(16 16) scale(.86) translate(-15.8 -17.8)"><g className="coach-talk"><g className="coach-knight"><CoachCrown back placement="translate(17 7.6) rotate(6) scale(.88)" /></g></g></g></g>
+      <g className="coach-flip"><g transform={KNIGHT_PLACE}><g className="coach-talk"><g className="coach-knight"><CoachCrown back placement={CROWN_PLACE} /></g></g></g></g>
       {/* Engraved board: solid disc, raised rim, cream graduations (outlined in black to stay legible) that turn gently. */}
       <circle cx="16" cy="16" r="15.6" fill={`url(#${plate})`} stroke="none" />
       <circle cx="16" cy="16" r="15.2" stroke={`url(#${bevel})`} strokeWidth="1" pointerEvents="none" />
       <circle className="coach-ring" cx="16" cy="16" r="14" style={{ stroke: "var(--av-ring-out, #000)" }} strokeOpacity=".55" strokeWidth="1.4" strokeDasharray="5 2.4 1.5 2.4" pointerEvents="none" />
       <circle className="coach-ring" cx="16" cy="16" r="14" style={{ stroke: "var(--av-ring, #e6d8bd)" }} strokeWidth=".6" strokeDasharray="5 2.4 1.5 2.4" pointerEvents="none" />
       {/* The knight casts a sharp drop shadow on the board. */}
-      <g clipPath={`url(#${disc})`}><g className="coach-flip"><g transform="translate(16 16) scale(.86) translate(-15.8 -17.8)"><g className="coach-talk"><g className="coach-knight">
+      <g clipPath={`url(#${disc})`}><g className="coach-flip"><g transform={KNIGHT_PLACE}><g className="coach-talk"><g className="coach-knight">
         {/* Drop shadow: same shape as the knight, offset (black in a dark theme, light brown in a light theme). */}
         <path d={KNIGHT_PATH} stroke="none" style={{ fill: "var(--av-hard-fill, #000)", opacity: "var(--av-hard, .5)" }} transform="translate(2 2.4)" />
         {children(`url(#${shape})`)}
         {/* Best-move glint on the knight: a bright flash sweeps over the head (invisible outside that mood). */}
         <g clipPath={`url(#${shape})`} pointerEvents="none"><rect className="coach-knight-glint" x="-2" y="0" width="5" height="34" fill="#fff" stroke="none" transform="skewX(-22)" /></g>
         {/* Furious: small wisps of smoke come out of the muzzle (invisible outside that mood). */}
-        <g className="coach-smoke" pointerEvents="none">{[0, 1, 2].map((i) => <circle key={i} cx="7.4" cy="17.6" r="1.1" />)}</g>
+        <g className="coach-smoke" pointerEvents="none">{[0, 1, 2].map((i) => <circle key={i} cx="8.1" cy="14.6" r="1.1" />)}</g>
       </g></g></g></g></g>
       {/* The crown follows the head: same groups as the knight, but outside the disc that would clip its points. */}
-      <g className="coach-flip"><g transform="translate(16 16) scale(.86) translate(-15.8 -17.8)"><g className="coach-talk"><g className="coach-knight"><CoachCrown placement="translate(17 7.6) rotate(6) scale(.88)" /></g></g></g></g>
+      <g className="coach-flip"><g transform={KNIGHT_PLACE}><g className="coach-talk"><g className="coach-knight"><CoachCrown placement={CROWN_PLACE} /></g></g></g></g>
     </svg>
   );
 }
 
-const KNIGHT_EYE = "M9.9 16.2L12.4 13.1 18 14 16.9 15.8 12.1 16.3Z";
 /** Centre of the knight's eye (middle of its box), the fixed pivot of the blink. */
-const KNIGHT_EYE_PIVOT = [13.95, 14.7] as const;
+const KNIGHT_EYE_PIVOT = [14.9, 11.35] as const;
 
 /** The knight's eye: blinks at random intervals (sometimes twice in a row). */
 function RobotEye({ children }: { children: ReactNode }) {
@@ -177,19 +180,36 @@ export function CoachCyberAvatar({ white = false }: { white?: boolean }) {
   const colors = BOARD_KNIGHT.colors[side];
   // Same --pc-* variables as the board pieces: the knight follows the colour theme, falling back on the original steel.
   const c = (name: keyof typeof colors) => `var(--pc-${side}-${name}, ${colors[name]})`;
+  // The closed mouth is a light line like the brow and the nostril, on both knights.
+  const lips = { stroke: c("detail") };
   return (
     <RobotFrame>{() => (<>
       <path d={shape.body} style={{ stroke: "var(--pc-outline, #0a1018)", strokeWidth: "var(--pc-outline-w, 2.6)" }} />
-      <path d={shape.body} style={{ fill: c("fill"), stroke: c("rim") }} strokeWidth="1.1" />
-      <path d={shape.shade} style={{ stroke: c("shade"), strokeWidth: "var(--pc-shade-w, 2.4)" }} />
-      <path d={shape.shine} style={{ stroke: c("shine"), strokeWidth: "var(--pc-shine-w, 1.8)" }} />
-      <path d={shape.details} style={{ stroke: c("detail") }} strokeWidth=".8" />
-      <RobotEye><path className="coach-knight-eye" d={KNIGHT_EYE} /></RobotEye>
+      <path d={shape.body} style={{ fill: c("fill") }} />
+      <path d={shape.shade} style={{ fill: c("shade") }} />
+      <path d={shape.shine} style={{ fill: c("shine") }} />
+      <path d={shape.body} style={{ stroke: c("rim") }} strokeWidth="1.1" />
+      <path d={KNIGHT_MARKS} style={{ stroke: c("detail") }} strokeWidth=".8" />
+      <RobotEye>
+        <g className="coach-knight-eye">
+          <path className="coach-iris" d={KNIGHT_EYE} />
+          {/* Two facets, as on a cut stone: the brow shades the top, the light catches the bottom. */}
+          <path className="coach-iris-shade" d="M11.72 12.6L13.63 9.9 18.09 10.6 17.61 11.45 14 11Z" />
+          <path className="coach-iris-shine" d="M11.72 12.6L14 11 15.05 11.13 13.53 12.8Z" />
+        </g>
+      </RobotEye>
       {/* Mate suffered: the eye turns into a cross (displayed by the CSS only in that state). */}
-      <path className="coach-ko" d="M11.5 12.7L16.5 16.7M16.5 12.7L11.5 16.7" strokeWidth="1.6" />
-      <path className="coach-mouth" d="M11.8 18.9L6.2 18.9 7.5 20.7Z" />
-      {/* Mate delivered: the little smile (displayed by the CSS only in that state). */}
-      <path className="coach-smile" d="M8.6 19.7Q10.8 20.7 12.5 18.9Q10.8 19.3 8.6 19.7Z" />
+      <path className="coach-ko" d="M11.72 9.8L15.34 13.2M15.34 9.8L11.72 13.2" strokeWidth="1.6" />
+      {/* Open, it takes the place of the closed lips and follows the voice. Drawn flat from the corner, then tilted along the jaw: it opens by a vertical scale, which would flatten a slanted drawing. */}
+      <g transform="translate(10.78 15.2) rotate(-22) scale(.95 1)">
+        <g className="coach-mouth">
+          <path className="coach-mouth-inside" d="M0 0C-1.3 .35 -2.8 .3 -4 -.05C-4.1 .8 -3.5 1.5 -2.5 1.55C-1.3 1.6 -.4 .9 0 0Z" />
+          <path className="coach-tongue" d="M-3.65 1.05C-3 .7 -1.6 .6 -.75 .95C-1.2 1.4 -1.8 1.58 -2.5 1.55C-3 1.53 -3.4 1.35 -3.65 1.05Z" />
+        </g>
+        {/* Pleased, or mate delivered: the smile takes the place of the closed lips (displayed by the CSS only in those states). */}
+        <path className="coach-smile" style={lips} strokeWidth={KNIGHT_LIPS_WIDTH} d="M-3.7 .05Q-2.1 .65 -.9 -.4" />
+      </g>
+      <path className="coach-lips" d={KNIGHT_LIPS} style={lips} strokeWidth={KNIGHT_LIPS_WIDTH} />
     </>)}</RobotFrame>
   );
 }
@@ -373,6 +393,12 @@ const MOUTH_RELEASE = 16;
 /** Closed mouth: a line, not a void. */
 const MOUTH_SHUT = 0.14;
 
+/** Reactions that move the head by themselves: the voice then drives the mouth only, two movements added on one head pushed it out of the disc. */
+const HEAD_REACTIONS = new Set(["coach-recoil", "coach-skeptic", "coach-annoyed", "coach-rear", "coach-startle", "life-fall"]);
+/** Speed at which the sway of the voice gives way to a reaction, then comes back, per second. */
+const SWAY_YIELD = 20;
+const SWAY_RETURN = 4;
+
 /** Avatar scrolled out of sight: its looping animations stop, they recomputed the style at every frame. */
 function usePauseWhenHidden(ref: { current: HTMLElement | null }) {
   useEffect(() => {
@@ -391,11 +417,26 @@ function useTalkingMotion(active: boolean) {
     const element = avatar.current;
     const style = element?.style;
     if (!active || !style || prefersReducedMotion()) return;
+    // A reaction may already be playing when the voice starts: the running ones are read once, then followed by their events.
+    const reactions = new Set<string>();
+    const nameOf = (animation: Animation) => (animation as CSSAnimation).animationName;
+    element.getAnimations?.({ subtree: true }).forEach((animation) => { if (animation.playState === "running" && HEAD_REACTIONS.has(nameOf(animation))) reactions.add(nameOf(animation)); });
+    const onStart = ({ animationName }: AnimationEvent) => { if (HEAD_REACTIONS.has(animationName)) reactions.add(animationName); };
+    const onStop = ({ animationName }: AnimationEvent) => { reactions.delete(animationName); };
+    element.addEventListener("animationstart", onStart);
+    element.addEventListener("animationend", onStop);
+    element.addEventListener("animationcancel", onStop);
+    const stopWatching = () => {
+      element.removeEventListener("animationstart", onStart);
+      element.removeEventListener("animationend", onStop);
+      element.removeEventListener("animationcancel", onStop);
+    };
     let frame = 0;
     let energy = 0;
     let mouth = 0;
     let bow = 0;
     let lookUntil = 0;
+    let sway = 1;
     let last = performance.now();
     const move = (now: number) => {
       const elapsed = Math.max(0, now - last) / 1000;
@@ -408,15 +449,18 @@ function useTalkingMotion(active: boolean) {
       const looking = now < lookUntil;
       element.toggleAttribute("data-looking", looking);
       bow += ((looking ? LOOK_BOW : 0) - bow) * (1 - Math.exp(-elapsed * LOOK_SPEED));
+      const reacting = reactions.size > 0;
+      sway += ((reacting ? 0 : 1) - sway) * (1 - Math.exp(-elapsed * (reacting ? SWAY_YIELD : SWAY_RETURN)));
       const time = now / 1000;
       style.setProperty("--talk-mouth", Math.max(MOUTH_SHUT, mouth).toFixed(2));
-      style.setProperty("--talk-tilt", `${(bow + energy * TALK_TILT * (Math.sin(time * 1.9) + Math.sin(time * 3.1 + 1)) / 2).toFixed(2)}deg`);
-      style.setProperty("--talk-lift", `${(-energy * TALK_LIFT * (0.6 + 0.4 * Math.sin(time * 4.3))).toFixed(2)}px`);
+      style.setProperty("--talk-tilt", `${(sway * (bow + energy * TALK_TILT * (Math.sin(time * 1.9) + Math.sin(time * 3.1 + 1)) / 2)).toFixed(2)}deg`);
+      style.setProperty("--talk-lift", `${(-sway * energy * TALK_LIFT * (0.6 + 0.4 * Math.sin(time * 4.3))).toFixed(2)}px`);
       frame = requestAnimationFrame(move);
     };
     frame = requestAnimationFrame(move);
     return () => {
       cancelAnimationFrame(frame);
+      stopWatching();
       element.removeAttribute("data-talking");
       element.removeAttribute("data-looking");
       style.removeProperty("--talk-mouth");
@@ -480,6 +524,8 @@ export function CoachBubble({ bare = false, keepSize = false, silent = false, to
   const [skips, setSkips] = useState(0);
   const spoken = coachVoice && !typing && !asleep ? speech : undefined;
   const avatar = useTalkingMotion(Boolean(spoken));
+  // Voice off: nothing opens his mouth any more, his reactions do (see `data-voiceless` in 05-coach-galahad.css). With the voice on they leave it alone, otherwise they would start again at each pause.
+  const voiceless = !coachVoice;
   usePauseWhenHidden(avatar);
   const thinking = useEngineBusy();
   const [voiced, setVoiced] = useState<string>();
@@ -553,7 +599,7 @@ export function CoachBubble({ bare = false, keepSize = false, silent = false, to
   const settled = lifeShown === "won" && shownRef.current.asleep;
   return (
     <div className={`coach-message ${asleep ? "asleep" : tone}${silent ? " silent" : ""}${bare ? " bare" : ""}`} data-verdict={asleep ? undefined : verdict ?? undefined} data-mood={expression} data-robot="">
-      <span ref={avatar} className="coach-avatar" data-thinking={thinking ? "" : undefined} onMouseDown={(event) => { if (event.detail > 1) event.preventDefault(); }} onAnimationEnd={({ animationName }) => { if (animationName === "coach-startle") setStartled(false); }} data-startled={startled ? "" : undefined} data-white={white ? "" : undefined} data-mood={expression} data-robot="" data-winning={lifeState === "won" && !asleep ? "" : undefined} data-life={lifeShown} data-settled={settled ? "" : undefined}
+      <span ref={avatar} className="coach-avatar" data-thinking={thinking ? "" : undefined} onMouseDown={(event) => { if (event.detail > 1) event.preventDefault(); }} onAnimationEnd={({ animationName }) => { if (animationName === "coach-startle") setStartled(false); }} data-startled={startled ? "" : undefined} data-voiceless={voiceless ? "" : undefined} data-white={white ? "" : undefined} data-mood={expression} data-robot="" data-winning={lifeState === "won" && !asleep ? "" : undefined} data-life={lifeShown} data-settled={settled ? "" : undefined}
         {...(avatarAction && !asleep ? {
           role: "button", tabIndex: 0, "aria-label": avatarAction.label, title: `${avatarAction.label} (${L("Entrée", "Enter")})`
 , "aria-keyshortcuts": "Enter", "data-action": avatarAction.state,

@@ -2,8 +2,7 @@ import { refutationQuestion } from "../lib/hints/refutation";
 import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import ExercisePanel from "../components/training/ExercisePanel";
 import { recordPracticeAttempt } from "../lib/trainingQueue";
-import { loadAdaptive, recordAdaptiveAttempt } from "../lib/adaptiveStore";
-import { positionKeyOf, type AdaptiveState } from "../lib/adaptive";
+import { recordAdaptiveAttempt } from "../lib/adaptiveStore";
 import { THREAT_READING_KEY, loadThreatReading } from "../lib/threatReading";
 import type { EngineEval, ReviewMove } from "../lib/types";
 
@@ -624,7 +623,7 @@ describe("ExercisePanel : que veut l'adversaire ?", () => {
 
   it("trace une flèche par réponse le temps de la question, puis n'en garde aucune après une bonne réponse", () => {
     const { container } = render(<ExercisePanel move={hanging} onClose={vi.fn()} onAttemptRecorded={vi.fn()} />);
-    expect(container.querySelectorAll(".best-moves-arrows")).toHaveLength(3);
+    expect(container.querySelectorAll(".best-moves-arrows")).toHaveLength(6);
     drawArrow("b4", "c3");
     expect(container.querySelectorAll(".best-moves-arrows")).toHaveLength(0);
   });
@@ -632,7 +631,7 @@ describe("ExercisePanel : que veut l'adversaire ?", () => {
   it("après une mauvaise réponse, ne laisse que la vraie menace, en rouge", () => {
     const decoy = { ...move, fenBefore: "4r1k1/8/8/2n5/4P3/3P1P2/8/6K1 w - - 0 1", bestUci: "d3d4", bestSan: "d4", pv: ["d3d4"] } as ReviewMove;
     const { container } = render(<ExercisePanel move={decoy} onClose={vi.fn()} onAttemptRecorded={vi.fn()} />);
-    expect(container.querySelectorAll(".best-moves-arrows")).toHaveLength(3);
+    expect(container.querySelectorAll(".best-moves-arrows")).toHaveLength(6);
     drawArrow("e8", "e4");
     expect(container.querySelectorAll(".best-moves-arrows")).toHaveLength(1);
     expect(screen.getByRole("log").querySelector("[aria-label*='il menace Cxd3']")).not.toBeNull();
@@ -653,21 +652,16 @@ describe("ExercisePanel : séquence de mat forcé", () => {
     Element.prototype.scrollTo = () => {};
   });
 
-  /** Review series recorded for the mate in 2: 0 = first time (Galahad plays the first move). */
-  const withStreak = (streak: number) => vi.mocked(loadAdaptive).mockReturnValue({ version: 1, entries: { [positionKeyOf(mateInTwo)]: { streak } }, log: [] } as unknown as AdaptiveState);
-
   beforeEach(() => {
     engineResults.length = 0;
-    withStreak(0);
   });
 
-  it("l'adversaire répond seul après le premier coup du mat, puis le mat termine l'exercice", async () => {
-    withStreak(1);
+  it("l'adversaire répond seul après le premier coup du mat, puis le mat termine l'exercice, dès la première fois", async () => {
     engineResults.push(mateEval(2, mateInTwo.pv), mateEval(-1, ["h8g8", "a7a8"]));
     const onAttemptRecorded = vi.fn();
     render(<ExercisePanel move={mateInTwo} onClose={vi.fn()} onAttemptRecorded={onAttemptRecorded} />);
     play("a1", "a7");
-    expect(await screen.findByText(/L’adversaire a répondu Rg8\. Mat en 1 restant : trouve la suite !/, {}, { timeout: 3000 })).toBeInTheDocument();
+    expect(await screen.findByText(/L’adversaire a répondu Rg8\. Trouve la suite !/, {}, { timeout: 3000 })).toBeInTheDocument();
     expect(onAttemptRecorded).not.toHaveBeenCalled();
 
     play("a7", "a8");
@@ -675,13 +669,22 @@ describe("ExercisePanel : séquence de mat forcé", () => {
     expect(onAttemptRecorded).toHaveBeenCalledWith(true, true);
   });
 
-  it("première fois : Galahad joue les premiers coups du mat, le joueur trouve le dernier", async () => {
-    const onAttemptRecorded = vi.fn();
-    render(<ExercisePanel move={mateInTwo} onClose={vi.fn()} onAttemptRecorded={onAttemptRecorded} />);
-    await waitFor(() => expect(screen.getByRole("log").textContent).toContain("Mat en 2 (1. Ta7 Rg8). Trouve le mat !"));
-    play("a7", "a8");
-    expect(await screen.findByText("Échec et mat !")).toBeInTheDocument();
-    expect(onAttemptRecorded).toHaveBeenCalledWith(true, true);
+  it("un mat long part de la position de la partie : Galahad n'en joue aucun coup", () => {
+    const fenBefore = "8/8/3k4/8/8/8/8/RR4K1 w - - 0 40";
+    const mateInSeven = { ...mateInTwo, fenBefore, evalBeforeMate: 7, pv: ["g1g2", "d6d5", "g2g1", "d5d6", "b1b5", "d6c6", "b5h5", "c6d6", "a1a6", "d6e7", "h5h7", "e7f8", "a6a8"], bestUci: "g1g2", bestSan: "Kg2" } as unknown as ReviewMove;
+    render(<ExercisePanel move={mateInSeven} onClose={vi.fn()} onAttemptRecorded={vi.fn()} />);
+    expect(screen.getByRole("log").textContent).not.toContain("J’ai joué");
+    closeCandidates("g1", "g2");
+    fireEvent.click(screen.getByRole("button", { name: /Indice/ }));
+    expect(screen.getByRole("log").textContent).toContain("Il y a un mat en 7.");
+  });
+
+  it("la longueur du mat n'est donnée que par le premier indice", async () => {
+    render(<ExercisePanel move={mateInTwo} onClose={vi.fn()} onAttemptRecorded={vi.fn()} />);
+    closeCandidates("a1", "a7");
+    expect(screen.getByRole("log").textContent).not.toContain("mat en");
+    fireEvent.click(screen.getByRole("button", { name: /Indice/ }));
+    await waitFor(() => expect(screen.getByRole("log").textContent).toContain("Il y a un mat en 2."));
   });
 
   it("un mat en un coup joué directement est accepté sans interroger le moteur", async () => {
@@ -744,5 +747,41 @@ describe("ExercisePanel : trouve la réfutation", () => {
       () => play("d1", "c3"),
     );
     expect(screen.getByText("À retenir : avant de valider, demande-toi ce qu’il peut prendre.")).toBeInTheDocument();
+  });
+});
+
+describe("second try in a session", () => {
+  const puzzle = { ...move, puzzle: { id: "retry1", rating: 1200, theme: "fork", setupUci: "" }, pv: ["e2e4"] } as unknown as ReviewMove;
+  const saved = () => localStorage.getItem("chessgraal-puzzles-v1");
+  beforeEach(() => localStorage.removeItem("chessgraal-puzzles-v1"));
+
+  it("reports a failure once, on the wrong move", () => {
+    const onNeedsRetry = vi.fn();
+    render(<ExercisePanel move={puzzle} onClose={vi.fn()} onNeedsRetry={onNeedsRetry} />);
+    play("a2", "a3");
+    expect(onNeedsRetry).toHaveBeenCalledTimes(1);
+    expect(saved()).not.toBeNull();
+  });
+
+  it.each([[1, 0], [2, 1], [3, 1]])("with %i hint(s) used, asks for %i second try", async (hints, retries) => {
+    const onNeedsRetry = vi.fn(), onAttemptRecorded = vi.fn();
+    render(<ExercisePanel move={puzzle} onClose={vi.fn()} onNeedsRetry={onNeedsRetry} onAttemptRecorded={onAttemptRecorded} />);
+    for (let i = 0; i < hints; i++) fireEvent.click(screen.getByRole("button", { name: /Indice/ }));
+    play("e2", "e4");
+    await waitFor(() => expect(onAttemptRecorded).toHaveBeenCalled());
+    expect(onNeedsRetry).toHaveBeenCalledTimes(retries);
+  });
+
+  it("changes neither the rating nor the score, failed then solved", async () => {
+    const onNeedsRetry = vi.fn(), onRetried = vi.fn(), onAttemptRecorded = vi.fn();
+    render(<ExercisePanel move={puzzle} retry onClose={vi.fn()} onNeedsRetry={onNeedsRetry} onRetried={onRetried} onAttemptRecorded={onAttemptRecorded} />);
+    play("a2", "a3");
+    fireEvent.click(await screen.findByRole("button", { name: /Réessayer|Annuler/ }));
+    expect(onRetried).not.toHaveBeenCalled();
+    play("e2", "e4");
+    await waitFor(() => expect(onRetried).toHaveBeenCalledTimes(1));
+    expect(onNeedsRetry).not.toHaveBeenCalled();
+    expect(onAttemptRecorded).not.toHaveBeenCalled();
+    expect(saved()).toBeNull();
   });
 });

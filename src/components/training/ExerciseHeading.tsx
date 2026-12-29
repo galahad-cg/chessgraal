@@ -5,10 +5,9 @@ import type { ReviewMove } from "../../lib/types";
 import { SessionHeading } from "./SessionHeading";
 import { ExploreButton } from "./ExploreButton";
 
-/** Top of the exercise panel: the level eyebrow with “Fermer” outside a session, or the identity of the running session. */
-export default function ExerciseHeading({ move, difficulty, inMateSequence, autoAdvance, heading, onClose, fen, orientation, past }: {
+/** Top of the exercise panel: the eyebrow with “Fermer” outside a session, or the identity of the running session. */
+export default function ExerciseHeading({ move, inMateSequence, autoAdvance, heading, onClose, fen, orientation, past }: {
   move: ReviewMove;
-  difficulty: number;
   inMateSequence: boolean;
   autoAdvance: boolean;
   heading?: { title: string; subtitle?: string };
@@ -23,7 +22,7 @@ export default function ExerciseHeading({ move, difficulty, inMateSequence, auto
       {!heading && (inMateSequence || !autoAdvance) && (
         <div className="live-inspector-heading">
           <div>
-            <span className="review-eyebrow">{move.repertoire ? L("RÉPERTOIRE", "REPERTOIRE") : move.endgame ? `${L("FINALE", "ENDGAME")} · ${ENDGAME_GOAL_LABELS[move.endgame.goal].toUpperCase()}` : inMateSequence ? (move.puzzle ? L("PROBLÈME", "PUZZLE") : L("MAT FORCÉ", "FORCED MATE")) : move.puzzle ? `${L("PROBLÈME", "PUZZLE")} ${move.puzzle.rating}` : `${L("NIVEAU", "LEVEL")} ${difficulty}`}</span>
+            <span className="review-eyebrow">{move.repertoire ? L("RÉPERTOIRE", "REPERTOIRE") : move.endgame ? `${L("FINALE", "ENDGAME")} · ${ENDGAME_GOAL_LABELS[move.endgame.goal].toUpperCase()}` : inMateSequence ? (move.puzzle ? L("PROBLÈME", "PUZZLE") : L("MAT FORCÉ", "FORCED MATE")) : move.puzzle ? `${L("PROBLÈME", "PUZZLE")} ${move.puzzle.rating}` : L("MES ERREURS", "MY MISTAKES")}</span>
             {inMateSequence && <h3>{move.endgame ? (move.endgame.goal === "win" ? L("Jusqu’au mat", "Until mate") : L("Tiens la nulle", "Hold the draw")) : move.puzzle || move.repertoire ? L("Trouve la suite", "Find the follow-up") : L("Séquence de mat forcé", "Forced mate sequence")}</h3>}
           </div>
           {!autoAdvance && (

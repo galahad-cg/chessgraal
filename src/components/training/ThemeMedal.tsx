@@ -1,5 +1,6 @@
-import { BrickWall, CheckCheck, ChevronsUp, CornerUpRight, Crown, Eye, Fence, GitFork, Hand, Hash, Magnet, Pin, Shield, ShieldAlert, ShieldOff, Sword, Weight, Zap, createLucideIcon, type LucideIcon } from "lucide-react";
+import { BookOpen, BrickWall, CheckCheck, ChevronsUp, CornerUpRight, Crown, Eye, Fence, GitFork, Hand, Hash, Magnet, Pin, Shield, ShieldAlert, ShieldOff, Sword, Swords, Weight, Zap, createLucideIcon, type LucideIcon } from "lucide-react";
 import type { TacticThemeId } from "../../lib/tacticThemes";
+import type { GamePhase } from "../../lib/phases";
 import type { MedalId } from "../../lib/themeRatings";
 import Medal from "./Medal";
 
@@ -10,7 +11,7 @@ const Web = createLucideIcon("web", [
   ["path", { d: "M14.1 6.8Q14.9 9.1 17.2 9.9Q16.1 12 17.2 14.1Q14.9 14.9 14.1 17.2Q12 16.1 9.9 17.2Q9.1 14.9 6.8 14.1Q7.9 12 6.8 9.9Q9.1 9.1 9.9 6.8Q12 7.9 14.1 6.8Z", strokeWidth: 1.3, key: "inner" }],
 ]);
 
-const THEME_ICON: Record<TacticThemeId, LucideIcon> = {
+const THEME_ICON: Record<TacticThemeId | GamePhase, LucideIcon> = {
   mate: Hash,
   "back-rank": Fence,
   smothered: BrickWall,
@@ -29,10 +30,12 @@ const THEME_ICON: Record<TacticThemeId, LucideIcon> = {
   promotion: ChevronsUp,
   defense: Shield,
   "exposed-king": ShieldAlert,
+  opening: BookOpen,
+  middlegame: Swords,
   endgame: Crown,
 };
 
-/** A tactical theme's medal: its own symbol on the shared coin. */
-export default function ThemeMedal({ theme, medal }: { theme: TacticThemeId; medal: MedalId | null }) {
+/** The medal of a tactical theme, or of a phase of the game: its own symbol on the shared coin. */
+export default function ThemeMedal({ theme, medal }: { theme: TacticThemeId | GamePhase; medal: MedalId | null }) {
   return <Medal icon={THEME_ICON[theme]} medal={medal} />;
 }

@@ -17,16 +17,16 @@ function todayLine(dayPositions: number): string {
   return L("Objectif du jour atteint", "Today’s goal reached");
 }
 
-/** The hub's heading on a large screen: this week's cup with the next one faded beside it, the days in discs, what is left today. */
+/** The hub's heading on a large screen: this week's cup with the shadow of the next one beside it (its material stays a surprise), the days in discs, what is left today. */
 export function StreakHeading({ week, dayPositions }: { week: WeekDay[]; dayPositions: number }) {
   const today = dayKey(new Date());
   const cup = cupFor(reachedDays(week));
   const next = nextCup(week);
   return <div className="training-streak">
-    <h2 className="sr-only">{`${L("Semaine en cours : ", "This week: ")}${cup ? cupName(cup) : L("pas encore de coupe", "no cup yet")}${next ? `${L(". Prochaine : ", ". Next: ")}${cupName(next)}` : ""}`}</h2>
+    <h2 className="sr-only">{`${L("Semaine en cours : ", "This week: ")}${cup ? cupName(cup) : L("pas encore de coupe", "no cup yet")}${next ? L(". La prochaine est encore dans l’ombre", ". The next one is still in the shadows") : ""}`}</h2>
     <div className="training-streak-cups">
       <WeekCup cup={cup ?? "plastic"} won={cup !== null} engraved />
-      {next && <div className="training-streak-next"><ChevronRight size={30} aria-hidden="true" /><WeekCup cup={next} won /></div>}
+      {next && <div className="training-streak-next"><ChevronRight size={30} aria-hidden="true" /><WeekCup cup={next} won={false} shadow /></div>}
     </div>
     <ol className="training-streak-days" aria-label={L("Semaine", "Week")}>
       {week.map((day, index) => {
@@ -43,9 +43,11 @@ export function StreakHeading({ week, dayPositions }: { week: WeekDay[]; dayPosi
   </div>;
 }
 
-/** The cups of the past weeks, standing on a shelf; nothing before the first one is won. */
-export function CupShelf({ weeks }: { weeks: PastWeek[] }) {
-  if (!weeks.some((week) => cupFor(week.days))) return null;
+/** The cups of the past weeks, standing on a shelf that starts at the first one won: no empty week before it. */
+export function CupShelf({ weeks: past }: { weeks: PastWeek[] }) {
+  const first = past.findIndex((week) => cupFor(week.days));
+  if (first < 0) return null;
+  const weeks = past.slice(first);
   const monday = new Intl.DateTimeFormat(locale(), { day: "numeric", month: "long" });
   return <div className="week-shelf">
     <ol aria-labelledby="week-shelf-label">
@@ -55,7 +57,7 @@ export function CupShelf({ weeks }: { weeks: PastWeek[] }) {
         return <li key={dayKey(week.monday)} title={label}><WeekCup cup={cup ?? "plastic"} won={cup !== null} /><span className="sr-only">{label}</span></li>;
       })}
     </ol>
-    <p id="week-shelf-label">{L(`${weeks.length} dernières semaines`, `Last ${weeks.length} weeks`)}</p>
+    <p id="week-shelf-label">{weeks.length === 1 ? L("Semaine dernière", "Last week") : L(`${weeks.length} dernières semaines`, `Last ${weeks.length} weeks`)}</p>
   </div>;
 }
 

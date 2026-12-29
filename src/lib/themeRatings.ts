@@ -1,20 +1,21 @@
 /** One Elo per tactical theme, on the Lichess puzzle scale, and the medal it has earned. A medal is kept when the Elo drops. */
 import { L } from "./hints/core";
+import type { Difficulty } from "./adaptive";
 import type { TacticThemeId } from "./tacticThemes";
 
-/** From the first to the last, the same scale as the weekly cups; the plastic one only asks for enough puzzles. */
+/** From the first to the last, the same scale as the weekly cups: the Elo to reach and the puzzles played in the theme since the start, more at each step. */
 export const MEDALS = [
-  { id: "plastic", from: 0 },
-  { id: "wood", from: 1000 },
-  { id: "bronze", from: 1200 },
-  { id: "silver", from: 1400 },
-  { id: "gold", from: 1600 },
-  { id: "platinum", from: 1800 },
-  { id: "diamond", from: 2000 },
+  { id: "plastic", from: 0, puzzles: 10 },
+  { id: "wood", from: 1000, puzzles: 25 },
+  { id: "bronze", from: 1200, puzzles: 50 },
+  { id: "silver", from: 1400, puzzles: 85 },
+  { id: "gold", from: 1600, puzzles: 130 },
+  { id: "platinum", from: 1900, puzzles: 185 },
+  { id: "diamond", from: 2200, puzzles: 250 },
 ] as const;
 export type MedalId = (typeof MEDALS)[number]["id"];
 /** Below this number of puzzles the Elo says too little: no medal yet. */
-export const MEDAL_MIN_PUZZLES = 10;
+export const MEDAL_MIN_PUZZLES = MEDALS[0].puzzles;
 
 export type ThemeRating = { rating: number; played: number; medal: MedalId | null };
 export type ThemeRatings = Partial<Record<TacticThemeId, ThemeRating>>;
@@ -23,12 +24,27 @@ const rank = (medal: MedalId | null) => MEDALS.findIndex((step) => step.id === m
 
 export const isBetterMedal = (medal: MedalId, held: MedalId | null): boolean => rank(medal) > rank(held);
 
-/** The medal after a puzzle: the best of the one already held and the one this Elo gives. */
+/** The medal that follows the one held, null after the last one. */
+export const medalAbove = (held: MedalId | null) => MEDALS[rank(held) + 1] ?? null;
+
+/** The medal after a puzzle: the one held, or the very next one when its Elo and its number of puzzles are reached. None is ever skipped. */
 export function medalAfter(held: MedalId | null, rating: number, played: number): MedalId | null {
-  if (played < MEDAL_MIN_PUZZLES) return held;
-  const reached = MEDALS.filter((step) => rating >= step.from).at(-1)!.id;
-  return isBetterMedal(reached, held) ? reached : held;
+  const next = medalAbove(held);
+  return next && rating >= next.from && played >= next.puzzles ? next.id : held;
 }
+
+/** The medal an Elo is worth outside the themes, after that many puzzles. */
+export const medalWorth = (rating: number, played: number): MedalId | null =>
+  MEDALS.filter((step) => rating >= step.from && played >= step.puzzles).at(-1)?.id ?? null;
+
+/** Longest mate asked at this medal: in 1 without any, then one more move per medal, and no limit at the last one. */
+export const longestMate = (medal: MedalId | null): number => (medal === MEDALS.at(-1)!.id ? Infinity : rank(medal) + 2);
+
+/** Same for the other themes, where a tactic takes two moves at least: up to 2, then one more at bronze and at gold, and no limit at the last one. */
+export const longestTactic = (medal: MedalId | null): number => (medal === MEDALS.at(-1)!.id ? Infinity : Math.max(2, 2 + Math.floor(rank(medal) / 2)));
+
+/** Which of your own mistakes a session favours at this medal: the costliest up to wood (1), then the middle ones (2), and the finest from gold (3). */
+export const mistakeLevel = (medal: MedalId | null): Difficulty => (rank(medal) < 2 ? 1 : rank(medal) < 4 ? 2 : 3);
 
 export function medalName(medal: MedalId): string {
   switch (medal) {

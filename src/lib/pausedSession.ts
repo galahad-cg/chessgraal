@@ -13,6 +13,8 @@ export type PausedSession = {
   flaw: string | null;
   /** Theme or problem list the player picked, shown as the session's title. */
   name?: string;
+  /** Places, among the exercises, of the failed ones coming back for a second try. Absent = none. */
+  retries?: number[];
   /** Exercises already passed before the first of `keys` (session already resumed): the counter stays “n / initial total”. Absent = 0. */
   offset?: number;
   /** Start, identifier, score and duration already accumulated of the original session, so that the resume continues it instead of opening another. */
@@ -32,13 +34,18 @@ export type PausedWorkshop = Omit<PausedSession, "keys" | "flaw"> & { kind: Work
 
 const count = (value: unknown): number => (typeof value === "number" && Number.isFinite(value) && value >= 0 ? Math.floor(value) : 0);
 
+const places = (value: unknown): { retries?: number[] } => {
+  const retries = Array.isArray(value) ? value.filter((place): place is number => Number.isInteger(place) && place >= 0) : [];
+  return retries.length ? { retries } : {};
+};
+
 /** Rereads the interrupted session; absent storage or an unexpected format gives none. */
 export function loadPausedSession(): PausedSession | null {
   const raw = readStoredJson(PAUSED_SESSION_KEY, null) as Partial<PausedSession> | null;
   if (!raw || !Array.isArray(raw.keys) || !raw.keys.every((key) => typeof key === "string")) return null;
   const index = typeof raw.index === "number" && Number.isInteger(raw.index) && raw.index >= 0 ? raw.index : 0;
   if (index >= raw.keys.length) return null;
-  const session: PausedSession = { keys: raw.keys, index, flaw: typeof raw.flaw === "string" ? raw.flaw : null, offset: count(raw.offset) };
+  const session: PausedSession = { keys: raw.keys, index, flaw: typeof raw.flaw === "string" ? raw.flaw : null, offset: count(raw.offset), ...places(raw.retries) };
   if (typeof raw.name === "string") session.name = raw.name;
   if (typeof raw.startedAt === "string" && Number.isFinite(Date.parse(raw.startedAt)) && typeof raw.id === "string") {
     const progress: Partial<SessionProgress> = raw.progress ?? {};
@@ -57,7 +64,7 @@ export function loadPausedWorkshop(kind: WorkshopKind): PausedWorkshop | null {
   const index = count(raw.index);
   if (index >= raw.moves.length || typeof raw.startedAt !== "string" || typeof raw.id !== "string") return null;
   const progress: Partial<SessionProgress> = raw.progress ?? {};
-  return { kind: raw.kind, ...(typeof raw.name === "string" ? { name: raw.name } : {}), moves: raw.moves, index, offset: count(raw.offset), startedAt: raw.startedAt, id: raw.id, seconds: count(raw.seconds), progress: { attempts: count(progress.attempts), successes: count(progress.successes), held: count(progress.held), completed: count(progress.completed) } };
+  return { kind: raw.kind, ...(typeof raw.name === "string" ? { name: raw.name } : {}), moves: raw.moves, ...places(raw.retries), index, offset: count(raw.offset), startedAt: raw.startedAt, id: raw.id, seconds: count(raw.seconds), progress: { attempts: count(progress.attempts), successes: count(progress.successes), held: count(progress.held), completed: count(progress.completed) } };
 }
 
 function write(key: string, value: unknown): void {

@@ -14,7 +14,7 @@ export function useExerciseControls({
   setVerdict, setWrong, setAttemptScore, setPlayedPv, setShowSolution, setHintLevel, setTentative, setRetried, setReplayed,
 }: {
   move: ReviewMove;
-  /** Restores the starting position (possibly faded), the mate counter, the last-move arrow and the welcome message. */
+  /** Restores the starting position, the mate counter, the last-move arrow and the welcome message. */
   resetStart: () => void;
   finished: boolean;
   hintLevel: HintLevel;

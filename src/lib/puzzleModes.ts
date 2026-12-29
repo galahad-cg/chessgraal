@@ -12,6 +12,8 @@ export const DAILY_STORAGE_KEY = "chessgraal-puzzle-daily-v1";
 export const TIMED_STORAGE_KEY = "chessgraal-puzzle-timed-v1";
 export const TIMED_DURATION_MS = 3 * 60_000;
 export const TIMED_MAX_ERRORS = 3;
+/** Longest solution of the time trial, the opponent's first move included: a mate in 5 would eat the clock for one point. */
+const TIMED_MAX_PLIES = 9;
 const MAX_DAYS = 60;
 const MAX_RUNS = 20;
 
@@ -42,12 +44,12 @@ export function pickDailyPuzzle(all: Puzzle[], rating: number, day: string, seen
 
 /**
  * Up-to-date daily puzzle: the one already drawn today (the rating may move during the day, the puzzle does not change),
- * otherwise a new draw; the day is marked as played as soon as it appears in the puzzle log.
+ * otherwise a new draw among `offered`; the day is marked as played as soon as it appears in the puzzle log.
  */
-export function syncDaily(previous: DailyState | null, all: Puzzle[], rating: number, log: PuzzleLogEntry[], seen: (id: string) => boolean, now: Date = new Date()): DailyState | null {
+export function syncDaily(previous: DailyState | null, all: Puzzle[], rating: number, log: PuzzleLogEntry[], seen: (id: string) => boolean, now: Date = new Date(), offered: Puzzle[] = all): DailyState | null {
   const day = dayKey(now);
   const kept = previous?.day === day && all.some((puzzle) => puzzle.id === previous.id) ? previous.id : null;
-  const id = kept ?? pickDailyPuzzle(all, rating, day, seen)?.id;
+  const id = kept ?? pickDailyPuzzle(offered, rating, day, seen)?.id;
   if (!id) return null;
   const done = previous?.done ?? [];
   const played = log.some((entry) => entry.id === id && dayKey(new Date(entry.at)) === day);
@@ -98,7 +100,7 @@ export type TimedState = { version: 1; best: number; runs: TimedRun[] };
  */
 export function timedSequence(all: Puzzle[], rating: number, random: () => number = Math.random, count = 60): Puzzle[] {
   const start = Math.max(600, rating - 500);
-  const left = [...all];
+  const left = all.filter((puzzle) => puzzle.moves.length <= TIMED_MAX_PLIES);
   const sequence: Puzzle[] = [];
   for (let index = 0; index < count && left.length; index += 1) {
     const target = start + index * 40;

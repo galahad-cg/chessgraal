@@ -297,6 +297,7 @@ body.arrow-dragging [data-piece][style*="grabbing"] { opacity: 0 !important; }
 .theme-group.is-open { border-color:var(--app-border-strong); }
 .theme-group-head { display:flex; width:100%; align-items:baseline; justify-content:space-between; gap:12px; padding:10px 12px; background:none; border:0; color:var(--app-text); font:inherit; text-align:left; cursor:pointer; }
 .theme-group-head span { color:var(--app-muted); font-size: var(--fs-sm); }
+.theme-exercises-part { margin:12px 0 0; }
 .theme-group-body { display:grid; gap:10px; padding:0 12px 12px; }
 .theme-group-idea { margin:0; color:var(--app-muted); font-size: var(--fs-m); }
 .theme-group-body .training-queue { margin-top:0; }
@@ -354,13 +355,13 @@ body.arrow-dragging [data-piece][style*="grabbing"] { opacity: 0 !important; }
 .training-week-card { text-align:center; }
 /* Materials of the weekly cups and of the medals, one scale from plastic to diamond: the same in every theme, the outline follows the text. */
 .week-cup { display:block; flex:none; width:var(--cup, 34px); height:auto; aspect-ratio:80 / 82; overflow:visible; }
-[data-metal="plastic"] { --metal-light:#b4d8c1; --metal-base:#5da47e; --metal-shade:#3d7859; --metal-line:#1c4230; }
-[data-metal="wood"] { --metal-light:#b98f66; --metal-base:#8a6240; --metal-shade:#614228; --metal-line:#33200f; }
-[data-metal="bronze"] { --metal-light:#e3a77b; --metal-base:#c07f50; --metal-shade:#8a5230; --metal-line:#5d3319; }
-[data-metal="silver"] { --metal-light:#f1f0ec; --metal-base:#c9c8c4; --metal-shade:#92918e; --metal-line:#5b5a58; }
-[data-metal="gold"] { --metal-light:#fbdf8c; --metal-base:#e3b040; --metal-shade:#a87718; --metal-line:#6d4a0a; }
-[data-metal="platinum"] { --metal-light:#fafaff; --metal-base:#ccd0ee; --metal-shade:#9196c8; --metal-line:#383c6b; }
-[data-metal="diamond"] { --metal-light:#eafaff; --metal-base:#74d0f7; --metal-shade:#3193d1; --metal-line:#0d3f68; }
+[data-metal="plastic"] { --metal-light:#fffaf0; --metal-base:#f2e9d9; --metal-shade:#bda98a; --metal-line:#463a2f; }
+[data-metal="wood"] { --metal-light:#f2d29c; --metal-base:#d9a566; --metal-shade:#9f6b34; --metal-line:#4a2e14; }
+[data-metal="bronze"] { --metal-light:#e8a672; --metal-base:#bd743f; --metal-shade:#804522; --metal-line:#48240e; }
+[data-metal="silver"] { --metal-light:#f1f4f6; --metal-base:#c0c6cc; --metal-shade:#7c848d; --metal-line:#3d434a; }
+[data-metal="gold"] { --metal-light:#ffe17a; --metal-base:#ecb530; --metal-shade:#b3700f; --metal-line:#613b05; }
+[data-metal="platinum"] { --metal-light:#fafbff; --metal-base:#dadeed; --metal-shade:#a0a7c6; --metal-line:#3a4063; }
+[data-metal="diamond"] { --metal-light:#e4f8ff; --metal-base:#86d8fa; --metal-shade:#3796d5; --metal-line:#0d3f68; }
 .metal-base { fill:var(--metal-base); }
 .metal-shade { fill:var(--metal-shade); }
 .metal-light { fill:var(--metal-light); }
@@ -370,14 +371,32 @@ body.arrow-dragging [data-piece][style*="grabbing"] { opacity: 0 !important; }
 .cup-handle-line { stroke:var(--metal-line); }
 .cup-handle { stroke:var(--metal-base); }
 .cup-engraving { stroke:var(--metal-line); stroke-width:1.4; opacity:.75; }
-.cup-gem { stroke:var(--metal-line); stroke-width:1.2; }
-.cup-gem[data-gem="red"] { fill:#d8433c; }
-.cup-gem[data-gem="blue"] { fill:#4a63d8; }
+/* Inside of the cups: the shade of the material, darker towards the bottom, by the same rule for all. */
+.cup-hollow { fill:color-mix(in srgb, var(--metal-shade) 75%, var(--metal-line)); }
+.cup-depth { fill:color-mix(in srgb, var(--metal-shade) 45%, var(--metal-line)); }
+/* Cut stones of platinum and diamond, in a setting of the metal around them. */
+.gem[data-gem="ruby"] { --gem-light:#ff8a8f; --gem-base:#e02440; --gem-shade:#8f0b28; }
+.gem[data-gem="emerald"] { --gem-light:#7fe6ae; --gem-base:#129a5c; --gem-shade:#075437; }
+.gem-setting { fill:var(--metal-light); stroke:var(--metal-line); stroke-width:3.4; }
+.gem-base, .gem-table { fill:var(--gem-base); }
+.gem-light { fill:var(--gem-light); }
+.gem-shade { fill:var(--gem-shade); }
+.gem-glint { fill:#fff; opacity:.9; }
 .cup-spark { fill:#fff; stroke:var(--metal-line); stroke-width:.8; }
 .metal-empty { fill:color-mix(in srgb, var(--c-mut) 10%, transparent); stroke:var(--c-mut); stroke-width:1.4px; vector-effect:non-scaling-stroke; opacity:.7; }
 .metal-empty.cup-handle-empty { fill:none; }
 .metal-rim { stroke:#fff; stroke-width:1.6; stroke-linecap:round; opacity:.55; }
-.medal { flex:none; width:44px; height:44px; color:var(--metal-line, var(--c-mut)); }
+/* Hard white reflection of the plastic, grain of the wood. */
+.plastic-shine { stroke:#fff; stroke-width:2.6; stroke-linecap:round; opacity:.85; }
+.wood-grain { stroke:var(--metal-shade); stroke-width:1.5; stroke-linecap:round; opacity:.85; }
+.medal .wood-grain { opacity:.5; }
+/* White glint of the polished metals, brushed lines of the platinum, cut edges of the diamond. */
+.metal-glint { fill:#fff; }
+.brushed { stroke:var(--metal-shade); stroke-width:.6; opacity:.55; }
+.cut-edge { stroke:#fff; stroke-width:.6; stroke-linejoin:round; opacity:.75; }
+.cup-handle-light { stroke:var(--metal-light); stroke-width:1; }
+.medal-beads { stroke:var(--metal-light); stroke-width:2; stroke-linecap:round; }
+.medal { flex:none; width:44px; height:44px; overflow:visible; color:var(--metal-line, var(--c-mut)); }
 /* Top of the traps, openings and endgames workshops: the medal, what is learned, the metal in words. */
 .mastery-heading { display:flex; align-items:center; gap:12px; padding:12px; border:1px solid var(--app-border); border-radius:var(--app-radius-md); background:var(--app-surface-2); }
 .mastery-heading .medal { width:56px; height:56px; }
@@ -396,16 +415,22 @@ body.arrow-dragging [data-piece][style*="grabbing"] { opacity: 0 !important; }
 .theme-row-level { flex:none; min-width:52px; margin:0; text-align:right; }
 .training-queue-item .theme-row-level strong { font-size: var(--fs-m); font-variant-numeric:tabular-nums; }
 .training-queue-item .theme-row-level span { margin-top:0; }
+.training-queue-item .theme-row-level .theme-row-next { white-space:nowrap; }
 .training-streak-cups { --cup:132px; position:relative; margin-bottom:18px; }
 .training-week-card .training-streak-cups { --cup:98px; }
 /* The next cup: half the size, on the same line; out of the flow, so this week's cup stays centred. */
 .training-streak-next { position:absolute; bottom:calc(var(--cup) * .019); left:calc(100% + 4px); display:flex; align-items:center; gap:4px; color:var(--c-mut); }
 .training-streak-next > .lucide { flex:none; opacity:.5; }
-.training-streak-next .week-cup { width:calc(var(--cup) * .5); opacity:.6; }
+.training-streak-next .week-cup { width:calc(var(--cup) * .5); }
+/* One group opacity: the handles and the rim overlap the bowl without a darker seam. */
+.cup-shadow { fill:#000; stroke:#000; stroke-width:3; opacity:.42; }
+.cup-shadow .cup-shadow-handle { fill:none; }
 .week-shelf { width:min(310px, 100%); margin:28px auto 0; text-align:center; }
 .training-week-card .week-shelf { margin-top:20px; }
 .week-shelf ol, .week-recap-steps { margin:0; padding:0; list-style:none; }
-.week-shelf ol { display:flex; align-items:flex-end; justify-content:space-between; padding:0 4px; border-bottom:2px solid color-mix(in srgb, var(--c-mut) 45%, transparent); }
+.week-shelf ol { display:flex; align-items:flex-end; justify-content:center; border-bottom:2px solid color-mix(in srgb, var(--c-mut) 45%, transparent); }
+/* One seventh each: a cup keeps its place however many weeks there are. */
+.week-shelf li { flex:0 0 calc(100% / 7); display:grid; justify-items:center; }
 .week-shelf p, .training-board-empty .week-shelf p, .training-progress-panel .training-progress-card .week-shelf p { margin:8px 0 0; color:var(--c-mut); font-size: var(--fs-s); }
 /* Last week's recap: the seven cups on the same shelf, with their number of days, the one won in large. */
 .week-recap { width:min(360px, 100%); text-align:center; }
@@ -582,7 +607,7 @@ body.arrow-dragging [data-piece][style*="grabbing"] { opacity: 0 !important; }
 /* Thumbnails as legible as possible: at this size, highlights, shadows and fine lines are useless, a contrasting flat colour remains.
    A player's pieces rest on ONE badge of the inverse colour, identical for both sides: white pieces on dark brown, black pieces on ivory (same pieces stuck together). */
 
-.review-material-piece{--pc-shine-w:0;--pc-shade-w:0;--pc-outline-w:1.2}
+.review-material-piece{--pc-volume:0;--pc-outline-w:1.2}
 
 .review-material-piece+.review-material-piece{margin-left:-.5em}
 
@@ -658,7 +683,7 @@ body.arrow-dragging [data-piece][style*="grabbing"] { opacity: 0 !important; }
 .review-square-verdict.calculating { background:#2563eb; color:#fff; border-color:#93c5fd; animation:verdict-pulse .8s infinite alternate; }
 .review-live-board { position:relative; }
 .best-moves-arrows { position:absolute; z-index:4; inset:0; width:100%; height:100%; pointer-events:none; }
-.best-arrow-shape { opacity:.82; }
+.best-arrow-shape { opacity:.96; }
 .best-moves-arrows g { transition:opacity .15s ease; }
 .review-live-board [data-square] { transition:background-color .12s ease; }
 @media (max-width: 1000px), (--phone-touch) {
@@ -961,8 +986,8 @@ body.arrow-dragging [data-piece][style*="grabbing"] { opacity: 0 !important; }
 .theme-group-head .theme-group-titles { color:inherit; font-size:inherit; }
 /* Theme list: the chevron comes first like on the endgame families and the linked traps, the count stays on the right. */
 .theme-group-head.has-chevron { align-items:center; gap:8px; }
-.theme-group-head.has-chevron > svg { flex:none; color:var(--c-mut); }
-.theme-group-head.has-chevron > span { margin-left:auto; }
+.theme-group-head.has-chevron > svg:not(.medal) { flex:none; color:var(--c-mut); }
+.theme-group-head.has-chevron > span:last-child { flex:none; margin-left:auto; }
 .theme-group-row > :is(.primary-button, .secondary-button) { flex:none; padding:6px 10px; font-size: var(--fs-s); }
 .theme-exercises > section > :is(.primary-button, .secondary-button) { justify-self:end; margin-top:2px; padding:8px 12px; font-size: var(--fs-s); }
 .calc-stage-slot { width:100%; height:100%; }
@@ -2116,13 +2141,14 @@ details.settings-column[open]::details-content { block-size: auto; }
   60% { transform:translateY(8px) rotate(0); animation-timing-function:ease-out; }
   82% { transform:translateY(-2px) rotate(5deg); animation-timing-function:ease-in-out; }
 }
-/* The sparkles of the diamond cup light up one after the other. */
-.cup-celebration .cup-spark { transform-box:fill-box; transform-origin:center; animation:cup-twinkle .9s calc(.35s + var(--i) * .28s) backwards; }
+/* The sparkles of a large diamond cup never stop: they light up one after the other, each at rest most of the time. */
+.week-cup[data-engraved] .cup-spark { transform-box:fill-box; transform-origin:center; animation:cup-twinkle 3.2s calc(.35s + var(--i) * .8s) infinite; }
 @keyframes cup-twinkle {
-  0% { opacity:0; transform:scale(0) rotate(-45deg); }
-  45% { opacity:1; transform:scale(2) rotate(0); }
+  0%, 45%, 100% { opacity:1; transform:none; }
+  10% { opacity:.2; transform:scale(.2) rotate(-45deg); }
+  25% { opacity:1; transform:scale(1.8); }
 }
-@media (prefers-reduced-motion: reduce) { .cup-celebration :is(.week-cup, .cup-candy, .cup-spark) { animation:none; } }
+@media (prefers-reduced-motion: reduce) { .cup-celebration :is(.week-cup, .cup-candy), .week-cup[data-engraved] .cup-spark { animation:none; } }
 .session-gauge { position: relative; display: grid; place-items: center; width: 88px; height: 88px; }
 .session-gauge svg { transform: rotate(-90deg); overflow: visible; }
 .session-gauge-track { fill: none; stroke: var(--c-line2); stroke-width: 7; }
@@ -2586,7 +2612,7 @@ button.step-button:not(#_):disabled { opacity: .35; cursor: not-allowed; }
 .exercise-actions .answer-choice .answer-key::before { content: ""; position: absolute; top: 50%; left: 50%; width: 26px; height: 26px; border-radius: 50%; transform: translate(-50%, -50%); z-index: -1; background: color-mix(in srgb, var(--app-text) 62%, var(--app-surface)); }
 .exercise-actions .answer-choice:not([style*="--col"]) .answer-key { color: var(--app-surface); }
 .exercise-actions .answer-choice[style*="--col"] .answer-key { color: #1b130d; }
-.exercise-actions .answer-choice[style*="--col"] .answer-key::before { background: color-mix(in srgb, var(--col) 82%, var(--board-light, #f0e0c4)); }
+.exercise-actions .answer-choice[style*="--col"] .answer-key::before { background: var(--col); }
 .exercise-actions .answer-choice .answer-text { flex: 1 1 auto; flex-direction: row; align-items: center; justify-content: center; padding: 8px 10px; text-align: center; }
 .training-inspector-content .exercise-actions .exercise-answers { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
 .training-inspector-content .exercise-actions .exercise-answers > button.answer-choice { min-height: 46px; font-size: var(--fs-sm); font-weight: 700; }

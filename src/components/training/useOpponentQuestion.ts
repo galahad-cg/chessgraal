@@ -30,7 +30,7 @@ export function useOpponentQuestion({ move, fen, inMateSequence, hintLevel, mess
 }) {
   const question = useMemo(() => (inMateSequence || move.puzzle || move.endgame || move.repertoire ? null : exerciseQuestion(move.fenBefore)), [move.fenBefore, move.puzzle, move.endgame, move.repertoire, inMateSequence]);
   // The question names the opponent's colour: “Qu'est-ce que les Blancs aimeraient jouer ?”.
-  const questionLine = useMemo(() => nextQuestionLine().replaceAll("{c}", L(move.color === "w" ? "Noirs" : "Blancs", move.color === "w" ? "Black" : "White")), [move.fenBefore, move.color]);
+  const questionLine = useMemo(() => nextQuestionLine().replaceAll("{c}", L(move.color === "w" ? "Noirs" : "Blancs", move.color === "w" ? "Black" : "White")).replace(/ \?$/, "\u00a0?"), [move.fenBefore, move.color]);
   const [questionAnswered, setQuestionAnswered] = useState(false);
   // Text of the wrong answer: the board shows the threat as long as Galahad says it, so until the next move.
   const [revealFor, setRevealFor] = useState<{ text: string; choice: OpponentChoice } | null>(null);
