@@ -90,7 +90,7 @@ const STEPS_LINES = <path className="cup-engraving" d={BOWL_LINES + "M27 69.5H53
 /**
  * One cup, richer at each step: it keeps what the one before had, or a grander version of it, and adds to it.
  * Plastic: bare and shiny, on a stub of a foot. Wood: a short stem, its grain, a piece engraved. Bronze: satin, a tall stem, small handles. Silver: polished, large handles, engraved lines, a knop.
- * Gold: scrolls, one more line, a sapphire on the knop, a plinth. Platinum: brushed, an emerald, a second step under the plinth. Diamond: cut in facets, a ruby, sparkles.
+ * Gold: scrolls, one more line, a plinth. Platinum: brushed, an emerald on the knop, a second step under the plinth. Diamond: cut in facets, a ruby, sparkles.
  * One stone at most, rarer each time: more of them compete with the piece. The piece engraved goes up too, from the pawn to the king.
  */
 const CUPS: Record<MedalId, Drawing> = {
@@ -98,7 +98,7 @@ const CUPS: Record<MedalId, Drawing> = {
   wood: { light: WOOD, piece: "P", body: SHORT, drop: 5.5 },
   bronze: { light: BRONZE, piece: "N", body: TALL, handles: RINGS },
   silver: { light: POLISHED, piece: "B", body: KNOPPED, handles: HANDLES, front: <path className="cup-engraving" d={RIM_LINE + "M25 74.5H55"} /> },
-  gold: { light: POLISHED, piece: "R", body: PLINTH, handles: SCROLLS, front: <><path className="cup-engraving" d={BOWL_LINES + "M24 73.5H56"} /><Gem stone="sapphire" {...SETTING} /></> },
+  gold: { light: POLISHED, piece: "R", body: PLINTH, handles: SCROLLS, front: <path className="cup-engraving" d={BOWL_LINES + "M24 73.5H56"} /> },
   platinum: {
     light: BRUSHED,
     piece: "Q",
