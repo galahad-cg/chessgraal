@@ -70,6 +70,8 @@ const PAWN_HEIGHT = 22.2;
 /** Common horizontal scale (all bases have the same width): the pawn, smaller, follows its height. */
 const SHARED_WIDTH = 1;
 const CYBER_STRETCH = 1.1;
+/** The knight's muzzle reaches past its base on the left: moved right by half of that, it has the same margin on both sides of the square. */
+const KNIGHT_SHIFT = 0.9;
 function renderCyberPiece(kind: string, color: "w" | "b", view = CYBER_VIEW, stretch = CYBER_STRETCH) {
   const shape = CYBER_SHAPES[kind];
   const isWhite = color === "w";
@@ -87,7 +89,7 @@ function renderCyberPiece(kind: string, color: "w" | "b", view = CYBER_VIEW, str
 
   return (props?: { svgStyle?: React.CSSProperties }) => (
     <svg xmlns="http://www.w3.org/2000/svg" viewBox={view} width="100%" height="100%" style={props?.svgStyle} aria-hidden="true" strokeLinecap="round" strokeLinejoin="round">
-      <g transform={`translate(16 ${16 + KING_HEIGHT / 2}) scale(${kind === "P" ? scale * stretch : SHARED_WIDTH} ${scale}) translate(-16 ${-bottom})`}>
+      <g transform={`translate(${kind === "N" ? 16 + KNIGHT_SHIFT : 16} ${16 + KING_HEIGHT / 2}) scale(${kind === "P" ? scale * stretch : SHARED_WIDTH} ${scale}) translate(-16 ${-bottom})`}>
       {/* Dark outer outline + light thread: the piece stays readable on light and dark squares alike */}
       <path d={outline} fill="none" style={{ stroke: outlineColor, strokeWidth: "var(--pc-outline-w, 2.6)" }} />
       <path d={outline} style={{ fill: c("fill") }} />
