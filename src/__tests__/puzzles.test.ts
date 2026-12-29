@@ -130,7 +130,9 @@ describe("choix des séances", () => {
   };
 
   it("asks only mates in 1 without a medal, then one more move per medal", () => {
-    expect([null, "plastic", "wood", "bronze"].map((medal) => [...new Set(matesAt(medal as MedalId | null))].sort())).toEqual([[1], [1, 2], [1, 2, 3], [1, 2, 3, 4]]);
+    const medals: (MedalId | null)[] = [null, "plastic", "wood", "bronze", "silver", "gold", "platinum"];
+    expect(medals.map((medal) => [...new Set(matesAt(medal))].sort())).toEqual(medals.map((_, index) => Array.from({ length: index + 1 }, (_, moves) => moves + 1)));
+    expect(Math.max(...matesAt("diamond"))).toBeGreaterThan(7);
   });
 
   it("asks the longer mates more often, without sorting them", () => {
@@ -140,6 +142,12 @@ describe("choix des séances", () => {
     expect(share[1]).toBeLessThan(share[2]);
     const firsts = lengths.filter((_, index) => index % 10 === 0);
     expect(new Set(firsts).size).toBe(3);
+  });
+
+  it("has a full first session of mates in 1 in every mate theme, and keeps the rarest lengths rare", () => {
+    for (const theme of ["mate", "back-rank", "smothered"]) expect(bank.filter((puzzle) => puzzle.theme === theme && mateLength(puzzle) === 1).length).toBeGreaterThanOrEqual(40);
+    const lengths = matesAt("diamond");
+    expect(lengths.filter((length) => length > 7).length / lengths.length).toBeLessThan(0.25);
   });
 
   it("holds the long mates out of mixed sessions, never the other themes, and never doubles a puzzle", () => {

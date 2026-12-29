@@ -1,5 +1,5 @@
 /**
- * Bundled bank of tactical puzzles (sample of the Lichess database, CC0: `scripts/build-puzzles.mjs`), the player's rating
+ * Bundled bank of tactical puzzles (sample of the Lichess database, CC0: `scripts/build-puzzles.mjs`, then `add-mates.mjs`), the player's rating
  * on these puzzles and choice of sessions. Pure logic, except the file loading and the storage at the end of the module.
  *
  * The rating is a simple Elo on the Lichess puzzle scale: a personal landmark, not a game rating.
@@ -147,6 +147,9 @@ export function duePuzzleCount(state: PuzzleState, now: number, all: Puzzle[]): 
   return withinMedals(all, state.themes).filter((puzzle) => state.entries[puzzle.id] && isDue(state.entries[puzzle.id], now)).length;
 }
 
+/** The few mates longer than this are drawn along with it: on their own, the rarest would come most often. */
+const LONGEST_DRAWN = 7;
+
 /**
  * Same list, where the places held by the mates of a theme are given out again by length: a mate in 3 comes three times as often as a
  * mate in 1. Drawn place by place, so the order says nothing of the length; within a length, the closest to the level comes first.
@@ -154,8 +157,9 @@ export function duePuzzleCount(state: PuzzleState, now: number, all: Puzzle[]): 
 function longerMatesFirst(sorted: { puzzle: Puzzle; distance: number }[], random: () => number): { puzzle: Puzzle; distance: number }[] {
   const waiting = new Map<TacticThemeId, Map<number, Puzzle[]>>();
   for (const { puzzle } of sorted) {
-    const length = mateLength(puzzle);
-    if (length === null) continue;
+    const moves = mateLength(puzzle);
+    if (moves === null) continue;
+    const length = Math.min(moves, LONGEST_DRAWN);
     const lengths = waiting.get(puzzle.theme) ?? new Map<number, Puzzle[]>();
     waiting.set(puzzle.theme, lengths.set(length, [...(lengths.get(length) ?? []), puzzle]));
   }

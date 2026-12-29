@@ -12,6 +12,8 @@ export const DAILY_STORAGE_KEY = "chessgraal-puzzle-daily-v1";
 export const TIMED_STORAGE_KEY = "chessgraal-puzzle-timed-v1";
 export const TIMED_DURATION_MS = 3 * 60_000;
 export const TIMED_MAX_ERRORS = 3;
+/** Longest solution of the time trial, the opponent's first move included: a mate in 5 would eat the clock for one point. */
+const TIMED_MAX_PLIES = 9;
 const MAX_DAYS = 60;
 const MAX_RUNS = 20;
 
@@ -98,7 +100,7 @@ export type TimedState = { version: 1; best: number; runs: TimedRun[] };
  */
 export function timedSequence(all: Puzzle[], rating: number, random: () => number = Math.random, count = 60): Puzzle[] {
   const start = Math.max(600, rating - 500);
-  const left = [...all];
+  const left = all.filter((puzzle) => puzzle.moves.length <= TIMED_MAX_PLIES);
   const sequence: Puzzle[] = [];
   for (let index = 0; index < count && left.length; index += 1) {
     const target = start + index * 40;

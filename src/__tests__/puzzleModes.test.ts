@@ -52,6 +52,8 @@ describe("contre la montre", () => {
     expect(sequence[0].rating).toBe(1000);
     expect(sequence[19].rating).toBeGreaterThan(sequence[0].rating);
     expect(timedSequence(bank, 400, () => 0, 1)[0].rating).toBe(600);
+    const mateInFive = { ...puzzle("long", 1000), moves: Array(10).fill("a1a2") };
+    expect(timedSequence([mateInFive, bank[20]], 1500, () => 0).map((item) => item.id)).toEqual(["p20"]);
   });
 
   it("accepte le coup attendu ou tout mat, refuse le reste", () => {
