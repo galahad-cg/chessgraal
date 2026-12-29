@@ -6,12 +6,12 @@ import type { TacticThemeId } from "./tacticThemes";
 /** From the first to the last, the same scale as the weekly cups: the Elo to reach and the puzzles played in the theme since the start, more at each step. */
 export const MEDALS = [
   { id: "plastic", from: 0, puzzles: 10 },
-  { id: "wood", from: 1000, puzzles: 20 },
-  { id: "bronze", from: 1200, puzzles: 35 },
-  { id: "silver", from: 1400, puzzles: 55 },
-  { id: "gold", from: 1600, puzzles: 80 },
-  { id: "platinum", from: 1900, puzzles: 110 },
-  { id: "diamond", from: 2200, puzzles: 150 },
+  { id: "wood", from: 1000, puzzles: 25 },
+  { id: "bronze", from: 1200, puzzles: 50 },
+  { id: "silver", from: 1400, puzzles: 85 },
+  { id: "gold", from: 1600, puzzles: 130 },
+  { id: "platinum", from: 1900, puzzles: 185 },
+  { id: "diamond", from: 2200, puzzles: 250 },
 ] as const;
 export type MedalId = (typeof MEDALS)[number]["id"];
 /** Below this number of puzzles the Elo says too little: no medal yet. */

@@ -16,8 +16,8 @@ describe("Elo and medal per theme", () => {
     expect(medalAfter(null, 1900, 10)).toBe("plastic");
     // The count alone or the Elo alone is not enough, and a high Elo with many puzzles still skips nothing.
     expect(medalAfter("plastic", 999, 60)).toBe("plastic");
-    expect(medalAfter("plastic", 1900, 19)).toBe("plastic");
-    expect(medalAfter("plastic", 2100, 200)).toBe("wood");
+    expect(medalAfter("plastic", 1900, 24)).toBe("plastic");
+    expect(medalAfter("plastic", 2100, 300)).toBe("wood");
     expect(medalAfter("diamond", 900, 200)).toBe("diamond");
     expect(MEDALS.map(({ from, puzzles }, index) => medalAfter(MEDALS[index - 1]?.id ?? null, from, puzzles))).toEqual(MEDALS.map(({ id }) => id));
   });
@@ -25,7 +25,7 @@ describe("Elo and medal per theme", () => {
   it("never skips a medal, even with only good answers", () => {
     let state = emptyPuzzleState();
     const won: number[] = [];
-    for (let index = 1; index <= 160; index += 1) {
+    for (let index = 1; index <= 260; index += 1) {
       const held = state.themes.fork?.medal;
       state = play(state, "fork", true, 2200);
       if (state.themes.fork!.medal !== held && state.themes.fork!.medal) won.push(index);
@@ -34,15 +34,15 @@ describe("Elo and medal per theme", () => {
   });
 
   it("weighs the general Elo on the same steps", () => {
-    expect([medalWorth(1900, 9), medalWorth(1900, 40), medalWorth(1250, 200)]).toEqual([null, "bronze", "bronze"]);
+    expect([medalWorth(1900, 9), medalWorth(1900, 60), medalWorth(1250, 200)]).toEqual([null, "bronze", "bronze"]);
   });
 
   it("moves only the theme played, and keeps the medal when the Elo drops", () => {
-    const up = play(emptyPuzzleState(), "fork", true, 1500, 35);
+    const up = play(emptyPuzzleState(), "fork", true, 1500, 50);
     expect(up.themes.pin).toBeUndefined();
     const { medal, rating } = up.themes.fork!;
     expect(medal).toBe("bronze");
-    const down = play(up, "fork", false, 900, 30);
+    const down = play(up, "fork", false, 900, 40);
     expect(down.themes.fork!.rating).toBeLessThan(Math.min(rating, 1200));
     expect(down.themes.fork!.medal).toBe("bronze");
   });
