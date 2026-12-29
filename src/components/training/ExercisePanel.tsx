@@ -64,6 +64,9 @@ export default function ExercisePanel({
   move,
   onClose,
   onAttemptRecorded,
+  onFailed,
+  retry = false,
+  onRetried,
   autoAdvance = false,
   sessionHeading,
   finishesSession = false,
@@ -76,6 +79,12 @@ export default function ExercisePanel({
   onClose: () => void;
   /** `firstTry`: succeeded with no failed attempt, no hint and no solution. */
   onAttemptRecorded?: (accepted: boolean, firstTry?: boolean) => void;
+  /** Wrong move or solution shown, once per exercise. */
+  onFailed?: () => void;
+  /** Second try of a position failed earlier in the session: it counts nowhere (statistics, rating, reviews). */
+  retry?: boolean;
+  /** The second try is over. */
+  onRetried?: () => void;
   autoAdvance?: boolean;
   /** Name of the running session and the detail of this exercise; absent outside a session. */
   sessionHeading?: { title: string; subtitle?: string };
@@ -129,6 +138,7 @@ export default function ExercisePanel({
   // A repertoire position too (`lib/repertoire`).
   const recordPractice = (ok: boolean) => { if (!move.puzzle && !move.endgame && !move.repertoire) recordPracticeAttempt(ok, move); };
   const recordAdaptive = (outcome: AttemptOutcome): PuzzleState | null => {
+    if (!outcome.ok) onFailed?.();
     if (move.puzzle) return recordPuzzleAttempt(move.puzzle, outcome);
     if (move.endgame) { recordEndgameAttempt(move.endgame, outcome); return null; }
     if (move.repertoire) { recordRepertoireAttempt(move.repertoire, outcome); return null; }
@@ -136,7 +146,7 @@ export default function ExercisePanel({
     return null;
   };
   // Finished then started over: a replay, which counts nowhere (statistics, session, Galahad’s theme question).
-  const [replayed, setReplayed] = useState(false);
+  const [replayed, setReplayed] = useState(retry);
   // “Que veut l'adversaire ?”: once per exercise, without preventing direct play.
   const dragArrow = useDragArrow();
   const arrowFrom = useRef<string | null>(null);
@@ -237,15 +247,16 @@ export default function ExercisePanel({
     setExploring(false);
     setQuestionAnswered(false);
     setRetried(false);
-    setReplayed(false);
+    setReplayed(retry);
     setAttemptScore(null);
     attemptStartedRef.current = Date.now();
-    attemptRecordedRef.current = false;
+    attemptRecordedRef.current = retry;
     // New exercise from the same position (another game): the input does not reset by itself.
     input.clearSelection();
     input.cancelPromotion();
     clearAnnotations();
   }, [move.ply, move.fenBefore, move.bestUci, move.pv]);
+  useEffect(() => { if (retry && finished) onRetried?.(); }, [finished]);
 
   const scheduleOpponentReply = useOpponentReply({ timeoutRef: opponentReplyTimeoutRef, setFen, setCurrentStepFen, setStepIndex, setStepExpectedUci, setMateMovesRemaining, setTentative, setMessage, setChecking, playSound });
 

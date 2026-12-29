@@ -59,6 +59,7 @@ import { LAST_STAGE, useTrainingAnalysis } from "./useTrainingAnalysis";
 import { NO_DATA, keepIfSame, sameTrainingData } from "./trainingRefresh";
 import { FOCUS_SESSIONS, ATELIERS, BILAN, isAtelier, isBilan, type AtelierId, type BilanId, type InspectorTab } from "./trainingTabs";
 import { clearPausedSession, clearPausedWorkshop, loadPausedSession, loadPausedWorkshop, savePausedSession, savePausedWorkshop, type PausedSession, type WorkshopKind } from "../../lib/pausedSession";
+import { retryPlaces, withRetry } from "../../lib/sessionRetry";
 import { readSessions, saveSession, sessionEnd, subscribePractice, type SessionRecord } from "./trainingSessions";
 import { CupShelf, StreakHeading } from "./WeekCard";
 import WeekRecapDialog, { CupWonDialog } from "./WeekRecapDialog";
@@ -71,6 +72,9 @@ import { OpenPositionContext } from "./ExploreButton";
 const FOCUS_ICON: Record<string, typeof Crown> = { endgame: Crown, opening: BookOpen };
 
 /** Does the item's position belong to this theme? */
+/** `retry`: position failed earlier in the session, back for a second try. */
+type SessionItem = PracticeItem & { retry?: boolean };
+
 function hasTheme(themesByKey: Map<string, WeaknessId[]>, item: PracticeItem, id: WeaknessId): boolean {
   return Boolean(item.move && themesByKey.get(positionKey(item.move))?.includes(id));
 }
@@ -158,7 +162,7 @@ function TrainingCenter({ active = true, sessionRequest = null, onOpenGame, onBa
   const [selected, setSelected] = useState<ReviewMove | null>(null);
   // Exercise opened from the queue during a session: the session is paused and resumes on closing.
   const [detour, setDetour] = useState<ReviewMove | null>(null);
-  const [sessionItems, setSessionItems] = useState<PracticeItem[]>([]);
+  const [sessionItems, setSessionItems] = useState<SessionItem[]>([]);
   const [sessionIndex, setSessionIndex] = useState(0);
   // Problem of the day session: its summary is the problem's, not a session's.
   const [sessionDaily, setSessionDaily] = useState(false);
@@ -196,6 +200,8 @@ function TrainingCenter({ active = true, sessionRequest = null, onOpenGame, onBa
     const done = answeredIndex.current === sessionIndex ? 1 : 0;
     const common = { index: sessionIndex + done, offset: sessionOffset, startedAt: sessionStartedAt, id: sessionId, progress: { ...sessionProgress, completed: sessionProgress.completed + done }, seconds };
     if (sessionName) Object.assign(common, { name: sessionName });
+    const retries = retryPlaces(sessionItems);
+    if (retries.length) Object.assign(common, { retries });
     if (workshopKind) { savePausedWorkshop({ ...common, kind: workshopKind, moves: sessionItems.map((item) => item.move as ReviewMove) }); return; }
     // The problem of the day and the repertoire are not in the mistakes queue: they are not resumed.
     if (sessionItems.some((item) => !item.move || item.classification === "puzzle" || item.classification === "endgame" || item.classification === "repertoire")) return;
@@ -347,10 +353,13 @@ function TrainingCenter({ active = true, sessionRequest = null, onOpenGame, onBa
   const pausedItems = useMemo(() => {
     if (!paused) return [];
     const byKey = new Map(latestItems.flatMap((item) => (item.move ? [[positionKey(item.move), item] as const] : [])));
-    return paused.keys.slice(paused.index).flatMap((key) => byKey.get(key) ?? []);
+    return paused.keys.flatMap((key, place): SessionItem[] => {
+      const item = place >= paused.index ? byKey.get(key) : undefined;
+      return item ? [paused.retries?.includes(place) ? { ...item, retry: true } : item] : [];
+    });
   }, [paused, latestItems]);
   /** Opens a session on these exercises: progress at zero, first exercise displayed; `resume` continues an interrupted session. */
-  function beginSession(sessionItems: PracticeItem[], flaw: string | null = null, startedAt = new Date().toISOString(), resume?: Omit<PausedSession, "keys" | "flaw">) {
+  function beginSession(sessionItems: SessionItem[], flaw: string | null = null, startedAt = new Date().toISOString(), resume?: Omit<PausedSession, "keys" | "flaw">) {
     const offset = resume ? (resume.offset ?? 0) + resume.index : 0;
     setSessionItems(sessionItems); setSessionIndex(0); setSessionOffset(offset); setSessionFlaw(flaw);
     setSessionProgress(resume?.progress ?? { attempts: 0, successes: 0, held: 0, completed: offset });
@@ -475,9 +484,9 @@ function TrainingCenter({ active = true, sessionRequest = null, onOpenGame, onBa
   function resumeWorkshop(kind: WorkshopKind) {
     const session = workshops[kind];
     if (!session) return;
-    const { moves, index } = session;
+    const { moves, index, retries } = session;
     const date = new Date().toISOString();
-    beginSession(moves.slice(index).map((move) => ({ ply: move.ply, classification: kind, accepted: false, date, move })), null, date, session);
+    beginSession(moves.slice(index).map((move, place) => ({ ply: move.ply, classification: kind, accepted: false, date, move, retry: retries?.includes(index + place) })), null, date, session);
     setSessionBank(true);
     setWorkshopKind(kind);
   }
@@ -502,6 +511,16 @@ function TrainingCenter({ active = true, sessionRequest = null, onOpenGame, onBa
     setSessionProgress(next);
     persistSession("abandoned", next.completed + 1, next);
   }
+  /** A failed position comes back a few exercises later; the counter's total follows. */
+  const bringBack = () => setSessionItems((current) => withRetry(current, sessionIndex));
+  /** The second try counts as an exercise done, not in the score. */
+  function recordRetry() {
+    lastAnswerAt.current = Date.now();
+    answeredIndex.current = sessionIndex;
+    // New reference: the interrupted session is saved with this exercise done.
+    setSessionProgress({ ...sessionProgress });
+    persistSession("abandoned", sessionProgress.completed + 1);
+  }
   function quitSession() {
     setDetour(null);
     // Leaving after answering the last exercise ends the session: there is nothing left to resume.
@@ -519,7 +538,8 @@ function TrainingCenter({ active = true, sessionRequest = null, onOpenGame, onBa
       : L("Mes erreurs", "My mistakes");
     return {
       title: sessionDaily ? L("Problème du jour", "Problem of the day") : sessionName ?? sessionFlaw ?? family,
-      subtitle: puzzle ? `${L("Classement", "Rating")} ${puzzle.rating}`
+      subtitle: sessionItems[sessionIndex]?.retry ? L("Deuxième essai", "Second try")
+        : puzzle ? `${L("Classement", "Rating")} ${puzzle.rating}`
         : endgame ? `${L("Objectif : ", "Goal: ")}${ENDGAME_GOAL_LABELS[endgame.goal].toLowerCase()}`
         : undefined,
     };
@@ -781,6 +801,9 @@ function TrainingCenter({ active = true, sessionRequest = null, onOpenGame, onBa
           finishesSession={lastOfSession}
           onClose={detour ? () => setDetour(null) : sessionActive ? closeSessionExercise : () => { setSelected(null); refresh(); }}
           onAttemptRecorded={sessionActive && !detour ? recordAnswer : undefined}
+          onFailed={sessionActive && !detour ? bringBack : undefined}
+          retry={sessionActive && !detour && sessionItems[sessionIndex]?.retry === true}
+          onRetried={sessionActive && !detour ? recordRetry : undefined}
           renderInspectorContent={renderInspector}
         />
         : <section className="exercise-panel exercise-panel-workspace training-home review-layout highlights-mode" aria-label={inspectorTab === "traps" ? L("Pièges", "Traps") : inspectorTab === "openings" ? L("Ouvertures", "Openings") : fromGames ? L("Mon jeu", "My game") : L("Ateliers", "Workshops")}>
