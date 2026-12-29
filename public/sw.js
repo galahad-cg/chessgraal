@@ -81,7 +81,8 @@ self.addEventListener("fetch", (event) => {
             return response;
           })
           .catch(() => cached || Response.error());
-        return cached || network;
+        // The manifest comes from the network first: a stale copy would hide a new icon from the installed app until the next launch.
+        return url.pathname === "/manifest.webmanifest" ? network : cached || network;
       }),
     ),
   );
