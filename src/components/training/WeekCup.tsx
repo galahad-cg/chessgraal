@@ -1,7 +1,7 @@
 import { useId, type CSSProperties, type ReactNode } from "react";
 import type { MedalId } from "../../lib/themeRatings";
 import Gem from "./Gem";
-import { PIECE_OUTLINES } from "../../lib/boardPieces";
+import { PIECE_OUTLINES, pieceTransform } from "../../lib/boardPieces";
 import { dayKey, weekDays } from "../../lib/dailyGoal";
 import { hash } from "../../lib/puzzleModes";
 
@@ -34,9 +34,8 @@ type Drawing = {
 };
 
 const SCROLLS = { d: "M17 27C6 20 1 31 7 38C11 43 17 44 23 45M12 31C10 30 8.5 32 10 34M63 27C74 20 79 31 73 38C69 43 63 44 57 45M68 31C70 30 71.5 32 70 34", width: 2.6 };
-/** Lines engraved under the rim, under the piece and on the foot. */
+/** Line engraved under the rim. None under the piece: the bowl is too narrow there. */
 const RIM_LINE = "M17 27.5C26 31 54 31 63 27.5";
-const BOWL_LINES = RIM_LINE + "M28 49C35 53 45 53 52 49";
 /** Reflection on the plastic bowl. */
 const SHINE = "M22.5 29C23.5 35 25.5 40 28.8 44M32 47.6L32.3 47.9";
 /** Grain of the wooden cup, down the bowl and along its foot. */
@@ -85,12 +84,12 @@ const SPARKS = ["M7 9Q7 14 12 14Q7 14 7 19Q7 14 2 14Q7 14 7 9Z", "M74 12Q74 16 7
 const OPENING = { cx: 40, cy: 21.4, rx: 20.4, ry: 3.5 };
 /** Where the stone sits, the same on the two cups that have one. */
 const SETTING = { x: 40, y: 60, size: 2.4 };
-const STEPS_LINES = <path className="cup-engraving" d={BOWL_LINES + "M27 69.5H53M21.5 74H58.5"} />;
+const STEPS_LINES = <path className="cup-engraving" d={RIM_LINE + "M27 69.5H53M21.5 74H58.5"} />;
 
 /**
  * One cup, richer at each step: it keeps what the one before had, or a grander version of it, and adds to it.
  * Plastic: bare and shiny, on a stub of a foot. Wood: a short stem, its grain, a piece engraved. Bronze: satin, a tall stem, small handles. Silver: polished, large handles, engraved lines, a knop.
- * Gold: scrolls, one more line, a plinth. Platinum: brushed, an emerald on the knop, a second step under the plinth. Diamond: cut in facets, a ruby, sparkles.
+ * Gold: scrolls, a plinth. Platinum: brushed, an emerald on the knop, a second step under the plinth. Diamond: cut in facets, a ruby, sparkles.
  * One stone at most, rarer each time: more of them compete with the piece. The piece engraved goes up too, from the pawn to the king.
  */
 const CUPS: Record<MedalId, Drawing> = {
@@ -98,7 +97,7 @@ const CUPS: Record<MedalId, Drawing> = {
   wood: { light: WOOD, piece: "P", body: SHORT, drop: 5.5 },
   bronze: { light: BRONZE, piece: "N", body: TALL, handles: RINGS },
   silver: { light: POLISHED, piece: "B", body: KNOPPED, handles: HANDLES, front: <path className="cup-engraving" d={RIM_LINE + "M25 74.5H55"} /> },
-  gold: { light: POLISHED, piece: "R", body: PLINTH, handles: SCROLLS, front: <path className="cup-engraving" d={BOWL_LINES + "M24 73.5H56"} /> },
+  gold: { light: POLISHED, piece: "R", body: PLINTH, handles: SCROLLS, front: <path className="cup-engraving" d={RIM_LINE + "M24 73.5H56"} /> },
   platinum: {
     light: BRUSHED,
     piece: "Q",
@@ -181,7 +180,8 @@ export default function WeekCup({ cup, won, shadow = false, engraved = false, mo
         <clipPath id={`${clip}-lip`}><path d={ABOVE_LIP} /></clipPath>
         <g clipPath={`url(#${clip}-lip)`}><Candies monday={monday ?? weekDays([])[0].date} /></g>
       </>}
-      {engraved && piece && <path className="metal-dark" d={PIECE_OUTLINES[piece]} transform="translate(31 31.5) scale(.56)" />}
+      {/* The board's proportions; the pawn, shorter, is raised to the middle of the bowl. */}
+      {engraved && piece && <path className="metal-dark" d={PIECE_OUTLINES[piece]} transform={`translate(30.4 ${piece === "P" ? 29.25 : 30.85}) scale(.6) ${pieceTransform(piece)}`} />}
     </> : shadow ? <g className="cup-shadow">
       {handles && <path className="cup-shadow-handle" d={handles.d} strokeWidth={handles.width + 3} />}
       <path d={body} />
