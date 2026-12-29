@@ -76,7 +76,14 @@ export const KNIGHT_SQUASH = KING_HEIGHT / (CYBER_BOTTOM - (CYBER_TOP.K - 1.3));
 /** Common horizontal scale (all bases have the same width): the pawn, smaller, follows its height. */
 const SHARED_WIDTH = 1;
 const CYBER_STRETCH = 1.1;
-function renderCyberPiece(kind: string, color: "w" | "b", view = CYBER_VIEW, stretch = CYBER_STRETCH) {
+/** Places the drawing of a piece in its 32 × 32 square: its height, its width and the common baseline. Whatever draws a piece at the board's proportions takes it too. */
+export function pieceTransform(kind: string): string {
+  // 1.3 outline on both sides. Every piece stands on the same baseline, that of a king centred in the square.
+  const top = CYBER_TOP[kind === "P" ? "P" : "K"] - 1.3;
+  const scale = (kind === "P" ? PAWN_HEIGHT : KING_HEIGHT) / (CYBER_BOTTOM - top);
+  return `translate(16 ${16 + KING_HEIGHT / 2}) scale(${kind === "P" ? scale * CYBER_STRETCH : SHARED_WIDTH} ${scale}) translate(-16 ${-CYBER_BOTTOM})`;
+}
+function renderCyberPiece(kind: string, color: "w" | "b", view = CYBER_VIEW) {
   const shape = CYBER_SHAPES[kind];
   const isWhite = color === "w";
   const pal = CYBER_PALETTE[color];
@@ -86,13 +93,10 @@ function renderCyberPiece(kind: string, color: "w" | "b", view = CYBER_VIEW, str
   const accent = c("rim");
   const outline = PIECE_OUTLINES[kind];
   const detail = c("detail");
-  // 1.3 outline on both sides. Every piece stands on the same baseline, that of a king centred in the square.
-  const top = CYBER_TOP[kind === "P" ? "P" : "K"] - 1.3;
-  const scale = (kind === "P" ? PAWN_HEIGHT : KING_HEIGHT) / (CYBER_BOTTOM - top);
 
   return (props?: { svgStyle?: React.CSSProperties }) => (
     <svg xmlns="http://www.w3.org/2000/svg" viewBox={view} width="100%" height="100%" style={props?.svgStyle} aria-hidden="true" strokeLinecap="round" strokeLinejoin="round">
-      <g transform={`translate(16 ${16 + KING_HEIGHT / 2}) scale(${kind === "P" ? scale * stretch : SHARED_WIDTH} ${scale}) translate(-16 ${-CYBER_BOTTOM})`}>
+      <g transform={pieceTransform(kind)}>
       {/* Dark outer outline + light thread: the piece stays readable on light and dark squares alike */}
       <path d={outline} fill="none" style={{ stroke: outlineColor, strokeWidth: "var(--pc-outline-w, 2.6)" }} />
       <path d={outline} style={{ fill: c("fill") }} />

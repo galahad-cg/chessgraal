@@ -1,7 +1,7 @@
 import { useId, type CSSProperties, type ReactNode } from "react";
 import type { MedalId } from "../../lib/themeRatings";
 import Gem from "./Gem";
-import { PIECE_OUTLINES } from "../../lib/boardPieces";
+import { PIECE_OUTLINES, pieceTransform } from "../../lib/boardPieces";
 import { dayKey, weekDays } from "../../lib/dailyGoal";
 import { hash } from "../../lib/puzzleModes";
 
@@ -181,7 +181,8 @@ export default function WeekCup({ cup, won, shadow = false, engraved = false, mo
         <clipPath id={`${clip}-lip`}><path d={ABOVE_LIP} /></clipPath>
         <g clipPath={`url(#${clip}-lip)`}><Candies monday={monday ?? weekDays([])[0].date} /></g>
       </>}
-      {engraved && piece && <path className="metal-dark" d={PIECE_OUTLINES[piece]} transform="translate(31 31.5) scale(.56)" />}
+      {/* The board's proportions; the pawn, shorter, is raised to the middle of the bowl. */}
+      {engraved && piece && <path className="metal-dark" d={PIECE_OUTLINES[piece]} transform={`translate(30.4 ${piece === "P" ? 29.25 : 30.85}) scale(.6) ${pieceTransform(piece)}`} />}
     </> : shadow ? <g className="cup-shadow">
       {handles && <path className="cup-shadow-handle" d={handles.d} strokeWidth={handles.width + 3} />}
       <path d={body} />
