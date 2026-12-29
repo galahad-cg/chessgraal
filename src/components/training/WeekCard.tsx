@@ -43,9 +43,11 @@ export function StreakHeading({ week, dayPositions }: { week: WeekDay[]; dayPosi
   </div>;
 }
 
-/** The cups of the past weeks, standing on a shelf; nothing before the first one is won. */
-export function CupShelf({ weeks }: { weeks: PastWeek[] }) {
-  if (!weeks.some((week) => cupFor(week.days))) return null;
+/** The cups of the past weeks, standing on a shelf that starts at the first one won: no empty week before it. */
+export function CupShelf({ weeks: past }: { weeks: PastWeek[] }) {
+  const first = past.findIndex((week) => cupFor(week.days));
+  if (first < 0) return null;
+  const weeks = past.slice(first);
   const monday = new Intl.DateTimeFormat(locale(), { day: "numeric", month: "long" });
   return <div className="week-shelf">
     <ol aria-labelledby="week-shelf-label">
@@ -55,7 +57,7 @@ export function CupShelf({ weeks }: { weeks: PastWeek[] }) {
         return <li key={dayKey(week.monday)} title={label}><WeekCup cup={cup ?? "plastic"} won={cup !== null} /><span className="sr-only">{label}</span></li>;
       })}
     </ol>
-    <p id="week-shelf-label">{L(`${weeks.length} dernières semaines`, `Last ${weeks.length} weeks`)}</p>
+    <p id="week-shelf-label">{weeks.length === 1 ? L("Semaine dernière", "Last week") : L(`${weeks.length} dernières semaines`, `Last ${weeks.length} weeks`)}</p>
   </div>;
 }
 
