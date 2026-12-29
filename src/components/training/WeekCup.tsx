@@ -85,27 +85,29 @@ const CROWN_SHADE = "M40 3L51 13L62 7L60 21H40Z";
 const CROWN = "M20 21L18 7L29 13L40 3L51 13L62 7L60 21Z";
 /** Sparkles around the last cup, clockwise from the top left. */
 const SPARKS = ["M7 9Q7 14 12 14Q7 14 7 19Q7 14 2 14Q7 14 7 9Z", "M74 12Q74 16 78 16Q74 16 74 20Q74 16 70 16Q74 16 74 12Z", "M70 57.5Q70 62 74.5 62Q70 62 70 66.5Q70 62 65.5 62Q70 62 70 57.5Z", "M11 56.5Q11 60 14.5 60Q11 60 11 63.5Q11 60 7.5 60Q11 60 11 56.5Z"];
+/** Where the stone sits, the same on the three cups that have one. */
+const SETTING = { x: 40, y: 60, size: 3.1 };
 const PLINTH_LINES = <path className="cup-engraving" d={BOWL_LINES + "M24 73.5H56"} />;
 
 /**
  * One cup, richer at each step: it keeps what the one before had, or a grander version of it, and adds to it.
  * Plastic: bare and shiny, on a stub of a foot. Wood: a short stem, its grain, a piece engraved. Bronze: satin, a tall stem, small handles. Silver: polished, large handles, engraved lines, a knop.
- * Gold: scrolls, one more line, a ruby, a plinth. Platinum: brushed, a crown and its sapphire. Diamond: cut in facets, a ruby on the crown, a second step under the plinth, sparkles.
- * One stone at most: more of them compete with the piece. The piece engraved goes up too, from the pawn to the king.
+ * Gold: scrolls, one more line, a sapphire on the knop, a plinth. Platinum: brushed, a crown, an emerald. Diamond: cut in facets, a ruby, a second step under the plinth, sparkles.
+ * One stone at most, rarer each time: more of them compete with the piece. The piece engraved goes up too, from the pawn to the king.
  */
 const CUPS: Record<MedalId, Drawing> = {
   plastic: { light: PLASTIC, body: STUB, drop: 19 },
   wood: { light: WOOD, piece: "P", body: SHORT, drop: 5.5 },
   bronze: { light: BRONZE, piece: "N", body: TALL, handles: RINGS },
   silver: { light: POLISHED, piece: "B", body: KNOPPED, handles: HANDLES, front: <path className="cup-engraving" d={RIM_LINE + "M25 74.5H55"} /> },
-  gold: { light: POLISHED, piece: "R", body: PLINTH, handles: SCROLLS, front: <>{PLINTH_LINES}<Gem stone="ruby" x={40} y={60} size={3.1} /></> },
+  gold: { light: POLISHED, piece: "R", body: PLINTH, handles: SCROLLS, front: <>{PLINTH_LINES}<Gem stone="sapphire" {...SETTING} /></> },
   platinum: {
     light: BRUSHED,
     piece: "Q",
     body: PLINTH,
     handles: SCROLLS,
     crown: CROWN,
-    front: <>{PLINTH_LINES}<Gem stone="sapphire" x={40} y={10.9} size={2.9} /></>,
+    front: <>{PLINTH_LINES}<Gem stone="emerald" {...SETTING} /></>,
   },
   diamond: {
     light: CUT,
@@ -113,7 +115,7 @@ const CUPS: Record<MedalId, Drawing> = {
     body: STEPS,
     handles: SCROLLS,
     crown: CROWN,
-    front: <><path className="cup-engraving" d={BOWL_LINES + "M27 69.5H53M21.5 74H58.5"} /><Gem stone="ruby" x={40} y={10.9} size={2.9} />
+    front: <><path className="cup-engraving" d={BOWL_LINES + "M27 69.5H53M21.5 74H58.5"} /><Gem stone="ruby" {...SETTING} />
       {SPARKS.map((d, i) => <path key={d} className="cup-spark" style={{ "--i": i } as CSSProperties} d={d} />)}</>,
   },
 };
