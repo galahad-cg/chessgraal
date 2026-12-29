@@ -71,6 +71,17 @@ describe("classement", () => {
     expect(isCleanSolve(miss)).toBe(false);
   });
 
+  it("a single hint costs half a failure, two hints or the solution cost a whole one, in the general rating and the theme's", () => {
+    const info = { id: "abc", rating: 1200, theme: "fork" as const, setupUci: "e2e4" };
+    const after = (outcome: typeof ok | typeof miss) => { const state = recordPuzzleResult(emptyPuzzleState(), info, outcome, NOW); return [state.rating, state.themes.fork?.rating]; };
+    expect(after(miss)).toEqual([1180, 1180]);
+    expect(after({ ...ok, hints: 2 })).toEqual([1190, 1190]);
+    expect(after({ ...ok, hints: 3 })).toEqual([1180, 1180]);
+    expect(after({ ...miss, hints: 2 })).toEqual([1180, 1180]);
+    expect(after({ ...ok, hints: 2, solutionShown: true })).toEqual([1180, 1180]);
+    expect(after(ok)).toEqual([1220, 1220]);
+  });
+
   it("enregistre le résultat, planifie la révision et garde un journal borné", () => {
     const info = { id: "abc", rating: 1500, theme: "fork" as const, setupUci: "e2e4" };
     let state = recordPuzzleResult(emptyPuzzleState(), info, miss, NOW);

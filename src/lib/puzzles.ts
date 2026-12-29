@@ -5,7 +5,7 @@
  * The rating is a simple Elo on the Lichess puzzle scale: a personal landmark, not a game rating.
  */
 import { Chess } from "chess.js";
-import { HABIT_SHARE, scheduleNext, isDue, type AdaptiveEntry, type AttemptOutcome, type Difficulty } from "./adaptive";
+import { ASSISTED_HINT_LEVEL, HABIT_SHARE, scheduleNext, isDue, type AdaptiveEntry, type AttemptOutcome, type Difficulty } from "./adaptive";
 import type { TacticThemeId } from "./tacticThemes";
 import { longestMate, longestTactic, medalAfter, parseThemeRatings, type MedalId, type ThemeRatings } from "./themeRatings";
 import type { ReviewMove } from "./types";
@@ -117,35 +117,44 @@ function kFactor(played: number): number {
   return played < 20 ? 40 : played < 60 ? 28 : 20;
 }
 
-/** Solved on the first try, with no solution or advanced hint: only this result raises the rating. */
+/** Solved on the first try, with neither solution nor hint on screen: only this result raises the rating. */
 export function isCleanSolve(outcome: AttemptOutcome): boolean {
-  return outcome.ok && !outcome.solutionShown && outcome.hints < 2;
+  return outcome.ok && !outcome.solutionShown && outcome.hints < ASSISTED_HINT_LEVEL;
 }
 
-/** New rating value after a puzzle (Elo: score 1 if solved cleanly, 0 otherwise). */
-export function nextRating(rating: number, puzzleRating: number, success: boolean, played: number): number {
+/** Part of a failure's loss taken from the rating when the puzzle is solved with a single hint. */
+const ONE_HINT_LOSS = 0.5;
+
+/** Solved on the first try with the first hint only, which goes straight to `ASSISTED_HINT_LEVEL`. */
+function lossShare(outcome: AttemptOutcome): number {
+  return outcome.ok && !outcome.solutionShown && outcome.hints === ASSISTED_HINT_LEVEL ? ONE_HINT_LOSS : 1;
+}
+
+/** New rating value after a puzzle (Elo: score 1 if solved cleanly, 0 otherwise). `share`: part of the change that is kept. */
+export function nextRating(rating: number, puzzleRating: number, success: boolean, played: number, share = 1): number {
   const expected = 1 / (1 + 10 ** ((puzzleRating - rating) / 400));
-  return Math.max(400, Math.round(rating + kFactor(played) * ((success ? 1 : 0) - expected)));
+  return Math.max(400, Math.round(rating + share * kFactor(played) * ((success ? 1 : 0) - expected)));
 }
 
 /** The theme's own Elo after a puzzle, on the same scale and with the same formula as the general one. */
-function rateTheme(themes: ThemeRatings, theme: TacticThemeId, puzzleRating: number, ok: boolean): ThemeRatings {
+function rateTheme(themes: ThemeRatings, theme: TacticThemeId, puzzleRating: number, ok: boolean, share = 1): ThemeRatings {
   const before = themes[theme] ?? { rating: PUZZLE_START_RATING, played: 0, medal: null };
-  const rating = nextRating(before.rating, puzzleRating, ok, before.played);
+  const rating = nextRating(before.rating, puzzleRating, ok, before.played, share);
   const played = before.played + 1;
   return { ...themes, [theme]: { rating, played, medal: medalAfter(before.medal, rating, played) } };
 }
 
 export function recordPuzzleResult(state: PuzzleState, puzzle: PuzzleInfo, outcome: AttemptOutcome, now: number = Date.now()): PuzzleState {
   const ok = isCleanSolve(outcome);
-  const rating = nextRating(state.rating, puzzle.rating, ok, state.log.length);
+  const share = lossShare(outcome);
+  const rating = nextRating(state.rating, puzzle.rating, ok, state.log.length, share);
   const entries = { ...state.entries, [puzzle.id]: scheduleNext(state.entries[puzzle.id] ?? null, outcome, now) };
   const ids = Object.keys(entries);
   if (ids.length > MAX_ENTRIES) {
     ids.sort((a, b) => Date.parse(entries[a].lastAt) - Date.parse(entries[b].lastAt)).slice(0, ids.length - MAX_ENTRIES).forEach((id) => delete entries[id]);
   }
   const entry: PuzzleLogEntry = { id: puzzle.id, theme: puzzle.theme, puzzleRating: puzzle.rating, ok, ratingAfter: rating, at: new Date(now).toISOString() };
-  return { version: 1, rating, entries, log: [entry, ...state.log].slice(0, MAX_LOG), themes: rateTheme(state.themes, puzzle.theme, puzzle.rating, ok) };
+  return { version: 1, rating, entries, log: [entry, ...state.log].slice(0, MAX_LOG), themes: rateTheme(state.themes, puzzle.theme, puzzle.rating, ok, share) };
 }
 
 /** Puzzles already worked on whose review is due (failed ones first). */
