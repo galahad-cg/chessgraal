@@ -176,8 +176,8 @@ export function CoachCyberAvatar({ white = false }: { white?: boolean }) {
   const colors = BOARD_KNIGHT.colors[side];
   // Same --pc-* variables as the board pieces: the knight follows the colour theme, falling back on the original steel.
   const c = (name: keyof typeof colors) => `var(--pc-${side}-${name}, ${colors[name]})`;
-  // The light lines would get lost on the white knight: its lips take the colour of the eye (05-coach-galahad.css).
-  const lips = white ? undefined : { stroke: c("detail") };
+  // The closed mouth is a light line like the brow and the nostril, on both knights.
+  const lips = { stroke: c("detail") };
   return (
     <RobotFrame>{() => (<>
       <path d={shape.body} style={{ stroke: "var(--pc-outline, #0a1018)", strokeWidth: "var(--pc-outline-w, 2.6)" }} />

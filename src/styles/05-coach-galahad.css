@@ -50,8 +50,6 @@
 /* The eye and the open mouth share one hairline, the same thickness at every avatar size. */
 .coach-avatar[data-robot] :is(.coach-iris, .coach-mouth-inside) { stroke-width: .4px; stroke-linejoin: round; paint-order: normal; vector-effect: non-scaling-stroke; }
 .coach-avatar[data-robot] :is(.coach-iris, .coach-mouth-inside) { stroke: color-mix(in srgb, var(--iris) 40%, #000); }
-/* White knight: the closed lips take the colour of the eye, darkened (on the black one, they are light lines). */
-.coach-avatar[data-white] :is(.coach-lips, .coach-smile) { stroke: color-mix(in srgb, var(--iris) 66%, #000); }
 /* Closed or open, never both: two outlines would add up. While he speaks, the mouth keeps a sliver open. */
 .coach-avatar:not([data-talking]) .coach-mouth, .coach-avatar[data-talking] .coach-lips { display: none; }
 .coach-talk { transform: translateY(var(--talk-lift, 0)) rotate(var(--talk-tilt, 0deg)); transform-box: view-box; transform-origin: 50% 100%; }
