@@ -2,6 +2,7 @@
 // (public/tab-sienne.svg for the icons a computer shows: the knight alone, no tile, as in the browser tab).
 // To rerun if the favicon changes: node scripts/make-icons.mjs (Playwright's Chromium required).
 import { chromium } from "playwright";
+import { createHash } from "node:crypto";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 
 // Full-bleed background (the tile’s colour, no rounded frame or hairline): the launcher or the OS mask cuts the shape, so a frame drawn in the icon would show up inside it.
@@ -55,3 +56,14 @@ for (const size of [192, 512]) {
   await writeFile(`public/icons/app-${size}.png`, await page.screenshot({ type: "png", omitBackground: true }));
 }
 await browser.close();
+
+// An installed app only takes a new icon when its address changes in the manifest (Chrome never downloads a known address again):
+// each address carries a fingerprint of its image. src/__tests__/manifestIcons.test.ts checks it.
+const manifestFile = "public/manifest.webmanifest";
+let manifest = await readFile(manifestFile, "utf8");
+for (const { src } of JSON.parse(manifest).icons) {
+  const [path] = src.split("?");
+  const fingerprint = createHash("sha256").update(await readFile(`public${path}`)).digest("hex").slice(0, 8);
+  manifest = manifest.replace(`"${src}"`, `"${path}?v=${fingerprint}"`);
+}
+await writeFile(manifestFile, manifest);
