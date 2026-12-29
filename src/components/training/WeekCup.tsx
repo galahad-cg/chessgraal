@@ -18,10 +18,14 @@ const STEPS = onFoot(`${KNOP}C36 65 33.5 66.6 29.5 67.2C27.8 67.5 27 68.3 27 69.
 const RINGS = { d: "M18 28C8 25 8 40 21 40M62 28C72 25 72 40 59 40", width: 3 };
 const HANDLES = { d: "M18 28C5 24 5 45 23 44M62 28C75 24 75 45 57 44", width: 3 };
 
-/** The queen of the board has thin points that vanish once engraved: here five points each with its ball, a collar and a narrow waist. */
+/** The queen and the king of the board lose their thin points and their inner lines once engraved: here both stand on the same collar, narrow waist and base, under a crown that reads by its outline. */
+const ROYAL_BODY = "M9.4 18H22.6V20H9.4ZM12 20H20C20.3 22.4 21.6 24.2 23.6 25.4H8.4C10.4 24.2 11.7 22.4 12 20ZM6.5 29.5L6.8 26.9C6.9 26 7.9 25.4 9 25.2H23C24.1 25.4 25.1 26 25.2 26.9L25.5 29.5Z";
+/** Five points, each with its ball. */
 const QUEEN = [[4.8, 8], [10.2, 5], [16, 3.8], [21.8, 5], [27.2, 8]].map(([x, y]) => `M${x - 2} ${y}a2 2 0 0 1 4 0a2 2 0 0 1 -4 0Z`).join("")
-  + "M4.8 8L10.2 13.5V5L14 12.5L16 3.8L18 12.5L21.8 5V13.5L27.2 8L22.6 18H9.4ZM9.4 18H22.6V20H9.4ZM12 20H20C20.3 22.4 21.6 24.2 23.6 25.4H8.4C10.4 24.2 11.7 22.4 12 20ZM6.5 29.5L6.8 26.9C6.9 26 7.9 25.4 9 25.2H23C24.1 25.4 25.1 26 25.2 26.9L25.5 29.5Z";
-const ENGRAVED: typeof PIECE_OUTLINES = { ...PIECE_OUTLINES, Q: QUEEN };
+  + "M4.8 8L10.2 13.5V5L14 12.5L16 3.8L18 12.5L21.8 5V13.5L27.2 8L22.6 18H9.4Z" + ROYAL_BODY;
+/** A cross over a flared crown with a domed top. */
+const KING = "M14.6 1.4H17.4V3.6H20.2V6.2H17.4V8.2C20.4 8.4 22.6 9.2 23.4 10.6H25.6V12.6H24.8L22 18H10L7.2 12.6H6.4V10.6H8.6C9.4 9.2 11.6 8.4 14.6 8.2V6.2H11.8V3.6H14.6Z" + ROYAL_BODY;
+const ENGRAVED: typeof PIECE_OUTLINES = { ...PIECE_OUTLINES, Q: QUEEN, K: KING };
 
 type Drawing = {
   /** Piece engraved on the bowl, in the order of their value; none on the first cup. */
