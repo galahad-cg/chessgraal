@@ -5,6 +5,8 @@ description: Propagate Galahad's appearance (avatar: knight, colours per theme, 
 
 Source of truth: the **avatar** (`CoachCyberAvatar` in `src/components/training/ExerciseFeedback.tsx`, the `BOARD_KNIGHT` path of `src/lib/boardPieces.tsx`, the theme `--pc-*` variables, the `.coach-avatar` overrides of `05-coach-galahad.css` / `08-polish-overrides.css`). Everything else depends on it and must resemble it: silhouette, theme colours, outline, rim, highlight, shadow, eye.
 
+The Excalibur knight and Galahad are always the same knight: same drawing, same proportions (`KNIGHT_SQUASH`), same body colours, centred on x = 16, in the avatar, the board and every icon. Only the animations, the eye's colours and the mouth belong to Galahad. A change to one is made to both; `appFavicon.test.ts` fails when an icon keeps an old path.
+
 Core rule: a knight's colour or outline is **never** adjusted only on `.coach-avatar`. It goes into the theme's `--pc-*` variables (`01-base-themes.css`, 5 themes: tokyo, sienne, clair, broceliande, broceliande-clair), otherwise the avatar diverges from the board pieces. Only the board, the ring, the crown and the avatar's shadow remain specific to `.coach-avatar`.
 
 ## Dependencies to resynchronise (all of them, on every change)
