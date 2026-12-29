@@ -1,7 +1,7 @@
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { appFaviconHref } from "../lib/appFavicon";
-import { BOARD_KNIGHT, KNIGHT_EYE, KNIGHT_LIPS } from "../lib/boardPieces";
+import { BOARD_KNIGHT, KNIGHT_EYE, KNIGHT_LIPS, KNIGHT_LIPS_WIDTH } from "../lib/boardPieces";
 import { APP_THEME_OPTIONS } from "../lib/reviewSettings";
 
 describe("appFaviconHref", () => {
@@ -23,6 +23,8 @@ describe("appFaviconHref", () => {
     for (const file of icons) {
       const svg = readFileSync(`public/${file}`, "utf8");
       for (const path of [BOARD_KNIGHT.shape.body, BOARD_KNIGHT.shape.shade, BOARD_KNIGHT.shape.shine, KNIGHT_EYE, KNIGHT_LIPS]) expect(svg.includes(path), `${file} : ${path.slice(0, 30)}`).toBe(true);
+      const lips = svg.split("\n").find((line) => line.includes(KNIGHT_LIPS)) ?? "";
+      expect(Number(lips.match(/stroke-width="([\d.]+)"/)?.[1]), `${file} : épaisseur de la bouche`).toBe(KNIGHT_LIPS_WIDTH);
     }
     const status = readFileSync("android/app/src/main/res/drawable/ic_stat_galahad.xml", "utf8");
     const [head] = BOARD_KNIGHT.shape.body.split("M6.5 29.5");

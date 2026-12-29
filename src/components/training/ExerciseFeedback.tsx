@@ -10,7 +10,7 @@ import { glossarySegments, type GlossaryEntry } from "../../lib/glossary";
 import { frenchSan } from "../../lib/reviewFormat";
 import { isTypingTarget } from "../../lib/keyboard";
 import { L } from "../../lib/hints/core";
-import { BOARD_KNIGHT, KNIGHT_EYE, KNIGHT_LIPS, KNIGHT_MARKS, KNIGHT_SQUASH } from "../../lib/boardPieces";
+import { BOARD_KNIGHT, KNIGHT_EYE, KNIGHT_LIPS, KNIGHT_LIPS_WIDTH, KNIGHT_MARKS, KNIGHT_SQUASH } from "../../lib/boardPieces";
 import { plainCoachText } from "../../lib/coachText";
 import { speak, speakAfter, stopSpeaking, voiceLevel, voiceNamesMove } from "../../lib/speech";
 
@@ -207,9 +207,9 @@ export function CoachCyberAvatar({ white = false }: { white?: boolean }) {
           <path className="coach-tongue" d="M-3.65 1.05C-3 .7 -1.6 .6 -.75 .95C-1.2 1.4 -1.8 1.58 -2.5 1.55C-3 1.53 -3.4 1.35 -3.65 1.05Z" />
         </g>
         {/* Pleased, or mate delivered: the smile takes the place of the closed lips (displayed by the CSS only in those states). */}
-        <path className="coach-smile" style={lips} strokeWidth=".4" d="M-3.7 .05Q-2.1 .65 -.9 -.4" />
+        <path className="coach-smile" style={lips} strokeWidth={KNIGHT_LIPS_WIDTH} d="M-3.7 .05Q-2.1 .65 -.9 -.4" />
       </g>
-      <path className="coach-lips" d={KNIGHT_LIPS} style={lips} strokeWidth=".4" />
+      <path className="coach-lips" d={KNIGHT_LIPS} style={lips} strokeWidth={KNIGHT_LIPS_WIDTH} />
     </>)}</RobotFrame>
   );
 }

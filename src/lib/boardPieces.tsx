@@ -28,6 +28,8 @@ export const KNIGHT_EYE = "M11.72 12.6L13.63 9.9 18.09 10.6 17.14 12.3 13.53 12.
 export const KNIGHT_MARKS = "M9.8 23.1H22.2M8.3 14.7l.7-.6M16.85 10.4L20.66 8.8";
 /** Its closed mouth, a fine slit in the muzzle (a horse has no chin). Apart from the marks: Galahad's mouth moves. */
 export const KNIGHT_LIPS = "M7.35 16.7Q8.88 16.5 10.11 15.7";
+/** Thickness of the closed mouth, finer than the marks: the same on the board, on Galahad and in the icons. */
+export const KNIGHT_LIPS_WIDTH = 0.4;
 /** Light and shadow of the base, common to the six pieces. */
 const BASE_SHADE = "M20.6 25.2H23C24.1 25.4 25.1 26 25.2 26.9L25.5 29.5H19.8C20.6 28.2 20.8 26.6 20.6 25.2Z";
 const BASE_SHINE = "M8.8 26.3C8 26.6 7.8 27.4 7.7 28.6H8.6C8.6 27.6 8.8 26.9 9.6 26.3Z";
@@ -44,7 +46,7 @@ const CYBER_SHAPES: Record<string, PieceShape> = {
   // The crown stays within the width of the base, like every other piece.
   Q: { body: `M9.4 18L7.6 9.2A1.25 1.25 0 1 1 8.9 8.9L11.4 13L11.4 6.3A1.25 1.25 0 1 1 12.6 6.3L14.6 12.2L15.4 4.9A1.25 1.25 0 1 1 16.6 4.9L17.4 12.2L19.4 6.3A1.25 1.25 0 1 1 20.6 6.3L20.6 13L23.1 8.9A1.25 1.25 0 1 1 24.4 9.2L22.6 18${ROYAL_BODY}`, details: "M9.6 18.1H22.4", shine: `M9.6 11.4L10.9 14C10.7 15 10.8 16 11.2 17H10.2Z${ROYAL_SHINE}`, shade: `M20.6 13L23.1 8.9L24.4 9.2L22.6 18H18.6C19.8 15.8 20.4 14.6 20.6 13Z${ROYAL_SHADE}`, extra: "crown" },
   K: { body: `M14.6 1.4H17.4V3.6H20.2V6.2H17.4V8.2C20.4 8.4 22.6 9.2 23.4 10.6H25.6V12.6H24.8L22 18${ROYAL_BODY}L7.2 12.6H6.4V10.6H8.6C9.4 9.2 11.6 8.4 14.6 8.2V6.2H11.8V3.6H14.6Z`, details: "M9.6 18.1H22.4M8 12.4H24", shine: `M9.4 14.4L10.9 17.2H12C11.2 16.2 10.9 15.3 10.7 14.5ZM13.6 9.2C11.6 9.5 10.4 10 9.8 10.8H11.2C11.8 10.2 12.6 9.7 13.6 9.2Z${ROYAL_SHINE}`, shade: `M16.6 1.4H17.4V3.6H20.2V6.2H17.4V8.2H16.6ZM17.4 8.2C20.4 8.4 22.6 9.2 23.4 10.6H25.6V12.6H24.8L22 18H18.4C20.4 14.4 20.4 10.6 17.4 8.2ZM8 12.6H24L23.4 13.7C18.6 14.4 13.4 14.4 8.5 13.6Z${ROYAL_SHADE}` },
-  N: { body: "M10 23C11.54 19.6 15.34 18.4 15.71 14.8C14.39 15.9 12.87 16.3 11.54 17.2C10.49 17.9 9.45 18.7 8.3 18.4C6.97 18 6.4 16.9 6.5 15.5C6.5 14.3 8.3 13.6 9.06 12.4C9.82 10.6 10.59 8.2 12.48 6.8L12.67 3.4 15.34 5.6C21.04 5.4 24.84 10.2 24.64 16.4C24.55 19 24.07 21.2 22.2 23H23.6V25.4H8.4V23Z", details: `${KNIGHT_MARKS}${KNIGHT_LIPS}`, shine: "M12.48 6.8C10.59 8.2 9.82 10.6 9.06 12.4C8.68 13.2 7.92 13.7 7.35 14.2L7.83 14.5C9.25 14.3 10.39 13.6 10.96 12.2C11.54 10.6 12.11 8.9 13.81 7.6ZM18 16.6C17.05 18.8 14.95 19.9 13.72 22.3C15.71 21.2 18 19.6 18 16.6Z", shade: "M16.66 6C21.04 6.2 24.46 10.6 24.26 16.4C24.17 19 23.7 21 21.9 23H17.2C20.66 20.4 21.89 17.6 21.61 14.4C21.32 11 19.71 7.8 16.66 6ZM15.71 14.8C17.23 13.8 18.19 13 18.56 12C18.95 14.6 17.61 17 15.34 18.6C14.29 19.3 13.43 20 12.48 21.2C13.25 18.8 15.34 18 15.71 14.8ZM6.79 17.1C7.73 17.7 9.63 17.4 11.15 16.4C12.48 15.6 14.39 15.2 15.71 14.2V14.8C14.39 15.9 12.87 16.3 11.54 17.2C10.49 17.9 9.45 18.7 8.3 18.4C7.54 18.1 6.97 17.7 6.79 17.1ZM20.4 23H23.6V25.4H19.8Z", extra: "eye" },
+  N: { body: "M10 23C11.54 19.6 15.34 18.4 15.71 14.8C14.39 15.9 12.87 16.3 11.54 17.2C10.49 17.9 9.45 18.7 8.3 18.4C6.97 18 6.4 16.9 6.5 15.5C6.5 14.3 8.3 13.6 9.06 12.4C9.82 10.6 10.59 8.2 12.48 6.8L12.67 3.4 15.34 5.6C21.04 5.4 24.84 10.2 24.64 16.4C24.55 19 24.07 21.2 22.2 23H23.6V25.4H8.4V23Z", details: KNIGHT_MARKS, shine: "M12.48 6.8C10.59 8.2 9.82 10.6 9.06 12.4C8.68 13.2 7.92 13.7 7.35 14.2L7.83 14.5C9.25 14.3 10.39 13.6 10.96 12.2C11.54 10.6 12.11 8.9 13.81 7.6ZM18 16.6C17.05 18.8 14.95 19.9 13.72 22.3C15.71 21.2 18 19.6 18 16.6Z", shade: "M16.66 6C21.04 6.2 24.46 10.6 24.26 16.4C24.17 19 23.7 21 21.9 23H17.2C20.66 20.4 21.89 17.6 21.61 14.4C21.32 11 19.71 7.8 16.66 6ZM15.71 14.8C17.23 13.8 18.19 13 18.56 12C18.95 14.6 17.61 17 15.34 18.6C14.29 19.3 13.43 20 12.48 21.2C13.25 18.8 15.34 18 15.71 14.8ZM6.79 17.1C7.73 17.7 9.63 17.4 11.15 16.4C12.48 15.6 14.39 15.2 15.71 14.2V14.8C14.39 15.9 12.87 16.3 11.54 17.2C10.49 17.9 9.45 18.7 8.3 18.4C7.54 18.1 6.97 17.7 6.79 17.1ZM20.4 23H23.6V25.4H19.8Z", extra: "eye" },
 };
 
 /** Full outline of each piece (base included), for miniatures: they draw the same silhouettes as the board, so the two never diverge. */
@@ -97,6 +99,7 @@ function renderCyberPiece(kind: string, color: "w" | "b", view = CYBER_VIEW, str
       <g style={{ opacity: "var(--pc-volume, 1)" }}><path d={`${shape.shade}${BASE_SHADE}`} style={{ fill: c("shade") }} /><path d={`${shape.shine}${BASE_SHINE}`} style={{ fill: c("shine") }} /></g>
       <path d={outline} fill="none" style={{ stroke: accent }} strokeWidth="1.1" />
       {shape.details && <path d={shape.details} fill="none" style={{ stroke: detail }} strokeWidth="0.8" />}
+      {kind === "N" && <path d={KNIGHT_LIPS} fill="none" style={{ stroke: detail }} strokeWidth={KNIGHT_LIPS_WIDTH} />}
       {shape.extra === "crown" && [[8, 8], [12, 5.2], [16, 3.8], [20, 5.2], [24, 8]].map(([cx, cy]) => <circle key={cx} cx={cx} cy={cy} r="1.1" style={{ fill: accent }} />)}
       {shape.extra === "eye" && <path d={KNIGHT_EYE} style={{ fill: accent, stroke: isWhite ? c("shade") : outlineColor }} strokeWidth="0.4" />}
       </g>

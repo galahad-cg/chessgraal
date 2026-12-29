@@ -39,6 +39,7 @@ for (const [name, { white: WHITE, eye, ...black }] of Object.entries(BLACK)) {
   swap(`fill="${black.shade}"/>`, `fill="${darken(WHITE.fill, 0.9)}"/>`);
   swap(`fill="${black.shine}"/>`, `fill="${lighten(WHITE.fill, 0.7)}"/>`);
   swap(`stroke="${black.rim}" stroke-width=".8"`, `stroke="${lighten(WHITE.fill, 0.85)}" stroke-width=".8"`);
+  swap(`stroke="${black.rim}" stroke-width=".4"`, `stroke="${lighten(WHITE.fill, 0.85)}" stroke-width=".4"`);
   const baseEye = darkenToRatio(eye[0], WHITE.fill, EYE_RATIO[name] ?? 1.7);
   const whiteEye = EYE_LIGHTEN[name] ? lighten(baseEye, EYE_LIGHTEN[name]) : baseEye;
   swap(`fill="${eye[0]}" stroke="${eye[1]}" stroke-width=".35"`, `fill="${whiteEye}" stroke="${darken(whiteEye, 0.9)}" stroke-width=".5"`);
