@@ -33,6 +33,9 @@ export function medalAfter(held: MedalId | null, rating: number, played: number)
 /** Longest mate asked at this medal: in 1 without any, then one more move per medal, and no limit at the last one. */
 export const longestMate = (medal: MedalId | null): number => (medal === MEDALS.at(-1)!.id ? Infinity : rank(medal) + 2);
 
+/** Same for the other themes, where a tactic takes two moves at least: up to 2, then one more at bronze and at gold, and no limit at the last one. */
+export const longestTactic = (medal: MedalId | null): number => (medal === MEDALS.at(-1)!.id ? Infinity : Math.max(2, 2 + Math.floor(rank(medal) / 2)));
+
 export function medalName(medal: MedalId): string {
   switch (medal) {
     case "plastic": return L("Plastique", "Plastic");

@@ -131,7 +131,7 @@ export default function PuzzleTrainer({ busy, onStart, stage = null, onBack, tim
           </div>
         </>
       )}
-      <p className="training-footnote">{L(`Chaque thème a son Elo. Sa médaille arrive après ${MEDAL_MIN_PUZZLES} problèmes et reste acquise : `, `Each theme has its own Elo. Its medal comes after ${MEDAL_MIN_PUZZLES} puzzles and is kept: `)}{MEDALS.filter((step) => step.from).map((step) => `${medalName(step.id).toLowerCase()} ${step.from}`).join(", ")}. {L("Dans les thèmes de mat, tu commences par des mats en 1, puis chaque médaille ajoute un coup.", "In the mate themes, you start with mates in 1, then each medal adds one move.")}</p>
+      <p className="training-footnote">{L(`Chaque thème a son Elo. Sa médaille arrive après ${MEDAL_MIN_PUZZLES} problèmes et reste acquise : `, `Each theme has its own Elo. Its medal comes after ${MEDAL_MIN_PUZZLES} puzzles and is kept: `)}{MEDALS.filter((step) => step.from).map((step) => `${medalName(step.id).toLowerCase()} ${step.from}`).join(", ")}. {L("Les solutions s’allongent avec les médailles : un coup de plus à chacune dans les thèmes de mat, à partir du mat en 1 ; ailleurs 2 coups, puis 3 au bronze, 4 à l’or et plus au diamant.", "Solutions get longer with the medals: one more move at each in the mate themes, from mate in 1; elsewhere 2 moves, then 3 at bronze, 4 at gold and more at diamond.")}</p>
       <p className="training-footnote">{L("Problèmes issus de la base ouverte de Lichess (CC0). Le classement est un repère personnel sur leur échelle, pas un classement de parties.", "Puzzles from the open Lichess database (CC0). The rating is a personal marker on their scale, not a game rating.")}</p>
 
     </div>

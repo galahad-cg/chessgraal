@@ -1,4 +1,4 @@
-// Reads https://database.lichess.org/lichess_db_puzzle.csv.zst (CC0), shared by build-puzzles.mjs and add-mates.mjs.
+// Reads https://database.lichess.org/lichess_db_puzzle.csv.zst (CC0), shared by build-puzzles.mjs and add-lengths.mjs.
 import { closeSync, fstatSync, openSync, readSync } from "node:fs";
 import { zstdDecompressSync } from "node:zlib";
 

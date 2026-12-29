@@ -3,7 +3,7 @@
 // Output: [[id, fen, UCI moves, rating, Chessgraal theme], …]. The FEN is the one before the first move (the opponent's).
 // Selection: popular, well-calibrated puzzles, at most 9 half-moves, a single main theme (the one we know how to name).
 // Then: CHESSGRAAL_RELABEL=1 npx vitest run src/__tests__/puzzleThemes.test.ts (Lichess’s “defensiveMove” and “exposedKing” often say nothing of the solution),
-// and node scripts/add-mates.mjs for the mates of every length.
+// and node scripts/add-lengths.mjs for enough solutions of every length.
 import { writeFileSync } from "node:fs";
 import { goodPuzzles } from "./lichess-puzzles.mjs";
 
