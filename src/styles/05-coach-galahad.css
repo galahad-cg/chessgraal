@@ -50,7 +50,7 @@
 .coach-avatar[data-robot] :is(.coach-iris, .coach-mouth-inside) { stroke: color-mix(in srgb, var(--iris) 40%, #000); }
 /* Closed or open, never both: two outlines would add up. While he speaks, the mouth keeps a sliver open. */
 .coach-avatar:not([data-talking]) .coach-mouth, .coach-avatar[data-talking] .coach-lips { display: none; }
-.coach-talk { transform: translateY(var(--talk-lift, 0)) rotate(var(--talk-tilt, 0deg)); transform-box: view-box; transform-origin: 50% 100%; }
+.coach-talk { transform: translateY(var(--talk-lift, 0)) rotate(var(--talk-tilt, 0deg)); transform-box: view-box; transform-origin: 50% 45%; }
 .coach-knight { transform-box: view-box; transform-origin: 50% 100%; transition: transform .3s ease; }
 /* The pivot is a fixed point of the eye (`--eye-x`, `--eye-y`, set by RobotEye), not the centre of the group's box: Firefox recomputes that box with the transform of the eye inside (angry, furious mood) and the eye then drifts towards the forehead on a blink. */
 .coach-robot-blink { transform-box: view-box; transform-origin: 0 0; transition: transform .07s ease-in; }
@@ -181,9 +181,28 @@
 /* Pleased: the same small smile as on the mate given, as long as he is not speaking (his mouth then opens for the voice). */
 .coach-avatar[data-robot][data-mood="happy"]:not([data-talking], [data-winning]) .coach-smile { display: inline; animation: life-ko-in .4s both; }
 .coach-avatar[data-robot]:is([data-mood="happy"], [data-mood="knight"]):not([data-talking], [data-winning]) :is(.coach-mouth, .coach-lips) { display: none; }
+/* Voice off: the reactions open his mouth, once. Blunder: he gasps while recoiling; mistake: a double “tsk”; best move by a knight and mate given: he neighs while rearing, then smiles. */
+@media (prefers-reduced-motion: no-preference) {
+  .coach-avatar[data-robot][data-voiceless]:is([data-mood="furious"], [data-mood="angry"], [data-mood="knight"]:not([data-winning]), [data-life="won"]:not([data-settled])) .coach-mouth { display: inline; animation: var(--mouth-act) both; }
+  .coach-avatar[data-robot][data-voiceless]:is([data-mood="furious"], [data-mood="angry"]) .coach-lips { animation: var(--mouth-act) both; animation-name: var(--lips-act); }
+  .coach-avatar[data-voiceless][data-mood="furious"] { --mouth-act: coach-gasp 1s ease-out; --lips-act: coach-gasp-lips; }
+  .coach-avatar[data-voiceless][data-mood="angry"] { --mouth-act: coach-tsk .9s ease-in-out; --lips-act: coach-tsk-lips; }
+  .coach-avatar[data-voiceless][data-mood="knight"] { --mouth-act: coach-neigh 1.3s ease-in-out .1s; }
+  .coach-avatar[data-voiceless][data-life="won"] { --mouth-act: coach-neigh 1.3s ease-in-out .8s; }
+}
+@keyframes coach-gasp { 0%, 8%, 84%, 100% { opacity: 0; transform: scaleY(.16); } 9%, 83% { opacity: 1; transform: scaleY(.2); } 24%, 55% { opacity: 1; transform: scaleY(1.1); } }
+@keyframes coach-gasp-lips { 0%, 8%, 84%, 100% { opacity: 1; } 9%, 83% { opacity: 0; } }
+@keyframes coach-tsk { 0%, 5%, 30%, 34%, 62%, 100% { opacity: 0; transform: scaleY(.16); } 6%, 29%, 35%, 61% { opacity: 1; transform: scaleY(.2); } 16%, 47% { opacity: 1; transform: scaleY(.7); } }
+@keyframes coach-tsk-lips { 0%, 5%, 30%, 34%, 62%, 100% { opacity: 1; } 6%, 29%, 35%, 61% { opacity: 0; } }
+@keyframes coach-neigh { 0%, 5% { opacity: 0; transform: scaleY(.16); } 6% { opacity: 1; transform: scaleY(.2); } 24% { transform: scaleY(1.1); } 36% { transform: scaleY(.65); } 48% { transform: scaleY(1.1); } 60% { transform: scaleY(.65); } 72% { transform: scaleY(1); } 94% { opacity: 1; transform: scaleY(.2); } 95%, 100% { opacity: 0; transform: scaleY(.16); } }
 /* Best move by a knight: the smile appears with the wink. */
 .coach-avatar[data-robot][data-mood="knight"]:not([data-talking], [data-winning]) .coach-smile { display: inline; animation: life-ko-in .3s .2s both; }
 .coach-avatar[data-life="won"] .coach-crown { display: inline; animation: life-crown 1s cubic-bezier(.3, 0, .4, 1) .05s both; }
+/* Voice off, the smile waits for the end of the neigh. */
+@media (prefers-reduced-motion: no-preference) {
+  .coach-avatar[data-robot][data-voiceless][data-mood="knight"]:not([data-talking], [data-winning]) .coach-smile { animation-delay: 1.35s; }
+  .coach-avatar[data-robot][data-voiceless][data-life="won"]:not([data-settled]) .coach-smile { animation-delay: 2.05s; }
+}
 /* Asleep during the mate given: the crown and the smile stay in place, nothing replays on waking (`data-settled`, see ExerciseFeedback.tsx). */
 .coach-avatar[data-life="won"][data-settled] :is(.coach-crown, .coach-smile) { animation: none; }
 /* Mate given: no head swaying (“pleased” mood, knight…) while the mate is played on the board. Once the crown is in place (0.7 s), Galahad redoes exactly the celebration of the best move by a knight: kick, wink, big smile, and the glint that sweeps over his body at the same time as the crown's. */

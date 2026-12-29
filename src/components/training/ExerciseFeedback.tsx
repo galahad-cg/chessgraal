@@ -393,6 +393,12 @@ const MOUTH_RELEASE = 16;
 /** Closed mouth: a line, not a void. */
 const MOUTH_SHUT = 0.14;
 
+/** Reactions that move the head by themselves: the voice then drives the mouth only, two movements added on one head pushed it out of the disc. */
+const HEAD_REACTIONS = new Set(["coach-recoil", "coach-skeptic", "coach-annoyed", "coach-rear", "coach-startle", "life-fall"]);
+/** Speed at which the sway of the voice gives way to a reaction, then comes back, per second. */
+const SWAY_YIELD = 20;
+const SWAY_RETURN = 4;
+
 /** Avatar scrolled out of sight: its looping animations stop, they recomputed the style at every frame. */
 function usePauseWhenHidden(ref: { current: HTMLElement | null }) {
   useEffect(() => {
@@ -411,11 +417,26 @@ function useTalkingMotion(active: boolean) {
     const element = avatar.current;
     const style = element?.style;
     if (!active || !style || prefersReducedMotion()) return;
+    // A reaction may already be playing when the voice starts: the running ones are read once, then followed by their events.
+    const reactions = new Set<string>();
+    const nameOf = (animation: Animation) => (animation as CSSAnimation).animationName;
+    element.getAnimations?.({ subtree: true }).forEach((animation) => { if (animation.playState === "running" && HEAD_REACTIONS.has(nameOf(animation))) reactions.add(nameOf(animation)); });
+    const onStart = ({ animationName }: AnimationEvent) => { if (HEAD_REACTIONS.has(animationName)) reactions.add(animationName); };
+    const onStop = ({ animationName }: AnimationEvent) => { reactions.delete(animationName); };
+    element.addEventListener("animationstart", onStart);
+    element.addEventListener("animationend", onStop);
+    element.addEventListener("animationcancel", onStop);
+    const stopWatching = () => {
+      element.removeEventListener("animationstart", onStart);
+      element.removeEventListener("animationend", onStop);
+      element.removeEventListener("animationcancel", onStop);
+    };
     let frame = 0;
     let energy = 0;
     let mouth = 0;
     let bow = 0;
     let lookUntil = 0;
+    let sway = 1;
     let last = performance.now();
     const move = (now: number) => {
       const elapsed = Math.max(0, now - last) / 1000;
@@ -428,15 +449,18 @@ function useTalkingMotion(active: boolean) {
       const looking = now < lookUntil;
       element.toggleAttribute("data-looking", looking);
       bow += ((looking ? LOOK_BOW : 0) - bow) * (1 - Math.exp(-elapsed * LOOK_SPEED));
+      const reacting = reactions.size > 0;
+      sway += ((reacting ? 0 : 1) - sway) * (1 - Math.exp(-elapsed * (reacting ? SWAY_YIELD : SWAY_RETURN)));
       const time = now / 1000;
       style.setProperty("--talk-mouth", Math.max(MOUTH_SHUT, mouth).toFixed(2));
-      style.setProperty("--talk-tilt", `${(bow + energy * TALK_TILT * (Math.sin(time * 1.9) + Math.sin(time * 3.1 + 1)) / 2).toFixed(2)}deg`);
-      style.setProperty("--talk-lift", `${(-energy * TALK_LIFT * (0.6 + 0.4 * Math.sin(time * 4.3))).toFixed(2)}px`);
+      style.setProperty("--talk-tilt", `${(sway * (bow + energy * TALK_TILT * (Math.sin(time * 1.9) + Math.sin(time * 3.1 + 1)) / 2)).toFixed(2)}deg`);
+      style.setProperty("--talk-lift", `${(-sway * energy * TALK_LIFT * (0.6 + 0.4 * Math.sin(time * 4.3))).toFixed(2)}px`);
       frame = requestAnimationFrame(move);
     };
     frame = requestAnimationFrame(move);
     return () => {
       cancelAnimationFrame(frame);
+      stopWatching();
       element.removeAttribute("data-talking");
       element.removeAttribute("data-looking");
       style.removeProperty("--talk-mouth");
@@ -500,6 +524,8 @@ export function CoachBubble({ bare = false, keepSize = false, silent = false, to
   const [skips, setSkips] = useState(0);
   const spoken = coachVoice && !typing && !asleep ? speech : undefined;
   const avatar = useTalkingMotion(Boolean(spoken));
+  // Voice off: nothing opens his mouth any more, his reactions do (see `data-voiceless` in 05-coach-galahad.css). With the voice on they leave it alone, otherwise they would start again at each pause.
+  const voiceless = !coachVoice;
   usePauseWhenHidden(avatar);
   const thinking = useEngineBusy();
   const [voiced, setVoiced] = useState<string>();
@@ -573,7 +599,7 @@ export function CoachBubble({ bare = false, keepSize = false, silent = false, to
   const settled = lifeShown === "won" && shownRef.current.asleep;
   return (
     <div className={`coach-message ${asleep ? "asleep" : tone}${silent ? " silent" : ""}${bare ? " bare" : ""}`} data-verdict={asleep ? undefined : verdict ?? undefined} data-mood={expression} data-robot="">
-      <span ref={avatar} className="coach-avatar" data-thinking={thinking ? "" : undefined} onMouseDown={(event) => { if (event.detail > 1) event.preventDefault(); }} onAnimationEnd={({ animationName }) => { if (animationName === "coach-startle") setStartled(false); }} data-startled={startled ? "" : undefined} data-white={white ? "" : undefined} data-mood={expression} data-robot="" data-winning={lifeState === "won" && !asleep ? "" : undefined} data-life={lifeShown} data-settled={settled ? "" : undefined}
+      <span ref={avatar} className="coach-avatar" data-thinking={thinking ? "" : undefined} onMouseDown={(event) => { if (event.detail > 1) event.preventDefault(); }} onAnimationEnd={({ animationName }) => { if (animationName === "coach-startle") setStartled(false); }} data-startled={startled ? "" : undefined} data-voiceless={voiceless ? "" : undefined} data-white={white ? "" : undefined} data-mood={expression} data-robot="" data-winning={lifeState === "won" && !asleep ? "" : undefined} data-life={lifeShown} data-settled={settled ? "" : undefined}
         {...(avatarAction && !asleep ? {
           role: "button", tabIndex: 0, "aria-label": avatarAction.label, title: `${avatarAction.label} (${L("Entrée", "Enter")})`
 , "aria-keyshortcuts": "Enter", "data-action": avatarAction.state,
