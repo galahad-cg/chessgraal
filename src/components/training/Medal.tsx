@@ -7,8 +7,8 @@ const at = (angle: number, radius: number) => `${(24 + radius * Math.sin(angle *
 const turns = (count: number) => Array.from({ length: count }, (_, i) => i / count);
 
 const disc = (radius: number) => `M${at(0, radius)}A${radius} ${radius} 0 1 1 ${at(.5, radius)}A${radius} ${radius} 0 1 1 ${at(0, radius)}Z`;
-/** An edge of round lobes. */
-const lobes = (count: number, radius: number, bulge: number) => `M${at(0, radius)}${turns(count).map((turn) => `A${bulge} ${bulge} 0 0 1 ${at(turn + 1 / count, radius)}`).join("")}Z`;
+/** A star of wide points. */
+const star = (count: number, tip: number, hollow: number) => `M${turns(count).map((turn) => `${at(turn, tip)}L${at(turn + .5 / count, hollow)}`).join("L")}Z`;
 /** A flat-sided edge, one side up. */
 const sides = (count: number, radius: number) => `M${turns(count).map((turn) => at(turn + .5 / count, radius)).join("L")}Z`;
 /** Pointed rays around the coin, long and short in turn. */
@@ -19,7 +19,7 @@ const raysShade = (count: number, long: number, short: number) => turns(count).m
 /** A slice of the coin between two angles, the way a struck metal throws the light back. */
 const slice = (from: number, to: number) => `M24 24L${at(from, 32)}L${at((from + to) / 2, 34)}L${at(to, 32)}Z`;
 
-const LOBED = lobes(14, 20.6, 4.9);
+const STAR = star(8, 24.4, 19.4);
 const OCTAGON = sides(8, 22.6);
 const COIN = disc(19.4);
 const BEADS = turns(24).map((turn) => `M${at(turn, 17.2)}h.01`).join("");
@@ -64,7 +64,7 @@ const CUT_FACE = <><path className="metal-base" d={[0, 1, 2, 3, 4].map((i) => FA
 
 /**
  * One coin, richer at each step like the cups: it keeps what the one before had, or a grander version of it, and adds to it.
- * Plastic: bare and shiny. Wood: a slice of a trunk, its bark and its rings. Bronze: satin, eight flat sides. Silver: polished, a lobed edge, a ring of beads. Gold: rays.
+ * Plastic: bare and shiny. Wood: a slice of a trunk, its bark and its rings. Bronze: satin, eight flat sides. Silver: polished, those sides drawn out into eight points, a ring of beads. Gold: rays.
  * Platinum: brushed, more rays, long and short in turn. Diamond: cut in facets, longer rays, sparkles.
  * No stones, unlike the cups: at the size of a list they are mere dots that compete with the symbol.
  */
@@ -72,7 +72,7 @@ const COINS: Record<MedalId, Drawing> = {
   plastic: { edge: disc(20.5), face: 0, front: SHINE },
   wood: { edge: disc(21.5), face: 17.5, front: RINGS },
   bronze: { edge: OCTAGON, face: 16.5, edgeLight: SATIN_EDGE, faceLight: SATIN_FACE },
-  silver: { edge: LOBED, face: 14.8, beads: true, ...POLISHED },
+  silver: { edge: STAR, face: 14.8, beads: true, ...POLISHED },
   gold: { edge: COIN, face: 14.8, beads: true, behind: rays(12, 24, 24), behindShade: raysShade(12, 24, 24), ...POLISHED },
   platinum: { edge: COIN, face: 14.8, beads: true, behind: rays(16, 25.5, 22.5), behindShade: raysShade(16, 25.5, 22.5), edgeLight: POLISHED_EDGE, faceLight: BRUSHED_FACE },
   diamond: {
