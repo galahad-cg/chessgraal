@@ -72,7 +72,7 @@ import { OpenPositionContext } from "./ExploreButton";
 const FOCUS_ICON: Record<string, typeof Crown> = { endgame: Crown, opening: BookOpen };
 
 /** Does the item's position belong to this theme? */
-/** `retry`: position failed earlier in the session, back for a second try. */
+/** `retry`: position failed (or found with two hints) earlier in the session, back for a second try. */
 type SessionItem = PracticeItem & { retry?: boolean };
 
 function hasTheme(themesByKey: Map<string, WeaknessId[]>, item: PracticeItem, id: WeaknessId): boolean {
@@ -511,7 +511,7 @@ function TrainingCenter({ active = true, sessionRequest = null, onOpenGame, onBa
     setSessionProgress(next);
     persistSession("abandoned", next.completed + 1, next);
   }
-  /** A failed position comes back a few exercises later; the counter's total follows. */
+  /** A position failed, or found with two hints, comes back a few exercises later; the counter's total follows. */
   const bringBack = () => setSessionItems((current) => withRetry(current, sessionIndex));
   /** The second try counts as an exercise done, not in the score. */
   function recordRetry() {
@@ -801,7 +801,7 @@ function TrainingCenter({ active = true, sessionRequest = null, onOpenGame, onBa
           finishesSession={lastOfSession}
           onClose={detour ? () => setDetour(null) : sessionActive ? closeSessionExercise : () => { setSelected(null); refresh(); }}
           onAttemptRecorded={sessionActive && !detour ? recordAnswer : undefined}
-          onFailed={sessionActive && !detour ? bringBack : undefined}
+          onNeedsRetry={sessionActive && !detour ? bringBack : undefined}
           retry={sessionActive && !detour && sessionItems[sessionIndex]?.retry === true}
           onRetried={sessionActive && !detour ? recordRetry : undefined}
           renderInspectorContent={renderInspector}

@@ -33,6 +33,7 @@ import ExerciseBoardOverlays from "./ExerciseBoardOverlays";
 import type { ReviewMove } from "../../lib/types";
 import { recordPracticeAttempt } from "../../lib/trainingQueue";
 import { difficultyOf, positionKeyOf, type AttemptOutcome, type HintLevel } from "../../lib/adaptive";
+import { needsRetry } from "../../lib/sessionRetry";
 import { recordAdaptiveAttempt } from "../../lib/adaptiveStore";
 import { puzzleLevel, recordPuzzleAttempt, type PuzzleState } from "../../lib/puzzles";
 import { recordEndgameAttempt } from "../../lib/endgames";
@@ -64,7 +65,7 @@ export default function ExercisePanel({
   move,
   onClose,
   onAttemptRecorded,
-  onFailed,
+  onNeedsRetry,
   retry = false,
   onRetried,
   autoAdvance = false,
@@ -79,9 +80,9 @@ export default function ExercisePanel({
   onClose: () => void;
   /** `firstTry`: succeeded with no failed attempt, no hint and no solution. */
   onAttemptRecorded?: (accepted: boolean, firstTry?: boolean) => void;
-  /** Wrong move or solution shown, once per exercise. */
-  onFailed?: () => void;
-  /** Second try of a position failed earlier in the session: it counts nowhere (statistics, rating, reviews). */
+  /** Wrong move, solution shown or two hints used, once per exercise. */
+  onNeedsRetry?: () => void;
+  /** Second try of a position failed (or found with two hints) earlier in the session: it counts nowhere (statistics, rating, reviews). */
   retry?: boolean;
   /** The second try is over. */
   onRetried?: () => void;
@@ -138,7 +139,7 @@ export default function ExercisePanel({
   // A repertoire position too (`lib/repertoire`).
   const recordPractice = (ok: boolean) => { if (!move.puzzle && !move.endgame && !move.repertoire) recordPracticeAttempt(ok, move); };
   const recordAdaptive = (outcome: AttemptOutcome): PuzzleState | null => {
-    if (!outcome.ok) onFailed?.();
+    if (needsRetry(outcome)) onNeedsRetry?.();
     if (move.puzzle) return recordPuzzleAttempt(move.puzzle, outcome);
     if (move.endgame) { recordEndgameAttempt(move.endgame, outcome); return null; }
     if (move.repertoire) { recordRepertoireAttempt(move.repertoire, outcome); return null; }

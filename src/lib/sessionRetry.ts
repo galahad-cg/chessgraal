@@ -1,3 +1,12 @@
+import type { AttemptOutcome, HintLevel } from "./adaptive";
+
+/** Level reached at the second hint on screen (“Hint 2/3”): the first one goes straight to level 2. */
+const SECOND_HINT: HintLevel = 3;
+
+/** Failed, solution shown, or found with two hints: the position comes back later in the session. */
+export const needsRetry = (outcome: Pick<AttemptOutcome, "ok" | "solutionShown" | "hints">): boolean =>
+  !outcome.ok || outcome.solutionShown || outcome.hints >= SECOND_HINT;
+
 /** Exercises between a failed position and its return in the same session: enough to have the solution out of mind. */
 export const RETRY_GAP = 3;
 /** With fewer exercises left than this, the position would come straight back: it waits for its review the next day. */
