@@ -18,6 +18,9 @@
 
 
     <style name="AppTheme.NoActionBarLaunch" parent="Theme.SplashScreen">
-        <item name="android:background">@drawable/splash</item>
+        <!-- Launch screen: Galahad on the app's own window colour, so nothing flashes before the page (scripts/make-android-icons.mjs). -->
+        <item name="windowSplashScreenBackground">@color/chessgraal_bg</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_splash_galahad</item>
+        <item name="postSplashScreenTheme">@style/AppTheme.NoActionBar</item>
     </style>
 </resources>

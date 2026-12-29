@@ -31,4 +31,6 @@ for (const [density, factor] of Object.entries(densities)) {
 // Large notification icon (res/drawable-nodpi): black Galahad of the dark Sienne theme, dark disc ringed in amber, taken from public/favicon-sienne.svg.
 const sienne = siennSvg.replace(/<rect[^>]*\/>/, "");
 await render("drawable-nodpi/ic_large_galahad.png", 256, `<div style="box-sizing:border-box;width:256px;height:256px;border-radius:50%;border:9px solid #d98a4e;background:radial-gradient(circle at 50% 40%, #2e2621, #1f1a17 75%);display:grid;place-items:center"><img src="${url(sienne)}" style="width:196px;height:196px"></div>`);
+// Launch screen (styles.xml): the knight alone on a 288 dp canvas at the densest screen, inside the central 192 dp disc that Android keeps.
+await render("drawable-nodpi/ic_splash_galahad.png", 1152, `<img src="${url(sienne)}" style="width:783px;height:783px">`);
 await browser.close();
