@@ -62,7 +62,7 @@
 .coach-avatar[data-robot][data-mood="angry"] .coach-knight-eye { transform: rotate(-8deg) scaleY(.75); }
 .coach-avatar[data-robot][data-mood="furious"] .coach-knight-eye { transform: rotate(-12deg) scaleY(.55); }
 /* He dozes off: the head drops, catches itself once, then falls again and follows his breathing; the animation goes through `rotate` and `translate`, because a `transform` transition would not start while an animation holds that property: the wake-up would jump. */
-.coach-avatar[data-robot][data-mood="sleeping"] .coach-knight { transform: rotate(-10deg) translateY(1px); transition-duration: 0s; animation: coach-doze 4s ease-in-out 1, coach-snooze 4s ease-in-out 4s infinite; }
+.coach-avatar[data-robot][data-mood="sleeping"] .coach-knight { transform: translateX(2.2px) rotate(-10deg) translateY(1px); transition-duration: 0s; animation: coach-doze 4s ease-in-out 1, coach-snooze 4s ease-in-out 4s infinite; }
 .coach-avatar[data-robot][data-mood="sleeping"] .coach-knight-eye { transform: scaleY(.12); animation: coach-eye-doze 4s ease-in-out 1; }
 .coach-zzz { position: absolute; z-index: 1; top: -8px; left: 22%; width: 20px; height: 24px; pointer-events: none; }
 .coach-zzz i { position: absolute; left: 0; bottom: 0; color: color-mix(in srgb, var(--sleep) 70%, #fff); font-family: inherit; font-size: var(--fs-s); font-style: normal; font-weight: 800; opacity: 0; animation: coach-zzz 3.6s ease-in 3.4s infinite; }
@@ -141,7 +141,7 @@
 .coach-avatar[data-robot][data-mood="knight"] .coach-knight-eye { animation: coach-wink 2.2s ease-in-out 1 both; transform-origin: center; }
 .coach-knight-glint { opacity: 0; }
 .coach-avatar[data-robot][data-mood="knight"] .coach-knight-glint { animation: coach-knight-glint .8s ease-in-out .3s 1 both; }
-@keyframes coach-rear { 0% { transform: rotate(0); } 16% { transform: rotate(16deg) translateY(-2px); } 55% { transform: rotate(13deg) translateY(-2px); } 100% { transform: rotate(0); } }
+@keyframes coach-rear { 0% { transform: rotate(0); } 16% { transform: translateX(-3px) rotate(16deg) translateY(-1px); } 55% { transform: translateX(-2.4px) rotate(13deg) translateY(-1px); } 100% { transform: rotate(0); } }
 @keyframes coach-wink { 0%, 15% { transform: rotate(0) scale(1); } 25%, 40% { transform: rotate(6deg) scale(1.25, .12); } 55%, 100% { transform: rotate(6deg) scale(1.2, .55); } }
 @keyframes coach-wink-won { 0%, 15% { transform: rotate(0) scale(1); } 25%, 45% { transform: rotate(6deg) scale(1.25, .12); } 70%, 100% { transform: rotate(0) scale(1); } }
 @keyframes coach-knight-glint { 0% { opacity: 0; translate: 0 0; } 25% { opacity: .55; } 75% { opacity: .55; } 100% { opacity: 0; translate: 30px 0; } }

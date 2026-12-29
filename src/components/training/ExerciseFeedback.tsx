@@ -100,8 +100,8 @@ function CoachCrown({ placement, back = false }: { placement: string; back?: boo
 
 /** Galahad's silhouette: knight's head in profile, nape and neck. */
 const KNIGHT_PATH = BOARD_KNIGHT.shape.body;
-/** Places the knight in the disc, with the proportions of the board's knight; at this size the corners of the base stay inside the disc, uncut. */
-const KNIGHT_PLACE = `translate(16 16) scale(.85 ${(0.85 * KNIGHT_SQUASH).toFixed(3)}) translate(-16 -17.8)`;
+/** Places the knight in the disc, with the proportions of the board's knight. Framed as a bust: the head carries the expression, so it fills the disc down to the collar and the base is left out, below the edge. */
+const KNIGHT_PLACE = `translate(16 16) scale(1.08 ${(1.08 * KNIGHT_SQUASH).toFixed(3)}) translate(-16 -14.5)`;
 /** Places the crown on the head; its height makes up for the knight's, so that it keeps its own shape. */
 const CROWN_PLACE = `translate(16.5 8.2) rotate(4) scale(.75 ${(0.75 / KNIGHT_SQUASH).toFixed(3)})`;
 /** Avatar frame: clipped disc, animated silhouette (`coach-knight`); the eye carries `coach-knight-eye` and takes the mood colour. */
@@ -122,7 +122,7 @@ function RobotFrame({ children }: { children: (shapeClip: string) => ReactNode }
         <clipPath id={shape}><path d={KNIGHT_PATH} /></clipPath>
       </defs>
       {/* The disc clips from outside `coach-flip`: it stays fixed during its fall (the knight is visible only inside the circle: jumping, it passes behind and disappears) instead of carrying its disc away and being cut off sharply by the SVG's frame. */}
-      {/* The knight is reduced to fit inside the dotted ring (r = 14.4) instead of spilling over its frame. Raised one unit relative to the bounding box's centre (16.65): the wide base weighs at the bottom, the pointed head at the top, and the whole looked too low. */}
+      {/* Framed on the head (see KNIGHT_PLACE); the disc clips whatever the animations push past its edge. */}
       {/* Rear points of the crown: behind the knight, so that he has his head inside. */}
       <g className="coach-flip"><g transform={KNIGHT_PLACE}><g className="coach-talk"><g className="coach-knight"><CoachCrown back placement={CROWN_PLACE} /></g></g></g></g>
       {/* Engraved board: solid disc, raised rim, cream graduations (outlined in black to stay legible) that turn gently. */}
