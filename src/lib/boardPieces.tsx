@@ -70,9 +70,13 @@ const PAWN_HEIGHT = 22.2;
 /** Common horizontal scale (all bases have the same width): the pawn, smaller, follows its height. */
 const SHARED_WIDTH = 1;
 const CYBER_STRETCH = 1.1;
-/** The knight's muzzle reaches past its base on the left: moved right by half of that, it has the same margin on both sides of the square. */
-const KNIGHT_SHIFT = 0.9;
+/** On the board, the knight's head moves right over its centred base: drawn as on the avatar, its muzzle pulls the piece to the left of the square. */
+const KNIGHT_HEAD_SHIFT = 0.9;
+/** Moves the absolute points above the collar (y < 23), so that the neck keeps its foot on the base. */
+const overBase = (path: string) => path.replace(/([MLC])([^A-Za-z]+)/g, (_, command: string, points: string) =>
+  command + points.replace(/(-?[\d.]+)[ ,]+(-?[\d.]+)/g, (_pair, x: string, y: string) => `${Number(y) < 23 ? +(Number(x) + KNIGHT_HEAD_SHIFT).toFixed(2) : x} ${y}`));
 function renderCyberPiece(kind: string, color: "w" | "b", view = CYBER_VIEW, stretch = CYBER_STRETCH) {
+  const place = kind === "N" ? overBase : (path: string) => path;
   const shape = CYBER_SHAPES[kind];
   const isWhite = color === "w";
   const pal = CYBER_PALETTE[color];
@@ -80,7 +84,7 @@ function renderCyberPiece(kind: string, color: "w" | "b", view = CYBER_VIEW, str
   const c = (name: keyof typeof pal) => `var(--pc-${color}-${name}, ${pal[name]})`;
   const outlineColor = "var(--pc-outline, #0a1018)";
   const accent = c("rim");
-  const outline = PIECE_OUTLINES[kind];
+  const outline = place(PIECE_OUTLINES[kind]);
   const detail = c("detail");
   // 1.3 outline on both sides. Every piece stands on the same baseline, that of a king centred in the square.
   const top = CYBER_TOP[kind === "P" ? "P" : "K"] - 1.3;
@@ -89,15 +93,15 @@ function renderCyberPiece(kind: string, color: "w" | "b", view = CYBER_VIEW, str
 
   return (props?: { svgStyle?: React.CSSProperties }) => (
     <svg xmlns="http://www.w3.org/2000/svg" viewBox={view} width="100%" height="100%" style={props?.svgStyle} aria-hidden="true" strokeLinecap="round" strokeLinejoin="round">
-      <g transform={`translate(${kind === "N" ? 16 + KNIGHT_SHIFT : 16} ${16 + KING_HEIGHT / 2}) scale(${kind === "P" ? scale * stretch : SHARED_WIDTH} ${scale}) translate(-16 ${-bottom})`}>
+      <g transform={`translate(16 ${16 + KING_HEIGHT / 2}) scale(${kind === "P" ? scale * stretch : SHARED_WIDTH} ${scale}) translate(-16 ${-bottom})`}>
       {/* Dark outer outline + light thread: the piece stays readable on light and dark squares alike */}
       <path d={outline} fill="none" style={{ stroke: outlineColor, strokeWidth: "var(--pc-outline-w, 2.6)" }} />
       <path d={outline} style={{ fill: c("fill") }} />
-      <g style={{ opacity: "var(--pc-volume, 1)" }}><path d={`${shape.shade}${BASE_SHADE}`} style={{ fill: c("shade") }} /><path d={`${shape.shine}${BASE_SHINE}`} style={{ fill: c("shine") }} /></g>
+      <g style={{ opacity: "var(--pc-volume, 1)" }}><path d={`${place(shape.shade)}${BASE_SHADE}`} style={{ fill: c("shade") }} /><path d={`${place(shape.shine)}${BASE_SHINE}`} style={{ fill: c("shine") }} /></g>
       <path d={outline} fill="none" style={{ stroke: accent }} strokeWidth="1.1" />
-      {shape.details && <path d={shape.details} fill="none" style={{ stroke: detail }} strokeWidth="0.8" />}
+      {shape.details && <path d={place(shape.details)} fill="none" style={{ stroke: detail }} strokeWidth="0.8" />}
       {shape.extra === "crown" && [[8, 8], [12, 5.2], [16, 3.8], [20, 5.2], [24, 8]].map(([cx, cy]) => <circle key={cx} cx={cx} cy={cy} r="1.1" style={{ fill: accent }} />)}
-      {shape.extra === "eye" && <path d={KNIGHT_EYE} style={{ fill: accent, stroke: isWhite ? c("shade") : outlineColor }} strokeWidth="0.4" />}
+      {shape.extra === "eye" && <path d={place(KNIGHT_EYE)} style={{ fill: accent, stroke: isWhite ? c("shade") : outlineColor }} strokeWidth="0.4" />}
       </g>
     </svg>
   );
