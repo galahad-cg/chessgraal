@@ -396,6 +396,7 @@ body.arrow-dragging [data-piece][style*="grabbing"] { opacity: 0 !important; }
 .theme-row-level { flex:none; min-width:52px; margin:0; text-align:right; }
 .training-queue-item .theme-row-level strong { font-size: var(--fs-m); font-variant-numeric:tabular-nums; }
 .training-queue-item .theme-row-level span { margin-top:0; }
+.training-queue-item .theme-row-level .theme-row-next { white-space:nowrap; }
 .training-streak-cups { --cup:132px; position:relative; margin-bottom:18px; }
 .training-week-card .training-streak-cups { --cup:98px; }
 /* The next cup: half the size, on the same line; out of the flow, so this week's cup stays centred. */

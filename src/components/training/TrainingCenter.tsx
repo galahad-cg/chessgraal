@@ -42,7 +42,7 @@ import { endgameCostLine } from "../../lib/endgameStats";
 import MotifStats from "./MotifStats";
 import { type TacticThemeId } from "../../lib/tacticThemes";
 import { PUZZLE_SESSION_SIZE, loadPuzzles, loadPuzzleState, pickPuzzles, puzzleToMove, type Puzzle, type PuzzleState } from "../../lib/puzzles";
-import { longestMate, medalAfter, mistakeLevel } from "../../lib/themeRatings";
+import { longestMate, medalWorth, mistakeLevel } from "../../lib/themeRatings";
 import FlawStats from "./FlawStats";
 import { CoachBubble, TypedText } from "./ExerciseFeedback";
 import { useI18n } from "../../hooks/useI18n";
@@ -89,7 +89,7 @@ const MOVED_TABS: Record<string, InspectorTab> = { diagnostic: "progress", reper
  * A mate has its length for difficulty, already set by the medal: a missed one always stays at level 1.
  */
 const sessionLevel = (puzzles: PuzzleState, theme?: TacticThemeId) =>
-  theme === "mate" ? 1 : mistakeLevel(theme ? puzzles.themes[theme]?.medal ?? null : medalAfter(null, puzzles.rating, puzzles.log.length));
+  theme === "mate" ? 1 : mistakeLevel(theme ? puzzles.themes[theme]?.medal ?? null : medalWorth(puzzles.rating, puzzles.log.length));
 
 function readSavedTab(): InspectorTab {
   try {
