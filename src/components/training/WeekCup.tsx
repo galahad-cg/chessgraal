@@ -36,6 +36,10 @@ const SCROLLS = { d: "M17 27C6 20 1 31 7 38C11 43 17 44 23 45M12 31C10 30 8.5 32
 /** Lines engraved under the rim, under the piece and on the foot. */
 const RIM_LINE = "M17 27.5C26 31 54 31 63 27.5";
 const BOWL_LINES = RIM_LINE + "M28 49C35 53 45 53 52 49";
+/** Reflection on the plastic bowl. */
+const SHINE = "M22.5 29C23.5 35 25.5 40 28.8 44M32 47.6L32.3 47.9";
+/** Grain of the wooden cup, down the bowl and along its foot. */
+const GRAIN = "M23 20C24.5 34 29 45 38 56M30.5 20C31 28 32.5 33 34 37M49 20C49.5 34 47 46 42 56M57 20C56.5 31 54 41 48 50M40 24V30M38.6 56V66M42 58C42 64 45 68 51 70.5M35 70.5H45";
 const STONE = <circle className="cup-gem" data-gem="red" cx="40" cy="60" r="2.6" />;
 
 const CROWN = "M20 21L18 7L29 13L40 3L51 13L62 7L60 21Z";
@@ -46,7 +50,7 @@ const CROWN_STONE = <circle className="cup-gem" data-gem="blue" cx="40" cy="11.5
 
 /**
  * One cup, richer at each step: it keeps what the one before had, or a grander version of it, and adds to it.
- * Plastic: bare and matt, on a stub of a foot. Wood: a short stem, varnish, a piece engraved. Bronze: a tall stem, small handles. Silver: large handles, engraved lines, a knop.
+ * Plastic: bare and shiny, on a stub of a foot. Wood: a short stem, its grain, a piece engraved. Bronze: a tall stem, small handles. Silver: large handles, engraved lines, a knop.
  * Gold: scrolls, one more line, a stone, a plinth. Platinum: a crown. Diamond: two more stones, a second step under the plinth, sparkles.
  * The piece engraved goes up too, from the pawn to the king.
  */
@@ -126,7 +130,8 @@ export default function WeekCup({ cup, won, engraved = false, monday }: { cup: M
       <path className="metal-base" d={body} />
       <g clipPath={`url(#${clip})`}>
         <path className="metal-shade" d="M48 18C50 38 46 50 41 56V80H68V18Z" opacity=".6" />
-        {cup !== "plastic" && <path className="metal-light" d="M21 24C22 38 27 46 33 51C28.5 44 26.5 35 26.5 24Z" />}
+        {cup === "plastic" ? <path className="plastic-shine" d={SHINE} /> : <path className="metal-light" d="M21 24C22 38 27 46 33 51C28.5 44 26.5 35 26.5 24Z" />}
+        {cup === "wood" && <path className="wood-grain" d={GRAIN} />}
       </g>
       {front}
       <path className="metal-line" d={body} />
