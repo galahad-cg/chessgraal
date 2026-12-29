@@ -26,6 +26,8 @@ type Drawing = {
   drop?: number;
   /** Handles, drawn as thick strokes behind the bowl. */
   handles?: { d: string; width: number };
+  /** How the material takes the light. */
+  light: ReactNode;
   /** Crown behind the rim. */
   crown?: string;
   /** Ornaments, over the cup. */
@@ -40,8 +42,46 @@ const BOWL_LINES = RIM_LINE + "M28 49C35 53 45 53 52 49";
 const SHINE = "M22.5 29C23.5 35 25.5 40 28.8 44M32 47.6L32.3 47.9";
 /** Grain of the wooden cup, down the bowl and along its foot. */
 const GRAIN = "M23 20C24.5 34 29 45 38 56M30.5 20C31 28 32.5 33 34 37M49 20C49.5 34 47 46 42 56M57 20C56.5 31 54 41 48 50M40 24V30M38.6 56V66M42 58C42 64 45 68 51 70.5M35 70.5H45";
+const SIDE_SHADE = <path className="metal-shade" d="M48 18C50 38 46 50 41 56V80H68V18Z" opacity=".6" />;
+const PLASTIC = <>{SIDE_SHADE}<path className="plastic-shine" d={SHINE} /></>;
+const WOOD = <>{SIDE_SHADE}<path className="metal-light" d="M21 24C22 38 27 46 33 51C28.5 44 26.5 35 26.5 24Z" /><path className="wood-grain" d={GRAIN} /></>;
+/** A line down the cup, from the rim to the foot, at `f` of the half width: -1 on the left edge, 1 on the right one. */
+const down = (f: number) => `M${40 + 24 * f} 20C${40 + 24 * f} 41 ${40 + 14 * f} 53 ${40 + 3.5 * f} 54.5V62.5C${40 + 4 * f} 68 ${40 + 7 * f} 71.5 ${40 + 15 * f} 73L${40 + 25 * f} 80`;
+/** A reflection that follows the shape of the cup between two of these lines. */
+const band = (a: number, b: number) => `${down(a)}L${40 + 25 * b} 80L${40 + 15 * b} 73C${40 + 7 * b} 71.5 ${40 + 4 * b} 68 ${40 + 3.5 * b} 62.5V54.5C${40 + 14 * b} 53 ${40 + 24 * b} 41 ${40 + 24 * b} 20Z`;
+/** A point of the bowl, `t` from the rim (0) to the stem (1). */
+const onBowl = (f: number, t: number) => {
+  const at = (a: number, b: number, c: number, d: number) => (1 - t) ** 3 * a + 3 * (1 - t) ** 2 * t * b + 3 * (1 - t) * t * t * c + t ** 3 * d;
+  return `${(40 + f * at(24, 24, 14, 3.5)).toFixed(2)} ${at(21, 41, 53, 54.5).toFixed(2)}`;
+};
+/** Bronze: satin, wide soft reflections one inside the other, a copper one in the shade. */
+const BRONZE = <><path className="metal-shade" d={band(-1.1, -.9)} opacity=".6" /><path className="metal-light" d={band(-.84, -.3)} opacity=".45" /><path className="metal-light" d={band(-.74, -.48)} opacity=".85" />
+  <path className="metal-shade" d={band(.3, 1.1)} opacity=".45" /><path className="metal-shade" d={band(.52, 1.1)} opacity=".6" /><path className="metal-base" d={band(.8, .93)} /></>;
+/** Silver and gold: polished like a mirror, dark at both edges, a sharp white streak, light thrown back in the shade. */
+const POLISHED = <><path className="metal-shade" d={band(-1.1, -.88)} opacity=".8" /><path className="metal-light" d={band(-.88, -.42)} /><path className="metal-glint" d={band(-.74, -.6)} />
+  <path className="metal-shade" d={band(.4, 1.1)} opacity=".55" /><path className="metal-shade" d={band(.58, .8)} /><path className="metal-light" d={band(.8, .92)} opacity=".85" /></>;
+/** Platinum: satin, brushed from the rim to the foot. */
+const BRUSHED = <><path className="metal-light" d={band(-.9, -.3)} /><path className="metal-shade" d={band(.45, 1.1)} opacity=".75" /><path className="metal-light" d={band(.78, .92)} opacity=".8" />
+  <path className="brushed" d={[-.94, -.82, -.7, -.62, -.5, -.38, -.2, -.05, .12, .26, .38, .5, .6, .7, .95].map(down).join("")} /></>;
+/** Diamond: cut in triangles, each one with its own light. */
+const CUT = (() => {
+  const wide = [-1, -.5, 0, .5, 1], between = [-1, -.75, -.25, .25, .75, 1], rows = [0, .24, .52, .8, 1];
+  const facets: { d: string; tone: number }[] = [];
+  for (let row = 0; row < rows.length - 1; row++) {
+    const [top, bottom] = row % 2 ? [between, wide] : [wide, between];
+    const add = (a: number, b: number, tip: number, flat: number, point: number, turned: number) => facets.push({ d: `M${onBowl(a, flat)}L${onBowl(b, flat)}L${onBowl(tip, point)}Z`, tone: (a + b + tip) / 3 + turned + rows[row] * .25 });
+    const nearest = (points: number[], x: number) => points.reduce((best, f) => Math.abs(f - x) < Math.abs(best - x) ? f : best);
+    for (let i = 1; i < top.length; i++) add(top[i - 1], top[i], nearest(bottom, (top[i - 1] + top[i]) / 2), rows[row], rows[row + 1], -.28);
+    for (let i = 1; i < bottom.length; i++) add(bottom[i - 1], bottom[i], nearest(top, (bottom[i - 1] + bottom[i]) / 2), rows[row + 1], rows[row], .22);
+  }
+  const drawn = (from: number, to: number) => facets.filter(({ tone }) => tone >= from && tone < to).map(({ d }) => d).join("");
+  return <><path className="metal-light" d={band(-.85, -.3)} /><path className="metal-shade" d={band(.35, 1.1)} opacity=".8" />
+    <path className="metal-base" d={drawn(-9, 9)} /><path className="metal-glint" d={drawn(-9, -.62)} /><path className="metal-light" d={drawn(-.62, -.1)} /><path className="metal-shade" d={drawn(.36, .7)} opacity=".6" /><path className="metal-shade" d={drawn(.7, 9)} />
+    <path className="cut-edge" d={drawn(-9, 9)} /></>;
+})();
 const STONE = <circle className="cup-gem" data-gem="red" cx="40" cy="60" r="2.6" />;
 
+const CROWN_SHADE = "M40 3L51 13L62 7L60 21H40Z";
 const CROWN = "M20 21L18 7L29 13L40 3L51 13L62 7L60 21Z";
 /** Sparkles around the last cup, clockwise from the top left. */
 const SPARKS = ["M7 9Q7 14 12 14Q7 14 7 19Q7 14 2 14Q7 14 7 9Z", "M74 12Q74 16 78 16Q74 16 74 20Q74 16 70 16Q74 16 74 12Z", "M70 57.5Q70 62 74.5 62Q70 62 70 66.5Q70 62 65.5 62Q70 62 70 57.5Z", "M11 56.5Q11 60 14.5 60Q11 60 11 63.5Q11 60 7.5 60Q11 60 11 56.5Z"];
@@ -50,17 +90,18 @@ const CROWN_STONE = <circle className="cup-gem" data-gem="blue" cx="40" cy="11.5
 
 /**
  * One cup, richer at each step: it keeps what the one before had, or a grander version of it, and adds to it.
- * Plastic: bare and shiny, on a stub of a foot. Wood: a short stem, its grain, a piece engraved. Bronze: a tall stem, small handles. Silver: large handles, engraved lines, a knop.
- * Gold: scrolls, one more line, a stone, a plinth. Platinum: a crown. Diamond: two more stones, a second step under the plinth, sparkles.
+ * Plastic: bare and shiny, on a stub of a foot. Wood: a short stem, its grain, a piece engraved. Bronze: satin, a tall stem, small handles. Silver: polished, large handles, engraved lines, a knop.
+ * Gold: scrolls, one more line, a stone, a plinth. Platinum: brushed, a crown. Diamond: cut in facets, two more stones, a second step under the plinth, sparkles.
  * The piece engraved goes up too, from the pawn to the king.
  */
 const CUPS: Record<MedalId, Drawing> = {
-  plastic: { body: STUB, drop: 19 },
-  wood: { piece: "P", body: SHORT, drop: 5.5 },
-  bronze: { piece: "N", body: TALL, handles: RINGS },
-  silver: { piece: "B", body: KNOPPED, handles: HANDLES, front: <path className="cup-engraving" d={RIM_LINE + "M25 74.5H55"} /> },
-  gold: { piece: "R", body: PLINTH, handles: SCROLLS, front: PLINTH_FRONT },
+  plastic: { light: PLASTIC, body: STUB, drop: 19 },
+  wood: { light: WOOD, piece: "P", body: SHORT, drop: 5.5 },
+  bronze: { light: BRONZE, piece: "N", body: TALL, handles: RINGS },
+  silver: { light: POLISHED, piece: "B", body: KNOPPED, handles: HANDLES, front: <path className="cup-engraving" d={RIM_LINE + "M25 74.5H55"} /> },
+  gold: { light: POLISHED, piece: "R", body: PLINTH, handles: SCROLLS, front: PLINTH_FRONT },
   platinum: {
+    light: BRUSHED,
     piece: "Q",
     body: PLINTH,
     handles: SCROLLS,
@@ -68,6 +109,7 @@ const CUPS: Record<MedalId, Drawing> = {
     front: <>{PLINTH_FRONT}{CROWN_STONE}</>,
   },
   diamond: {
+    light: CUT,
     piece: "K",
     body: STEPS,
     handles: SCROLLS,
@@ -121,17 +163,15 @@ const ABOVE_LIP = "M-20 -120H100V21.6H60A20 3.2 0 0 1 20 21.6H-20Z";
 /** A week's cup: in its material once won, its outline before. `engraved` adds what is unreadable on a small one: the piece, or the sweets in the plastic bowl, in the colours of the week of `monday` (this week by default). Decorative: the text next to it says the same. */
 export default function WeekCup({ cup, won, engraved = false, monday }: { cup: MedalId; won: boolean; engraved?: boolean; monday?: Date }) {
   const clip = useId();
-  const { piece, body, drop, handles, crown, front } = CUPS[cup];
+  const { light, piece, body, drop, handles, crown, front } = CUPS[cup];
   return <svg className="week-cup" data-metal={won ? cup : "none"} data-engraved={engraved || undefined} viewBox="0 0 80 82" fill="none" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
     <g transform={drop ? `translate(0 ${drop})` : undefined}>{won ? <>
       <clipPath id={clip}><path d={body} /></clipPath>
-      {crown && <path className="metal-base metal-line" d={crown} />}
-      {handles && <><path className="cup-handle-line" d={handles.d} strokeWidth={handles.width + 3} /><path className="cup-handle" d={handles.d} strokeWidth={handles.width} /></>}
+      {crown && <><path className="metal-base" d={crown} /><path className="metal-shade" d={CROWN_SHADE} opacity=".5" /><path className="metal-line" d={crown} /></>}
+      {handles && <><path className="cup-handle-line" d={handles.d} strokeWidth={handles.width + 3} /><path className="cup-handle" d={handles.d} strokeWidth={handles.width} /><path className="cup-handle-light" d={handles.d} /></>}
       <path className="metal-base" d={body} />
       <g clipPath={`url(#${clip})`}>
-        <path className="metal-shade" d="M48 18C50 38 46 50 41 56V80H68V18Z" opacity=".6" />
-        {cup === "plastic" ? <path className="plastic-shine" d={SHINE} /> : <path className="metal-light" d="M21 24C22 38 27 46 33 51C28.5 44 26.5 35 26.5 24Z" />}
-        {cup === "wood" && <path className="wood-grain" d={GRAIN} />}
+        {light}
       </g>
       {front}
       <path className="metal-line" d={body} />

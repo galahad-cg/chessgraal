@@ -354,13 +354,13 @@ body.arrow-dragging [data-piece][style*="grabbing"] { opacity: 0 !important; }
 .training-week-card { text-align:center; }
 /* Materials of the weekly cups and of the medals, one scale from plastic to diamond: the same in every theme, the outline follows the text. */
 .week-cup { display:block; flex:none; width:var(--cup, 34px); height:auto; aspect-ratio:80 / 82; overflow:visible; }
-[data-metal="plastic"] { --metal-light:#ff9a90; --metal-base:#f0514b; --metal-shade:#c22c30; --metal-line:#4d0b10; }
+[data-metal="plastic"] { --metal-light:#ffd5d5; --metal-base:#f9a3a4; --metal-shade:#e27b80; --metal-line:#6e2530; }
 [data-metal="wood"] { --metal-light:#f2d29c; --metal-base:#d9a566; --metal-shade:#9f6b34; --metal-line:#4a2e14; }
-[data-metal="bronze"] { --metal-light:#e3a77b; --metal-base:#c07f50; --metal-shade:#8a5230; --metal-line:#5d3319; }
-[data-metal="silver"] { --metal-light:#f1f0ec; --metal-base:#c9c8c4; --metal-shade:#92918e; --metal-line:#5b5a58; }
-[data-metal="gold"] { --metal-light:#fbdf8c; --metal-base:#e3b040; --metal-shade:#a87718; --metal-line:#6d4a0a; }
-[data-metal="platinum"] { --metal-light:#fafaff; --metal-base:#ccd0ee; --metal-shade:#9196c8; --metal-line:#383c6b; }
-[data-metal="diamond"] { --metal-light:#eafaff; --metal-base:#74d0f7; --metal-shade:#3193d1; --metal-line:#0d3f68; }
+[data-metal="bronze"] { --metal-light:#e8a672; --metal-base:#bd743f; --metal-shade:#804522; --metal-line:#48240e; }
+[data-metal="silver"] { --metal-light:#f1f4f6; --metal-base:#c0c6cc; --metal-shade:#7c848d; --metal-line:#3d434a; }
+[data-metal="gold"] { --metal-light:#ffe17a; --metal-base:#ecb530; --metal-shade:#b3700f; --metal-line:#613b05; }
+[data-metal="platinum"] { --metal-light:#fafbff; --metal-base:#dadeed; --metal-shade:#a0a7c6; --metal-line:#3a4063; }
+[data-metal="diamond"] { --metal-light:#e4f8ff; --metal-base:#86d8fa; --metal-shade:#3796d5; --metal-line:#0d3f68; }
 .metal-base { fill:var(--metal-base); }
 .metal-shade { fill:var(--metal-shade); }
 .metal-light { fill:var(--metal-light); }
@@ -381,6 +381,11 @@ body.arrow-dragging [data-piece][style*="grabbing"] { opacity: 0 !important; }
 .plastic-shine { stroke:#fff; stroke-width:2.6; stroke-linecap:round; opacity:.85; }
 .wood-grain { stroke:var(--metal-shade); stroke-width:1.5; stroke-linecap:round; opacity:.85; }
 .medal .wood-grain { opacity:.5; }
+/* White glint of the polished metals, brushed lines of the platinum, cut edges of the diamond. */
+.metal-glint { fill:#fff; }
+.brushed { stroke:var(--metal-shade); stroke-width:.6; opacity:.55; }
+.cut-edge { stroke:#fff; stroke-width:.6; stroke-linejoin:round; opacity:.75; }
+.cup-handle-light { stroke:var(--metal-light); stroke-width:1; }
 .medal-beads { stroke:var(--metal-light); stroke-width:2; stroke-linecap:round; }
 .medal { flex:none; width:44px; height:44px; overflow:visible; color:var(--metal-line, var(--c-mut)); }
 /* Top of the traps, openings and endgames workshops: the medal, what is learned, the metal in words. */
