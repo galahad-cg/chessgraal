@@ -27,7 +27,7 @@ export const KNIGHT_EYE = "M10.2 12.6L12.2 9.9 16.9 10.6 15.9 12.3 12.1 12.8Z";
 /** Drawn lines of the knight: base, nostril, brow. */
 export const KNIGHT_MARKS = "M9.8 23.1H22.2M6.6 14.7l.7-.6M15.6 10.4L19.6 8.8";
 /** Its closed mouth, a fine slit in the muzzle (a horse has no chin). Apart from the marks: Galahad's mouth moves. */
-export const KNIGHT_LIPS = "M5.7 16.7Q7.2 16.5 8.7 15.5";
+export const KNIGHT_LIPS = "M5.6 16.7Q7.2 16.5 8.5 15.7";
 /** Light and shadow of the base, common to the six pieces. */
 const BASE_SHADE = "M20.6 25.2H23C24.1 25.4 25.1 26 25.2 26.9L25.5 29.5H19.8C20.6 28.2 20.8 26.6 20.6 25.2Z";
 const BASE_SHINE = "M8.8 26.3C8 26.6 7.8 27.4 7.7 28.6H8.6C8.6 27.6 8.8 26.9 9.6 26.3Z";

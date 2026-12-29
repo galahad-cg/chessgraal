@@ -37,16 +37,19 @@
 /* Always the full width next to the avatar: only the height follows the text. */
 .coach-message:not(.plain) .coach-bubble { flex: 1 1 0; }
 .coach-message[data-robot] .coach-avatar { padding: 0; }
-.coach-knight-eye { fill: var(--iris); transition: fill .3s ease, transform .28s ease; transform-box: fill-box; transform-origin: center; }
-/* On a light knight, the eye colour would get lost without an outline. */
-.coach-knight-eye { stroke: color-mix(in srgb, var(--iris) 95%, #000); stroke-width: 1.6px; stroke-linejoin: round; paint-order: stroke; vector-effect: non-scaling-stroke; }
+.coach-knight-eye { transition: transform .28s ease; transform-box: fill-box; transform-origin: center; }
+.coach-iris { fill: var(--iris); transition: fill .3s ease; }
+.coach-iris-shade { fill: color-mix(in srgb, var(--iris) 74%, #000); }
+.coach-iris-shine { fill: color-mix(in srgb, var(--iris) 68%, #fff); }
 /* While Galahad speaks, `useTalkingMotion` varies these two values to the rhythm of the voice. */
-/* The inside of the mouth follows the eye (theme and mood), a shade darker for depth. */
-.coach-mouth { fill: color-mix(in srgb, var(--iris) 82%, #000); transform: scaleY(max(.16, calc((var(--talk-mouth, .14) - .14) * 1.16))); transform-box: fill-box; transform-origin: 100% 0; }
+/* The mouth follows the eye (theme and mood): dark at the back, the tongue in its colour. */
+.coach-mouth-inside { fill: color-mix(in srgb, var(--iris) 42%, #000); }
+.coach-tongue { fill: color-mix(in srgb, var(--iris) 88%, #fff); }
+.coach-mouth { transform: scaleY(max(.16, calc((var(--talk-mouth, .14) - .14) * 1.16))); transform-box: fill-box; transform-origin: 100% 0; }
 /* Robot knight's eye: thin outline, darker than the iris (as on the favicon), instead of the thick stroke in the mood colour. */
 /* The eye and the open mouth share one hairline, the same thickness at every avatar size. */
-.coach-avatar[data-robot] :is(.coach-knight-eye, .coach-mouth) { stroke-width: .4px; stroke-linejoin: round; paint-order: normal; vector-effect: non-scaling-stroke; }
-.coach-avatar[data-robot] :is(.coach-knight-eye, .coach-mouth) { stroke: color-mix(in srgb, var(--iris) 40%, #000); }
+.coach-avatar[data-robot] :is(.coach-iris, .coach-mouth-inside) { stroke-width: .4px; stroke-linejoin: round; paint-order: normal; vector-effect: non-scaling-stroke; }
+.coach-avatar[data-robot] :is(.coach-iris, .coach-mouth-inside) { stroke: color-mix(in srgb, var(--iris) 40%, #000); }
 /* White knight: the closed lips take the colour of the eye, darkened (on the black one, they are light lines). */
 .coach-avatar[data-white] :is(.coach-lips, .coach-smile) { stroke: color-mix(in srgb, var(--iris) 66%, #000); }
 /* Closed or open, never both: two outlines would add up. While he speaks, the mouth keeps a sliver open. */

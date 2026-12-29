@@ -186,16 +186,26 @@ export function CoachCyberAvatar({ white = false }: { white?: boolean }) {
       <path d={shape.shine} style={{ fill: c("shine") }} />
       <path d={shape.body} style={{ stroke: c("rim") }} strokeWidth="1.1" />
       <path d={KNIGHT_MARKS} style={{ stroke: c("detail") }} strokeWidth=".8" />
-      <RobotEye><path className="coach-knight-eye" d={KNIGHT_EYE} /></RobotEye>
+      <RobotEye>
+        <g className="coach-knight-eye">
+          <path className="coach-iris" d={KNIGHT_EYE} />
+          {/* Two facets, as on a cut stone: the brow shades the top, the light catches the bottom. */}
+          <path className="coach-iris-shade" d="M10.2 12.6L12.2 9.9 16.9 10.6 16.4 11.45 12.6 11Z" />
+          <path className="coach-iris-shine" d="M10.2 12.6L12.6 11 13.7 11.13 12.1 12.8Z" />
+        </g>
+      </RobotEye>
       {/* Mate suffered: the eye turns into a cross (displayed by the CSS only in that state). */}
       <path className="coach-ko" d="M10.2 9.8L14 13.2M14 9.8L10.2 13.2" strokeWidth="1.6" />
       {/* Open, it takes the place of the closed lips and follows the voice. Drawn flat from the corner, then tilted along the jaw: it opens by a vertical scale, which would flatten a slanted drawing. */}
-      <g transform="translate(8.7 15.5) rotate(-22)">
-        <path className="coach-mouth" d="M0 0Q-1.8 .4 -3.2 0Q-3.4 .7 -2.8 1.3Q-1.2 2 0 0Z" />
+      <g transform="translate(9.2 15.2) rotate(-22)">
+        <g className="coach-mouth">
+          <path className="coach-mouth-inside" d="M0 0C-1.3 .35 -2.8 .3 -4 -.05C-4.1 .8 -3.5 1.5 -2.5 1.55C-1.3 1.6 -.4 .9 0 0Z" />
+          <path className="coach-tongue" d="M-3.65 1.05C-3 .7 -1.6 .6 -.75 .95C-1.2 1.4 -1.8 1.58 -2.5 1.55C-3 1.53 -3.4 1.35 -3.65 1.05Z" />
+        </g>
         {/* Pleased, or mate delivered: the smile takes the place of the closed lips (displayed by the CSS only in those states). */}
-        <path className="coach-smile" style={lips} strokeWidth=".34" d="M-3.2 0Q-1.1 .9 .3 -.7" />
+        <path className="coach-smile" style={lips} strokeWidth=".4" d="M-3.7 .05Q-2.1 .65 -.9 -.4" />
       </g>
-      <path className="coach-lips" d={KNIGHT_LIPS} style={lips} strokeWidth=".34" />
+      <path className="coach-lips" d={KNIGHT_LIPS} style={lips} strokeWidth=".4" />
     </>)}</RobotFrame>
   );
 }
