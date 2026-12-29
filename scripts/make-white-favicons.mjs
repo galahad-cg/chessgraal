@@ -31,9 +31,10 @@ for (const [name, { white: WHITE, eye, ...black }] of Object.entries(BLACK)) {
     if (!svg.includes(check ?? from)) throw new Error(`${name} : ${from} introuvable`);
     svg = svg.replace(from, to);
   };
-  swap(`fill="${black.fill}" stroke="${black.rim}" stroke-width="1.1"`, `fill="${WHITE.fill}" stroke="${WHITE.rim}" stroke-width="1.1"`);
-  swap(`stroke="${black.shade}" stroke-width="2.4"`, `stroke="${darken(WHITE.fill, 0.9)}" stroke-width="2.4"`);
-  swap(`stroke="${black.shine}" stroke-width="1.8"`, `stroke="${lighten(WHITE.fill, 0.7)}" stroke-width="1.8"`);
+  swap(`fill="${black.fill}"/>`, `fill="${WHITE.fill}"/>`);
+  swap(`stroke="${black.rim}" stroke-width="1.1"`, `stroke="${WHITE.rim}" stroke-width="1.1"`);
+  swap(`fill="${black.shade}"/>`, `fill="${darken(WHITE.fill, 0.9)}"/>`);
+  swap(`fill="${black.shine}"/>`, `fill="${lighten(WHITE.fill, 0.7)}"/>`);
   swap(`stroke="${black.rim}" stroke-width=".8"`, `stroke="${lighten(WHITE.fill, 0.85)}" stroke-width=".8"`);
   const baseEye = darkenToRatio(eye[0], WHITE.fill, EYE_RATIO[name] ?? 1.7);
   const whiteEye = EYE_LIGHTEN[name] ? lighten(baseEye, EYE_LIGHTEN[name]) : baseEye;

@@ -603,7 +603,7 @@ body.arrow-dragging [data-piece][style*="grabbing"] { opacity: 0 !important; }
 /* Thumbnails as legible as possible: at this size, highlights, shadows and fine lines are useless, a contrasting flat colour remains.
    A player's pieces rest on ONE badge of the inverse colour, identical for both sides: white pieces on dark brown, black pieces on ivory (same pieces stuck together). */
 
-.review-material-piece{--pc-shine-w:0;--pc-shade-w:0;--pc-outline-w:1.2}
+.review-material-piece{--pc-volume:0;--pc-outline-w:1.2}
 
 .review-material-piece+.review-material-piece{margin-left:-.5em}
 

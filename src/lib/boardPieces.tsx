@@ -20,23 +20,31 @@ export function isBoardPieceTheme(value: unknown): value is BoardPieceTheme {
   return BOARD_PIECE_THEME_OPTIONS.some((theme) => theme.value === value);
 }
 
-/** “Excalibur” set (metallic): the knight has the head of the coach (32 grid), light steel or anthracite body, highlights and shadows in solid strokes. */
-export const KNIGHT_PATH = "M7 29.5L7.3 26.9C7.4 26 8.4 25.4 9.5 25.2C10.5 22.5 12.2 21 13.6 19.6C12 19.8 10.2 20.8 8.4 20.4C6.4 20 5.2 18.4 5.6 16.8C6 15.2 8.2 13.6 10 11.2C11 9.6 11.6 8 12.2 6L13.8 3.8 15.4 5.9C18 5.2 21 6.2 23 9C26 13 26.6 19 24.4 25C25.4 25.2 25.8 25.8 25.8 26.9L26 29.5Z";
+/** “Excalibur” set (metallic): the knight has the head of the coach (32 grid), light steel or anthracite body, highlights and shadows in solid areas. */
 const CYBER_BASE = "M6.5 29.5L6.8 26.9C6.9 26 7.9 25.4 9 25.2H23C24.1 25.4 25.1 26 25.2 26.9L25.5 29.5Z";
+/** The knight's eye, shared with Galahad's avatar. */
+export const KNIGHT_EYE = "M10.2 12.6L12.2 9.9 16.9 10.6 15.9 12.3 12.1 12.8Z";
+/** Drawn lines of the knight: base, nostril, brow. */
+export const KNIGHT_MARKS = "M9.8 23.1H22.2M6.6 14.7l.7-.6M15.6 10.4L19.6 8.8";
+/** Its closed mouth, a fine slit in the muzzle (a horse has no chin). Apart from the marks: Galahad's mouth moves. */
+export const KNIGHT_LIPS = "M5.7 16.7Q7.2 16.5 8.7 15.5";
+/** Light and shadow of the base, common to the six pieces. */
+const BASE_SHADE = "M20.6 25.2H23C24.1 25.4 25.1 26 25.2 26.9L25.5 29.5H19.8C20.6 28.2 20.8 26.6 20.6 25.2Z";
+const BASE_SHINE = "M8.8 26.3C8 26.6 7.8 27.4 7.7 28.6H8.6C8.6 27.6 8.8 26.9 9.6 26.3Z";
 /** Collar, narrow waist and spread skirt of the queen and the king (the other pieces spread the same way), from the right of the crown to its left. */
 const ROYAL_BODY = "H22.6V20H20C20.3 22.4 21.6 24.2 23.6 25.4H8.4C10.4 24.2 11.7 22.4 12 20H9.4V18";
-// shine = light highlight (left side), shade = shadow (right side): the metal effect is made of solid strokes, with no gradient or id.
-type PieceShape = { body: string; details?: string; shine?: string; shade?: string; extra?: "eye" | "crown" };
-/** Galahad's bust: the avatar and the icons. */
-const GALAHAD = { body: KNIGHT_PATH, details: "M16 14L20.5 12M12.6 19.8L18 18 24.4 20M11 25h13M13 22.4h11", shine: "M13 8.2C12.4 10.6 11.2 12.6 9.4 14.6M11.6 17.4c.8-1 1.6-1.8 2.6-2.4", shade: "M19.6 8.4C22.6 10.2 23.8 16 22.4 22.2" };
+const ROYAL_SHADE = "M19.2 18H22.6V20H18.6ZM12 20H20L20.1 21.1C17.4 21.8 14.6 21.8 11.9 21.1ZM20 20C20.3 22.4 21.6 24.2 23.6 25.4H18.8C17.9 24 17.4 22.1 17.4 20Z";
+const ROYAL_SHINE = "M13.5 21.9C13.2 23.1 12.5 24 11.2 24.8H13C14 24 14.4 23 14.4 22Z";
+// Light from the top left: `shine` and `shade` are filled areas that follow the form (cast shadow under each collar, dark right side), under the rim, with no gradient or id.
+type PieceShape = { body: string; details?: string; shine: string; shade: string; extra?: "eye" | "crown" };
 const CYBER_SHAPES: Record<string, PieceShape> = {
-  P: { body: "M13.4 12.4A4.9 4.9 0 1 1 18.6 12.4H21.6V14.6H19.2C19.5 18.8 20.6 22.8 23.6 25.4H8.4C11.4 22.8 12.5 18.8 12.8 14.6H10.4V12.4Z", details: "M11 12.5H21", shine: "M13.4 6.4c-.9.7-1.3 1.6-1.2 2.8M13.6 17.4c-.3 2-.9 3.9-1.9 5.6", shade: "M18.8 9.2c.1 1.1-.3 1.8-.9 2.2M18.4 17.4c.3 2 .9 3.9 1.9 5.6" },
-  R: { body: "M9 5h3.6v2.8h2.2V5h2.4v2.8h2.2V5H23v7l-2.6 2C20.3 18.5 21 22.6 23.6 25.4H8.4C11 22.6 11.7 18.5 11.6 14L9 12z", details: "M11.8 14.2h8.4", shine: "M10.7 6.8v3.4M13 16.8c-.1 2.4-.6 4.6-1.5 6.4", shade: "M21.3 6.8v3.4M19 16.8c.1 2.4.6 4.6 1.5 6.4" },
-  B: { body: "M13 17.4C11.4 16.4 10.4 15 10.4 13.2C10.4 10.4 12.6 7.9 15.1 5.9A1.8 1.8 0 1 1 16.9 5.9C19.4 7.9 21.6 10.4 21.6 13.2C21.6 15 20.6 16.4 19 17.4H21.6V19.6H19.4C19.6 22 21 24.2 23.6 25.4H8.4C11 24.2 12.4 22 12.6 19.6H10.4V17.4Z", details: "M14.6 9.6l3.4 3.8M11 17.5H21", shine: "M12.6 11.8v2.6M13.6 21.4c-.3 1-.8 1.8-1.4 2.5", shade: "M19.4 11.8v2.6M18.4 21.4c.3 1 .8 1.8 1.4 2.5" },
-  Q: { body: `M9.4 18L5 9.4A1.5 1.5 0 1 1 6.6 8.8L10.7 13V6.5A1.5 1.5 0 1 1 12 6.4L14.4 12.2L15.4 5.1A1.5 1.5 0 1 1 16.6 5.1L17.6 12.2L20 6.4A1.5 1.5 0 1 1 21.3 6.5V13L25.4 8.8A1.5 1.5 0 1 1 27 9.4L22.6 18${ROYAL_BODY}`, details: "M9.6 18.1H22.4", shine: "M10.4 15l.5 1.2M13.3 21.4c-.3 1-.8 1.8-1.4 2.5", shade: "M21.6 15l-.5 1.2M18.7 21.4c.3 1 .8 1.8 1.4 2.5", extra: "crown" },
-  K: { body: `M14.6 1.4H17.4V3.6H20.2V6.2H17.4V8.2C20.4 8.4 22.6 9.2 23.4 10.6H25.6V12.6H24.8L22 18${ROYAL_BODY}L7.2 12.6H6.4V10.6H8.6C9.4 9.2 11.6 8.4 14.6 8.2V6.2H11.8V3.6H14.6Z`, details: "M9.6 18.1H22.4M8 12.4H24", shine: "M10 14.2l1 2M13.3 21.4c-.3 1-.8 1.8-1.4 2.5", shade: "M22 14.2l-1 2M18.7 21.4c.3 1 .8 1.8 1.4 2.5" },
-  // Galahad's head, on the collar and the base of the other pieces.
-  N: { ...GALAHAD, body: "M13 21.2C13 20.6 13.2 20.1 13.6 19.6C12 19.8 10.2 20.8 8.4 20.4C6.4 20 5.2 18.4 5.6 16.8C6 15.2 8.2 13.6 10 11.2C11 9.6 11.6 8 12.2 6L13.8 3.8 15.4 5.9C18 5.2 21 6.2 23 9C25.8 12.8 26.2 17.6 23.2 21.2H24.4V23.2H22C22.3 24.2 22.8 24.9 23.6 25.4H8.4C10.6 25 11.9 24.2 12.4 23.2H10.8V21.2Z", details: "M16 14L20.5 12M11.4 21.3H23.8", shade: "M19.6 8.4C22.4 10.2 23.6 14.4 22.2 18.4", extra: "eye" },
+  P: { body: "M13.4 12.4A4.9 4.9 0 1 1 18.6 12.4H21.6V14.6H19.2C19.5 18.8 20.6 22.8 23.6 25.4H8.4C11.4 22.8 12.5 18.8 12.8 14.6H10.4V12.4Z", details: "M11 12.5H21", shine: "M14.6 4.9C12.4 5.9 11.7 8.2 12.4 10.4C12.8 8.4 13.6 6.8 15.4 5.2ZM13.9 17C13.6 20 12.7 22.6 11 24.6H12.6C13.9 22.4 14.4 19.8 14.5 17Z", shade: "M17.6 3.66A4.9 4.9 0 0 1 18.6 12.4H16.2C18.6 10.8 19.4 7 17.6 3.66ZM18.8 12.4H21.6V14.6H18.2ZM12.8 14.6H19.2L19.3 15.9C17 16.5 14.6 16.4 12.7 15.7ZM19.2 14.6C19.5 18.8 20.6 22.8 23.6 25.4H18.6C17.6 22 17 18.4 17 14.6Z" },
+  R: { body: "M9 5h3.6v2.8h2.2V5h2.4v2.8h2.2V5H23v7l-2.6 2C20.3 18.5 21 22.6 23.6 25.4H8.4C11 22.6 11.7 18.5 11.6 14L9 12z", details: "M11.8 14.2h8.4", shine: "M10.2 6.2H11.2C11 8.4 11 9.8 11.4 11.6C10.4 11.2 10.2 10.4 10.2 9.4ZM13 16.8C13 20 12.2 22.6 10.6 24.6H12.2C13.4 22.4 13.9 19.8 13.8 16.8Z", shade: "M19.4 7.8V5H23V12L20.4 14H17.8C19 12 19.6 10 19.4 7.8ZM11.6 14H20.4V15.3C17.6 16 14.4 16 11.6 15.3ZM20.4 14C20.3 18.5 21 22.6 23.6 25.4H18.8C18 22 17.7 18 17.8 14Z" },
+  B: { body: "M13 17.4C11.4 16.4 10.4 15 10.4 13.2C10.4 10.4 12.6 7.9 15.1 5.9A1.8 1.8 0 1 1 16.9 5.9C19.4 7.9 21.6 10.4 21.6 13.2C21.6 15 20.6 16.4 19 17.4H21.6V19.6H19.4C19.6 22 21 24.2 23.6 25.4H8.4C11 24.2 12.4 22 12.6 19.6H10.4V17.4Z", details: "M14.6 9.6l3.4 3.8M11 17.5H21", shine: "M13.4 9.2C11.6 10.8 11.2 13 12.2 15.4C12.3 13.2 12.6 11.2 14 9ZM13.7 21.6C13.4 22.9 12.6 23.9 11.2 24.8H13C14.1 23.9 14.5 22.8 14.5 21.7Z", shade: "M16.9 5.9C19.4 7.9 21.6 10.4 21.6 13.2C21.6 15 20.6 16.4 19 17.4H16.4C19 15.4 19.6 10.6 16.9 5.9ZM18.8 17.4H21.6V19.6H18.2ZM12.6 19.6H19.4L19.5 20.7C17 21.4 14.8 21.3 12.5 20.6ZM19.4 19.6C19.6 22 21 24.2 23.6 25.4H18.8C17.8 23.8 17.2 21.8 17.1 19.6Z" },
+  // The crown stays within the width of the base, like every other piece.
+  Q: { body: `M9.4 18L7.6 9.2A1.25 1.25 0 1 1 8.9 8.9L11.4 13L11.4 6.3A1.25 1.25 0 1 1 12.6 6.3L14.6 12.2L15.4 4.9A1.25 1.25 0 1 1 16.6 4.9L17.4 12.2L19.4 6.3A1.25 1.25 0 1 1 20.6 6.3L20.6 13L23.1 8.9A1.25 1.25 0 1 1 24.4 9.2L22.6 18${ROYAL_BODY}`, details: "M9.6 18.1H22.4", shine: `M9.6 11.4L10.9 14C10.7 15 10.8 16 11.2 17H10.2Z${ROYAL_SHINE}`, shade: `M20.6 13L23.1 8.9L24.4 9.2L22.6 18H18.6C19.8 15.8 20.4 14.6 20.6 13Z${ROYAL_SHADE}`, extra: "crown" },
+  K: { body: `M14.6 1.4H17.4V3.6H20.2V6.2H17.4V8.2C20.4 8.4 22.6 9.2 23.4 10.6H25.6V12.6H24.8L22 18${ROYAL_BODY}L7.2 12.6H6.4V10.6H8.6C9.4 9.2 11.6 8.4 14.6 8.2V6.2H11.8V3.6H14.6Z`, details: "M9.6 18.1H22.4M8 12.4H24", shine: `M9.4 14.4L10.9 17.2H12C11.2 16.2 10.9 15.3 10.7 14.5ZM13.6 9.2C11.6 9.5 10.4 10 9.8 10.8H11.2C11.8 10.2 12.6 9.7 13.6 9.2Z${ROYAL_SHINE}`, shade: `M16.6 1.4H17.4V3.6H20.2V6.2H17.4V8.2H16.6ZM17.4 8.2C20.4 8.4 22.6 9.2 23.4 10.6H25.6V12.6H24.8L22 18H18.4C20.4 14.4 20.4 10.6 17.4 8.2ZM8 12.6H24L23.4 13.7C18.6 14.4 13.4 14.4 8.5 13.6Z${ROYAL_SHADE}` },
+  N: { body: "M10 23C10 19.6 14 18.4 14.4 14.8C13 15.9 11.4 16.3 10 17.2C8.9 17.9 7.8 18.7 6.6 18.4C5.2 18 4.6 16.9 4.7 15.5C4.7 14.3 6.6 13.6 7.4 12.4C8.2 10.6 9 8.2 11 6.8L11.2 3.4 14 5.6C20 5.4 24 10.2 23.8 16.4C23.7 19 23.2 21.2 22.2 23H23.6V25.4H8.4V23Z", details: `${KNIGHT_MARKS}${KNIGHT_LIPS}`, shine: "M11 6.8C9 8.2 8.2 10.6 7.4 12.4C7 13.2 6.2 13.7 5.6 14.2L6.1 14.5C7.6 14.3 8.8 13.6 9.4 12.2C10 10.6 10.6 8.9 12.4 7.6ZM16.8 16.6C15.8 18.8 13.6 19.9 12.3 22.3C14.4 21.2 16.8 19.6 16.8 16.6Z", shade: "M15.4 6C20 6.2 23.6 10.6 23.4 16.4C23.3 19 22.8 21 21.9 23H17.2C19.6 20.4 20.9 17.6 20.6 14.4C20.3 11 18.6 7.8 15.4 6ZM14.4 14.8C16 13.8 17 13 17.4 12C17.8 14.6 16.4 17 14 18.6C12.9 19.3 12 20 11 21.2C11.8 18.8 14 18 14.4 14.8ZM5 17.1C6 17.7 8 17.4 9.6 16.4C11 15.6 13 15.2 14.4 14.2V14.8C13 15.9 11.4 16.3 10 17.2C8.9 17.9 7.8 18.7 6.6 18.4C5.8 18.1 5.2 17.7 5 17.1ZM20.4 23H23.6V25.4H19.8Z", extra: "eye" },
 };
 
 /** Full outline of each piece (base included), for miniatures: they draw the same silhouettes as the board, so the two never diverge. */
@@ -50,12 +58,12 @@ const CYBER_PALETTE = {
   b: { fill: "#1a212b", rim: "#8fb4d6", shine: "#7d93ab", shade: "#05070a", detail: "#8fb4d6" },
 } as const;
 
-/** Galahad's strokes and the pieces' colours, for his avatar. */
-export const BOARD_KNIGHT = { shape: GALAHAD, colors: CYBER_PALETTE };
+/** The knight's full shapes and colours, reused by Galahad's avatar. */
+export const BOARD_KNIGHT = { shape: { body: PIECE_OUTLINES.N, shine: `${CYBER_SHAPES.N.shine}${BASE_SHINE}`, shade: `${CYBER_SHAPES.N.shade}${BASE_SHADE}` }, colors: CYBER_PALETTE };
 
 const CYBER_VIEW = "0 0 32 32";
 /** Top of each piece's outline (the base is common, at 29.5): used to put them at the same height, centred in the square. */
-const CYBER_TOP: Record<string, number> = { P: 3.4, R: 5, B: 2.5, Q: 2.2, K: 1.4, N: 3.8 };
+const CYBER_TOP: Record<string, number> = { P: 3.4, R: 5, B: 2.5, Q: 2.5, K: 1.4, N: 3.4 };
 /** Visible height (out of 32): all pieces alike, the pawn a bit shorter, as on chess.com. */
 const PIECE_HEIGHT = 27.5;
 const PAWN_HEIGHT = 24;
@@ -82,12 +90,12 @@ function renderCyberPiece(kind: string, color: "w" | "b", view = CYBER_VIEW, str
       <g transform={`translate(16 ${16 + PIECE_HEIGHT / 2}) scale(${kind === "P" ? scale * stretch : SHARED_WIDTH} ${scale}) translate(-16 ${-bottom})`}>
       {/* Dark outer outline + light thread: the piece stays readable on light and dark squares alike */}
       <path d={outline} fill="none" style={{ stroke: outlineColor, strokeWidth: "var(--pc-outline-w, 2.6)" }} />
-      <path d={outline} style={{ fill: c("fill"), stroke: accent }} strokeWidth="1.1" />
-      {shape.shade && <path d={shape.shade} fill="none" style={{ stroke: c("shade"), strokeWidth: "var(--pc-shade-w, 2.4)" }} />}
-      {shape.shine && <path d={shape.shine} fill="none" style={{ stroke: c("shine"), strokeWidth: "var(--pc-shine-w, 1.8)" }} />}
+      <path d={outline} style={{ fill: c("fill") }} />
+      <g style={{ opacity: "var(--pc-volume, 1)" }}><path d={`${shape.shade}${BASE_SHADE}`} style={{ fill: c("shade") }} /><path d={`${shape.shine}${BASE_SHINE}`} style={{ fill: c("shine") }} /></g>
+      <path d={outline} fill="none" style={{ stroke: accent }} strokeWidth="1.1" />
       {shape.details && <path d={shape.details} fill="none" style={{ stroke: detail }} strokeWidth="0.8" />}
-      {shape.extra === "crown" && [[5.3, 7.9], [11.2, 5.1], [16, 3.7], [20.8, 5.1], [26.7, 7.9]].map(([cx, cy]) => <circle key={cx} cx={cx} cy={cy} r="1.3" style={{ fill: accent }} />)}
-      {shape.extra === "eye" && <path d="M9.9 16.2L12.4 13.1 18 14 16.9 15.8 12.1 16.3Z" style={{ fill: accent, stroke: isWhite ? c("shade") : outlineColor }} strokeWidth="0.4" />}
+      {shape.extra === "crown" && [[8, 8], [12, 5.2], [16, 3.8], [20, 5.2], [24, 8]].map(([cx, cy]) => <circle key={cx} cx={cx} cy={cy} r="1.1" style={{ fill: accent }} />)}
+      {shape.extra === "eye" && <path d={KNIGHT_EYE} style={{ fill: accent, stroke: isWhite ? c("shade") : outlineColor }} strokeWidth="0.4" />}
       </g>
     </svg>
   );

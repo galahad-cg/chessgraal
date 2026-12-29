@@ -16,7 +16,7 @@ for (const [theme, source] of Object.entries(THEMES)) {
   const paths = (await readFile(`public/${source}.svg`)).toString().match(/<path[^>]*\/>/g);
   if (!paths) throw new Error(`public/${source}.svg: knight not found`);
   await writeFile(`public/tab-${theme}.svg`, `<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 32 32" fill="none" stroke-linecap="round" stroke-linejoin="round">
-  <g transform="translate(16 16) scale(1.13) translate(-15.8 -16.65)">
+  <g transform="translate(16 16) scale(1.12) translate(-15.1 -16.45)">
     ${paths.join("\n    ")}
   </g>
 </svg>

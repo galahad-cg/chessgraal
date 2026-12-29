@@ -10,7 +10,7 @@ import { glossarySegments, type GlossaryEntry } from "../../lib/glossary";
 import { frenchSan } from "../../lib/reviewFormat";
 import { isTypingTarget } from "../../lib/keyboard";
 import { L } from "../../lib/hints/core";
-import { BOARD_KNIGHT } from "../../lib/boardPieces";
+import { BOARD_KNIGHT, KNIGHT_EYE, KNIGHT_LIPS, KNIGHT_MARKS } from "../../lib/boardPieces";
 import { plainCoachText } from "../../lib/coachText";
 import { speak, speakAfter, stopSpeaking, voiceLevel, voiceNamesMove } from "../../lib/speech";
 
@@ -99,7 +99,7 @@ function CoachCrown({ placement, back = false }: { placement: string; back?: boo
 }
 
 /** Galahad's silhouette: knight's head in profile, nape and neck. */
-const KNIGHT_PATH = "M7 29.5L7.3 26.9C7.4 26 8.4 25.4 9.5 25.2C10.5 22.5 12.2 21 13.6 19.6C12 19.8 10.2 20.8 8.4 20.4C6.4 20 5.2 18.4 5.6 16.8C6 15.2 8.2 13.6 10 11.2C11 9.6 11.6 8 12.2 6L13.8 3.8 15.4 5.9C18 5.2 21 6.2 23 9C26 13 26.6 19 24.4 25C25.4 25.2 25.8 25.8 25.8 26.9L26 29.5Z";
+const KNIGHT_PATH = BOARD_KNIGHT.shape.body;
 /** Avatar frame: clipped disc, animated silhouette (`coach-knight`); the eye carries `coach-knight-eye` and takes the mood colour. */
 function RobotFrame({ children }: { children: (shapeClip: string) => ReactNode }) {
   // Identifiers specific to each avatar: with shared ids, `url(#…)` pointed to the <clipPath> of a hidden avatar (display: none), which clips nothing, and the knight's nape shadow spilled out as a grey rectangle as long as that avatar existed (on reload).
@@ -120,7 +120,7 @@ function RobotFrame({ children }: { children: (shapeClip: string) => ReactNode }
       {/* The disc clips from outside `coach-flip`: it stays fixed during its fall (the knight is visible only inside the circle: jumping, it passes behind and disappears) instead of carrying its disc away and being cut off sharply by the SVG's frame. */}
       {/* The knight is reduced to fit inside the dotted ring (r = 14.4) instead of spilling over its frame. Raised one unit relative to the bounding box's centre (16.65): the wide base weighs at the bottom, the pointed head at the top, and the whole looked too low. */}
       {/* Rear points of the crown: behind the knight, so that he has his head inside. */}
-      <g className="coach-flip"><g transform="translate(16 16) scale(.86) translate(-15.8 -17.8)"><g className="coach-talk"><g className="coach-knight"><CoachCrown back placement="translate(17 7.6) rotate(6) scale(.88)" /></g></g></g></g>
+      <g className="coach-flip"><g transform="translate(16 16) scale(.86) translate(-15.8 -17.8)"><g className="coach-talk"><g className="coach-knight"><CoachCrown back placement="translate(15.2 8.2) rotate(4) scale(.8)" /></g></g></g></g>
       {/* Engraved board: solid disc, raised rim, cream graduations (outlined in black to stay legible) that turn gently. */}
       <circle cx="16" cy="16" r="15.6" fill={`url(#${plate})`} stroke="none" />
       <circle cx="16" cy="16" r="15.2" stroke={`url(#${bevel})`} strokeWidth="1" pointerEvents="none" />
@@ -134,17 +134,16 @@ function RobotFrame({ children }: { children: (shapeClip: string) => ReactNode }
         {/* Best-move glint on the knight: a bright flash sweeps over the head (invisible outside that mood). */}
         <g clipPath={`url(#${shape})`} pointerEvents="none"><rect className="coach-knight-glint" x="-2" y="0" width="5" height="34" fill="#fff" stroke="none" transform="skewX(-22)" /></g>
         {/* Furious: small wisps of smoke come out of the muzzle (invisible outside that mood). */}
-        <g className="coach-smoke" pointerEvents="none">{[0, 1, 2].map((i) => <circle key={i} cx="7.4" cy="17.6" r="1.1" />)}</g>
+        <g className="coach-smoke" pointerEvents="none">{[0, 1, 2].map((i) => <circle key={i} cx="6.4" cy="14.6" r="1.1" />)}</g>
       </g></g></g></g></g>
       {/* The crown follows the head: same groups as the knight, but outside the disc that would clip its points. */}
-      <g className="coach-flip"><g transform="translate(16 16) scale(.86) translate(-15.8 -17.8)"><g className="coach-talk"><g className="coach-knight"><CoachCrown placement="translate(17 7.6) rotate(6) scale(.88)" /></g></g></g></g>
+      <g className="coach-flip"><g transform="translate(16 16) scale(.86) translate(-15.8 -17.8)"><g className="coach-talk"><g className="coach-knight"><CoachCrown placement="translate(15.2 8.2) rotate(4) scale(.8)" /></g></g></g></g>
     </svg>
   );
 }
 
-const KNIGHT_EYE = "M9.9 16.2L12.4 13.1 18 14 16.9 15.8 12.1 16.3Z";
 /** Centre of the knight's eye (middle of its box), the fixed pivot of the blink. */
-const KNIGHT_EYE_PIVOT = [13.95, 14.7] as const;
+const KNIGHT_EYE_PIVOT = [13.55, 11.35] as const;
 
 /** The knight's eye: blinks at random intervals (sometimes twice in a row). */
 function RobotEye({ children }: { children: ReactNode }) {
@@ -177,19 +176,26 @@ export function CoachCyberAvatar({ white = false }: { white?: boolean }) {
   const colors = BOARD_KNIGHT.colors[side];
   // Same --pc-* variables as the board pieces: the knight follows the colour theme, falling back on the original steel.
   const c = (name: keyof typeof colors) => `var(--pc-${side}-${name}, ${colors[name]})`;
+  // The light lines would get lost on the white knight: its lips take the colour of the eye (05-coach-galahad.css).
+  const lips = white ? undefined : { stroke: c("detail") };
   return (
     <RobotFrame>{() => (<>
       <path d={shape.body} style={{ stroke: "var(--pc-outline, #0a1018)", strokeWidth: "var(--pc-outline-w, 2.6)" }} />
-      <path d={shape.body} style={{ fill: c("fill"), stroke: c("rim") }} strokeWidth="1.1" />
-      <path d={shape.shade} style={{ stroke: c("shade"), strokeWidth: "var(--pc-shade-w, 2.4)" }} />
-      <path d={shape.shine} style={{ stroke: c("shine"), strokeWidth: "var(--pc-shine-w, 1.8)" }} />
-      <path d={shape.details} style={{ stroke: c("detail") }} strokeWidth=".8" />
+      <path d={shape.body} style={{ fill: c("fill") }} />
+      <path d={shape.shade} style={{ fill: c("shade") }} />
+      <path d={shape.shine} style={{ fill: c("shine") }} />
+      <path d={shape.body} style={{ stroke: c("rim") }} strokeWidth="1.1" />
+      <path d={KNIGHT_MARKS} style={{ stroke: c("detail") }} strokeWidth=".8" />
       <RobotEye><path className="coach-knight-eye" d={KNIGHT_EYE} /></RobotEye>
       {/* Mate suffered: the eye turns into a cross (displayed by the CSS only in that state). */}
-      <path className="coach-ko" d="M11.5 12.7L16.5 16.7M16.5 12.7L11.5 16.7" strokeWidth="1.6" />
-      <path className="coach-mouth" d="M11.8 18.9L6.2 18.9 7.5 20.7Z" />
-      {/* Mate delivered: the little smile (displayed by the CSS only in that state). */}
-      <path className="coach-smile" d="M8.6 19.7Q10.8 20.7 12.5 18.9Q10.8 19.3 8.6 19.7Z" />
+      <path className="coach-ko" d="M10.2 9.8L14 13.2M14 9.8L10.2 13.2" strokeWidth="1.6" />
+      {/* Open, it takes the place of the closed lips and follows the voice. Drawn flat from the corner, then tilted along the jaw: it opens by a vertical scale, which would flatten a slanted drawing. */}
+      <g transform="translate(8.7 15.5) rotate(-22)">
+        <path className="coach-mouth" d="M0 0Q-1.8 .4 -3.2 0Q-3.4 .7 -2.8 1.3Q-1.2 2 0 0Z" />
+        {/* Pleased, or mate delivered: the smile takes the place of the closed lips (displayed by the CSS only in those states). */}
+        <path className="coach-smile" style={lips} strokeWidth=".34" d="M-3.2 0Q-1.1 .9 .3 -.7" />
+      </g>
+      <path className="coach-lips" d={KNIGHT_LIPS} style={lips} strokeWidth=".34" />
     </>)}</RobotFrame>
   );
 }

@@ -38,14 +38,19 @@
 .coach-message:not(.plain) .coach-bubble { flex: 1 1 0; }
 .coach-message[data-robot] .coach-avatar { padding: 0; }
 .coach-knight-eye { fill: var(--iris); transition: fill .3s ease, transform .28s ease; transform-box: fill-box; transform-origin: center; }
-/* On a light knight, the eye and mouth colour would get lost without an outline; the mouth's outline disappears when it closes, otherwise it would stay visible at rest. */
-.coach-knight-eye, .coach-mouth { stroke: color-mix(in srgb, var(--iris) 95%, #000); stroke-width: 1.6px; stroke-linejoin: round; paint-order: stroke; vector-effect: non-scaling-stroke; }
+/* On a light knight, the eye colour would get lost without an outline. */
+.coach-knight-eye { stroke: color-mix(in srgb, var(--iris) 95%, #000); stroke-width: 1.6px; stroke-linejoin: round; paint-order: stroke; vector-effect: non-scaling-stroke; }
 /* While Galahad speaks, `useTalkingMotion` varies these two values to the rhythm of the voice. */
-.coach-mouth { stroke-width: calc((var(--talk-mouth, .14) - .14) * 1.9px); fill: var(--iris); transform: scaleY(var(--talk-mouth, .14)); transform-box: fill-box; transform-origin: 100% 0; }
+/* The inside of the mouth follows the eye (theme and mood), a shade darker for depth. */
+.coach-mouth { fill: color-mix(in srgb, var(--iris) 82%, #000); transform: scaleY(max(.16, calc((var(--talk-mouth, .14) - .14) * 1.16))); transform-box: fill-box; transform-origin: 100% 0; }
 /* Robot knight's eye: thin outline, darker than the iris (as on the favicon), instead of the thick stroke in the mood colour. */
-.coach-avatar[data-robot] .coach-knight-eye { stroke: color-mix(in srgb, var(--iris) 40%, #000); stroke-width: .4px; paint-order: normal; }
-/* Robot knight (black and white): the mouth has the same thin outline as the eye, constant, open or closed. */
-.coach-avatar[data-robot] .coach-mouth { stroke: color-mix(in srgb, var(--iris) 40%, #000); stroke-width: .4px; }
+/* The eye and the open mouth share one hairline, the same thickness at every avatar size. */
+.coach-avatar[data-robot] :is(.coach-knight-eye, .coach-mouth) { stroke-width: .4px; stroke-linejoin: round; paint-order: normal; vector-effect: non-scaling-stroke; }
+.coach-avatar[data-robot] :is(.coach-knight-eye, .coach-mouth) { stroke: color-mix(in srgb, var(--iris) 40%, #000); }
+/* White knight: the closed lips take the colour of the eye, darkened (on the black one, they are light lines). */
+.coach-avatar[data-white] :is(.coach-lips, .coach-smile) { stroke: color-mix(in srgb, var(--iris) 66%, #000); }
+/* Closed or open, never both: two outlines would add up. While he speaks, the mouth keeps a sliver open. */
+.coach-avatar:not([data-talking]) .coach-mouth, .coach-avatar[data-talking] .coach-lips { display: none; }
 .coach-talk { transform: translateY(var(--talk-lift, 0)) rotate(var(--talk-tilt, 0deg)); transform-box: view-box; transform-origin: 50% 100%; }
 .coach-knight { transform-box: view-box; transform-origin: 50% 100%; transition: transform .3s ease; }
 /* The pivot is a fixed point of the eye (`--eye-x`, `--eye-y`, set by RobotEye), not the centre of the group's box: Firefox recomputes that box with the transform of the eye inside (angry, furious mood) and the eye then drifts towards the forehead on a blink. */
@@ -171,16 +176,14 @@
 /* Mate in the player's favour: the golden halo stays, a crown falls gently on Galahad's head (it follows his head movements). */
 .coach-avatar[data-life="won"] > svg { filter: drop-shadow(0 0 5px rgba(243, 193, 74, .85)); }
 .coach-crown, .coach-smile { display: none; }
-/* The smile is a solid crescent, with the same thin outline as the mouth and the eye (and not a simple line). */
-.coach-smile { fill: var(--iris); stroke: color-mix(in srgb, var(--iris) 40%, #000); stroke-width: .4px; stroke-linejoin: round; vector-effect: non-scaling-stroke; filter: drop-shadow(0 0 .8px var(--iris)); }
-:root[data-app-scheme="light"] .coach-avatar .coach-smile { fill: color-mix(in srgb, var(--iris) 88%, #fff); stroke: color-mix(in srgb, var(--iris) 60%, #000); filter: none; }
-.coach-avatar[data-life="won"] .coach-smile { display: inline; transform: scale(1.3); transform-box: fill-box; transform-origin: 100% 0; animation: life-ko-in .3s .9s both; }
-.coach-avatar[data-life="won"] .coach-mouth { display: none; }
+/* The smile is a line of the drawing, like the closed lips it replaces. */
+.coach-avatar[data-life="won"] .coach-smile { display: inline; animation: life-ko-in .3s .9s both; }
+.coach-avatar[data-life="won"] :is(.coach-mouth, .coach-lips) { display: none; }
 /* Pleased: the same small smile as on the mate given, as long as he is not speaking (his mouth then opens for the voice). */
 .coach-avatar[data-robot][data-mood="happy"]:not([data-talking], [data-winning]) .coach-smile { display: inline; animation: life-ko-in .4s both; }
-.coach-avatar[data-robot]:is([data-mood="happy"], [data-mood="knight"]):not([data-talking], [data-winning]) .coach-mouth { display: none; }
-/* Best move by a knight: a big smile, wider and more pronounced, which appears with the wink. */
-.coach-avatar[data-robot][data-mood="knight"]:not([data-talking], [data-winning]) .coach-smile { display: inline; transform: scale(1.3); transform-box: fill-box; transform-origin: 100% 0; animation: life-ko-in .3s .2s both; }
+.coach-avatar[data-robot]:is([data-mood="happy"], [data-mood="knight"]):not([data-talking], [data-winning]) :is(.coach-mouth, .coach-lips) { display: none; }
+/* Best move by a knight: the smile appears with the wink. */
+.coach-avatar[data-robot][data-mood="knight"]:not([data-talking], [data-winning]) .coach-smile { display: inline; animation: life-ko-in .3s .2s both; }
 .coach-avatar[data-life="won"] .coach-crown { display: inline; animation: life-crown 1s cubic-bezier(.3, 0, .4, 1) .05s both; }
 /* Asleep during the mate given: the crown and the smile stay in place, nothing replays on waking (`data-settled`, see ExerciseFeedback.tsx). */
 .coach-avatar[data-life="won"][data-settled] :is(.coach-crown, .coach-smile) { animation: none; }
