@@ -62,12 +62,12 @@ const CYBER_PALETTE = {
 export const BOARD_KNIGHT = { shape: { body: PIECE_OUTLINES.N, shine: `${CYBER_SHAPES.N.shine}${BASE_SHINE}`, shade: `${CYBER_SHAPES.N.shade}${BASE_SHADE}` }, colors: CYBER_PALETTE };
 
 const CYBER_VIEW = "0 0 32 32";
-/** Top of each piece's outline (the base is common, at 29.5): used to put them at the same height, centred in the square. */
-const CYBER_TOP: Record<string, number> = { P: 3.4, R: 5, B: 2.5, Q: 2.5, K: 1.4, N: 3.4 };
-/** Visible height (out of 32): all pieces alike, the pawn a bit shorter, as on chess.com. */
-const PIECE_HEIGHT = 27.5;
-const PAWN_HEIGHT = 24;
-/** Common horizontal scale (all bases have the same width): without it, the rook, being less tall, stood out wider than the others. The pawn, smaller, follows its height. */
+/** Top of the outline of the king and of the pawn (the base is common, at 29.5). */
+const CYBER_TOP = { K: 1.4, P: 3.4 };
+/** Visible height (out of 32) of the king and of the pawn. The others share the king's scale, so they step down as in a classic set: queen and bishop, knight, rook. */
+const KING_HEIGHT = 27.5;
+const PAWN_HEIGHT = 22.2;
+/** Common horizontal scale (all bases have the same width): the pawn, smaller, follows its height. */
 const SHARED_WIDTH = 1;
 const CYBER_STRETCH = 1.1;
 function renderCyberPiece(kind: string, color: "w" | "b", view = CYBER_VIEW, stretch = CYBER_STRETCH) {
@@ -80,14 +80,14 @@ function renderCyberPiece(kind: string, color: "w" | "b", view = CYBER_VIEW, str
   const accent = c("rim");
   const outline = PIECE_OUTLINES[kind];
   const detail = c("detail");
-  // 1.3 outline on both sides: the piece is scaled on its height, then set on the same baseline (that of a centred piece): the shorter pawn therefore has the same space at the bottom.
-  const top = CYBER_TOP[kind] - 1.3;
+  // 1.3 outline on both sides. Every piece stands on the same baseline, that of a king centred in the square.
+  const top = CYBER_TOP[kind === "P" ? "P" : "K"] - 1.3;
   const bottom = 30.8;
-  const scale = (kind === "P" ? PAWN_HEIGHT : PIECE_HEIGHT) / (bottom - top);
+  const scale = (kind === "P" ? PAWN_HEIGHT : KING_HEIGHT) / (bottom - top);
 
   return (props?: { svgStyle?: React.CSSProperties }) => (
     <svg xmlns="http://www.w3.org/2000/svg" viewBox={view} width="100%" height="100%" style={props?.svgStyle} aria-hidden="true" strokeLinecap="round" strokeLinejoin="round">
-      <g transform={`translate(16 ${16 + PIECE_HEIGHT / 2}) scale(${kind === "P" ? scale * stretch : SHARED_WIDTH} ${scale}) translate(-16 ${-bottom})`}>
+      <g transform={`translate(16 ${16 + KING_HEIGHT / 2}) scale(${kind === "P" ? scale * stretch : SHARED_WIDTH} ${scale}) translate(-16 ${-bottom})`}>
       {/* Dark outer outline + light thread: the piece stays readable on light and dark squares alike */}
       <path d={outline} fill="none" style={{ stroke: outlineColor, strokeWidth: "var(--pc-outline-w, 2.6)" }} />
       <path d={outline} style={{ fill: c("fill") }} />
