@@ -1,5 +1,4 @@
 import type { ReactNode } from "react";
-import { DIFFICULTY_LABELS, type assessLevel } from "../../lib/adaptive";
 import type { PracticeStats } from "../../lib/trainingQueue";
 import type { WeekDay } from "../../lib/dailyGoal";
 import type { PastWeek } from "../../lib/weekCups";
@@ -9,11 +8,10 @@ import AccuracyTrend from "./AccuracyTrend";
 import WeekCard from "./WeekCard";
 
 /** “Progrès” tab of the Bilan: attempts, goals, streak (on a phone), the diagnosis and the accuracy curve. */
-export default function TrainingProgressPanel({ stats, rate, dueCount, level, dayPositions, week, weeks, streak, showWeek, accuracyTrend, onOpenGame, children }: {
+export default function TrainingProgressPanel({ stats, rate, dueCount, dayPositions, week, weeks, streak, showWeek, accuracyTrend, onOpenGame, children }: {
   stats: PracticeStats;
   rate: number;
   dueCount: number;
-  level: ReturnType<typeof assessLevel>;
   dayPositions: number;
   week: WeekDay[];
   /** The weeks before this one, for the cup shelf. */
@@ -38,7 +36,6 @@ export default function TrainingProgressPanel({ stats, rate, dueCount, level, da
       {!accuracyTrend && <span>{t("acc.empty")}</span>}
     </p>}
     {!fresh && <div className="training-progress-metrics"><article><span>{L("Tentatives", "Attempts")}</span><strong>{stats.attempts}</strong></article><article><span>{L("Réussites", "Successes")}</span><strong>{stats.successes}</strong></article><article><span>{L("Taux", "Rate")}</span><strong>{rate}%</strong></article><article><span>{L("À réviser", "To review")}</span><strong>{dueCount}</strong></article></div>}
-    {!fresh && <p className="training-footnote" title={`${level.reasons.join(" ")} ${L("Le niveau monte seulement après au moins 5 tentatives sans aide importante à chaque niveau.", "The level only goes up after at least 5 attempts without significant help at each level.")}`}>{L(`Niveau ${level.level} sur 3`, `Level ${level.level} of 3`)} · {DIFFICULTY_LABELS[level.level]}</p>}
     {children}
     {(accuracyTrend || !fresh) && <AccuracyTrend trend={accuracyTrend} onOpen={onOpenGame} />}
   </div>;

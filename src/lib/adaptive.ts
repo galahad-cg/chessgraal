@@ -1,13 +1,10 @@
 /**
- * Adaptive training (specification §5): review scheduling, the player's difficulty level and
- * selection of a session's exercises.
+ * Adaptive training (specification §5): review scheduling and selection of a session's exercises.
  *
  * “Pure” module: no localStorage, no chess.js, no engine. The rules are Chessgraal HEURISTICS, deliberately
- * cautious: a level never goes up after a single good answer, and an answer obtained with a lot of help
- * does not count as mastery.
+ * cautious: an answer obtained with a lot of help does not count as mastery.
  */
 import { DAY_MS } from "./numbers";
-import { L } from "./hints/core";
 
 /* ------------------------------------------------------------------ constantes */
 
@@ -17,15 +14,6 @@ export const REVIEW_INTERVALS_DAYS = [1, 3, 7, 14, 30] as const;
 export const ASSISTED_INTERVAL_DAYS = 1;
 /** Hint level (0 to 3) from which a success is considered “helped”. */
 export const ASSISTED_HINT_LEVEL = 2;
-/** Minimum number of attempts at a level before judging mastery or difficulty. */
-export const MIN_ATTEMPTS_PER_LEVEL = 5;
-/** Window of recent attempts taken into account per level. */
-export const LEVEL_WINDOW = 8;
-/** Autonomous success rate to master a level, and below which it is judged too hard. */
-export const MASTERY_RATE = 0.8;
-export const STRUGGLE_RATE = 0.4;
-/** Median thinking time (seconds) beyond which a success remains laborious. */
-export const SLOW_MEDIAN_SECONDS = 45;
 /** Maximum sizes of the data kept. */
 export const MAX_LOG = 80;
 export const MAX_ENTRIES = 500;
@@ -45,12 +33,6 @@ const FLAG_SCAN_BUDGET_MS = 150;
 
 export type Difficulty = 1 | 2 | 3;
 export type HintLevel = 0 | 1 | 2 | 3;
-
-export const DIFFICULTY_LABELS: Record<Difficulty, string> = {
-  get 1() { return L("Erreurs visibles", "Obvious mistakes"); },
-  get 2() { return L("Erreurs à corriger", "Mistakes to fix"); },
-  get 3() { return L("Choix à affiner", "Choices to refine"); },
-};
 
 export type AttemptOutcome = {
   ok: boolean;
@@ -198,85 +180,6 @@ export function countDueReviews(state: Pick<AdaptiveState, "entries">, now: numb
   return Object.values(state.entries).filter((entry) => isDue(entry, now)).length;
 }
 
-/* ------------------------------------------------------------------ player level */
-
-export type LevelStats = { attempts: number; autonomousRate: number | null; medianSeconds: number | null };
-export type LevelAssessment = {
-  level: Difficulty;
-  perLevel: Record<Difficulty, LevelStats>;
-  /** Readable explanations of the decision. */
-  reasons: string[];
-};
-
-function median(values: number[]): number | null {
-  if (!values.length) return null;
-  const sorted = [...values].sort((first, second) => first - second);
-  const middle = Math.floor(sorted.length / 2);
-  return sorted.length % 2 ? sorted[middle] : (sorted[middle - 1] + sorted[middle]) / 2;
-}
-
-function isAutonomousSuccess(item: AttemptLog): boolean {
-  return item.ok && !item.solutionShown && item.hints < ASSISTED_HINT_LEVEL;
-}
-
-function statsForLevel(log: AttemptLog[], level: Difficulty): LevelStats {
-  const recent = log.filter((item) => item.level === level).slice(0, LEVEL_WINDOW);
-  const successes = recent.filter(isAutonomousSuccess);
-  const times = successes.map((item) => item.seconds).filter((value): value is number => value !== null);
-  return {
-    attempts: recent.length,
-    autonomousRate: recent.length ? successes.length / recent.length : null,
-    medianSeconds: median(times),
-  };
-}
-
-function isMastered(stats: LevelStats): boolean {
-  return (
-    stats.attempts >= MIN_ATTEMPTS_PER_LEVEL &&
-    (stats.autonomousRate ?? 0) >= MASTERY_RATE &&
-    (stats.medianSeconds === null || stats.medianSeconds <= SLOW_MEDIAN_SECONDS)
-  );
-}
-
-/**
- * Starting level of the sessions (1 to 3) from the recent attempts (`log`, from the most recent to the oldest).
- * We go up a level only when the previous level is mastered (at least 5 attempts, 80% successes
- * without significant help, reasonable median thinking time); we go back down if the level reached is too hard
- * (less than 40% autonomous successes over at least 5 attempts).
- */
-export function assessLevel(log: AttemptLog[]): LevelAssessment {
-  const perLevel: Record<Difficulty, LevelStats> = { 1: statsForLevel(log, 1), 2: statsForLevel(log, 2), 3: statsForLevel(log, 3) };
-  const reasons: string[] = [];
-  let level: Difficulty = 1;
-
-  for (const current of [1, 2] as const) {
-    const stats = perLevel[current];
-    if (isMastered(stats)) {
-      level = (current + 1) as Difficulty;
-      reasons.push(L(`Niveau ${current} maîtrisé : ${Math.round((stats.autonomousRate ?? 0) * 100)} % de réussites sans aide sur ${stats.attempts} tentatives.`, `Level ${current} mastered: ${Math.round((stats.autonomousRate ?? 0) * 100)}% of successes without help over ${stats.attempts} attempts.`));
-    } else {
-      if (stats.attempts < MIN_ATTEMPTS_PER_LEVEL) {
-        reasons.push(L(`Niveau ${current} : ${stats.attempts} tentative(s) sur ${MIN_ATTEMPTS_PER_LEVEL} nécessaires avant de passer au suivant.`, `Level ${current}: ${stats.attempts} attempt(s) out of the ${MIN_ATTEMPTS_PER_LEVEL} needed before moving up.`));
-      } else if ((stats.autonomousRate ?? 0) < MASTERY_RATE) {
-        reasons.push(L(`Niveau ${current} : ${Math.round((stats.autonomousRate ?? 0) * 100)} % de réussites sans aide, il en faut ${Math.round(MASTERY_RATE * 100)} %.`, `Level ${current}: ${Math.round((stats.autonomousRate ?? 0) * 100)}% of successes without help, ${Math.round(MASTERY_RATE * 100)}% needed.`));
-      } else {
-        reasons.push(L(`Niveau ${current} : réussites correctes mais laborieuses (temps de réflexion médian ${Math.round(stats.medianSeconds ?? 0)} s).`, `Level ${current}: correct but laboured successes (median thinking time ${Math.round(stats.medianSeconds ?? 0)} s).`));
-      }
-      break;
-    }
-  }
-
-  if (level > 1) {
-    const stats = perLevel[level];
-    if (stats.attempts >= MIN_ATTEMPTS_PER_LEVEL && (stats.autonomousRate ?? 1) < STRUGGLE_RATE) {
-      level = (level - 1) as Difficulty;
-      reasons.push(L(`Niveau ${level + 1} trop difficile pour l'instant (${Math.round((stats.autonomousRate ?? 0) * 100)} % de réussites sans aide) : retour au niveau ${level}.`, `Level ${level + 1} is too hard for now (${Math.round((stats.autonomousRate ?? 0) * 100)}% of successes without help): back to level ${level}.`));
-
-    }
-  }
-  return { level, perLevel, reasons };
-}
-
 /* ------------------------------------------------------------------ session adaptative */
 
 export type SessionCandidate = {
@@ -311,7 +214,7 @@ function shuffle<T>(items: T[], random: () => number): T[] {
  *    first, up to half of its places, the positions with a missed signal (`missed`), then those that work
  *    on the least successful question (`habit`), drawn at random among them;
  * 3. if a group lacks exercises, the others fill in by level proximity.
- * The session is ordered from easiest to hardest.
+ * The session starts with the current level, then moves away from it.
  */
 export function buildAdaptiveSession<T extends SessionCandidate>(
   candidates: T[],
@@ -375,7 +278,9 @@ export function buildAdaptiveSession<T extends SessionCandidate>(
     else mix.higher += 1;
   }
 
-  const ordered = [...picks].sort((first, second) => first.difficulty - second.difficulty);
+  const ordered = [...picks].sort(
+    (first, second) => Math.abs(first.difficulty - level) - Math.abs(second.difficulty - level) || first.difficulty - second.difficulty,
+  );
   return { picks: ordered, mix };
 }
 

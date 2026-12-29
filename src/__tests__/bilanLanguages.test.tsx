@@ -25,7 +25,7 @@ function panels() {
     <FlawStats key="f" stats={[{ label: "Pièce en prise", advice: "Vérifie.", games: 2 }]} total={3} positions={2} onTrain={() => undefined} />,
     <PlayerPrompt key="pp" players={["Alex"]} onSave={() => undefined} />,
     <RepertoireTrainer key="r" lines={[]} busy={false} onStart={() => undefined} />,
-    <ThemeExercises key="t" items={[]} levelOf={() => 1} busy={false} onStart={() => undefined} onOpen={() => undefined} />,
+    <ThemeExercises key="t" items={[]} medals={{}} busy={false} onStart={() => undefined} onOpen={() => undefined} />,
     <AccuracyTrend key="a" trend={null} />,
   ];
 }

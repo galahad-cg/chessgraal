@@ -1,5 +1,6 @@
 /** One Elo per tactical theme, on the Lichess puzzle scale, and the medal it has earned. A medal is kept when the Elo drops. */
 import { L } from "./hints/core";
+import type { Difficulty } from "./adaptive";
 import type { TacticThemeId } from "./tacticThemes";
 
 /** From the first to the last, the same scale as the weekly cups; the plastic one only asks for enough puzzles. */
@@ -35,6 +36,9 @@ export const longestMate = (medal: MedalId | null): number => (medal === MEDALS.
 
 /** Same for the other themes, where a tactic takes two moves at least: up to 2, then one more at bronze and at gold, and no limit at the last one. */
 export const longestTactic = (medal: MedalId | null): number => (medal === MEDALS.at(-1)!.id ? Infinity : Math.max(2, 2 + Math.floor(rank(medal) / 2)));
+
+/** Which of your own mistakes a session favours at this medal: the costliest up to wood (1), then the middle ones (2), and the finest from gold (3). */
+export const mistakeLevel = (medal: MedalId | null): Difficulty => (rank(medal) < 2 ? 1 : rank(medal) < 4 ? 2 : 3);
 
 export function medalName(medal: MedalId): string {
   switch (medal) {

@@ -3,7 +3,6 @@ import {
   ASSISTED_INTERVAL_DAYS,
   MAX_ENTRIES,
   MAX_LOG,
-  assessLevel,
   buildAdaptiveSession,
   countDueReviews,
   difficultyOf,
@@ -14,7 +13,6 @@ import {
   recordAttempt,
   scheduleNext,
   type AdaptiveEntry,
-  type AttemptLog,
   type AttemptOutcome,
   type Difficulty,
   type SessionCandidate,
@@ -143,85 +141,6 @@ describe("countDueReviews", () => {
   });
 });
 
-function log(level: Difficulty, results: Array<boolean | { ok: boolean; hints?: 0 | 1 | 2 | 3; seconds?: number | null }>): AttemptLog[] {
-  return results.map((raw, index) => {
-    const item = typeof raw === "boolean" ? { ok: raw } : raw;
-    return {
-      key: `${level}-${index}`, level, ok: item.ok, hints: item.hints ?? 0, solutionShown: false,
-      seconds: item.seconds === undefined ? 10 : item.seconds, at: new Date(NOW - index * 1000).toISOString(),
-    };
-  });
-}
-
-describe("assessLevel", () => {
-  it("part du niveau 1 sans historique et explique ce qui manque", () => {
-    const assessment = assessLevel([]);
-    expect(assessment.level).toBe(1);
-    expect(assessment.reasons[0]).toContain("0 tentative");
-  });
-
-  it("ne monte pas après une seule bonne réponse, ni après quatre", () => {
-    expect(assessLevel(log(1, [true])).level).toBe(1);
-    expect(assessLevel(log(1, [true, true, true, true])).level).toBe(1);
-  });
-
-  it("monte au niveau 2 après 5 réussites autonomes", () => {
-    const assessment = assessLevel(log(1, [true, true, true, true, true]));
-    expect(assessment.level).toBe(2);
-    expect(assessment.reasons[0]).toContain("Niveau 1 maîtrisé");
-  });
-
-  it("accepte exactement 80 % de réussites sur 5 tentatives", () => {
-    expect(assessLevel(log(1, [true, true, true, true, false])).level).toBe(2);
-    expect(assessLevel(log(1, [true, true, true, false, false])).level).toBe(1);
-  });
-
-  it("ne compte pas comme maîtrise les réussites obtenues avec indice de motif ou de variante", () => {
-    const helped = log(1, [true, true, true, true, true].map(() => ({ ok: true, hints: 2 as const })));
-    expect(assessLevel(helped).level).toBe(1);
-    const light = log(1, [true, true, true, true, true].map(() => ({ ok: true, hints: 1 as const })));
-    expect(assessLevel(light).level).toBe(2);
-  });
-
-  it("tient compte du temps de réflexion médian", () => {
-    const slow = log(1, [true, true, true, true, true].map(() => ({ ok: true, seconds: 60 })));
-    const assessment = assessLevel(slow);
-    expect(assessment.level).toBe(1);
-    expect(assessment.reasons[0]).toContain("laborieuses");
-    const unmeasured = log(1, [true, true, true, true, true].map(() => ({ ok: true, seconds: null })));
-    expect(assessLevel(unmeasured).level).toBe(2);
-  });
-
-  it("n'examine que les 8 tentatives les plus récentes d'un niveau", () => {
-    expect(assessLevel(log(1, [...Array(8).fill(true), false, false])).level).toBe(2);
-  });
-
-  it("monte jusqu'au niveau 3 quand les niveaux 1 et 2 sont maîtrisés", () => {
-    const both = [...log(2, Array(5).fill(true)), ...log(1, Array(5).fill(true))];
-    expect(assessLevel(both).level).toBe(3);
-  });
-
-  it("redescend quand le niveau atteint est trop difficile", () => {
-    const struggling = [...log(2, [false, false, false, false, true]), ...log(1, Array(5).fill(true))];
-    const assessment = assessLevel(struggling);
-    expect(assessment.level).toBe(1);
-    expect(assessment.reasons.join(" ")).toContain("trop difficile");
-  });
-
-  it("conserve le niveau atteint tant que les échecs sont peu nombreux", () => {
-    const fine = [...log(2, [true, false, true, false, false]), ...log(1, Array(5).fill(true))];
-    expect(assessLevel(fine).level).toBe(2);
-  });
-
-  it("expose les statistiques par niveau", () => {
-    const assessment = assessLevel(log(1, [{ ok: true, seconds: 10 }, { ok: true, seconds: 20 }, { ok: false }]));
-    expect(assessment.perLevel[1].attempts).toBe(3);
-    expect(assessment.perLevel[1].autonomousRate).toBeCloseTo(2 / 3, 5);
-    expect(assessment.perLevel[1].medianSeconds).toBe(15);
-    expect(assessment.perLevel[3].autonomousRate).toBeNull();
-  });
-});
-
 function seeded(seed: number): () => number {
   let value = seed;
   return () => {
@@ -270,10 +189,9 @@ describe("buildAdaptiveSession", () => {
     expect(buildAdaptiveSession(pool, 2, NOW, 10, seeded(5)).mix.review).toBe(0);
   });
 
-  it("ordonne la session du plus facile au plus difficile", () => {
-    const { picks } = buildAdaptiveSession(candidates(30), 2, NOW, 10, seeded(6));
-    const levels = picks.map((item) => item.difficulty);
-    expect(levels).toEqual([...levels].sort((first, second) => first - second));
+  it("starts the session with the level asked, then moves away from it", () => {
+    const order = (level: Difficulty) => [...new Set(buildAdaptiveSession(candidates(30), level, NOW, 10, seeded(6)).picks.map((item) => item.difficulty))];
+    expect([order(1), order(2), order(3)]).toEqual([[1, 2], [2, 1, 3], [3, 2]]);
   });
 
   it("complète par proximité de niveau quand un groupe manque d'exercices", () => {

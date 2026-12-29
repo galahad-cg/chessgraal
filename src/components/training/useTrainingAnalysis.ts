@@ -1,6 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { ReviewResult } from "../../lib/types";
-import { assessLevel } from "../../lib/adaptive";
 import type { loadAdaptive } from "../../lib/adaptiveStore";
 import { buildRepertoire, repertoireGames } from "../../lib/repertoire";
 import { computeEndgameStats, costliestEndgame } from "../../lib/endgameStats";
@@ -184,7 +183,6 @@ export function useTrainingAnalysis({ trainingData, stage, followedPlayer, stats
   }, [r13, openingItems, openingTable]);
   // Themes that have exercises in the Themes tab: the only ones Progress can send to.
   const trainableThemes = useMemo(() => new Set(r13 && motifsReady ? latestItems.flatMap((item) => (item.move ? exerciseThemes(item.move) : [])) : []), [r13, motifsReady, latestItems]);
-  const levelAssessment = useMemo(() => assessLevel(adaptive.log), [adaptive]);
 
   // Diagnosis themes (weaknesses) of each position worked on, .
   const themesByKey = useMemo(() => {
@@ -210,5 +208,5 @@ export function useTrainingAnalysis({ trainingData, stage, followedPlayer, stats
     if (!worst) return NO_KEYS;
     return new Set(analysisItems.flatMap((item) => (item.move && flawLabel(item.move) === worst ? [positionKey(item.move)] : [])));
   }, [analysisItems, flaws]);
-  return { availablePlayers, diagnosticSamples, accuracyTrend, motifsReady, errorsReady, themesProgress, themeItems, motifs, openingStats, costlyOpening, openingCost, endgameStats, costlyEndgame, repertoireLines, theoryExitStat, theoryExit, flaws, diagnosis, latestItems, offeredItems, openingItems, endgameItems, theoryExitItems, exitKeys, trainableThemes, levelAssessment, themesByKey, due, flawKeys };
+  return { availablePlayers, diagnosticSamples, accuracyTrend, motifsReady, errorsReady, themesProgress, themeItems, motifs, openingStats, costlyOpening, openingCost, endgameStats, costlyEndgame, repertoireLines, theoryExitStat, theoryExit, flaws, diagnosis, latestItems, offeredItems, openingItems, endgameItems, theoryExitItems, exitKeys, trainableThemes, themesByKey, due, flawKeys };
 }
