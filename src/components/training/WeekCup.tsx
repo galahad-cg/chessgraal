@@ -174,8 +174,8 @@ export default function WeekCup({ cup, won, engraved = false, monday }: { cup: M
       <clipPath id={`${clip}-inside`}><ellipse {...OPENING} /></clipPath>
       <g clipPath={`url(#${clip}-inside)`}>
         <ellipse className="metal-shade" {...OPENING} />
-        <ellipse className="metal-dark" cx="38.5" cy="23.6" rx="20.5" ry="4.1" />
-        <ellipse className="cup-depth" cx="37.5" cy="25.2" rx="17" ry="3.7" />
+        <ellipse className="metal-dark" cx="40" cy="23.6" rx="19.6" ry="4.1" />
+        <ellipse className="cup-depth" cx="40" cy="25.2" rx="17" ry="3.7" />
       </g>
       {engraved && cup === "plastic" && <>
         <clipPath id={`${clip}-lip`}><path d={ABOVE_LIP} /></clipPath>
