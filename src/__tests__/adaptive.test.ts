@@ -1,6 +1,7 @@
 import { describe, it, expect } from "vitest";
 import {
   ASSISTED_INTERVAL_DAYS,
+  FAILED_INTERVAL_DAYS,
   MAX_ENTRIES,
   MAX_LOG,
   buildAdaptiveSession,
@@ -56,11 +57,11 @@ describe("scheduleNext", () => {
     expect(entry.successes).toBe(1);
   });
 
-  it("remet la série à zéro après un échec et la position revient tout de suite", () => {
+  it("remet la série à zéro après un échec et la position revient le lendemain", () => {
     const entry = chain([clean, clean, { ...clean, ok: false }]);
     expect(entry.streak).toBe(0);
-    expect(entry.intervalDays).toBe(0);
-    expect(Date.parse(entry.dueAt)).toBe(NOW);
+    expect(entry.intervalDays).toBe(FAILED_INTERVAL_DAYS);
+    expect(Date.parse(entry.dueAt)).toBe(NOW + DAY);
     expect(entry.lapses).toBe(1);
     expect(entry.attempts).toBe(3);
     expect(entry.successes).toBe(2);
@@ -187,6 +188,13 @@ describe("buildAdaptiveSession", () => {
   it("ne traite pas comme une révision une position dont l'échéance n'est pas arrivée", () => {
     const pool = candidates(12, (index) => (index < 3 ? { attempted: true, dueAt: new Date(NOW + 5 * DAY).toISOString() } : {}));
     expect(buildAdaptiveSession(pool, 2, NOW, 10, seeded(5)).mix.review).toBe(0);
+  });
+
+  it("brings back a position not due yet only when nothing else is left", () => {
+    const failed = { attempted: true, dueAt: new Date(NOW + DAY).toISOString() };
+    const isFailed = (item: { dueAt: string | null }) => item.dueAt !== null;
+    expect(buildAdaptiveSession(candidates(13, (index) => (index < 3 ? failed : {})), 2, NOW, 10, seeded(5)).picks.filter(isFailed)).toHaveLength(0);
+    expect(buildAdaptiveSession(candidates(11, (index) => (index < 3 ? failed : {})), 2, NOW, 10, seeded(5)).picks.filter(isFailed)).toHaveLength(2);
   });
 
   it("starts the session with the level asked, then moves away from it", () => {

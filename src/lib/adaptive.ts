@@ -12,6 +12,8 @@ import { DAY_MS } from "./numbers";
 export const REVIEW_INTERVALS_DAYS = [1, 3, 7, 14, 30] as const;
 /** Interval after a success obtained with help: the position is reviewed the very next day. */
 export const ASSISTED_INTERVAL_DAYS = 1;
+/** Interval after a failure: the very next day too, since a solution seen a moment ago is recited, not found. */
+export const FAILED_INTERVAL_DAYS = 1;
 /** Hint level (0 to 3) from which a success is considered “helped”. */
 export const ASSISTED_HINT_LEVEL = 2;
 /** Maximum sizes of the data kept. */
@@ -109,7 +111,7 @@ function isAssisted(outcome: AttemptOutcome): boolean {
 
 /**
  * Next review of a position.
- * - failure or displayed solution: back to zero, the position returns right away;
+ * - failure or displayed solution: back to zero, returns the next day;
  * - helped success (hint 2 or 3): no progress, returns the next day;
  * - autonomous success: the streak grows and the interval lengthens (1, 3, 7, 14 then 30 days).
  */
@@ -123,7 +125,7 @@ export function scheduleNext(previous: AdaptiveEntry | null, outcome: AttemptOut
   let intervalDays: number;
   if (failed) {
     streak = 0;
-    intervalDays = 0;
+    intervalDays = FAILED_INTERVAL_DAYS;
   } else if (isAssisted(outcome)) {
     intervalDays = ASSISTED_INTERVAL_DAYS;
   } else {
@@ -213,7 +215,8 @@ function shuffle<T>(items: T[], random: () => number): T[] {
  * 2. the rest at the current level (60%), lower level (20%) and upper level (20%), each group taking
  *    first, up to half of its places, the positions with a missed signal (`missed`), then those that work
  *    on the least successful question (`habit`), drawn at random among them;
- * 3. if a group lacks exercises, the others fill in by level proximity.
+ * 3. if a group lacks exercises, the others fill in by level proximity;
+ * 4. a position whose review is not due yet only comes when nothing else is left, the soonest due first.
  * The session starts with the current level, then moves away from it.
  */
 export function buildAdaptiveSession<T extends SessionCandidate>(
@@ -231,7 +234,9 @@ export function buildAdaptiveSession<T extends SessionCandidate>(
   const taken = new Set(reviews.map((item) => item.key));
   const afterReviews = candidates.filter((item) => !taken.has(item.key));
 
-  const remaining = afterReviews;
+  const isWaiting = (item: T) => item.attempted && !isDue({ dueAt: item.dueAt ?? "" }, now);
+  const remaining = afterReviews.filter((item) => !isWaiting(item));
+  const waiting = afterReviews.filter(isWaiting).sort((first, second) => Date.parse(first.dueAt ?? "") - Date.parse(second.dueAt ?? ""));
 
   const slots = total - reviews.length;
   const lowerLevel = Math.max(1, level - 1) as Difficulty;
@@ -270,7 +275,7 @@ export function buildAdaptiveSession<T extends SessionCandidate>(
   const filler = shuffle(remaining.filter((item) => !pickedKeys.has(item.key)), random).sort(
     (first, second) => Math.abs(first.difficulty - level) - Math.abs(second.difficulty - level),
   );
-  for (const item of filler) {
+  for (const item of [...filler, ...waiting]) {
     if (picks.length >= total) break;
     picks.push(item);
     if (item.difficulty === level) mix.current += 1;

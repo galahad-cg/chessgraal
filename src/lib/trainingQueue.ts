@@ -4,7 +4,7 @@ import type { StoredAnalysis } from "./analysisStore";
 import { loadAnalyses, withKeptMatesReclassified } from "./analysisStore";
 import { loadLibrary, type LibraryGame } from "./library";
 import { resolvePlayerColor } from "./diagnostic";
-import { positionKeyOf, type AdaptiveEntry, type AdaptiveState } from "./adaptive";
+import { FAILED_INTERVAL_DAYS, positionKeyOf, type AdaptiveEntry, type AdaptiveState } from "./adaptive";
 import { DAY_MS } from "./numbers";
 
 /**
@@ -33,12 +33,12 @@ export function readStats(): PracticeStats {
     return { attempts: Number.isFinite(data.attempts) ? Number(data.attempts) : 0, successes: Number.isFinite(data.successes) ? Number(data.successes) : 0, themes: data.themes && typeof data.themes === "object" ? data.themes : {}, recent: Array.isArray(data.recent) ? data.recent.filter((item) => item && typeof item === "object") : [] };
   } catch { return { attempts: 0, successes: 0, themes: {}, recent: [] }; }
 }
-/** Records an exercise attempt (accepted: next review in 3 days) and returns the updated history. */
+/** Records an exercise attempt (next review in 3 days if accepted, else the next day) and returns the updated history. */
 export function recordPracticeAttempt(success: boolean, move: ReviewMove): PracticeStats {
   const old = readStats();
   const date = new Date().toISOString();
   const theme = move.classification;
-  const intervalDays = success ? 3 : 0;
+  const intervalDays = success ? 3 : FAILED_INTERVAL_DAYS;
   const next: PracticeStats = {
     attempts: old.attempts + 1,
     successes: old.successes + (success ? 1 : 0),

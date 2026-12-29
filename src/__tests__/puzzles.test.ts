@@ -75,7 +75,7 @@ describe("classement", () => {
     const info = { id: "abc", rating: 1500, theme: "fork" as const, setupUci: "e2e4" };
     let state = recordPuzzleResult(emptyPuzzleState(), info, miss, NOW);
     expect(state.rating).toBeLessThan(1200);
-    expect(state.entries.abc.dueAt).toBe(new Date(NOW).toISOString());
+    expect(state.entries.abc.dueAt).toBe(new Date(NOW + 86400000).toISOString());
     expect(state.log[0]).toMatchObject({ id: "abc", ok: false, theme: "fork", puzzleRating: 1500 });
     state = recordPuzzleResult(state, info, ok, NOW + 1000);
     expect(state.entries.abc.dueAt > new Date(NOW + 1000).toISOString()).toBe(true);
@@ -105,7 +105,7 @@ describe("choix des séances", () => {
   it("met les problèmes à revoir en tête, sans dépasser 40 % de la séance", () => {
     let state = emptyPuzzleState();
     const missed = bank.filter((puzzle) => puzzle.theme === "fork").slice(0, 8);
-    for (const puzzle of missed) state = recordPuzzleResult(state, { id: puzzle.id, rating: puzzle.rating, theme: puzzle.theme, setupUci: "" }, miss, NOW);
+    for (const puzzle of missed) state = recordPuzzleResult(state, { id: puzzle.id, rating: puzzle.rating, theme: puzzle.theme, setupUci: "" }, miss, NOW - 2 * 86400000);
     const picks = pickPuzzles(bank, state, { now: NOW + 1000, random: seeded });
     const review = picks.filter((puzzle) => state.entries[puzzle.id]);
     expect(review).toHaveLength(4);
@@ -186,8 +186,8 @@ describe("choix des séances", () => {
   it("holds the review of a mate too long until its medal", () => {
     const long = bank.find((puzzle) => puzzle.theme === "mate" && mateLength(puzzle) === 3)!;
     const state = recordPuzzleResult(emptyPuzzleState(), { id: long.id, rating: long.rating, theme: long.theme, setupUci: "" }, miss, NOW);
-    expect(duePuzzleCount(state, NOW + 1000, bank)).toBe(0);
-    expect(duePuzzleCount({ ...state, themes: { mate: { rating: 1000, played: 10, medal: "wood" } } }, NOW + 1000, bank)).toBe(1);
+    expect(duePuzzleCount(state, NOW + 86400000, bank)).toBe(0);
+    expect(duePuzzleCount({ ...state, themes: { mate: { rating: 1000, played: 10, medal: "wood" } } }, NOW + 86400000, bank)).toBe(1);
   });
 
   it("complète avec des problèmes déjà vus quand le thème est épuisé", () => {
