@@ -41,6 +41,9 @@ const ANCHORS = {
   sessionCount: ".inspector-session",
   inspector: ".review-live-inspector, .training-inspector",
   tabs: ".inspector-tabs, [role=tablist]",
+  // Training's resting screen: the week, then the cards that open a session.
+  weekCard: ".training-week",
+  mainCard: ".play-card.is-main",
 };
 for (const pair of arg("extra", "").split(",").filter(Boolean)) { const [k, ...v] = pair.split("="); ANCHORS[k] = v.join("="); }
 
@@ -56,6 +59,11 @@ const LOOKS = {
   primaryButton: ".primary-button",
   secondaryButton: ".secondary-button:not(.answer-choice, .exercise-return)", // answers, ↩ are their own variants
   backButton: ".back-bar-button",
+  mainCard: ".play-card.is-main",
+  mainCardTitle: ".play-card.is-main .play-card-title",
+  mainCardAction: ".play-card.is-main .play-card-action",
+  smallCard: ".play-card:not(.is-main, [data-state])",
+  smallCardTitle: ".play-cards-grid:not(:has(> :nth-child(4))) > .play-card:not(.is-main) .play-card-title", // three on a row have theirs a little smaller
   returnArrow: ".strip-return, .line-nav-return, .exercise-return", // ↩ (back to the game or the exercise): accented, and the same everywhere
 };
 // Same action = same icon: these looks also compare the lucide icon's name.
@@ -110,9 +118,10 @@ async function run(label, viewport) {
       const visible = (s) => [...document.querySelectorAll(s)].find((x) => { const b = x.getBoundingClientRect(); return b.width > 0 && b.height > 0; });
       const rects = {};
       for (const [name, css] of Object.entries(anchors)) {
-        let e = visible(css);
+        // Training's cards exist twice: in the panel (phone), and in the centre, hidden behind that panel on a phone.
+        let e = (/Card$/.test(name) && visible(`.training-inspector ${css}`)) || visible(css);
         // A board that content is drawn over (Training home, Position's catalogue on a phone) is not on screen.
-        if (e && name === "board") { const c = e.getBoundingClientRect(); if (!e.contains(document.elementFromPoint(c.x + c.width / 2, c.y + c.height / 2))) e = null; }
+        if (e && (name === "board" || /Card$/.test(name) && !e.closest(".training-inspector"))) { const c = e.getBoundingClientRect(); if (!e.contains(document.elementFromPoint(c.x + c.width / 2, c.y + c.height / 2))) e = null; }
         if (!e) { rects[name] = null; continue; }
         const b = e.getBoundingClientRect();
         rects[name] = { x: Math.round(b.x), y: Math.round(b.y), w: Math.round(b.width), h: Math.round(b.height), r: Math.round(b.right), b: Math.round(b.bottom) };
@@ -179,6 +188,28 @@ async function run(label, viewport) {
         const spill = Math.max(0, ...parts.map(([l, r]) => Math.max(b.left - l, r - b.right)));
         if (spill > 1) covered.push(`${x.getAttribute("aria-label") || x.innerText.trim().split("\n")[0]}: icon or label spills ${Math.round(spill)}px out of its button`);
       }
+      // Cards that open a session: two on a row share their height, nothing written on one is cut or runs over its picture.
+      const cards = [...document.querySelectorAll(".play-card")].filter(shown);
+      const cardName = (x) => `card “${x.querySelector(".play-card-title").innerText}”`;
+      for (const x of cards) {
+        const b = x.getBoundingClientRect(), art = x.querySelector(".play-card-art").getBoundingClientRect();
+        for (const part of x.querySelectorAll(".play-card-title, .play-card-details, .play-card-actions, .play-card-action:not(.is-round)")) {
+          const p = part.getBoundingClientRect();
+          if (part.scrollWidth > part.clientWidth + 1 && getComputedStyle(part).display !== "inline-flex" || p.right > b.right + 1 || p.bottom > b.bottom - 4 || p.top < b.top + 4) covered.push(`${cardName(x)}: .${part.classList[0]} is cut or touches the edge`);
+          if (p.left < art.right - 1 && p.right > art.left + 1 && p.top < art.bottom - 1 && p.bottom > art.top + 1) covered.push(`${cardName(x)}: .${part.classList[0]} runs over the picture`);
+        }
+        const twin = cards.find((y) => y !== x && Math.abs(y.getBoundingClientRect().top - b.top) < 2);
+        if (twin && Math.abs(twin.getBoundingClientRect().height - b.height) > 1) covered.push(`${cardName(x)}: not as tall as its neighbour`);
+      }
+      // In the panel, the cards are as wide as the tabs above them.
+      const tabs = [...document.querySelectorAll(".training-inspector .atelier-switch")].find(shown), group = [...document.querySelectorAll(".training-inspector .play-cards")].find(shown);
+      if (tabs && group && Math.abs(tabs.getBoundingClientRect().width - group.getBoundingClientRect().width) > 2) covered.push("the cards are not as wide as the workshop tabs");
+      // Theme drawings: one size per kind of row.
+      for (const x of [...document.querySelectorAll(".theme-picture")].filter(shown)) {
+        const b = x.getBoundingClientRect(), g = x.querySelector("svg").getBoundingClientRect();
+        icons.push({ id: `drawing in .${x.parentElement.classList[0] ?? x.parentElement.tagName.toLowerCase()}`, size: `${Math.round(g.width)}x${Math.round(g.height)}` });
+        if (g.left < b.left - 1 || g.right > b.right + 1 || g.top < b.top - 1 || g.bottom > b.bottom + 1) covered.push("a theme drawing runs out of its frame");
+      }
       return { rects, hidden, broken, icons, covered, overflowX:document.documentElement.scrollWidth - window.innerWidth, inner: [window.innerWidth, window.innerHeight] };
     }, { anchors: ANCHORS, rows: ROWS });
     results[screen].looks = await page.evaluate(({ looks, named }) => {
@@ -194,7 +225,7 @@ async function run(label, viewport) {
           `radius ${s.borderRadius}`,
           `border ${s.borderTopWidth} ${s.borderTopColor}`,
           `fill ${s.backgroundColor}`,
-          name.endsWith("Button") || arrow || name === "bubble" ? "" : `height ${Math.round(e.getBoundingClientRect().height)}`,
+          name.endsWith("Button") || arrow || name === "bubble" || /Card/.test(name) ? "" : `height ${Math.round(e.getBoundingClientRect().height)}`,
           arrow ? `icon ${icon ? Math.round(icon.getBoundingClientRect().width) : 0} opacity ${s.opacity}` : `text ${s.fontSize} ${s.fontWeight}`,
           named.includes(name) && icon ? [...icon.classList].filter((c) => c.startsWith("lucide-")).pop() : "",
         ].filter(Boolean).join(" · ");
@@ -225,6 +256,9 @@ async function run(label, viewport) {
     });
   };
 
+  // A step that stops reaching its screen would pass without a word: it says so.
+  const reached = (screen, anchor) => { if (!results[screen]?.rects[anchor]) console.log(`!! ${screen} was not reached: update the steps`); };
+
   await page.getByRole("button", { name: "Parties" }).first().click();
   await page.waitForTimeout(800);
   const start = page.getByRole("button", { name: "Commencer la revue" });
@@ -232,6 +266,8 @@ async function run(label, viewport) {
   await page.getByRole("button", { name: /Démarrer/ }).click({ timeout: 3000 }).catch(() => {});
   await measure("review");
   const tryClick = async (loc) => { await loc.first().click({ timeout: 3000 }).catch(() => {}); await page.waitForTimeout(700); };
+  // The workshop's own tab: the cards carry the same names (“Problèmes”), and pressing one starts a session.
+  const workshop = (name) => tryClick(page.locator(".training-inspector .atelier-switch button", { hasText: name }));
   const sweep = async (prefix, selector) => {
     const all = page.locator(`${selector} >> visible=true`);
     for (let i = 0; i < await all.count(); i++) {
@@ -257,7 +293,7 @@ async function run(label, viewport) {
   await tryClick(page.getByRole("button", { name: /Séance/ }));
   await tryClick(page.getByRole("button", { name: "Entraînement" }));
   await tryClick(page.getByRole("tab", { name: "Ateliers" }));
-  await tryClick(page.getByRole("button", { name: /Pièges/ }));
+  await workshop("Pièges");
   // The trap's opponent picks its reply at random: hold it to the main line.
   await page.evaluate(() => { Math.random = () => 0; });
   await tryClick(page.locator("text=Mat du berger").first().locator("xpath=ancestor::*[.//button][1]").getByRole("button", { name: /Jouer/ }));
@@ -272,7 +308,7 @@ async function run(label, viewport) {
   await measure("trap-discovery");
   await tryClick(page.getByRole("button", { name: /Pièges/ }));
   await tryClick(page.getByRole("tab", { name: "Ateliers" }));
-  await tryClick(page.getByRole("button", { name: /Problèmes/ }));
+  await workshop("Problèmes");
   await tryClick(page.getByRole("button", { name: /Contre la montre/ }));
   await tryClick(page.getByRole("button", { name: "Remplacer" }));
   await measure("puzzle-timed");
@@ -282,10 +318,11 @@ async function run(label, viewport) {
   await page.addStyleTag({ content: NO_SCROLLBAR });
   await tryClick(page.getByRole("button", { name: "Entraînement" }));
   await tryClick(page.getByRole("tab", { name: "Ateliers" }));
-  await tryClick(page.getByRole("button", { name: /Ouvertures/ }));
-  await tryClick(page.getByRole("button", { name: /Choisir/ }));
+  await workshop("Ouvertures");
+  await tryClick(page.getByRole("button", { name: /^Jouer · / }));
   await tryClick(page.getByRole("button", { name: "Jouer", exact: true }));
   await measure("opening");
+  reached("opening", "board");
 
   // Every tab of every screen: switching tab must never move the board or the right-hand panel.
   await page.reload();
@@ -296,6 +333,39 @@ async function run(label, viewport) {
     await tryClick(page.getByRole("tab", { name: main }));
     await sweep(main, ".training-inspector .atelier-switch button");
   }
+  for (const s of ["Problèmes", "Ouvertures", "Pièges", "Finales"]) reached(`Ateliers/${s}`, "mainCard");
+  // A workshop session, then the same screen once it is paused: the main card says “Reprendre” and gets its second button.
+  await workshop("Problèmes");
+  await tryClick(page.locator(".play-card.is-main >> visible=true"));
+  await measure("puzzle-session");
+  reached("puzzle-session", "board");
+  await tryClick(page.getByRole("button", { name: "Entraînement" }));
+  if (!(await page.locator(".play-card.has-second >> visible=true").count())) await tryClick(page.locator(".back-bar-button:not(.heading-action) >> visible=true"));
+  await tryClick(page.getByRole("tab", { name: "Ateliers" }));
+  await workshop("Problèmes");
+  await measure("cards/paused");
+  if (!(await page.locator(".play-card.has-second >> visible=true").count())) console.log("!! cards/paused was not reached: update the steps above");
+  // Every other face of the cards: puzzle of the day missed then solved, theme of the day, favourites.
+  for (const ok of [false, true]) {
+    await page.evaluate((won) => {
+      const read = (key) => JSON.parse(localStorage.getItem(key) ?? "null");
+      const daily = read("chessgraal-puzzle-daily-v1");
+      const state = read("chessgraal-puzzles-v1") ?? { version: 1, rating: 1500, entries: {}, themes: {} };
+      localStorage.setItem("chessgraal-puzzles-v1", JSON.stringify({ ...state, log: [{ id: daily.id, theme: "fork", puzzleRating: 1500, ok: won, ratingAfter: 1500, at: new Date().toISOString() }] }));
+      localStorage.setItem("chessgraal-favorites-v1", JSON.stringify({ openings: [{ color: "w", family: "Italian Game", variation: null }], traps: ["berger"] }));
+    }, ok);
+    await page.reload();
+    await page.waitForTimeout(1500);
+    await page.addStyleTag({ content: NO_SCROLLBAR });
+    await tryClick(page.getByRole("button", { name: "Entraînement" }));
+    await tryClick(page.getByRole("tab", { name: "Ateliers" }));
+    await workshop("Problèmes");
+    const state = ok ? "solved" : "failed";
+    await measure(`cards/${state}`);
+    if (!(await page.locator(`.play-card[data-state=${state}] >> visible=true`).count())) console.log(`!! cards/${state} was not reached: update the steps above`);
+  }
+  for (const name of ["Ouvertures", "Pièges"]) { await workshop(name); await measure(`cards/favourites ${name}`); }
+  await page.evaluate(() => { for (const key of ["chessgraal-favorites-v1", "chessgraal-puzzles-v1"]) localStorage.removeItem(key); });
   await tryClick(page.getByRole("button", { name: "Position", exact: true }));
   await sweep("Position", ".review-layout [role=tab]");
   // A line of one's own on Position brings its ↩ too.
@@ -363,7 +433,7 @@ async function run(label, viewport) {
 }
 
 const CORE = ["review", "position", "exercise"];
-const FRAME = ["board", "evalBar", "inspector", "prevArrow", "nextArrow", "avatar", "backBtn", "explore", "panelMenu"];
+const FRAME = ["board", "evalBar", "inspector", "prevArrow", "nextArrow", "avatar", "backBtn", "explore", "panelMenu", "weekCard", "mainCard"];
 // Without Galahad the panel's rows move up together: those screens are only compared with each other (SLOTS).
 const MOVED_UP = ["prevArrow", "nextArrow", "panelMenu"];
 let drift = 0;
@@ -379,7 +449,7 @@ for (const [label, viewport] of Object.entries(VIEWPORTS)) {
     const compared = screens.filter((s) => res[s].rects[name] && !(s.startsWith("no-galahad/") && MOVED_UP.includes(name)) && (FRAME.includes(name) || (!isDesktop && name === "tabs") || CORE.includes(s)));
     if (!compared.length) continue;
     // The bubble follows its text; on a phone the panel's height follows its content (the page scrolls).
-    const keys = ["x", "y", "w", "h", "r"].filter((k) => !(name === "bubble" && (k === "y" || k === "h")) && !(!isDesktop && name === "inspector" && k === "h") && !(isDesktop && name === "panelMenu" && k === "y")); // the menu follows the arrows, under Galahad's bubble in Exploration
+    const keys = ["x", "y", "w", "h", "r"].filter((k) => !(name === "bubble" && (k === "y" || k === "h")) && !(!isDesktop && /Card$/.test(name) && k === "y") && !(!isDesktop && name === "inspector" && k === "h") && !(isDesktop && name === "panelMenu" && k === "y")); // the menu follows the arrows, under Galahad's bubble in Exploration
     const groups = [];
     for (const s of compared) {
       const r = res[s].rects[name];

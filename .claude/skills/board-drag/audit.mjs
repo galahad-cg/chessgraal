@@ -220,6 +220,8 @@ async function pickMoves(page) {
 const tryClick = async (page, locator) => { await locator.first().click({ timeout: 3000 }).catch(() => {}); await page.waitForTimeout(700); };
 const button = (page, name, exact) => page.getByRole("button", { name, exact });
 const open = async (page, ...steps) => { for (const step of steps) await tryClick(page, step); };
+// The workshop's own tab: the cards carry the same names (“Problèmes”), and pressing one starts a session.
+const workshop = (page, name) => page.locator(".training-inspector .atelier-switch button", { hasText: name });
 const ateliers = (page) => [button(page, "Entraînement"), page.getByRole("tab", { name: "Ateliers" })];
 
 async function importGame(page) {
@@ -293,7 +295,7 @@ for (const [device, mode] of RUNS) {
     await importGame(page);
     const ctx = await toDevice();
     await step("trap practice", async () => {
-      await open(page, ...ateliers(page), button(page, /Pièges/));
+      await open(page, ...ateliers(page), workshop(page, "Pièges"));
       await page.locator("text=Mat du berger").first().locator("xpath=ancestor::*[.//button][1]").getByRole("button", { name: /Jouer/ }).click();
       await goesBack(ctx, "trap", "e2", "e5");
       await lands(ctx, "trap", "e2", "e4");
@@ -349,7 +351,7 @@ for (const [device, mode] of RUNS) {
     const ctx = await toDevice();
     await step("opening", async () => {
       // The first row opens its opening page; as White, that family takes 1.e4 as theory.
-      await open(page, ...ateliers(page), button(page, /Ouvertures/), button(page, /^Jouer · /), button(page, "Blancs", true).or(page.getByRole("radio", { name: "Blancs" })), button(page, "Jouer", true));
+      await open(page, ...ateliers(page), workshop(page, "Ouvertures"), button(page, /^Jouer · /), button(page, "Blancs", true).or(page.getByRole("radio", { name: "Blancs" })), button(page, "Jouer", true));
       await page.waitForTimeout(2500);
       const move = await pickMoves(page);
       await goesBack(ctx, "opening", move.from, move.illegal);
@@ -361,9 +363,9 @@ for (const [device, mode] of RUNS) {
     const ctx = await toDevice();
     await step("my training", async () => {
       // The only favourite is the scholar's mate, so the first moves are known: the series has it set (White, 1.e4) or avoided (Black, 1...e5).
-      await open(page, ...ateliers(page), button(page, /Pièges/), button(page, "Ajouter à mes favoris : Mat du berger"),
-        // "Mes favoris" is on the card on a phone, in the middle panel on a large screen: it must show as soon as the star is given.
-        button(page, "Mes favoris", true));
+      await open(page, ...ateliers(page), workshop(page, "Pièges"), button(page, "Ajouter à mes favoris : Mat du berger"),
+        // The card shows as soon as the star is given: in the panel on a phone, in the centre of a large screen.
+        page.locator(".play-card >> visible=true", { hasText: "Mes favoris" }));
       await page.waitForTimeout(1500);
       const [from, to, illegal] = (await readBoard(page)).bottom === "w" ? ["e2", "e4", "e5"] : ["e7", "e5", "d5"];
       await goesBack(ctx, "my-training", from, illegal);
@@ -374,7 +376,7 @@ for (const [device, mode] of RUNS) {
   await session(browser, device, async (page, toDevice) => {
     const ctx = await toDevice();
     await step("timed puzzle", async () => {
-      await open(page, ...ateliers(page), button(page, /Problèmes/), button(page, /Contre la montre/), button(page, "Remplacer"));
+      await open(page, ...ateliers(page), workshop(page, "Problèmes"), button(page, /Contre la montre/), button(page, "Remplacer"));
       await page.waitForTimeout(3000);
       const move = await pickMoves(page);
       await goesBack(ctx, "puzzle", move.from, move.illegal);

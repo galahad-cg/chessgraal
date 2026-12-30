@@ -33,6 +33,7 @@ Any `document.querySelector` on `[data-square]` or a board id meets the hidden t
 
 ## 3. Keep the audit true
 - A new board, or a new mode that allows dragging, gets its own `step` in `audit.mjs`.
+- Workshop tabs are clicked with `workshop(page, name)`: a card of the same name starts a session instead.
 - The order is the test: a trap session is opened before Position and Review so that a hidden board exists. Do not reload between them.
 - Touch is sent through CDP (`Input.dispatchTouchEvent`): Playwright's mouse does not go through the touch sensor of the library.
 - An exercise opens with questions where dragging is off or draws arrows: they are answered first, at desktop size.

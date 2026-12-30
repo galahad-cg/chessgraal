@@ -30,6 +30,13 @@ It also checks the buttons:
 - `!! … does not take the place of …`: a swapped set of buttons (`SLOTS`: Position's Edit eraser and undo over Exploration's arrows), with and without Galahad.
 - `explore`, `panelMenu`, `eraser`, `undo` anchors: same place on every screen that has them.
 
+It also checks Training's home, on every workshop:
+- `weekCard`, `mainCard`: same place on every tab (on a phone the cards follow the panel's text, so their height on the page is not compared).
+- `!! card “…”`: a title, a detail or a button is cut, touches the edge or runs over the picture, or two cards of a row differ in height.
+- `icon drawing in .…`: the theme drawings have one size per kind of row.
+- The faces that need data are seeded in localStorage: paused session, puzzle of the day missed then solved, theme of the day, favourites (`cards-*.png`).
+- `!! <screen> was not reached`: a step's label changed. Fix the step first: without it the audit passes on the wrong screen. Workshop tabs are clicked inside `.atelier-switch`, since a card of the same name starts a session.
+
 A new button, row or swapped set goes into `ANCHORS`, `LOOKS`, `ROWS` or `SLOTS`, and the state that shows it gets its own `measure`.
 
 ## 2. Fix, in this order
