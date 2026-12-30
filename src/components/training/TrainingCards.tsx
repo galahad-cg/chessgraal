@@ -189,6 +189,9 @@ export function RepertoireCard({ lines, disabled, onStart }: { lines: number; di
 /** A success not played yet: “waiting” while a window covers the card (it still looks to do), then “playing”. */
 type Success = "waiting" | "playing";
 
+/** Line of a card done today: the seal says it, the word is only read aloud. */
+const DoneLine = ({ word, children }: { word: string; children: ReactNode }) => <span className="is-status"><DoneSeal /><span className="sr-only">{word}{", "}</span><span>{children}</span></span>;
+
 /**
  * Problem of the day. It never names the theme nor points at the move. `success`: just solved.
  */
@@ -201,7 +204,9 @@ export function DailyPuzzleCard({ daily, busy, success, onPlayed, onLaunch }: {
   return <PlayCard title={L("Problème du jour", "Daily puzzle")} state={status === "todo" ? undefined : status} playing={success === "playing"} onPlayed={onPlayed}
     picture={status === "todo" ? <DayPagePicture kind="puzzle" /> : <PositionPicture fen={move?.fenBefore ?? null} solution={status === "solved" ? move?.bestUci ?? undefined : undefined} />}
     details={status === "failed" ? <span><RotateCcw size={13} aria-hidden="true" />{L("Raté, il reviendra en révision", "Missed, it will come back for review")}</span>
-      : <><span className={status === "solved" ? "is-status" : undefined}>{status === "solved" ? <><DoneSeal />{L("Réussi", "Solved")}</> : rating ? L(`Niveau ${rating}`, `Level ${rating}`) : "…"}</span>{" "}{days}</>}
+      // Solved today, the streak is at least one day.
+      : status === "solved" ? <DoneLine word={L("Réussi", "Solved")}>{L(`Série de ${streak} jour${streak > 1 ? "s" : ""}`, `${streak}-day streak`)}</DoneLine>
+      : <><span>{rating ? L(`Niveau ${rating}`, `Level ${rating}`) : "…"}</span>{" "}{days}</>}
     disabled={!move || busy} onStart={() => move && onLaunch(move)} />;
 }
 
@@ -217,7 +222,7 @@ export function ThemeDayCard({ bank, state, busy, onStart }: { bank: Puzzle[] | 
   const played = themeDoneToday(state.log, pick), done = played >= PUZZLE_SESSION_SIZE;
   const start = () => onStart(pickPuzzles(bank, state, { theme: pick.theme, missed: missedSignals(loadThreatReading().log) }).flatMap((puzzle) => puzzleToMove(puzzle) ?? []), name);
   return <PlayCard title={L("Thème du jour", "Theme of the day")} state={done ? "solved" : undefined} picture={<DayPagePicture kind={pick.theme} />} disabled={busy} onStart={start}
-    details={<><span>{name}</span>{" "}<span className="is-status">{done ? <><DoneSeal />{L("Fait", "Done")}</> : `${played} / ${PUZZLE_SESSION_SIZE}`}</span></>} />;
+    details={done ? <DoneLine word={L("Fait", "Done")}>{name}</DoneLine> : <><span>{name}</span>{" "}<span className="is-status">{`${played} / ${PUZZLE_SESSION_SIZE}`}</span></>} />;
 }
 
 /** Time trial (puzzle rush). */
@@ -260,8 +265,8 @@ export function WorkshopDayCard({ kind, drills = null, busy, success, onPlayed, 
     : { name: (status === "todo" ? ENDGAME_FAMILIES.find(({ id }) => id === drill?.family)?.label : drill?.title) ?? "…", fen: drill?.fen ?? null, solution: status === "solved" ? drill?.pv[0] : undefined };
   return <PlayCard title={dayLabel(kind)} state={status === "todo" ? undefined : status} playing={solved && success === "playing"} onPlayed={onPlayed}
     picture={status === "todo" ? <DayPagePicture kind={kind} /> : <PositionPicture fen={shown.fen} solution={shown.solution} view={shown.view} />}
-    details={<><span>{shown.name}</span>{" "}{status === "solved" ? <span className="is-status"><DoneSeal />{kind === "trap" ? L("Réussi", "Done") : L("Réussie", "Done")}</span>
-      : status === "failed" && <span className="is-status"><RotateCcw size={13} aria-hidden="true" />{L("À revoir", "To review")}</span>}</>}
+    details={status === "solved" ? <DoneLine word={kind === "trap" ? L("Réussi", "Done") : L("Réussie", "Done")}>{shown.name}</DoneLine>
+      : <><span>{shown.name}</span>{" "}{status === "failed" && <span className="is-status"><RotateCcw size={13} aria-hidden="true" />{L("À revoir", "To review")}</span>}</>}
     disabled={!pick || busy} onStart={() => pick && onStart(pick.id)} />;
 }
 
