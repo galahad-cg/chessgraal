@@ -1,6 +1,7 @@
 import { Dumbbell } from "lucide-react";
 import type { MotifCount, TacticThemeId } from "../../lib/tacticThemes";
 import { useI18n } from "../../hooks/useI18n";
+import { ThemePicture } from "./ThemePicture";
 
 function MotifList({ title, entries, faults, trainable, onTrain }: { title: string; entries: MotifCount[]; faults: number; trainable?: Set<TacticThemeId>; onTrain?: (id: TacticThemeId) => void }) {
   const { t } = useI18n();
@@ -13,6 +14,7 @@ function MotifList({ title, entries, faults, trainable, onTrain }: { title: stri
         const pct = Math.round((entry.count / faults) * 100);
         return (
           <article key={entry.id} className={`opening-row ${index === 0 && train ? "is-work" : ""}`}>
+            <ThemePicture id={entry.id} />
             <div className="opening-name">
               <strong>{entry.label}</strong>
               <span>{t("motif.count", { count: entry.count, faults })}</span>
