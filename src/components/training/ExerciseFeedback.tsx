@@ -147,7 +147,7 @@ function RobotFrame({ children }: { children: (shapeClip: string) => ReactNode }
 }
 
 /** Centre of the knight's eye (middle of its box), the fixed pivot of the blink. */
-const KNIGHT_EYE_PIVOT = [15, 11.35] as const;
+const KNIGHT_EYE_PIVOT = [14.5, 11.35] as const;
 
 /** The knight's eye: blinks at random intervals (sometimes twice in a row). */
 function RobotEye({ children }: { children: ReactNode }) {
@@ -194,8 +194,8 @@ export function CoachCyberAvatar({ white = false }: { white?: boolean }) {
         <g className="coach-knight-eye">
           <path className="coach-iris" d={KNIGHT_EYE} />
           {/* Two facets, as on a cut stone: the brow shades the top, the light catches the bottom. */}
-          <path className="coach-iris-shade" d="M12.39 12.6L13.96 9.9 17.62 10.6 17.22 11.45 14.26 11Z" />
-          <path className="coach-iris-shine" d="M12.39 12.6L14.26 11 15.12 11.13 13.88 12.8Z" />
+          <path className="coach-iris-shade" d="M11.89 12.6L13.46 9.9 17.12 10.6 16.72 11.45 13.76 11Z" />
+          <path className="coach-iris-shine" d="M11.89 12.6L13.76 11 14.62 11.13 13.38 12.8Z" />
         </g>
       </RobotEye>
       {/* Mate suffered: the eye turns into a cross (displayed by the CSS only in that state). */}
