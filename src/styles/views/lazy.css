@@ -1307,6 +1307,10 @@ body.arrow-dragging [data-piece][style*="grabbing"] { opacity: 0 !important; }
 .play-card-piece svg { display: block; width: 100%; height: 100%; }
 .play-card-piece:nth-of-type(3) { left: 62%; }
 .play-card-piece:nth-of-type(4) { --size: 98px; bottom: 2px; left: calc(50% - var(--size) / 2); }
+/* Exercise of the day still to play: the shadow of a piece under a question mark, the one of the next cup. */
+.play-card-shadow { position: absolute; bottom: 4%; left: 50%; height: 92%; aspect-ratio: 1; translate: -50%; filter: brightness(0); opacity: .5; }
+.play-card-shadow svg { display: block; width: 100%; height: 100%; }
+.play-card-mystery { position: absolute; bottom: 20%; left: 50%; height: 34%; translate: -50%; }
 /* Five rows of the position of the day: a square is an eighth of the width, a fifth of the height. */
 .play-card-board { position: absolute; inset: 0; background: conic-gradient(var(--board-dark) 25%, var(--board-light) 0 50%, var(--board-dark) 0 75%, var(--board-light) 0) 0 0 / 25% 40%; }
 .play-card-board[data-top-left="light"] { background: conic-gradient(var(--board-light) 25%, var(--board-dark) 0 50%, var(--board-light) 0 75%, var(--board-dark) 0) 0 0 / 25% 40%; }
@@ -1331,6 +1335,7 @@ body.arrow-dragging [data-piece][style*="grabbing"] { opacity: 0 !important; }
 .play-card-seal { position: absolute; z-index: 2; inset: 0; display: grid; place-items: center; box-sizing: border-box; width: var(--seal); height: var(--seal); margin: auto; border-radius: 50%; background: var(--c-acc); color: var(--c-on-acc); box-shadow: inset 0 0 0 4px var(--c-acc), inset 0 0 0 5.5px color-mix(in srgb, var(--c-on-acc) 45%, transparent), 0 0 0 4px color-mix(in srgb, var(--c-acc) 28%, transparent), 0 6px 14px rgb(0 0 0 / .3); }
 .play-card-seal svg { width: 50%; height: auto; }
 .play-card-glint { position: absolute; z-index: 2; inset: 0; background: linear-gradient(105deg, transparent 40%, rgb(255 255 255 / .5) 50%, transparent 60%); transform: translateX(-110%); animation: play-card-glint .7s 1.15s ease-out; }
+.play-card[data-playing] .play-card-board { animation: play-card-appear .2s backwards; }
 .play-card[data-playing] .play-card-square.is-moved { animation: play-card-move .36s .2s var(--ease-out) backwards; }
 .play-card[data-playing] .play-card-square.is-to { animation: play-card-appear .2s .5s backwards; }
 .play-card[data-playing] .play-card-picture::after { animation: play-card-appear .25s .75s backwards; }
