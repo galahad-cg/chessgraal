@@ -118,7 +118,7 @@ export const fr = {
   "settings.threatsHint": "Dans le Bilan, en rouge : la réponse de l’adversaire à ton erreur. Après une erreur adverse, la pièce que ce coup attaque, s’il en attaque une.",
   "settings.lastMove": "Surligner le dernier coup",
   "settings.lastMoveHint": "Colore la case de départ et la case d’arrivée du dernier coup joué.",
-  "settings.arrowsHint": "Dans le Bilan et Position : une flèche par ligne Stockfish, la plus épaisse pour la meilleure.",
+  "settings.arrowsHint": "Dans le Bilan, ce qu’il fallait jouer à la place du coup joué. Dans Position, les meilleurs coups à jouer maintenant.",
   "settings.evalBar": "Barre d’évaluation",
   "settings.hideMoves": "Masquer les coups",
   "settings.hideMovesHint": "Dans le Bilan, cache les coups à venir et les verdicts : à toi de trouver chaque coup.",

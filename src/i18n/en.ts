@@ -117,7 +117,7 @@ export const en: Record<MessageKey, string> = {
   "settings.threatsHint": "In Review, in red: the opponent’s reply to your mistake. After a mistake of theirs, the piece that move attacks, if any.",
   "settings.lastMove": "Highlight last move",
   "settings.lastMoveHint": "Colours the departure and arrival squares of the last move played.",
-  "settings.arrowsHint": "In Review and Position: one arrow per Stockfish line, the thickest for the best.",
+  "settings.arrowsHint": "In Review, what should have been played instead of the move made. In Position, the best moves to play now.",
   "settings.evalBar": "Evaluation bar",
   "settings.hideMoves": "Hide moves",
   "settings.hideMovesHint": "In the Review, hides the next moves and the verdicts: you find each move yourself.",
