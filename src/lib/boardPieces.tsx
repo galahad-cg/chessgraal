@@ -40,7 +40,8 @@ const ROYAL_SHINE = "M13.5 21.9C13.2 23.1 12.5 24 11.2 24.8H13C14 24 14.4 23 14.
 // Light from the top left: `shine` and `shade` are filled areas that follow the form (cast shadow under each collar, dark right side), under the rim, with no gradient or id.
 type PieceShape = { body: string; details?: string; shine: string; shade: string; extra?: "eye" | "crown" };
 const CYBER_SHAPES: Record<string, PieceShape> = {
-  P: { body: "M13.4 12.4A4.9 4.9 0 1 1 18.6 12.4H21.6V14.6H19.2C19.5 18.8 20.6 22.8 23.6 25.4H8.4C11.4 22.8 12.5 18.8 12.8 14.6H10.4V12.4Z", details: "M11 12.5H21", shine: "M14.6 4.9C12.4 5.9 11.7 8.2 12.4 10.4C12.8 8.4 13.6 6.8 15.4 5.2ZM13.9 17C13.6 20 12.7 22.6 11 24.6H12.6C13.9 22.4 14.4 19.8 14.5 17Z", shade: "M17.6 3.66A4.9 4.9 0 0 1 18.6 12.4H16.2C18.6 10.8 19.4 7 17.6 3.66ZM18.8 12.4H21.6V14.6H18.2ZM12.8 14.6H19.2L19.3 15.9C17 16.5 14.6 16.4 12.7 15.7ZM19.2 14.6C19.5 18.8 20.6 22.8 23.6 25.4H18.6C17.6 22 17 18.4 17 14.6Z" },
+  // Broad head, collar and stem: the dark outline melts into a dark square, a thin pawn would look smaller there.
+  P: { body: "M12.6 12.4A5.5 5.5 0 1 1 19.4 12.4H22.2V14.8H20.2C20.5 18.8 21.4 22.8 23.8 25.4H8.2C10.6 22.8 11.5 18.8 11.8 14.8H9.8V12.4Z", details: "M10.4 12.5H21.6", shine: "M14.3 4.2C11.9 5.3 11.1 7.9 11.9 10.4C12.3 8.2 13.2 6.3 15.2 4.5ZM13 17.2C12.7 20.2 11.9 22.7 10.4 24.6H12.2C13.4 22.4 13.8 19.9 13.8 17.2Z", shade: "M17.8 2.88A5.5 5.5 0 0 1 19.4 12.4H16.6C19.4 10.7 20.1 6.6 17.8 2.88ZM19.4 12.4H22.2V14.8H18.8ZM11.8 14.8H20.2L20.3 16.1C17.4 16.8 14.4 16.7 11.7 16ZM20.2 14.8C20.5 18.8 21.4 22.8 23.8 25.4H18.8C17.9 22 17.5 18.4 17.5 14.8Z" },
   R: { body: "M9 5h3.6v2.8h2.2V5h2.4v2.8h2.2V5H23v7l-2.6 2C20.3 18.5 21 22.6 23.6 25.4H8.4C11 22.6 11.7 18.5 11.6 14L9 12z", details: "M11.8 14.2h8.4", shine: "M10.2 6.2H11.2C11 8.4 11 9.8 11.4 11.6C10.4 11.2 10.2 10.4 10.2 9.4ZM13 16.8C13 20 12.2 22.6 10.6 24.6H12.2C13.4 22.4 13.9 19.8 13.8 16.8Z", shade: "M19.4 7.8V5H23V12L20.4 14H17.8C19 12 19.6 10 19.4 7.8ZM11.6 14H20.4V15.3C17.6 16 14.4 16 11.6 15.3ZM20.4 14C20.3 18.5 21 22.6 23.6 25.4H18.8C18 22 17.7 18 17.8 14Z" },
   B: { body: "M13 17.4C11.4 16.4 10.4 15 10.4 13.2C10.4 10.4 12.6 7.9 15.1 5.9A1.8 1.8 0 1 1 16.9 5.9C19.4 7.9 21.6 10.4 21.6 13.2C21.6 15 20.6 16.4 19 17.4H21.6V19.6H19.4C19.6 22 21 24.2 23.6 25.4H8.4C11 24.2 12.4 22 12.6 19.6H10.4V17.4Z", details: "M14.6 9.6l3.4 3.8M11 17.5H21", shine: "M13.4 9.2C11.6 10.8 11.2 13 12.2 15.4C12.3 13.2 12.6 11.2 14 9ZM13.7 21.6C13.4 22.9 12.6 23.9 11.2 24.8H13C14.1 23.9 14.5 22.8 14.5 21.7Z", shade: "M16.9 5.9C19.4 7.9 21.6 10.4 21.6 13.2C21.6 15 20.6 16.4 19 17.4H16.4C19 15.4 19.6 10.6 16.9 5.9ZM18.8 17.4H21.6V19.6H18.2ZM12.6 19.6H19.4L19.5 20.7C17 21.4 14.8 21.3 12.5 20.6ZM19.4 19.6C19.6 22 21 24.2 23.6 25.4H18.8C17.8 23.8 17.2 21.8 17.1 19.6Z" },
   // The crown stays within the width of the base, like every other piece.
@@ -65,10 +66,10 @@ export const BOARD_KNIGHT = { shape: { body: PIECE_OUTLINES.N, shine: `${CYBER_S
 
 const CYBER_VIEW = "0 0 32 32";
 /** Top of the outline of the king and of the pawn (the base is common, at 29.5). */
-const CYBER_TOP = { K: 1.4, P: 3.4 };
+const CYBER_TOP = { K: 1.4, P: 2.6 };
 /** Visible height (out of 32) of the king and of the pawn. The others share the king's scale, so they step down as in a classic set: queen and bishop, knight, rook. */
 const KING_HEIGHT = 27.5;
-const PAWN_HEIGHT = 22.2;
+const PAWN_HEIGHT = 22.9;
 /** Bottom of the outline, common to all the pieces. */
 const CYBER_BOTTOM = 30.8;
 /** Height of the knight on the board relative to its drawing: Galahad's avatar takes it too, so both knights keep the same proportions. */
