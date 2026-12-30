@@ -1,7 +1,7 @@
 import { puzzleRatingDelta } from "../components/training/exerciseMessages";
 import { emptyPuzzleState, parsePuzzleState, pickPuzzles, recordPuzzleResult, type Puzzle, type PuzzleState } from "../lib/puzzles";
 import type { TacticThemeId } from "../lib/tacticThemes";
-import { longestMate, longestTactic, MEDALS, medalAfter, medalWorth, mistakeLevel } from "../lib/themeRatings";
+import { longestMate, longestTactic, MEDALS, medalAfter, medalProgress, medalWorth, mistakeLevel } from "../lib/themeRatings";
 
 const NOW = Date.parse("2026-11-17T12:00:00Z");
 const play = (state: PuzzleState, theme: TacticThemeId, ok: boolean, rating = 1300, times = 1) => {
@@ -20,6 +20,15 @@ describe("Elo and medal per theme", () => {
     expect(medalAfter("plastic", 2100, 300)).toBe("wood");
     expect(medalAfter("diamond", 900, 200)).toBe("diamond");
     expect(MEDALS.map(({ from, puzzles }, index) => medalAfter(MEDALS[index - 1]?.id ?? null, from, puzzles))).toEqual(MEDALS.map(({ id }) => id));
+  });
+
+  it("fills the bar towards the next medal: the Elo first, then the puzzles", () => {
+    expect(medalProgress({ rating: 900, played: 8, medal: null })).toBe(0.8);
+    expect(medalProgress({ rating: 1300, played: 60, medal: "bronze" })).toBe(0.5);
+    expect(medalProgress({ rating: 1500, played: 17, medal: "bronze" })).toBe(0.2);
+    // An Elo fallen under the medal held never gives a negative width, and the last medal is a full bar.
+    expect(medalProgress({ rating: 1100, played: 60, medal: "bronze" })).toBe(0);
+    expect(medalProgress({ rating: 1000, played: 300, medal: "diamond" })).toBe(1);
   });
 
   it("never skips a medal, even with only good answers", () => {

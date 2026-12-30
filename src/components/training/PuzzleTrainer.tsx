@@ -1,8 +1,8 @@
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import WorkshopHeading from "./WorkshopHeading";
 import QueueRowOpen from "./QueueRowOpen";
-import Medal from "./Medal";
-import { MEDAL_MIN_PUZZLES, medalAbove, MEDALS, medalName } from "../../lib/themeRatings";
+import { MedalTag, ThemePicture } from "./ThemePicture";
+import { MEDAL_MIN_PUZZLES, medalAbove, MEDALS, medalName, medalProgress } from "../../lib/themeRatings";
 import { useShownMedals } from "../../hooks/useShownMedals";
 import SearchField from "../SearchField";
 import { Loader } from "../Loader";
@@ -93,16 +93,20 @@ export default function PuzzleTrainer({ busy, onStart, stage = null, onBack, tim
               const next = medal === held ? medalAbove(held) : null;
               return (
                 <article key={id} className="training-queue-item theme-row">
-                  <Medal symbol={id} medal={medal} />
+                  <ThemePicture id={id} />
                   <QueueRowOpen label={`${L("Séance aléatoire", "Random session")} · ${label}`} disabled={busy} onClick={() => start(id)}>
                     <strong>{label}</strong>
-                    <span>{puzzleIdea(id)}</span>
+                    <span>{puzzleIdea(id).replace(/ (?=[:;?!])/g, "\u00a0")}</span>
                   </QueueRowOpen>
-                  {rated && <p className="theme-row-level">{rated.played >= MEDAL_MIN_PUZZLES || medal
-                    ? <><strong>{rated.rating}</strong><span>{medal && medalName(medal)}</span>
-                      {/* What the next medal still asks for: its Elo first, then its number of puzzles. */}
-                      {next && <span className="theme-row-next">{medalName(next.id)}{L(" : ", ": ")}{rated.rating < next.from ? next.from : `${rated.played} / ${next.puzzles}`}</span>}</>
-                    : <><strong>{rated.played} / {MEDAL_MIN_PUZZLES}</strong><span>{L("à découvrir", "to discover")}</span></>}</p>}
+                  {rated && (rated.played >= MEDAL_MIN_PUZZLES || medal) && <strong className="theme-row-elo">{rated.rating}</strong>}
+                  {rated && <p className="theme-row-level">
+                    <MedalTag medal={medal} />
+                    {/* What the next medal still asks for: its Elo first, then its number of puzzles. */}
+                    {next && <>
+                      <span className="theme-row-bar" aria-hidden="true"><i style={{ width: `${Math.round(medalProgress(rated) * 100)}%` }} /></span>
+                      <span>{medalName(next.id)}{L(" : ", ": ")}{rated.rating < next.from ? `Elo ${next.from}` : `${rated.played} / ${next.puzzles}`}</span>
+                    </>}
+                  </p>}
                 </article>
               );
             })}

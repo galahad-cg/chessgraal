@@ -23,7 +23,7 @@ it("sorts the exercises without a tactic by phase, each with its icon, and start
   const { container } = render(<ThemeExercises items={[endgame, middlegame, opening]} medals={{}} busy={false} onStart={onStart} onOpen={() => undefined} />);
   expect([...container.querySelectorAll(".theme-group-titles strong")].map((title) => title.textContent)).toEqual(["Ouverture", "Milieu de partie", "Finale"]);
   expect(screen.getAllByText("Sans thème tactique reconnu")).toHaveLength(1);
-  expect(container.querySelectorAll(".theme-group-head .medal svg, .theme-group-head svg.medal")).not.toHaveLength(0);
+  expect(container.querySelectorAll(".theme-group-head .theme-picture svg")).toHaveLength(3);
   expect(container.querySelector("i.medal")).toBeNull();
   // Only the endgame has a medal in the puzzles: the other phases follow the overall level.
   for (const label of ["Ouverture", "Milieu de partie", "Finale"]) {

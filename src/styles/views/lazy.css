@@ -418,19 +418,33 @@ body.arrow-dragging [data-piece][style*="grabbing"] { opacity: 0 !important; }
 .medal .drawing :is(.is-shine, .is-glint, .is-nail, .is-mark) { display: none; }
 .drawing .is-outline { fill: none; }
 .drawing .is-fine { fill: none; stroke-linecap: round; opacity: .6; }
+/* ThemePicture: the object in the colours of the training cards, on their lit background, filling the left side of its row. */
+span.theme-picture { flex:none; align-self:stretch; display:grid; place-items:center; width:84px; min-height:84px; background:radial-gradient(90% 90% at 50% 30%, color-mix(in srgb, var(--c-acc) 38%, var(--c-surf3)), var(--c-surf3) 60%, var(--c-surf) 100%); }
+.theme-picture svg { width:58px; height:58px; overflow:visible; filter:drop-shadow(0 3px 3px rgb(0 0 0 / .35)); }
+.medal-tag { display:inline-flex; align-items:center; gap:6px; color:var(--c-text2); font-size:var(--fs-s); white-space:nowrap; }
+.medal-tag .medal { width:20px; height:20px; }
+.theme-group-head .theme-picture { align-self:center; width:52px; min-height:52px; border-radius:10px; }
+.theme-group-head .theme-picture svg { width:40px; height:40px; }
 /* Top of the traps, openings and endgames workshops: the medal, what is learned, the metal in words. */
-.mastery-heading { display:flex; align-items:center; gap:12px; padding:12px; border:1px solid var(--app-border); border-radius:var(--app-radius-md); background:var(--app-surface-2); }
-.mastery-heading .medal { width:56px; height:56px; }
-.mastery-heading p { flex:1; min-width:0; margin:0; }
+.mastery-heading { display:flex; align-items:center; gap:12px; overflow:hidden; padding:0 12px 0 0; border:1px solid var(--app-border); border-radius:var(--app-radius-md); background:var(--app-surface-2); }
+.mastery-heading p { flex:1; min-width:0; margin:0; padding:12px 0; }
 .mastery-heading :is(strong, p span) { display:block; }
 .mastery-heading strong { color:var(--c-text); font-size: var(--fs-m); line-height:1.35; }
 .mastery-heading span { color:var(--app-muted); font-size: var(--fs-s); }
 .mastery-heading p span { margin-top:3px; text-wrap:balance; }
-.mastery-metal { flex:none; }
-.theme-row-level { flex:none; min-width:52px; margin:0; text-align:right; }
-.training-queue-item .theme-row-level strong { font-size: var(--fs-m); font-variant-numeric:tabular-nums; }
-.training-queue-item .theme-row-level span { margin-top:0; }
-.training-queue-item .theme-row-level .theme-row-next { white-space:nowrap; }
+/* Row of a theme: its picture over the whole height, its Elo in the corner, the way to the next medal along the bottom. */
+.training-queue-item.theme-row { display:grid; grid-template-columns:auto minmax(0, 1fr); grid-template-rows:1fr auto; gap:0 12px; overflow:hidden; padding:0 12px 0 0; }
+.theme-row > :not(.queue-row-open) { pointer-events:none; }
+.theme-row > .theme-picture { grid-row:1 / -1; margin:0; }
+.training-queue-item.theme-row > .queue-row-open { align-self:center; padding:11px 0; }
+.theme-row > .queue-row-open:has(+ .theme-row-elo) strong { padding-right:56px; }
+.training-queue-item.theme-row strong { font-size:var(--fs-m); }
+.training-queue-item.theme-row:has(> .queue-row-open) > .theme-row-elo { position:absolute; top:10px; right:12px; font:600 18px/1.2 var(--font-display); font-variant-numeric:tabular-nums; }
+.theme-row-level { grid-column:2; display:flex; align-items:center; gap:10px; margin:0; padding-bottom:10px; }
+.training-queue-item .theme-row-level span { margin-top:0; font-size:var(--fs-s); white-space:nowrap; }
+.training-queue-item .theme-row-level .medal-tag { display:inline-flex; }
+.theme-row-bar { flex:1; min-width:24px; height:5px; overflow:hidden; border-radius:999px; background:color-mix(in srgb, var(--c-mut) 28%, transparent); }
+.theme-row-bar i { display:block; height:100%; border-radius:inherit; background:var(--c-acc); }
 .training-streak-cups { --cup:92px; display:grid; flex:0 0 40%; grid-auto-flow:column; place-content:center; align-items:end; gap:4px; box-sizing:border-box; padding:12px 8px; background:radial-gradient(90% 90% at 50% 45%, color-mix(in srgb, var(--c-acc) 38%, var(--c-surf3)), var(--c-surf3) 60%, var(--c-surf) 100%); }
 /* The drawings stand at the bottom of their frame: lifted to the middle of the picture, more for the low bowl alone. */
 .training-streak-cups > * { translate:0 calc(var(--cup) * -.08); }
@@ -1335,7 +1349,8 @@ body.arrow-dragging [data-piece][style*="grabbing"] { opacity: 0 !important; }
 .play-card-piece:nth-of-type(3) { left: 62%; }
 .play-card-piece:nth-of-type(4) { --size: 98px; bottom: 2px; left: calc(50% - var(--size) / 2); }
 /* Today's page of a tear-off calendar, in the colours of the pieces; .is-deep, .is-wood: the accent, darker or paler, so an object keeps one tint per theme. */
-.play-card-day { --draw-line: 3.6px; --draw-ink: var(--pc-outline); --draw-dark: var(--pc-b-fill); --draw-accent: var(--c-acc); --draw-deep: color-mix(in srgb, var(--c-acc) 58%, var(--pc-outline)); --draw-wood: color-mix(in srgb, var(--c-acc) 45%, var(--pc-w-fill)); --draw-page: color-mix(in srgb, var(--pc-w-fill) 40%, #fff); position: absolute; inset: 4% 4% 5%; width: 92%; height: 91%; filter: drop-shadow(0 7px 6px rgb(0 0 0 / .35)); }
+.play-card-day, .theme-picture { --draw-line: 3.6px; --draw-ink: var(--pc-outline); --draw-dark: var(--pc-b-fill); --draw-accent: var(--c-acc); --draw-deep: color-mix(in srgb, var(--c-acc) 58%, var(--pc-outline)); --draw-wood: color-mix(in srgb, var(--c-acc) 45%, var(--pc-w-fill)); --draw-page: color-mix(in srgb, var(--pc-w-fill) 40%, #fff); }
+.play-card-day { position: absolute; inset: 4% 4% 5%; width: 92%; height: 91%; filter: drop-shadow(0 7px 6px rgb(0 0 0 / .35)); }
 .play-card-day :is(path, rect) { stroke: var(--pc-outline); stroke-width: 3; stroke-linejoin: round; }
 .play-card-day > .is-accent { fill: var(--draw-accent); }
 .play-card-day .is-sheet { fill: var(--pc-w-fill); }

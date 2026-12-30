@@ -2,12 +2,12 @@ import { Fragment, useEffect, useMemo, useState } from "react";
 import { useSessionState } from "../../hooks/useSessionState";
 import { ChevronDown, ChevronRight, Play } from "lucide-react";
 import QueueRowOpen from "./QueueRowOpen";
-import Medal from "./Medal";
+import { MedalTag, ThemePicture } from "./ThemePicture";
 import { TACTIC_THEMES, exerciseThemes, puzzleIdea, type TacticThemeId } from "../../lib/tacticThemes";
 import { PHASE_LABELS, PHASE_ORDER, phasesForMoves, type GamePhase } from "../../lib/phases";
 import { withinMateLength, type PracticeItem } from "../../lib/trainingQueue";
 import { useShownMedals } from "../../hooks/useShownMedals";
-import { longestMate, medalName, type ThemeRatings } from "../../lib/themeRatings";
+import { longestMate, type ThemeRatings } from "../../lib/themeRatings";
 import type { ReviewMove } from "../../lib/types";
 import { tr } from "../../i18n";
 import { useI18n } from "../../hooks/useI18n";
@@ -79,8 +79,8 @@ export default function ThemeExercises({ items, medals, busy, onStart, onOpen, i
           <section className={`theme-group${expanded ? " is-open" : ""}`}>
             <button type="button" className="theme-group-head has-chevron" aria-expanded={expanded} onClick={() => { setOpen(expanded ? null : id); setLimit(PAGE); }}>
               {expanded ? <ChevronDown size={16} aria-hidden="true" /> : <ChevronRight size={16} aria-hidden="true" />}
-              <Medal symbol={id} medal={medal} />
-              <span className="theme-group-titles"><strong>{label}</strong>{medal && <span>{medalName(medal)}</span>}</span>
+              <ThemePicture id={id} />
+              <span className="theme-group-titles"><strong>{label}</strong>{medal && <MedalTag medal={medal} />}</span>
               <span>{t("thx.count", { count: entries.length })}</span>
             </button>
             {expanded && (
