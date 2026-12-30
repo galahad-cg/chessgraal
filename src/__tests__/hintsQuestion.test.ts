@@ -190,5 +190,20 @@ describe("playedThreatArrows", () => {
     expect(playedThreatArrows(fen, "f7f6")).toEqual(["f6g5"]);
     expect(playedThreatArrows(fen, "a7a6")).toEqual([]);
   });
+  it("attaque à la découverte : le cavalier qui s'écarte ouvre la colonne de sa tour sur la dame", () => {
+    expect(playedThreatArrows("r2r2k1/5ppp/8/3n4/8/8/3Q1PPP/6K1 b - - 0 1", "d5b6")).toEqual(["d8d2"]);
+  });
+  it("attaque directe et à la découverte : les deux flèches", () => {
+    expect(playedThreatArrows("1r1r2k1/5ppp/8/3n4/1p6/8/R2Q1PPP/6K1 b - - 0 1", "d5c3")).toEqual(["c3a2", "d8d2"]);
+  });
+  it("échec à la découverte : la flèche part de la pièce qui donne l'échec", () => {
+    expect(playedThreatArrows("4r1k1/5ppp/8/4n3/8/8/3P1PPP/4K3 b - - 0 1", "e5c6")).toEqual(["e8e1"]);
+  });
+  it("aucune flèche si la pièce démasquée est clouée, prise par sa cible ou prise par une autre", () => {
+    // Bishop on e6 pinned on the e-file; rook d8 taken by the rook it aims at; rook d8 taken by the bishop on g5.
+    expect(playedThreatArrows("4k3/8/4b3/3n4/8/8/Q7/4R1K1 b - - 0 1", "d5b6")).toEqual([]);
+    expect(playedThreatArrows("3r2k1/5ppp/8/3n4/8/8/3R1PPP/6K1 b - - 0 1", "d5b6")).toEqual([]);
+    expect(playedThreatArrows("r2r2k1/5ppp/8/3n2B1/8/8/3Q1PPP/6K1 b - - 0 1", "d5b6")).toEqual([]);
+  });
 });
 

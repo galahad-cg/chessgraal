@@ -1,3 +1,4 @@
+import { Chess } from "chess.js";
 import { useCoachBubble } from "./useCoachBubble";
 import { GestureHint } from "../review/ReviewInspectorParts";
 import { loadSeenTips, markTipSeen } from "../../lib/gestureTips";
@@ -152,7 +153,7 @@ export default function ExercisePanel({
   const dragArrow = useDragArrow();
   const arrowFrom = useRef<string | null>(null);
   const pieceDragRef = useRef<(square: string | null) => void>(() => {});
-  const { signal, signalOnPath, signalAnswered, asksSignal, signalLine, answerSignal, signalSquares, question, questionLine, questionAnswered, setQuestionAnswered, revealFor, asksQuestion, askInput, isAskPiece, askTargets, answerQuestion, reveal, dismissReveal } = useOpponentQuestion({ move, fen, inMateSequence, hintLevel, message, checking, finished, showSolution, hasWrong: wrong !== null, exploring, stepIndex, showArrows: settings.showArrows, setMessage });
+  const { signal, signalOnPath, signalAnswered, asksSignal, signalLine, answerSignal, signalSquares, question, questionLine, questionAnswered, setQuestionAnswered, revealFor, asksQuestion, askInput, isAskPiece, askTargets, answerQuestion, reveal, dismissReveal } = useOpponentQuestion({ move, fen, inMateSequence, hintLevel, message, checking, finished, showSolution, hasWrong: wrong !== null, exploring, stepIndex, setMessage });
   const { quiz, asking: asksRefutation, answerQuiz, quizPrefix, quizRule, quizQuestion } = useRefutationQuiz({ wrong, fen, message, enabled: !free });
   // “Tes échecs et tes prises ?”: after “Que veut l'adversaire ?” (and the tactical signal), before the first move.
   const hintWait = useHintCooldown(hintLevel, wrong !== null, `${stepIndex}-${boardKey}`);
@@ -202,7 +203,7 @@ export default function ExercisePanel({
   // Arrow exercises (checks and captures): with a mouse, only right click draws; with a finger, dragging.
   const arrowsOnly = candidates.asking || asksQuestion;
   // “Que répond l'adversaire ?”: the answers are also arrows; drawing one (right click or long press) chooses it.
-  const quizByArrow = asksRefutation && settings.showArrows && !arrowsOnly;
+  const quizByArrow = asksRefutation && !arrowsOnly;
   const { lineFloor, showLineStep, exitLine } = useSolutionLine({ lineSteps, lineStartFen, lineIndex, setLineIndex, fen, tentative, message, wrong, finished, showSolution, verdict, punishments, touch, setFen, setTentative, setMessage, clearAnnotations, playSound });
   // For “Explore”: what led to the position on the board (the game, the moves of the exercise, the line being read).
   const past = useShownLine(
@@ -263,6 +264,8 @@ export default function ExercisePanel({
 
   const [lessonTip, setLessonTip] = useState<string | null>(null);
   useEffect(() => { if (!wrong) setLessonTip(null); }, [wrong]);
+  // Mate, stalemate or bare kings on the board: nothing left to play, so no “Continuer”.
+  const gameOver = finished && new Chess(fen).isGameOver();
   const { submitMove } = useExerciseSubmit({ move, context, replayed, locked, showSolution, lineIndex, exploring, explorePlay: explore.play, currentStepFen, stepIndex, stepExpectedUci, inMateSequence, hintLevel, question, questionAnswered, revealUnused: revealFor === null, tentative, attemptStartedRef, attemptRecordedRef, opponentReplyTimeoutRef, recordPractice, recordAdaptive, onAttemptRecorded, scheduleOpponentReply, playSound, setShowSolution, setFen, setBoardKey, setTentative, setChecking, setMessage, setVerdict, setAttemptScore, setFinished, setWrong, setPlayedPv, setLessonTip });
 
   const { revealSolution, restartExercise, undoWrongMove } = useExerciseControls({ move, resetStart, finished, hintLevel, currentStepFen, stepExpectedUci, opponentReplyTimeoutRef, attemptStartedRef, attemptRecordedRef, recordAdaptive, clearAnnotations, setFen, setBoardKey, setMessage, setFinished, setExploring, setVerdict, setWrong, setAttemptScore, setPlayedPv, setShowSolution, setHintLevel, setTentative, setRetried, setReplayed });
@@ -283,17 +286,15 @@ export default function ExercisePanel({
 
   const { bubble, coachMood, engineLine, stepHead, bubbleBody, setHintSpeech } = useCoachBubble({ move, context, fen, message, checking, finished, showSolution, exploring, exploreVerdicts, exploreView, wrong, verdict, tentative, hintLevel, currentStepFen, stepExpectedUci, inMateSequence, stepIndex, mateMovesRemaining, lessonTip, asksQuestion, questionLine, retried, lineIndex, lineSteps, quizAsk: asksRefutation ? quizQuestion : why.asking ? why.question : asksSignal ? signalLine : candidates.asking ? candidates.ask : null, quizStatus: !asksRefutation && !why.asking && !asksSignal ? candidates.asking ? candidates.status : null : null, quizPrefix: quizPrefix ?? why.prefix, quizRule });
   // Galahad points at what he explains with an arrow, for the length of the sentence; only the ‹ › move the pieces.
-  const cueStep = lineIndex !== null && settings.showArrows ? lineSteps?.[lineIndex] : undefined;
+  const cueStep = lineIndex !== null ? lineSteps?.[lineIndex] : undefined;
   const cue = useLineCue(cueStep?.cues, bubbleBody, settings.coachVoice);
   const asleep = useCoachAsleep(bubble.key, checking);
   const letterAnswers = (choices: OpponentChoice[], onAnswer: (choice: OpponentChoice) => void) => answerButtons(choices, onAnswer, "letters", setHoveredPick);
   const writtenAnswers = (choices: OpponentChoice[], onAnswer: (choice: OpponentChoice) => void) => answerButtons(choices, onAnswer, "written", setHoveredPick);
-  const boardAnswers = settings.showArrows ? letterAnswers : writtenAnswers;
-  const quizAnswers = asksRefutation && quiz ? boardAnswers(quiz.choices, answerQuiz)
+  const quizAnswers = asksRefutation && quiz ? letterAnswers(quiz.choices, answerQuiz)
     : asksSignal && signal ? writtenAnswers(signal.choices, answerSignal)
     : why.asking && why.quiz ? writtenAnswers(why.quiz.choices, why.answerQuiz).filter((_, index) => !why.refused.includes(why.quiz!.choices[index].text))
-    // Opponent question with arrows turned off: its moves are only drawn by hand, “?” alone keeps a button.
-    : asksQuestion && question ? letterAnswers(question.choices, answerQuestion).filter((_, index) => (!question.choices[index].uci || settings.showArrows))
+    : asksQuestion && question ? letterAnswers(question.choices, answerQuestion)
     : [];
 
   // Presentation of the line: driven by a click on Galahad, like a Review variation — no separate strip on screen,
@@ -348,7 +349,7 @@ export default function ExercisePanel({
           setFinished(true);
           setMessage(L("Séquence de mat validée !", "Mate sequence completed!"));
         }}
-        onContinue={move.endgame ? undefined : () => explore.start(tentative)}
+        onContinue={move.endgame || gameOver ? undefined : () => explore.start(tentative)}
         quizOpen={why.asking}
         onClose={onClose}
         onNextSameTheme={onNextSameTheme}
@@ -464,7 +465,6 @@ export default function ExercisePanel({
             lineIndex={lineIndex}
             expectedUci={stepExpectedUci ?? move.bestUci ?? move.pv?.[0]}
             wrong={shownWrong}
-            arrowsEnabled={settings.showArrows}
             question={question}
             quizChoices={asksRefutation ? quiz?.choices : null}
             hoveredChoice={hoveredPick}

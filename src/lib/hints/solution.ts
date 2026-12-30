@@ -1036,6 +1036,13 @@ export function solutionThemes(fen: string, bestUci: string, pv?: string[], exch
   return [...themes];
 }
 
+/** The best move is itself the fork, and the reply does not simply take the forking piece. */
+export function forksAtOnce(fen: string, bestUci: string, pv?: string[]): boolean {
+  const reply = pv?.[0] === bestUci ? pv[1] : undefined;
+  if (reply?.slice(2, 4) === bestUci.slice(2, 4)) return false;
+  return solutionThemes(fen, bestUci).includes("fork") || (reply !== undefined && lineFork(fen, [bestUci, reply]) !== null);
+}
+
 /** The opposing piece that `move` targets through one of its own: the attack only waits for this piece to move aside. */
 export function maskedAim(after: Chess, move: Move): { text: string; uci: string; say: string } | null {
   if (after.isCheck() || (move.piece !== "r" && move.piece !== "b" && move.piece !== "q")) return null;

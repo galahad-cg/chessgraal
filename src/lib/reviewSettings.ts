@@ -1,4 +1,3 @@
-import { isTouchDevice } from "./analysisDepth";
 import { isBoardPieceTheme, migratePieceTheme, type BoardPieceTheme } from "./boardPieces";
 
 const REVIEW_SETTINGS_KEY = "chessgraal-review-settings-v1";
@@ -21,8 +20,10 @@ export type AppTheme = (typeof APP_THEME_OPTIONS)[number]["value"];
 export const isAppTheme = (value: unknown): value is AppTheme => APP_THEME_OPTIONS.some((option) => option.value === value);
 
 export type ReviewSettings = {
-  /** Arrows on the board (best moves, refutation) in the Review and the exercises. */
+  /** Best-move and variation arrows in the Review and Position (the exercises always draw theirs). */
   showArrows: boolean;
+  /** Red arrows in the Review: the reply to a mistake, or what the opponent's faulty move threatens. */
+  showThreats: boolean;
   /** Last move’s from/to squares coloured on every board. */
   lastMoveHighlight: boolean;
   showBoardSounds: boolean;
@@ -44,7 +45,9 @@ export type ReviewSettings = {
 };
 
 const DEFAULT_SETTINGS: ReviewSettings = {
-  showArrows: true,
+  // Off: the arrows would give the best move before the player has looked for it.
+  showArrows: false,
+  showThreats: true,
   lastMoveHighlight: true,
   showBoardSounds: true,
   pieceTheme: "table-ronde",
@@ -53,13 +56,10 @@ const DEFAULT_SETTINGS: ReviewSettings = {
   appTheme: "sienne",
   showEvalBar: true,
   hideMoves: false,
-  bestLines: 3,
+  bestLines: 1,
   trainingReminder: true,
   trainingReminderTime: "12:00",
 };
-
-/** Touch screen: 2 Stockfish lines by default (instead of 3), modest phones computing more slowly. */
-const defaultBestLines = (): 2 | 3 => (isTouchDevice() ? 2 : 3);
 
 function readStored():Record<string, unknown> | null {
   try {
@@ -73,7 +73,7 @@ function readStored():Record<string, unknown> | null {
 /** Review settings. */
 export function loadReviewSettings(): ReviewSettings {
   const saved = readStored();
-  if (!saved) return { ...DEFAULT_SETTINGS, bestLines: defaultBestLines() };
+  if (!saved) return { ...DEFAULT_SETTINGS };
   const pieceTheme = migratePieceTheme(saved.pieceTheme);
   const appTheme = migrated(LEGACY_APP_THEMES, saved.appTheme);
   return {
@@ -81,12 +81,13 @@ export function loadReviewSettings(): ReviewSettings {
     showBoardSounds: typeof saved.showBoardSounds === "boolean" ? saved.showBoardSounds : DEFAULT_SETTINGS.showBoardSounds,
     pieceTheme: isBoardPieceTheme(pieceTheme) ? pieceTheme : DEFAULT_SETTINGS.pieceTheme,
     showArrows: typeof saved.showArrows === "boolean" ? saved.showArrows : DEFAULT_SETTINGS.showArrows,
+    showThreats: typeof saved.showThreats === "boolean" ? saved.showThreats : DEFAULT_SETTINGS.showThreats,
     coachVoice: typeof saved.coachVoice === "boolean" ? saved.coachVoice : DEFAULT_SETTINGS.coachVoice,
     opponentMoves: typeof saved.opponentMoves === "boolean" ? saved.opponentMoves : DEFAULT_SETTINGS.opponentMoves,
     appTheme: isAppTheme(appTheme) ? appTheme : DEFAULT_SETTINGS.appTheme,
     showEvalBar: typeof saved.showEvalBar === "boolean" ? saved.showEvalBar : DEFAULT_SETTINGS.showEvalBar,
     hideMoves: typeof saved.hideMoves === "boolean" ? saved.hideMoves : DEFAULT_SETTINGS.hideMoves,
-    bestLines: saved.bestLines === 1 || saved.bestLines === 2 || saved.bestLines === 3 || saved.bestLines === 4 || saved.bestLines === 5 ? saved.bestLines : defaultBestLines(),
+    bestLines: saved.bestLines === 1 || saved.bestLines === 2 || saved.bestLines === 3 || saved.bestLines === 4 || saved.bestLines === 5 ? saved.bestLines : DEFAULT_SETTINGS.bestLines,
     trainingReminder: typeof saved.trainingReminder === "boolean" ? saved.trainingReminder : DEFAULT_SETTINGS.trainingReminder,
     // “19:00” was the old default setting, judged too late: it moves to noon.
     trainingReminderTime: typeof saved.trainingReminderTime === "string" && /^\d{1,2}:\d{2}$/.test(saved.trainingReminderTime) && saved.trainingReminderTime !== "19:00" ? saved.trainingReminderTime : DEFAULT_SETTINGS.trainingReminderTime,

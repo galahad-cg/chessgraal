@@ -280,7 +280,7 @@ allowDragging: userTurn,
         <article><span>{L("Erreurs", "Mistakes")}</span><strong>{run.errors} / {TIMED_MAX_ERRORS}</strong></article>
         <article><span>{L("Record", "Best")}</span><strong>{best}</strong></article>
       </div>
-      <button type="button" className="tertiary-button" onClick={() => setRun(finish(run, "quit"))}><Flag size={16} aria-hidden="true" />{L("Abandonner", "Give up")}</button>
+      <button type="button" className="ghost-button" onClick={() => setRun(finish(run, "quit"))}><Flag size={16} aria-hidden="true" />{L("Abandonner", "Give up")}</button>
     </div>
   );
 }

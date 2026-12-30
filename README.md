@@ -19,7 +19,7 @@ The interface is available in French (default) and English; it is chosen on firs
 ### Game review
 - Navigable board (keyboard, click or drag), evaluation bar, **Move**, **Summary** and **Curve** tabs.
 - Classification of every move (known opening moves are marked "Book"), accuracy per side, recognised opening and the point where theory was left, `%clk` clocks, captured pieces.
-- Three Stockfish lines to play out on the board, with commentary, evaluation of the displayed position and board sounds. At each half-move Galahad thinks out loud: line tally and "Why not …?" when the tempting move fails.
+- Stockfish lines (one by default, up to five in the Settings) to play out on the board, with commentary, evaluation of the displayed position and board sounds. At each half-move Galahad thinks out loud: line tally and "Why not …?" when the tempting move fails.
 - Free exploration from any move, with a verdict on every move played.
 - "Hide moves and verdict" mode: play your own move, then reveal the report.
 - Review centred on the tracked player (username set in Settings, none by default).

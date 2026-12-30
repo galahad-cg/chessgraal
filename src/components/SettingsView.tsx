@@ -342,6 +342,10 @@ export default function SettingsView({
           <input type="checkbox" className="switch" checked={settings.showArrows} onChange={(event) => update({ showArrows: event.target.checked })} />
         </label>
         <label className="review-setting-row">
+          <span><strong>{t("settings.threats")}</strong><small>{t("settings.threatsHint")}</small></span>
+          <input type="checkbox" className="switch" checked={settings.showThreats} onChange={(event) => update({ showThreats: event.target.checked })} />
+        </label>
+        <label className="review-setting-row">
           <span><strong>{t("settings.sounds")}</strong></span>
           <input type="checkbox" className="switch" checked={settings.showBoardSounds} onChange={(event) => { const enabled = event.target.checked; update({ showBoardSounds: enabled }); onBoardSoundsToggle(enabled); }} />
         </label>

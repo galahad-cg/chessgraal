@@ -26,7 +26,7 @@ export default function ExerciseHeading({ move, inMateSequence, autoAdvance, hea
             {inMateSequence && <h3>{move.endgame ? (move.endgame.goal === "win" ? L("Jusqu’au mat", "Until mate") : L("Tiens la nulle", "Hold the draw")) : move.puzzle || move.repertoire ? L("Trouve la suite", "Find the follow-up") : L("Séquence de mat forcé", "Forced mate sequence")}</h3>}
           </div>
           {!autoAdvance && (
-            <button type="button" className="tertiary-button" onClick={onClose}><X size={16} aria-hidden="true" />{L("Fermer", "Close")}</button>
+            <button type="button" className="ghost-button" onClick={onClose}><X size={16} aria-hidden="true" />{L("Fermer", "Close")}</button>
           )}
           {/* Last, so it keeps the right edge as under every other heading. */}
           <ExploreButton fen={fen} orientation={orientation} past={past} />

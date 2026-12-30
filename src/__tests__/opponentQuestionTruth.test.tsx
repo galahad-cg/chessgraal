@@ -12,7 +12,7 @@ describe("useOpponentQuestion : “Un autre coup”", () => {
     let message = "";
     const props = (): Parameters<typeof useOpponentQuestion>[0] => ({
       move: { fenBefore: fen, color: "w" } as never, fen, inMateSequence: false, hintLevel: 0, message, checking: false, finished: false, showSolution: false,
-      hasWrong: false, exploring: false, stepIndex: 0, showArrows: true, setMessage: (text) => { message = text; },
+      hasWrong: false, exploring: false, stepIndex: 0, setMessage: (text) => { message = text; },
     });
     const { result, rerender } = renderHook(() => useOpponentQuestion(props()));
     const answer = result.current.question!.choices[3];

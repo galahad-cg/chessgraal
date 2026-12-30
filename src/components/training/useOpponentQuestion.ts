@@ -13,7 +13,7 @@ import { sideToMoveLine } from "./exerciseConstants";
  * “Que veut l'adversaire ?”: once per exercise, without preventing direct play. We answer by choosing a move
  * of the opponent in the bubble or by drawing it on the board (the piece does not move: only its arrow stays).
  */
-export function useOpponentQuestion({ move, fen, inMateSequence, hintLevel, message, checking, finished, showSolution, hasWrong, exploring, stepIndex, showArrows, setMessage }: {
+export function useOpponentQuestion({ move, fen, inMateSequence, hintLevel, message, checking, finished, showSolution, hasWrong, exploring, stepIndex, setMessage }: {
   move: ReviewMove;
   fen: string;
   inMateSequence: boolean;
@@ -25,7 +25,6 @@ export function useOpponentQuestion({ move, fen, inMateSequence, hintLevel, mess
   hasWrong: boolean;
   exploring: boolean;
   stepIndex: number;
-  showArrows: boolean;
   setMessage: (message: string) => void;
 }) {
   const question = useMemo(() => (inMateSequence || move.puzzle || move.endgame || move.repertoire ? null : exerciseQuestion(move.fenBefore)), [move.fenBefore, move.puzzle, move.endgame, move.repertoire, inMateSequence]);
@@ -74,7 +73,7 @@ export function useOpponentQuestion({ move, fen, inMateSequence, hintLevel, mess
     setShownTruth(choice.correct && !choice.uci && "uci" in question.reveal ? text : null);
   }
   // Real move shown after the right answer “?”: the arrow is the colour of the right answers, not red like a missed threat.
-  const reveal = question && showArrows && !revealDismissed ? (message === revealFor?.text ? (question.kind === "calm" && revealFor.choice.revealed ? revealFor.choice.reveal ?? null : question.reveal) : message === shownTruth ? { ...question.reveal, correct: true } : null) : null;
+  const reveal = question && !revealDismissed ? (message === revealFor?.text ? (question.kind === "calm" && revealFor.choice.revealed ? revealFor.choice.reveal ?? null : question.reveal) : message === shownTruth ? { ...question.reveal, correct: true } : null) : null;
 
   // “Vois-tu un signal tactique ?” when nothing threatens: after a well-answered “Rien d’immédiat”, or straight away if the threat question does not arise.
   const signal = useMemo(() => (inMateSequence || move.puzzle || move.endgame || move.repertoire ? null : signalQuestion(move)), [move, inMateSequence]);
@@ -95,7 +94,7 @@ export function useOpponentQuestion({ move, fen, inMateSequence, hintLevel, mess
     setMessage(choice.correct ? signal.confirmed : signal.revealed);
   }
   // The pieces concerned stay marked as long as Galahad talks about them.
-  const signalSquares = showArrows && signal && signalAnswered && (message === signal.confirmed || message === signal.revealed) ? signal.squares : [];
+  const signalSquares = signal && signalAnswered && (message === signal.confirmed || message === signal.revealed) ? signal.squares : [];
   // Retrying asks both questions again.
   const resetQuestions = (answered: boolean) => { setQuestionAnswered(answered); if (!answered) setSignalAnswered(false); };
   // No “Réessayer” after a wrong answer: Galahad gives the threat and the board shows it, the player goes on to their move.

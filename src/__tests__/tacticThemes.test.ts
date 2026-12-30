@@ -250,3 +250,28 @@ describe("countPlayedTactics", () => {
     expect(countPlayedTactics([played({ fenBefore: "4k3/8/8/3n4/8/8/8/3RK3 w - - 0 1", uci: "d1d5", bestUci: "d1d5", pv: ["d1d5"] })])).toBe(0);
   });
 });
+
+describe("fourchette : seulement quand le coup à trouver la donne", () => {
+  const own = (fenBefore: string, pv: string[], fields: Partial<ReviewMove> = {}) =>
+    ({ tacticalMotifs: [], fenBefore, fenAfter: fenBefore, uci: "a2a3", bestUci: pv[0], pv, cpLoss: 200, ...fields }) as unknown as ReviewMove;
+  // Bxf6 Qxf6 Nd5 Qg6 Nc7: the knight forks the rooks two moves later.
+  const LATER = ["r1bqr1k1/pp1p1pp1/5n1p/4p1B1/2Q5/2N5/PPP2PPP/3R1RK1 w - - 0 14", ["g5f6", "d8f6", "c3d5", "f6g6", "d5c7", "d7d6", "c4d3"]] as const;
+
+  it("ne nomme pas celle qui vient deux coups plus tard", () => {
+    expect(solutionThemes(LATER[0], LATER[1][0], [...LATER[1]])).toContain("fork");
+    expect(exerciseThemes(own(LATER[0], [...LATER[1]]))).not.toContain("fork");
+  });
+
+  it("la garde sur un problème, joué jusqu’au bout de sa ligne", () => {
+    expect(exerciseThemes(own(LATER[0], [...LATER[1]], { puzzle: { theme: "fork" } } as Partial<ReviewMove>))).toContain("fork");
+  });
+
+  it("n’en voit pas dans l’échec d’une dame reprise aussitôt", () => {
+    const fen = "2kr4/pp3p2/n1p2q1p/2b1rp2/6P1/P1N2QP1/1PP1NP2/2K2R1R w - - 0 20";
+    expect(solutionThemes(fen, "h1h5", ["h1h5", "a6c7", "h5f5", "e5f5", "f3f5", "f6f5", "g4f5", "d8e8"])).not.toContain("fork");
+  });
+
+  it("la nomme quand le coup lui-même attaque les deux pièces", () => {
+    expect(exerciseThemes(own("4k3/8/3q1r2/8/8/2N5/8/4K3 w - - 0 1", ["c3e4", "d6e7", "e4f6"]))).toContain("fork");
+  });
+});

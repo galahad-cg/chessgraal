@@ -8,7 +8,7 @@ export default function FavoriteButton({ on, name, onToggle }: { on: boolean; na
   const [pop, setPop] = useState(false);
   const title = on ? L("Retirer de mes favoris", "Remove from my favourites") : L("Ajouter à mes favoris", "Add to my favourites");
   return (
-    <button type="button" className={`tertiary-button favorite-button${pop ? " is-popping" : ""}`} aria-pressed={on} aria-label={`${title} : ${name}`} title={title} onClick={() => { if (!on) setPop(true); onToggle(); }} onAnimationEnd={() => setPop(false)}>
+    <button type="button" className={`ghost-button favorite-button${pop ? " is-popping" : ""}`} aria-pressed={on} aria-label={`${title} : ${name}`} title={title} onClick={() => { if (!on) setPop(true); onToggle(); }} onAnimationEnd={() => setPop(false)}>
       <Star size={16} aria-hidden="true" />
     </button>
   );

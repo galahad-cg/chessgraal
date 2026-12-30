@@ -1,4 +1,5 @@
 /** After a success: “What is the tactical theme?”, the solution's motif among three other established motifs. */
+import { lineFork } from "./deflection";
 import type { OpponentChoice } from "./hints";
 import { solvedThemes, themeLabel, type TacticThemeId } from "./tacticThemes";
 import type { ReviewMove } from "./types";
@@ -28,7 +29,9 @@ export function whyQuestion(move: ReviewMove, ...known: (string | null | undefin
   const answer = [...asked].sort((a, b) => rank(a) - rank(b))[0];
   if (!answer || answer === move.puzzle?.theme || known.includes(answer)) return null;
   const seed = seeded(`${move.fenBefore}${move.bestUci ?? ""}`);
-  const excluded = new Set<TacticThemeId>([...themes, ...(themes.some((id) => MATES.includes(id)) ? MATES : [])]);
+  // A fork further on in the line is not the motif of the move, but it is no wrong answer either.
+  const laterFork = move.pv && lineFork(move.fenBefore, move.pv) ? ["fork" as const] : [];
+  const excluded = new Set<TacticThemeId>([...themes, ...laterFork, ...(themes.some((id) => MATES.includes(id)) ? MATES : [])]);
   const decoys = DECOYS.filter((id) => !excluded.has(id))
     .map((id) => ({ id, rank: seeded(`${seed}${id}`) }))
     .sort((a, b) => a.rank - b.rank)

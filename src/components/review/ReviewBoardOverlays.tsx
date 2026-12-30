@@ -22,6 +22,7 @@ const clashOffset = (uci: string, others: string[]) => (others.includes(reverseU
 /** Everything placed on the Review's board: arrows (best moves, threats, reply), verdict badges, promotion. */
 export default function ReviewBoardOverlays({
   showArrows,
+  showThreats,
   showBestArrows = true,
   orientation,
   pieces,
@@ -43,8 +44,11 @@ export default function ReviewBoardOverlays({
   resignedKing = null,
   endArrows,
 }: {
+  /** “Best-move arrows” setting. */
   showArrows: boolean;
-  /** Best-move arrows; the red arrows (refutation, threats, reply) do not depend on this setting. */
+  /** “Opponent's threat arrow” setting: the red arrows (refutation, threats), whatever the other one says. */
+  showThreats: boolean;
+  /** Best-move arrows held back for now (quiet opponent); the red arrows do not depend on it. */
   showBestArrows?: boolean;
   orientation: "white" | "black";
   pieces: ComponentProps<typeof PromotionPicker>["pieces"];
@@ -100,7 +104,7 @@ export default function ReviewBoardOverlays({
   const opponentFault = faulty && judged?.color !== undefined && judged.color !== playerColor;
   const faultFen = opponentFault ? judged?.fenBefore : undefined;
   const faultUci = opponentFault ? judged?.uci : undefined;
-  const playedThreats = useMemo(() => (faultFen && faultUci ? playedThreatArrows(faultFen, faultUci).slice(0, 2) : []), [faultFen, faultUci]);
+  const playedThreats = useMemo(() => (faultFen && faultUci ? playedThreatArrows(faultFen, faultUci) : []), [faultFen, faultUci]);
   const refutationUci = opponentFault ? undefined : judged?.reply;
   // A line worse than the move played has no arrow (its card stays, greyed out), except while its card is hovered.
   const weakLines = weakCandidateLines(judged?.lines.lines ?? [], judged?.uci);
@@ -108,10 +112,11 @@ export default function ReviewBoardOverlays({
     .map((uci, rank) => ({ uci, rank }))
     .filter((arrow, i, all) => arrow.uci && (!weakLines[arrow.rank] || (cardsMatch && candidates.hovered === arrow.rank)) && all.findIndex((other) => other.uci === arrow.uci) === i);
   // A red arrow (threat, reply) and a best-move arrow that follow each other in opposite directions would overlap: they are shifted.
-  const redUcis = [refutationUci, ...playedThreats].filter((uci): uci is string => Boolean(uci));
+  // Only the arrows really drawn count: a setting turned off leaves the other's arrows in the middle of their squares.
+  const redUcis = (showThreats ? [refutationUci, ...playedThreats] : []).filter((uci): uci is string => Boolean(uci));
   const bestUcis = bestArrows.map((arrow) => arrow.uci);
   const bestArrowsShifted = bestArrows.map((arrow) => ({ ...arrow, offset: clashOffset(arrow.uci, redUcis) }));
-  const redArrow = (uci: string) => ({ uci, rank: 0, offset: clashOffset(uci, bestUcis) });
+  const redArrow = (uci: string) => ({ uci, rank: 0, offset: clashOffset(uci, showArrows && showBestArrows ? bestUcis : []) });
   // Open variation: its first move is that of the side to move where the variations start.
   const rootSide = candidates.fen.split(" ")[1] === "b" ? "b" : "w";
   const lineArrow = lineFen ? nextLineArrow(candidates.selectedLine?.pv, candidates.ply, rootSide) : null;
@@ -126,10 +131,10 @@ export default function ReviewBoardOverlays({
   return (
     <>
       {hoverArrow && <BestMovesArrows orientation={orientation} highlightedRank={hoverArrow.rank} color={ARROW_COLORS[rootSide]} arrows={[hoverArrow]} />}
-      {showArrows && showJudged && refutationUci && (
+      {showThreats && showJudged && refutationUci && (
         <BestMovesArrows orientation={orientation} highlightedRank={null} color="#e5484d" arrows={[redArrow(refutationUci)]} />
       )}
-      {showArrows && showJudged && playedThreats.length > 0 && (
+      {showThreats && showJudged && playedThreats.length > 0 && (
         <BestMovesArrows orientation={orientation} highlightedRank={null} color="#e5484d" arrows={playedThreats.map(redArrow)} />
       )}
       {forkArrows && <BestMovesArrows orientation={orientation} highlightedRank={null} color="#e5484d" arrows={forkArrows.arrows.map((uci) => ({ uci, rank: 0 }))} />}

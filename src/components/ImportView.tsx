@@ -34,7 +34,7 @@ type ImportViewProps = {
 
 function PgnFileButton({ label, title, onFile }: { label: string; title: string; onFile: (file: File | undefined) => void }) {
   return (
-    <label className="tertiary-button import-file" title={title}>
+    <label className="ghost-button import-file" title={title}>
       <Upload size={16} aria-hidden="true" />{label}
       <input
         type="file"
@@ -187,10 +187,10 @@ export default function ImportView({
 
         <div className="import-others">
           <PgnFileButton label={t("import.file")} title={t("import.pgnFileTitle")} onFile={onImportFileToLibrary} />
-          <button type="button" className="tertiary-button" aria-expanded={pasteShown} disabled={pasteForced} onClick={() => setPasteOpen(!pasteShown)}>
+          <button type="button" className="ghost-button" aria-expanded={pasteShown} disabled={pasteForced} onClick={() => setPasteOpen(!pasteShown)}>
             <ClipboardPaste size={16} aria-hidden="true" />{t("import.paste")}
           </button>
-          <button type="button" className="tertiary-button" title={t("import.loadSample")} disabled={busy} onClick={() => void addSample()}>
+          <button type="button" className="ghost-button" title={t("import.loadSample")} disabled={busy} onClick={() => void addSample()}>
             <FileText size={16} aria-hidden="true" />{t("import.sampleShort")}
           </button>
         </div>

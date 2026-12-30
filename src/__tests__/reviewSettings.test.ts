@@ -30,14 +30,29 @@ describe("réglages enregistrés avant les noms chevaleresques", () => {
     expect(loadReviewSettings().appTheme).toBe("clair");
   });
 
-  it("lignes Stockfish : 3 par défaut, 2 sur écran tactile, le choix enregistré prime", () => {
-    expect(loadReviewSettings().bestLines).toBe(3);
+  it("menace adverse : flèche affichée par défaut, même avec les autres flèches décochées", () => {
+    localStorage.setItem(KEY, JSON.stringify({ showArrows: false }));
+    expect(loadReviewSettings()).toMatchObject({ showArrows: false, showThreats: true });
+    localStorage.setItem(KEY, JSON.stringify({ showThreats: false }));
+    expect(loadReviewSettings().showThreats).toBe(false);
+  });
+
+  it("flèches : décochées par défaut, le choix enregistré prime", () => {
+    expect(loadReviewSettings().showArrows).toBe(false);
+    localStorage.setItem(KEY, JSON.stringify({ appTheme: "clair" }));
+    expect(loadReviewSettings().showArrows).toBe(false);
+    localStorage.setItem(KEY, JSON.stringify({ showArrows: true }));
+    expect(loadReviewSettings().showArrows).toBe(true);
+  });
+
+  it("lignes Stockfish : 1 par défaut, sur écran tactile aussi, le choix enregistré prime", () => {
+    expect(loadReviewSettings().bestLines).toBe(1);
     const original = window.matchMedia;
     window.matchMedia = ((query: string) => ({ matches: query === "(pointer: coarse)" })) as unknown as typeof window.matchMedia;
     try {
-      expect(loadReviewSettings().bestLines).toBe(2);
+      expect(loadReviewSettings().bestLines).toBe(1);
       localStorage.setItem(KEY, JSON.stringify({ appTheme: "clair" }));
-      expect(loadReviewSettings().bestLines).toBe(2);
+      expect(loadReviewSettings().bestLines).toBe(1);
       localStorage.setItem(KEY, JSON.stringify({ bestLines: 3 }));
       expect(loadReviewSettings().bestLines).toBe(3);
     } finally {

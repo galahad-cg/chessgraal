@@ -520,6 +520,7 @@ export default function ReviewView({ result, pgn, index, onIndexChange: setIndex
               </div>
               <ReviewBoardOverlays
                 showArrows={settings.showArrows}
+                showThreats={settings.showThreats}
                 showBestArrows={lastExplorationMove ? !quietTry : !quietOpponent}
                 orientation={orientation}
                 pieces={pieces}

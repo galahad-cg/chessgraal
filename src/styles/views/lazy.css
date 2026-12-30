@@ -1227,7 +1227,7 @@ body.arrow-dragging [data-piece][style*="grabbing"] { opacity: 0 !important; }
 .training-home-actions.is-main > button { flex: 0 0 calc((100% - 10px) / 2); min-width: 0; }
 /* Resume in a workshop panel: full width like the “Mixed session” button it replaces, abandon under it. */
 .training-resume-panel > .training-home-actions { flex-direction: column; align-items: stretch; }
-.training-resume-panel > .training-home-actions > .tertiary-button { align-self: center; }
+.training-resume-panel > .training-home-actions > .ghost-button { align-self: center; }
 .training-home-actions > button { flex: 0 1 auto; min-width: 150px; }
 :is(.training-home-actions, .training-focus-sessions) > button { display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
 :is(.training-home-actions, .training-focus-sessions) > button > svg { flex: none; }
@@ -1311,7 +1311,7 @@ details.settings-column[open]::details-content { block-size: auto; }
 .position-icon-button:hover, .position-icon-button[aria-expanded="true"] { background: color-mix(in srgb, var(--c-text) 10%, transparent); }
 .position-icon-button[aria-pressed="true"] { border-color: var(--c-acc); background: color-mix(in srgb, var(--c-text) 14%, transparent); box-shadow: inset 0 0 0 1px var(--c-acc); }
 .position-menu { position: relative; }
-/* The ⋯ button is tertiary everywhere: no frame or fill. `:not(#_)` outranks the sizes and fills set per bar. */
+/* The ⋯ button is a ghost everywhere: no frame or fill. `:not(#_)` outranks the sizes and fills set per bar. */
 .popup-menu .position-castling { padding: 4px 10px; }
 .position-tool { min-width: 0; aspect-ratio: 1; padding: 2px; border: 1px solid var(--app-border); border-radius: var(--app-radius-sm); background: transparent; cursor: pointer; }
 .position-tool[aria-pressed="true"] { border-color: var(--c-acc); background: color-mix(in srgb, var(--c-text) 10%, transparent); }
@@ -1830,16 +1830,15 @@ details.settings-column[open]::details-content { block-size: auto; }
 @media (--desktop) {
   .training-inspector-content .exercise-actions:not(.is-finished) { flex-wrap: nowrap; }
   .training-inspector-content .exercise-actions:not(.is-finished) button:not(.exercise-back, .step-button) { flex: 1 1 0; min-width: 0; padding-inline: 8px; }}
-/* Desktop, finished exercise: three clear levels on a single row, lower than before.
-   “Retry” discreet (no frame), “Continue the game” outlined, “Next” solid. The hint, useless here, disappears. */
+/* Desktop, finished exercise: three clear levels on a single row, lower than before, sharing the panel's width equally so both edges line up (the row wraps if a label does not fit).
+   “Carry on” outlined, “Play again” tinted, “Next” solid. The hint, useless here, disappears. */
 @media (--desktop) {
   .exercise-panel-workspace .training-inspector-content .exercise-actions.is-finished { flex-wrap: wrap; gap: 6px; }
-  .exercise-panel-workspace .training-inspector-content .exercise-actions.is-finished > button { flex: 0 1 auto; min-height: var(--tap-m); padding: 4px 10px; font-size: var(--fs-s); }
+  .exercise-panel-workspace .training-inspector-content .exercise-actions.is-finished > button { flex: 1 1 0; min-width: max-content; min-height: var(--tap-m); padding: 4px 10px; font-size: var(--fs-s); }
   .exercise-panel-workspace .training-inspector-content .exercise-actions.is-finished > button:disabled { display: none; }
   /* The R / C keys do not fit in the panel's width: only Next's “Enter” stays displayed. */
   .exercise-panel-workspace .training-inspector-content .exercise-actions.is-finished > button:not(.primary-button) .key-cap { display: none; }
   .exercise-panel-workspace .training-inspector-content .exercise-actions.is-finished > button { white-space: nowrap; }
-  .exercise-panel-workspace .training-inspector-content .exercise-actions.is-finished > button.primary-button { padding-inline: 16px; }
 }
 .exercise-panel-workspace .inspector-session .session-now { color: var(--c-text); font-size: var(--fs-s); font-weight: 700; }
 .exercise-panel-workspace .inspector-session .session-total { color: var(--c-mut); font-size: var(--fs-s); font-weight: 600; }
@@ -2093,8 +2092,8 @@ details.settings-column[open]::details-content { block-size: auto; }
 .position-card.active, .position-card.active:is(:hover, :focus-visible) { border-color: var(--app-green-border); background: var(--app-green-soft); }
 @media (prefers-reduced-motion: reduce) { .position-card { transition: none; } .position-card:is(:hover, :focus-visible, :active) { transform: none; } }
 /* The cards' entry animation (.library-card, .opening-row) lives only in 08-polish-overrides.css, loaded on every screen. */
-:is(.primary-button, .secondary-button, .tertiary-button, .danger-button, .library-open, .library-import-button) { transition: transform var(--dur-fast) var(--ease-out), background-color var(--dur-base) ease, border-color var(--dur-base) ease, box-shadow var(--dur-base) ease; }
-:is(.primary-button, .secondary-button, .tertiary-button, .danger-button, .library-open, .library-import-button):active:not(:disabled) { transform: scale(.97); }
+:is(.primary-button, .secondary-button, .tertiary-button, .ghost-button, .danger-button, .library-open, .library-import-button) { transition: transform var(--dur-fast) var(--ease-out), background-color var(--dur-base) ease, border-color var(--dur-base) ease, box-shadow var(--dur-base) ease; }
+:is(.primary-button, .secondary-button, .tertiary-button, .ghost-button, .danger-button, .library-open, .library-import-button):active:not(:disabled) { transform: scale(.97); }
 :is(.live-move-cell, .opening-score, .opening-stats, .library-stat, .library-accuracy, .line-nav-counter, .motif-stats, .flaw-stats, .inspector-stat-pair) { font-variant-numeric: tabular-nums; }
 
 /* End of session: success gauge that fills up and a rain of confetti */
@@ -2291,10 +2290,10 @@ button.step-button:not(#_):disabled { opacity: .35; cursor: not-allowed; }
 .training-inspector-content { scrollbar-gutter: stable; }
 @media (--phone) { .training-inspector-content { scrollbar-gutter: auto; } }
 .training-inspector-content .training-details { margin-top: 10px; }
-:is(.primary-button, .secondary-button, .tertiary-button, .danger-button):focus-visible { outline: 2px solid var(--c-acc); outline-offset: 2px; }
-:is(.primary-button, .secondary-button, .tertiary-button, .danger-button):disabled { opacity: .45; cursor: not-allowed; box-shadow: none; }
+:is(.primary-button, .secondary-button, .tertiary-button, .ghost-button, .danger-button):focus-visible { outline: 2px solid var(--c-acc); outline-offset: 2px; }
+:is(.primary-button, .secondary-button, .tertiary-button, .ghost-button, .danger-button):disabled { opacity: .45; cursor: not-allowed; box-shadow: none; }
 @media (pointer: coarse) {
-  :is(.primary-button, .secondary-button, .tertiary-button, .danger-button) { min-height: var(--tap-l); }
+  :is(.primary-button, .secondary-button, .tertiary-button, .ghost-button, .danger-button) { min-height: var(--tap-l); }
 }
 @media (pointer: coarse), (max-width: 900px) {
   :is(.inspector-tabs button, .theme-group-body button, .library-open, .search-field-input, .select-field, .library-menu-trigger, .position-loaded-close, .close-button, .back-bar-button, .library-import-button, .library-month button, .position-icon-button) { min-height: var(--tap-l); }
@@ -2323,7 +2322,7 @@ button.step-button:not(#_):disabled { opacity: .35; cursor: not-allowed; }
   .training-home-compact .training-focus-sessions { width: 100%; }
   .training-home-compact .training-focus-sessions > button { flex-grow: 1; min-width: 0; }
 }
-:where(.primary-button, .secondary-button, .tertiary-button, .danger-button):has(> svg) { display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
+:where(.primary-button, .secondary-button, .tertiary-button, .ghost-button, .danger-button):has(> svg) { display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
 /* Phone: no running text under 12 px in the training panel (design critique). */
 @media (max-width: 900px) {
   .training-inspector-content .training-empty p,
@@ -2378,6 +2377,8 @@ button.step-button:not(#_):disabled { opacity: .35; cursor: not-allowed; }
   .app-shell:has(.review-layout) .review-layout.game-review-layout .review-live-workspace { overflow: visible; }
   /* Same for an exercise's button rows (free play, solved): without it the next arrow wraps onto a second line and the labels spill out. A row holding the move strip is left alone: its bar does this itself. */
   .app-shell .exercise-panel-workspace .exercise-actions:is(.is-finished, :has(> .step-button)):not(:has(> .move-strip-bar)) { width: auto; margin-left: calc((100% - 100vw) / 2 + var(--edge, 8px)); }
+  /* A finished exercise has no arrow to keep in place: its row takes the whole screen, 8 px from each edge, like on a taller phone. */
+  .app-shell .exercise-panel-workspace .exercise-actions.is-finished:not(:has(> .move-strip-bar)) { margin-inline: calc((100% - 100vw) / 2 + 8px); }
   /* The Catalogue has no board to follow: it takes the full width, like the Training home. */
   .app-shell:has(.review-layout) .review-layout.position-layout.highlights-mode.catalogue-open { --board-reserve: 0px; }
 }
