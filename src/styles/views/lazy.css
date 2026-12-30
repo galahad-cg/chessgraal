@@ -1377,9 +1377,8 @@ span.theme-picture { flex:none; align-self:stretch; display:grid; place-items:ce
 /* Seal of what is done today, on the cards, on today in the week and in the session's summary. */
 .done-seal { display: block; flex: none; overflow: visible; }
 .done-seal path { stroke-linecap: round; stroke-linejoin: round; }
-.done-seal .is-edge { fill: var(--draw-accent); stroke: var(--draw-ink); stroke-width: 5; }
+.done-seal .is-edge { fill: var(--draw-accent); }
 .done-seal .is-face { fill: var(--draw-deep); }
-.done-seal .is-check-line { stroke: var(--draw-ink); stroke-width: 20; }
 .done-seal .is-check { stroke: var(--draw-page); stroke-width: 11; }
 .play-card-glint { position: absolute; z-index: 2; inset: 0; background: linear-gradient(105deg, transparent 40%, rgb(255 255 255 / .5) 50%, transparent 60%); transform: translateX(-110%); animation: play-card-glint .7s 1.15s ease-out; }
 .play-card[data-playing] .play-card-board { animation: play-card-appear .2s backwards; }
