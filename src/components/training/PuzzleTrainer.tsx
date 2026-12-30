@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import WorkshopHeading from "./WorkshopHeading";
 import QueueRowOpen from "./QueueRowOpen";
-import { MedalTag, ThemePicture } from "./ThemePicture";
+import { ThemePicture } from "./ThemePicture";
 import { MEDAL_MIN_PUZZLES, medalAbove, MEDALS, medalName, medalProgress } from "../../lib/themeRatings";
 import { useShownMedals } from "../../hooks/useShownMedals";
 import SearchField from "../SearchField";
@@ -93,14 +93,14 @@ export default function PuzzleTrainer({ busy, onStart, stage = null, onBack, tim
               const next = medal === held ? medalAbove(held) : null;
               return (
                 <article key={id} className="training-queue-item theme-row">
-                  <ThemePicture id={id} />
+                  <ThemePicture id={id} medal={medal} />
                   <QueueRowOpen label={`${L("Séance aléatoire", "Random session")} · ${label}`} disabled={busy} onClick={() => start(id)}>
                     <strong>{label}</strong>
                     <span>{puzzleIdea(id).replace(/ (?=[:;?!])/g, "\u00a0")}</span>
                   </QueueRowOpen>
                   {rated && (rated.played >= MEDAL_MIN_PUZZLES || medal) && <strong className="theme-row-elo">{rated.rating}</strong>}
                   {rated && <p className="theme-row-level">
-                    <MedalTag medal={medal} />
+                    {medal && <span>{medalName(medal)}</span>}
                     {/* What the next medal still asks for: its Elo first, then its number of puzzles. */}
                     {next && <>
                       <span className="theme-row-bar" aria-hidden="true"><i style={{ width: `${Math.round(medalProgress(rated) * 100)}%` }} /></span>

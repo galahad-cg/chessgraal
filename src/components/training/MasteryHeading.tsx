@@ -3,9 +3,9 @@ import { useShownMedals } from "../../hooks/useShownMedals";
 import { L } from "../../lib/hints/core";
 import { countMastery, nextMedal, type MasteryKind } from "../../lib/mastery";
 import { announceMedals } from "../../lib/medalAwards";
-import { medalMetal } from "../../lib/themeRatings";
+import { medalMetal, medalName } from "../../lib/themeRatings";
 import { WORKSHOP_SYMBOL } from "./drawings";
-import { MedalTag, ThemePicture } from "./ThemePicture";
+import { ThemePicture } from "./ThemePicture";
 
 /** Top of a workshop whose content is learned: its medal, how much is learned, what comes next. Takes the place of the counters in `WorkshopHeading`. */
 export default function MasteryHeading({ kind, learned, total, due, label }: {
@@ -28,11 +28,11 @@ export default function MasteryHeading({ kind, learned, total, due, label }: {
     next ? L(`encore ${next.left} pour ${medalMetal(next.id)}`, `${next.left} more to ${medalMetal(next.id)}`) : "",
   ].filter(Boolean).join(" · ");
   return <div className="mastery-heading">
-    <ThemePicture id={WORKSHOP_SYMBOL[kind]} />
+    <ThemePicture id={WORKSHOP_SYMBOL[kind]} medal={medal} />
     <p>
       <strong>{label}</strong>
       {details && <span>{details.charAt(0).toUpperCase() + details.slice(1)}</span>}
     </p>
-    {medal && <MedalTag medal={medal} />}
+    {medal && <span>{medalName(medal)}</span>}
   </div>;
 }
