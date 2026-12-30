@@ -23,7 +23,7 @@ export function FavoritesButton({ onStart }: { onStart: () => void }) {
   const favorites = loadFavorites();
   if (favorites.openings.length + favorites.traps.length === 0) return null;
   const due = favoritesToReview(favorites, loadOpeningStudy(), loadTrapProgress(), Date.now());
-  const title = L(`Série de ${DRILL_ROUNDS} manches sur tes ouvertures et pièges favoris · ${due ? `${due} à revoir` : "tout est appris"}`, `Series of ${DRILL_ROUNDS} rounds on your favourite openings and traps · ${due ? `${due} to review` : "all learned"}`);
+  const title = L(`Série de ${DRILL_ROUNDS} exercices sur tes ouvertures et pièges favoris · ${due ? `${due} à revoir` : "tout est appris"}`, `Series of ${DRILL_ROUNDS} exercises on your favourite openings and traps · ${due ? `${due} to review` : "all learned"}`);
   return <button type="button" className="secondary-button" title={title} aria-label={L("Mes favoris", "My favourites")}
     onClick={onStart}><Star size={16} aria-hidden="true" />{L("Mes favoris", "My favourites")}{due > 0 && ` · ${due}`}</button>;
 }

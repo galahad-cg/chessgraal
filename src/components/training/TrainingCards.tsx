@@ -113,18 +113,18 @@ function StopwatchPicture() {
 
 /** The twelve pieces of a set, each shown once over the four workshops, no kind twice on a card but the two kings of an endgame; the last one stands in front. */
 const SESSIONS: Record<AtelierId, { title: () => string; details: () => string; pieces: readonly string[] }> = {
-  puzzles: { title: () => L("Problèmes", "Puzzles"), details: () => L(`${PUZZLE_SESSION_SIZE} exercices, thèmes mélangés`, `${PUZZLE_SESSION_SIZE} exercises, mixed themes`), pieces: ["bR", "wQ", "wN"] },
+  puzzles: { title: () => L("Problèmes", "Puzzles"), details: () => L(`${PUZZLE_SESSION_SIZE} exercices\u00a0variés de\u00a0ton\u00a0niveau`, `${PUZZLE_SESSION_SIZE} mixed exercises, at your level`), pieces: ["bR", "wQ", "wN"] },
   openings: {
     title: () => L("Ouvertures", "Openings"), pieces: ["bN", "wB", "wP"],
     details: () => loadFavorites().openings.length > 0
-      ? L(`${DRILL_ROUNDS} manches, tes ouvertures favorites`, `${DRILL_ROUNDS} rounds, your favourite openings`)
-      : L(`${DRILL_ROUNDS} manches, principales ouvertures`, `${DRILL_ROUNDS} rounds, main openings`),
+      ? L(`${DRILL_ROUNDS} exercices\u00a0au\u00a0hasard parmi\u00a0tes\u00a0favoris`, `${DRILL_ROUNDS} random\u00a0exercises from\u00a0your\u00a0favourites`)
+      : L(`${DRILL_ROUNDS} exercices au hasard`, `${DRILL_ROUNDS} random exercises`),
   },
-  traps: { title: () => L("Pièges", "Traps"), details: () => L(`${DRILL_ROUNDS} manches, à déjouer ou à tendre`, `${DRILL_ROUNDS} rounds, to avoid or to set`), pieces: ["wR", "bB", "bQ"] },
-  finales: { title: () => L("Finales", "Endgames"), details: () => L(`${ENDGAME_SESSION_SIZE} exercices, finales fondamentales`, `${ENDGAME_SESSION_SIZE} exercises, fundamental endgames`), pieces: ["bP", "bK", "wK"] },
+  traps: { title: () => L("Pièges", "Traps"), details: () => L(`${DRILL_ROUNDS} exercices au hasard`, `${DRILL_ROUNDS} random exercises`), pieces: ["wR", "bB", "bQ"] },
+  finales: { title: () => L("Finales", "Endgames"), details: () => L(`${ENDGAME_SESSION_SIZE} exercices, selon tes progrès`, `${ENDGAME_SESSION_SIZE} exercises, based on your progress`), pieces: ["bP", "bK", "wK"] },
 };
 
-/** Random session of a workshop, or the paused one (`paused`: “4/10”), which can be abandoned. */
+/** Session of a workshop (drawn at random for the openings and traps, from the level and the reviews for the puzzles and endgames), or the paused one (`paused`: “4/10”), which can be abandoned. */
 export function SessionCard({ workshop, paused, disabled, onStart, onAbandon }: { workshop: AtelierId; paused?: string; disabled?: boolean; onStart: () => void; onAbandon?: () => void }) {
   const { t } = useI18n();
   const { title, details, pieces } = SESSIONS[workshop];
@@ -226,5 +226,5 @@ export function FavoritesCard({ onStart }: { onStart: () => void }) {
   if (favorites.openings.length + favorites.traps.length === 0) return null;
   const due = favoritesToReview(favorites, loadOpeningStudy(), loadTrapProgress(), Date.now());
   return <PlayCard title={L("Mes favoris", "My favourites")} picture={<StarPicture />} onStart={onStart}
-    details={<><span>{L(`${DRILL_ROUNDS} manches`, `${DRILL_ROUNDS} rounds`)}</span>{" "}<span>{due ? L(`${due} à revoir`, `${due} to review`) : L("tout est appris", "all learned")}</span></>} />;
+    details={<><span>{L(`${DRILL_ROUNDS} exercices`, `${DRILL_ROUNDS} exercises`)}</span>{" "}<span>{due ? L(`${due} à revoir`, `${due} to review`) : L("tout est appris", "all learned")}</span></>} />;
 }

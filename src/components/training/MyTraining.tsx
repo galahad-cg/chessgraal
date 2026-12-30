@@ -310,7 +310,7 @@ allowDragging: userTurn,
   return (
     <div className="theme-exercises calc-session trap-session drill-session">
       <DrillStage stage={stage} board={board} fen={shownFen} orientation={orientation} />
-      {stripSlot && createPortal(<SessionStrip wording={L("Manche ", "Round ")} now={play.number} total={DRILL_ROUNDS} />, stripSlot)}
+      {stripSlot && createPortal(<SessionStrip wording={L("Exercice ", "Exercise ")} now={play.number} total={DRILL_ROUNDS} />, stripSlot)}
       <SessionHeading
         title={scope === "mine-openings" || scope === "openings" ? L("Ouvertures", "Openings") : scope === "mine" ? L("Mes favoris", "My favourites") : L("Pièges", "Traps")}
         subtitle={scope === "mine-openings" ? L("Mes favoris", "My favourites") : undefined}
