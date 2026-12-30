@@ -79,13 +79,14 @@ const CYBER_BOTTOM = 30.8;
 const SHARED_WIDTH = 0.9345;
 /** Height of the knight on the board relative to its width, compared with its drawing: Galahad's avatar takes it too, so both knights keep the same proportions. */
 export const KNIGHT_SQUASH = KING_HEIGHT / (CYBER_BOTTOM - (CYBER_TOP.K - 1.3)) / SHARED_WIDTH;
-const CYBER_STRETCH = 1.1;
+/** Width of the pawn relative to its height, compared with its drawing: slim enough next to the other pieces without losing height. */
+const PAWN_STRETCH = 0.99;
 /** Places the drawing of a piece in its 32 × 32 square: its height, its width and the common baseline. Whatever draws a piece at the board's proportions takes it too. */
 export function pieceTransform(kind: string): string {
   // 1.3 outline on both sides. Every piece stands on the same baseline, that of a king centred in the square.
   const top = CYBER_TOP[kind === "P" ? "P" : "K"] - 1.3;
   const scale = (kind === "P" ? PAWN_HEIGHT : KING_HEIGHT) / (CYBER_BOTTOM - top);
-  return `translate(16 ${16 + KING_HEIGHT / 2}) scale(${kind === "P" ? scale * CYBER_STRETCH : SHARED_WIDTH} ${scale}) translate(-16 ${-CYBER_BOTTOM})`;
+  return `translate(16 ${16 + KING_HEIGHT / 2}) scale(${kind === "P" ? scale * PAWN_STRETCH : SHARED_WIDTH} ${scale}) translate(-16 ${-CYBER_BOTTOM})`;
 }
 function renderCyberPiece(kind: string, color: "w" | "b", view = CYBER_VIEW) {
   const shape = CYBER_SHAPES[kind];
