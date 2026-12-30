@@ -1314,7 +1314,7 @@ body.arrow-dragging [data-piece][style*="grabbing"] { opacity: 0 !important; }
 .play-card-piece svg { display: block; width: 100%; height: 100%; }
 .play-card-piece:nth-of-type(3) { left: 62%; }
 .play-card-piece:nth-of-type(4) { --size: 98px; bottom: 2px; left: calc(50% - var(--size) / 2); }
-/* Today's page of a tear-off calendar, in the colours of the pieces; .is-deep: the accent, darker, so an object keeps one tint per theme. */
+/* Today's page of a tear-off calendar, in the colours of the pieces; .is-deep, .is-wood: the accent, darker or paler, so an object keeps one tint per theme. */
 .play-card-day { position: absolute; inset: 4% 4% 5%; width: 92%; height: 91%; filter: drop-shadow(0 7px 6px rgb(0 0 0 / .35)); }
 .play-card-day :is(path, rect) { stroke: var(--pc-outline); stroke-width: 3; stroke-linejoin: round; }
 .play-card-day g path { stroke-width: 3.6; }
@@ -1323,7 +1323,9 @@ body.arrow-dragging [data-piece][style*="grabbing"] { opacity: 0 !important; }
 .play-card-day .is-page { fill: color-mix(in srgb, var(--pc-w-fill) 40%, #fff); }
 .play-card-day .is-accent { fill: var(--c-acc); }
 .play-card-day .is-deep { fill: color-mix(in srgb, var(--c-acc) 58%, var(--pc-outline)); }
-.play-card-day .is-metal { fill: color-mix(in srgb, var(--pc-b-rim) 66%, var(--pc-outline)); }
+.play-card-day .is-wood { fill: color-mix(in srgb, var(--c-acc) 45%, var(--pc-w-fill)); }
+/* Drawn on the 32-unit grid of the pieces, then enlarged: the same line as the other objects. */
+.play-card-day .is-knight path { stroke-width: 2.3; }
 .play-card-day .is-dark { fill: var(--pc-b-fill); }
 .play-card-day .is-ring { fill: none; stroke: var(--pc-b-rim); stroke-width: 6; stroke-linecap: round; }
 .play-card-day g .is-flat { stroke: none; }
