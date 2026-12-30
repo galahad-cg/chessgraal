@@ -619,7 +619,7 @@ function TrainingCenter({ active = true, sessionRequest = null, onOpenGame, onBa
         { id: lastAtelier, label: t("training.tabWorkshops") },
       ]} />}
       {!activeMove && sessionActive && shownTab !== "puzzles" && shownTab !== "finales" && shownTab !== "traps" && (shownTab !== "openings" || sessionItems[0]?.classification === "repertoire") && <div className="training-toolbar">
-        <button className="tertiary-button" type="button" onClick={quitSession}><X size={16} aria-hidden="true" />{t("training.quit")}</button>
+        <button className="ghost-button" type="button" onClick={quitSession}><X size={16} aria-hidden="true" />{t("training.quit")}</button>
       </div>}
       {sessionActive && <SessionStrip wording={L("Exercice ", "Exercise ")} now={sessionOffset + sessionIndex + 1} total={sessionOffset + sessionItems.length} />}
       <div className="inspector-session-slot" ref={setStripSlot} />
@@ -675,7 +675,7 @@ function TrainingCenter({ active = true, sessionRequest = null, onOpenGame, onBa
     const done = session.offset ?? 0;
     return <div className="training-home-actions">
       <button type="button" className={className} title={`${L("Reprendre la séance", "Resume the session")} · ${L(`${leftIn(slot)} position(s) restante(s)`, `${leftIn(slot)} position(s) left`)}`} onClick={slot === "games" ? resumeSession : () => resumeWorkshop(slot)}><Play size={16} aria-hidden="true" />{label} · {done + session.index + 1}/{done + total}</button>
-      <button type="button" className="tertiary-button" onClick={() => setConfirmAbandon(slot)}>{t("training.abandon")}</button>
+      <button type="button" className="ghost-button" onClick={() => setConfirmAbandon(slot)}>{t("training.abandon")}</button>
     </div>;
   }
   /** What takes the place of “Mixed session” in a workshop’s panel. A large screen launches and resumes from the central card: nothing here, to avoid doubles. */

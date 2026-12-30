@@ -76,7 +76,7 @@ The three boards (Review, Position, Exercise) must stay identical visually and f
 | Keyboard shortcuts | ignore typing with `isTypingTarget(event)` (`lib/keyboard`); action button: `aria-keyshortcuts` + `pressShortcut(event, container)`; key shown in the button with `KeyCap` (follows `showTips`), never in a separate help if the action has a button; no badge on a `‹ ›` button, its arrow is enough |
 | Last-move and arrow colour | `LAST_MOVE_COLORS` (`lib/lastMove`) = CSS variables `--lm-w` (White, cyan) and `--lm-b` (Black, orange), redefined per theme in `styles/` |
 | Score from White's point of view | `whitePovScore(score, fen)` (`lib/reviewFormat`) |
-| Buttons | `primary-button`, `secondary-button`, `danger-button` + lucide icon (15 px) |
+| Buttons | `primary-button` (solid, one per screen), `secondary-button` (tint), `tertiary-button` (outline, beside other buttons), `ghost-button` (text only, discreet or isolated), `danger-button` + lucide icon (15 px) |
 | Settings (pieces, arrows, tips, coach) | `useSettings()` (`hooks/useSettings`); only `App` changes and saves them |
 
 ## Functional rules

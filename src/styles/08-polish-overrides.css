@@ -37,8 +37,8 @@
 .danger-button:hover:not(:disabled) {
   background: linear-gradient(180deg, color-mix(in srgb, var(--c-danger-bg-hover) 90%, white), var(--c-danger-bg-hover));
 }
-:is(.primary-button, .secondary-button, .tertiary-button, .danger-button, .library-open, .library-import-button) { transition: transform var(--dur-fast) var(--ease-out), background-color var(--dur-base) ease, border-color var(--dur-base) ease, box-shadow var(--dur-base) ease; }
-:is(.primary-button, .secondary-button, .tertiary-button, .danger-button, .library-open, .library-import-button):active:not(:disabled) { transform: scale(.97); }
+:is(.primary-button, .secondary-button, .tertiary-button, .ghost-button, .danger-button, .library-open, .library-import-button) { transition: transform var(--dur-fast) var(--ease-out), background-color var(--dur-base) ease, border-color var(--dur-base) ease, box-shadow var(--dur-base) ease; }
+:is(.primary-button, .secondary-button, .tertiary-button, .ghost-button, .danger-button, .library-open, .library-import-button):active:not(:disabled) { transform: scale(.97); }
 /* Typography: tighter headings (Inter is designed for body text, its large sizes benefit from being tightened); fixed-width digits where they align. */
 :is(h1, h2, h3) { letter-spacing: -.015em; }
 :is(.live-move-cell, .opening-score, .opening-stats, .library-stat, .library-accuracy, .line-nav-counter, .motif-stats, .flaw-stats, .inspector-stat-pair) { font-variant-numeric: tabular-nums; }
@@ -65,8 +65,8 @@
 
 @media (prefers-reduced-motion: reduce) {
   .app-view > *, :is(.library-card, .opening-row) { animation: none; }
-  :is(.primary-button, .secondary-button, .tertiary-button, .danger-button, .library-open, .library-import-button) { transition: none; }
-  :is(.primary-button, .secondary-button, .tertiary-button, .danger-button, .library-open, .library-import-button):active:not(:disabled) { transform: none; }
+  :is(.primary-button, .secondary-button, .tertiary-button, .ghost-button, .danger-button, .library-open, .library-import-button) { transition: none; }
+  :is(.primary-button, .secondary-button, .tertiary-button, .ghost-button, .danger-button, .library-open, .library-import-button):active:not(:disabled) { transform: none; }
 }
 
 @keyframes session-gauge-fill { from { stroke-dashoffset: 213.63; } }
@@ -102,39 +102,52 @@
 /* Even a single line keeps a bubble tall enough for the tail to look good, the text staying centred (“safe”: if it overflows, the top stays legible). */
 .coach-message:not(.plain) .coach-bubble { min-height: var(--tap-xl); align-content: safe center !important; }
 /* Previous / next buttons (variation bar, Review controls, move strip): background and frame drawn from the theme's text, to stay sharp on each theme (frame ≥ 3:1 on the panel, icon ≥ 6:1 on the button). At the end of the file: comes after the .highlights-mode and .move-strip-bar settings. */
-:root { --nav-bg: color-mix(in srgb, var(--c-text) 16%, var(--c-surf)); --nav-bg-hover: color-mix(in srgb, var(--c-text) 24%, var(--c-surf)); --nav-border: color-mix(in srgb, var(--c-text) 45%, var(--c-surf)); }
+:root { --nav-bg: color-mix(in srgb, var(--c-text) 16%, var(--c-surf)); --nav-bg-hover: color-mix(in srgb, var(--c-text) 24%, var(--c-surf)); --nav-border: color-mix(in srgb, var(--c-text) 52%, var(--c-surf)); }
 @media (--phone) { .training-center { scrollbar-gutter: stable; } }
-/* Button hierarchy, everywhere: solid (main action, only one per screen) > tint (secondary) > text (tertiary); “danger” stays apart.
+/* Button hierarchy, everywhere: solid (main action, only one per screen) > tint (secondary) > outline (tertiary) > text (ghost); “danger” stays apart.
    Dense contexts (exercise, board, position) keep their own size further down in 05–07. */
 /* One look for every secondary button: tinted from --c-surf3 (a tint over --c-surf was 1.05:1 against a card), label in the accent-free text colour, no outline. */
 .secondary-button {
   border-color: transparent;
-  background: color-mix(in srgb, var(--c-acc) 14%, var(--c-surf3));
+  background: color-mix(in srgb, var(--c-acc) 24%, var(--c-surf3));
   color: var(--c-text);
   font-weight: 700;
   box-shadow: none;
 }
 .secondary-button:hover:not(:disabled) {
   border-color: transparent;
-  background: color-mix(in srgb, var(--c-acc) 26%, var(--c-surf3));
+  background: color-mix(in srgb, var(--c-acc) 34%, var(--c-surf3));
 }
-/* Tertiary: text only, no frame or background; hierarchy solid (one per screen) > tint (secondary) > text. Replaces the former .text-button. */
+/* Tertiary: outlined, for a lesser action standing in a row with other buttons (without a frame its label looks off-centre there). Muted label and soft outline: it must stay behind the tinted secondary; the label, not the outline, carries the contrast. */
 .tertiary-button {
-  border-color: transparent;
+  border-color: color-mix(in srgb, var(--c-text) 26%, transparent);
   background: transparent;
   color: var(--c-mut);
   font-weight: 600;
   box-shadow: none;
 }
 .tertiary-button:hover:not(:disabled) {
+  border-color: var(--nav-border);
   background: color-mix(in srgb, var(--c-text) 8%, transparent);
   color: var(--c-text);
 }
-:is(.primary-button, .secondary-button, .tertiary-button, .danger-button):focus-visible { outline: 2px solid var(--c-acc); outline-offset: 2px; }
-:is(.primary-button, .secondary-button, .tertiary-button, .danger-button):disabled { opacity: .45; cursor: not-allowed; box-shadow: none; }
+/* Ghost: text or icon only, for a discreet or isolated action (quit, give up, close, show more, favourite). */
+.ghost-button {
+  border-color: transparent;
+  background: transparent;
+  color: var(--c-mut);
+  font-weight: 600;
+  box-shadow: none;
+}
+.ghost-button:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--c-text) 8%, transparent);
+  color: var(--c-text);
+}
+:is(.primary-button, .secondary-button, .tertiary-button, .ghost-button, .danger-button):focus-visible { outline: 2px solid var(--c-acc); outline-offset: 2px; }
+:is(.primary-button, .secondary-button, .tertiary-button, .ghost-button, .danger-button):disabled { opacity: .45; cursor: not-allowed; box-shadow: none; }
 /* Touch screen: target of at least 44 px for buttons that have no more specific dense setting. */
 @media (pointer: coarse) {
-  :is(.primary-button, .secondary-button, .tertiary-button, .danger-button) { min-height: var(--tap-l); }
+  :is(.primary-button, .secondary-button, .tertiary-button, .ghost-button, .danger-button) { min-height: var(--tap-l); }
 }
 /* 44 px touch targets (WCAG 2.5.5) on a touch or narrow screen; desktop density does not change. */
 @media (pointer: coarse), (max-width: 900px) {
@@ -149,7 +162,7 @@
   :is(.training-home-actions, .training-focus-sessions) > button { min-height: var(--tap-l); }
 }
 /* Primary/secondary buttons with an icon: icon + label centred, at their natural width (:where = zero specificity, any context rule keeps control). */
-:where(.primary-button, .secondary-button, .tertiary-button, .danger-button):has(> svg) { display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
+:where(.primary-button, .secondary-button, .tertiary-button, .ghost-button, .danger-button):has(> svg) { display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
 /* Very small screens (iPhone SE, 320 px wide or 568 px tall): no label must be truncated (“Training”, “Off-game”). */
 @media (max-width: 340px), (max-height: 600px) {
   .app-tab { font-size: 10px; letter-spacing: -0.01em; }

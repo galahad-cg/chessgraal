@@ -104,7 +104,7 @@ export default function EndgameTrainer({ busy, onStart, resume }: Props) {
                     </span>
                   </button>
                   {/* Icon only, as in the Problems list. */}
-                  <button type="button" className="tertiary-button" disabled={busy} title={`${L("Séance aléatoire", "Random session")} · ${family.label.toLowerCase()}`} aria-label={`${L("Séance aléatoire", "Random session")} · ${family.label.toLowerCase()}`} onClick={() => start(family.id)}><Shuffle size={16} aria-hidden="true" /></button>
+                  <button type="button" className="ghost-button" disabled={busy} title={`${L("Séance aléatoire", "Random session")} · ${family.label.toLowerCase()}`} aria-label={`${L("Séance aléatoire", "Random session")} · ${family.label.toLowerCase()}`} onClick={() => start(family.id)}><Shuffle size={16} aria-hidden="true" /></button>
                 </div>
                 {expanded && (
                   <div className="theme-group-body">
