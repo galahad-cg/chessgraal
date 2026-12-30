@@ -6,7 +6,7 @@ import { CUP_STEPS, cupFor, cupLine, cupName, type PastWeek } from "../../lib/we
 import type { WeekDay } from "../../lib/dailyGoal";
 import type { MedalId } from "../../lib/themeRatings";
 import { CupCelebration } from "./SessionCelebration";
-import { cupWonTitle } from "./SessionSummaryDialog";
+import { cupWonTitle, goalReachedEyebrow } from "./SessionSummaryDialog";
 import WeekCup from "./WeekCup";
 
 /** Padding that centres the window on the central panel, where the week is, rather than on the whole screen; none on a phone, which has no such panel. */
@@ -74,6 +74,6 @@ export default function WeekRecapDialog({ week, onClose }: { week: PastWeek; onC
 }
 
 /** Cup won outside a session (traps, openings, time trial), which has no summary to show it in. */
-export function CupWonDialog({ cup, week, closeLabel, onClose }: { cup: MedalId; week: WeekDay[]; closeLabel?: string; onClose: () => void }) {
-  return <WeekDialog title={cupWonTitle(cup)} line={cupLine(week)} closeLabel={closeLabel} onClose={onClose} before={<CupCelebration cup={cup} />} />;
+export function CupWonDialog({ cup, week, goalReached = false, closeLabel, onClose }: { cup: MedalId; week: WeekDay[]; goalReached?: boolean; closeLabel?: string; onClose: () => void }) {
+  return <WeekDialog eyebrow={goalReached ? goalReachedEyebrow() : null} title={cupWonTitle(cup)} line={cupLine(week)} closeLabel={closeLabel} onClose={onClose} before={<CupCelebration cup={cup} />} />;
 }

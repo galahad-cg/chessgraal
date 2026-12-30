@@ -53,7 +53,7 @@ import MedalWonDialog from "./MedalWonDialog";
 import { announceMedals, markMedalsShown, medalsRevision, pendingMedals, seedShownMedals, subscribeMedals, type AwardId } from "../../lib/medalAwards";
 import { countMastery, lastCount } from "../../lib/mastery";
 import SessionSummaryDialog from "./SessionSummaryDialog";
-import { activeStreak, dailyGoalLine, dayKey, todayPositions, weekDays } from "../../lib/dailyGoal";
+import { activeStreak, DAILY_GOAL, dailyGoalLine, dayKey, todayPositions, weekDays } from "../../lib/dailyGoal";
 import { cupLine, cupWon, markCupSeen, markRecapSeen, pastWeeks, readCupSeen, readRecapSeen, recapDue } from "../../lib/weekCups";
 import { loadOpeningTable, openingName, type OpeningTable } from "../../lib/openings";
 import { WEAKNESS_META, type WeaknessId } from "../../lib/diagnostic";
@@ -66,6 +66,7 @@ import { clearPausedSession, clearPausedWorkshop, loadPausedSession, loadPausedW
 import { wasMissed } from "../../lib/missedExercises";
 import { readSessions, saveSession, sessionEnd, subscribePractice, type SessionRecord } from "./trainingSessions";
 import { CupShelf, StreakHeading } from "./WeekCard";
+import DoneSeal from "./DoneSeal";
 import WeekRecapDialog, { CupWonDialog } from "./WeekRecapDialog";
 import { rememberReminderWeakness, resyncTrainingReminder } from "../../lib/trainingReminder";
 import { SegmentedControl } from "../SegmentedControl";
@@ -184,7 +185,7 @@ function TrainingCenter({ active = true, sessionRequest = null, onOpenGame, onBa
   const [sessionDaily, setSessionDaily] = useState(false);
   /** Theme or problem list the player picked for this session; null when the family name says it all. */
   const [sessionName, setSessionName] = useState<string | null>(null);
-  /** Session of problems, endgames or repertoire (and not of your mistakes): no line about the daily goal nor comment at the end. */
+  /** Session of problems, endgames or repertoire (and not of your mistakes): no comment at the end. */
   const [sessionBank, setSessionBank] = useState(false);
   const [starting, setStarting] = useState(false);
   const [sessionActive, setSessionActive] = useState(false);  const [sessionFinished, setSessionFinished] = useState<SessionRecord | null>(null);
@@ -342,6 +343,7 @@ function TrainingCenter({ active = true, sessionRequest = null, onOpenGame, onBa
   const [cupSeen, setCupSeen] = useState(readCupSeen);
   const streak = activeStreak(sessions, now);
   const dayPositions = todayPositions(sessions, now);
+  const goalReached = dayPositions >= DAILY_GOAL;
 
   // On returning to the tab: rereads the analyses and statistics modified in the meantime.
   // Not on mount: the data was just read, rereading it would recompute everything a second time.
@@ -726,7 +728,7 @@ function TrainingCenter({ active = true, sessionRequest = null, onOpenGame, onBa
         : <SessionCard workshop={workshop} disabled={!ready || sessionActive} onStart={onStart} />;
     };
     const dayCard = (kind: DayKind, onStart: (id: string) => void) => <WorkshopDayCard kind={kind} drills={endgameBank} busy={sessionActive} success={dayPlayed === kind ? cardSuccess : undefined}
-      onPlayed={() => setDayPlayed(null)} onStart={(id, solved) => { setDayPlayed(solved ? null : kind); onStart(id); }} />;
+      onPlayed={() => setDayPlayed(null)} onStart={(id) => { setDayPlayed(kind); onStart(id); }} />;
     if (tab === "puzzles") return <PlayCards>
       {sessionCard("puzzle", "puzzles", Boolean(puzzleBank), () => launch(puzzleMoves(), "puzzle"))}
       <DailyPuzzleCard daily={dailyPuzzle} busy={sessionActive} success={dailySuccess} onPlayed={() => setDailyWon(false)} onLaunch={(move) => launchBankSession([move], "puzzle", true)} />
@@ -855,11 +857,12 @@ function TrainingCenter({ active = true, sessionRequest = null, onOpenGame, onBa
         </section>}
     </div>
     {recap && <WeekRecapDialog week={recap} onClose={() => setRecapSeen(markRecapSeen(recap))} />}
-    {cupAlone && <CupWonDialog cup={cupAlone} week={week} closeLabel={newMedals.length > 0 ? seeMedals : undefined} onClose={() => setCupSeen(markCupSeen(week, cupAlone))} />}
+    {cupAlone && <CupWonDialog cup={cupAlone} week={week} goalReached={goalReached} closeLabel={newMedals.length > 0 ? seeMedals : undefined} onClose={() => setCupSeen(markCupSeen(week, cupAlone))} />}
     {showMedals && <MedalWonDialog awards={newMedals} themes={puzzleState.themes} record={sessionFinished ?? medalSession} onClose={closeMedals} />}
-    {sessionFinished && !activeMove && !showMedals && <SessionSummaryDialog record={sessionFinished} daily={dailyResult} cup={newCup} closeX={!dailyResult} onClose={closeSummary}>
+    {sessionFinished && !activeMove && !showMedals && <SessionSummaryDialog record={sessionFinished} daily={dailyResult} cup={newCup} goalReached={goalReached} closeX={!dailyResult} onClose={closeSummary}>
       {dailyResult ? <div className="training-home-actions"><button type="button" className="primary-button" onClick={closeSummary}>{newMedals.length > 0 ? seeMedals : <><X size={16} aria-hidden="true" />{L("Fermer", "Close")}</>}</button></div> : <>
-        {(newCup || !sessionBank) && <p className="training-daily-line" role="status">{newCup ? cupLine(week) : dailyGoalLine(dayPositions, streak)}</p>}
+        {newCup ? <p className="training-daily-line" role="status">{cupLine(week)}</p>
+          : <p className="training-daily-line" role="status" data-reached={goalReached || undefined}>{goalReached && <DoneSeal />}{dailyGoalLine(dayPositions, streak)}</p>}
         {/* Galahad's comment already summarises the thinking habits: no extra table. */}
 
         {!sessionBank && sessionComment && <div className="coach-chat" role="log" aria-label={L("Commentaire de Galahad", "Galahad’s comment")}>

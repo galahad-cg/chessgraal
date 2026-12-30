@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState, type AnimationEvent, type CSSProperties, type ReactNode } from "react";
-import { Check, Download, Play, RotateCcw, ScanSearch } from "lucide-react";
+import { Download, Play, RotateCcw, ScanSearch } from "lucide-react";
 import { useI18n } from "../../hooks/useI18n";
 import { useSettings } from "../../hooks/useSettings";
 import { boardPiecesForTheme } from "../../lib/boardPieces";
@@ -22,6 +22,7 @@ import type { ReviewMove } from "../../lib/types";
 import { endgameCandidates, openingCandidates, trapCandidates, workshopOfDay, type DayKind } from "../../lib/workshopOfDay";
 import ClassificationIcon from "../review/ClassificationIcon";
 import { DayPagePicture } from "./DayPagePicture";
+import DoneSeal from "./DoneSeal";
 import { DRAWINGS, type DrawingId } from "./drawings";
 import type { AtelierId } from "./trainingTabs";
 import type { useDailyPuzzle } from "./useDailyPuzzle";
@@ -69,10 +70,17 @@ export function PlayCard({ title, details, picture, action, icon, state, playing
       </div>
     </div>
   </div>;
-  return <button type="button" className={`play-card${action ? " is-main" : ""}`} data-state={state} data-playing={playing || undefined} disabled={disabled} aria-busy={busy || undefined} onClick={onStart} onAnimationEnd={ended}>
+  // Done for today: nothing left to launch, the card only states its result.
+  if (state === "solved") return <div className="play-card is-done" data-state={state} data-playing={playing || undefined} onAnimationEnd={ended}>
+    <span className="play-card-art" aria-hidden="true"><span className="play-card-picture">{picture}{playing && <span className="play-card-glint" />}</span></span>
+    <span className="play-card-text">
+      <span className="play-card-title">{title}</span>{" "}
+      <span className="play-card-details">{details}</span>
+    </span>
+  </div>;
+  return <button type="button" className={`play-card${action ? " is-main" : ""}`} data-state={state} disabled={disabled} aria-busy={busy || undefined} onClick={onStart}>
     <span className="play-card-art" aria-hidden="true">
-      <span className="play-card-picture">{picture}{playing && <span className="play-card-glint" />}</span>
-      {state === "solved" && <span className="play-card-seal"><Check size={28} strokeWidth={3.2} /></span>}
+      <span className="play-card-picture">{picture}</span>
       {!action && <span className="play-card-action is-round"><Play size={22} fill="currentColor" /></span>}
     </span>
     <span className="play-card-text">
@@ -193,7 +201,7 @@ export function DailyPuzzleCard({ daily, busy, success, onPlayed, onLaunch }: {
   return <PlayCard title={L("Problème du jour", "Daily puzzle")} state={status === "todo" ? undefined : status} playing={success === "playing"} onPlayed={onPlayed}
     picture={status === "todo" ? <DayPagePicture kind="puzzle" /> : <PositionPicture fen={move?.fenBefore ?? null} solution={status === "solved" ? move?.bestUci ?? undefined : undefined} />}
     details={status === "failed" ? <span><RotateCcw size={13} aria-hidden="true" />{L("Raté, il reviendra en révision", "Missed, it will come back for review")}</span>
-      : <><span>{status === "solved" ? <><Check size={15} strokeWidth={2.6} aria-hidden="true" />{L("Réussi", "Solved")}</> : rating ? L(`Niveau ${rating}`, `Level ${rating}`) : "…"}</span>{" "}{days}</>}
+      : <><span className={status === "solved" ? "is-status" : undefined}>{status === "solved" ? <><DoneSeal />{L("Réussi", "Solved")}</> : rating ? L(`Niveau ${rating}`, `Level ${rating}`) : "…"}</span>{" "}{days}</>}
     disabled={!move || busy} onStart={() => move && onLaunch(move)} />;
 }
 
@@ -209,7 +217,7 @@ export function ThemeDayCard({ bank, state, busy, onStart }: { bank: Puzzle[] | 
   const played = themeDoneToday(state.log, pick), done = played >= PUZZLE_SESSION_SIZE;
   const start = () => onStart(pickPuzzles(bank, state, { theme: pick.theme, missed: missedSignals(loadThreatReading().log) }).flatMap((puzzle) => puzzleToMove(puzzle) ?? []), name);
   return <PlayCard title={L("Thème du jour", "Theme of the day")} state={done ? "solved" : undefined} picture={<DayPagePicture kind={pick.theme} />} disabled={busy} onStart={start}
-    details={<><span>{name}</span>{" "}<span className="is-status">{done ? <><Check size={15} strokeWidth={2.6} aria-hidden="true" />{L("Fait", "Done")}</> : `${played} / ${PUZZLE_SESSION_SIZE}`}</span></>} />;
+    details={<><span>{name}</span>{" "}<span className="is-status">{done ? <><DoneSeal />{L("Fait", "Done")}</> : `${played} / ${PUZZLE_SESSION_SIZE}`}</span></>} />;
 }
 
 /** Time trial (puzzle rush). */
@@ -238,7 +246,7 @@ function trapPicture(id: string, solved: boolean): DayPicture {
 
 /** Opening, trap or endgame of the day; `drills`: the endgame bank, null while it loads. */
 export function WorkshopDayCard({ kind, drills = null, busy, success, onPlayed, onStart }: {
-  kind: DayKind; drills?: EndgameDrill[] | null; busy: boolean; success?: Success; onPlayed: () => void; onStart: (id: string, solved: boolean) => void;
+  kind: DayKind; drills?: EndgameDrill[] | null; busy: boolean; success?: Success; onPlayed: () => void; onStart: (id: string) => void;
 }) {
   const [lines, setLines] = useState<BookLine[] | null>(null);
   useEffect(() => { if (kind === "opening") loadOpeningLines().then(setLines).catch(() => { /* The card keeps an empty board. */ }); }, [kind]);
@@ -252,9 +260,9 @@ export function WorkshopDayCard({ kind, drills = null, busy, success, onPlayed, 
     : { name: (status === "todo" ? ENDGAME_FAMILIES.find(({ id }) => id === drill?.family)?.label : drill?.title) ?? "…", fen: drill?.fen ?? null, solution: status === "solved" ? drill?.pv[0] : undefined };
   return <PlayCard title={dayLabel(kind)} state={status === "todo" ? undefined : status} playing={solved && success === "playing"} onPlayed={onPlayed}
     picture={status === "todo" ? <DayPagePicture kind={kind} /> : <PositionPicture fen={shown.fen} solution={shown.solution} view={shown.view} />}
-    details={<><span>{shown.name}</span>{" "}{status === "solved" ? <span className="is-status"><Check size={15} strokeWidth={2.6} aria-hidden="true" />{kind === "trap" ? L("Réussi", "Done") : L("Réussie", "Done")}</span>
+    details={<><span>{shown.name}</span>{" "}{status === "solved" ? <span className="is-status"><DoneSeal />{kind === "trap" ? L("Réussi", "Done") : L("Réussie", "Done")}</span>
       : status === "failed" && <span className="is-status"><RotateCcw size={13} aria-hidden="true" />{L("À revoir", "To review")}</span>}</>}
-    disabled={!pick || busy} onStart={() => pick && onStart(pick.id, solved)} />;
+    disabled={!pick || busy} onStart={() => pick && onStart(pick.id)} />;
 }
 
 /** “My favourites”: a series on the favourite openings and traps, offered only when there are favourites. */

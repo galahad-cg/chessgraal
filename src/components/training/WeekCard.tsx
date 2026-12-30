@@ -3,6 +3,7 @@ import { ChevronRight } from "lucide-react";
 import { DAILY_GOAL, dayKey, type WeekDay } from "../../lib/dailyGoal";
 import { L } from "../../lib/hints/core";
 import { cupFor, cupName, nextCup, reachedDays, type PastWeek } from "../../lib/weekCups";
+import DoneSeal from "./DoneSeal";
 import WeekCup from "./WeekCup";
 
 const locale = () => L("fr-FR", "en-GB");
@@ -17,12 +18,13 @@ function todayLine(dayPositions: number): string {
   return L("Objectif du jour atteint", "Today’s goal reached");
 }
 
-/** The week's card, of the same family as the launches under it: this week's cup with the shadow of the next one beside it (its material stays a surprise), the days in discs, what is left today. */
+/** The week's card, of the same family as the launches under it: this week's cup with the shadow of the next one beside it (its material stays a surprise), the days in discs, what is left today; once the goal is reached, today carries the seal of the cards already done. */
 export function StreakHeading({ week, dayPositions }: { week: WeekDay[]; dayPositions: number }) {
   const today = dayKey(new Date());
   const cup = cupFor(reachedDays(week));
   const next = nextCup(week);
-  return <div className="training-week"><div className="training-streak">
+  const reached = dayPositions >= DAILY_GOAL;
+  return <div className="training-week"><div className="training-streak" data-reached={reached || undefined}>
     <div className="training-streak-cups">
       <WeekCup cup={cup ?? "plastic"} won={cup !== null} engraved />
       {next && <div className="training-streak-next"><ChevronRight size={22} aria-hidden="true" /><WeekCup cup={next} won={false} /></div>}
@@ -36,7 +38,7 @@ export function StreakHeading({ week, dayPositions }: { week: WeekDay[]; dayPosi
           const name = weekdayName(day.date);
           const classes = [day.positions >= DAILY_GOAL ? "is-reached" : day.practised ? "is-started" : "", day.practised && week[index - 1]?.practised ? "is-linked" : ""].join(" ").trim();
           return <li key={key} className={classes || undefined} aria-current={key === today ? "date" : undefined} style={key === today ? { "--goal": `${Math.min(100, dayPositions / DAILY_GOAL * 100)}%` } as CSSProperties : undefined}>
-            <span aria-hidden="true">{name.charAt(0).toUpperCase()}</span>
+            {reached && key === today ? <DoneSeal /> : <span aria-hidden="true">{name.charAt(0).toUpperCase()}</span>}
             <span className="sr-only">{`${name}${L(" : ", ": ")}${dayState(day)}`}</span>
           </li>;
         })}
