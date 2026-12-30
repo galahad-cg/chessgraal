@@ -103,7 +103,7 @@ const KNIGHT_PATH = BOARD_KNIGHT.shape.body;
 /** Places the knight in the disc, with the proportions of the board's knight. Framed as a bust: the head carries the expression, so it fills the disc down to the collar and the base is left out, below the edge. */
 const KNIGHT_PLACE = `translate(16 16) scale(1.08 ${(1.08 * KNIGHT_SQUASH).toFixed(3)}) translate(-16 -14.5)`;
 /** Places the crown on the head; its height makes up for the knight's, so that it keeps its own shape. */
-const CROWN_PLACE = `translate(16.5 7.2) rotate(4) scale(.75 ${(0.75 / KNIGHT_SQUASH).toFixed(3)})`;
+const CROWN_PLACE = `translate(16.5 6.8) rotate(4) scale(.75 ${(0.75 / KNIGHT_SQUASH).toFixed(3)})`;
 /** Avatar frame: clipped disc, animated silhouette (`coach-knight`); the eye carries `coach-knight-eye` and takes the mood colour. */
 function RobotFrame({ children }: { children: (shapeClip: string) => ReactNode }) {
   // Identifiers specific to each avatar: with shared ids, `url(#…)` pointed to the <clipPath> of a hidden avatar (display: none), which clips nothing, and the knight's nape shadow spilled out as a grey rectangle as long as that avatar existed (on reload).
