@@ -1283,9 +1283,9 @@ body.arrow-dragging [data-piece][style*="grabbing"] { opacity: 0 !important; }
 .play-cards-grid > .ghost-button { grid-column: 1 / -1; justify-self: center; margin-block: -4px; }
 .play-card { position: relative; display: flex; flex-direction: column; min-width: 0; padding: 0; overflow: hidden; border: 1px solid var(--c-line2); border-radius: 14px; background: var(--c-surf2); color: var(--c-text); box-shadow: var(--shadow-card); text-align: left; cursor: pointer; transition: transform var(--dur-base) var(--ease-out), border-color var(--dur-base); }
 .play-card :is(span, svg) { pointer-events: none; }
-.play-card-art { position: relative; display: block; }
-.play-card-picture { position: relative; display: block; overflow: hidden; aspect-ratio: 8 / 5; background: radial-gradient(90% 90% at 50% 18%, color-mix(in srgb, var(--c-acc) 38%, var(--c-surf3)), var(--c-surf3) 60%, var(--c-surf) 100%); transition: filter var(--dur-slow); }
-.play-card-text { display: block; padding: 11px 14px 13px; }
+.play-card-art { position: relative; display: block; overflow: hidden; }
+.play-card-picture { position: relative; display: block; overflow: hidden; aspect-ratio: 8 / 5; background: radial-gradient(90% 90% at 50% 18%, color-mix(in srgb, var(--c-acc) 38%, var(--c-surf3)), var(--c-surf3) 60%, var(--c-surf) 100%); transition: transform var(--dur-slow) var(--ease-out); }
+.play-card-text { position: relative; display: block; padding: 11px 14px 13px; }
 .play-card-title { display: block; color: var(--c-strong); font: 600 18px/1.2 var(--font-display); }
 .play-card-details { display: flex; flex-wrap: wrap; column-gap: 5px; margin-top: 4px; color: var(--c-text2); font-size: var(--fs-sm); line-height: 1.45; }
 .play-card-details > span { display: inline-flex; align-items: flex-start; gap: 5px; }
@@ -1299,16 +1299,16 @@ body.arrow-dragging [data-piece][style*="grabbing"] { opacity: 0 !important; }
 .play-card.is-main .play-card-title { font-size: 24px; }
 .play-card.is-main .play-card-art { flex: 0 0 46%; align-self: stretch; }
 .play-card.is-main .play-card-picture { height: 100%; aspect-ratio: auto; background: none; mask: linear-gradient(90deg, transparent, #000 22%); }
-.play-card-action { display: inline-flex; align-items: center; gap: 6px; margin-top: 11px; padding: 7px 14px; border-radius: 999px; background: var(--c-acc); color: var(--c-on-acc); font-size: var(--fs-sm); font-weight: 700; transition: background var(--dur-base); }
-.play-card-action svg { transition: transform var(--dur-base) var(--ease-out); }
+.play-card-action { display: inline-flex; align-items: center; gap: 6px; margin-top: 11px; padding: 7px 14px; border-radius: 999px; background: var(--c-acc); color: var(--c-on-acc); font-size: var(--fs-sm); font-weight: 700; }
+.play-card-action.is-round { display: none; }
 /* Pieces standing on a board. */
 .play-card-floor { position: absolute; inset: auto -30% -14px; height: 120px; background: conic-gradient(var(--board-dark) 25%, var(--board-light) 0 50%, var(--board-dark) 0 75%, var(--board-light) 0) 50% 0 / 64px 64px; opacity: .8; transform: perspective(230px) rotateX(58deg); transform-origin: 50% 100%; mask: linear-gradient(transparent, #000 60%); }
-.play-card-piece { --size: 78px; position: absolute; bottom: 10px; left: 8%; width: var(--size); height: var(--size); filter: drop-shadow(0 7px 5px rgb(0 0 0 / .38)); transform-origin: 50% 100%; transition: transform var(--dur-slow) var(--ease-out); }
+.play-card-piece { --size: 78px; position: absolute; bottom: 10px; left: 8%; width: var(--size); height: var(--size); filter: drop-shadow(0 7px 5px rgb(0 0 0 / .38)); }
 .play-card-piece svg { display: block; width: 100%; height: 100%; }
 .play-card-piece:nth-of-type(3) { left: 62%; }
 .play-card-piece:nth-of-type(4) { --size: 98px; bottom: 2px; left: calc(50% - var(--size) / 2); }
 /* Five rows of the position of the day: a square is an eighth of the width, a fifth of the height. */
-.play-card-board { position: absolute; inset: 0; background: conic-gradient(var(--board-dark) 25%, var(--board-light) 0 50%, var(--board-dark) 0 75%, var(--board-light) 0) 0 0 / 25% 40%; transition: transform var(--dur-slow) var(--ease-out); }
+.play-card-board { position: absolute; inset: 0; background: conic-gradient(var(--board-dark) 25%, var(--board-light) 0 50%, var(--board-dark) 0 75%, var(--board-light) 0) 0 0 / 25% 40%; }
 .play-card-board[data-top-left="light"] { background: conic-gradient(var(--board-light) 25%, var(--board-dark) 0 50%, var(--board-light) 0 75%, var(--board-dark) 0) 0 0 / 25% 40%; }
 .play-card-square { position: absolute; top: calc(var(--row) * 20%); left: calc(var(--col) * 12.5%); width: 12.5%; height: 20%; }
 .play-card-square svg { position: absolute; inset: 3%; width: 94%; height: 94%; }
@@ -1316,7 +1316,7 @@ body.arrow-dragging [data-piece][style*="grabbing"] { opacity: 0 !important; }
 .play-card-square.is-to { background: color-mix(in srgb, var(--c-acc) 68%, transparent); }
 .play-card-square.is-moved { z-index: 1; }
 /* Stopwatch, in the colours of the black pieces. */
-.play-card-clock { position: absolute; top: calc(50% + 2px); left: 50%; width: auto; height: 82%; translate: -50% -50%; filter: drop-shadow(0 7px 6px rgb(0 0 0 / .35)); transition: transform var(--dur-slow) var(--ease-out); }
+.play-card-clock { position: absolute; top: calc(50% + 2px); left: 50%; width: auto; height: 82%; translate: -50% -50%; filter: drop-shadow(0 7px 6px rgb(0 0 0 / .35)); }
 .play-card-clock .is-face, .play-card-clock .is-rim { stroke: var(--pc-outline); stroke-width: 3; }
 .play-card-clock .is-face { fill: var(--pc-b-fill); }
 .play-card-clock .is-rim { fill: var(--pc-b-rim); stroke-width: 2; }
@@ -1340,16 +1340,16 @@ body.arrow-dragging [data-piece][style*="grabbing"] { opacity: 0 !important; }
 @keyframes play-card-land { from { opacity: 0; transform: scale(2.1) rotate(-22deg); } }
 @keyframes play-card-glint { to { transform: translateX(110%); } }
 .play-card:active:not(:disabled) { transform: scale(.98); }
+.play-card:active:not(:disabled) .play-card-action { transform: scale(.92); }
+/* With a mouse, every card answers the same way: its launch button, quiet at rest, switches on, and the picture comes barely closer inside its frame. The card itself never moves. */
 @media (hover: hover) {
-  /* The card stays where it is: its picture comes closer inside the frame and lights up. */
-  .play-card:hover:not(:disabled) { border-color: var(--c-acc); }
-  .play-card:hover:not(:disabled) .play-card-picture { filter: brightness(1.06); }
-  .play-card[data-state="failed"]:hover:not(:disabled) .play-card-picture { filter: grayscale(.3) brightness(1); }
-  .play-card:hover:not(:disabled) .play-card-board { transform: scale(1.04); }
-  .play-card:hover:not(:disabled) :is(.play-card-piece, .play-card-clock) { transform: scale(1.08); }
-  .play-card:hover:not(:disabled) .is-hand { transform: rotate(398deg); transition: transform .9s var(--ease-out); }
-  .play-card:hover:not(:disabled) .play-card-action { background: var(--c-acc-hover); }
-  .play-card:hover:not(:disabled) .play-card-action svg { transform: translateX(3px); }
+  .play-card:not(.is-main) .play-card-text { padding-right: 66px; }
+  .play-card-action { background: color-mix(in srgb, var(--c-acc) 16%, transparent); color: var(--c-strong); box-shadow: inset 0 0 0 1.5px var(--c-acc-line); transition: background-color var(--dur-base), color var(--dur-base), box-shadow var(--dur-base), transform var(--dur-fast) var(--ease-out); }
+  .play-card-action.is-round { position: absolute; top: calc(50% - 20px); right: 14px; display: grid; place-items: center; width: 40px; height: 40px; margin: 0; padding: 0; }
+  .play-card-action.is-round svg { margin-left: 2px; }
+  .play-card:is(:hover, :focus-visible):not(:disabled) { border-color: var(--c-acc); }
+  .play-card:is(:hover, :focus-visible):not(:disabled) .play-card-action { background: var(--c-acc); color: var(--c-on-acc); box-shadow: inset 0 0 0 1.5px var(--c-acc), 0 0 0 5px color-mix(in srgb, var(--c-acc) 30%, transparent); }
+  .play-card:is(:hover, :focus-visible):not(:disabled) .play-card-picture { transform: scale(1.03); }
 }
 @container (max-width: 439.98px) {
   .play-cards-grid { --seal: 50px; gap: 8px; }
@@ -1387,11 +1387,10 @@ body.arrow-dragging [data-piece][style*="grabbing"] { opacity: 0 !important; }
 .play-cards-grid:not(:has(> .play-card:not(.is-main) ~ .play-card)) > .play-card:not(.is-main) { grid-column: 1 / -1; flex-direction: row; align-items: center; }
 .play-cards-grid:not(:has(> .play-card:not(.is-main) ~ .play-card)) > .play-card:not(.is-main) > .play-card-art { flex: 0 0 40%; align-self: stretch; }
 .play-cards-grid:not(:has(> .play-card:not(.is-main) ~ .play-card)) > .play-card:not(.is-main) .play-card-picture { min-height: 100%; }
-.play-cards-grid:not(:has(> .play-card:not(.is-main) ~ .play-card)) > .play-card:not(.is-main) > .play-card-text { flex: 1; min-width: 0; padding-inline: 20px 14px; }
+.play-cards-grid:not(:has(> .play-card:not(.is-main) ~ .play-card)) > .play-card:not(.is-main) > .play-card-text { flex: 1; min-width: 0; padding-left: 20px; }
 @media (prefers-reduced-motion: reduce) {
   .play-card, .play-card * { animation: none !important; transition: none !important; }
-  .play-card:not(:disabled):is(:hover, :active), .play-card:hover:not(:disabled) :is(.play-card-board, .play-card-piece, .play-card-clock, .play-card-action svg) { transform: none; }
-  .play-card:hover:not(:disabled) .is-hand { transform: rotate(38deg); }
+  .play-card:active:not(:disabled), .play-card :is(.play-card-picture, .play-card-action) { transform: none !important; }
   .play-card-glint { display: none; }
 }
 /* Settings (drawer, see below). */

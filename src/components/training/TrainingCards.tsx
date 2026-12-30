@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState, type AnimationEvent, type CSSProperties, type ReactNode } from "react";
-import { ArrowRight, Check, RotateCcw } from "lucide-react";
+import { Check, Play, RotateCcw } from "lucide-react";
 import { useSettings } from "../../hooks/useSettings";
 import { boardPiecesForTheme } from "../../lib/boardPieces";
 import { cardPosition } from "../../lib/cardPosition";
@@ -30,7 +30,7 @@ type CardProps = {
   title: string;
   details: ReactNode;
   picture: ReactNode;
-  /** Main card of the screen: full width, with its call to action. */
+  /** Main card of the screen: full width, its call to action written on the launch button. */
   action?: string;
   state?: "solved" | "failed";
   /** The success is played on the card, once. */
@@ -51,7 +51,7 @@ export function PlayCard({ title, details, picture, action, state, playing, onPl
     <span className="play-card-text">
       <span className="play-card-title">{title}</span>{" "}
       <span className="play-card-details">{details}</span>{" "}
-      {action && <span className="play-card-action">{action}<ArrowRight size={15} strokeWidth={2.4} aria-hidden="true" /></span>}
+      <span className={`play-card-action${action ? "" : " is-round"}`}><Play size={action ? 13 : 16} fill="currentColor" aria-hidden="true" />{action}</span>
     </span>
   </button>;
 }
