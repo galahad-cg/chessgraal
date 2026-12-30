@@ -20,6 +20,7 @@ import { linePositions, lineSteps, loadTrapProgress, TRAPS, trapPositions, trapS
 import { trapText } from "../../lib/trapsEn";
 import type { ReviewMove } from "../../lib/types";
 import { endgameCandidates, openingCandidates, trapCandidates, workshopOfDay, type DayKind } from "../../lib/workshopOfDay";
+import ClassificationIcon from "../review/ClassificationIcon";
 import { DayPagePicture } from "./DayPagePicture";
 import { DRAWINGS, type DrawingId } from "./drawings";
 import type { AtelierId } from "./trainingTabs";
@@ -84,10 +85,10 @@ function usePieces() {
   return boardPiecesForTheme(useSettings().pieceTheme);
 }
 
-/** Three pieces of the chosen set, standing on a board: left, right, then the large one in front. */
-function PiecesPicture({ show }: { show: readonly string[] }) {
+/** Three pieces of the chosen set, standing on a board: left, right, then the large one in front, with the verdict of its move (`verdict`) as on the board of the Review. */
+function PiecesPicture({ show, verdict }: { show: readonly string[]; verdict?: string }) {
   const pieces = usePieces();
-  return <><span className="play-card-floor" />{show.map((piece) => <span key={piece} className="play-card-piece">{pieces[piece]?.()}</span>)}</>;
+  return <><span className="play-card-floor" />{show.map((piece, index) => <span key={piece} className="play-card-piece">{pieces[piece]?.()}{verdict && index === show.length - 1 && <span className={`review-square-verdict ${verdict}`}><ClassificationIcon classification={verdict} /></span>}</span>)}</>;
 }
 
 const square = (col: number, row: number) => ({ "--col": col, "--row": row }) as CSSProperties;
@@ -137,12 +138,13 @@ export function SessionCard({ workshop, paused, disabled, onStart, onAbandon }: 
     action={paused ? L("Reprendre", "Resume") : L("Commencer", "Start")} />;
 }
 
+const MISTAKE_PIECES = ["bP", "bR", "wB"];
+
 /** Session on the mistakes of the player's own games, or the paused one under its own name. */
 export function MistakesCard({ count, name, paused, busy, onStart, onAbandon }: { count: number; name?: string | null; paused?: string | null; busy?: boolean; onStart: () => void; onAbandon: () => void }) {
   const { t } = useI18n();
-  const pieces = usePieces();
   return <PlayCard title={(paused && name) || t("training.mistakes")} busy={busy} onStart={onStart}
-    picture={<><span className="play-card-floor" /><span className="play-card-piece">{pieces.bP?.()}</span><span className="play-card-piece">{pieces.bR?.()}</span><span className="play-card-piece is-fallen">{pieces.wK?.()}</span></>}
+    picture={<PiecesPicture show={MISTAKE_PIECES} verdict="blunder" />}
     second={paused ? { label: t("training.abandonConfirm"), name: t("training.abandon"), onClick: onAbandon } : undefined}
     details={paused ? `${L("Séance en pause", "Paused session")} · ${paused}` : L(`${count} position${count > 1 ? "s" : ""} à\u00a0rejouer, tirée${count > 1 ? "s" : ""} de\u00a0tes\u00a0parties`, `${count} position${count > 1 ? "s" : ""} to\u00a0replay, from\u00a0your\u00a0games`)}
     action={paused ? L("Reprendre", "Resume") : L("Commencer", "Start")} />;

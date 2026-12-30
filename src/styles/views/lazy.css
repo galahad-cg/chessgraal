@@ -1339,8 +1339,8 @@ span.theme-picture { flex:none; align-self:stretch; display:grid; place-items:ce
 .play-card-piece svg { display: block; width: 100%; height: 100%; }
 .play-card-piece:nth-of-type(3) { left: 62%; }
 .play-card-piece:nth-of-type(4) { --size: 98px; bottom: 2px; left: calc(50% - var(--size) / 2); }
-/* A king laid down on its side: the lost game. */
-.play-card-piece.is-fallen svg { transform: translateY(9%) rotate(-82deg); }
+/* Verdict of the front piece, at the same corner as on a board square. */
+.play-card-piece > .review-square-verdict { top: 20%; left: 82%; width: 38%; height: 38%; }
 /* Today's page of a tear-off calendar, in the colours of the pieces; .is-deep, .is-wood: the accent, darker or paler, so an object keeps one tint per theme. */
 .play-card-day, .play-card-object, .theme-picture { --draw-line: 3.6px; --draw-ink: var(--pc-outline); --draw-dark: var(--pc-b-fill); --draw-accent: var(--c-acc); --draw-deep: color-mix(in srgb, var(--c-acc) 58%, var(--pc-outline)); --draw-wood: color-mix(in srgb, var(--c-acc) 45%, var(--pc-w-fill)); --draw-page: color-mix(in srgb, var(--pc-w-fill) 40%, #fff); }
 .play-card-day { position: absolute; inset: 4% 4% 5%; width: 92%; height: 91%; filter: drop-shadow(0 7px 6px rgb(0 0 0 / .35)); }
