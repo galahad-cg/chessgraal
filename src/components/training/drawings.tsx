@@ -8,7 +8,7 @@ import type { DayKind } from "../../lib/workshopOfDay";
 
 export type DrawingId = "puzzle" | "repertoire" | "advantage" | DayKind | GamePhase | TacticThemeId;
 
-type Tone = "accent" | "deep" | "wood" | "page";
+type Tone = "accent" | "deep" | "page";
 
 /** A piece of the board, centred on 50, y; its outline keeps the thickness of the other objects. */
 function Piece({ kind, tone, y, size }: { kind: "P" | "R" | "B" | "N"; tone: Tone; y: number; size: number }) {
@@ -32,9 +32,9 @@ function Bar({ d, tone, width }: { d: string; tone: Tone; width: number }) {
   return <><path className="is-bar" d={d} style={{ strokeWidth: `calc(${width}px + 2 * var(--draw-line))` }} /><path className="is-bar" d={d} style={{ strokeWidth: width, stroke: `var(--draw-${tone})` }} /></>;
 }
 
-/** A sign of the chess notation, in relief: its side, its face, its light. */
-function Sign({ d, glint }: { d: string; glint: string }) {
-  return <><g transform="translate(5 6)"><Bar d={d} tone="deep" width={12} /></g><Bar d={d} tone="accent" width={12} /><path className="is-glint" d={glint} /></>;
+/** A sign of the chess notation, in relief: its side, its rim, its face. */
+function Sign({ d }: { d: string }) {
+  return <><g transform="translate(5 6)"><Bar d={d} tone="deep" width={15} /></g><Bar d={d} tone="page" width={15} /><path className="is-bar" d={d} style={{ strokeWidth: 8, stroke: "var(--draw-accent)" }} /></>;
 }
 
 const LASSO = "M38 62C12 56 0 34 16 18C34 0 80 0 92 20C102 42 72 66 38 62C34 82 56 94 92 90";
@@ -56,6 +56,7 @@ export const WORKSHOP_SYMBOL: Record<MasteryKind, DrawingId> = { traps: "trap", 
 
 /**
  * What each workshop, theme or phase is about, as an object in a 100 x 100 box: on the calendar page of its card and on its medal, so that both always match.
+ * One palette for all, so that they read as one family: cream, accent and brown in each, inside the same dark outline; never a drawing in shades of a single colour.
  * A piece only where it is the subject itself. The trap: a box propped on a stick, set and empty, the cord running outwards to whoever pulls it (“trapped” is the same box fallen on its piece). The endgame: a finish flag.
  */
 export const DRAWINGS: Record<DrawingId, ReactNode> = {
@@ -70,14 +71,14 @@ export const DRAWINGS: Record<DrawingId, ReactNode> = {
   // A closed notebook, its ribbon hanging out: the moves known by heart.
   repertoire: <g transform="translate(3 1)">
     <path className="is-page" d="M20 74H86V92H20Z" /><path className="is-fine" d="M24 80H84M24 86H84" />
-    <path className="is-accent" d="M62 84H76V106L69 99L62 106Z" />
-    <path className="is-deep" d="M22 4H86V78H22C16 78 14 82 14 85S16 92 22 92H86V97H20C11 97 7 91 7 84V18C7 9 13 4 22 4Z" /><path className="is-shade" d="M22 4V78C16 78 14 82 14 85S16 92 20 97C11 97 7 91 7 84V18C7 9 13 4 22 4Z" />
-    <g transform="translate(4 0)"><Piece kind="P" tone="accent" y={41} size={1.75} /></g>
+    <path className="is-deep" d="M62 84H76V106L69 99L62 106Z" />
+    <path className="is-accent" d="M22 4H86V78H22C16 78 14 82 14 85S16 92 22 92H86V97H20C11 97 7 91 7 84V18C7 9 13 4 22 4Z" /><path className="is-deep" d="M22 4V78C16 78 14 82 14 85S16 92 20 97C11 97 7 91 7 84V18C7 9 13 4 22 4Z" />
+    <g transform="translate(4 0)"><Piece kind="P" tone="page" y={41} size={1.75} /></g>
   </g>,
   trap: <g transform="translate(15 13) scale(.86)">
     <path className="is-fine" d="M-26 95H108" />
     <path className="is-deep" d="M3.1 30H12.1L7.1 95H-1.9Z" /><Bar d="M4 62C-2 80 -12 90 -27 91" tone="accent" width={3} /><Bar d="M2 62H10" tone="accent" width={4} />
-    <path className="is-wood" d="M83 94L2.2 28.6L22.3 3.7L103.1 69.1Z" /><path className="is-shade" d="M83 94L2.2 28.6L12.2 16.2L93 81.6Z" /><path className="is-fine" d="M21.6 23.7L83.7 74" /><path className="is-glint" d="M37 23L56 38.4" />
+    <path className="is-accent" d="M83 94L2.2 28.6L22.3 3.7L103.1 69.1Z" /><path className="is-page" d="M12.2 16.2L22.3 3.7L103.1 69.1L93 81.6Z" /><path className="is-shade" d="M83 94L2.2 28.6L6 24L86.8 89.4ZM93 81.6L12.2 16.2L15.6 12L96.4 77.4Z" /><path className="is-glint" d="M27 38L46 53.4" />
     <path className="is-deep" d="M82.4 94.8L73.8 87.9L95.2 61.4L103.8 68.4ZM10.1 36.3L1.5 29.3L22.9 2.9L31.5 9.8Z" /><path className="is-nail" d="M11.5 25.5h.01M21.5 13h.01M84 84h.01M94 71.5h.01" />
   </g>,
   // Scales that tip: the advantage slips to the other side.
@@ -96,17 +97,17 @@ export const DRAWINGS: Record<DrawingId, ReactNode> = {
   </>,
   middlegame: <><g transform="rotate(-42 50 50)">{SWORD}</g><g transform="rotate(42 50 50)">{SWORD}</g></>,
   // The sign of mate in chess notation.
-  mate: <g transform="translate(2 6) scale(.93)"><Sign d="M38 5L27 85M70 5L59 85M10 30H88M6 60H84" glint="M36 7L34 22M68 7L66 22M12 27H26M8 57H22M46 27H56M42 57H52" /></g>,
+  mate: <g transform="translate(2 6) scale(.93)"><Sign d="M37 5L26 85M72 5L61 85M8 28H90M4 62H86" /></g>,
   "back-rank": <>
-    <path className="is-wood" d="M-4 40H104V53H-4ZM-4 72H104V85H-4Z" /><path className="is-shade" d="M-4 47H104V53H-4ZM-4 79H104V85H-4Z" />
+    <path className="is-deep" d="M-4 40H104V53H-4ZM-4 72H104V85H-4Z" /><path className="is-shade" d="M-4 47H104V53H-4ZM-4 79H104V85H-4Z" />
     {[3, 38.5, 74].map((x) => <g key={x} transform={`translate(${x} 0)`}>
-      <path className={x === 38.5 ? "is-accent" : "is-deep"} d={PICKET} /><path className="is-shade" d="M14 98V8L23 20V98Z" />
+      <path className={x === 38.5 ? "is-accent" : "is-page"} d={PICKET} /><path className="is-shade" d="M14 98V8L23 20V98Z" />
       <path className="is-glint" d="M5 23V36M5 58V68" /><path className="is-nail" d="M11.5 46.5h.01M11.5 78.5h.01" />
     </g>)}
   </>,
   smothered: <>
-    <path className="is-deep" d="M0 8H34V29H0ZM68 8H100V29H68ZM17 29H51V50H17ZM0 50H34V71H0ZM68 50H100V71H68ZM51 71H85V92H51Z" /><path className="is-accent" d="M34 8H68V29H34ZM51 29H85V50H51ZM34 50H68V71H34ZM17 71H51V92H17Z" />
-    <path className="is-wood" d="M0 29H17V50H0ZM85 29H100V50H85ZM0 71H17V92H0ZM85 71H100V92H85Z" />
+    <path className="is-deep" d="M0 8H34V29H0ZM17 29H51V50H17ZM85 29H100V50H85ZM68 50H100V71H68ZM0 71H17V92H0ZM51 71H85V92H51Z" /><path className="is-accent" d="M34 8H68V29H34ZM51 29H85V50H51ZM0 50H34V71H0ZM17 71H51V92H17Z" />
+    <path className="is-page" d="M68 8H100V29H68ZM0 29H17V50H0ZM34 50H68V71H34ZM85 71H100V92H85Z" />
     <path className="is-shade" d="M0 22H100V29H0ZM0 43H100V50H0ZM0 64H100V71H0ZM0 85H100V92H0Z" /><path className="is-glint" d="M5 14H18M39 14H54M73 14H84M22 35H35M56 35H71M5 56H18M39 56H54M73 56H84M22 77H37M56 77H69" />
   </>,
   fork: <g transform="translate(-1 6) rotate(32 50 50) translate(7.5 7) scale(.85)">
@@ -116,14 +117,14 @@ export const DRAWINGS: Record<DrawingId, ReactNode> = {
     <path className="is-deep" d="M41 53H59V65H41Z" />
   </g>,
   pin: <g transform="translate(0 3) rotate(32 50 50) translate(5 5) scale(.9)">
-    <path className="is-page" d="M45 56H55L50 106Z" /><path className="is-shade" d="M50 56H55L50 106Z" />
-    <path className="is-accent" d="M36 14H64V36C76 41 81 49 81 60H19C19 49 24 41 36 36Z" /><path className="is-shade" d="M55 14H64V36C76 41 81 49 81 60H62C64 49 61 41 55 36ZM36 14H64V20H36Z" /><path className="is-glint" d="M42 24V37M27 53C29 48 32 45 36 43" />
+    <path className="is-page" d="M43 56H57L50 108Z" /><path className="is-shade" d="M50 56H57L50 108Z" />
+    <path className="is-page" d="M36 12H64V40H36Z" /><path className="is-accent" d="M36 34H64C76 39 81 48 81 60H19C19 48 24 39 36 34Z" /><path className="is-shade" d="M55 14H64V34C76 39 81 48 81 60H62C64 48 61 39 55 34ZM36 14H64V20H36Z" /><path className="is-glint" d="M27 53C29 47 32 43 37 41" />
     <path className="is-deep" d="M28 -1H72V15H28Z" /><path className="is-shade" d="M60 -1H72V15H60Z" /><path className="is-glint" d="M34 5H46" />
   </g>,
   skewer: <g transform="rotate(42 50 50)">{SWORD}</g>,
   // A curtain drawn aside: the piece behind it attacks.
   discovered: <>
-    <Piece kind="R" tone="accent" y={62} size={2.3} />
+    <Piece kind="R" tone="page" y={62} size={2.3} />
     {[undefined, "matrix(-1 0 0 1 100 0)"].map((side) => <g key={side ?? "left"} transform={side}>
       <path className="is-deep" d="M0 14H40C38 38 24 52 9 58L15 96H0Z" /><path className="is-shade" d="M31 14H40C38 38 24 52 9 58C22 46 29 32 31 14ZM8 60L15 96H9Z" />
       <path className="is-glint" d="M8 28C8 36 6 42 4 47M20 28C19 35 16 41 13 45" /><path className="is-accent" d="M-3 52L12 50L14 61L-3 62Z" />
@@ -131,9 +132,9 @@ export const DRAWINGS: Record<DrawingId, ReactNode> = {
     <path className="is-accent" d="M-5 2H105V15Q94 27 83 15Q72 27 61 15Q50 27 39 15Q28 27 17 15Q6 27 -5 15Z" /><path className="is-glint" d="M1 8H30" />
   </>,
   // The sign of double check in chess notation, of the family of the one of mate.
-  "double-check": <Sign d="M26 40V86M3 63H49M70 8V54M47 31H93" glint="M23 42V54M5 60H18M67 10V22M50 28H62" />,
+  "double-check": <Sign d="M26 40V86M3 63H49M70 8V54M47 31H93" />,
   intermezzo: <>
-    <path className="is-accent" d="M59 3L13 57H43L34 98L87 41H56L67 3Z" /><path className="is-shade" d="M87 41L34 98L42 66L66 50H48L56 41ZM67 3L56 41L49 47L60 3Z" /><path className="is-glint" d="M54 17L26 50" />
+    <path className="is-deep" d="M59 3L13 57H43L34 98L87 41H56L67 3Z" transform="translate(7 5)" /><path className="is-accent" d="M59 3L13 57H43L34 98L87 41H56L67 3Z" /><path className="is-page is-flat" d="M58.5 8L18 55H45.5L40 80L55 48H49Z" /><path className="is-outline" d="M59 3L13 57H43L34 98L87 41H56L67 3Z" />
   </>,
   // The claw of an arcade machine about to take what nobody guards.
   hanging: <>
@@ -147,31 +148,31 @@ export const DRAWINGS: Record<DrawingId, ReactNode> = {
   // The box of the traps, fallen: the piece shows between its planks, the stick lies in front.
   trapped: <g transform="translate(6 9) scale(.88)">
     <path className="is-page" d="M6 14H94V86H6Z" /><path className="is-shade" d="M6 14H94V86H6Z" />
-    <Piece kind="N" tone="accent" y={48.5} size={2.3} />
-    <path className="is-wood" d="M0 6H100V22H0ZM0 74H100V91H0Z" /><path className="is-shade" d="M0 15H100V22H0ZM0 83H100V91H0Z" /><path className="is-glint" d="M22 11H46" />
+    <Piece kind="N" tone="deep" y={48.5} size={2.3} />
+    <path className="is-accent" d="M0 6H100V22H0ZM0 74H100V91H0Z" /><path className="is-shade" d="M0 15H100V22H0ZM0 83H100V91H0Z" /><path className="is-glint" d="M22 11H46" />
     <path className="is-deep" d="M-3 3H11V94H-3ZM89 3H103V94H89Z" /><path className="is-nail" d="M4 13h.01M4 83h.01M96 13h.01M96 83h.01" />
     <path className="is-fine" d="M-12 95H112" /><Bar d="M22 95L72 88" tone="deep" width={6} />
   </g>,
   // More weight than the plank can bear.
   overload: <g transform="translate(3 7) scale(.94)">
     <path className="is-deep" d="M-2 76H12V100H-2ZM88 76H102V100H88Z" />
-    <path className="is-wood" d="M-6 66L47 75L42 81L49 90L-6 79ZM106 66L53 75L58 82L49 90L106 79Z" /><path className="is-shade" d="M-6 73L44 84L49 90L-6 79ZM106 73L56 84L49 90L106 79Z" />
+    <path className="is-accent" d="M-6 66L47 75L42 81L49 90L-6 79ZM106 66L53 75L58 82L49 90L106 79Z" /><path className="is-shade" d="M-6 73L44 84L49 90L-6 79ZM106 73L56 84L49 90L106 79Z" />
     <g transform="translate(12 -7) scale(.76 .82)">
       <Bar d="M36 20A14 14 0 1 0 64 20A14 14 0 1 0 36 20Z" tone="page" width={7} /><path className="is-deep" d="M20 36H80L98 99H2Z" />
-      <path className="is-accent" d="M14.6 54H85.4L91.2 75H8.8Z" /><path className="is-shade" d="M62 36H80L98 99H70Z" /><path className="is-glint" d="M26 44H42M22 61H36" />
+      <path className="is-page" d="M14.6 54H85.4L91.2 75H8.8Z" /><path className="is-shade" d="M62 36H80L98 99H70Z" /><path className="is-glint" d="M26 44H42" />
     </g>
   </g>,
   // A road sign.
   deflection: <>
-    <path className="is-page" d="M45 70H55V104H45Z" /><path className="is-shade" d="M50 70H55V104H50Z" />
+    <path className="is-deep" d="M45 70H55V104H45Z" /><path className="is-shade" d="M50 70H55V104H50Z" />
     <g transform="translate(9 -3) scale(.82)">
-      <path className="is-accent" d="M45 -1Q50 -6 55 -1L101 45Q106 50 101 55L55 101Q50 106 45 101L-1 55Q-6 50 -1 45Z" /><path className="is-shade" d="M50 -3L55 -1L101 45Q106 50 101 55L55 101Q50 106 45 101L40 96L88 50L45 7Z" />
-      <path className="is-glint" d="M13 48L42 19" /><path className="is-bar" d="M34 74V48H66M54 33L69 48L54 63" style={{ strokeWidth: 10 }} />
+      <path className="is-page" d="M45 -1Q50 -6 55 -1L101 45Q106 50 101 55L55 101Q50 106 45 101L-1 55Q-6 50 -1 45Z" /><path className="is-shade" d="M50 -3L55 -1L101 45Q106 50 101 55L55 101Q50 106 45 101L40 96L88 50L45 7Z" />
+      <path className="is-accent" d="M50 9L91 50L50 91L9 50Z" /><path className="is-glint" d="M20 47L42 25" /><path className="is-bar" d="M36 67V48H63M53 36L65 48L53 60" style={{ strokeWidth: 9 }} />
     </g>
   </>,
   // A lasso: the piece has no choice but to come. The dashes are the twist of the rope.
   attraction: <g transform="translate(5 5) scale(0.9)">
-    <Bar d={LASSO} tone="accent" width={10} /><path className="is-bar" d={LASSO} style={{ strokeWidth: 10, strokeDasharray: "2.5 13", strokeLinecap: "butt" }} />
+    <Bar d={LASSO} tone="page" width={10} /><path className="is-bar" d={LASSO} style={{ strokeWidth: 10, stroke: "var(--draw-accent)", strokeDasharray: "9 5", strokeLinecap: "butt" }} />
     <path className="is-glint" d="M20 17C28 10 40 6 52 6" /><path className="is-deep" d="M27 54L46 51L49 69L30 72Z" /><path className="is-shade" d="M28.5 63L47.7 60L49 69L30 72Z" /><path className="is-deep" d="M82 84L93 82L95 96L84 98Z" />
   </g>,
   removal: <>
@@ -180,14 +181,14 @@ export const DRAWINGS: Record<DrawingId, ReactNode> = {
     </g>)}
     <path className="is-glint" d="M14 30V46" />
   </>,
-  promotion: <><Piece kind="P" tone="deep" y={66} size={2.1} /><Crown y={35} size={4.6} /></>,
+  promotion: <><Piece kind="P" tone="page" y={66} size={2.1} /><Crown y={35} size={4.6} /></>,
   defense: <>
     <path className="is-page" d={SHIELD} /><path className="is-shade" d="M50 3C62 11 76 15 91 15V48C91 74 73 89 50 98Z" />
     <g transform="translate(11.5 11) scale(.77)"><path className="is-deep" d={SHIELD} /><path className="is-accent is-flat" d="M50 5C62 13 76 17 89 17V48C89 73 72 87 50 96Z" /><path className="is-outline" d={SHIELD} /><path className="is-glint" d="M19 25V44" /></g>
   </>,
   // The king in the sights.
   "exposed-king": <g transform="translate(7 7) scale(0.86)">
-    <path className="is-deep" fillRule="evenodd" d="M4 50A46 46 0 1 0 96 50A46 46 0 1 0 4 50ZM13 50A37 37 0 1 1 87 50A37 37 0 1 1 13 50Z" />
+    <path className="is-page" fillRule="evenodd" d="M4 50A46 46 0 1 0 96 50A46 46 0 1 0 4 50ZM13 50A37 37 0 1 1 87 50A37 37 0 1 1 13 50Z" />
     <Bar d="M50 -2V14M50 86V102M-2 50H14M86 50H102" tone="deep" width={7} /><path className="is-glint" d="M10 40C13 27 21 17 33 12" />
     <Crown y={65} size={5} />
   </g>,

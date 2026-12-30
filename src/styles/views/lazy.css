@@ -398,13 +398,12 @@ body.arrow-dragging [data-piece][style*="grabbing"] { opacity: 0 !important; }
 .medal-beads { stroke:var(--metal-light); stroke-width:2; stroke-linecap:round; }
 .medal { flex:none; width:44px; height:44px; overflow:visible; color:var(--metal-line, var(--c-mut)); }
 /* Object of a theme or of a workshop (components/training/drawings.tsx): the same shapes on a medal, struck in its metal, and on a calendar page, in the colours of the pieces. The knight is drawn on the 32-unit grid of the pieces, then enlarged. */
-.medal { --draw-line:5.5px; --draw-ink:var(--metal-line, var(--c-mut)); --draw-dark:var(--draw-ink); --draw-deep:color-mix(in srgb, var(--draw-ink) 65%, var(--metal-shade, var(--app-surface-2))); --draw-accent:var(--metal-shade, color-mix(in srgb, var(--c-mut) 30%, var(--app-surface-2))); --draw-wood:var(--metal-base, var(--app-surface-2)); --draw-page:var(--metal-light, var(--app-surface-2)); }
+.medal { --draw-line:5.5px; --draw-ink:var(--metal-line, var(--c-mut)); --draw-dark:var(--draw-ink); --draw-deep:color-mix(in srgb, var(--draw-ink) 65%, var(--metal-shade, var(--app-surface-2))); --draw-accent:var(--metal-shade, color-mix(in srgb, var(--c-mut) 30%, var(--app-surface-2))); --draw-page:var(--metal-light, var(--app-surface-2)); }
 .drawing path { stroke: var(--draw-ink); stroke-width: var(--draw-line); stroke-linejoin: round; }
 .drawing .is-crown path { stroke-width: inherit; }
 .drawing .is-page { fill: var(--draw-page); }
 .drawing .is-accent { fill: var(--draw-accent); }
 .drawing .is-deep { fill: var(--draw-deep); }
-.drawing .is-wood { fill: var(--draw-wood); }
 .drawing .is-ink { fill: var(--draw-ink); }
 .drawing .is-bar { fill: none; stroke-linecap: round; }
 .drawing .is-mark { fill: none; stroke-width: .9; stroke-linecap: round; }
@@ -1346,8 +1345,8 @@ span.theme-picture { flex:none; align-self:stretch; display:grid; place-items:ce
 .play-card-piece:nth-of-type(4) { --size: 98px; bottom: 2px; left: calc(50% - var(--size) / 2); }
 /* Verdict of the front piece, at the same corner as on a board square. */
 .play-card-piece > .review-square-verdict { top: 20%; left: 82%; width: 38%; height: 38%; }
-/* Today's page of a tear-off calendar, in the colours of the pieces; .is-deep, .is-wood: the accent, darker or paler, so an object keeps one tint per theme. */
-.play-card-day, .play-card-object, .theme-picture { --draw-line: 3.6px; --draw-ink: var(--pc-outline); --draw-dark: var(--pc-b-fill); --draw-accent: var(--c-acc); --draw-deep: color-mix(in srgb, var(--c-acc) 58%, var(--pc-outline)); --draw-wood: color-mix(in srgb, var(--c-acc) 45%, var(--pc-w-fill)); --draw-page: color-mix(in srgb, var(--pc-w-fill) 40%, #fff); }
+/* Today's page of a tear-off calendar, in the colours of the pieces; .is-deep: the accent, darker, so an object keeps one tint per theme. */
+.play-card-day, .play-card-object, .theme-picture { --draw-line: 3.6px; --draw-ink: var(--pc-outline); --draw-dark: var(--pc-b-fill); --draw-accent: var(--c-acc); --draw-deep: color-mix(in srgb, var(--c-acc) 58%, var(--pc-outline)); --draw-page: color-mix(in srgb, var(--pc-w-fill) 40%, #fff); }
 .play-card-day { position: absolute; inset: 4% 4% 5%; width: 92%; height: 91%; filter: drop-shadow(0 7px 6px rgb(0 0 0 / .35)); }
 .play-card-day :is(path, rect) { stroke: var(--pc-outline); stroke-width: 3; stroke-linejoin: round; }
 .play-card-day > .is-accent { fill: var(--draw-accent); }

@@ -37,7 +37,7 @@ Any `document.querySelector` on `[data-square]` or a board id meets the hidden t
 - The order is the test: a trap session is opened before Position and Review so that a hidden board exists. Do not reload between them.
 - Touch is sent through CDP (`Input.dispatchTouchEvent`): Playwright's mouse does not go through the touch sensor of the library.
 - An exercise opens with questions where dragging is off or draws arrows: they are answered first, at desktop size.
-- After changing the audit, prove it still fails on a broken board (remove the `id` of the Position board, run, restore).
+- After changing the audit, prove it still fails on a broken board (give the Position board the `id` of the trap board, `trap`, run, restore; removing the `id` breaks nothing, the others all have one).
 
 ## 4. Finish
 Fix in the shared code, re-run both devices, `npx tsc -b`, commit only the files touched (English message). In the reply: which boards failed and why, what was fixed, and that a simulated finger is not a real phone.
