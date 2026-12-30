@@ -335,7 +335,7 @@ for (const [device, mode] of RUNS) {
   await session(browser, device, async (page, toDevice) => {
     await importGame(page);
     await step("exercise", async () => {
-      await open(page, button(page, "Entraînement"), button(page, /^Mes erreurs ·/));
+      await open(page, button(page, "Entraînement"), button(page, /^Mes erreurs/));
       await page.waitForTimeout(2500);
       await answerQuestions(page);
       const ctx = await toDevice();

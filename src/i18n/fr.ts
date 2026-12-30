@@ -249,7 +249,7 @@ export const fr = {
   "training.tab.themes": "Erreurs",
   "training.focus.endgame": "Mes finales",
   "training.focus.opening": "Mes ouvertures",
-  "training.start": "Mes erreurs · {count}",
+  "training.mistakes": "Mes erreurs",
   "training.quit": "Quitter",
   "training.abandon": "Abandonner cette séance",
   "training.abandonTitle": "Abandonner cette séance ?",

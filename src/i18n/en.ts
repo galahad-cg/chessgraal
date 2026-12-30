@@ -248,7 +248,7 @@ export const en: Record<MessageKey, string> = {
   "training.tab.themes": "Mistakes",
   "training.focus.endgame": "My endgames",
   "training.focus.opening": "My openings",
-  "training.start": "My mistakes · {count}",
+  "training.mistakes": "My mistakes",
   "training.quit": "Quit",
   "training.abandon": "Abandon this session",
   "training.abandonTitle": "Abandon this session?",

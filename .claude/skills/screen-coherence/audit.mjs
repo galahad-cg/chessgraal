@@ -54,7 +54,7 @@ const LOOKS = {
   bubble: ".coach-bubble",
   segment: ".segmented button:not(.is-active):not(:disabled)",
   primaryButton: ".primary-button",
-  secondaryButton: ".secondary-button:not(.answer-choice, .exercise-return):not(.training-focus-sessions *)", // answers, ↩ and the home card's buttons are their own variants
+  secondaryButton: ".secondary-button:not(.answer-choice, .exercise-return)", // answers, ↩ are their own variants
   backButton: ".back-bar-button",
   returnArrow: ".strip-return, .line-nav-return, .exercise-return", // ↩ (back to the game or the exercise): accented, and the same everywhere
 };
@@ -250,7 +250,7 @@ async function run(label, viewport) {
   await measure("position");
   await page.getByRole("button", { name: "Entraînement" }).first().click();
   await page.waitForTimeout(1500);
-  await page.getByRole("button", { name: /^Mes erreurs ·/ }).click();
+  await page.getByRole("button", { name: /^Mes erreurs/ }).click();
   await measure("exercise");
 
   // Workshops: a trap session and a timed puzzle run (they live in the Training panel, not in the exercise panel).
@@ -324,7 +324,7 @@ async function run(label, viewport) {
   // A reload reopens the Training tab that was shown (Workshops here): go back to “Mon jeu”, where the exercise button lives.
   await tryClick(page.getByRole("tab", { name: "Mon jeu" }));
   // The session opened above is unfinished: the home screen may offer to resume it instead.
-  await tryClick(page.getByRole("button", { name: /^(Mes erreurs|Reprendre) ·/ }));
+  await tryClick(page.getByRole("button", { name: /^(Mes erreurs|Reprendre ·)/ }));
   await tryClick(page.locator(".exercise-actions button").filter({ hasText: "?" }));
   await page.waitForTimeout(2500);
   const middle = async (square) => { const b = await page.locator(`[data-square="${square}"]`).boundingBox(); return [b.x + b.width / 2, b.y + b.height / 2]; };

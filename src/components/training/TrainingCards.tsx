@@ -10,6 +10,7 @@ import { loadFavorites } from "../../lib/favorites";
 import { L } from "../../lib/hints/core";
 import { familyMoves, familySide, loadOpeningLines, loadOpeningStudy, type BookLine } from "../../lib/openingBook";
 import { openingName } from "../../lib/openings";
+import { REPERTOIRE_SESSION_SIZE } from "../../lib/repertoire";
 import { TIMED_DURATION_MS, TIMED_MAX_ERRORS } from "../../lib/puzzleModes";
 import { pickPuzzles, puzzleToMove, PUZZLE_SESSION_SIZE, type Puzzle, type PuzzleState } from "../../lib/puzzles";
 import { TACTIC_THEMES } from "../../lib/tacticThemes";
@@ -20,6 +21,7 @@ import { trapText } from "../../lib/trapsEn";
 import type { ReviewMove } from "../../lib/types";
 import { endgameCandidates, openingCandidates, trapCandidates, workshopOfDay, type DayKind } from "../../lib/workshopOfDay";
 import { DayPagePicture } from "./DayPagePicture";
+import { DRAWINGS, type DrawingId } from "./drawings";
 import type { AtelierId } from "./trainingTabs";
 import type { useDailyPuzzle } from "./useDailyPuzzle";
 
@@ -42,12 +44,14 @@ type CardProps = {
   playing?: boolean;
   onPlayed?: () => void;
   disabled?: boolean;
+  /** Pressed, the session is being drawn: a spinner on the launch button of the main card. */
+  busy?: boolean;
   onStart: () => void;
   /** Second choice of the main card, a quiet button beside the launch one. */
   second?: { label: string; name: string; onClick: () => void };
 };
 
-export function PlayCard({ title, details, picture, action, state, playing, onPlayed, disabled, onStart, second }: CardProps) {
+export function PlayCard({ title, details, picture, action, state, playing, onPlayed, disabled, busy, onStart, second }: CardProps) {
   // The glint is the last step of the success.
   const ended = (event: AnimationEvent) => { if (event.animationName === "play-card-glint") onPlayed?.(); };
   // Two buttons cannot nest: the card is then a plain box, and its launch button reaches over all of it.
@@ -62,7 +66,7 @@ export function PlayCard({ title, details, picture, action, state, playing, onPl
       </div>
     </div>
   </div>;
-  return <button type="button" className={`play-card${action ? " is-main" : ""}`} data-state={state} data-playing={playing || undefined} disabled={disabled} onClick={onStart} onAnimationEnd={ended}>
+  return <button type="button" className={`play-card${action ? " is-main" : ""}`} data-state={state} data-playing={playing || undefined} disabled={disabled} aria-busy={busy || undefined} onClick={onStart} onAnimationEnd={ended}>
     <span className="play-card-art" aria-hidden="true">
       <span className="play-card-picture">{picture}{playing && <span className="play-card-glint" />}</span>
       {state === "solved" && <span className="play-card-seal"><Check size={28} strokeWidth={3.2} /></span>}
@@ -71,7 +75,7 @@ export function PlayCard({ title, details, picture, action, state, playing, onPl
     <span className="play-card-text">
       <span className="play-card-title">{title}</span>{" "}
       <span className="play-card-details">{details}</span>{" "}
-      {action && <span className="play-card-action"><Play size={13} fill="currentColor" aria-hidden="true" />{action}</span>}
+      {action && <span className="play-card-action">{busy ? <span className="button-spinner" aria-hidden="true" /> : <Play size={13} fill="currentColor" aria-hidden="true" />}{action}</span>}
     </span>
   </button>;
 }
@@ -131,6 +135,36 @@ export function SessionCard({ workshop, paused, disabled, onStart, onAbandon }: 
     second={onAbandon && { label: t("training.abandonConfirm"), name: t("training.abandon"), onClick: onAbandon }}
     details={paused ? `${L("Séance en pause", "Paused session")} · ${paused}` : details()}
     action={paused ? L("Reprendre", "Resume") : L("Commencer", "Start")} />;
+}
+
+/** Session on the mistakes of the player's own games, or the paused one under its own name. */
+export function MistakesCard({ count, name, paused, busy, onStart, onAbandon }: { count: number; name?: string | null; paused?: string | null; busy?: boolean; onStart: () => void; onAbandon: () => void }) {
+  const { t } = useI18n();
+  const pieces = usePieces();
+  return <PlayCard title={(paused && name) || t("training.mistakes")} busy={busy} onStart={onStart}
+    picture={<><span className="play-card-floor" /><span className="play-card-piece">{pieces.bP?.()}</span><span className="play-card-piece">{pieces.bR?.()}</span><span className="play-card-piece is-fallen">{pieces.wK?.()}</span></>}
+    second={paused ? { label: t("training.abandonConfirm"), name: t("training.abandon"), onClick: onAbandon } : undefined}
+    details={paused ? `${L("Séance en pause", "Paused session")} · ${paused}` : L(`${count} position${count > 1 ? "s" : ""} à\u00a0rejouer, tirée${count > 1 ? "s" : ""} de\u00a0tes\u00a0parties`, `${count} position${count > 1 ? "s" : ""} to\u00a0replay, from\u00a0your\u00a0games`)}
+    action={paused ? L("Reprendre", "Resume") : L("Commencer", "Start")} />;
+}
+
+function ObjectPicture({ id }: { id: DrawingId }) {
+  return <svg className="play-card-object" viewBox="0 0 100 100"><g className="drawing">{DRAWINGS[id]}</g></svg>;
+}
+
+/** Mistakes of the player's games in one phase. */
+export function PhaseCard({ phase, count, disabled, onStart }: { phase: "opening" | "endgame"; count: number; disabled?: boolean; onStart: () => void }) {
+  const { t } = useI18n();
+  return <PlayCard title={t(`training.focus.${phase}`)} picture={<ObjectPicture id={phase} />} disabled={disabled} onStart={onStart}
+    details={L(`${count} position${count > 1 ? "s" : ""} à\u00a0rejouer`, `${count} position${count > 1 ? "s" : ""} to\u00a0replay`)} />;
+}
+
+/** The player's own opening moves, from memory. */
+export function RepertoireCard({ lines, disabled, onStart }: { lines: number; disabled?: boolean; onStart: () => void }) {
+  const { t } = useI18n();
+  const count = Math.min(REPERTOIRE_SESSION_SIZE, lines);
+  return <PlayCard title={t("rep.title")} picture={<ObjectPicture id="repertoire" />} disabled={disabled} onStart={onStart}
+    details={L(`${count} position${count > 1 ? "s" : ""} de\u00a0mémoire`, `${count} position${count > 1 ? "s" : ""} from\u00a0memory`)} />;
 }
 
 /** A success not played yet: “waiting” while a window covers the card (it still looks to do), then “playing”. */

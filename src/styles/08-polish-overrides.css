@@ -159,7 +159,7 @@
   .library-columns .library-check::before { translate: 0 6px; }
 }
 @media (max-width: 900px) {
-  :is(.training-home-actions, .training-focus-sessions) > button { min-height: var(--tap-l); }
+  .training-home-actions > button { min-height: var(--tap-l); }
 }
 /* Primary/secondary buttons with an icon: icon + label centred, at their natural width (:where = zero specificity, any context rule keeps control). */
 :where(.primary-button, .secondary-button, .tertiary-button, .ghost-button, .danger-button):has(> svg) { display: inline-flex; align-items: center; justify-content: center; gap: 6px; }

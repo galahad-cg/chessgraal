@@ -57,7 +57,7 @@
 .session-habits em { color: var(--c-text2); font-style: normal; }
 .session-habits li.is-better em { color: var(--c-good-text); }
 .session-habits li.is-worse em { color: var(--c-bad-text); }
-:is(.training-home-actions, .training-focus-sessions) > button { display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
+.training-home-actions > button { display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
 @keyframes setting-input-glow {
   0%, 65% { border-color: var(--c-acc); background: color-mix(in srgb, var(--c-text) 10%, transparent); box-shadow: 0 0 0 3px var(--c-acc), 0 0 14px color-mix(in srgb, var(--c-acc) 70%, transparent); }
   100% { border-color: var(--app-border); background: transparent; box-shadow: 0 0 0 3px transparent, 0 0 0 transparent; }

@@ -1294,18 +1294,9 @@ span.theme-picture { flex:none; align-self:stretch; display:grid; place-items:ce
 .opening-exit { margin: 8px 0 0; }
 .opening-exit p { margin: 0 0 6px; font-size: var(--fs-s); font-weight: 700; color: var(--c-bad-text); }
 .training-home-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
-/* Workshops with a paused session: the resume row stands apart from the launches under it. */
-.training-home-actions + .training-home-actions { margin-top: 10px; }
-/* Main launch of a home card: on its own row, centred, exactly as wide as one cell of the grid under it. */
-.training-home-actions.is-main { width: 100%; max-width: 560px; margin-inline: auto; }
-.training-home-actions.is-main > button { flex: 0 0 calc((100% - 10px) / 2); min-width: 0; }
 .favorites-note { margin: 0; color: var(--c-mut); font-size: var(--fs-s); line-height: 1.5; }
-.training-home-actions > button { flex: 0 1 auto; min-width: 150px; }
-:is(.training-home-actions, .training-focus-sessions) > button { display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
-:is(.training-home-actions, .training-focus-sessions) > button > svg { flex: none; }
-.training-focus-sessions { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin: 10px auto 0; width: 100%; max-width: 560px; }
-/* One grid on every home card (Mon jeu, Ateliers) and panel: two buttons per row whatever their number, an odd last one centred at the same width. */
-.training-focus-sessions > button { flex: 0 0 calc((100% - 10px) / 2); min-width: 0; }
+.training-home-actions > button { display: inline-flex; flex: 0 1 auto; align-items: center; justify-content: center; gap: 6px; min-width: 150px; }
+.training-home-actions > button > svg { flex: none; }
 /* Cards that open a session (TrainingCards): picture on top, title and facts under it; the main one lies across the row. Sizes follow the container, a narrow panel gets the compact ones. */
 .play-cards { container-type: inline-size; width: 100%; max-width: 560px; margin-inline: auto; }
 .play-cards-grid { --seal: 64px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
@@ -1348,8 +1339,10 @@ span.theme-picture { flex:none; align-self:stretch; display:grid; place-items:ce
 .play-card-piece svg { display: block; width: 100%; height: 100%; }
 .play-card-piece:nth-of-type(3) { left: 62%; }
 .play-card-piece:nth-of-type(4) { --size: 98px; bottom: 2px; left: calc(50% - var(--size) / 2); }
+/* A king laid down on its side: the lost game. */
+.play-card-piece.is-fallen svg { transform: translateY(9%) rotate(-82deg); }
 /* Today's page of a tear-off calendar, in the colours of the pieces; .is-deep, .is-wood: the accent, darker or paler, so an object keeps one tint per theme. */
-.play-card-day, .theme-picture { --draw-line: 3.6px; --draw-ink: var(--pc-outline); --draw-dark: var(--pc-b-fill); --draw-accent: var(--c-acc); --draw-deep: color-mix(in srgb, var(--c-acc) 58%, var(--pc-outline)); --draw-wood: color-mix(in srgb, var(--c-acc) 45%, var(--pc-w-fill)); --draw-page: color-mix(in srgb, var(--pc-w-fill) 40%, #fff); }
+.play-card-day, .play-card-object, .theme-picture { --draw-line: 3.6px; --draw-ink: var(--pc-outline); --draw-dark: var(--pc-b-fill); --draw-accent: var(--c-acc); --draw-deep: color-mix(in srgb, var(--c-acc) 58%, var(--pc-outline)); --draw-wood: color-mix(in srgb, var(--c-acc) 45%, var(--pc-w-fill)); --draw-page: color-mix(in srgb, var(--pc-w-fill) 40%, #fff); }
 .play-card-day { position: absolute; inset: 4% 4% 5%; width: 92%; height: 91%; filter: drop-shadow(0 7px 6px rgb(0 0 0 / .35)); }
 .play-card-day :is(path, rect) { stroke: var(--pc-outline); stroke-width: 3; stroke-linejoin: round; }
 .play-card-day > .is-accent { fill: var(--draw-accent); }
@@ -1375,6 +1368,8 @@ span.theme-picture { flex:none; align-self:stretch; display:grid; place-items:ce
 .play-card-clock .is-star { fill: var(--c-acc); }
 .play-card-clock .is-hand { fill: none; stroke: var(--pc-w-fill); stroke-width: 4.5; stroke-linecap: round; transform: rotate(38deg); transform-origin: 60px 66px; }
 .play-card-clock .is-hub { fill: var(--pc-w-fill); }
+/* An object alone, without the calendar page: not an exercise of the day. */
+.play-card-object { position: absolute; inset: 11% 0; width: 100%; height: 78%; overflow: visible; filter: drop-shadow(0 7px 6px rgb(0 0 0 / .35)); }
 /* Problem of the day solved (the board steps back under a veil, a seal in the theme's colours in its centre) or missed (faded picture). */
 .play-card[data-state="solved"] .play-card-picture::after { content: ""; position: absolute; z-index: 1; inset: 0; background: color-mix(in srgb, var(--c-surf) 58%, transparent); }
 .play-card[data-state="failed"] .play-card-picture { filter: grayscale(.75) brightness(.86); }
@@ -2011,8 +2006,6 @@ details.settings-column[open]::details-content { block-size: auto; }
   .exercise-panel-workspace .training-inspector.is-focused { min-height: 0; }
   /* Home (Review and its sub-tabs): tabs at the top of the page, then the start buttons (no more big card above the tabs). */
   .training-home-compact { display: flex; flex-direction: column; gap: 8px; padding: 0 0 14px; }
-  .training-home-compact .training-home-actions { gap: 8px; }
-  .training-home-compact .training-home-actions > button { flex: 0 1 auto; min-width: 130px; }
   /* Traps sessions: as everywhere, Galahad is above the board. The panel is flattened (display: contents) so that its bubble goes into the board's column; the rest (instruction, buttons) follows under the board. */
   .exercise-panel-workspace .review-live-workspace > .training-inspector:has(.calc-session),
   .exercise-panel-workspace .training-inspector:has(.calc-session) > .training-inspector-content,
@@ -2550,16 +2543,8 @@ button.step-button:not(#_):disabled { opacity: .35; cursor: not-allowed; }
   .settings-overlay .back-bar .back-bar-button { margin-left: -6px; }
 }
 @media (max-width: 900px) {
-  .training-focus-sessions { gap: 8px; }
-  :is(.training-home-actions, .training-focus-sessions) > button { min-height: var(--tap-l); }
+  .training-home-actions > button { min-height: var(--tap-l); }
   .session-summary-x { top: 4px; right: 4px; }
-}
-/* Phone: the Training home actions take the full width, at the same margin as the cards (no more narrow centred buttons). */
-@media (max-width: 900px) and (min-width: 341px) and (min-height: 601px) {
-  .training-home-compact .training-home-actions { flex-direction: column; align-items: stretch; }
-  .training-home-compact .training-home-actions > button { flex: 0 0 auto; width: 100%; min-width: 0; }
-  .training-home-compact .training-focus-sessions { width: 100%; }
-  .training-home-compact .training-focus-sessions > button { flex-grow: 1; min-width: 0; }
 }
 :where(.primary-button, .secondary-button, .tertiary-button, .ghost-button, .danger-button):has(> svg) { display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
 /* Phone: no running text under 12 px in the training panel (design critique). */
@@ -2698,9 +2683,7 @@ button.step-button:not(#_):disabled { opacity: .35; cursor: not-allowed; }
   .app-shell:has(.review-layout) .review-layout.game-review-layout.review-tab-coup .review-live-workspace[data-eval-bar="top"] { grid-template-rows: auto minmax(0, calc(var(--board-top) - 56px)) max-content minmax(auto, 1fr) auto auto auto auto; }
   .app-shell:has(.review-layout) .review-layout.game-review-layout.review-spare.review-tab-coup .review-live-workspace[data-eval-bar="top"] { grid-template-rows: auto minmax(0, calc(var(--board-top) - 56px)) max-content minmax(104px, 1fr) auto auto auto auto; }
 }
-/* Tablet: the main button of the Training home keeps a button width, centred in the column instead of stretching across its full width. */
 @media (min-width: 561px) and (max-width: 900px) and (min-height: 601px) {
-  .training-home-compact .training-home-actions > button { width: min(100%, 360px); align-self: center; }
   /* Tablet: room to spare, so the trap variations wrap instead of scrolling sideways (the last chip was cut). */
   .exercise-panel-workspace .trap-session .trap-line-chips { flex-wrap: wrap; overflow: visible; padding-inline: 0; }
 }
@@ -3108,13 +3091,6 @@ button.step-button:not(#_):disabled { opacity: .35; cursor: not-allowed; }
   .app-shell .review-layout.highlights-mode .exercise-inspector-body > .session-identity > .trap-practice-bar { display: none; }
   /* Four sections do not fit on one row of a 260 px panel. */
   @media (max-width: 900px) { .app-shell .review-layout .segmented:has(> button:nth-child(4)) { grid-auto-flow: row; grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-  /* A launch keeps its label on one line and goes to the next row rather than squeezing it. */
-  .app-shell .training-board-empty :is(.training-home-actions, .training-focus-sessions) > button { flex: 1 1 0; width: auto; min-width: 0; }
-  .app-shell .training-board-empty :is(.training-home-actions, .training-focus-sessions) > button.primary-button { flex: 0 0 auto; min-width: min(100%, 180px); white-space: nowrap; }
-  .app-shell .training-board-empty :is(.training-home-actions, .training-focus-sessions) > button:not(.primary-button) > svg { display: none; }
-  .app-shell .training-board-empty :is(.training-home-actions, .training-focus-sessions) { display: flex; flex-wrap: wrap; justify-content: center; }
-  /* A single second launch takes the width of the first, not the whole row. */
-  .app-shell .training-board-empty .training-focus-sessions > button:only-child { flex: 0 0 auto; min-width: min(100%, 180px); }
   /* No board at rest: the launches take the whole height, not the board's square. */
   .app-shell .review-layout.highlights-mode .review-live-board:has(> .training-board-empty) { aspect-ratio: auto; height: auto !important; min-height: 100%; margin: 0; }
   .app-shell:has(.review-layout) .review-layout.highlights-mode .review-live-workspace:has(.training-board-empty) { grid-template-rows: minmax(0, 1fr); }

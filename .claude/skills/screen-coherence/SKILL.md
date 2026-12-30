@@ -60,7 +60,7 @@ A new button, row or swapped set goes into `ANCHORS`, `LOOKS`, `ROWS` or `SLOTS`
 
 - **Same control, same look.** The audit also compares the style (radius, border, fill, text) of ‹ ›, unselected tabs, strip moves, the coach bubble, primary and secondary buttons across all screens: `look <name> <-- DIFFERS` is a failure like a drift.
 - ‹ › is `StepButton` and nothing else; its look is the one `button.step-button` rule. A screen places and sizes a shared control, it never restyles it (no per-screen border, radius, fill, colour, weight or font size).
-- Only variants kept on purpose (excluded in `LOOKS`): the exercise answer buttons (`.answer-choice`) and the Mon jeu home card session buttons (`.training-focus-sessions`). Do not add one to silence a report: fix it, or ask.
+- Only variants kept on purpose (excluded in `LOOKS`): the exercise answer buttons (`.answer-choice`). Do not add one to silence a report: fix it, or ask.
 
 ## Buttons: what the user has asked for
 - **One control, one size, one place.** Passing from one tab or screen to another, a button that stays or takes another's place does not move by a pixel (menu, eraser, undo, ‹ ›, Explore).

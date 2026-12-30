@@ -1,7 +1,7 @@
 import "../../styles/views/lazy.css";
 import { memo, useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import type { ReactNode } from "react";
-import { BookMarked, BookOpen, Crown, Download, Play, Target, X, ScanSearch } from "lucide-react";
+import { BookMarked, Download, X, ScanSearch } from "lucide-react";
 import type { ReviewMove } from "../../lib/types";
 import ExercisePanel from "./ExercisePanel";
 import DiagnosticPanel from "./DiagnosticPanel";
@@ -20,7 +20,7 @@ import type { LibraryGame } from "../../lib/library";
 import { TrainingSkeleton } from "../TrainingSkeleton";
 import ConfirmDialog from "../ConfirmDialog";
 import TrainingProgressPanel from "./TrainingProgressPanel";
-import { DailyPuzzleCard, dayLabel, FavoritesCard, PlayCards, PuzzleRushCard, SessionCard, ThemeDayCard, WorkshopDayCard } from "./TrainingCards";
+import { DailyPuzzleCard, dayLabel, FavoritesCard, MistakesCard, PhaseCard, PlayCards, PuzzleRushCard, RepertoireCard, SessionCard, ThemeDayCard, WorkshopDayCard } from "./TrainingCards";
 import { FavoritesButton, WorkshopButton } from "./TrainingShortcuts";
 import type { AutoStart } from "./MyTraining";
 import { exerciseContextFor } from "./exerciseContext";
@@ -33,7 +33,7 @@ import OpeningLearner from "./OpeningLearner";
 import type { DayKind } from "../../lib/workshopOfDay";
 import { favoritesRevision, loadFavorites, subscribeFavorites } from "../../lib/favorites";
 import RepertoireTrainer from "./RepertoireTrainer";
-import { loadRepertoireState, pickRepertoire, REPERTOIRE_SESSION_SIZE, repertoireToMove } from "../../lib/repertoire";
+import { loadRepertoireState, pickRepertoire, repertoireToMove } from "../../lib/repertoire";
 import { ENDGAME_FAMILIES, ENDGAME_GOAL_LABELS, endgameLearned, endgameToMove, loadEndgameState, loadEndgames, pickEndgames, type EndgameDrill } from "../../lib/endgames";
 import { dailyStatus, loadDailyState } from "../../lib/puzzleModes";
 import { loadThreatReading, missedSignals, sessionHabits, sessionHabitsComment, weakestAnswer } from "../../lib/threatReading";
@@ -74,7 +74,8 @@ import { SessionStrip, SessionStripSlot } from "./SessionStrip";
 import { DrillPlayerSlots } from "./DrillStage";
 import { OpenPositionContext } from "./ExploreButton";
 
-const FOCUS_ICON: Record<string, typeof Crown> = { endgame: Crown, opening: BookOpen };
+/** Exercises of a session on the player's own games. */
+const SESSION_SIZE = 10;
 
 /** Does the item's position belong to this theme? */
 
@@ -498,13 +499,13 @@ function TrainingCenter({ active = true, sessionRequest = null, onOpenGame, onBa
       })),
       sessionLevel(loadPuzzleState(), theme),
       Date.now(),
-      10,
+      SESSION_SIZE,
       Math.random,
     );
     const picked = picks.map((candidate) => candidate.item);
     // Positions to put first (out of theory) come first, even if the adaptive selection had not kept them.
     const lead = pool.filter((item) => leadKeys?.has(positionKey(item.move as ReviewMove)));
-    const chosen = [...lead, ...picked.filter((item) => !lead.includes(item))].slice(0, Math.max(10, picked.length));
+    const chosen = [...lead, ...picked.filter((item) => !lead.includes(item))].slice(0, Math.max(SESSION_SIZE, picked.length));
     setAdaptive(freshAdaptive);
     beginSession(chosen, flaw ?? null);
     setSessionName(name ?? null);
@@ -706,36 +707,17 @@ function TrainingCenter({ active = true, sessionRequest = null, onOpenGame, onBa
     const done = session.offset ?? 0;
     return `${done + session.index + 1}/${done + ("moves" in session ? session.moves.length : session.keys.length)}`;
   }
-  /** Resume / abandon of an interrupted session, the same everywhere; `label` names the session where several can be resumed. */
-  function resumeRow(slot: "games" | WorkshopKind, label = L("Reprendre", "Resume"), className = "primary-button") {
-    const session = slot === "games" ? paused : workshops[slot];
-    if (sessionActive || !session || !leftIn(slot)) return null;
-    return <div className="training-home-actions">
-      <button type="button" className={className} title={`${L("Reprendre la séance", "Resume the session")} · ${L(`${leftIn(slot)} position(s) restante(s)`, `${leftIn(slot)} position(s) left`)}`} onClick={slot === "games" ? resumeSession : () => resumeWorkshop(slot)}><Play size={16} aria-hidden="true" />{label} · {pausedStep(slot)}</button>
-      <button type="button" className="ghost-button" onClick={() => setConfirmAbandon(slot)}>{t("training.abandon")}</button>
-    </div>;
-  }
+  /** Launches of “Mon jeu”, the same cards in the centre of a large screen and in the panel on a phone. The paused session replaces “Mes erreurs” (same queue); the others stay offered but would replace it: confirmation. */
   function homeActions() {
-    // An interrupted session comes first (resume / abandon); the other launches stay offered, but would replace it: confirmation.
-    const resuming = !sessionActive && pausedItems.length > 0;
-    const actions = <>
-      {resumeRow("games")}
-      {/* Resuming replaces “Mes erreurs”: both would launch the same queue. */}
-      {!resuming && items.length > 0 && <div className="training-home-actions is-main">
-        <button type="button" className="primary-button" onClick={startSessionAfterPaint} disabled={sessionActive} aria-busy={starting}>{starting ? <span className="button-spinner" aria-hidden="true" /> : <Play size={16} aria-hidden="true" />}{t("training.start", { count: Math.min(items.length, 10) })}</button>
-      </div>}
-      <div className="training-focus-sessions">
-        {FOCUS_SESSIONS.filter(({ id }) => (focusCounts.get(id) ?? 0) > 0).map(({ id }) => {
-          const Icon = FOCUS_ICON[id] ?? Target;
-          return <button key={id} type="button" className="secondary-button" onClick={() => startSession(id)} disabled={!focusCounts.get(id) || sessionActive}><Icon size={16} aria-hidden="true" />{t(`training.focus.${id}`)}{"\u00a0·\u00a0"}{focusCounts.get(id)}</button>;
-        })}
-        {repertoireLines.length > 0 && <button type="button" className="secondary-button" title={L("Rejouer de mémoire tes propres coups d’ouverture", "Replay your own opening moves from memory")} disabled={sessionActive}
-          onClick={() => { const moves = pickRepertoire(repertoireLines, loadRepertoireState(), {}).flatMap((line) => repertoireToMove(line) ?? []); if (moves.length) launchBankSession(moves, "repertoire"); }}>
-          <BookMarked size={16} aria-hidden="true" />{L("Séance de répertoire", "Repertoire session")} · {Math.min(REPERTOIRE_SESSION_SIZE, repertoireLines.length)}
-        </button>}
-      </div>
-    </>;
-    return actions;
+    const step = !sessionActive && pausedItems.length > 0 ? pausedStep("games") : null;
+    const phases = FOCUS_SESSIONS.filter(({ id }) => focusCounts.get(id));
+    if (!step && !items.length && !repertoireLines.length) return null;
+    const startRepertoire = () => { const moves = pickRepertoire(repertoireLines, loadRepertoireState(), {}).flatMap((line) => repertoireToMove(line) ?? []); if (moves.length) launchBankSession(moves, "repertoire"); };
+    return <PlayCards>
+      {(step || items.length > 0) && <MistakesCard count={Math.min(items.length, SESSION_SIZE)} name={paused?.name} paused={step} busy={starting} onStart={step ? resumeSession : startSessionAfterPaint} onAbandon={() => setConfirmAbandon("games")} />}
+      {phases.map(({ id }) => <PhaseCard key={id} phase={id} count={Math.min(focusCounts.get(id) ?? 0, SESSION_SIZE)} disabled={sessionActive} onStart={() => startSession(id)} />)}
+      {repertoireLines.length > 0 && <RepertoireCard lines={repertoireLines.length} disabled={sessionActive} onStart={startRepertoire} />}
+    </PlayCards>;
   }
   const puzzleMoves = (bank = puzzleBank) => bank ? pickPuzzles(bank, loadPuzzleState(), { missed: missedSignals(loadThreatReading().log) }).flatMap((puzzle) => puzzleToMove(puzzle) ?? []) : [];
   const endgameMoves = () => endgameBank ? pickEndgames(endgameBank, loadEndgameState(), { family: null }).flatMap((drill) => endgameToMove(drill) ?? []) : [];
