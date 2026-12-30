@@ -11,12 +11,16 @@ import { L } from "../../lib/hints/core";
 import { familyMoves, familySide, loadOpeningLines, loadOpeningStudy, type BookLine } from "../../lib/openingBook";
 import { openingName } from "../../lib/openings";
 import { TIMED_DURATION_MS, TIMED_MAX_ERRORS } from "../../lib/puzzleModes";
-import { PUZZLE_SESSION_SIZE } from "../../lib/puzzles";
+import { pickPuzzles, puzzleToMove, PUZZLE_SESSION_SIZE, type Puzzle, type PuzzleState } from "../../lib/puzzles";
+import { TACTIC_THEMES } from "../../lib/tacticThemes";
+import { themeDoneToday, themeOfDay } from "../../lib/themeOfDay";
+import { loadThreatReading, missedSignals } from "../../lib/threatReading";
 import { linePositions, lineSteps, loadTrapProgress, TRAPS, trapPositions, trapSteps } from "../../lib/traps";
 import { trapText } from "../../lib/trapsEn";
 import type { ReviewMove } from "../../lib/types";
 import { endgameCandidates, openingCandidates, trapCandidates, workshopOfDay, type DayKind } from "../../lib/workshopOfDay";
 import { DayPagePicture } from "./DayPagePicture";
+import { THEME_ICON } from "./ThemeMedal";
 import type { AtelierId } from "./trainingTabs";
 import type { useDailyPuzzle } from "./useDailyPuzzle";
 
@@ -63,11 +67,12 @@ export function PlayCard({ title, details, picture, action, state, playing, onPl
     <span className="play-card-art" aria-hidden="true">
       <span className="play-card-picture">{picture}{playing && <span className="play-card-glint" />}</span>
       {state === "solved" && <span className="play-card-seal"><Check size={28} strokeWidth={3.2} /></span>}
+      {!action && <span className="play-card-action is-round"><Play size={22} fill="currentColor" /></span>}
     </span>
     <span className="play-card-text">
       <span className="play-card-title">{title}</span>{" "}
       <span className="play-card-details">{details}</span>{" "}
-      <span className={`play-card-action${action ? "" : " is-round"}`}><Play size={action ? 13 : 16} fill="currentColor" aria-hidden="true" />{action}</span>
+      {action && <span className="play-card-action"><Play size={13} fill="currentColor" aria-hidden="true" />{action}</span>}
     </span>
   </button>;
 }
@@ -148,10 +153,25 @@ export function DailyPuzzleCard({ daily, busy, success, onPlayed, onLaunch }: {
     disabled={!move || busy} onStart={() => move && onLaunch(move)} />;
 }
 
+/** Theme of the day: a session on the player's weakest theme. None for a newcomer, there is no weakness to point at yet. */
+export function ThemeDayCard({ bank, state, busy, onStart }: { bank: Puzzle[] | null; state: PuzzleState; busy: boolean; onStart: (moves: ReviewMove[], name: string) => void }) {
+  const pick = useMemo(() => {
+    if (!bank || state.log.length === 0) return null;
+    const known = new Set(bank.map(({ theme }) => theme));
+    return themeOfDay(TACTIC_THEMES.map(({ id }) => id).filter((id) => known.has(id)), state.themes, missedSignals(loadThreatReading().log));
+  }, [bank, state]);
+  if (!bank || !pick) return null;
+  const name = TACTIC_THEMES.find(({ id }) => id === pick.theme)?.label ?? pick.theme;
+  const played = themeDoneToday(state.log, pick), done = played >= PUZZLE_SESSION_SIZE;
+  const start = () => onStart(pickPuzzles(bank, state, { theme: pick.theme, missed: missedSignals(loadThreatReading().log) }).flatMap((puzzle) => puzzleToMove(puzzle) ?? []), name);
+  return <PlayCard title={L("Thème du jour", "Theme of the day")} state={done ? "solved" : undefined} picture={<DayPagePicture icon={THEME_ICON[pick.theme]} />} disabled={busy} onStart={start}
+    details={<><span>{name}</span>{" "}<span className="is-status">{done ? <><Check size={15} strokeWidth={2.6} aria-hidden="true" />{L("Fait", "Done")}</> : `${played} / ${PUZZLE_SESSION_SIZE}`}</span></>} />;
+}
+
 /** Time trial (puzzle rush). */
 export function PuzzleRushCard({ busy, onStart }: { busy: boolean; onStart: () => void }) {
   return <PlayCard title={L("Contre la montre", "Puzzle rush")} picture={<StopwatchPicture />} disabled={busy} onStart={onStart}
-    details={L(`${TIMED_DURATION_MS / 60_000} minutes, ${TIMED_MAX_ERRORS} erreurs permises`, `${TIMED_DURATION_MS / 60_000} minutes, ${TIMED_MAX_ERRORS} mistakes allowed`)} />;
+    details={L(`${TIMED_DURATION_MS / 60_000} minutes, ${TIMED_MAX_ERRORS} erreurs`, `${TIMED_DURATION_MS / 60_000} minutes, ${TIMED_MAX_ERRORS} mistakes`)} />;
 }
 
 export const dayLabel = (kind: DayKind) => kind === "opening" ? L("Ouverture du jour", "Opening of the day") : kind === "trap" ? L("Piège du jour", "Trap of the day") : L("Finale du jour", "Endgame of the day");

@@ -1,6 +1,5 @@
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import WorkshopHeading from "./WorkshopHeading";
-import { CircleCheck } from "lucide-react";
 import QueueRowOpen from "./QueueRowOpen";
 import ThemeMedal from "./ThemeMedal";
 import { MEDAL_MIN_PUZZLES, medalAbove, MEDALS, medalName } from "../../lib/themeRatings";
@@ -13,8 +12,7 @@ import { puzzleIdea, TACTIC_THEMES, type TacticThemeId } from "../../lib/tacticT
 import type { ReviewMove } from "../../lib/types";
 import { loadTimedState } from "../../lib/puzzleModes";
 import { loadThreatReading, missedSignals } from "../../lib/threatReading";
-import { themeDoneToday, themeOfDay, type ThemeReason } from "../../lib/themeOfDay";
-import { duePuzzleCount, loadPuzzles, loadPuzzleState, pickPuzzles, puzzleToMove, PUZZLE_SESSION_SIZE, withinMedals, type Puzzle } from "../../lib/puzzles";
+import { duePuzzleCount, loadPuzzles, loadPuzzleState, pickPuzzles, puzzleToMove, withinMedals, type Puzzle } from "../../lib/puzzles";
 
 type Props = {
   /** A session is in progress: another cannot be started. */
@@ -33,9 +31,6 @@ type Props = {
 
 const plain = (text: string) => text.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
 const labelOf = (id: TacticThemeId) => TACTIC_THEMES.find((theme) => theme.id === id)?.label ?? id;
-
-const themeReason = (reason: ThemeReason) => reason === "missed" ? L("Un signal que tu as manqué", "A signal you missed")
-  : reason === "lowest" ? L("Un de tes Elo les plus bas", "One of your lowest Elos") : L("Un thème à découvrir", "A theme to discover");
 
 /** Offline bank of tactical problems: a personal rating, sessions mixing reviews and new problems, by theme of your choice. */
 export default function PuzzleTrainer({ busy, onStart, stage = null, onBack, timed, onTimedChange, actions }: Props) {
@@ -60,10 +55,6 @@ export default function PuzzleTrainer({ busy, onStart, stage = null, onBack, tim
     for (const puzzle of puzzles ?? []) byTheme.set(puzzle.theme, (byTheme.get(puzzle.theme) ?? 0) + 1);
     return byTheme;
   }, [puzzles]);
-  // A newcomer starts with the mixed session: there is no weakness to point at yet.
-  const suggested = useMemo(() => state.log.length > 0 && puzzles
-    ? themeOfDay(TACTIC_THEMES.map(({ id }) => id).filter((id) => counts.has(id)), state.themes, missedSignals(loadThreatReading().log)) : null, [state, puzzles, counts]);
-  const suggestedDone = suggested ? themeDoneToday(state.log, suggested) : 0;
   const due = duePuzzleCount(state, Date.now(), puzzles ?? []);
   const solved = state.log.filter((entry) => entry.ok).length;
 
@@ -93,19 +84,6 @@ export default function PuzzleTrainer({ busy, onStart, stage = null, onBack, tim
       {puzzles && (
         <>
           {!query && actions}
-          {!query && suggested && (
-            <article className="training-queue-item theme-row theme-of-day" data-done={suggestedDone >= PUZZLE_SESSION_SIZE || undefined}>
-              <ThemeMedal theme={suggested.theme} medal={shownMedal(suggested.theme, state.themes[suggested.theme]?.medal ?? null)} />
-              <QueueRowOpen label={`${L("Thème du jour", "Theme of the day")} · ${labelOf(suggested.theme)}`} disabled={busy} onClick={() => start(suggested.theme)}>
-                <span className="theme-of-day-eyebrow">{L("Thème du jour", "Theme of the day")}</span>
-                <strong>{labelOf(suggested.theme)}</strong>
-                <span>{themeReason(suggested.reason)}</span>
-              </QueueRowOpen>
-              {suggestedDone >= PUZZLE_SESSION_SIZE
-                ? <p className="theme-row-level theme-of-day-done"><CircleCheck size={22} aria-hidden="true" /><span>{L("Fait", "Done")}</span></p>
-                : <p className="theme-row-level"><strong>{suggestedDone} / {PUZZLE_SESSION_SIZE}</strong><span>{L("aujourd’hui", "today")}</span></p>}
-            </article>
-          )}
           <div className="training-queue">
             {themes.map(({ id, label }) => {
               const rated = state.themes[id];

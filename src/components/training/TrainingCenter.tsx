@@ -20,7 +20,7 @@ import type { LibraryGame } from "../../lib/library";
 import { TrainingSkeleton } from "../TrainingSkeleton";
 import ConfirmDialog from "../ConfirmDialog";
 import TrainingProgressPanel from "./TrainingProgressPanel";
-import { DailyPuzzleCard, dayLabel, FavoritesCard, PlayCards, PuzzleRushCard, SessionCard, WorkshopDayCard } from "./TrainingCards";
+import { DailyPuzzleCard, dayLabel, FavoritesCard, PlayCards, PuzzleRushCard, SessionCard, ThemeDayCard, WorkshopDayCard } from "./TrainingCards";
 import { FavoritesButton, WorkshopButton } from "./TrainingShortcuts";
 import type { AutoStart } from "./MyTraining";
 import { exerciseContextFor } from "./exerciseContext";
@@ -759,6 +759,7 @@ function TrainingCenter({ active = true, sessionRequest = null, onOpenGame, onBa
     if (tab === "puzzles") return <PlayCards>
       {sessionCard("puzzle", "puzzles", Boolean(puzzleBank), () => launch(puzzleMoves(), "puzzle"))}
       <DailyPuzzleCard daily={dailyPuzzle} busy={sessionActive} success={dailySuccess} onPlayed={() => setDailyWon(false)} onLaunch={(move) => launchBankSession([move], "puzzle", true)} />
+      <ThemeDayCard bank={puzzleBank} state={puzzleState} busy={sessionActive} onStart={(moves, name) => { if (moves.length) launchBankSession(moves, "puzzle", false, name); }} />
       <PuzzleRushCard busy={sessionActive} onStart={() => { selectTab("puzzles"); setTimedRun(true); }} />
     </PlayCards>;
     if (tab === "finales") return <PlayCards>
