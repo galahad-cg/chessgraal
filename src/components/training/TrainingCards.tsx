@@ -106,16 +106,17 @@ function StopwatchPicture() {
   </svg>;
 }
 
+/** The twelve pieces of a set, each shown once over the four workshops; the last one of a workshop stands in front. */
 const SESSIONS: Record<AtelierId, { title: () => string; details: () => string; pieces: readonly string[] }> = {
-  puzzles: { title: () => L("Problèmes", "Puzzles"), details: () => L(`${PUZZLE_SESSION_SIZE} exercices, thèmes mélangés`, `${PUZZLE_SESSION_SIZE} exercises, mixed themes`), pieces: ["bR", "bB", "wN"] },
+  puzzles: { title: () => L("Problèmes", "Puzzles"), details: () => L(`${PUZZLE_SESSION_SIZE} exercices, thèmes mélangés`, `${PUZZLE_SESSION_SIZE} exercises, mixed themes`), pieces: ["bR", "wB", "wN"] },
   openings: {
-    title: () => L("Ouvertures", "Openings"), pieces: ["bP", "wN", "wP"],
+    title: () => L("Ouvertures", "Openings"), pieces: ["bP", "bN", "wP"],
     details: () => loadFavorites().openings.length > 0
       ? L(`${DRILL_ROUNDS} manches, tes ouvertures favorites`, `${DRILL_ROUNDS} rounds, your favourite openings`)
       : L(`${DRILL_ROUNDS} manches, principales ouvertures`, `${DRILL_ROUNDS} rounds, main openings`),
   },
-  traps: { title: () => L("Pièges", "Traps"), details: () => L(`${DRILL_ROUNDS} manches, à déjouer ou à tendre`, `${DRILL_ROUNDS} rounds, to avoid or to set`), pieces: ["wB", "wN", "bK"] },
-  finales: { title: () => L("Finales", "Endgames"), details: () => L(`${ENDGAME_SESSION_SIZE} exercices, finales fondamentales`, `${ENDGAME_SESSION_SIZE} exercises, fundamental endgames`), pieces: ["wP", "bK", "wK"] },
+  traps: { title: () => L("Pièges", "Traps"), details: () => L(`${DRILL_ROUNDS} manches, à déjouer ou à tendre`, `${DRILL_ROUNDS} rounds, to avoid or to set`), pieces: ["wQ", "bB", "bQ"] },
+  finales: { title: () => L("Finales", "Endgames"), details: () => L(`${ENDGAME_SESSION_SIZE} exercices, finales fondamentales`, `${ENDGAME_SESSION_SIZE} exercises, fundamental endgames`), pieces: ["wR", "bK", "wK"] },
 };
 
 /** Random session of a workshop, or the paused one (`paused`: “4/10”), which can be abandoned. */
