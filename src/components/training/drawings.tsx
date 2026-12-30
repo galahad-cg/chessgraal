@@ -6,7 +6,7 @@ import type { GamePhase } from "../../lib/phases";
 import type { TacticThemeId } from "../../lib/tacticThemes";
 import type { DayKind } from "../../lib/workshopOfDay";
 
-export type DrawingId = "puzzle" | "repertoire" | DayKind | GamePhase | TacticThemeId;
+export type DrawingId = "puzzle" | "repertoire" | "advantage" | DayKind | GamePhase | TacticThemeId;
 
 type Tone = "accent" | "deep" | "wood" | "page";
 
@@ -80,6 +80,15 @@ export const DRAWINGS: Record<DrawingId, ReactNode> = {
     <path className="is-wood" d="M83 94L2.2 28.6L22.3 3.7L103.1 69.1Z" /><path className="is-shade" d="M83 94L2.2 28.6L12.2 16.2L93 81.6Z" /><path className="is-fine" d="M21.6 23.7L83.7 74" /><path className="is-glint" d="M37 23L56 38.4" />
     <path className="is-deep" d="M82.4 94.8L73.8 87.9L95.2 61.4L103.8 68.4ZM10.1 36.3L1.5 29.3L22.9 2.9L31.5 9.8Z" /><path className="is-nail" d="M11.5 25.5h.01M21.5 13h.01M84 84h.01M94 71.5h.01" />
   </g>,
+  // Scales that tip: the advantage slips to the other side.
+  advantage: <>
+    <path className="is-fine" d="M10 31L-4 67M10 31L24 67M90 11L76 47M90 11L104 47" />
+    <path className="is-deep" d="M45 20H55V90H45Z" /><path className="is-shade" d="M50 20H55V90H50Z" />
+    <path className="is-accent" d="M26 99Q26 86 42 86H58Q74 86 74 99Z" /><path className="is-shade" d="M58 86Q74 86 74 99H60Q62 91 58 86Z" /><path className="is-glint" d="M35 93Q37 91 42 91" />
+    <Bar d="M10 31L90 11" tone="accent" width={7} /><path className="is-deep" d="M41 21A9 9 0 1 0 59 21A9 9 0 1 0 41 21Z" /><path className="is-glint" d="M46 19Q48 17 50 17" />
+    <path className="is-page" d="M-8 66H28Q26 82 10 82T-8 66Z" /><path className="is-shade" d="M14 66H28Q26 82 10 82Q16 78 14 66Z" />
+    <path className="is-page" d="M72 46H108Q106 62 90 62T72 46Z" /><path className="is-shade" d="M94 46H108Q106 62 90 62Q96 58 94 46Z" />
+  </>,
   endgame: <>
     <path className="is-page" d="M22 13L26.3 14.9L30.5 16.5L34.8 17.6L39 18L43.3 17.6L47.5 16.5L51.8 14.9L56 13L60.3 11.1L64.5 9.5L68.8 8.4L73 8L77.3 8.4L81.5 9.5L85.8 11.1L90 13L90 61L85.8 59.1L81.5 57.5L77.3 56.4L73 56L68.8 56.4L64.5 57.5L60.3 59.1L56 61L51.8 62.9L47.5 64.5L43.3 65.6L39 66L34.8 65.6L30.5 64.5L26.3 62.9L22 61Z" /><path className="is-dark is-flat" d="M22 13L26.3 14.9L30.5 16.5L34.8 17.6L39 18L39 34L34.8 33.6L30.5 32.5L26.3 30.9L22 29ZM56 13L60.3 11.1L64.5 9.5L68.8 8.4L73 8L73 24L68.8 24.4L64.5 25.5L60.3 27.1L56 29ZM39 34L43.3 33.6L47.5 32.5L51.8 30.9L56 29L56 45L51.8 46.9L47.5 48.5L43.3 49.6L39 50ZM73 24L77.3 24.4L81.5 25.5L85.8 27.1L90 29L90 45L85.8 43.1L81.5 41.5L77.3 40.4L73 40ZM22 45L26.3 46.9L30.5 48.5L34.8 49.6L39 50L39 66L34.8 65.6L30.5 64.5L26.3 62.9L22 61ZM56 45L60.3 43.1L64.5 41.5L68.8 40.4L73 40L73 56L68.8 56.4L64.5 57.5L60.3 59.1L56 61Z" /><path className="is-outline" d="M22 13L26.3 14.9L30.5 16.5L34.8 17.6L39 18L43.3 17.6L47.5 16.5L51.8 14.9L56 13L60.3 11.1L64.5 9.5L68.8 8.4L73 8L77.3 8.4L81.5 9.5L85.8 11.1L90 13L90 61L85.8 59.1L81.5 57.5L77.3 56.4L73 56L68.8 56.4L64.5 57.5L60.3 59.1L56 61L51.8 62.9L47.5 64.5L43.3 65.6L39 66L34.8 65.6L30.5 64.5L26.3 62.9L22 61Z" />
     <path className="is-shade" d="M43.3 17.6L47.5 16.5L51.8 14.9L56 13L60.3 11.1V59.1L56 61L51.8 62.9L47.5 64.5L43.3 65.6Z" />

@@ -423,8 +423,8 @@ span.theme-picture { flex:none; align-self:stretch; display:grid; place-items:ce
 .theme-picture svg { width:58px; height:58px; overflow:visible; filter:drop-shadow(0 3px 3px rgb(0 0 0 / .35)); }
 .medal-tag { display:inline-flex; align-items:center; gap:6px; color:var(--c-text2); font-size:var(--fs-s); white-space:nowrap; }
 .medal-tag .medal { width:20px; height:20px; }
-.theme-group-head .theme-picture { align-self:center; width:52px; min-height:52px; border-radius:10px; }
-.theme-group-head .theme-picture svg { width:40px; height:40px; }
+:is(.theme-group-head, .dx-weakness > header) .theme-picture { align-self:center; width:52px; min-height:52px; border-radius:10px; }
+:is(.theme-group-head, .dx-weakness > header) .theme-picture svg { width:40px; height:40px; }
 /* Top of the traps, openings and endgames workshops: the medal, what is learned, the metal in words. */
 .mastery-heading { display:flex; align-items:center; gap:12px; overflow:hidden; padding:0 12px 0 0; border:1px solid var(--app-border); border-radius:var(--app-radius-md); background:var(--app-surface-2); }
 .mastery-heading p { flex:1; min-width:0; margin:0; padding:12px 0; }
