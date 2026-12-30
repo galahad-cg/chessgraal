@@ -55,7 +55,7 @@ The three boards (Review, Position, Exercise) must stay identical visually and f
 | Galahad's reactions to moves (Review) | `useGalahadLife` + `LifeReactionContext` (`review/GalahadReactions.tsx`), read by `CoachBubble`; evaluation bar and pawn figures unchanged (`lib/galahadLife`) |
 | Contest arrows and lines | `BestMovesArrows`, `ContestLines` (`review/BoardOverlays`) |
 | Board + inspector layout | `BoardWorkspace` |
-| Inspector tabs | `InspectorTabs` (auto grid, one column per tab) |
+| Inspector tabs | `InspectorTabs`: one row, never a second level under it (a filter is a `SegmentedControl`); Training: Mon jeu, then the four workshops |
 | Centred card under Galahad | `HeroCard` (`components/`): welcome screen and Import; serif title, one solid button, anything else quieter |
 | “Pick one” on a screen (filter, view, side) | `SegmentedControl` (`components/`): Games, Training, Diagnostic, opening side, import site; the number goes in `count` (`SideSelector` in `components/training/` for the player’s White/Black) |
 | Search field (magnifier + cross) | `SearchField` (`components/`): Games and Openings; the caller only passes a placement class |

@@ -61,7 +61,7 @@ import { inputPending } from "../../lib/inputPending";
 
 import { LAST_STAGE, useTrainingAnalysis } from "./useTrainingAnalysis";
 import { NO_DATA, keepIfSame, sameTrainingData } from "./trainingRefresh";
-import { FOCUS_SESSIONS, ATELIERS, BILAN, isAtelier, isBilan, type AtelierId, type BilanId, type InspectorTab } from "./trainingTabs";
+import { FOCUS_SESSIONS, ATELIERS, isAtelier, type AtelierId, type InspectorTab } from "./trainingTabs";
 import { clearPausedSession, clearPausedWorkshop, loadPausedSession, loadPausedWorkshop, savePausedSession, savePausedWorkshop, type PausedSession, type WorkshopKind } from "../../lib/pausedSession";
 import { wasMissed } from "../../lib/missedExercises";
 import { readSessions, saveSession, sessionEnd, subscribePractice, type SessionRecord } from "./trainingSessions";
@@ -69,7 +69,6 @@ import { CupShelf, StreakHeading } from "./WeekCard";
 import DoneSeal from "./DoneSeal";
 import WeekRecapDialog, { CupWonDialog } from "./WeekRecapDialog";
 import { rememberReminderWeakness, resyncTrainingReminder } from "../../lib/trainingReminder";
-import { SegmentedControl } from "../SegmentedControl";
 import { SessionStrip, SessionStripSlot } from "./SessionStrip";
 import { DrillPlayerSlots } from "./DrillStage";
 import { OpenPositionContext } from "./ExploreButton";
@@ -89,9 +88,11 @@ function hasTheme(themesByKey: Map<string, WeaknessId[]>, item: PracticeItem, id
 const TAB_KEY = "chessgraal-training-tab";
 /** Games analysed by the first launch from Training: a diagnosis asks for 5, ideally 10. */
 const FIRST_ANALYSIS_GAMES = 10;
-const SAVED_TABS: readonly InspectorTab[] = ["themes", "puzzles", "finales", "openings", "traps", "progress"];
-/** Sections that have since moved: the diagnosis into Progress, the repertoire into the Openings workshop. */
-const MOVED_TABS: Record<string, InspectorTab> = { diagnostic: "progress", repertoire: "openings" };
+/** The tabs of the Training home, in order: your games first, then the workshops. */
+const HOME_TABS = ["progress", ...ATELIERS.map((atelier) => atelier.id)] as const;
+const SAVED_TABS: readonly InspectorTab[] = ["puzzles", "finales", "openings", "traps", "progress"];
+/** Sections that have since moved: the diagnosis and the mistakes by theme into “Mon jeu”, the repertoire into the Openings workshop. */
+const MOVED_TABS: Record<string, InspectorTab> = { diagnostic: "progress", themes: "progress", repertoire: "openings" };
 /**
  * Level of your own mistakes a session starts with: the medal of its theme, or without a theme the one your puzzle rating is worth.
  * A mate has its length for difficulty, already set by the medal: a missed one always stays at level 1.
@@ -144,9 +145,8 @@ function TrainingCenter({ active = true, sessionRequest = null, onOpenGame, onBa
   const [puzzleState, setPuzzleState] = useState(loadPuzzleState);
   const mateLimit = longestMate(puzzleState.themes.mate?.medal ?? null);
   const centerRef = useRef<HTMLElement | null>(null);
-  // We arrive on “Mon jeu” (first tab); the Workshops stay one click away. A reload of the page comes back to the tab it was on.
+  // We arrive on “Mon jeu” (first tab); each workshop is one click away. A reload of the page comes back to the tab it was on.
   const [inspectorTab, setInspectorTab] = useState<InspectorTab>(readSavedTab);
-  const [lastAtelier, setLastAtelier] = useState<AtelierId>(() => { const saved = readSavedTab(); return isAtelier(saved) ? saved : "puzzles"; });
   // The hub offers the favourite series as soon as a star is given in a workshop.
   useSyncExternalStore(subscribeFavorites, favoritesRevision);
   useState(seedShownMedals);
@@ -158,24 +158,18 @@ function TrainingCenter({ active = true, sessionRequest = null, onOpenGame, onBa
   const [topPlayerSlot, setTopPlayerSlot] = useState<HTMLElement | null>(null);
   const [bottomPlayerSlot, setBottomPlayerSlot] = useState<HTMLElement | null>(null);
   const playerSlots = useMemo(() => ({ top: topPlayerSlot, bottom: bottomPlayerSlot }), [topPlayerSlot, bottomPlayerSlot]);
-  const [lastBilan, setLastBilan] = useState<BilanId>(() => { const saved = readSavedTab(); return isBilan(saved) ? saved : "progress"; });
   useEffect(() => {
     // An exercise needs the move it was opened from: it is not restored.
     if (inspectorTab !== "exercise") try { sessionStorage.setItem(TAB_KEY, inspectorTab); } catch { /* The tab is only not remembered. */ }
   }, [inspectorTab]);
-  function selectTab(tab: InspectorTab) {
-    if (isAtelier(tab)) setLastAtelier(tab);
-    if (isBilan(tab)) setLastBilan(tab);
-    setInspectorTab(tab);
-  }
   /** Tab an exercise was launched from: the end of the exercise (finished, quit, back) returns there, not to the first tab. */
   const exerciseOrigin = useRef<InspectorTab>("progress");
   function showExercise() {
     if (inspectorTab !== "exercise") exerciseOrigin.current = inspectorTab;
     setInspectorTab("exercise");
   }
-  // Theme to open on arriving at the Themes tab from Progress.
-  const [focusTheme, setFocusTheme] = useState<TacticThemeId | null>(null);
+  /** Theme asked for from the diagnosis: the list of exercises opens on it (`at`: again, even for the same theme). */
+  const [focusTheme, setFocusTheme] = useState<{ id: TacticThemeId; at: number } | null>(null);
   const [selected, setSelected] = useState<ReviewMove | null>(null);
   // Exercise opened from the queue during a session: the session is paused and resumes on closing.
   const [detour, setDetour] = useState<ReviewMove | null>(null);
@@ -264,7 +258,7 @@ function TrainingCenter({ active = true, sessionRequest = null, onOpenGame, onBa
   // Problem bank, loaded at the first exercise: the “Replay” of a finished puzzle session draws from it.
   const [puzzleBank, setPuzzleBank] = useState<Puzzle[] | null>(null);
   const hasExercise = Boolean(activeMove);
-  // The start buttons of the “Ateliers” hub also draw from the bank: it is loaded as soon as a workshop is entered.
+  // The start buttons of the workshops also draw from the bank: it is loaded as soon as a workshop is entered.
   const inAtelier = isAtelier(inspectorTab);
   useEffect(() => {
     if ((!hasExercise && !inAtelier) || puzzleBank) return;
@@ -592,7 +586,7 @@ function TrainingCenter({ active = true, sessionRequest = null, onOpenGame, onBa
       views={[
         { id: "openings", label: L("Ouvertures", "Openings"), content: <OpeningStats stats={openingStats} onLearn={sessionActive ? undefined : (stat) => { setLearnFocus({ opening: stat.opening, color: stat.color, at: Date.now() }); setInspectorTab("openings"); }} theoryExit={theoryExit ? { line: theoryExit, positions: theoryExitItems.length, onTrain: sessionActive ? undefined : startTheoryExitSession } : null} training={costlyOpening ? { stat: costlyOpening, positions: openingItems.length, onTrain: sessionActive ? undefined : startOpeningSession } : null} /> },
         ...(endgameStats.length > 0 ? [{ id: "endgames", label: L("Finales", "Endgames"), content: <EndgameStats stats={endgameStats} training={costlyEndgame ? { stat: costlyEndgame, positions: endgameItems.length, onTrain: sessionActive ? undefined : startEndgameSession } : null} /> }] : []),
-        ...(motifsReady ? [{ id: "themes", label: L("Thèmes", "Themes"), content: <MotifStats {...motifs} trainable={trainableThemes} onTrain={sessionActive ? undefined : (id) => { setFocusTheme(id); setInspectorTab("themes"); }} /> }] : []),
+        ...(motifsReady ? [{ id: "themes", label: L("Thèmes", "Themes"), content: <MotifStats {...motifs} trainable={trainableThemes} onTrain={sessionActive ? undefined : (id) => setFocusTheme({ id, at: Date.now() })} /> }] : []),
         ...(flaws.length > 0 ? [{ id: "mistakes", label: L("Erreurs", "Mistakes"), content: <FlawStats stats={flaws} total={diagnosticSamples.length} positions={flawKeys.size} onTrain={sessionActive ? undefined : startFlawSession} /> }] : []),
       ]}
     />;
@@ -604,53 +598,42 @@ function TrainingCenter({ active = true, sessionRequest = null, onOpenGame, onBa
     if (shownTab === "exercise") {
       tabContent = exerciseContent;
     } else if (shownTab === "progress") {
-      tabContent = <TrainingProgressPanel stats={stats} rate={rate} dueCount={due.length} dayPositions={dayPositions} week={week} weeks={weeks} streak={streak} showWeek={mobile} accuracyTrend={accuracyTrend} onOpenGame={onOpenGame}>
-        {diagnosis.analyzedGames > 0 && diagnosisPanel()}
-      </TrainingProgressPanel>;
-    } else if (shownTab === "themes") {
       // Before the end of the calculation, the positions already done are listed (sessions wait, the lists are incomplete).
       const waiting = <p className="training-footnote" role="status">{L("Calcul des thèmes de tes erreurs…", "Working out the themes of your mistakes…")}{themesProgress > 0 ? ` ${themesProgress} %` : ""}</p>;
-      tabContent = errorsReady || themeItems.length > 0
-        ? <>
-          {!errorsReady && waiting}
-          <ThemeExercises key={focusTheme ?? ""} initialTheme={focusTheme} items={themeItems} medals={puzzleState.themes} busy={sessionActive || !errorsReady} onStart={(list, name, theme) => launchSession(list, undefined, undefined, name, theme)} onOpen={openOne} />
-        </>
-        : waiting;
+      tabContent = <>
+        {compactHome && !activeMove && <div className="training-home-compact">
+          {wrongPseudo && <p className="training-empty-note" role="status">{wrongPseudoExplanation()}</p>}
+          {needsGames || needsPseudo ? firstStepActions() : homeActions()}
+        </div>}
+        <TrainingProgressPanel stats={stats} rate={rate} dueCount={due.length} dayPositions={dayPositions} week={week} weeks={weeks} streak={streak} showWeek={mobile} accuracyTrend={accuracyTrend} onOpenGame={onOpenGame}>
+          {diagnosis.analyzedGames > 0 && <>
+            {!errorsReady && waiting}
+            {themeItems.length > 0 && <ThemeExercises key={focusTheme?.at ?? 0} initialTheme={focusTheme?.id} items={themeItems} medals={puzzleState.themes} busy={sessionActive || !errorsReady} onStart={(list, name, theme) => launchSession(list, undefined, undefined, name, theme)} onOpen={openOne} />}
+            {diagnosisPanel()}
+          </>}
+        </TrainingProgressPanel>
+      </>;
     } else if (shownTab === "puzzles") {
       tabContent = <PuzzleTrainer busy={sessionActive} onStart={(moves, name) => launchBankSession(moves, "puzzle", false, name)} stage={calcStage} onBack={setTrainerBack} timed={timedRun} onTimedChange={setTimedRun} actions={mobile ? workshopActions("puzzles") : undefined} />;
     } else if (shownTab === "finales") {
       tabContent = <EndgameTrainer busy={sessionActive} onStart={(moves) => launchBankSession(moves, "endgame")} actions={mobile ? workshopActions("finales") : undefined} />;
     } else if (shownTab === "openings") {
+      // Your own lines, folded, and gone while an opening or a drill is open. On a phone the cards come first.
+      const repertoire = !trainerBack && !learningRun && <details className="repertoire-fold">
+        <summary><BookMarked size={16} aria-hidden="true" />{t("rep.title")}{repertoireLines.length > 0 && <small>{repertoireLines.length}</small>}</summary>
+        <RepertoireTrainer lines={repertoireLines} busy={sessionActive} onStart={(moves) => launchBankSession(moves, "repertoire")} noPlayer={!followedPlayer} />
+      </details>;
       tabContent = <>
-        {/* Your own lines, above the theory: folded, and gone while an opening or a drill is open. */}
-        {!trainerBack && !learningRun && <details className="repertoire-fold">
-          <summary><BookMarked size={16} aria-hidden="true" />{t("rep.title")}{repertoireLines.length > 0 && <small>{repertoireLines.length}</small>}</summary>
-          <RepertoireTrainer lines={repertoireLines} busy={sessionActive} onStart={(moves) => launchBankSession(moves, "repertoire")} noPlayer={!followedPlayer} />
-        </details>}
-        <OpeningLearner stage={calcStage} busy={Boolean(activeMove)} focus={learnFocus} autoStart={autoStart} onStarted={autoStarted} onBack={setTrainerBack} onRunChange={setLearningRun} actions={mobile ? workshopActions("openings") : undefined} />
+        {!mobile && repertoire}
+        <OpeningLearner stage={calcStage} busy={Boolean(activeMove)} focus={learnFocus} autoStart={autoStart} onStarted={autoStarted} onBack={setTrainerBack} onRunChange={setLearningRun} actions={mobile ? <>{workshopActions("openings")}{repertoire}</> : undefined} />
       </>;
     } else if (shownTab === "traps") {
       tabContent = <TrapTrainer stage={calcStage} busy={Boolean(activeMove)} autoStart={autoStart} onStarted={autoStarted} onBack={setTrainerBack} onRunChange={setLearningRun} actions={mobile ? workshopActions("traps") : undefined} />;
     }
 
-    const group = isAtelier(shownTab) ? { label: t("training.tabWorkshops"), entries: ATELIERS } : isBilan(shownTab) ? { label: t("training.tabReview"), entries: BILAN } : null;
-    if (group) {
-      tabContent = <>
-        <SegmentedControl className="atelier-switch" label={group.label} value={shownTab} onChange={selectTab} options={group.entries.map((entry) => ({ value: entry.id, label: t(`training.tab.${entry.id}`) }))} />
-        {compactHome && !activeMove && shownTab === "progress" && <div className="training-home-compact">
-          {wrongPseudo && <p className="training-empty-note" role="status">{wrongPseudoExplanation()}</p>}
-          {needsGames || needsPseudo ? firstStepActions() : homeActions()}
-        </div>}
-        {tabContent}
-      </>;
-    }
-
     return <aside className={`training-inspector${activeMove || trainerBack ? " is-focused" : ""}`}>
       {/* An exercise on screen takes the whole panel: no tab for it (it would appear and vanish with the session), the session strip below carries the count. */}
-      {!(activeMove && shownTab === "exercise") && <InspectorTabs label={t("training.tabsLabel")} value={isAtelier(shownTab) ? lastAtelier : isBilan(shownTab) ? lastBilan : shownTab} onChange={selectTab} tabs={[
-        { id: lastBilan, label: t("training.tabReview") },
-        { id: lastAtelier, label: t("training.tabWorkshops") },
-      ]} />}
+      {!(activeMove && shownTab === "exercise") && <InspectorTabs label={t("training.tabsLabel")} value={shownTab} onChange={setInspectorTab} tabs={HOME_TABS.map((id) => ({ id, label: t(`training.tab.${id}`) }))} />}
       {!activeMove && sessionActive && shownTab !== "puzzles" && shownTab !== "finales" && shownTab !== "traps" && (shownTab !== "openings" || sessionItems[0]?.classification === "repertoire") && <div className="training-toolbar">
         <button className="ghost-button" type="button" onClick={quitSession}><X size={16} aria-hidden="true" />{t("training.quit")}</button>
       </div>}
@@ -662,7 +645,8 @@ function TrainingCenter({ active = true, sessionRequest = null, onOpenGame, onBa
 
   // The workshops (Problems, Endgames, Traps) do not come from your games: the home board then does not offer a mistakes session.
   // Once an exercise is quit or finished, the card follows the tab it was launched from, like the panel on the right.
-  const fromGames = !isAtelier(inspectorTab === "exercise" ? exerciseOrigin.current : inspectorTab);
+  const homeTab = inspectorTab === "exercise" ? exerciseOrigin.current : inspectorTab;
+  const fromGames = !isAtelier(homeTab);
   // Phone: no large card above the tabs; the start buttons sit under them, in the panel.
   const compactHome = mobile && fromGames;
   // First steps: without analysed games we offer the import; without a username, or with one that is in none of them, we ask for it here rather than in the Settings.
@@ -712,7 +696,7 @@ function TrainingCenter({ active = true, sessionRequest = null, onOpenGame, onBa
   }
   const puzzleMoves = (bank = puzzleBank) => bank ? pickPuzzles(bank, loadPuzzleState(), { missed: missedSignals(loadThreatReading().log) }).flatMap((puzzle) => puzzleToMove(puzzle) ?? []) : [];
   const endgameMoves = () => endgameBank ? pickEndgames(endgameBank, loadEndgameState(), { family: null }).flatMap((drill) => endgameToMove(drill) ?? []) : [];
-  const startLearning = (tab: "openings" | "traps", run: AutoStart) => { selectTab(tab); setAutoStart(run); };
+  const startLearning = (tab: "openings" | "traps", run: AutoStart) => { setInspectorTab(tab); setAutoStart(run); };
   /** “My favourites”: the favourite openings and traps. */
   const startFavorites = () => startLearning("openings", "mine");
   /**
@@ -733,7 +717,7 @@ function TrainingCenter({ active = true, sessionRequest = null, onOpenGame, onBa
       {sessionCard("puzzle", "puzzles", Boolean(puzzleBank), () => launch(puzzleMoves(), "puzzle"))}
       <DailyPuzzleCard daily={dailyPuzzle} busy={sessionActive} success={dailySuccess} onPlayed={() => setDailyWon(false)} onLaunch={(move) => launchBankSession([move], "puzzle", true)} />
       <ThemeDayCard bank={puzzleBank} state={puzzleState} busy={sessionActive} onStart={(moves, name) => { if (moves.length) launchBankSession(moves, "puzzle", false, name); }} />
-      <PuzzleRushCard busy={sessionActive} onStart={() => { selectTab("puzzles"); setTimedRun(true); }} />
+      <PuzzleRushCard busy={sessionActive} onStart={() => { setInspectorTab("puzzles"); setTimedRun(true); }} />
     </PlayCards>;
     if (tab === "finales") return <PlayCards>
       {sessionCard("endgame", "finales", Boolean(endgameBank), () => launch(endgameMoves(), "endgame"))}
@@ -826,7 +810,7 @@ function TrainingCenter({ active = true, sessionRequest = null, onOpenGame, onBa
           onAttemptRecorded={sessionActive && !detour ? recordAnswer : undefined}
           renderInspectorContent={renderInspector}
         />
-        : <section className="exercise-panel exercise-panel-workspace training-home review-layout highlights-mode" aria-label={inspectorTab === "traps" ? L("Pièges", "Traps") : inspectorTab === "openings" ? L("Ouvertures", "Openings") : fromGames ? L("Mon jeu", "My game") : L("Ateliers", "Workshops")}>
+        : <section className="exercise-panel exercise-panel-workspace training-home review-layout highlights-mode" aria-label={homeTab === "exercise" ? undefined : t(`training.tab.${homeTab}`)}>
           <section className="game-review-highlights">
             {/* Same frame as an exercise board: switching from one tab to another moves neither the board nor the right-hand panel. */}
             <BoardWorkspace
@@ -843,12 +827,12 @@ function TrainingCenter({ active = true, sessionRequest = null, onOpenGame, onBa
                     <StreakHeading week={week} dayPositions={dayPositions} />
                     {needsPseudo && <p>{wrongPseudo ? wrongPseudoExplanation() : L("Donne ton pseudo : tes erreurs deviendront des exercices.", "Give your username: your mistakes will become exercises.")}</p>}
                   </> : <>
-                  <span className="review-eyebrow">{fromGames ? L("MON JEU", "MY GAME") : L("ATELIERS", "WORKSHOPS")}</span>
+                  <span className="review-eyebrow">{homeTab !== "exercise" && t(`training.tab.${homeTab}`).toUpperCase()}</span>
                   <h2>{wrongPseudo ? L("Pseudo introuvable", "Username not found") : needsPseudo ? L("Qui es-tu dans tes parties ?", "Who are you in your games?") : fromGames ? L("Par quoi commencer ?", "Where to start?") : L("Choisis un exercice", "Choose an exercise")}</h2>
                   <p>{wrongPseudo ? wrongPseudoExplanation() : needsPseudo ? L("Ton pseudo permet d’attribuer les erreurs à ton camp : elles deviennent alors des exercices.", "Your username lets us attribute the mistakes to your side: they then become exercises.") : fromGames ? (pausedItems.length > 0 ? L("Reprends ta séance en pause ou choisis un autre entraînement.", "Resume your paused session or pick another workout.") : L("Lance une séance sur tes erreurs ou choisis un autre entraînement.", "Start a session on your mistakes or pick another workout.")) : L("Ces exercices ne dépendent pas de tes parties.", "These exercises do not depend on your games.")}</p>
                   {!fromGames && <p className="training-daily-line" role="status">{dailyGoalLine(dayPositions, streak)}</p>}
                   </>}
-                  {fromGames ? (needsPseudo || needsGames ? firstStepActions() : homeActions()) : workshopActions(isAtelier(inspectorTab) ? inspectorTab : lastAtelier)}
+                  {isAtelier(homeTab) ? workshopActions(homeTab) : needsPseudo || needsGames ? firstStepActions() : homeActions()}
                   {streakHub && <CupShelf weeks={weeks} />}
                 </section>}
               inspector={renderInspector(null)}

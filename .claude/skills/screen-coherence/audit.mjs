@@ -201,9 +201,12 @@ async function run(label, viewport) {
         const twin = cards.find((y) => y !== x && Math.abs(y.getBoundingClientRect().top - b.top) < 2);
         if (twin && Math.abs(twin.getBoundingClientRect().height - b.height) > 1) covered.push(`${cardName(x)}: not as tall as its neighbour`);
       }
-      // In the panel, the cards are as wide as the tabs above them.
-      const tabs = [...document.querySelectorAll(".training-inspector .atelier-switch")].find(shown), group = [...document.querySelectorAll(".training-inspector .play-cards")].find(shown);
-      if (tabs && group && Math.abs(tabs.getBoundingClientRect().width - group.getBoundingClientRect().width) > 2) covered.push("the cards are not as wide as the workshop tabs");
+      // In the panel, the cards take the whole width of the column.
+      const group = [...document.querySelectorAll(".training-inspector .play-cards")].find(shown), column = group?.closest(".training-inspector-content");
+      if (column) {
+        const style = getComputedStyle(column), inner = column.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight);
+        if (Math.abs(inner - group.getBoundingClientRect().width) > 2) covered.push("the cards do not take the whole width of the column");
+      }
       // Theme drawings: one size per kind of row.
       for (const x of [...document.querySelectorAll(".theme-picture")].filter(shown)) {
         const b = x.getBoundingClientRect(), g = x.querySelector("svg").getBoundingClientRect();
@@ -267,7 +270,7 @@ async function run(label, viewport) {
   await measure("review");
   const tryClick = async (loc) => { await loc.first().click({ timeout: 3000 }).catch(() => {}); await page.waitForTimeout(700); };
   // The workshop's own tab: the cards carry the same names (“Problèmes”), and pressing one starts a session.
-  const workshop = (name) => tryClick(page.locator(".training-inspector .atelier-switch button", { hasText: name }));
+  const workshop = (name) => tryClick(page.locator(".training-inspector").getByRole("tab", { name }));
   const sweep = async (prefix, selector) => {
     const all = page.locator(`${selector} >> visible=true`);
     for (let i = 0; i < await all.count(); i++) {
@@ -292,7 +295,6 @@ async function run(label, viewport) {
   // Workshops: a trap session and a timed puzzle run (they live in the Training panel, not in the exercise panel).
   await tryClick(page.getByRole("button", { name: /Séance/ }));
   await tryClick(page.getByRole("button", { name: "Entraînement" }));
-  await tryClick(page.getByRole("tab", { name: "Ateliers" }));
   await workshop("Pièges");
   // The trap's opponent picks its reply at random: hold it to the main line.
   await page.evaluate(() => { Math.random = () => 0; });
@@ -307,7 +309,6 @@ async function run(label, viewport) {
   await tryClick(page.getByRole("radio", { name: "Ligne principale" }));
   await measure("trap-discovery");
   await tryClick(page.getByRole("button", { name: /Pièges/ }));
-  await tryClick(page.getByRole("tab", { name: "Ateliers" }));
   await workshop("Problèmes");
   await tryClick(page.getByRole("button", { name: /Contre la montre/ }));
   await tryClick(page.getByRole("button", { name: "Remplacer" }));
@@ -317,7 +318,6 @@ async function run(label, viewport) {
   await page.waitForTimeout(1500);
   await page.addStyleTag({ content: NO_SCROLLBAR });
   await tryClick(page.getByRole("button", { name: "Entraînement" }));
-  await tryClick(page.getByRole("tab", { name: "Ateliers" }));
   await workshop("Ouvertures");
   await tryClick(page.getByRole("button", { name: /^Jouer · / }));
   await tryClick(page.getByRole("button", { name: "Jouer", exact: true }));
@@ -329,11 +329,8 @@ async function run(label, viewport) {
   await page.waitForTimeout(1500);
   await page.addStyleTag({ content: NO_SCROLLBAR });
   await tryClick(page.getByRole("button", { name: "Entraînement" }));
-  for (const main of ["Mon jeu", "Ateliers"]) {
-    await tryClick(page.getByRole("tab", { name: main }));
-    await sweep(main, ".training-inspector .atelier-switch button");
-  }
-  for (const s of ["Problèmes", "Ouvertures", "Pièges", "Finales"]) reached(`Ateliers/${s}`, "mainCard");
+  await sweep("Entraînement", ".training-inspector .inspector-tabs button");
+  for (const s of ["Problèmes", "Ouvertures", "Pièges", "Finales"]) reached(`Entraînement/${s}`, "mainCard");
   // A workshop session, then the same screen once it is paused: the main card says “Reprendre” and gets its second button.
   await workshop("Problèmes");
   await tryClick(page.locator(".play-card.is-main >> visible=true"));
@@ -341,7 +338,6 @@ async function run(label, viewport) {
   reached("puzzle-session", "board");
   await tryClick(page.getByRole("button", { name: "Entraînement" }));
   if (!(await page.locator(".play-card.has-second >> visible=true").count())) await tryClick(page.locator(".back-bar-button:not(.heading-action) >> visible=true"));
-  await tryClick(page.getByRole("tab", { name: "Ateliers" }));
   await workshop("Problèmes");
   await measure("cards/paused");
   if (!(await page.locator(".play-card.has-second >> visible=true").count())) console.log("!! cards/paused was not reached: update the steps above");
@@ -358,7 +354,6 @@ async function run(label, viewport) {
     await page.waitForTimeout(1500);
     await page.addStyleTag({ content: NO_SCROLLBAR });
     await tryClick(page.getByRole("button", { name: "Entraînement" }));
-    await tryClick(page.getByRole("tab", { name: "Ateliers" }));
     await workshop("Problèmes");
     const state = ok ? "solved" : "failed";
     await measure(`cards/${state}`);
@@ -391,7 +386,7 @@ async function run(label, viewport) {
   await page.addStyleTag({ content: NO_SCROLLBAR });
   await page.setViewportSize(VIEWPORTS.desktop);
   await tryClick(page.getByRole("button", { name: "Entraînement" }));
-  // A reload reopens the Training tab that was shown (Workshops here): go back to “Mon jeu”, where the exercise button lives.
+  // A reload reopens the Training tab that was shown (a workshop here): go back to “Mon jeu”, where the exercise button lives.
   await tryClick(page.getByRole("tab", { name: "Mon jeu" }));
   // The session opened above is unfinished: the home screen may offer to resume it instead.
   await tryClick(page.getByRole("button", { name: /^(Mes erreurs|Reprendre ·)/ }));

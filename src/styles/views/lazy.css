@@ -779,10 +779,6 @@ span.theme-picture { flex:none; align-self:stretch; display:grid; place-items:ce
 .highlights-mode .review-live-player { width:min(100%, 760px); margin-inline:auto; }
 .highlights-mode .review-live-controls { width:min(100%, 760px); margin:7px auto 0; }
 .highlights-mode .review-live-inspector { display:flex; flex-direction:column; align-items:stretch; min-width:0; min-height:0; max-height:none; padding:0; gap:0; overflow:hidden; border:1px solid var(--c-line); border-radius:13px; background:var(--c-surf); }
-.inspector-tabs { display:grid; flex:0 0 auto; grid-auto-flow:column; grid-auto-columns:minmax(0,1fr); gap:4px; padding:7px; border-bottom:1px solid var(--c-line); background:var(--c-surf); }
-.inspector-tabs button { min-height: 35px; border:1px solid transparent; border-radius: var(--app-radius-sm); background:transparent; color:var(--c-mut); font-size: var(--fs-s); font-weight:750; cursor:pointer; }
-@media (hover: hover) { .inspector-tabs button:hover { background:var(--c-surf2); color:var(--c-text); } }
-.inspector-tabs button.active { border-color:var(--c-acc-line); background:var(--c-acc-soft); color:var(--c-acc-text); }
 .review-inspector-bar { display:flex; flex:0 0 auto; align-items:center; gap:4px; padding-inline:0; border-bottom:1px solid var(--c-line); background:var(--c-surf); }
 .review-inspector-bar .inspector-tabs { flex:1 1 auto; min-width:0; padding-inline:0; border-bottom:0; background:transparent; }
 .review-inspector-bar > button { display:inline-flex; flex:0 0 auto; align-items:center; justify-content:center; gap:5px; min-width:35px; height:35px; padding:0 8px; border:0; border-radius: var(--app-radius-sm); background:transparent; color:var(--c-mut); font-size: var(--fs-s); font-weight:750; cursor:pointer; }
@@ -888,10 +884,14 @@ span.theme-picture { flex:none; align-self:stretch; display:grid; place-items:ce
 /* Analysis panel */
 .app-shell:has(.review-layout) .review-layout.highlights-mode .review-live-inspector { border:0; border-radius:var(--app-radius-md); }
 /* background and shadow: “Surface relief” block lower down */
-.inspector-tabs { gap:0; padding:0; border-bottom:1px solid var(--app-border); background:var(--app-surface); }
-.inspector-tabs button { min-height: var(--tap-xl); border:0; border-bottom:3px solid transparent; border-radius:0; color:var(--c-mut); font-size: var(--fs-sm); font-weight:700; }
-@media (hover: hover) { .inspector-tabs button:hover { background:var(--app-surface-2); color:var(--c-strong); } }
-.inspector-tabs button.active { border-color:transparent; border-bottom-color:var(--app-green); background:transparent; color:var(--c-strong); }
+/* One row of tabs: each as wide as its name plus an equal share of what is left, so that five names stay whole on a phone. The line under the open one is as wide as its name. */
+.inspector-tabs { display:flex; flex:0 0 auto; padding:0 4px; border-bottom:1px solid var(--app-border); background:var(--app-surface); }
+.inspector-tabs button { display:flex; flex:1 1 auto; align-items:stretch; justify-content:center; min-height: var(--tap-xl); padding:0 6px; border:0; border-radius: var(--app-radius-sm); background:transparent; color:var(--c-mut); font-size: var(--fs-sm); font-weight:700; white-space:nowrap; cursor:pointer; }
+.inspector-tabs button > span { position:relative; display:flex; align-items:center; }
+.inspector-tabs button.active { color:var(--c-strong); }
+.inspector-tabs button.active > span::after { content:""; position:absolute; inset:auto 0 0; height:3px; border-radius:3px 3px 0 0; background:var(--app-green); }
+@media (hover: hover) { .inspector-tabs button:hover:not(:disabled) { color:var(--c-strong); } }
+@media (forced-colors: active) { .inspector-tabs button.active > span::after { background:Highlight; } }
 .live-engine-bar { display:flex; flex-wrap:wrap; align-items:center; flex:0 0 auto; gap:6px 8px; padding:9px 14px; border-bottom:1px solid var(--c-line); background:var(--c-surf2); color:var(--c-mut); font-size: var(--fs-s); }
 .live-engine-name { display:inline-flex; align-items:center; gap:6px; margin-left:auto; }
 .live-engine-depth { color:var(--c-mut); font-size: var(--fs-s); font-weight:700; white-space:nowrap; }
@@ -1035,7 +1035,6 @@ span.theme-picture { flex:none; align-self:stretch; display:grid; place-items:ce
 .theme-group-head strong { font-size: var(--fs-s); }
 .theme-group-head span { font-size: var(--fs-s); }
 .theme-group-idea { font-size: var(--fs-s); line-height:1.5; }
-.training-inspector-content > .atelier-switch { margin:2px 0 14px; }
 .theme-group-body .primary-button { padding:8px; font-size: var(--fs-s); }
 .theme-exercises .training-footnote { color:var(--c-mut); font-size: var(--fs-s); line-height:1.5; }
 /* An endgame family: title, list, then “Session” aligned to the right like the “Play” buttons, with air around. */
@@ -1064,7 +1063,6 @@ span.theme-picture { flex:none; align-self:stretch; display:grid; place-items:ce
 .training-card-heading.trap-heading { flex-direction:row; align-items:center; gap:10px; }
 .trap-session .coach-chat { order:-2; padding-top:0; }
 .trap-session .trap-heading { order:-1; }
-.training-inspector.is-focused .atelier-switch { display:none; }
 .trap-session .trap-practice { display:contents; }
 .exercise-inspector-body > .session-identity > .trap-practice-bar { min-height: 54px; }
 .exercise-inspector-body > .theme-exercises + .exercise-actions { margin-top: 8px; }
@@ -1096,6 +1094,7 @@ span.theme-picture { flex:none; align-self:stretch; display:grid; place-items:ce
 .training-progress-panel > .training-progress-card { margin:14px 0; padding:14px; }
 .training-progress-panel > .training-progress-card:first-child { margin-top:0; }
 .training-progress-panel .accuracy-trend > :first-child { margin-top:0; }
+.training-progress-panel > .theme-exercises + * { margin-top:26px; }
 .training-progress-panel .accuracy-trend > :last-child { margin-bottom:0; }
 /* Same card as the other sections (Progress, Weak point…), but a tightened padding like the neighbouring .opening-row bubbles (“Piece en prise”…), rather than the generous padding designed for a two-column layout. */
 .training-progress-panel .training-themes-card { display:block; padding:12px; }
@@ -2007,7 +2006,7 @@ details.settings-column[open]::details-content { block-size: auto; }
   /* The way back is always the arrow of the bottom bar: no more “Close”, “‹ Training”, “Leave the session” or secondary tabs (Review and its sub-tabs, Off-game, workshops) once an exercise or session has started. */
   .exercise-panel-workspace .live-inspector-heading > button, .exercise-panel-workspace .exercise-actions button.exercise-back { display: none; }
   .exercise-panel-workspace .live-inspector-heading { padding-bottom: 0; border-bottom: 0; }
-  .training-inspector.is-focused > .inspector-tabs, .training-inspector.is-focused .atelier-switch { display: none; }
+  .training-inspector.is-focused > .inspector-tabs { display: none; }
   /* Traps sessions: Galahad keeps the height of his text (not the fixed row of the exercises) and follows the content's order. */
   .exercise-panel-workspace .training-inspector.is-focused { min-height: 0; }
   /* Home (Review and its sub-tabs): tabs at the top of the page, then the start buttons (no more big card above the tabs). */
@@ -2563,10 +2562,10 @@ button.step-button:not(#_):disabled { opacity: .35; cursor: not-allowed; }
   .theme-exercises .training-footnote,
   .training-progress-metrics span { font-size: var(--fs-s); }
 }
-@media (max-width: 340px), (max-height: 600px) {
-  .inspector-tabs button { padding-inline: 2px; font-size: var(--fs-s); letter-spacing: -0.01em; }
+@media (max-width: 374px) {
+  .inspector-tabs { padding-inline: 2px; }
+  .inspector-tabs button { padding-inline: 3px; letter-spacing: -.01em; }
 }
-@media (max-width: 340px) { .inspector-tabs button { font-size: 10.5px; } }
 /* Mobile: Review, Position and Training look alike. */
 @media (--phone) {
   /* Previous / next buttons: no dark strip behind (same background as under the answer buttons of Training). */
@@ -2675,8 +2674,9 @@ button.step-button:not(#_):disabled { opacity: .35; cursor: not-allowed; }
 }
 /* Board without hairline or shadow: the panel carrying it (overflow) cut them off sharply on the left and right and left only a line at the top and bottom. */
 .review-live-board { box-shadow: none; }
-/* Training: two levels of tabs, a single accent. The top level (amber underline) carries the colour; the sub-tabs stay neutral, and the text rises to 13 px and more. */
-@media (min-width: 341px) and (min-height: 601px) { .inspector-tabs button { font-size: var(--fs-m); } }
+/* Tabs: 14 px, 12 px where five names would not fit. */
+.inspector-tabs button { font-size: var(--fs-m); }
+@media (max-width: 374px) { .inspector-tabs button { font-size: var(--fs-s); } }
 .training-inspector-content .inspector-muted, .training-inspector-content .review-eyebrow + p { font-size: var(--fs-sm); }
 .training-inspector-content .review-eyebrow { font-size: var(--fs-s); letter-spacing: .08em; }
 /* Inspector section titles: same serif as the card titles, more legible than the 14 px bold. */

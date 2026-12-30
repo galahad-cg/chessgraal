@@ -36,7 +36,7 @@ It also checks Training's home, on every workshop:
 - `!! card “…”`: a title, a detail or a button is cut, touches the edge or runs over the picture, or two cards of a row differ in height.
 - `icon drawing in .…`: the theme drawings have one size per kind of row.
 - The faces that need data are seeded in localStorage: paused session, puzzle of the day missed then solved, theme of the day, favourites (`cards-*.png`).
-- `!! <screen> was not reached`: a step's label changed. Fix the step first: without it the audit passes on the wrong screen. Workshop tabs are clicked inside `.atelier-switch`, since a card of the same name starts a session.
+- `!! <screen> was not reached`: a step's label changed. Fix the step first: without it the audit passes on the wrong screen. Workshop tabs are clicked as tabs of `.training-inspector`, since a card of the same name starts a session.
 
 A new button, row or swapped set goes into `ANCHORS`, `LOOKS`, `ROWS` or `SLOTS`, and the state that shows it gets its own `measure`.
 
@@ -59,7 +59,7 @@ A new button, row or swapped set goes into `ANCHORS`, `LOOKS`, `ROWS` or `SLOTS`
 - Known and not compared: the timed puzzle (own header, no Galahad), the panel's height (the page scrolls), a board hidden behind content. `small` (360x640) is the tightest phone format.
 - Phone sessions above 700 px tall: the trap or opening name sits in the 32 px band above the board (the Review banner place), never under it; discovery buttons stay on the left, clear of the move bar and arrows.
 
-- **Desktop rule: changing screen or tab never moves the board, the eval bar or the right-hand panel.** The audit sweeps every tab of Review, Position and Training (both sub-navigation levels) at 1280 and 1920 px and compares the frame on all of them, no exception. A new tab or sub-navigation must be reachable by the sweep.
+- **Desktop rule: changing screen or tab never moves the board, the eval bar or the right-hand panel.** The audit sweeps every tab of Review, Position and Training at 1280 and 1920 px and compares the frame on all of them, no exception. A new tab or sub-navigation must be reachable by the sweep.
 - A screen without an eval bar still reserves its column (`BoardWorkspace noEvalBar` renders `.review-eval-bar.is-reserved`); only the user's setting removes it, everywhere at once. Dropping the column on one tab shifted everything by 26 px.
 - No horizontal padding on `.training-center` on desktop (it pushed the Training home 13 px further in than Review).
 

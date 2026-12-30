@@ -7,7 +7,7 @@ import { useI18n } from "../../hooks/useI18n";
 import AccuracyTrend from "./AccuracyTrend";
 import WeekCard from "./WeekCard";
 
-/** “Progrès” tab of the Bilan: attempts, goals, streak (on a phone), the diagnosis and the accuracy curve. */
+/** “Mon jeu” tab: the week (on a phone), attempts, the exercises by theme with the diagnosis, and the accuracy curve. */
 export default function TrainingProgressPanel({ stats, rate, dueCount, dayPositions, week, weeks, streak, showWeek, accuracyTrend, onOpenGame, children }: {
   stats: PracticeStats;
   rate: number;
@@ -21,7 +21,7 @@ export default function TrainingProgressPanel({ stats, rate, dueCount, dayPositi
   showWeek: boolean;
   accuracyTrend: Parameters<typeof AccuracyTrend>[0]["trend"];
   onOpenGame?: (gameId: string, ply?: number) => void;
-  /** The diagnosis of the analysed games. */
+  /** What the analysed games give: exercises by theme, then the diagnosis. */
   children?: ReactNode;
 }) {
   const { t } = useI18n();

@@ -76,6 +76,8 @@ export default function EndgameTrainer({ busy, onStart, actions }: Props) {
 
   return (
     <div className="theme-exercises">
+      {/* Phone: the cards first, what the workshop is and its list under them. */}
+      {!failed && actions}
       <WorkshopHeading title={L("Finales fondamentales", "Fundamental endgames")} started={state.log.length > 0}
         intro={L(`Des positions de théorie à jouer jusqu’au bout : gagner jusqu’au mat, ou tenir la nulle ${ENDGAME_DRAW_MOVES} coups. Stockfish défend et juge chacun de tes coups. Plusieurs coups peuvent convenir.`, `Theory positions to play out to the end: win all the way to mate, or hold the draw for ${ENDGAME_DRAW_MOVES} moves. Stockfish defends and judges each of your moves. Several moves may do.`)}>
         {drills ? <MasteryHeading kind="endgames" learned={learned} total={drills.length} due={due}
@@ -85,7 +87,6 @@ export default function EndgameTrainer({ busy, onStart, actions }: Props) {
       {!failed && !drills && <Loader />}
       {drills && (
         <>
-          {actions}
           {/* Families folded at the start: all the main lines are seen at a glance, and a family's random session starts without unfolding it. */}
           {byFamily.map((family) => {
             const expanded = open.has(family.id);
