@@ -398,7 +398,7 @@ body.arrow-dragging [data-piece][style*="grabbing"] { opacity: 0 !important; }
 .medal-beads { stroke:var(--metal-light); stroke-width:2; stroke-linecap:round; }
 .medal { flex:none; width:44px; height:44px; overflow:visible; color:var(--metal-line, var(--c-mut)); }
 /* Object of a theme or of a workshop (components/training/drawings.tsx): the same shapes on a medal, struck in its metal, and on a calendar page, in the colours of the pieces. The knight is drawn on the 32-unit grid of the pieces, then enlarged. */
-.medal { --draw-line:5.5px; --draw-ink:var(--metal-line, var(--c-mut)); --draw-dark:var(--draw-ink); --draw-deep:color-mix(in srgb, var(--draw-ink) 65%, var(--metal-shade, var(--app-surface-2))); --draw-accent:var(--metal-shade, color-mix(in srgb, var(--c-mut) 30%, var(--app-surface-2))); --draw-wood:var(--metal-base, var(--app-surface-2)); --draw-page:var(--metal-light, transparent); }
+.medal { --draw-line:5.5px; --draw-ink:var(--metal-line, var(--c-mut)); --draw-dark:var(--draw-ink); --draw-deep:color-mix(in srgb, var(--draw-ink) 65%, var(--metal-shade, var(--app-surface-2))); --draw-accent:var(--metal-shade, color-mix(in srgb, var(--c-mut) 30%, var(--app-surface-2))); --draw-wood:var(--metal-base, var(--app-surface-2)); --draw-page:var(--metal-light, var(--app-surface-2)); }
 .drawing path { stroke: var(--draw-ink); stroke-width: var(--draw-line); stroke-linejoin: round; }
 .drawing .is-crown path { stroke-width: inherit; }
 .drawing .is-page { fill: var(--draw-page); }
@@ -410,6 +410,12 @@ body.arrow-dragging [data-piece][style*="grabbing"] { opacity: 0 !important; }
 .drawing .is-knight path { stroke-width: calc(var(--draw-line) / 1.58); }
 .drawing .is-dark { fill: var(--draw-dark); }
 .drawing .is-flat { stroke: none; }
+/* Light from the top left, over the fills. A medal is too small for the glints and nails: they would only blur its drawing. */
+.drawing .is-shade { fill: var(--draw-ink); stroke: none; opacity: .3; }
+.drawing .is-shine { fill: var(--draw-glint, #fff); stroke: none; opacity: .5; }
+.drawing .is-glint { fill: none; stroke: var(--draw-glint, #fff); stroke-width: 3.4; stroke-linecap: round; opacity: .5; }
+.drawing .is-nail { fill: none; stroke-width: 5; stroke-linecap: round; }
+.medal .drawing :is(.is-shine, .is-glint, .is-nail) { display: none; }
 .drawing .is-outline { fill: none; }
 .drawing .is-fine { fill: none; stroke-linecap: round; opacity: .6; }
 /* Top of the traps, openings and endgames workshops: the medal, what is learned, the metal in words. */

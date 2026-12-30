@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { BOARD_KNIGHT, KNIGHT_EYE, PIECE_OUTLINES } from "../../lib/boardPieces";
+import { BOARD_KNIGHT, KNIGHT_EYE, PIECE_OUTLINES, PIECE_RELIEF } from "../../lib/boardPieces";
 import { CROWN_BACK, CROWN_FRONT } from "../../lib/crown";
 import type { MasteryKind } from "../../lib/mastery";
 import type { GamePhase } from "../../lib/phases";
@@ -11,8 +11,11 @@ export type DrawingId = "puzzle" | DayKind | GamePhase | TacticThemeId;
 type Tone = "accent" | "deep" | "wood" | "page";
 
 /** A piece of the board, centred on 50, y; its outline keeps the thickness of the other objects. */
-function Piece({ kind, tone, y, size }: { kind: "P" | "R"; tone: Tone; y: number; size: number }) {
-  return <path className={`is-${tone}`} d={PIECE_OUTLINES[kind]} transform={`translate(50 ${y}) scale(${size}) translate(-16 -15.5)`} style={{ strokeWidth: `calc(var(--draw-line) / ${size})` }} />;
+function Piece({ kind, tone, y, size }: { kind: "P" | "R" | "B"; tone: Tone; y: number; size: number }) {
+  return <g transform={`translate(50 ${y}) scale(${size}) translate(-16 -15.5)`}>
+    <path className={`is-${tone}`} d={PIECE_OUTLINES[kind]} style={{ strokeWidth: `calc(var(--draw-line) / ${size})` }} />
+    <path className="is-shade" d={PIECE_RELIEF[kind].shade} /><path className="is-shine" d={PIECE_RELIEF[kind].shine} />
+  </g>;
 }
 
 /** The crown Galahad wears at mate, centred, its base at `y`. */
@@ -28,14 +31,24 @@ function Bar({ d, tone, width }: { d: string; tone: Tone; width: number }) {
   return <><path className="is-bar" d={d} style={{ strokeWidth: `calc(${width}px + 2 * var(--draw-line))` }} /><path className="is-bar" d={d} style={{ strokeWidth: width, stroke: `var(--draw-${tone})` }} /></>;
 }
 
+/** A sign of the chess notation, in relief: its side, its face, its light. */
+function Sign({ d, glint }: { d: string; glint: string }) {
+  return <><g transform="translate(5 6)"><Bar d={d} tone="deep" width={12} /></g><Bar d={d} tone="accent" width={12} /><path className="is-glint" d={glint} /></>;
+}
+
 const LASSO = "M38 62C12 56 0 34 16 18C34 0 80 0 92 20C102 42 72 66 38 62C34 82 56 94 92 90";
 const SHIELD = "M50 3C62 11 76 15 91 15V48C91 74 73 89 50 98C27 89 9 74 9 48V15C24 15 38 11 50 3Z";
+const SHIELD_LEFT = "M46 5C36 11 24 15 9 15V48C9 73 25 87 44 95L53 75L38 58L54 40L41 24Z";
+const SHIELD_RIGHT = "M50 3C62 11 76 15 91 15V48C91 74 73 89 50 98L60 76L45 58L61 40L48 24Z";
 const PICKET = "M0 98V20L11.5 5L23 20V98Z";
 
 /** One quarter of the puzzle: a square with a knob on one inner side and a hollow on the other, so four turns of it interlock. */
 const PUZZLE_PIECE = "M10 10H50V24C54 20 62 23 62 30S54 40 50 36V50H36C40 46 37 38 30 38S20 46 24 50H10Z";
 
-const SWORD = <><path className="is-page" d="M41 64V8L50 -8L59 8V64Z" /><path className="is-fine" d="M50 10V60" /><path className="is-deep" d="M44 72H56V94H44Z" /><path className="is-accent" d="M24 62H76V73H24ZM42 98A8 8 0 1 0 58 98A8 8 0 1 0 42 98Z" /></>;
+const SWORD = <>
+  <path className="is-page" d="M41 64V8L50 -8L59 8V64Z" /><path className="is-shade" d="M50 -8L59 8V64H50Z" /><path className="is-fine" d="M50 10V60" />
+  <path className="is-deep" d="M44 72H56V94H44Z" /><path className="is-accent" d="M24 62H76V73H24ZM42 98A8 8 0 1 0 58 98A8 8 0 1 0 42 98Z" /><path className="is-glint" d="M29 66H44" />
+</>;
 
 /** Drawing of each workshop that has a medal. */
 export const WORKSHOP_SYMBOL: Record<MasteryKind, DrawingId> = { traps: "trap", openings: "opening", endgames: "endgame" };
@@ -56,68 +69,107 @@ export const DRAWINGS: Record<DrawingId, ReactNode> = {
   trap: <>
     <path className="is-fine" d="M-12 95H112" /><path className="is-deep" d="M3.1 30H12.1L7.1 95H-1.9Z" />
     <path className="is-wood" d="M83 94L2.2 28.6L22.3 3.7L103.1 69.1Z" /><path className="is-fine" d="M21.6 23.7L83.7 74" /><path className="is-deep" d="M82.4 94.8L73.8 87.9L95.2 61.4L103.8 68.4ZM10.1 36.3L1.5 29.3L22.9 2.9L31.5 9.8Z" />
-    <g className="is-knight" transform="translate(6.5 48.500) scale(1.58)"><path className="is-accent" d={BOARD_KNIGHT.shape.body} /><path className="is-dark is-flat" d={KNIGHT_EYE} /></g>
+    <g className="is-knight" transform="translate(6.5 48.5) scale(1.58)"><path className="is-accent" d={BOARD_KNIGHT.shape.body} /><path className="is-dark is-flat" d={KNIGHT_EYE} /></g>
   </>,
   endgame: <>
     <path className="is-page" d="M22 13L26.3 14.9L30.5 16.5L34.8 17.6L39 18L43.3 17.6L47.5 16.5L51.8 14.9L56 13L60.3 11.1L64.5 9.5L68.8 8.4L73 8L77.3 8.4L81.5 9.5L85.8 11.1L90 13L90 61L85.8 59.1L81.5 57.5L77.3 56.4L73 56L68.8 56.4L64.5 57.5L60.3 59.1L56 61L51.8 62.9L47.5 64.5L43.3 65.6L39 66L34.8 65.6L30.5 64.5L26.3 62.9L22 61Z" /><path className="is-dark is-flat" d="M22 13L26.3 14.9L30.5 16.5L34.8 17.6L39 18L39 34L34.8 33.6L30.5 32.5L26.3 30.9L22 29ZM56 13L60.3 11.1L64.5 9.5L68.8 8.4L73 8L73 24L68.8 24.4L64.5 25.5L60.3 27.1L56 29ZM39 34L43.3 33.6L47.5 32.5L51.8 30.9L56 29L56 45L51.8 46.9L47.5 48.5L43.3 49.6L39 50ZM73 24L77.3 24.4L81.5 25.5L85.8 27.1L90 29L90 45L85.8 43.1L81.5 41.5L77.3 40.4L73 40ZM22 45L26.3 46.9L30.5 48.5L34.8 49.6L39 50L39 66L34.8 65.6L30.5 64.5L26.3 62.9L22 61ZM56 45L60.3 43.1L64.5 41.5L68.8 40.4L73 40L73 56L68.8 56.4L64.5 57.5L60.3 59.1L56 61Z" /><path className="is-outline" d="M22 13L26.3 14.9L30.5 16.5L34.8 17.6L39 18L43.3 17.6L47.5 16.5L51.8 14.9L56 13L60.3 11.1L64.5 9.5L68.8 8.4L73 8L77.3 8.4L81.5 9.5L85.8 11.1L90 13L90 61L85.8 59.1L81.5 57.5L77.3 56.4L73 56L68.8 56.4L64.5 57.5L60.3 59.1L56 61L51.8 62.9L47.5 64.5L43.3 65.6L39 66L34.8 65.6L30.5 64.5L26.3 62.9L22 61Z" />
-    <path className="is-accent" d="M15 6H22V97H15Z" />
+    <path className="is-shade" d="M43.3 17.6L47.5 16.5L51.8 14.9L56 13L60.3 11.1V59.1L56 61L51.8 62.9L47.5 64.5L43.3 65.6Z" />
+    <path className="is-accent" d="M15 6H23V99H15Z" /><path className="is-shade" d="M19 6H23V99H19Z" /><path className="is-deep" d="M13 5A6 6 0 1 0 25 5A6 6 0 1 0 13 5Z" />
   </>,
   middlegame: <><g transform="rotate(-42 50 50)">{SWORD}</g><g transform="rotate(42 50 50)">{SWORD}</g></>,
   // The sign of mate in chess notation.
-  mate: <Bar d="M40 8L28 92M74 8L62 92M12 34H92M8 66H88" tone="accent" width={12} />,
+  mate: <g transform="translate(2 6) scale(.93)"><Sign d="M38 5L27 85M70 5L59 85M10 30H88M6 60H84" glint="M36 7L34 22M68 7L66 22M12 27H26M8 57H22M46 27H56M42 57H52" /></g>,
   "back-rank": <>
-    <path className="is-wood" d="M-4 40H104V53H-4ZM-4 72H104V85H-4Z" />
-    {[3, 38.5, 74].map((x) => <path key={x} className={x === 38.5 ? "is-accent" : "is-deep"} d={PICKET} transform={`translate(${x} 0)`} />)}
+    <path className="is-wood" d="M-4 40H104V53H-4ZM-4 72H104V85H-4Z" /><path className="is-shade" d="M-4 47H104V53H-4ZM-4 79H104V85H-4Z" />
+    {[3, 38.5, 74].map((x) => <g key={x} transform={`translate(${x} 0)`}>
+      <path className={x === 38.5 ? "is-accent" : "is-deep"} d={PICKET} /><path className="is-shade" d="M14 98V8L23 20V98Z" />
+      <path className="is-glint" d="M5 23V36M5 58V68" /><path className="is-nail" d="M11.5 46.5h.01M11.5 78.5h.01" />
+    </g>)}
   </>,
   smothered: <>
     <path className="is-deep" d="M0 8H34V29H0ZM68 8H100V29H68ZM17 29H51V50H17ZM0 50H34V71H0ZM68 50H100V71H68ZM51 71H85V92H51Z" /><path className="is-accent" d="M34 8H68V29H34ZM51 29H85V50H51ZM34 50H68V71H34ZM17 71H51V92H17Z" />
     <path className="is-wood" d="M0 29H17V50H0ZM85 29H100V50H85ZM0 71H17V92H0ZM85 71H100V92H85Z" />
+    <path className="is-shade" d="M0 22H100V29H0ZM0 43H100V50H0ZM0 64H100V71H0ZM0 85H100V92H0Z" /><path className="is-glint" d="M5 14H18M39 14H54M73 14H84M22 35H35M56 35H71M5 56H18M39 56H54M73 56H84M22 77H37M56 77H69" />
   </>,
   fork: <g transform="translate(-1 6) rotate(32 50 50) translate(7.5 7) scale(.85)">
-    <path className="is-deep" d="M44 50H56L58 98A8 8 0 0 1 42 98Z" /><path className="is-accent" d="M23 32L25 6L29 -12L34 6L36 25H44L46 6L50 -12L54 6L56 25H64L66 6L71 -12L75 6L77 32C77 48 64 56 50 56S23 48 23 32Z" />
+    <path className="is-accent" d="M44 60H56L59 100A9 9 0 0 1 41 100Z" /><path className="is-shade" d="M51 60H56L59 100A9 9 0 0 1 50 109Z" /><path className="is-nail" d="M50 78h.01M50 95h.01" />
+    <path className="is-page" d="M23 32L25 6L29 -12L34 6L36 25H44L46 6L50 -12L54 6L56 25H64L66 6L71 -12L75 6L77 32C77 48 64 56 50 56S23 48 23 32Z" />
+    <path className="is-shade" d="M29 -12L34 6L36 25H31ZM50 -12L54 6L56 25H51ZM71 -12L75 6L77 32C77 48 64 56 50 56C62 50 68 40 69 25Z" />
+    <path className="is-deep" d="M41 53H59V65H41Z" />
   </g>,
   pin: <g transform="translate(0 3) rotate(32 50 50) translate(5 5) scale(.9)">
-    <path className="is-page" d="M46 56H54L50 104Z" /><path className="is-accent" d="M36 14H64V36C76 41 81 49 81 60H19C19 49 24 41 36 36Z" /><path className="is-deep" d="M28 -1H72V15H28Z" />
+    <path className="is-page" d="M45 56H55L50 106Z" /><path className="is-shade" d="M50 56H55L50 106Z" />
+    <path className="is-accent" d="M36 14H64V36C76 41 81 49 81 60H19C19 49 24 41 36 36Z" /><path className="is-shade" d="M55 14H64V36C76 41 81 49 81 60H62C64 49 61 41 55 36ZM36 14H64V20H36Z" /><path className="is-glint" d="M42 24V37M27 53C29 48 32 45 36 43" />
+    <path className="is-deep" d="M28 -1H72V15H28Z" /><path className="is-shade" d="M60 -1H72V15H60Z" /><path className="is-glint" d="M34 5H46" />
   </g>,
   skewer: <g transform="rotate(42 50 50)">{SWORD}</g>,
   // A curtain drawn aside: the piece behind it attacks.
   discovered: <>
     <Piece kind="R" tone="accent" y={62} size={2.3} />
-    <path className="is-deep" d="M0 14H40C38 38 24 52 9 58L13 96H0ZM100 14H60C62 38 76 52 91 58L87 96H100Z" /><path className="is-accent" d="M-5 3H105V16H-5Z" />
+    {[undefined, "matrix(-1 0 0 1 100 0)"].map((side) => <g key={side ?? "left"} transform={side}>
+      <path className="is-deep" d="M0 14H40C38 38 24 52 9 58L15 96H0Z" /><path className="is-shade" d="M31 14H40C38 38 24 52 9 58C22 46 29 32 31 14ZM8 60L15 96H9Z" />
+      <path className="is-glint" d="M8 28C8 36 6 42 4 47M20 28C19 35 16 41 13 45" /><path className="is-accent" d="M-3 52L12 50L14 61L-3 62Z" />
+    </g>)}
+    <path className="is-accent" d="M-5 2H105V15Q94 27 83 15Q72 27 61 15Q50 27 39 15Q28 27 17 15Q6 27 -5 15Z" /><path className="is-glint" d="M1 8H30" />
   </>,
-  "double-check": <><Bar d="M2 54L22 76L58 26" tone="deep" width={13} /><Bar d="M38 62L54 80L98 22" tone="accent" width={13} /></>,
-  intermezzo: <path className="is-accent" d="M59 3L13 57H43L34 98L87 41H56L67 3Z" />,
-  // A gift: a piece to take for free.
+  // The sign of double check in chess notation, of the family of the one of mate.
+  "double-check": <Sign d="M26 40V86M3 63H49M70 8V54M47 31H93" glint="M23 42V54M5 60H18M67 10V22M50 28H62" />,
+  intermezzo: <>
+    <path className="is-accent" d="M59 3L13 57H43L34 98L87 41H56L67 3Z" /><path className="is-shade" d="M87 41L34 98L42 66L66 50H48L56 41ZM67 3L56 41L49 47L60 3Z" /><path className="is-glint" d="M54 17L26 50" />
+  </>,
+  // The claw of an arcade machine about to take what nobody guards.
   hanging: <>
-    <path className="is-accent" d="M12 50H88V97H12Z" /><path className="is-deep" d="M41 50H59V97H41Z" />
-    <path className="is-accent" d="M4 31H96V51H4Z" /><path className="is-deep" d="M41 31H59V51H41Z" />
-    <path className="is-deep" d="M50 30C38 32 18 30 17 17C16 4 34 0 42 11C46 17 49 24 50 30ZM50 30C62 32 82 30 83 17C84 4 66 0 58 11C54 17 51 24 50 30Z" />
+    <Piece kind="P" tone="accent" y={71} size={2} />
+    <Bar d="M50 5V14" tone="deep" width={7} />
+    {[undefined, "matrix(-1 0 0 1 100 0)"].map((side) => <g key={side ?? "left"} transform={side}>
+      <path className="is-page" d="M36 17L7 34Q1 38 3 45L11 69L33 82L23 63L17 45L41 32Z" /><path className="is-shade" d="M41 32L17 45L23 63L33 82L18 67L9 43Z" /><path className="is-nail" d="M10 42h.01" />
+    </g>)}
+    <path className="is-deep" d="M30 14H70V24Q70 34 60 34H40Q30 34 30 24Z" /><path className="is-shade" d="M58 14H70V24Q70 34 60 34H54Q58 29 58 14Z" /><path className="is-glint" d="M36 20H47" />
   </>,
-  trapped: <>
-    <Bar d="M31 5L50 21L69 5M31 95L50 79L69 95M5 31L21 50L5 69M95 31L79 50L95 69" tone="deep" width={7} />
-    <path className="is-accent" d="M38 50A12 12 0 1 0 62 50A12 12 0 1 0 38 50Z" />
-  </>,
-  overload: <>
-    <Bar d="M36 20A14 14 0 1 0 64 20A14 14 0 1 0 36 20Z" tone="wood" width={7} /><path className="is-deep" d="M20 36H80L98 99H2Z" />
-    <path className="is-accent" d="M14.6 54H85.4L91.2 75H8.8Z" />
-  </>,
+  // A cage: the piece has no way out.
+  trapped: <g transform="translate(4 6) scale(.92)">
+    <Bar d="M44 7A6 6 0 1 0 56 7A6 6 0 1 0 44 7Z" tone="deep" width={5} />
+    <Piece kind="B" tone="accent" y={61} size={1.9} />
+    <Bar d="M7 86V50C7 26 26 16 50 16S93 26 93 50V86M28 86V46C28 32 38 19 50 16M72 86V46C72 32 62 19 50 16" tone="page" width={4} />
+    <path className="is-deep" d="M-2 85H102V99H-2Z" /><path className="is-shade" d="M-2 92H102V99H-2Z" /><path className="is-glint" d="M5 90H30" />
+  </g>,
+  // More weight than the plank can bear.
+  overload: <g transform="translate(3 7) scale(.94)">
+    <path className="is-deep" d="M-2 76H12V100H-2ZM88 76H102V100H88Z" />
+    <path className="is-wood" d="M-6 66L47 75L42 81L49 90L-6 79ZM106 66L53 75L58 82L49 90L106 79Z" /><path className="is-shade" d="M-6 73L44 84L49 90L-6 79ZM106 73L56 84L49 90L106 79Z" />
+    <g transform="translate(12 -7) scale(.76 .82)">
+      <Bar d="M36 20A14 14 0 1 0 64 20A14 14 0 1 0 36 20Z" tone="page" width={7} /><path className="is-deep" d="M20 36H80L98 99H2Z" />
+      <path className="is-accent" d="M14.6 54H85.4L91.2 75H8.8Z" /><path className="is-shade" d="M62 36H80L98 99H70Z" /><path className="is-glint" d="M26 44H42M22 61H36" />
+    </g>
+  </g>,
   // A road sign.
-  deflection: <g transform="translate(6 6) scale(.88)"><path className="is-accent" d="M45 -1Q50 -6 55 -1L101 45Q106 50 101 55L55 101Q50 106 45 101L-1 55Q-6 50 -1 45Z" /><path className="is-bar" d="M34 74V48H68M55 33L70 48L55 63" style={{ strokeWidth: 9 }} /></g>,
+  deflection: <>
+    <path className="is-page" d="M45 70H55V104H45Z" /><path className="is-shade" d="M50 70H55V104H50Z" />
+    <g transform="translate(9 -3) scale(.82)">
+      <path className="is-accent" d="M45 -1Q50 -6 55 -1L101 45Q106 50 101 55L55 101Q50 106 45 101L-1 55Q-6 50 -1 45Z" /><path className="is-shade" d="M50 -3L55 -1L101 45Q106 50 101 55L55 101Q50 106 45 101L40 96L88 50L45 7Z" />
+      <path className="is-glint" d="M13 48L42 19" /><path className="is-bar" d="M34 74V48H66M54 33L69 48L54 63" style={{ strokeWidth: 10 }} />
+    </g>
+  </>,
   // A lasso: the piece has no choice but to come. The dashes are the twist of the rope.
   attraction: <g transform="translate(5 5) scale(0.9)">
-    <Bar d={LASSO} tone="accent" width={9} /><path className="is-bar" d={LASSO} style={{ strokeWidth: 9, strokeDasharray: "2.5 13", strokeLinecap: "butt" }} />
-    <path className="is-deep" d="M27 54L46 51L49 69L30 72Z" />
+    <Bar d={LASSO} tone="accent" width={10} /><path className="is-bar" d={LASSO} style={{ strokeWidth: 10, strokeDasharray: "2.5 13", strokeLinecap: "butt" }} />
+    <path className="is-glint" d="M20 17C28 10 40 6 52 6" /><path className="is-deep" d="M27 54L46 51L49 69L30 72Z" /><path className="is-shade" d="M28.5 63L47.7 60L49 69L30 72Z" /><path className="is-deep" d="M82 84L93 82L95 96L84 98Z" />
   </g>,
   removal: <>
-    <path className="is-deep" d="M46 5C36 11 24 15 9 15V48C9 73 25 87 44 95L53 75L38 58L54 40L41 24Z" transform="translate(-6 1) rotate(-7 30 95)" />
-    <path className="is-accent" d="M50 3C62 11 76 15 91 15V48C91 74 73 89 50 98L60 76L45 58L61 40L48 24Z" transform="translate(6 1) rotate(8 70 95)" />
+    {[{ half: SHIELD_LEFT, tone: "is-deep", at: "translate(-6 1) rotate(-7 30 95)", inside: "translate(6.5 12) scale(.74)" }, { half: SHIELD_RIGHT, tone: "is-accent", at: "translate(6 1) rotate(8 70 95)", inside: "translate(19.5 12) scale(.74)" }].map(({ half, tone, at, inside }) => <g key={tone} transform={at}>
+      <path className="is-page" d={half} /><path className={tone} d={half} transform={inside} />
+    </g>)}
+    <path className="is-glint" d="M14 30V46" />
   </>,
   promotion: <><Piece kind="P" tone="deep" y={66} size={2.1} /><Crown y={35} size={4.6} /></>,
-  defense: <><path className="is-deep" d={SHIELD} /><path className="is-accent is-flat" d="M50 5C62 13 76 17 89 17V48C89 73 72 87 50 96Z" /><path className="is-outline" d={SHIELD} /></>,
+  defense: <>
+    <path className="is-page" d={SHIELD} /><path className="is-shade" d="M50 3C62 11 76 15 91 15V48C91 74 73 89 50 98Z" />
+    <g transform="translate(11.5 11) scale(.77)"><path className="is-deep" d={SHIELD} /><path className="is-accent is-flat" d="M50 5C62 13 76 17 89 17V48C89 73 72 87 50 96Z" /><path className="is-outline" d={SHIELD} /><path className="is-glint" d="M19 25V44" /></g>
+  </>,
   // The king in the sights.
   "exposed-king": <g transform="translate(7 7) scale(0.86)">
     <path className="is-deep" fillRule="evenodd" d="M4 50A46 46 0 1 0 96 50A46 46 0 1 0 4 50ZM13 50A37 37 0 1 1 87 50A37 37 0 1 1 13 50Z" />
-    <Bar d="M50 -2V14M50 86V102M-2 50H14M86 50H102" tone="deep" width={7} />
+    <Bar d="M50 -2V14M50 86V102M-2 50H14M86 50H102" tone="deep" width={7} /><path className="is-glint" d="M10 40C13 27 21 17 33 12" />
     <Crown y={65} size={5} />
   </g>,
 };

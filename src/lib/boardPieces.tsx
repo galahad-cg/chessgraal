@@ -58,6 +58,11 @@ export const PIECE_OUTLINES: Record<string, string> = Object.fromEntries(
   Object.entries(CYBER_SHAPES).map(([kind, shape]) => [kind, `${shape.body}${CYBER_BASE}`]),
 );
 
+/** Light and shadow of each piece, base included, to lay over its outline. */
+export const PIECE_RELIEF: Record<string, { shine: string; shade: string }> = Object.fromEntries(
+  Object.entries(CYBER_SHAPES).map(([kind, shape]) => [kind, { shine: `${shape.shine}${BASE_SHINE}`, shade: `${shape.shade}${BASE_SHADE}` }]),
+);
+
 const CYBER_PALETTE = {
   w: { fill: "#93aec5", rim: "#e9f3fa", shine: "#dfe7ee", shade: "#849db1", detail: "#eff3f6" },
 
