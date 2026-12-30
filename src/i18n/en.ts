@@ -114,7 +114,7 @@ export const en: Record<MessageKey, string> = {
   "settings.sounds": "Sounds",
   "settings.arrows": "Best-move arrows",
   "settings.threats": "Opponent’s threat arrow",
-  "settings.threatsHint": "In Review, in red: the reply to your mistake, or what a bad move by the opponent threatens.",
+  "settings.threatsHint": "In Review, in red: the opponent’s reply to your mistake. After a mistake of theirs, the piece that move attacks, if any.",
   "settings.lastMove": "Highlight last move",
   "settings.lastMoveHint": "Colours the departure and arrival squares of the last move played.",
   "settings.arrowsHint": "In Review and Position: one arrow per Stockfish line, the thickest for the best.",

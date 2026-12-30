@@ -115,7 +115,7 @@ export const fr = {
   "settings.sounds": "Sons",
   "settings.arrows": "Flèches des meilleurs coups",
   "settings.threats": "Flèche de la menace adverse",
-  "settings.threatsHint": "Dans le Bilan, en rouge : la réponse à ton erreur, ou ce que menace un mauvais coup adverse.",
+  "settings.threatsHint": "Dans le Bilan, en rouge : la réponse de l’adversaire à ton erreur. Après une erreur adverse, la pièce que ce coup attaque, s’il en attaque une.",
   "settings.lastMove": "Surligner le dernier coup",
   "settings.lastMoveHint": "Colore la case de départ et la case d’arrivée du dernier coup joué.",
   "settings.arrowsHint": "Dans le Bilan et Position : une flèche par ligne Stockfish, la plus épaisse pour la meilleure.",
