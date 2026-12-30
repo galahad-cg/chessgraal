@@ -407,7 +407,7 @@ body.arrow-dragging [data-piece][style*="grabbing"] { opacity: 0 !important; }
 .drawing .is-wood { fill: var(--draw-wood); }
 .drawing .is-ink { fill: var(--draw-ink); }
 .drawing .is-bar { fill: none; stroke-linecap: round; }
-.drawing .is-knight path { stroke-width: calc(var(--draw-line) / 1.58); }
+.drawing .is-mark { fill: none; stroke-width: .9; stroke-linecap: round; }
 .drawing .is-dark { fill: var(--draw-dark); }
 .drawing .is-flat { stroke: none; }
 /* Light from the top left, over the fills. A medal is too small for the glints and nails: they would only blur its drawing. */
@@ -415,7 +415,7 @@ body.arrow-dragging [data-piece][style*="grabbing"] { opacity: 0 !important; }
 .drawing .is-shine { fill: var(--draw-glint, #fff); stroke: none; opacity: .5; }
 .drawing .is-glint { fill: none; stroke: var(--draw-glint, #fff); stroke-width: 3.4; stroke-linecap: round; opacity: .5; }
 .drawing .is-nail { fill: none; stroke-width: 5; stroke-linecap: round; }
-.medal .drawing :is(.is-shine, .is-glint, .is-nail) { display: none; }
+.medal .drawing :is(.is-shine, .is-glint, .is-nail, .is-mark) { display: none; }
 .drawing .is-outline { fill: none; }
 .drawing .is-fine { fill: none; stroke-linecap: round; opacity: .6; }
 /* Top of the traps, openings and endgames workshops: the medal, what is learned, the metal in words. */

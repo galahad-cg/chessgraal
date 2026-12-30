@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { BOARD_KNIGHT, KNIGHT_EYE, PIECE_OUTLINES, PIECE_RELIEF } from "../../lib/boardPieces";
+import { KNIGHT_EYE, KNIGHT_MARKS, PIECE_OUTLINES, PIECE_RELIEF } from "../../lib/boardPieces";
 import { CROWN_BACK, CROWN_FRONT } from "../../lib/crown";
 import type { MasteryKind } from "../../lib/mastery";
 import type { GamePhase } from "../../lib/phases";
@@ -11,10 +11,11 @@ export type DrawingId = "puzzle" | DayKind | GamePhase | TacticThemeId;
 type Tone = "accent" | "deep" | "wood" | "page";
 
 /** A piece of the board, centred on 50, y; its outline keeps the thickness of the other objects. */
-function Piece({ kind, tone, y, size }: { kind: "P" | "R" | "B"; tone: Tone; y: number; size: number }) {
+function Piece({ kind, tone, y, size }: { kind: "P" | "R" | "B" | "N"; tone: Tone; y: number; size: number }) {
   return <g transform={`translate(50 ${y}) scale(${size}) translate(-16 -15.5)`}>
     <path className={`is-${tone}`} d={PIECE_OUTLINES[kind]} style={{ strokeWidth: `calc(var(--draw-line) / ${size})` }} />
     <path className="is-shade" d={PIECE_RELIEF[kind].shade} /><path className="is-shine" d={PIECE_RELIEF[kind].shine} />
+    {kind === "N" && <><path className="is-mark" d={KNIGHT_MARKS} /><path className="is-ink is-flat" d={KNIGHT_EYE} /></>}
   </g>;
 }
 
@@ -55,7 +56,7 @@ export const WORKSHOP_SYMBOL: Record<MasteryKind, DrawingId> = { traps: "trap", 
 
 /**
  * What each workshop, theme or phase is about, as an object in a 100 x 100 box: on the calendar page of its card and on its medal, so that both always match.
- * A piece only where it is the subject itself. The trap: a box propped on a stick over a knight (the one of the board). The endgame: a finish flag.
+ * A piece only where it is the subject itself. The trap: a box propped on a stick, set and empty, the cord running outwards to whoever pulls it (“trapped” is the same box fallen on its piece). The endgame: a finish flag.
  */
 export const DRAWINGS: Record<DrawingId, ReactNode> = {
   puzzle: <>
@@ -66,11 +67,12 @@ export const DRAWINGS: Record<DrawingId, ReactNode> = {
     <path className="is-deep" d="M8 28H112V102H8Z" /><path className="is-page" d="M60 32C48 20 28 19 15 22V93C28 90 48 91 60 101C72 91 92 90 105 93V22C92 19 72 20 60 32Z" />
     <path className="is-fine" d="M60 32V100M25 38C34 36 43 38 50 42M25 52C34 50 43 52 50 56M25 66C34 64 43 66 50 70" /><path className="is-accent" d="M78 21H92V56L85 49L78 56Z" />
   </g>,
-  trap: <>
-    <path className="is-fine" d="M-12 95H112" /><path className="is-deep" d="M3.1 30H12.1L7.1 95H-1.9Z" />
-    <path className="is-wood" d="M83 94L2.2 28.6L22.3 3.7L103.1 69.1Z" /><path className="is-fine" d="M21.6 23.7L83.7 74" /><path className="is-deep" d="M82.4 94.8L73.8 87.9L95.2 61.4L103.8 68.4ZM10.1 36.3L1.5 29.3L22.9 2.9L31.5 9.8Z" />
-    <g className="is-knight" transform="translate(6.5 48.5) scale(1.58)"><path className="is-accent" d={BOARD_KNIGHT.shape.body} /><path className="is-dark is-flat" d={KNIGHT_EYE} /></g>
-  </>,
+  trap: <g transform="translate(15 13) scale(.86)">
+    <path className="is-fine" d="M-26 95H108" />
+    <path className="is-deep" d="M3.1 30H12.1L7.1 95H-1.9Z" /><Bar d="M4 62C-2 80 -12 90 -27 91" tone="accent" width={3} /><Bar d="M2 62H10" tone="accent" width={4} />
+    <path className="is-wood" d="M83 94L2.2 28.6L22.3 3.7L103.1 69.1Z" /><path className="is-shade" d="M83 94L2.2 28.6L12.2 16.2L93 81.6Z" /><path className="is-fine" d="M21.6 23.7L83.7 74" /><path className="is-glint" d="M37 23L56 38.4" />
+    <path className="is-deep" d="M82.4 94.8L73.8 87.9L95.2 61.4L103.8 68.4ZM10.1 36.3L1.5 29.3L22.9 2.9L31.5 9.8Z" /><path className="is-nail" d="M11.5 25.5h.01M21.5 13h.01M84 84h.01M94 71.5h.01" />
+  </g>,
   endgame: <>
     <path className="is-page" d="M22 13L26.3 14.9L30.5 16.5L34.8 17.6L39 18L43.3 17.6L47.5 16.5L51.8 14.9L56 13L60.3 11.1L64.5 9.5L68.8 8.4L73 8L77.3 8.4L81.5 9.5L85.8 11.1L90 13L90 61L85.8 59.1L81.5 57.5L77.3 56.4L73 56L68.8 56.4L64.5 57.5L60.3 59.1L56 61L51.8 62.9L47.5 64.5L43.3 65.6L39 66L34.8 65.6L30.5 64.5L26.3 62.9L22 61Z" /><path className="is-dark is-flat" d="M22 13L26.3 14.9L30.5 16.5L34.8 17.6L39 18L39 34L34.8 33.6L30.5 32.5L26.3 30.9L22 29ZM56 13L60.3 11.1L64.5 9.5L68.8 8.4L73 8L73 24L68.8 24.4L64.5 25.5L60.3 27.1L56 29ZM39 34L43.3 33.6L47.5 32.5L51.8 30.9L56 29L56 45L51.8 46.9L47.5 48.5L43.3 49.6L39 50ZM73 24L77.3 24.4L81.5 25.5L85.8 27.1L90 29L90 45L85.8 43.1L81.5 41.5L77.3 40.4L73 40ZM22 45L26.3 46.9L30.5 48.5L34.8 49.6L39 50L39 66L34.8 65.6L30.5 64.5L26.3 62.9L22 61ZM56 45L60.3 43.1L64.5 41.5L68.8 40.4L73 40L73 56L68.8 56.4L64.5 57.5L60.3 59.1L56 61Z" /><path className="is-outline" d="M22 13L26.3 14.9L30.5 16.5L34.8 17.6L39 18L43.3 17.6L47.5 16.5L51.8 14.9L56 13L60.3 11.1L64.5 9.5L68.8 8.4L73 8L77.3 8.4L81.5 9.5L85.8 11.1L90 13L90 61L85.8 59.1L81.5 57.5L77.3 56.4L73 56L68.8 56.4L64.5 57.5L60.3 59.1L56 61L51.8 62.9L47.5 64.5L43.3 65.6L39 66L34.8 65.6L30.5 64.5L26.3 62.9L22 61Z" />
     <path className="is-shade" d="M43.3 17.6L47.5 16.5L51.8 14.9L56 13L60.3 11.1V59.1L56 61L51.8 62.9L47.5 64.5L43.3 65.6Z" />
@@ -126,12 +128,13 @@ export const DRAWINGS: Record<DrawingId, ReactNode> = {
     </g>)}
     <path className="is-deep" d="M30 14H70V24Q70 34 60 34H40Q30 34 30 24Z" /><path className="is-shade" d="M58 14H70V24Q70 34 60 34H54Q58 29 58 14Z" /><path className="is-glint" d="M36 20H47" />
   </>,
-  // A cage: the piece has no way out.
-  trapped: <g transform="translate(4 6) scale(.92)">
-    <Bar d="M44 7A6 6 0 1 0 56 7A6 6 0 1 0 44 7Z" tone="deep" width={5} />
-    <Piece kind="B" tone="accent" y={61} size={1.9} />
-    <Bar d="M7 86V50C7 26 26 16 50 16S93 26 93 50V86M28 86V46C28 32 38 19 50 16M72 86V46C72 32 62 19 50 16" tone="page" width={4} />
-    <path className="is-deep" d="M-2 85H102V99H-2Z" /><path className="is-shade" d="M-2 92H102V99H-2Z" /><path className="is-glint" d="M5 90H30" />
+  // The box of the traps, fallen: the piece shows between its planks, the stick lies in front.
+  trapped: <g transform="translate(6 9) scale(.88)">
+    <path className="is-page" d="M6 14H94V86H6Z" /><path className="is-shade" d="M6 14H94V86H6Z" />
+    <Piece kind="N" tone="accent" y={48.5} size={2.3} />
+    <path className="is-wood" d="M0 6H100V22H0ZM0 74H100V91H0Z" /><path className="is-shade" d="M0 15H100V22H0ZM0 83H100V91H0Z" /><path className="is-glint" d="M22 11H46" />
+    <path className="is-deep" d="M-3 3H11V94H-3ZM89 3H103V94H89Z" /><path className="is-nail" d="M4 13h.01M4 83h.01M96 13h.01M96 83h.01" />
+    <path className="is-fine" d="M-12 95H112" /><Bar d="M22 95L72 88" tone="deep" width={6} />
   </g>,
   // More weight than the plank can bear.
   overload: <g transform="translate(3 7) scale(.94)">
