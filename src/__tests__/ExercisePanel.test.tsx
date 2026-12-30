@@ -695,6 +695,9 @@ describe("ExercisePanel : séquence de mat forcé", () => {
     expect(await screen.findByText("Échec et mat !")).toBeInTheDocument();
     expect(onAttemptRecorded).toHaveBeenCalledWith(true, true);
     expect(engineResults).toHaveLength(0);
+    // The game is over on the board: it can be played again, not carried on.
+    expect(screen.getByRole("button", { name: /^Rejouer/ })).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /^Continuer/ })).toBeNull();
   });
 });
 

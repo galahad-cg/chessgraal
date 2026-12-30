@@ -96,7 +96,7 @@ export default function ExerciseActions({
   /** Wrong answer to “Which tactical theme?”: “Try again” asks the question again (without the answer already refused). */
   onRetryQuiz?: (() => void) | null;
   onConclude: () => void;
-  /** Absent for an endgame: it is already played out to its end. */
+  /** Absent for an endgame (already played out to its end) and once the game is over on the board. */
   onContinue?: () => void;
   /** A Galahad question is open: its C key answers, it must not also continue the game. */
   quizOpen?: boolean;

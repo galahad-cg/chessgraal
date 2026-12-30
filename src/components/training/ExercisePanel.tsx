@@ -1,3 +1,4 @@
+import { Chess } from "chess.js";
 import { useCoachBubble } from "./useCoachBubble";
 import { GestureHint } from "../review/ReviewInspectorParts";
 import { loadSeenTips, markTipSeen } from "../../lib/gestureTips";
@@ -263,6 +264,8 @@ export default function ExercisePanel({
 
   const [lessonTip, setLessonTip] = useState<string | null>(null);
   useEffect(() => { if (!wrong) setLessonTip(null); }, [wrong]);
+  // Mate, stalemate or bare kings on the board: nothing left to play, so no “Continuer”.
+  const gameOver = finished && new Chess(fen).isGameOver();
   const { submitMove } = useExerciseSubmit({ move, context, replayed, locked, showSolution, lineIndex, exploring, explorePlay: explore.play, currentStepFen, stepIndex, stepExpectedUci, inMateSequence, hintLevel, question, questionAnswered, revealUnused: revealFor === null, tentative, attemptStartedRef, attemptRecordedRef, opponentReplyTimeoutRef, recordPractice, recordAdaptive, onAttemptRecorded, scheduleOpponentReply, playSound, setShowSolution, setFen, setBoardKey, setTentative, setChecking, setMessage, setVerdict, setAttemptScore, setFinished, setWrong, setPlayedPv, setLessonTip });
 
   const { revealSolution, restartExercise, undoWrongMove } = useExerciseControls({ move, resetStart, finished, hintLevel, currentStepFen, stepExpectedUci, opponentReplyTimeoutRef, attemptStartedRef, attemptRecordedRef, recordAdaptive, clearAnnotations, setFen, setBoardKey, setMessage, setFinished, setExploring, setVerdict, setWrong, setAttemptScore, setPlayedPv, setShowSolution, setHintLevel, setTentative, setRetried, setReplayed });
@@ -346,7 +349,7 @@ export default function ExercisePanel({
           setFinished(true);
           setMessage(L("Séquence de mat validée !", "Mate sequence completed!"));
         }}
-        onContinue={move.endgame ? undefined : () => explore.start(tentative)}
+        onContinue={move.endgame || gameOver ? undefined : () => explore.start(tentative)}
         quizOpen={why.asking}
         onClose={onClose}
         onNextSameTheme={onNextSameTheme}
