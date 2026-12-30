@@ -23,7 +23,7 @@ export function isBoardPieceTheme(value: unknown): value is BoardPieceTheme {
 /** “Excalibur” set (metallic): the knight has the head of the coach (32 grid), light steel or anthracite body, highlights and shadows in solid areas. */
 const CYBER_BASE = "M6.5 29.5L6.8 26.9C6.9 26 7.9 25.4 9 25.2H23C24.1 25.4 25.1 26 25.2 26.9L25.5 29.5Z";
 /** The knight's eye, shared with Galahad's avatar. */
-export const KNIGHT_EYE = "M11.72 12.6L13.63 9.9 18.09 10.6 17.14 12.3 13.53 12.8Z";
+export const KNIGHT_EYE = "M12.39 12.6L13.96 9.9 17.62 10.6 16.84 12.3 13.88 12.8Z";
 /** Drawn lines of the knight: base, nostril, brow. */
 export const KNIGHT_MARKS = "M9.8 23.1H22.2M8.3 14.7l.7-.6M16.85 10.4L20.66 8.8";
 /** Its closed mouth, a fine slit in the muzzle (a horse has no chin). Apart from the marks: Galahad's mouth moves. */

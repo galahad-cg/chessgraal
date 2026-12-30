@@ -103,7 +103,7 @@ const KNIGHT_PATH = BOARD_KNIGHT.shape.body;
 /** Places the knight in the disc, with the proportions of the board's knight. Framed as a bust: the head carries the expression, so it fills the disc down to the collar and the base is left out, below the edge. */
 const KNIGHT_PLACE = `translate(16 16) scale(1.08 ${(1.08 * KNIGHT_SQUASH).toFixed(3)}) translate(-16 -14.5)`;
 /** Places the crown on the head; its height makes up for the knight's, so that it keeps its own shape. */
-const CROWN_PLACE = `translate(16.5 8.2) rotate(4) scale(.75 ${(0.75 / KNIGHT_SQUASH).toFixed(3)})`;
+const CROWN_PLACE = `translate(16.5 7.2) rotate(4) scale(.75 ${(0.75 / KNIGHT_SQUASH).toFixed(3)})`;
 /** Avatar frame: clipped disc, animated silhouette (`coach-knight`); the eye carries `coach-knight-eye` and takes the mood colour. */
 function RobotFrame({ children }: { children: (shapeClip: string) => ReactNode }) {
   // Identifiers specific to each avatar: with shared ids, `url(#…)` pointed to the <clipPath> of a hidden avatar (display: none), which clips nothing, and the knight's nape shadow spilled out as a grey rectangle as long as that avatar existed (on reload).
@@ -147,7 +147,7 @@ function RobotFrame({ children }: { children: (shapeClip: string) => ReactNode }
 }
 
 /** Centre of the knight's eye (middle of its box), the fixed pivot of the blink. */
-const KNIGHT_EYE_PIVOT = [14.9, 11.35] as const;
+const KNIGHT_EYE_PIVOT = [15, 11.35] as const;
 
 /** The knight's eye: blinks at random intervals (sometimes twice in a row). */
 function RobotEye({ children }: { children: ReactNode }) {
@@ -194,8 +194,8 @@ export function CoachCyberAvatar({ white = false }: { white?: boolean }) {
         <g className="coach-knight-eye">
           <path className="coach-iris" d={KNIGHT_EYE} />
           {/* Two facets, as on a cut stone: the brow shades the top, the light catches the bottom. */}
-          <path className="coach-iris-shade" d="M11.72 12.6L13.63 9.9 18.09 10.6 17.61 11.45 14 11Z" />
-          <path className="coach-iris-shine" d="M11.72 12.6L14 11 15.05 11.13 13.53 12.8Z" />
+          <path className="coach-iris-shade" d="M12.39 12.6L13.96 9.9 17.62 10.6 17.22 11.45 14.26 11Z" />
+          <path className="coach-iris-shine" d="M12.39 12.6L14.26 11 15.12 11.13 13.88 12.8Z" />
         </g>
       </RobotEye>
       {/* Mate suffered: the eye turns into a cross (displayed by the CSS only in that state). */}
