@@ -13,7 +13,7 @@ export type PausedSession = {
   flaw: string | null;
   /** Theme or problem list the player picked, shown as the session's title. */
   name?: string;
-  /** Places, among the exercises, of the failed ones coming back for a second try. Absent = none. */
+  /** Places, among the exercises, of second tries saved by an earlier version, skipped on resume. Absent = none. */
   retries?: number[];
   /** Exercises already passed before the first of `keys` (session already resumed): the counter stays “n / initial total”. Absent = 0. */
   offset?: number;

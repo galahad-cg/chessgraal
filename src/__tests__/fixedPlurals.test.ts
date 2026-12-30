@@ -87,7 +87,6 @@ const NEVER_ONE: Record<string, string> = {
     "src/lib/tacticThemes.ts ${stats.faults} fautes",
   ]),
   ...because("“moves” is a verb here", [
-    "src/lib/hints/theme.ts ${pronoun} moves",
   ]),
 };
 

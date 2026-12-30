@@ -8,9 +8,9 @@ import type { PuzzleState } from "../../lib/puzzles";
 import type { EngineEval, ReviewMove } from "../../lib/types";
 import { acceptableSentence, reasonTail, solutionSentence } from "./exerciseHelpers";
 
-/** Change in the rating after a problem, following the message (empty if nothing was recorded). A medal earned waits for the end of the session. */
+/** Change in the rating after a problem, following the message (empty if it did not move: a puzzle missed and played again the same day rates nothing). A medal earned waits for the end of the session. */
 export function puzzleRatingDelta(after: PuzzleState | null, before: PuzzleState): string {
-  if (!after) return "";
+  if (!after || after.rating === before.rating) return "";
   return ` ${L("Classement", "Rating")} ${after.rating} (${after.rating >= before.rating ? "+" : "−"}${Math.abs(after.rating - before.rating)}).`;
 }
 

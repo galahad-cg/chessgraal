@@ -113,15 +113,36 @@ describe("choix des séances", () => {
     expect(pickPuzzles(bank, emptyPuzzleState(), { theme: "pin", now: NOW, random: seeded }).every((puzzle) => puzzle.theme === "pin")).toBe(true);
   });
 
-  it("met les problèmes à revoir en tête, sans dépasser 40 % de la séance", () => {
+  it("scatters the missed puzzles without going over 40 % of the session, and never opens on one", () => {
     let state = emptyPuzzleState();
     const missed = bank.filter((puzzle) => puzzle.theme === "fork").slice(0, 8);
     for (const puzzle of missed) state = recordPuzzleResult(state, { id: puzzle.id, rating: puzzle.rating, theme: puzzle.theme, setupUci: "" }, miss, NOW - 2 * 86400000);
     const picks = pickPuzzles(bank, state, { now: NOW + 1000, random: seeded });
     const review = picks.filter((puzzle) => state.entries[puzzle.id]);
     expect(review).toHaveLength(4);
-    expect(picks.slice(0, 4).every((puzzle) => state.entries[puzzle.id])).toBe(true);
+    expect(state.entries[picks[0].id]).toBeUndefined();
     expect(picks).toHaveLength(10);
+  });
+
+  it("brings a missed puzzle back in the next session, the same day, at a place that varies", () => {
+    const [failed] = pickPuzzles(bank, emptyPuzzleState(), { theme: "fork", now: NOW, random: seeded });
+    const info = { id: failed.id, rating: failed.rating, theme: failed.theme, setupUci: "" };
+    const state = recordPuzzleResult(emptyPuzzleState(), info, miss, NOW);
+    const places = new Set([0, 0.3, 0.6, 0.99].map((value) => pickPuzzles(bank, state, { now: NOW + 60000, random: () => value }).findIndex((puzzle) => puzzle.id === failed.id)));
+    expect(places.size).toBeGreaterThan(2);
+    expect(Math.min(...places)).toBeGreaterThan(0);
+    expect(pickPuzzles(bank, state, { theme: "pin", now: NOW + 60000, random: seeded }).some((puzzle) => puzzle.id === failed.id)).toBe(false);
+  });
+
+  it("rates a puzzle missed then played again the same day only once", () => {
+    const failed = bank.find((puzzle) => puzzle.theme === "fork")!;
+    const info = { id: failed.id, rating: failed.rating, theme: failed.theme, setupUci: "" };
+    const missed = recordPuzzleResult(emptyPuzzleState(), info, miss, NOW);
+    const solved = { ...miss, ok: true, hints: 0 as const, solutionShown: false };
+    const again = recordPuzzleResult(missed, info, solved, NOW + 60000);
+    expect([again.rating, again.themes]).toEqual([missed.rating, missed.themes]);
+    expect(again.entries[failed.id].streak).toBe(1);
+    expect(recordPuzzleResult(missed, info, solved, NOW + 2 * 86400000).rating).toBeGreaterThan(missed.rating);
   });
 
   it("brings an unanswered puzzle back first, in its theme or in a mixed session", () => {

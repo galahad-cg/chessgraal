@@ -146,12 +146,12 @@ describe("suivi et séances", () => {
     expect(summarizeRepertoire(lines, state, NOW)).toMatchObject({ total: 3, solid: 1 });
   });
 
-  it("une séance propose d'abord les positions à revoir, puis les nouvelles dans l'ordre de la partie", () => {
+  it("a session places the missed positions among the new ones, which stay in the order of the game", () => {
     const state = emptyRepertoireState();
     state.entries[lines[2].id] = scheduleNext(null, { ok: false, hints: 0, solutionShown: false, seconds: 5 }, NOW - 3 * DAY);
-    const picked = pickRepertoire(lines, state, { now: NOW });
-    expect(picked[0].id).toBe(lines[2].id);
-    expect(picked[1].id).toBe(lines[0].id);
+    const picked = pickRepertoire(lines, state, { now: NOW, random: () => 0 });
+    expect(picked[0].id).toBe(lines[0].id);
+    expect(picked[1].id).toBe(lines[2].id);
   });
 
   it("ne propose pas une position que la ligne d'une autre a déjà fait rejouer", () => {

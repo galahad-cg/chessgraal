@@ -4,11 +4,10 @@ import type { GamePhase } from "../../lib/phases";
 import type { MedalId } from "../../lib/themeRatings";
 import Medal from "./Medal";
 
-/** A spider web, which lucide does not have: the piece is caught, with nowhere left to go. */
-const Web = createLucideIcon("web", [
-  ["path", { d: "M12 12L16.2 1.8M12 12L22.2 7.8M12 12L22.2 16.2M12 12L16.2 22.2M12 12L7.8 22.2M12 12L1.8 16.2M12 12L1.8 7.8M12 12L7.8 1.8", strokeWidth: 1.3, key: "spokes" }],
-  ["path", { d: "M15.8 2.8Q17.2 6.8 21.2 8.2Q19.4 12 21.2 15.8Q17.2 17.2 15.8 21.2Q12 19.4 8.2 21.2Q6.8 17.2 2.8 15.8Q4.6 12 2.8 8.2Q6.8 6.8 8.2 2.8Q12 4.6 15.8 2.8Z", strokeWidth: 1.3, key: "outer" }],
-  ["path", { d: "M14.1 6.8Q14.9 9.1 17.2 9.9Q16.1 12 17.2 14.1Q14.9 14.9 14.1 17.2Q12 16.1 9.9 17.2Q9.1 14.9 6.8 14.1Q7.9 12 6.8 9.9Q9.1 9.1 9.9 6.8Q12 7.9 14.1 6.8Z", strokeWidth: 1.3, key: "inner" }],
+/** A piece hemmed in from its four sides, which lucide does not have: it has nowhere left to go. */
+const Cornered = createLucideIcon("cornered", [
+  ["path", { d: "M8.5 2.5L12 6L15.5 2.5M8.5 21.5L12 18L15.5 21.5M2.5 8.5L6 12L2.5 15.5M21.5 8.5L18 12L21.5 15.5", key: "sides" }],
+  ["circle", { cx: 12, cy: 12, r: 2.8, fill: "currentColor", stroke: "none", key: "piece" }],
 ]);
 
 export const THEME_ICON: Record<TacticThemeId | GamePhase, LucideIcon> = {
@@ -22,7 +21,7 @@ export const THEME_ICON: Record<TacticThemeId | GamePhase, LucideIcon> = {
   "double-check": CheckCheck,
   intermezzo: Zap,
   hanging: Hand,
-  trapped: Web,
+  trapped: Cornered,
   overload: Weight,
   deflection: CornerUpRight,
   attraction: Magnet,

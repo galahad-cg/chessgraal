@@ -125,7 +125,7 @@ export function pieceHint(fen: string, bestUci: string): string | null {
     const name = `${PIECE_NAMES[piece.type]} ${parts.from}`;
     const steps = (Number(parts.to[1]) - Number(parts.from[1])) * (piece.color === "w" ? 1 : -1);
     const pronoun = L(PIECE_ARTICLES[piece.type] === "une" ? "Elle" : "Il", "It");
-    const direction = steps > 0 ? L(`${pronoun} avance vers le camp adverse.`, `${pronoun} advances towards the opponent's side.`) : steps < 0 ? L(`${pronoun} recule.`, `${pronoun} moves back.`) : L(`${pronoun} se déplace latéralement.`, `${pronoun} moves sideways.`);
+    const direction = steps > 0 ? L(`${pronoun} peut avancer vers le camp adverse.`, `${pronoun} can advance towards the opponent's side.`) : steps < 0 ? L(`${pronoun} peut reculer.`, `${pronoun} can move back.`) : L(`${pronoun} peut se déplacer latéralement.`, `${pronoun} can move sideways.`);
     const possessive = PIECE_POSSESSIVES[piece.type];
     const intro = inFrench() ? pickAs("hint-piece", `Regarde ${possessive} ${name}.`, `Pense à bouger ${possessive} ${name}.`, `C’est ${possessive} ${name} qu’il faut jouer.`) : pickAs("hint-piece", `Look at ${possessive} ${name}.`, `Think about moving ${possessive} ${name}.`, `It is ${possessive} ${name} that needs to be played.`);
     return `${intro} ${direction}`;

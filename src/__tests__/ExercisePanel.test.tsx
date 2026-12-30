@@ -752,39 +752,3 @@ describe("ExercisePanel : trouve la réfutation", () => {
     expect(screen.getByText("À retenir : avant de valider, demande-toi ce qu’il peut prendre.")).toBeInTheDocument();
   });
 });
-
-describe("second try in a session", () => {
-  const puzzle = { ...move, puzzle: { id: "retry1", rating: 1200, theme: "fork", setupUci: "" }, pv: ["e2e4"] } as unknown as ReviewMove;
-  const saved = () => localStorage.getItem("chessgraal-puzzles-v1");
-  beforeEach(() => localStorage.removeItem("chessgraal-puzzles-v1"));
-
-  it("reports a failure once, on the wrong move", () => {
-    const onNeedsRetry = vi.fn();
-    render(<ExercisePanel move={puzzle} onClose={vi.fn()} onNeedsRetry={onNeedsRetry} />);
-    play("a2", "a3");
-    expect(onNeedsRetry).toHaveBeenCalledTimes(1);
-    expect(saved()).not.toBeNull();
-  });
-
-  it.each([[1, 0], [2, 1], [3, 1]])("with %i hint(s) used, asks for %i second try", async (hints, retries) => {
-    const onNeedsRetry = vi.fn(), onAttemptRecorded = vi.fn();
-    render(<ExercisePanel move={puzzle} onClose={vi.fn()} onNeedsRetry={onNeedsRetry} onAttemptRecorded={onAttemptRecorded} />);
-    for (let i = 0; i < hints; i++) fireEvent.click(screen.getByRole("button", { name: /Indice/ }));
-    play("e2", "e4");
-    await waitFor(() => expect(onAttemptRecorded).toHaveBeenCalled());
-    expect(onNeedsRetry).toHaveBeenCalledTimes(retries);
-  });
-
-  it("changes neither the rating nor the score, failed then solved", async () => {
-    const onNeedsRetry = vi.fn(), onRetried = vi.fn(), onAttemptRecorded = vi.fn();
-    render(<ExercisePanel move={puzzle} retry onClose={vi.fn()} onNeedsRetry={onNeedsRetry} onRetried={onRetried} onAttemptRecorded={onAttemptRecorded} />);
-    play("a2", "a3");
-    fireEvent.click(await screen.findByRole("button", { name: /Réessayer|Annuler/ }));
-    expect(onRetried).not.toHaveBeenCalled();
-    play("e2", "e4");
-    await waitFor(() => expect(onRetried).toHaveBeenCalledTimes(1));
-    expect(onNeedsRetry).not.toHaveBeenCalled();
-    expect(onAttemptRecorded).not.toHaveBeenCalled();
-    expect(saved()).toBeNull();
-  });
-});

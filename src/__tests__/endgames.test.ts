@@ -66,11 +66,12 @@ describe("suivi des finales", () => {
     expect(state.log[0].ok).toBe(false);
   });
 
-  it("propose d'abord les finales à revoir, puis les nouvelles par niveau", () => {
+  it("brings a missed endgame back in the next session, among the new ones by level, never first", () => {
     const failed = recordEndgameResult(emptyEndgameState(), drills[3], { ...good, ok: false }, NOW);
-    const picked = pickEndgames(drills, failed, { count: 4, now: NOW + DAY });
-    expect(picked[0].id).toBe(drills[3].id);
-    const fresh = picked.slice(1);
+    const picked = pickEndgames(drills, failed, { count: 4, now: NOW + 60000, random: () => 0 });
+    expect(picked).toHaveLength(4);
+    expect(picked[1].id).toBe(drills[3].id);
+    const fresh = picked.filter((_, place) => place !== 1);
     expect(fresh.every((drill) => drill.id !== drills[3].id)).toBe(true);
     expect(fresh.map((drill) => drill.level)).toEqual([...fresh.map((drill) => drill.level)].sort());
     expect(dueEndgameCount(failed, drills, NOW + DAY)).toBe(1);

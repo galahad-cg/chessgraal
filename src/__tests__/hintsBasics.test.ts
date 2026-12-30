@@ -136,8 +136,8 @@ describe("indices 1 et 3 plus guidants", () => {
   });
 
   it("pieceHint donne la direction de la pièce", () => {
-    expect(pieceHint("4k3/8/8/8/8/8/P7/4K3 w - - 0 1", "a2a3")).toContain("avance");
-    expect(pieceHint("4k3/8/8/8/8/8/R7/4K3 w - - 0 1", "a2a1")).toContain("recule");
+    expect(pieceHint("4k3/8/8/8/8/8/P7/4K3 w - - 0 1", "a2a3")).toContain("peut avancer");
+    expect(pieceHint("4k3/8/8/8/8/8/R7/4K3 w - - 0 1", "a2a1")).toContain("peut reculer");
   });
 });
 
