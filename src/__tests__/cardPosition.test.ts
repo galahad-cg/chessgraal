@@ -19,6 +19,7 @@ describe("cardPosition", () => {
     const { pieces, move } = cardPosition(FORK, "g4f6")!;
     expect(move).toMatchObject({ square: "f6", col: 5, row: 2, fromCol: 1, fromRow: 2 });
     expect(cardPosition(FORK, "g4f6")!.focus).toBe(5);
+    expect(cardPosition(FORK, "g4f6")!.focusRow).toBe(3);
     expect(pieces.find(({ square }) => square === "f6")?.piece).toBe("wN");
     expect(pieces.some(({ square }) => square === "g4")).toBe(false);
     const low = cardPosition(FORK, "g1h2")!;

@@ -98,7 +98,7 @@ function PositionPicture({ fen, solution, view }: { fen: string | null; solution
   const pieces = usePieces();
   const position = useMemo(() => fen ? cardPosition(fen, solution, view) : null, [fen, solution, view]);
   const move = position?.move;
-  return <span className="play-card-board" data-top-left={position?.topLeftLight === false ? "dark" : "light"} style={{ "--focus": position?.focus ?? 0 } as CSSProperties}>
+  return <span className="play-card-board" data-top-left={position?.topLeftLight === false ? "dark" : "light"} style={{ "--focus": position?.focus ?? 0, "--focus-row": position?.focusRow ?? 0 } as CSSProperties}>
     {move && <><span className="play-card-square is-from" style={square(move.col + move.fromCol, move.row + move.fromRow)} /><span className="play-card-square is-to" style={square(move.col, move.row)} /></>}
     {position?.pieces.map(({ square: name, piece, col, row }) => <span key={name} className={`play-card-square${move?.square === name ? " is-moved" : ""}`}
       style={{ ...square(col, row), ...(move?.square === name ? { "--from-col": move.fromCol, "--from-row": move.fromRow } : {}) } as CSSProperties}>{pieces[piece]?.()}</span>)}
