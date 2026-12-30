@@ -22,7 +22,6 @@ export default function ExerciseBoardOverlays({
   lineIndex,
   expectedUci,
   wrong,
-  arrowsEnabled,
   asksQuestion,
   question,
   quizChoices,
@@ -46,8 +45,6 @@ export default function ExerciseBoardOverlays({
   /** Move expected at this stage (solution arrow). */
   expectedUci: string | null | undefined;
   wrong: WrongAttempt | null;
-  /** “Arrows” setting: without it, no arrow for a refused move or a question. */
-  arrowsEnabled: boolean;
   asksQuestion: boolean;
   question: OpponentQuestion | null;
   /** Answers to “Que répond l'adversaire ?” after a refused move, as long as they are asked. */
@@ -71,28 +68,27 @@ export default function ExerciseBoardOverlays({
   verdict: MoveClass | null;
   promotion: ComponentProps<typeof PromotionPicker> | null;
 }) {
-  const showArrows = Boolean(wrong) && arrowsEnabled;
   return (
     <>
       {showSolution && (lineIndex === null || lineIndex < 0) && expectedUci && (
         <BestMovesArrows orientation={orientation} highlightedRank={null} arrows={[{ uci: expectedUci, rank: 0 }]} />
       )}
       {/* Move that is only acceptable: the best move, the one that was not found, is marked with an arrow as long as the line is not browsed. */}
-      {finished && !exploring && verdict === "good" && lineIndex === null && arrowsEnabled && expectedUci && (
+      {finished && !exploring && verdict === "good" && lineIndex === null && expectedUci && (
         <BestMovesArrows orientation={orientation} highlightedRank={null} arrows={[{ uci: expectedUci, rank: 0 }]} />
       )}
-      {wrong?.refutationUci && showArrows && lineIndex === null && (
+      {wrong?.refutationUci && lineIndex === null && (
         <BestMovesArrows orientation={orientation} highlightedRank={null} color={RED} arrows={[{ uci: wrong.refutationUci, rank: 0 }]} />
       )}
-      {asksQuestion && question && arrowsEnabled && <OpponentArrows choices={question.choices} orientation={orientation} highlighted={hoveredChoice} />}
-      {quizChoices && arrowsEnabled && <OpponentArrows choices={quizChoices} orientation={orientation} highlighted={hoveredChoice} />}
-      {candidateArrows && arrowsEnabled && (
+      {asksQuestion && question && <OpponentArrows choices={question.choices} orientation={orientation} highlighted={hoveredChoice} />}
+      {quizChoices && <OpponentArrows choices={quizChoices} orientation={orientation} highlighted={hoveredChoice} />}
+      {candidateArrows && (
         <BestMovesArrows orientation={orientation} highlightedRank={null} color={TRACED} arrows={candidateArrows.found.map((uci) => ({ uci, rank: 0 }))} />
       )}
-      {candidateArrows && arrowsEnabled && candidateArrows.missed.length > 0 && (
+      {candidateArrows && candidateArrows.missed.length > 0 && (
         <BestMovesArrows orientation={orientation} highlightedRank={null} color={RED} arrows={candidateArrows.missed.map((uci) => ({ uci, rank: 0 }))} />
       )}
-      {dragArrow && arrowsEnabled && <BestMovesArrows orientation={orientation} highlightedRank={null} color={TRACED} arrows={[{ uci: dragArrow, rank: 0 }]} />}
+      {dragArrow && <BestMovesArrows orientation={orientation} highlightedRank={null} color={TRACED} arrows={[{ uci: dragArrow, rank: 0 }]} />}
       {reveal && "uci" in reveal && <BestMovesArrows orientation={orientation} highlightedRank={null} color={reveal.correct ? undefined : RED} arrows={[{ uci: reveal.uci, rank: 0 }]} />}
       {reveal && "square" in reveal && (
         <>
@@ -109,7 +105,7 @@ export default function ExerciseBoardOverlays({
       {!cue && !termShown && !matedKing && ((finished && !exploring) || (wrong && lineIndex === null)) && verdict && tentative && (
         <VerdictBadge square={tentative.uci.slice(2, 4)} orientation={orientation} classification={verdict} />
       )}
-      {wrong?.balance && showArrows && lineIndex === null && (
+      {wrong?.balance && lineIndex === null && (
         <>
           <ContestLines orientation={orientation} target={wrong.balance.square} from={wrong.balance.attackerSquares} color={RED} />
           <ContestLines orientation={orientation} target={wrong.balance.square} from={wrong.balance.defenderSquares} color={DEFENDERS} opacity={0.85} dashed />
