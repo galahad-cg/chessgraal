@@ -20,7 +20,8 @@ import type { LibraryGame } from "../../lib/library";
 import { TrainingSkeleton } from "../TrainingSkeleton";
 import ConfirmDialog from "../ConfirmDialog";
 import TrainingProgressPanel from "./TrainingProgressPanel";
-import { DailyPuzzleButton, dayLabel, FavoritesButton, PuzzleRushButton, WorkshopButton, WorkshopDayButton } from "./TrainingShortcuts";
+import { DailyPuzzleCard, PlayCards, PuzzleRushCard, PuzzleSessionCard } from "./TrainingCards";
+import { dayLabel, FavoritesButton, WorkshopButton, WorkshopDayButton } from "./TrainingShortcuts";
 import type { AutoStart } from "./MyTraining";
 import { exerciseContextFor } from "./exerciseContext";
 import ThemeExercises from "./ThemeExercises";
@@ -292,6 +293,8 @@ function TrainingCenter({ active = true, sessionRequest = null, onOpenGame, onBa
   const [autoStart, setAutoStart] = useState<AutoStart | null>(null);
   const autoStarted = useCallback(() => setAutoStart(null), []);
   const dailyPuzzle = useDailyPuzzle(sessionActive);
+  /** The problem of the day has just been solved: its card shows it once. */
+  const [dailyWon, setDailyWon] = useState(false);
   const backGoRef = useRef(() => {});
   backGoRef.current = detour ? () => setDetour(null)
     : sessionMove ? quitSession
@@ -693,14 +696,19 @@ function TrainingCenter({ active = true, sessionRequest = null, onOpenGame, onBa
     </>;
   }
   function abandonPaused() { if (confirmAbandon) abandonSession(confirmAbandon); setConfirmAbandon(null); }
+  /** Where an interrupted session stopped, “4/10”. */
+  function pausedStep(slot: "games" | WorkshopKind) {
+    const session = slot === "games" ? paused : workshops[slot];
+    if (!session) return null;
+    const done = session.offset ?? 0;
+    return `${done + session.index + 1}/${done + ("moves" in session ? session.moves.length : session.keys.length)}`;
+  }
   /** Resume / abandon of an interrupted session, the same everywhere; `label` names the session where several can be resumed. */
   function resumeRow(slot: "games" | WorkshopKind, label = L("Reprendre", "Resume"), className = "primary-button") {
     const session = slot === "games" ? paused : workshops[slot];
     if (sessionActive || !session || !leftIn(slot)) return null;
-    const total = "moves" in session ? session.moves.length : session.keys.length;
-    const done = session.offset ?? 0;
     return <div className="training-home-actions">
-      <button type="button" className={className} title={`${L("Reprendre la séance", "Resume the session")} · ${L(`${leftIn(slot)} position(s) restante(s)`, `${leftIn(slot)} position(s) left`)}`} onClick={slot === "games" ? resumeSession : () => resumeWorkshop(slot)}><Play size={16} aria-hidden="true" />{label} · {done + session.index + 1}/{done + total}</button>
+      <button type="button" className={className} title={`${L("Reprendre la séance", "Resume the session")} · ${L(`${leftIn(slot)} position(s) restante(s)`, `${leftIn(slot)} position(s) left`)}`} onClick={slot === "games" ? resumeSession : () => resumeWorkshop(slot)}><Play size={16} aria-hidden="true" />{label} · {pausedStep(slot)}</button>
       <button type="button" className="ghost-button" onClick={() => setConfirmAbandon(slot)}>{t("training.abandon")}</button>
     </div>;
   }
@@ -742,13 +750,16 @@ function TrainingCenter({ active = true, sessionRequest = null, onOpenGame, onBa
     let first: ReactNode;
     let others: ReactNode;
     if (tab === "puzzles") {
-      first = resumeRow("puzzle", L("Reprendre les problèmes", "Resume puzzles"))
-        ?? main(<WorkshopButton primary workshop="puzzles" disabled={!puzzleBank || sessionActive} onStart={() => launch(puzzleMoves(), "puzzle")} />);
-      others = <>
-        <PuzzleRushButton busy={sessionActive} onStart={() => { selectTab("puzzles"); setTimedRun(true); }} />
-        <DailyPuzzleButton daily={dailyPuzzle} busy={sessionActive} onLaunch={(move) => launchBankSession([move], "puzzle", true)} />
-      </>;
-    } else if (tab === "finales") {
+      const step = !sessionActive && leftIn("puzzle") > 0 ? pausedStep("puzzle") : null;
+      return <PlayCards>
+        {step
+          ? <><PuzzleSessionCard paused={step} onStart={() => resumeWorkshop("puzzle")} /><button type="button" className="ghost-button" onClick={() => setConfirmAbandon("puzzle")}>{t("training.abandon")}</button></>
+          : <PuzzleSessionCard disabled={!puzzleBank || sessionActive} onStart={() => launch(puzzleMoves(), "puzzle")} />}
+        <DailyPuzzleCard daily={dailyPuzzle} busy={sessionActive} success={dailySuccess} onPlayed={() => setDailyWon(false)} onLaunch={(move) => launchBankSession([move], "puzzle", true)} />
+        <PuzzleRushCard busy={sessionActive} onStart={() => { selectTab("puzzles"); setTimedRun(true); }} />
+      </PlayCards>;
+    }
+    if (tab === "finales") {
       first = resumeRow("endgame", L("Reprendre les finales", "Resume endgames"))
         ?? main(<WorkshopButton primary workshop="finales" disabled={!endgameBank || sessionActive} onStart={() => launch(endgameMoves(), "endgame")} />);
       others = <WorkshopDayButton kind="endgame" drills={endgameBank} busy={sessionActive}
@@ -785,6 +796,7 @@ function TrainingCenter({ active = true, sessionRequest = null, onOpenGame, onBa
     afterMedals?.start();
   }
   function closeSummary() {
+    if (dailyResult?.solved) setDailyWon(true);
     if (newCup && !dailyResult) setCupSeen(markCupSeen(week, newCup));
     if (newMedals.length > 0 && !dailyResult) setMedalSession(sessionFinished);
     setSessionFinished(null);
@@ -800,6 +812,8 @@ function TrainingCenter({ active = true, sessionRequest = null, onOpenGame, onBa
   // Problem of the day: the summary gives the problem's result (reread from the tracking), not a session's.
   const dailyState = sessionFinished && sessionDaily ? loadDailyState() : null;
   const dailyResult = dailyState ? { solved: dailyStatus(dailyState, loadPuzzleState().log) === "solved" } : undefined;
+  // Its success is played on the card once no window covers it any more.
+  const dailySuccess = dailyResult?.solved ? "waiting" as const : dailyWon ? resting && !recap && !cupAlone && !showMedals ? "playing" as const : "waiting" as const : undefined;
   // Last exercise of the session (the problem of the day is a one-problem session): “Terminer”.
   const lastOfSession = sessionActive && !detour && sessionIndex >= sessionItems.length - 1;
   // During the step-by-step calculation, only the loader is mounted: the first full render happens once the data is ready.

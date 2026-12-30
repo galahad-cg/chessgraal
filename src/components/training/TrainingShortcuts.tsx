@@ -1,5 +1,4 @@
-import { BookOpen, CalendarDays, CircleCheck, Crown, Flame, Puzzle as PuzzleIcon, Star, Timer } from "lucide-react";
-import type { ReviewMove } from "../../lib/types";
+import { BookOpen, CalendarDays, CircleCheck, Crown, Flame, Puzzle as PuzzleIcon, Star } from "lucide-react";
 import { L } from "../../lib/hints/core";
 import { DRILL_ROUNDS, favoritesToReview } from "../../lib/drill";
 import { ENDGAME_SESSION_SIZE, loadEndgameState, type EndgameDrill } from "../../lib/endgames";
@@ -12,7 +11,6 @@ import { trapText } from "../../lib/trapsEn";
 import { loadFavorites } from "../../lib/favorites";
 import { endgameCandidates, openingCandidates, trapCandidates, workshopOfDay, type DayKind } from "../../lib/workshopOfDay";
 import type { AtelierId } from "./trainingTabs";
-import type { useDailyPuzzle } from "./useDailyPuzzle";
 
 /** Launch buttons of the workshops: in the hub of a large screen, in each workshop's panel on a phone, and in the first steps. */
 
@@ -43,13 +41,6 @@ function DayButton({ label, detail, solved, disabled, onStart }: { label: string
   return <button type="button" className="secondary-button" title={`${label} · ${detail}`} disabled={disabled} onClick={onStart}><Icon size={16} aria-hidden="true" />{label}</button>;
 }
 
-/** Problem of the day. */
-export function DailyPuzzleButton({ daily, busy, onLaunch }: { daily: ReturnType<typeof useDailyPuzzle>; busy: boolean; onLaunch: (move: ReviewMove) => void }) {
-  const detail = (daily.status === "solved" ? L("réussi aujourd’hui", "solved today") : daily.status === "failed" ? L("raté aujourd’hui, il reviendra en révision", "missed today, it will come back for review") : daily.rating ? L(`niveau ${daily.rating}`, `level ${daily.rating}`) : "…")
-    + (daily.streak > 0 ? ` · ${L(`série de ${daily.streak} jour${daily.streak > 1 ? "s" : ""}`, `${daily.streak}-day streak`)}` : "");
-  return <DayButton label={L("Problème du jour", "Daily puzzle")} detail={detail} solved={daily.status === "solved"} disabled={!daily.move || busy} onStart={() => daily.move && onLaunch(daily.move)} />;
-}
-
 export const dayLabel = (kind: DayKind) => kind === "opening" ? L("Ouverture du jour", "Opening of the day") : kind === "trap" ? L("Piège du jour", "Trap of the day") : L("Finale du jour", "Endgame of the day");
 const dayState = (kind: DayKind, status: DailyStatus) => status === "todo" ? ""
   : ` · ${status === "failed" ? L("à revoir", "to review") : kind === "trap" ? L("réussi aujourd’hui", "done today") : L("réussie aujourd’hui", "done today")}`;
@@ -61,14 +52,6 @@ export function WorkshopDayButton({ kind, drills = null, busy, onStart }: { kind
   const trap = kind === "trap" ? TRAPS.find(({ id }) => id === pick?.id) : undefined;
   const name = !pick ? "…" : kind === "opening" ? openingName(pick.id) : trap ? trapText(trap).name : drills?.find(({ id }) => id === pick.id)?.title ?? "…";
   return <DayButton label={dayLabel(kind)} detail={name + (pick ? dayState(kind, pick.status) : "")} solved={pick?.status === "solved"} disabled={!pick || busy} onStart={() => pick && onStart(pick.id)} />;
-}
-
-/** Time trial (puzzle rush). */
-export function PuzzleRushButton({ busy, onStart }: { busy: boolean; onStart: () => void }) {
-  return <button type="button" className="secondary-button" title={L("Contre la montre : 3 minutes, difficulté croissante, 3 erreurs permises", "Puzzle rush: 3 minutes, rising difficulty, 3 mistakes allowed")} aria-label={L("Contre la montre", "Puzzle rush")} disabled={busy}
-    onClick={onStart}>
-    <Timer size={16} aria-hidden="true" />{L("Contre la montre", "Puzzle rush")}
-  </button>;
 }
 
 /** “My favourites”: a series on the favourite openings and traps, offered only when there are favourites. */

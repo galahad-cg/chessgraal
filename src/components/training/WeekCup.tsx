@@ -82,6 +82,8 @@ const CUT = (() => {
 const SPARKS = ["M7 9Q7 14 12 14Q7 14 7 19Q7 14 2 14Q7 14 7 9Z", "M74 12Q74 16 78 16Q74 16 74 20Q74 16 70 16Q74 16 74 12Z", "M70 57.5Q70 62 74.5 62Q70 62 70 66.5Q70 62 65.5 62Q70 62 70 57.5Z", "M11 56.5Q11 60 14.5 60Q11 60 11 63.5Q11 60 7.5 60Q11 60 11 56.5Z"];
 /** The opening: the far wall catches the light under the rim, then the inside darkens towards the bottom. */
 const OPENING = { cx: 40, cy: 21.4, rx: 20.4, ry: 3.5 };
+/** The question mark on the shadow of a cup still to win. */
+const MYSTERY = "M34.4 33.4C34.4 26 45.6 26 45.6 33C45.6 37.4 40 37.4 40 42.2M40 47.6V47.7";
 /** Where the stone sits, the same on the two cups that have one. */
 const SETTING = { x: 40, y: 60, size: 2.4 };
 const STEPS_LINES = <path className="cup-engraving" d={RIM_LINE + "M27 69.5H53M21.5 74H58.5"} />;
@@ -155,8 +157,8 @@ function Candies({ monday }: { monday: Date }) {
 /** All that is above the front lip of the bowl, which hides the bottom of the sweets. */
 const ABOVE_LIP = "M-20 -120H100V21.6H60A20 3.2 0 0 1 20 21.6H-20Z";
 
-/** A week's cup: in its material once won, its outline before, or its bare silhouette with `shadow`. `engraved` adds what is unreadable on a small one: the piece, or the sweets in the plastic bowl, in the colours of the week of `monday` (this week by default). Decorative: the text next to it says the same. */
-export default function WeekCup({ cup, won, shadow = false, engraved = false, monday }: { cup: MedalId; won: boolean; shadow?: boolean; engraved?: boolean; monday?: Date }) {
+/** A week's cup: in its material once won, its bare shadow before. `engraved` adds what is unreadable on a small one: a question mark on the shadow, the piece, or the sweets in the plastic bowl, in the colours of the week of `monday` (this week by default). Decorative: the text next to it says the same. */
+export default function WeekCup({ cup, won, engraved = false, monday }: { cup: MedalId; won: boolean; engraved?: boolean; monday?: Date }) {
   const clip = useId();
   const { light, piece, body, drop, handles, front } = CUPS[cup];
   return <svg className="week-cup" data-metal={won ? cup : "none"} data-engraved={engraved || undefined} viewBox="0 0 80 82" fill="none" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -182,14 +184,10 @@ export default function WeekCup({ cup, won, shadow = false, engraved = false, mo
       </>}
       {/* The board's proportions; the pawn, shorter, is raised to the middle of the bowl. */}
       {engraved && piece && <path className="metal-dark" d={PIECE_OUTLINES[piece]} transform={`translate(30.4 ${piece === "P" ? 29.8 : 30.85}) scale(.6) ${pieceTransform(piece)}`} />}
-    </> : shadow ? <g className="cup-shadow">
+    </> : <><g className="cup-shadow">
       {handles && <path className="cup-shadow-handle" d={handles.d} strokeWidth={handles.width + 3} />}
       <path d={body} />
       <ellipse cx="40" cy="21" rx="24" ry="5" />
-    </g> : <>
-      {handles && <path className="metal-empty cup-handle-empty" d={handles.d} />}
-      <path className="metal-empty" d={body} />
-      <ellipse className="metal-empty" cx="40" cy="21" rx="24" ry="5" />
-    </>}</g>
+    </g>{engraved && <path className="cup-mystery" d={MYSTERY} />}</>}</g>
   </svg>;
 }

@@ -61,7 +61,8 @@ The three boards (Review, Position, Exercise) must stay identical visually and f
 | Search field (magnifier + cross) | `SearchField` (`components/`): Games and Openings; the caller only passes a placement class |
 | Drop-down list | `SelectField` (`components/`): a real `<select>` in the `SearchField` style (Games, Settings, Line, depth); never a bare `<select>` |
 | Drop-down menu (⋯) | `PopupMenu` (`components/`): rows take `popup-menu-item`; Games and Position |
-| Weekly cup (plastic to diamond, one drawing each, outline before it is won) | `WeekCup` (`training/`), steps and past weeks in `lib/weekCups` |
+| Weekly cup (plastic to diamond, one drawing each, a shadow before it is won) | `WeekCup` (`training/`), steps and past weeks in `lib/weekCups` |
+| Picture card that starts something (session, daily puzzle, puzzle rush) | `PlayCard` in `PlayCards` (`training/TrainingCards`): entry points only, states to do, solved, missed and paused; the week and the past weeks (`WeekCard`) share its frame |
 | Medal (plastic to diamond) | `Medal` (`training/`), same materials as `WeekCup` (`data-metal`); `ThemeMedal` for a tactical theme (Elo, `lib/themeRatings`), `MasteryHeading` on top of Traps, Openings and Endgames (`lib/mastery`) |
 | Round close cross | `CloseButton` (`components/`): Settings, exercise, session summary |
 | Window, menu or on-screen “Back” step | `useBackToClose` (`hooks/`): the phone's back closes it (or goes up that step) before leaving the screen |
