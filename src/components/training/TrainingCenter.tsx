@@ -20,8 +20,7 @@ import type { LibraryGame } from "../../lib/library";
 import { TrainingSkeleton } from "../TrainingSkeleton";
 import ConfirmDialog from "../ConfirmDialog";
 import TrainingProgressPanel from "./TrainingProgressPanel";
-import { DailyPuzzleCard, dayLabel, FavoritesCard, MistakesCard, PhaseCard, PlayCards, PuzzleRushCard, RepertoireCard, SessionCard, ThemeDayCard, WorkshopDayCard } from "./TrainingCards";
-import { FavoritesButton, WorkshopButton } from "./TrainingShortcuts";
+import { DailyPuzzleCard, dayLabel, FavoritesCard, MistakesCard, PhaseCard, PlayCards, PuzzleRushCard, RepertoireCard, SessionCard, ThemeDayCard, WorkshopCard, WorkshopDayCard } from "./TrainingCards";
 import type { AutoStart } from "./MyTraining";
 import { exerciseContextFor } from "./exerciseContext";
 import ThemeExercises from "./ThemeExercises";
@@ -692,11 +691,11 @@ function TrainingCenter({ active = true, sessionRequest = null, onOpenGame, onBa
       </div>
       {/* The workshops need no game: offered right away so the tab is never a dead end. */}
       <p className="training-empty-note">{toAnalyze.length ? L("Sans attendre, ces ateliers se passent de tes parties :", "No need to wait, these workshops do without your games:") : L("Pas de partie ? Ces ateliers n’en ont pas besoin :", "No game? These workshops do not need one:")}</p>
-      <div className="training-empty-actions training-empty-workshops">
-        <WorkshopButton workshop="puzzles" onStart={() => { void loadPuzzles().then((bank) => { const moves = puzzleMoves(bank); if (moves.length) launchBankSession(moves, "puzzle"); }).catch(() => {}); }} />
-        <WorkshopButton workshop="traps" onStart={() => startLearning("traps", "traps")} />
-        <FavoritesButton onStart={startFavorites} />
-      </div>
+      <PlayCards>
+        <WorkshopCard workshop="puzzles" onStart={() => { void loadPuzzles().then((bank) => { const moves = puzzleMoves(bank); if (moves.length) launchBankSession(moves, "puzzle"); }).catch(() => {}); }} />
+        <WorkshopCard workshop="traps" onStart={() => startLearning("traps", "traps")} />
+        <FavoritesCard onStart={startFavorites} />
+      </PlayCards>
     </>;
   }
   function abandonPaused() { if (confirmAbandon) abandonSession(confirmAbandon); setConfirmAbandon(null); }

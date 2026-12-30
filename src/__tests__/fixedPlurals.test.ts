@@ -67,8 +67,6 @@ const NEVER_ONE: Record<string, string> = {
     "src/components/training/TrainingCards.tsx ${TIMED_DURATION_MS / 60_000} minutes",
     "src/components/training/TrainingCards.tsx ${TIMED_MAX_ERRORS} erreurs",
     "src/components/training/TrainingCards.tsx ${TIMED_MAX_ERRORS} mistakes",
-    "src/components/training/TrainingShortcuts.tsx ${DRILL_ROUNDS} exercices",
-    "src/components/training/TrainingShortcuts.tsx ${DRILL_ROUNDS} exercises",
     "src/lib/diagnostic.ts ${MIN_GAMES_FOR_DIAGNOSIS} parties",
     "src/lib/diagnostic.ts ${MIN_GAMES_FOR_DIAGNOSIS} analysed games",
   ]),

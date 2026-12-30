@@ -128,6 +128,12 @@ export function SessionCard({ workshop, paused, disabled, onStart, onAbandon }: 
     action={paused ? L("Reprendre", "Resume") : L("Commencer", "Start")} />;
 }
 
+/** The same session offered beside a more important step (the import of a first game): a small card with the drawing of the workshop, no launch button of its own. */
+export function WorkshopCard({ workshop, onStart }: { workshop: "puzzles" | "traps"; onStart: () => void }) {
+  const { title, details } = SESSIONS[workshop];
+  return <PlayCard title={title()} details={details()} picture={<ObjectPicture id={workshop === "puzzles" ? "puzzle" : "trap"} />} onStart={onStart} />;
+}
+
 const MISTAKE_PIECES = ["bP", "bR", "wB"];
 
 /** Session on the mistakes of the player's own games, or the paused one under its own name. */

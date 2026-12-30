@@ -280,7 +280,7 @@ body.arrow-dragging [data-piece][style*="grabbing"] { opacity: 0 !important; }
 .player-prompt-chips button { max-width:100%; overflow-wrap:anywhere; }
 .training-empty-actions { display:flex; flex-wrap:wrap; justify-content:center; gap:8px; margin-top:14px; }
 .training-empty-note { margin:16px 0 0; color:color-mix(in srgb, var(--c-text) 75%, var(--c-mut)); font-size: var(--fs-m); line-height:1.5; text-align:center; }
-.training-empty-note + .training-empty-actions { margin-top:10px; }
+.training-empty-note + .play-cards { margin-top:12px; }
 .training-board-empty p.training-empty-note { margin:22px 0 0; }
 .training-queue { display:grid; gap:8px; margin-top:16px; }
 .training-queue-item { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:12px; background:var(--app-surface-2); border:1px solid var(--app-border); border-radius:var(--app-radius-md); }
@@ -1422,23 +1422,23 @@ span.theme-picture { flex:none; align-self:stretch; display:grid; place-items:ce
   .play-card.has-second .play-card-piece:is(:nth-of-type(2), :nth-of-type(3)) { display: none; }
   .play-card-second { padding-inline: 10px; }
 }
-/* Three cards under the main one: on one row, or the last one as a strip under the first two. */
+/* Three cards beside the main one, if any: on one row, or the last one as a strip under the first two. */
 @container (min-width: 500px) {
-  .play-cards-grid:has(> :nth-child(4)) { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  .play-cards-grid:has(> :nth-child(4)) > .play-card:not(.is-main) .play-card-text { padding-inline: 12px; }
-  .play-cards-grid:has(> :nth-child(4)) > .play-card:not(.is-main) .play-card-title { font-size: 17px; }
+  .play-cards-grid:has(> .play-card:not(.is-main) ~ .play-card ~ .play-card) { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .play-cards-grid:has(> .play-card:not(.is-main) ~ .play-card ~ .play-card) > .play-card:not(.is-main) .play-card-text { padding-inline: 12px; }
+  .play-cards-grid:has(> .play-card:not(.is-main) ~ .play-card ~ .play-card) > .play-card:not(.is-main) .play-card-title { font-size: 17px; }
   /* A third of the width: one fact per line, or a dot is left alone at the start of one. */
-  .play-cards-grid:has(> :nth-child(4)) > .play-card:not(.is-main) .play-card-details > span { flex-basis: 100%; }
-  .play-cards-grid:has(> :nth-child(4)) > .play-card:not(.is-main) .play-card-details > span + span::before { content: none; }
+  .play-cards-grid:has(> .play-card:not(.is-main) ~ .play-card ~ .play-card) > .play-card:not(.is-main) .play-card-details > span { flex-basis: 100%; }
+  .play-cards-grid:has(> .play-card:not(.is-main) ~ .play-card ~ .play-card) > .play-card:not(.is-main) .play-card-details > span + span::before { content: none; }
 }
 @container (min-width: 600px) {
   .play-cards-grid > .play-card.is-main .play-card-art { flex-basis: 258px; }
 }
 @container (max-width: 499.98px) {
-  :where(.play-cards-grid) > .play-card:nth-child(4) { --seal: 40px; grid-column: 1 / -1; flex-direction: row; align-items: center; min-height: 60px; }
-  :where(.play-cards-grid) > .play-card:nth-child(4) .play-card-art { flex: 0 0 30%; align-self: stretch; aspect-ratio: auto; max-height: none; }
-  :where(.play-cards-grid) > .play-card:nth-child(4) .play-card-text { flex: 1; min-width: 0; }
-  :where(.play-cards-grid) > .play-card:nth-child(4) .play-card-action.is-round { width: 40px; height: 40px; }
+  :where(.play-cards-grid > .play-card:not(.is-main) ~ .play-card) ~ .play-card:not(.is-main) { --seal: 40px; grid-column: 1 / -1; flex-direction: row; align-items: center; min-height: 60px; }
+  :where(.play-cards-grid > .play-card:not(.is-main) ~ .play-card) ~ .play-card:not(.is-main) .play-card-art { flex: 0 0 30%; align-self: stretch; aspect-ratio: auto; max-height: none; }
+  :where(.play-cards-grid > .play-card:not(.is-main) ~ .play-card) ~ .play-card:not(.is-main) .play-card-text { flex: 1; min-width: 0; }
+  :where(.play-cards-grid > .play-card:not(.is-main) ~ .play-card) ~ .play-card:not(.is-main) .play-card-action.is-round { width: 40px; height: 40px; }
 }
 /* Low screen: one card per line, its picture on the left. */
 @media (--short-landscape) {
