@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState, type AnimationEvent, type CSSProperties, type ReactNode } from "react";
 import { Check, Play, RotateCcw } from "lucide-react";
+import { useI18n } from "../../hooks/useI18n";
 import { useSettings } from "../../hooks/useSettings";
 import { boardPiecesForTheme } from "../../lib/boardPieces";
 import { cardPosition } from "../../lib/cardPosition";
@@ -38,11 +39,25 @@ type CardProps = {
   onPlayed?: () => void;
   disabled?: boolean;
   onStart: () => void;
+  /** Second choice of the main card, a quiet button beside the launch one. */
+  second?: { label: string; name: string; onClick: () => void };
 };
 
-export function PlayCard({ title, details, picture, action, state, playing, onPlayed, disabled, onStart }: CardProps) {
+export function PlayCard({ title, details, picture, action, state, playing, onPlayed, disabled, onStart, second }: CardProps) {
   // The glint is the last step of the success.
   const ended = (event: AnimationEvent) => { if (event.animationName === "play-card-glint") onPlayed?.(); };
+  // Two buttons cannot nest: the card is then a plain box, and its launch button reaches over all of it.
+  if (second) return <div className="play-card is-main has-second">
+    <span className="play-card-art" aria-hidden="true"><span className="play-card-picture">{picture}</span></span>
+    <div className="play-card-text">
+      <span className="play-card-title">{title}</span>
+      <span className="play-card-details">{details}</span>
+      <div className="play-card-actions">
+        <button type="button" className="play-card-action" aria-label={`${action} · ${title}`} onClick={onStart}><Play size={13} fill="currentColor" aria-hidden="true" />{action}</button>
+        <button type="button" className="play-card-second" aria-label={second.name} onClick={second.onClick}>{second.label}</button>
+      </div>
+    </div>
+  </div>;
   return <button type="button" className={`play-card${action ? " is-main" : ""}`} data-state={state} data-playing={playing || undefined} disabled={disabled} onClick={onStart} onAnimationEnd={ended}>
     <span className="play-card-art" aria-hidden="true">
       <span className="play-card-picture">{picture}{playing && <span className="play-card-glint" />}</span>
@@ -109,10 +124,12 @@ const SESSIONS: Record<AtelierId, { title: () => string; details: () => string; 
   finales: { title: () => L("Finales", "Endgames"), details: () => L(`${ENDGAME_SESSION_SIZE} exercices, finales fondamentales`, `${ENDGAME_SESSION_SIZE} exercises, fundamental endgames`), pieces: ["wP", "bK", "wK"] },
 };
 
-/** Random session of a workshop, or the paused one (`paused`: “4/10”). */
-export function SessionCard({ workshop, paused, disabled, onStart }: { workshop: AtelierId; paused?: string; disabled?: boolean; onStart: () => void }) {
+/** Random session of a workshop, or the paused one (`paused`: “4/10”), which can be abandoned. */
+export function SessionCard({ workshop, paused, disabled, onStart, onAbandon }: { workshop: AtelierId; paused?: string; disabled?: boolean; onStart: () => void; onAbandon?: () => void }) {
+  const { t } = useI18n();
   const { title, details, pieces } = SESSIONS[workshop];
   return <PlayCard title={title()} picture={<PiecesPicture show={pieces} />} disabled={disabled} onStart={onStart}
+    second={onAbandon && { label: t("training.abandonConfirm"), name: t("training.abandon"), onClick: onAbandon }}
     details={paused ? `${L("Séance en pause", "Paused session")} · ${paused}` : details()}
     action={paused ? L("Reprendre", "Resume") : L("Commencer", "Start")} />;
 }

@@ -751,7 +751,7 @@ function TrainingCenter({ active = true, sessionRequest = null, onOpenGame, onBa
     const sessionCard = (slot: WorkshopKind, workshop: AtelierId, ready: boolean, onStart: () => void) => {
       const step = !sessionActive && leftIn(slot) > 0 ? pausedStep(slot) : null;
       return step
-        ? <><SessionCard workshop={workshop} paused={step} onStart={() => resumeWorkshop(slot)} /><button type="button" className="ghost-button" onClick={() => setConfirmAbandon(slot)}>{t("training.abandon")}</button></>
+        ? <SessionCard workshop={workshop} paused={step} onStart={() => resumeWorkshop(slot)} onAbandon={() => setConfirmAbandon(slot)} />
         : <SessionCard workshop={workshop} disabled={!ready || sessionActive} onStart={onStart} />;
     };
     const dayCard = (kind: DayKind, onStart: (id: string) => void) => <WorkshopDayCard kind={kind} drills={endgameBank} busy={sessionActive} success={dayPlayed === kind ? cardSuccess : undefined}

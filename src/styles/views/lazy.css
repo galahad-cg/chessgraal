@@ -1280,7 +1280,6 @@ body.arrow-dragging [data-piece][style*="grabbing"] { opacity: 0 !important; }
 /* Cards that open a session (TrainingCards): picture on top, title and facts under it; the main one lies across the row. Sizes follow the container, a narrow panel gets the compact ones. */
 .play-cards { container-type: inline-size; width: 100%; max-width: 560px; margin-inline: auto; }
 .play-cards-grid { --seal: 64px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
-.play-cards-grid > .ghost-button { grid-column: 1 / -1; justify-self: center; margin-block: -4px; }
 .play-card { position: relative; display: flex; flex-direction: column; min-width: 0; padding: 0; overflow: hidden; border: 1px solid var(--c-line2); border-radius: 14px; background: var(--c-surf2); color: var(--c-text); box-shadow: var(--shadow-card); text-align: left; cursor: pointer; transition: transform var(--dur-base) var(--ease-out), border-color var(--dur-base); }
 .play-card :is(span, svg) { pointer-events: none; }
 .play-card-art { position: relative; display: block; overflow: hidden; aspect-ratio: 8 / 5; }
@@ -1301,6 +1300,14 @@ body.arrow-dragging [data-piece][style*="grabbing"] { opacity: 0 !important; }
 .play-card.is-main .play-card-picture { background: none; mask: linear-gradient(90deg, transparent, #000 22%); }
 .play-card-action { display: inline-flex; align-items: center; gap: 6px; margin-top: 11px; padding: 7px 14px; border-radius: 999px; background: var(--c-acc); color: var(--c-on-acc); font-size: var(--fs-sm); font-weight: 700; }
 .play-card-action.is-round { display: none; }
+/* Main card with a second choice: a box, whose launch button is stretched over it (hence nothing positioned between them, and no scale on that button). */
+.play-card.has-second .play-card-text { position: static; }
+.play-card-actions { display: flex; flex-wrap: wrap; gap: 8px 2px; margin-top: 11px; }
+.play-card-actions > button { margin: 0; border: 0; font-family: inherit; line-height: inherit; cursor: pointer; }
+.play-card-actions .play-card-action::after { content: ""; position: absolute; z-index: 1; inset: 0; }
+.play-card-second { position: relative; z-index: 2; padding: 7px 14px; border-radius: 999px; background: none; color: var(--c-text2); font-size: var(--fs-sm); font-weight: 600; transition: background-color var(--dur-base), color var(--dur-base); }
+.play-card-second::after { content: ""; position: absolute; inset: -7px 0; }
+.play-card-actions > button:focus-visible { outline: 2px solid var(--c-acc); outline-offset: 2px; }
 /* Pieces standing on a board. */
 .play-card-floor { position: absolute; inset: auto -30% -14px; height: 120px; background: conic-gradient(var(--board-dark) 25%, var(--board-light) 0 50%, var(--board-dark) 0 75%, var(--board-light) 0) 50% 0 / 64px 64px; opacity: .8; transform: perspective(230px) rotateX(58deg); transform-origin: 50% 100%; mask: linear-gradient(transparent, #000 60%); }
 .play-card-piece { --size: 78px; position: absolute; bottom: 10px; left: 8%; width: var(--size); height: var(--size); filter: drop-shadow(0 7px 5px rgb(0 0 0 / .38)); }
@@ -1344,22 +1351,23 @@ body.arrow-dragging [data-piece][style*="grabbing"] { opacity: 0 !important; }
 @keyframes play-card-appear { from { opacity: 0; } }
 @keyframes play-card-land { from { opacity: 0; transform: scale(2.1) rotate(-22deg); } }
 @keyframes play-card-glint { to { transform: translateX(110%); } }
-.play-card:active:not(:disabled) { transform: scale(.98); }
-.play-card:active:not(:disabled) .play-card-action { transform: scale(.92); }
+.play-card:active:not(:disabled, :has(.play-card-second:active)) { transform: scale(.98); }
+.play-card:active:not(:disabled, .has-second) .play-card-action { transform: scale(.92); }
 /* With a mouse, every card answers the same way: its launch button, quiet at rest, switches on, and the picture comes barely closer inside its frame. The card itself never moves. */
 @media (hover: hover) {
   .play-card:not(.is-main) .play-card-text { padding-right: 66px; }
   .play-card-action { background: color-mix(in srgb, var(--c-acc) 16%, transparent); color: var(--c-strong); box-shadow: inset 0 0 0 1.5px var(--c-acc-line); transition: background-color var(--dur-base), color var(--dur-base), box-shadow var(--dur-base), transform var(--dur-fast) var(--ease-out); }
   .play-card-action.is-round { position: absolute; top: calc(50% - 20px); right: 14px; display: grid; place-items: center; width: 40px; height: 40px; margin: 0; padding: 0; }
   .play-card-action.is-round svg { margin-left: 2px; }
-  .play-card:is(:hover, :focus-visible):not(:disabled) { border-color: var(--c-acc); }
-  .play-card:is(:hover, :focus-visible):not(:disabled) .play-card-action { background: var(--c-acc); color: var(--c-on-acc); box-shadow: inset 0 0 0 1.5px var(--c-acc), 0 0 0 5px color-mix(in srgb, var(--c-acc) 30%, transparent); }
+  .play-card:is(:hover, :focus-visible):not(:disabled, :has(.play-card-second:hover)) { border-color: var(--c-acc); }
+  .play-card:is(:hover, :focus-visible):not(:disabled, :has(.play-card-second:hover)) .play-card-action { background: var(--c-acc); color: var(--c-on-acc); box-shadow: inset 0 0 0 1.5px var(--c-acc), 0 0 0 5px color-mix(in srgb, var(--c-acc) 30%, transparent); }
+  .play-card-second:hover { background: color-mix(in srgb, var(--c-strong) 12%, transparent); color: var(--c-strong); }
 }
 /* The picture is drawn at twice its size and shown at half: a plain scale stretches a bitmap, which blurs the pieces and makes them jump by a pixel when it ends. */
 @media (hover: hover) and (prefers-reduced-motion: no-preference) {
   @supports (zoom: 2) {
     .play-card-picture { zoom: 2; width: 200%; height: 200%; transform: scale(.5); transform-origin: 0 0; will-change: transform; transition: transform var(--dur-slow) var(--ease-out); }
-    .play-card:is(:hover, :focus-visible):not(:disabled) .play-card-picture { transform: translate(-.75%, -.75%) scale(.515); }
+    .play-card:is(:hover, :focus-visible):not(:disabled, :has(.play-card-second:hover)) .play-card-picture { transform: translate(-.75%, -.75%) scale(.515); }
   }
 }
 @container (max-width: 439.98px) {
@@ -1376,6 +1384,10 @@ body.arrow-dragging [data-piece][style*="grabbing"] { opacity: 0 !important; }
   .play-card-piece { --size: 46px; left: 3%; }
   .play-card-piece:nth-of-type(3) { right: 3%; left: auto; }
   .play-card-piece:nth-of-type(4) { --size: 64px; }
+  /* Two buttons in the text: the large piece alone leaves them the room. */
+  .play-card.has-second .play-card-art { flex-basis: 27%; }
+  .play-card.has-second .play-card-piece:is(:nth-of-type(2), :nth-of-type(3)) { display: none; }
+  .play-card-second { padding-inline: 10px; }
 }
 /* Low screen: one card per line, its picture on the left. */
 @media (--short-landscape) {
@@ -1390,6 +1402,8 @@ body.arrow-dragging [data-piece][style*="grabbing"] { opacity: 0 !important; }
   /* Too narrow for the three pieces: the knight alone. */
   @container (max-width: 299.98px) {
     .play-card.is-main .play-card-art { flex-basis: 34%; }
+    .play-card.has-second .play-card-art { flex-basis: 23%; }
+    .play-card-second { padding-inline: 8px; }
     .play-card-piece:is(:nth-of-type(2), :nth-of-type(3)) { display: none; }
   }
 }
