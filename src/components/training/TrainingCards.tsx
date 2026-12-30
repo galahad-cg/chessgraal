@@ -248,18 +248,11 @@ export function WorkshopDayCard({ kind, drills = null, busy, success, onPlayed, 
     disabled={!pick || busy} onStart={() => pick && onStart(pick.id, solved)} />;
 }
 
-function StarPicture() {
-  return <svg className="play-card-clock" viewBox="0 0 120 120">
-    <path className="is-rim" d="M60 8 75.9 42.200 113.300 46.700 85.700 72.300 92.900 109.300 60 91 27.100 109.300 34.300 72.300 6.700 46.700 44.100 42.200Z" strokeLinejoin="round" />
-    <path className="is-star" d="M60 26 70.500 48.600 95.200 51.600 77 68.500 81.700 92.900 60 80.800 38.300 92.900 43 68.500 24.800 51.600 49.500 48.600Z" />
-  </svg>;
-}
-
 /** “My favourites”: a series on the favourite openings and traps, offered only when there are favourites. */
 export function FavoritesCard({ onStart }: { onStart: () => void }) {
   const favorites = loadFavorites();
   if (favorites.openings.length + favorites.traps.length === 0) return null;
   const due = favoritesToReview(favorites, loadOpeningStudy(), loadTrapProgress(), Date.now());
-  return <PlayCard title={L("Mes favoris", "My favourites")} picture={<StarPicture />} onStart={onStart}
+  return <PlayCard title={L("Mes favoris", "My favourites")} picture={<ObjectPicture id="favorites" />} onStart={onStart}
     details={<><span>{L(`${DRILL_ROUNDS} exercices`, `${DRILL_ROUNDS} exercises`)}</span>{" "}<span>{due ? L(`${due} à revoir`, `${due} to review`) : L("tout est appris", "all learned")}</span></>} />;
 }

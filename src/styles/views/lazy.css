@@ -1369,7 +1369,6 @@ span.theme-picture { flex:none; align-self:stretch; display:grid; place-items:ce
 .play-card-clock .is-rim { fill: var(--pc-b-rim); stroke-width: 2; }
 .play-card-clock .is-line { fill: none; stroke: var(--pc-b-rim); stroke-linecap: round; }
 .play-card-clock .is-time { fill: var(--c-acc); opacity: .55; }
-.play-card-clock .is-star { fill: var(--c-acc); }
 .play-card-clock .is-hand { fill: none; stroke: var(--pc-w-fill); stroke-width: 4.5; stroke-linecap: round; transform: rotate(38deg); transform-origin: 60px 66px; }
 .play-card-clock .is-hub { fill: var(--pc-w-fill); }
 /* An object alone, without the calendar page: not an exercise of the day. */

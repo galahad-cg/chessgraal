@@ -6,7 +6,7 @@ import type { GamePhase } from "../../lib/phases";
 import type { TacticThemeId } from "../../lib/tacticThemes";
 import type { DayKind } from "../../lib/workshopOfDay";
 
-export type DrawingId = "puzzle" | "repertoire" | "advantage" | DayKind | GamePhase | TacticThemeId;
+export type DrawingId = "puzzle" | "repertoire" | "favorites" | "advantage" | DayKind | GamePhase | TacticThemeId;
 
 type Tone = "accent" | "deep" | "page";
 
@@ -75,6 +75,12 @@ export const DRAWINGS: Record<DrawingId, ReactNode> = {
     <path className="is-deep" d="M62 78H76V106L69 99L62 106Z" /><path className="is-shade" d="M62 78H76V84H62Z" />
     <g transform="translate(4 0)"><Piece kind="P" tone="page" y={41} size={1.75} /></g>
   </g>,
+  // The star of the favourites button, cut in facets.
+  favorites: <>
+    <path className="is-page" d="M50 -1L65.9 31.2L101.4 36.3L75.7 61.3L81.7 96.7L50 80L18.3 96.7L24.3 61.3L-1.4 36.3L34.1 31.2Z" /><path className="is-accent" d="M50 13.5L61.5 37.2L87.6 40.8L68.5 59L73.2 85L50 72.5L26.8 85L31.5 59L12.4 40.8L38.5 37.2Z" />
+    <path className="is-deep is-flat" d="M50 53L50 13.5L61.5 37.2ZM50 53L87.6 40.8L68.5 59ZM50 53L73.2 85L50 72.5ZM50 53L26.8 85L31.5 59ZM50 53L12.4 40.8L38.5 37.2Z" /><path className="is-outline" d="M50 13.5L61.5 37.2L87.6 40.8L68.5 59L73.2 85L50 72.5L26.8 85L31.5 59L12.4 40.8L38.5 37.2Z" />
+    <path className="is-glint" d="M46 30L42 41.5" />
+  </>,
   trap: <g transform="translate(15 13) scale(.86)">
     <path className="is-fine" d="M-26 95H108" />
     <path className="is-deep" d="M3.1 30H12.1L7.1 95H-1.9Z" /><Bar d="M4 62C-2 80 -12 90 -27 91" tone="accent" width={3} /><Bar d="M2 62H10" tone="accent" width={4} />
