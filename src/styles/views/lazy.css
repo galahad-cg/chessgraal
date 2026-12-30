@@ -1283,8 +1283,8 @@ body.arrow-dragging [data-piece][style*="grabbing"] { opacity: 0 !important; }
 .play-cards-grid > .ghost-button { grid-column: 1 / -1; justify-self: center; margin-block: -4px; }
 .play-card { position: relative; display: flex; flex-direction: column; min-width: 0; padding: 0; overflow: hidden; border: 1px solid var(--c-line2); border-radius: 14px; background: var(--c-surf2); color: var(--c-text); box-shadow: var(--shadow-card); text-align: left; cursor: pointer; transition: transform var(--dur-base) var(--ease-out), border-color var(--dur-base); }
 .play-card :is(span, svg) { pointer-events: none; }
-.play-card-art { position: relative; display: block; overflow: hidden; }
-.play-card-picture { position: relative; display: block; overflow: hidden; aspect-ratio: 8 / 5; background: radial-gradient(90% 90% at 50% 18%, color-mix(in srgb, var(--c-acc) 38%, var(--c-surf3)), var(--c-surf3) 60%, var(--c-surf) 100%); transition: transform var(--dur-slow) var(--ease-out); }
+.play-card-art { position: relative; display: block; overflow: hidden; aspect-ratio: 8 / 5; }
+.play-card-picture { position: absolute; top: 0; left: 0; display: block; width: 100%; height: 100%; overflow: hidden; background: radial-gradient(90% 90% at 50% 18%, color-mix(in srgb, var(--c-acc) 38%, var(--c-surf3)), var(--c-surf3) 60%, var(--c-surf) 100%); }
 .play-card-text { position: relative; display: block; padding: 11px 14px 13px; }
 .play-card-title { display: block; color: var(--c-strong); font: 600 18px/1.2 var(--font-display); }
 .play-card-details { display: flex; flex-wrap: wrap; column-gap: 5px; margin-top: 4px; color: var(--c-text2); font-size: var(--fs-sm); line-height: 1.45; }
@@ -1297,8 +1297,8 @@ body.arrow-dragging [data-piece][style*="grabbing"] { opacity: 0 !important; }
 .play-card.is-main { grid-column: 1 / -1; flex-direction: row-reverse; align-items: center; min-height: 116px; border-color: var(--c-acc-line); background: linear-gradient(100deg, var(--c-acc-soft) 30%, color-mix(in srgb, var(--c-acc) 34%, var(--c-acc-soft))); }
 .play-card.is-main .play-card-text { flex: 1; min-width: 0; padding: 16px 0 16px 20px; }
 .play-card.is-main .play-card-title { font-size: 24px; }
-.play-card.is-main .play-card-art { flex: 0 0 46%; align-self: stretch; }
-.play-card.is-main .play-card-picture { height: 100%; aspect-ratio: auto; background: none; mask: linear-gradient(90deg, transparent, #000 22%); }
+.play-card.is-main .play-card-art { flex: 0 0 46%; align-self: stretch; aspect-ratio: auto; }
+.play-card.is-main .play-card-picture { background: none; mask: linear-gradient(90deg, transparent, #000 22%); }
 .play-card-action { display: inline-flex; align-items: center; gap: 6px; margin-top: 11px; padding: 7px 14px; border-radius: 999px; background: var(--c-acc); color: var(--c-on-acc); font-size: var(--fs-sm); font-weight: 700; }
 .play-card-action.is-round { display: none; }
 /* Pieces standing on a board. */
@@ -1349,7 +1349,13 @@ body.arrow-dragging [data-piece][style*="grabbing"] { opacity: 0 !important; }
   .play-card-action.is-round svg { margin-left: 2px; }
   .play-card:is(:hover, :focus-visible):not(:disabled) { border-color: var(--c-acc); }
   .play-card:is(:hover, :focus-visible):not(:disabled) .play-card-action { background: var(--c-acc); color: var(--c-on-acc); box-shadow: inset 0 0 0 1.5px var(--c-acc), 0 0 0 5px color-mix(in srgb, var(--c-acc) 30%, transparent); }
-  .play-card:is(:hover, :focus-visible):not(:disabled) .play-card-picture { transform: scale(1.03); }
+}
+/* The picture is drawn at twice its size and shown at half: a plain scale stretches a bitmap, which blurs the pieces and makes them jump by a pixel when it ends. */
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  @supports (zoom: 2) {
+    .play-card-picture { zoom: 2; width: 200%; height: 200%; transform: scale(.5); transform-origin: 0 0; will-change: transform; transition: transform var(--dur-slow) var(--ease-out); }
+    .play-card:is(:hover, :focus-visible):not(:disabled) .play-card-picture { transform: translate(-.75%, -.75%) scale(.515); }
+  }
 }
 @container (max-width: 439.98px) {
   .play-cards-grid { --seal: 50px; gap: 8px; }
@@ -1371,8 +1377,7 @@ body.arrow-dragging [data-piece][style*="grabbing"] { opacity: 0 !important; }
   @container (max-width: 439.98px) {
     .play-cards-grid { grid-template-columns: minmax(0, 1fr); }
     .play-card:not(.is-main) { flex-direction: row; align-items: center; min-height: 72px; }
-    .play-card:not(.is-main) .play-card-art { flex: 0 0 34%; align-self: stretch; }
-    .play-card:not(.is-main) .play-card-picture { height: 100%; aspect-ratio: auto; }
+    .play-card:not(.is-main) .play-card-art { flex: 0 0 34%; align-self: stretch; aspect-ratio: auto; }
     .play-card:not(.is-main) .play-card-text { flex: 1; min-width: 0; }
     .play-card-board { right: auto; left: calc(var(--focus) / 7 * -80%); width: 180%; }
     .play-cards-grid { --seal: 40px; }
@@ -1386,11 +1391,10 @@ body.arrow-dragging [data-piece][style*="grabbing"] { opacity: 0 !important; }
 /* A single card under the main one: it lies across the row too, laid out like the week. */
 .play-cards-grid:not(:has(> .play-card:not(.is-main) ~ .play-card)) > .play-card:not(.is-main) { grid-column: 1 / -1; flex-direction: row; align-items: center; }
 .play-cards-grid:not(:has(> .play-card:not(.is-main) ~ .play-card)) > .play-card:not(.is-main) > .play-card-art { flex: 0 0 40%; align-self: stretch; }
-.play-cards-grid:not(:has(> .play-card:not(.is-main) ~ .play-card)) > .play-card:not(.is-main) .play-card-picture { min-height: 100%; }
 .play-cards-grid:not(:has(> .play-card:not(.is-main) ~ .play-card)) > .play-card:not(.is-main) > .play-card-text { flex: 1; min-width: 0; padding-left: 20px; }
 @media (prefers-reduced-motion: reduce) {
   .play-card, .play-card * { animation: none !important; transition: none !important; }
-  .play-card:active:not(:disabled), .play-card :is(.play-card-picture, .play-card-action) { transform: none !important; }
+  .play-card:active:not(:disabled), .play-card .play-card-action { transform: none !important; }
   .play-card-glint { display: none; }
 }
 /* Settings (drawer, see below). */
