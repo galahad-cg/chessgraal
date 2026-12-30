@@ -1310,7 +1310,7 @@ span.theme-picture { flex:none; align-self:stretch; display:grid; place-items:ce
 /* Height of the centre of what is drawn, where the launch button and the seal stand: the page of the calendar under its header, the dial under its crown. */
 .play-card-art { --aim: 50%; --aim-inset: calc(2 * var(--aim) - 100%) 0 0; }
 .play-card-art:has(.play-card-day) { --aim: 60.5%; }
-.play-card-art:has(.play-card-clock .is-face) { --aim: calc(54% + 2px); }
+.play-card-art:has(.is-dial) { --aim: 54.7%; }
 .play-card-picture { position: absolute; top: 0; left: 0; display: block; width: 100%; height: 100%; overflow: hidden; background: radial-gradient(90% 90% at 50% 18%, color-mix(in srgb, var(--c-acc) 38%, var(--c-surf3)), var(--c-surf3) 60%, var(--c-surf) 100%); }
 .play-card-text { position: relative; display: block; padding: 11px 14px 13px; }
 .play-card-title { display: block; color: var(--c-strong); font: 600 18px/1.2 var(--font-display); }
@@ -1362,15 +1362,6 @@ span.theme-picture { flex:none; align-self:stretch; display:grid; place-items:ce
 .play-card-square.is-from { background: color-mix(in srgb, var(--c-acc) 38%, transparent); }
 .play-card-square.is-to { background: color-mix(in srgb, var(--c-acc) 68%, transparent); }
 .play-card-square.is-moved { z-index: 1; }
-/* Stopwatch, in the colours of the black pieces. */
-.play-card-clock { position: absolute; top: calc(50% + 2px); left: 50%; width: auto; height: 82%; translate: -50% -50%; filter: drop-shadow(0 7px 6px rgb(0 0 0 / .35)); }
-.play-card-clock .is-face, .play-card-clock .is-rim { stroke: var(--pc-outline); stroke-width: 3; }
-.play-card-clock .is-face { fill: var(--pc-b-fill); }
-.play-card-clock .is-rim { fill: var(--pc-b-rim); stroke-width: 2; }
-.play-card-clock .is-line { fill: none; stroke: var(--pc-b-rim); stroke-linecap: round; }
-.play-card-clock .is-time { fill: var(--c-acc); opacity: .55; }
-.play-card-clock .is-hand { fill: none; stroke: var(--pc-w-fill); stroke-width: 4.5; stroke-linecap: round; transform: rotate(38deg); transform-origin: 60px 66px; }
-.play-card-clock .is-hub { fill: var(--pc-w-fill); }
 /* An object alone, without the calendar page: not an exercise of the day. */
 .play-card-object { position: absolute; inset: 11% 0; width: 100%; height: 78%; overflow: visible; filter: drop-shadow(0 7px 6px rgb(0 0 0 / .35)); }
 /* Problem of the day solved (the board steps back under a veil, a seal in the theme's colours in its centre) or missed (faded picture). */

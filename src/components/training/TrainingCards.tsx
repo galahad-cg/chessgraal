@@ -105,16 +105,6 @@ function PositionPicture({ fen, solution, view }: { fen: string | null; solution
   </span>;
 }
 
-function StopwatchPicture() {
-  return <svg className="play-card-clock" viewBox="0 0 120 120">
-    <rect className="is-rim" x="52" y="3" width="16" height="13" rx="3" /><path className="is-line" d="M99 21l8 8" strokeWidth="7" />
-    <circle className="is-face" cx="60" cy="66" r="48" /><circle className="is-line" cx="60" cy="66" r="44" strokeWidth="4" />
-    <path className="is-time" d="M60 66V32A34 34 0 0 1 81 93Z" />
-    <path className="is-line" d="M60 28v7M60 97v7M22 66h7M91 66h7" strokeWidth="3.5" />
-    <path className="is-hand" d="M60 72V36" /><circle className="is-hub" cx="60" cy="66" r="5.5" />
-  </svg>;
-}
-
 /** The twelve pieces of a set, each shown once over the four workshops, no kind twice on a card but the two kings of an endgame; the last one stands in front. */
 const SESSIONS: Record<AtelierId, { title: () => string; details: () => string; pieces: readonly string[] }> = {
   puzzles: { title: () => L("Problèmes", "Puzzles"), details: () => L(`${PUZZLE_SESSION_SIZE} exercices\u00a0variés de\u00a0ton\u00a0niveau`, `${PUZZLE_SESSION_SIZE} mixed exercises, at your level`), pieces: ["bR", "wQ", "wN"] },
@@ -205,7 +195,7 @@ export function ThemeDayCard({ bank, state, busy, onStart }: { bank: Puzzle[] | 
 
 /** Time trial (puzzle rush). */
 export function PuzzleRushCard({ busy, onStart }: { busy: boolean; onStart: () => void }) {
-  return <PlayCard title={L("Contre la montre", "Puzzle rush")} picture={<StopwatchPicture />} disabled={busy} onStart={onStart}
+  return <PlayCard title={L("Contre la montre", "Puzzle rush")} picture={<ObjectPicture id="rush" />} disabled={busy} onStart={onStart}
     details={L(`${TIMED_DURATION_MS / 60_000} minutes, ${TIMED_MAX_ERRORS} erreurs`, `${TIMED_DURATION_MS / 60_000} minutes, ${TIMED_MAX_ERRORS} mistakes`)} />;
 }
 

@@ -6,7 +6,7 @@ import type { GamePhase } from "../../lib/phases";
 import type { TacticThemeId } from "../../lib/tacticThemes";
 import type { DayKind } from "../../lib/workshopOfDay";
 
-export type DrawingId = "puzzle" | "repertoire" | "favorites" | "advantage" | DayKind | GamePhase | TacticThemeId;
+export type DrawingId = "puzzle" | "repertoire" | "favorites" | "rush" | "advantage" | DayKind | GamePhase | TacticThemeId;
 
 type Tone = "accent" | "deep" | "page";
 
@@ -80,6 +80,13 @@ export const DRAWINGS: Record<DrawingId, ReactNode> = {
     <path className="is-page" d="M50 -1L65.9 31.2L101.4 36.3L75.7 61.3L81.7 96.7L50 80L18.3 96.7L24.3 61.3L-1.4 36.3L34.1 31.2Z" /><path className="is-accent" d="M50 13.5L61.5 37.2L87.6 40.8L68.5 59L73.2 85L50 72.5L26.8 85L31.5 59L12.4 40.8L38.5 37.2Z" />
     <path className="is-deep is-flat" d="M50 53L50 13.5L61.5 37.2ZM50 53L87.6 40.8L68.5 59ZM50 53L73.2 85L50 72.5ZM50 53L26.8 85L31.5 59ZM50 53L12.4 40.8L38.5 37.2Z" /><path className="is-outline" d="M50 13.5L61.5 37.2L87.6 40.8L68.5 59L73.2 85L50 72.5L26.8 85L31.5 59L12.4 40.8L38.5 37.2Z" />
     <path className="is-glint" d="M46 30L42 41.5" />
+  </>,
+  // A stopwatch: the case, the dial, the time gone by and the hand.
+  rush: <>
+    <path className="is-deep" d="M42 2H58V16H42ZM76 17L83 10L92 19L85 26Z" />
+    <path className="is-accent is-dial" d="M8 56A42 42 0 1 0 92 56A42 42 0 1 0 8 56Z" /><path className="is-page" d="M18.5 56A31.5 31.5 0 1 0 81.5 56A31.5 31.5 0 1 0 18.5 56Z" />
+    <path className="is-deep is-flat" d="M50 56V29A27 27 0 0 1 69.1 75.1Z" /><path className="is-fine" d="M50 80V83M23 56H26M74 56H77" />
+    <path className="is-bar" d="M50 56L66 34" /><path className="is-ink" d="M46 56A4 4 0 1 0 54 56A4 4 0 1 0 46 56Z" /><path className="is-glint" d="M14.5 48A36.5 36.5 0 0 1 28 27" />
   </>,
   trap: <g transform="translate(15 13) scale(.86)">
     <path className="is-fine" d="M-26 95H108" />
