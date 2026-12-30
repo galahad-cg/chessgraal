@@ -422,8 +422,7 @@ span.theme-picture { flex:none; align-self:stretch; display:grid; place-items:ce
 .theme-picture svg { width:58px; height:58px; overflow:visible; filter:drop-shadow(0 3px 3px rgb(0 0 0 / .35)); }
 .theme-picture .medal { width:64px; height:64px; }
 :is(.theme-group-head, .dx-weakness > header, .opening-row) .theme-picture { align-self:center; width:52px; min-height:52px; border-radius:10px; }
-:is(.theme-group-head, .dx-weakness > header, .opening-row) .theme-picture svg { width:40px; height:40px; }
-.theme-group-head .theme-picture .medal { width:44px; height:44px; }
+:is(.theme-group-head, .dx-weakness > header, .opening-row) .theme-picture svg { width:44px; height:44px; }
 /* Top of the traps, openings and endgames workshops: the medal, what is learned, the metal in words. */
 .mastery-heading { display:flex; align-items:center; gap:12px; overflow:hidden; padding:0 12px 0 0; border:1px solid var(--app-border); border-radius:var(--app-radius-md); background:var(--app-surface-2); }
 .mastery-heading p { flex:1; min-width:0; margin:0; padding:12px 0; }
@@ -1302,10 +1301,11 @@ span.theme-picture { flex:none; align-self:stretch; display:grid; place-items:ce
 .play-cards { container-type: inline-size; width: 100%; max-width: 560px; margin-inline: auto; }
 /* In the panel (phone, tablet held upright), as wide as the search and the lists around them. */
 .training-inspector :is(.play-cards, .training-week, .week-shelf) { max-width: none; }
-.play-cards-grid { --seal: 64px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.play-cards-grid { --seal: 52px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
 .play-card { position: relative; display: flex; flex-direction: column; min-width: 0; padding: 0; overflow: hidden; border: 1px solid var(--c-line2); border-radius: 14px; background: var(--c-surf2); color: var(--c-text); box-shadow: var(--shadow-card); text-align: left; cursor: pointer; transition: transform var(--dur-base) var(--ease-out), border-color var(--dur-base); }
 .play-card :is(span, svg) { pointer-events: none; }
-.play-card-art { position: relative; display: block; overflow: hidden; aspect-ratio: 8 / 5; }
+/* Never as tall as the main card, which the eye must meet first. */
+.play-card-art { position: relative; display: block; overflow: hidden; aspect-ratio: 8 / 5; max-height: 112px; }
 /* Height of the centre of what is drawn, where the launch button and the seal stand: the page of the calendar under its header, the dial under its crown. */
 .play-card-art { --aim: 50%; --aim-inset: calc(2 * var(--aim) - 100%) 0 0; }
 .play-card-art:has(.play-card-day) { --aim: 60.5%; }
@@ -1324,7 +1324,7 @@ span.theme-picture { flex:none; align-self:stretch; display:grid; place-items:ce
 .play-card.is-main .play-card-text { flex: 1; min-width: 0; padding: 16px 0 16px 20px; }
 .play-card.is-main .play-card-title { font-size: 24px; }
 .play-card.is-main .play-card-details { text-wrap: balance; }
-.play-card.is-main .play-card-art { flex: 0 0 46%; align-self: stretch; aspect-ratio: auto; mask: linear-gradient(90deg, transparent, #000 22%); }
+.play-card.is-main .play-card-art { flex: 0 0 46%; align-self: stretch; aspect-ratio: auto; max-height: none; mask: linear-gradient(90deg, transparent, #000 22%); }
 .play-card.is-main .play-card-picture { background: none; }
 .play-card-action { display: inline-flex; align-items: center; gap: 6px; margin-top: 11px; padding: 7px 14px; border-radius: 999px; background: var(--c-acc); color: var(--c-on-acc); font-size: var(--fs-sm); font-weight: 700; }
 .play-card-action.is-round { display: none; }
@@ -1353,8 +1353,8 @@ span.theme-picture { flex:none; align-self:stretch; display:grid; place-items:ce
 .play-card-day .is-under { fill: color-mix(in srgb, var(--pc-w-fill) 78%, var(--pc-outline)); }
 .play-card-day .is-ring { fill: none; stroke: var(--pc-b-rim); stroke-width: 6; stroke-linecap: round; }
 .play-card-day text { fill: var(--c-on-acc); font: 700 19px var(--font-display); }
-/* Five rows of the position of the day: a square is an eighth of the width, a fifth of the height. */
-.play-card-board { position: absolute; inset: 0; background: conic-gradient(var(--board-dark) 25%, var(--board-light) 0 50%, var(--board-dark) 0 75%, var(--board-light) 0) 0 0 / 25% 40%; }
+/* Five rows of the position of the day, as wide as the card; a lower picture shows the rows around the move (--focus-row, 0 to 4). */
+.play-card-board { --shift: calc(var(--focus-row) * 25%); position: absolute; top: var(--shift); left: 0; width: 100%; min-height: 100%; aspect-ratio: 8 / 5; transform: translateY(calc(-1 * var(--shift))); background: conic-gradient(var(--board-dark) 25%, var(--board-light) 0 50%, var(--board-dark) 0 75%, var(--board-light) 0) 0 0 / 25% 40%; }
 .play-card-board[data-top-left="light"] { background: conic-gradient(var(--board-light) 25%, var(--board-dark) 0 50%, var(--board-light) 0 75%, var(--board-dark) 0) 0 0 / 25% 40%; }
 .play-card-square { position: absolute; top: calc(var(--row) * 20%); left: calc(var(--col) * 12.5%); width: 12.5%; height: 20%; }
 .play-card-square svg { position: absolute; inset: 3%; width: 94%; height: 94%; }
@@ -1384,7 +1384,7 @@ span.theme-picture { flex:none; align-self:stretch; display:grid; place-items:ce
 @media (hover: hover) {
   .play-card-action { background: color-mix(in srgb, var(--c-acc) 16%, transparent); color: var(--c-strong); box-shadow: inset 0 0 0 1.5px var(--c-acc-line); transition: background-color var(--dur-base), color var(--dur-base), box-shadow var(--dur-base), transform var(--dur-fast) var(--ease-out); }
   /* On every card the picture steps back under a light veil, tinted like the card on the main one. The other cards carry no button at rest: it shows in the centre of the picture, in place of the seal. */
-  .play-card-action.is-round { position: absolute; z-index: 3; inset: var(--aim-inset); display: grid; place-items: center; box-sizing: border-box; width: 52px; height: 52px; margin: auto; padding: 0; background: var(--c-acc); color: var(--c-on-acc); opacity: 0; transition: opacity var(--dur-base), transform var(--dur-base); }
+  .play-card-action.is-round { position: absolute; z-index: 3; inset: var(--aim-inset); display: grid; place-items: center; box-sizing: border-box; width: 44px; height: 44px; margin: auto; padding: 0; background: var(--c-acc); color: var(--c-on-acc); opacity: 0; transition: opacity var(--dur-base), transform var(--dur-base); }
   .play-card-action.is-round svg { margin-left: 3px; }
   .play-card-art::after { --veil: var(--c-surf); content: ""; position: absolute; z-index: 2; inset: 0; background: color-mix(in srgb, var(--veil) 45%, transparent); opacity: 0; transition: opacity var(--dur-base); }
   .play-card.is-main .play-card-art::after { --veil: color-mix(in srgb, var(--c-acc) 16%, var(--c-surf)); }
@@ -1425,21 +1425,18 @@ span.theme-picture { flex:none; align-self:stretch; display:grid; place-items:ce
 /* Three cards under the main one: on one row, or the last one as a strip under the first two. */
 @container (min-width: 500px) {
   .play-cards-grid:has(> :nth-child(4)) { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  .play-cards-grid:has(> :nth-child(4)) > .play-card:not(.is-main) .play-card-art { aspect-ratio: 4 / 3; }
   .play-cards-grid:has(> :nth-child(4)) > .play-card:not(.is-main) .play-card-text { padding-inline: 12px; }
   .play-cards-grid:has(> :nth-child(4)) > .play-card:not(.is-main) .play-card-title { font-size: 17px; }
   /* A third of the width: one fact per line, or a dot is left alone at the start of one. */
   .play-cards-grid:has(> :nth-child(4)) > .play-card:not(.is-main) .play-card-details > span { flex-basis: 100%; }
   .play-cards-grid:has(> :nth-child(4)) > .play-card:not(.is-main) .play-card-details > span + span::before { content: none; }
 }
-/* Tablet held upright: wider cards, no taller. */
 @container (min-width: 600px) {
-  .play-cards-grid > .play-card:not(.is-main) .play-card-art { aspect-ratio: auto; height: 168px; }
   .play-cards-grid > .play-card.is-main .play-card-art { flex-basis: 258px; }
 }
 @container (max-width: 499.98px) {
   :where(.play-cards-grid) > .play-card:nth-child(4) { --seal: 40px; grid-column: 1 / -1; flex-direction: row; align-items: center; min-height: 60px; }
-  :where(.play-cards-grid) > .play-card:nth-child(4) .play-card-art { flex: 0 0 30%; align-self: stretch; aspect-ratio: auto; }
+  :where(.play-cards-grid) > .play-card:nth-child(4) .play-card-art { flex: 0 0 30%; align-self: stretch; aspect-ratio: auto; max-height: none; }
   :where(.play-cards-grid) > .play-card:nth-child(4) .play-card-text { flex: 1; min-width: 0; }
   :where(.play-cards-grid) > .play-card:nth-child(4) .play-card-action.is-round { width: 40px; height: 40px; }
 }
@@ -1448,9 +1445,9 @@ span.theme-picture { flex:none; align-self:stretch; display:grid; place-items:ce
   @container (max-width: 439.98px) {
     .play-cards-grid { grid-template-columns: minmax(0, 1fr); }
     .play-card:not(.is-main) { flex-direction: row; align-items: center; min-height: 72px; }
-    .play-card:not(.is-main) .play-card-art { flex: 0 0 34%; align-self: stretch; aspect-ratio: auto; }
+    .play-card:not(.is-main) .play-card-art { flex: 0 0 34%; align-self: stretch; aspect-ratio: auto; max-height: none; }
     .play-card:not(.is-main) .play-card-text { flex: 1; min-width: 0; }
-    .play-card-board { right: auto; left: calc(var(--focus) / 7 * -80%); width: 180%; }
+    .play-card-board { left: calc(var(--focus) / 7 * -80%); width: 180%; }
     .play-cards-grid { --seal: 40px; }
   }
   /* Too narrow for the three pieces: the knight alone. */
@@ -1463,7 +1460,7 @@ span.theme-picture { flex:none; align-self:stretch; display:grid; place-items:ce
 }
 /* A single card under the main one: it lies across the row too, laid out like the week. */
 .play-cards-grid:not(:has(> .play-card:not(.is-main) ~ .play-card)) > .play-card:not(.is-main) { grid-column: 1 / -1; flex-direction: row; align-items: center; }
-.play-cards-grid:not(:has(> .play-card:not(.is-main) ~ .play-card)) > .play-card:not(.is-main) > .play-card-art { flex: 0 0 40%; align-self: stretch; }
+.play-cards-grid:not(:has(> .play-card:not(.is-main) ~ .play-card)) > .play-card:not(.is-main) > .play-card-art { flex: 0 0 40%; align-self: stretch; aspect-ratio: auto; min-height: min(112px, 25cqw); max-height: none; } /* 25cqw: 8 / 5 of its 40% */
 .play-cards-grid:not(:has(> .play-card:not(.is-main) ~ .play-card)) > .play-card:not(.is-main) > .play-card-text { flex: 1; min-width: 0; padding-left: 20px; }
 @media (prefers-reduced-motion: reduce) {
   .play-card, .play-card * { animation: none !important; transition: none !important; }

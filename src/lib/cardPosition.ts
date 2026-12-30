@@ -10,6 +10,8 @@ export type CardPosition = {
   topLeftLight: boolean;
   /** Column to keep in sight where the card is too narrow for the eight: the move once solved, the opposing king before. */
   focus: number;
+  /** Row to keep in sight where the picture is too low for the five: the middle of the move once solved, the opposing king before. */
+  focusRow: number;
   /** Solved: where the move arrives, and how many squares away it came from (negative: from the left, from above). */
   move: { square: Square; col: number; row: number; fromCol: number; fromRow: number } | null;
 };
@@ -47,6 +49,7 @@ export function cardPosition(fen: string, solution?: string, view?: "w" | "b"): 
     pieces: all.filter(({ row }) => row >= top && row < top + CARD_ROWS).map((piece) => ({ ...piece, row: piece.row - top })),
     topLeftLight: top % 2 === 0,
     focus: target?.col ?? king?.col ?? 0,
+    focusRow: Math.min(CARD_ROWS - 1, Math.max(0, (target && origin ? (target.row + origin.row) / 2 : king?.row ?? 0) - top)),
     move: target && origin ? { square: to as Square, col: target.col, row: target.row - top, fromCol: origin.col - target.col, fromRow: origin.row - target.row } : null,
   };
 }
