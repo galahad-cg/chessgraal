@@ -1,12 +1,21 @@
-import { useMemo, type AnimationEvent, type CSSProperties, type ReactNode } from "react";
+import { useEffect, useMemo, useState, type AnimationEvent, type CSSProperties, type ReactNode } from "react";
 import { ArrowRight, Check, RotateCcw } from "lucide-react";
 import { useSettings } from "../../hooks/useSettings";
 import { boardPiecesForTheme } from "../../lib/boardPieces";
 import { cardPosition } from "../../lib/cardPosition";
+import { DRILL_ROUNDS, favoritesToReview } from "../../lib/drill";
+import { ENDGAME_SESSION_SIZE, loadEndgameState, type EndgameDrill } from "../../lib/endgames";
+import { loadFavorites } from "../../lib/favorites";
 import { L } from "../../lib/hints/core";
+import { familyMoves, familySide, loadOpeningLines, loadOpeningStudy, type BookLine } from "../../lib/openingBook";
+import { openingName } from "../../lib/openings";
 import { TIMED_DURATION_MS, TIMED_MAX_ERRORS } from "../../lib/puzzleModes";
 import { PUZZLE_SESSION_SIZE } from "../../lib/puzzles";
+import { linePositions, lineSteps, loadTrapProgress, TRAPS, trapPositions, trapSteps } from "../../lib/traps";
+import { trapText } from "../../lib/trapsEn";
 import type { ReviewMove } from "../../lib/types";
+import { endgameCandidates, openingCandidates, trapCandidates, workshopOfDay, type DayKind } from "../../lib/workshopOfDay";
+import type { AtelierId } from "./trainingTabs";
 import type { useDailyPuzzle } from "./useDailyPuzzle";
 
 /**
@@ -51,18 +60,18 @@ function usePieces() {
   return boardPiecesForTheme(useSettings().pieceTheme);
 }
 
-/** Rook, knight and bishop of the chosen set, standing on a board. */
-function PiecesPicture() {
+/** Three pieces of the chosen set, standing on a board: left, right, then the large one in front. */
+function PiecesPicture({ show }: { show: readonly string[] }) {
   const pieces = usePieces();
-  return <><span className="play-card-floor" />{["bR", "bB", "wN"].map((piece) => <span key={piece} className="play-card-piece">{pieces[piece]?.()}</span>)}</>;
+  return <><span className="play-card-floor" />{show.map((piece) => <span key={piece} className="play-card-piece">{pieces[piece]?.()}</span>)}</>;
 }
 
 const square = (col: number, row: number) => ({ "--col": col, "--row": row }) as CSSProperties;
 
-/** Position of the day; `solution`: its first move, shown once solved. */
-function PositionPicture({ fen, solution }: { fen: string | null; solution?: string }) {
+/** A position; `solution`: the move played on it, `view`: the side it is seen from, by default the side to move. */
+function PositionPicture({ fen, solution, view }: { fen: string | null; solution?: string; view?: "w" | "b" }) {
   const pieces = usePieces();
-  const position = useMemo(() => fen ? cardPosition(fen, solution) : null, [fen, solution]);
+  const position = useMemo(() => fen ? cardPosition(fen, solution, view) : null, [fen, solution, view]);
   const move = position?.move;
   return <span className="play-card-board" data-top-left={position?.topLeftLight === false ? "dark" : "light"} style={{ "--focus": position?.focus ?? 0 } as CSSProperties}>
     {move && <><span className="play-card-square is-from" style={square(move.col + move.fromCol, move.row + move.fromRow)} /><span className="play-card-square is-to" style={square(move.col, move.row)} /></>}
@@ -81,19 +90,34 @@ function StopwatchPicture() {
   </svg>;
 }
 
-/** Random session of puzzles, or the paused one (`paused`: “4/10”). */
-export function PuzzleSessionCard({ paused, disabled, onStart }: { paused?: string; disabled?: boolean; onStart: () => void }) {
-  return <PlayCard title={L("Problèmes", "Puzzles")} picture={<PiecesPicture />} disabled={disabled} onStart={onStart}
-    details={paused ? `${L("Séance en pause", "Paused session")} · ${paused}` : L(`${PUZZLE_SESSION_SIZE} exercices, thèmes mélangés`, `${PUZZLE_SESSION_SIZE} exercises, mixed themes`)}
+const SESSIONS: Record<AtelierId, { title: () => string; details: () => string; pieces: readonly string[] }> = {
+  puzzles: { title: () => L("Problèmes", "Puzzles"), details: () => L(`${PUZZLE_SESSION_SIZE} exercices, thèmes mélangés`, `${PUZZLE_SESSION_SIZE} exercises, mixed themes`), pieces: ["bR", "bB", "wN"] },
+  openings: {
+    title: () => L("Ouvertures", "Openings"), pieces: ["bP", "wN", "wP"],
+    details: () => loadFavorites().openings.length > 0
+      ? L(`${DRILL_ROUNDS} manches, tes ouvertures favorites`, `${DRILL_ROUNDS} rounds, your favourite openings`)
+      : L(`${DRILL_ROUNDS} manches, principales ouvertures`, `${DRILL_ROUNDS} rounds, main openings`),
+  },
+  traps: { title: () => L("Pièges", "Traps"), details: () => L(`${DRILL_ROUNDS} manches, à déjouer ou à tendre`, `${DRILL_ROUNDS} rounds, to avoid or to set`), pieces: ["wB", "wN", "bK"] },
+  finales: { title: () => L("Finales", "Endgames"), details: () => L(`${ENDGAME_SESSION_SIZE} exercices, finales fondamentales`, `${ENDGAME_SESSION_SIZE} exercises, fundamental endgames`), pieces: ["wP", "bK", "wK"] },
+};
+
+/** Random session of a workshop, or the paused one (`paused`: “4/10”). */
+export function SessionCard({ workshop, paused, disabled, onStart }: { workshop: AtelierId; paused?: string; disabled?: boolean; onStart: () => void }) {
+  const { title, details, pieces } = SESSIONS[workshop];
+  return <PlayCard title={title()} picture={<PiecesPicture show={pieces} />} disabled={disabled} onStart={onStart}
+    details={paused ? `${L("Séance en pause", "Paused session")} · ${paused}` : details()}
     action={paused ? L("Reprendre", "Resume") : L("Commencer", "Start")} />;
 }
 
+/** A success not played yet: “waiting” while a window covers the card (it still looks to do), then “playing”. */
+type Success = "waiting" | "playing";
+
 /**
- * Problem of the day. It never names the theme nor points at the move. `success`: just solved, “waiting” while a window covers the card
- * (it still looks unsolved), then “playing”.
+ * Problem of the day. It never names the theme nor points at the move. `success`: just solved.
  */
 export function DailyPuzzleCard({ daily, busy, success, onPlayed, onLaunch }: {
-  daily: ReturnType<typeof useDailyPuzzle>; busy: boolean; success?: "waiting" | "playing"; onPlayed: () => void; onLaunch: (move: ReviewMove) => void;
+  daily: ReturnType<typeof useDailyPuzzle>; busy: boolean; success?: Success; onPlayed: () => void; onLaunch: (move: ReviewMove) => void;
 }) {
   const { move, rating, streak } = daily;
   const status = success === "waiting" ? "todo" : daily.status;
@@ -109,4 +133,58 @@ export function DailyPuzzleCard({ daily, busy, success, onPlayed, onLaunch }: {
 export function PuzzleRushCard({ busy, onStart }: { busy: boolean; onStart: () => void }) {
   return <PlayCard title={L("Contre la montre", "Puzzle rush")} picture={<StopwatchPicture />} disabled={busy} onStart={onStart}
     details={L(`${TIMED_DURATION_MS / 60_000} minutes, ${TIMED_MAX_ERRORS} erreurs permises`, `${TIMED_DURATION_MS / 60_000} minutes, ${TIMED_MAX_ERRORS} mistakes allowed`)} />;
+}
+
+export const dayLabel = (kind: DayKind) => kind === "opening" ? L("Ouverture du jour", "Opening of the day") : kind === "trap" ? L("Piège du jour", "Trap of the day") : L("Finale du jour", "Endgame of the day");
+
+type DayPicture = { name: string; fen: string | null; solution?: string; view?: "w" | "b" };
+
+/** The opening after its own moves, seen from the side that plays it. */
+function openingPicture(id: string, lines: readonly BookLine[] | null): DayPicture {
+  const name = openingName(id), moves = lines ? familyMoves(lines, id) : [];
+  if (!moves.length) return { name, fen: null };
+  const steps = lineSteps(moves), last = steps[steps.length - 1];
+  return { name, fen: linePositions(moves)[moves.length - 1], solution: last.uci, view: familySide({ id, lines: [{ eco: "", name: id, moves }], variations: [] }) };
+}
+
+/** The trap once the opponent has made the mistake, before the punishment; its last move once done. */
+function trapPicture(id: string, solved: boolean): DayPicture {
+  const trap = TRAPS.find((entry) => entry.id === id)!, last = trap.moves.length - 1;
+  return { name: trapText(trap).name, fen: trapPositions(trap)[solved ? last : trap.mistakePly + 1], solution: solved ? trapSteps(trap)[last].uci : undefined, view: trap.side };
+}
+
+/** Opening, trap or endgame of the day; `drills`: the endgame bank, null while it loads. */
+export function WorkshopDayCard({ kind, drills = null, busy, success, onPlayed, onStart }: {
+  kind: DayKind; drills?: EndgameDrill[] | null; busy: boolean; success?: Success; onPlayed: () => void; onStart: (id: string, solved: boolean) => void;
+}) {
+  const [lines, setLines] = useState<BookLine[] | null>(null);
+  useEffect(() => { if (kind === "opening") loadOpeningLines().then(setLines).catch(() => { /* The card keeps an empty board. */ }); }, [kind]);
+  // Read at every render: the screen renders again at the end of a session or a run, and that is when the result changes.
+  const pick = workshopOfDay(kind, kind === "opening" ? openingCandidates(loadOpeningStudy()) : kind === "trap" ? trapCandidates(loadTrapProgress()) : endgameCandidates(drills ?? [], loadEndgameState()));
+  const solved = pick?.status === "solved";
+  const status = solved && success === "waiting" ? "todo" : pick?.status ?? "todo";
+  const drill = drills?.find(({ id }) => id === pick?.id);
+  const shown: DayPicture = !pick ? { name: "…", fen: null } : kind === "opening" ? openingPicture(pick.id, lines) : kind === "trap" ? trapPicture(pick.id, status === "solved")
+    : { name: drill?.title ?? "…", fen: drill?.fen ?? null, solution: status === "solved" ? drill?.pv[0] : undefined };
+  return <PlayCard title={dayLabel(kind)} state={status === "todo" ? undefined : status} playing={solved && success === "playing"} onPlayed={onPlayed}
+    picture={<PositionPicture fen={shown.fen} solution={shown.solution} view={shown.view} />}
+    details={<><span>{shown.name}</span>{" "}{status === "solved" ? <span className="is-status"><Check size={15} strokeWidth={2.6} aria-hidden="true" />{kind === "trap" ? L("Réussi", "Done") : L("Réussie", "Done")}</span>
+      : status === "failed" && <span className="is-status"><RotateCcw size={13} aria-hidden="true" />{L("À revoir", "To review")}</span>}</>}
+    disabled={!pick || busy} onStart={() => pick && onStart(pick.id, solved)} />;
+}
+
+function StarPicture() {
+  return <svg className="play-card-clock" viewBox="0 0 120 120">
+    <path className="is-rim" d="M60 8 75.9 42.200 113.300 46.700 85.700 72.300 92.900 109.300 60 91 27.100 109.300 34.300 72.300 6.700 46.700 44.100 42.200Z" strokeLinejoin="round" />
+    <path className="is-star" d="M60 26 70.500 48.600 95.200 51.600 77 68.500 81.700 92.900 60 80.800 38.300 92.900 43 68.500 24.800 51.600 49.500 48.600Z" />
+  </svg>;
+}
+
+/** “My favourites”: a series on the favourite openings and traps, offered only when there are favourites. */
+export function FavoritesCard({ onStart }: { onStart: () => void }) {
+  const favorites = loadFavorites();
+  if (favorites.openings.length + favorites.traps.length === 0) return null;
+  const due = favoritesToReview(favorites, loadOpeningStudy(), loadTrapProgress(), Date.now());
+  return <PlayCard title={L("Mes favoris", "My favourites")} picture={<StarPicture />} onStart={onStart}
+    details={<><span>{L(`${DRILL_ROUNDS} manches`, `${DRILL_ROUNDS} rounds`)}</span>{" "}<span>{due ? L(`${due} à revoir`, `${due} to review`) : L("tout est appris", "all learned")}</span></>} />;
 }

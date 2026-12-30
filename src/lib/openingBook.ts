@@ -88,6 +88,10 @@ export function familySide(family: BookFamily): "w" | "b" {
   return Math.min(...family.lines.map((line) => line.moves.length)) % 2 === 1 ? "w" : "b";
 }
 
+/** Moves that make a family what it is: its shortest line under its bare name. */
+export const familyMoves = (lines: readonly BookLine[], family: string): string[] =>
+  lines.filter(({ name }) => name === family).sort((a, b) => a.moves.length - b.moves.length)[0]?.moves ?? [];
+
 /**
  * Family matching an opening name coming from elsewhere (Diagnostic, PGN header), British or American spelling:
  * the family is that of the name before “:”. `null` if the database does not know it.

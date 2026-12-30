@@ -20,8 +20,8 @@ import type { LibraryGame } from "../../lib/library";
 import { TrainingSkeleton } from "../TrainingSkeleton";
 import ConfirmDialog from "../ConfirmDialog";
 import TrainingProgressPanel from "./TrainingProgressPanel";
-import { DailyPuzzleCard, PlayCards, PuzzleRushCard, PuzzleSessionCard } from "./TrainingCards";
-import { dayLabel, FavoritesButton, WorkshopButton, WorkshopDayButton } from "./TrainingShortcuts";
+import { DailyPuzzleCard, dayLabel, FavoritesCard, PlayCards, PuzzleRushCard, SessionCard, WorkshopDayCard } from "./TrainingCards";
+import { FavoritesButton, WorkshopButton } from "./TrainingShortcuts";
 import type { AutoStart } from "./MyTraining";
 import { exerciseContextFor } from "./exerciseContext";
 import ThemeExercises from "./ThemeExercises";
@@ -30,6 +30,7 @@ import { useDailyPuzzle } from "./useDailyPuzzle";
 import EndgameTrainer from "./EndgameTrainer";
 import TrapTrainer from "./TrapTrainer";
 import OpeningLearner from "./OpeningLearner";
+import type { DayKind } from "../../lib/workshopOfDay";
 import { favoritesRevision, loadFavorites, subscribeFavorites } from "../../lib/favorites";
 import RepertoireTrainer from "./RepertoireTrainer";
 import { loadRepertoireState, pickRepertoire, REPERTOIRE_SESSION_SIZE, repertoireToMove } from "../../lib/repertoire";
@@ -295,6 +296,8 @@ function TrainingCenter({ active = true, sessionRequest = null, onOpenGame, onBa
   const dailyPuzzle = useDailyPuzzle(sessionActive);
   /** The problem of the day has just been solved: its card shows it once. */
   const [dailyWon, setDailyWon] = useState(false);
+  /** The opening, trap or endgame of the day launched before it was solved: if it is solved on the way back, its card shows it once. */
+  const [dayPlayed, setDayPlayed] = useState<DayKind | null>(null);
   const backGoRef = useRef(() => {});
   backGoRef.current = detour ? () => setDetour(null)
     : sessionMove ? quitSession
@@ -691,7 +694,7 @@ function TrainingCenter({ active = true, sessionRequest = null, onOpenGame, onBa
       <div className="training-empty-actions training-empty-workshops">
         <WorkshopButton workshop="puzzles" onStart={() => { void loadPuzzles().then((bank) => { const moves = puzzleMoves(bank); if (moves.length) launchBankSession(moves, "puzzle"); }).catch(() => {}); }} />
         <WorkshopButton workshop="traps" onStart={() => startLearning("traps", "traps")} />
-        {favoritesButton()}
+        <FavoritesButton onStart={startFavorites} />
       </div>
     </>;
   }
@@ -737,42 +740,43 @@ function TrainingCenter({ active = true, sessionRequest = null, onOpenGame, onBa
   const puzzleMoves = (bank = puzzleBank) => bank ? pickPuzzles(bank, loadPuzzleState(), { missed: missedSignals(loadThreatReading().log) }).flatMap((puzzle) => puzzleToMove(puzzle) ?? []) : [];
   const endgameMoves = () => endgameBank ? pickEndgames(endgameBank, loadEndgameState(), { family: null }).flatMap((drill) => endgameToMove(drill) ?? []) : [];
   const startLearning = (tab: "openings" | "traps", run: AutoStart) => { selectTab(tab); setAutoStart(run); };
-  /** “My favourites” (the favourite openings and traps), offered only when there are favourites. */
-  const favoritesButton = () => <FavoritesButton onStart={() => startLearning("openings", "mine")} />;
+  /** “My favourites”: the favourite openings and traps. */
+  const startFavorites = () => startLearning("openings", "mine");
   /**
-   * Launches of a workshop, the same in the central card of a large screen and in the workshop's panel on a phone: a random
-   * session of that workshop as the only primary button (or the paused session), then its other launches, its exercise of the day last.
+   * Launches of a workshop, the same cards in the centre of a large screen and in the workshop's panel on a phone: a random
+   * session of that workshop first (or the paused one), then its exercise of the day and its other launches.
    */
   function workshopActions(tab: AtelierId) {
     const launch = (moves: ReviewMove[], kind: "puzzle" | "endgame", dayName?: string) => { if (moves.length) launchBankSession(moves, kind, Boolean(dayName), dayName); };
+    const sessionCard = (slot: WorkshopKind, workshop: AtelierId, ready: boolean, onStart: () => void) => {
+      const step = !sessionActive && leftIn(slot) > 0 ? pausedStep(slot) : null;
+      return step
+        ? <><SessionCard workshop={workshop} paused={step} onStart={() => resumeWorkshop(slot)} /><button type="button" className="ghost-button" onClick={() => setConfirmAbandon(slot)}>{t("training.abandon")}</button></>
+        : <SessionCard workshop={workshop} disabled={!ready || sessionActive} onStart={onStart} />;
+    };
+    const dayCard = (kind: DayKind, onStart: (id: string) => void) => <WorkshopDayCard kind={kind} drills={endgameBank} busy={sessionActive} success={dayPlayed === kind ? cardSuccess : undefined}
+      onPlayed={() => setDayPlayed(null)} onStart={(id, solved) => { setDayPlayed(solved ? null : kind); onStart(id); }} />;
+    if (tab === "puzzles") return <PlayCards>
+      {sessionCard("puzzle", "puzzles", Boolean(puzzleBank), () => launch(puzzleMoves(), "puzzle"))}
+      <DailyPuzzleCard daily={dailyPuzzle} busy={sessionActive} success={dailySuccess} onPlayed={() => setDailyWon(false)} onLaunch={(move) => launchBankSession([move], "puzzle", true)} />
+      <PuzzleRushCard busy={sessionActive} onStart={() => { selectTab("puzzles"); setTimedRun(true); }} />
+    </PlayCards>;
+    if (tab === "finales") return <PlayCards>
+      {sessionCard("endgame", "finales", Boolean(endgameBank), () => launch(endgameMoves(), "endgame"))}
+      {dayCard("endgame", (id) => launch(endgameBank?.filter((drill) => drill.id === id).flatMap((drill) => endgameToMove(drill) ?? []) ?? [], "endgame", dayLabel("endgame")))}
+    </PlayCards>;
+    if (tab === "traps") return <PlayCards>
+      <SessionCard workshop="traps" onStart={() => startLearning("traps", "traps")} />
+      {dayCard("trap", (id) => startLearning("traps", { id }))}
+      <FavoritesCard onStart={startFavorites} />
+    </PlayCards>;
+    // The favourite openings when there are some, the main ones otherwise. “My favourites” would only repeat them, unless traps are starred too.
     const favorites = loadFavorites();
-    const main = (button: ReactNode) => <div className="training-home-actions is-main">{button}</div>;
-    let first: ReactNode;
-    let others: ReactNode;
-    if (tab === "puzzles") {
-      const step = !sessionActive && leftIn("puzzle") > 0 ? pausedStep("puzzle") : null;
-      return <PlayCards>
-        {step
-          ? <><PuzzleSessionCard paused={step} onStart={() => resumeWorkshop("puzzle")} /><button type="button" className="ghost-button" onClick={() => setConfirmAbandon("puzzle")}>{t("training.abandon")}</button></>
-          : <PuzzleSessionCard disabled={!puzzleBank || sessionActive} onStart={() => launch(puzzleMoves(), "puzzle")} />}
-        <DailyPuzzleCard daily={dailyPuzzle} busy={sessionActive} success={dailySuccess} onPlayed={() => setDailyWon(false)} onLaunch={(move) => launchBankSession([move], "puzzle", true)} />
-        <PuzzleRushCard busy={sessionActive} onStart={() => { selectTab("puzzles"); setTimedRun(true); }} />
-      </PlayCards>;
-    }
-    if (tab === "finales") {
-      first = resumeRow("endgame", L("Reprendre les finales", "Resume endgames"))
-        ?? main(<WorkshopButton primary workshop="finales" disabled={!endgameBank || sessionActive} onStart={() => launch(endgameMoves(), "endgame")} />);
-      others = <WorkshopDayButton kind="endgame" drills={endgameBank} busy={sessionActive}
-        onStart={(id) => launch(endgameBank?.filter((drill) => drill.id === id).flatMap((drill) => endgameToMove(drill) ?? []) ?? [], "endgame", dayLabel("endgame"))} />;
-    } else if (tab === "traps") {
-      first = main(<WorkshopButton primary workshop="traps" onStart={() => startLearning("traps", "traps")} />);
-      others = <>{favoritesButton()}<WorkshopDayButton kind="trap" busy={sessionActive} onStart={(id) => startLearning("traps", { id })} /></>;
-    } else {
-      // The favourite openings when there are some, the main ones otherwise. “My favourites” would only repeat them, unless traps are starred too.
-      first = main(<WorkshopButton primary workshop="openings" onStart={() => startLearning("openings", favorites.openings.length > 0 ? "mine-openings" : "openings")} />);
-      others = <>{favorites.traps.length > 0 && favoritesButton()}<WorkshopDayButton kind="opening" busy={sessionActive} onStart={(id) => startLearning("openings", { id })} /></>;
-    }
-    return <div className="workshop-actions">{first}<div className="training-focus-sessions">{others}</div></div>;
+    return <PlayCards>
+      <SessionCard workshop="openings" onStart={() => startLearning("openings", favorites.openings.length > 0 ? "mine-openings" : "openings")} />
+      {dayCard("opening", (id) => startLearning("openings", { id }))}
+      {favorites.traps.length > 0 && <FavoritesCard onStart={startFavorites} />}
+    </PlayCards>;
   }
   // Only on the resting screen: never over an exercise, a session's summary or another tab.
   const resting = active && !sessionActive && !activeMove && !sessionFinished;
@@ -813,7 +817,8 @@ function TrainingCenter({ active = true, sessionRequest = null, onOpenGame, onBa
   const dailyState = sessionFinished && sessionDaily ? loadDailyState() : null;
   const dailyResult = dailyState ? { solved: dailyStatus(dailyState, loadPuzzleState().log) === "solved" } : undefined;
   // Its success is played on the card once no window covers it any more.
-  const dailySuccess = dailyResult?.solved ? "waiting" as const : dailyWon ? resting && !recap && !cupAlone && !showMedals ? "playing" as const : "waiting" as const : undefined;
+  const cardSuccess = resting && !learningRun && !recap && !cupAlone && !showMedals ? "playing" as const : "waiting" as const;
+  const dailySuccess = dailyResult?.solved ? "waiting" as const : dailyWon ? cardSuccess : undefined;
   // Last exercise of the session (the problem of the day is a one-problem session): “Terminer”.
   const lastOfSession = sessionActive && !detour && sessionIndex >= sessionItems.length - 1;
   // During the step-by-step calculation, only the loader is mounted: the first full render happens once the data is ready.

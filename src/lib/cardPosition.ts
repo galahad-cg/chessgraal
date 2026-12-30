@@ -15,13 +15,13 @@ export type CardPosition = {
 };
 
 /**
- * Part of a position shown on a card, seen from the side to move. Before the answer, the frame depends on the opposing king and the number of
+ * Part of a position shown on a card, seen from the side to move (or from `view`). Before the answer, the frame depends on the opposing king and the number of
  * pieces only, never on the solution; `solution` (UCI) plays the move and keeps it in the frame.
  */
-export function cardPosition(fen: string, solution?: string): CardPosition | null {
+export function cardPosition(fen: string, solution?: string, view?: "w" | "b"): CardPosition | null {
   let chess: Chess;
   try { chess = new Chess(fen); } catch { return null; }
-  const side = chess.turn();
+  const side = view ?? chess.turn();
   const place = (square: string) => {
     const file = square.charCodeAt(0) - 97, rank = Number(square[1]) - 1;
     return side === "w" ? { col: file, row: 7 - rank } : { col: 7 - file, row: rank };
