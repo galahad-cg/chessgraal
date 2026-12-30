@@ -257,6 +257,7 @@ export const fr = {
   "training.replaceTitle": "Remplacer la séance en pause ?",
   "training.replaceConfirm": "Remplacer",
   "training.replaceBody": "La séance en pause sera abandonnée : tu perdras {count} position(s) restante(s). Ton historique d’entraînement est conservé.",
+  "training.puzzleComesBack": "Le problème laissé sans réponse reviendra en premier.",
   "training.abandonBody": "Tu perdras {count} position(s) restante(s). Ton historique d’entraînement est conservé.",
   "position.menuTitle": "Analyse, Galahad et actions",
   "position.analysis": "Analyse Stockfish",

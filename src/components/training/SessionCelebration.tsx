@@ -18,12 +18,13 @@ const CONFETTI = Array.from({ length: 28 }, (_, i) => ({
 const RADIUS = 34;
 const CIRCUMFERENCE = 2 * Math.PI * RADIUS;
 
-function Confetti() {
+/** `after`: seconds before the first piece falls. */
+export function Confetti({ after = 0 }: { after?: number }) {
   return <div className="session-confetti" aria-hidden="true">
     {CONFETTI.map((piece, i) => (
       <span
         key={i}
-        style={{ left: `${piece.left}%`, background: piece.color, animationDelay: `${piece.delay}s`, animationDuration: `${piece.duration}s`, "--drift": `${piece.drift}px`, "--spin": `${piece.spin}deg` } as CSSProperties}
+        style={{ left: `${piece.left}%`, background: piece.color, animationDelay: `${after + piece.delay}s`, animationDuration: `${piece.duration}s`, "--drift": `${piece.drift}px`, "--spin": `${piece.spin}deg` } as CSSProperties}
       />
     ))}
   </div>;

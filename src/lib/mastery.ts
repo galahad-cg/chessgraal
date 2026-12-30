@@ -25,7 +25,8 @@ export function nextMedal(learned: number, total: number | null, held: MedalId |
   return step ? { id: step.id, left: step.from - learned } : null;
 }
 
-function loadKept(): Partial<Record<MasteryKind, MedalId>> {
+/** The best medal of each workshop. */
+export function heldMasteryMedals(): Partial<Record<MasteryKind, MedalId>> {
   const raw = readStoredJson(MASTERY_KEY, null) as Record<string, unknown> | null;
   if (!raw || typeof raw !== "object") return {};
   return Object.fromEntries((["traps", "openings", "endgames"] as const).flatMap((kind) => {
@@ -34,9 +35,19 @@ function loadKept(): Partial<Record<MasteryKind, MedalId>> {
   }));
 }
 
+/** How many are learned in each workshop, as last counted: the award window says what the next medal needs. */
+const counted: Partial<Record<MasteryKind, { learned: number; total: number | null }>> = {};
+export const lastCount = (kind: MasteryKind) => counted[kind] ?? null;
+
+/** Counts what is learned in a workshop, and gives its best medal. */
+export function countMastery(kind: MasteryKind, learned: number, total: number | null): MedalId | null {
+  counted[kind] = { learned, total };
+  return keepMedal(kind, masteryMedal(learned, total));
+}
+
 /** The best medal of this workshop, saved the day it is reached. */
 export function keepMedal(kind: MasteryKind, reached: MedalId | null): MedalId | null {
-  const kept = loadKept();
+  const kept = heldMasteryMedals();
   const held = kept[kind] ?? null;
   if (!reached || !isBetterMedal(reached, held)) return held;
   try { localStorage.setItem(MASTERY_KEY, JSON.stringify({ ...kept, [kind]: reached })); } catch { /* Shown all the same, saved another time. */ }

@@ -11,7 +11,7 @@ const Web = createLucideIcon("web", [
   ["path", { d: "M14.1 6.8Q14.9 9.1 17.2 9.9Q16.1 12 17.2 14.1Q14.9 14.9 14.1 17.2Q12 16.1 9.9 17.2Q9.1 14.9 6.8 14.1Q7.9 12 6.8 9.9Q9.1 9.1 9.9 6.8Q12 7.9 14.1 6.8Z", strokeWidth: 1.3, key: "inner" }],
 ]);
 
-const THEME_ICON: Record<TacticThemeId | GamePhase, LucideIcon> = {
+export const THEME_ICON: Record<TacticThemeId | GamePhase, LucideIcon> = {
   mate: Hash,
   "back-rank": Fence,
   smothered: BrickWall,

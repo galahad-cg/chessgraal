@@ -67,10 +67,10 @@ describe("Elo and medal per theme", () => {
     expect([null, ...MEDALS.map(({ id }) => id)].map(mistakeLevel)).toEqual([1, 1, 1, 2, 2, 3, 3, 3]);
   });
 
-  it("announces a medal on the puzzle that earns it, not on the next one", () => {
+  it("gives the rating only on the puzzle that earns a medal: the award waits for the end of the session", () => {
     const nine = play(emptyPuzzleState(), "fork", true, 1300, 9);
     const ten = play(nine, "fork", true);
-    expect(puzzleRatingDelta(ten, nine)).toContain("Nouvelle médaille · Fourchette : ");
-    expect(puzzleRatingDelta(play(ten, "fork", false), ten)).not.toContain("médaille");
+    expect(ten.themes.fork!.medal).toBe("plastic");
+    expect(puzzleRatingDelta(ten, nine)).toMatch(/^ Classement \d+ \(\+\d+\)\.$/);
   });
 });

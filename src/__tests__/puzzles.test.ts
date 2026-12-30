@@ -124,6 +124,17 @@ describe("choix des séances", () => {
     expect(picks).toHaveLength(10);
   });
 
+  it("brings an unanswered puzzle back first, in its theme or in a mixed session", () => {
+    const left = pickPuzzles(bank, emptyPuzzleState(), { theme: "fork", now: NOW, random: seeded })[4];
+    const state = { ...emptyPuzzleState(), open: [{ id: left.id, hints: 0 }] };
+    for (const theme of [null, "fork"] as const) {
+      const picks = pickPuzzles(bank, state, { theme, now: NOW, random: seeded });
+      expect(picks[0].id).toBe(left.id);
+      expect(new Set(picks.map((puzzle) => puzzle.id)).size).toBe(10);
+    }
+    expect(pickPuzzles(bank, state, { theme: "pin", now: NOW, random: seeded }).some((puzzle) => puzzle.id === left.id)).toBe(false);
+  });
+
   it("gives half of the new places to a missed signal, near the rating", () => {
     const forks = (missed?: Set<TacticThemeId>) => pickPuzzles(bank, emptyPuzzleState(), { missed, now: NOW, random: seeded }).filter((puzzle) => puzzle.theme === "fork");
     expect(forks().length).toBeLessThan(5);

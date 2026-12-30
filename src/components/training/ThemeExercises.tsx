@@ -6,6 +6,7 @@ import ThemeMedal from "./ThemeMedal";
 import { TACTIC_THEMES, exerciseThemes, puzzleIdea, type TacticThemeId } from "../../lib/tacticThemes";
 import { PHASE_LABELS, PHASE_ORDER, phasesForMoves, type GamePhase } from "../../lib/phases";
 import { withinMateLength, type PracticeItem } from "../../lib/trainingQueue";
+import { useShownMedals } from "../../hooks/useShownMedals";
 import { longestMate, medalName, type ThemeRatings } from "../../lib/themeRatings";
 import type { ReviewMove } from "../../lib/types";
 import { tr } from "../../i18n";
@@ -40,6 +41,7 @@ export default function ThemeExercises({ items, medals, busy, onStart, onOpen, i
   // A theme chosen from Progress opens even if another one was left open.
   useEffect(() => { if (initialTheme) setOpen(initialTheme); }, [initialTheme, setOpen]);
   // The longer mates can still be opened one by one.
+  const shownMedal = useShownMedals();
   const mateLimit = longestMate(medals.mate?.medal ?? null);
   /** Lines displayed in the open theme: there may be hundreds, they are unrolled in batches. */
   const [limit, setLimit] = useState(PAGE);
@@ -68,7 +70,7 @@ export default function ThemeExercises({ items, medals, busy, onStart, onOpen, i
       {groups.map(({ id, label, idea, entries }) => {
         const expanded = open === id;
         const theme = id === "opening" || id === "middlegame" ? undefined : id;
-        const medal = theme ? medals[theme]?.medal ?? null : null;
+        const medal = theme ? shownMedal(theme, medals[theme]?.medal ?? null) : null;
         const offered = entries.filter((entry) => withinMateLength(entry.item, mateLimit));
         const held = entries.length - offered.length;
         return (

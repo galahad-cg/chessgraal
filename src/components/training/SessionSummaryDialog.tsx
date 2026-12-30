@@ -17,6 +17,13 @@ export function sessionTitle({ attempts, successes }: Pick<SessionRecord, "attem
 
 export const cupWonTitle = (cup: MedalId): string => L(`${cupName(cup)} gagnée !`, `${cupName(cup)} won!`);
 
+/** “8/10 exercices · 80 % de réussite · 6 min 12 s”; the success is left out when a gauge already says it. */
+export function sessionLine(record: SessionRecord, withRate: boolean): string {
+  const percent = Math.round(record.successes / Math.max(1, record.attempts) * 100);
+  const rate = withRate ? L(` · ${percent} % de réussite`, ` · ${percent}% success`) : "";
+  return L(`${record.completed}/${record.planned} exercice(s)${rate} · ${formatDuration(record.durationSeconds)}`, `${record.completed}/${record.planned} exercise(s)${rate} · ${formatDuration(record.durationSeconds)}`);
+}
+
 /** End-of-session summary in an overlaid window: once closed, the page underneath is exactly the one from before. */
 export default function SessionSummaryDialog({ record, daily, cup, closeX = true, onClose, children }: {
   record: SessionRecord;
@@ -30,8 +37,6 @@ export default function SessionSummaryDialog({ record, daily, cup, closeX = true
   children?: ReactNode;
 }) {
   const dialog = useRef<HTMLDivElement>(null);
-  const percent = Math.round(record.successes / Math.max(1, record.attempts) * 100);
-  const rate = cup ? L(` · ${percent} % de réussite`, ` · ${percent}% success`) : "";
   useFocusTrap(dialog, true);
   useBackToClose(onClose);
   useEffect(() => {
@@ -54,7 +59,7 @@ export default function SessionSummaryDialog({ record, daily, cup, closeX = true
           <span className="review-eyebrow">{L("SÉANCE TERMINÉE", "SESSION FINISHED")}</span>
           <h2 id="session-summary-title">{cup ? cupWonTitle(cup) : sessionTitle(record)}</h2>
           {/* The gauge already says the success: here only the path. */}
-          <p>{L(`${record.completed}/${record.planned} exercice(s)${rate} · ${formatDuration(record.durationSeconds)}`, `${record.completed}/${record.planned} exercise(s)${rate} · ${formatDuration(record.durationSeconds)}`)}</p>
+          <p>{sessionLine(record, Boolean(cup))}</p>
         </>}
         {children}
       </div>

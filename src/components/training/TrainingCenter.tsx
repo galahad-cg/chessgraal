@@ -32,7 +32,7 @@ import OpeningLearner from "./OpeningLearner";
 import { favoritesRevision, loadFavorites, subscribeFavorites } from "../../lib/favorites";
 import RepertoireTrainer from "./RepertoireTrainer";
 import { loadRepertoireState, pickRepertoire, REPERTOIRE_SESSION_SIZE, repertoireToMove } from "../../lib/repertoire";
-import { ENDGAME_FAMILIES, ENDGAME_GOAL_LABELS, ENDGAME_SESSION_SIZE, endgameToMove, loadEndgameState, loadEndgames, pickEndgames, type EndgameDrill } from "../../lib/endgames";
+import { ENDGAME_FAMILIES, ENDGAME_GOAL_LABELS, ENDGAME_SESSION_SIZE, endgameLearned, endgameToMove, loadEndgameState, loadEndgames, pickEndgames, type EndgameDrill } from "../../lib/endgames";
 import { dailyStatus, loadDailyState } from "../../lib/puzzleModes";
 import { loadThreatReading, missedSignals, sessionHabits, sessionHabitsComment, weakestAnswer } from "../../lib/threatReading";
 import { showsSignal, trainsAnswerKind } from "../../lib/habitFocus";
@@ -41,13 +41,16 @@ import EndgameStats from "./EndgameStats";
 import { endgameCostLine } from "../../lib/endgameStats";
 import MotifStats from "./MotifStats";
 import { type TacticThemeId } from "../../lib/tacticThemes";
-import { PUZZLE_SESSION_SIZE, loadPuzzles, loadPuzzleState, pickPuzzles, puzzleToMove, type Puzzle, type PuzzleState } from "../../lib/puzzles";
+import { PUZZLE_SESSION_SIZE, loadPuzzles, loadPuzzleState, openPuzzle, pickPuzzles, puzzleToMove, type Puzzle, type PuzzleState } from "../../lib/puzzles";
 import { longestMate, medalWorth, mistakeLevel } from "../../lib/themeRatings";
 import FlawStats from "./FlawStats";
 import { CoachBubble, TypedText } from "./ExerciseFeedback";
 import { useI18n } from "../../hooks/useI18n";
 import { useBackToClose } from "../../hooks/useBackToClose";
 import { flawSessionVerdict } from "../../lib/recurringFlaw";
+import MedalWonDialog from "./MedalWonDialog";
+import { announceMedals, markMedalsShown, medalsRevision, pendingMedals, seedShownMedals, subscribeMedals, type AwardId } from "../../lib/medalAwards";
+import { countMastery, lastCount } from "../../lib/mastery";
 import SessionSummaryDialog from "./SessionSummaryDialog";
 import { activeStreak, dailyGoalLine, dayKey, todayPositions, weekDays } from "../../lib/dailyGoal";
 import { cupLine, cupWon, markCupSeen, markRecapSeen, pastWeeks, readCupSeen, readRecapSeen, recapDue } from "../../lib/weekCups";
@@ -102,6 +105,17 @@ function readSavedTab(): InspectorTab {
   } catch { return "progress"; }
 }
 
+/** The resumable session that earns this medal; none for the traps and the openings. */
+const medalSlot = (id: AwardId): WorkshopKind | null => (id === "traps" || id === "openings" ? null : id === "endgames" ? "endgame" : "puzzle");
+/** Counted as soon as the session ends, for its medal to be in the summary. */
+function countEndgames() {
+  const total = lastCount("endgames")?.total;
+  if (!total) return;
+  const state = loadEndgameState();
+  countMastery("endgames", Object.keys(state.entries).filter((id) => endgameLearned(state, id)).length, total);
+  announceMedals();
+}
+
 function TrainingCenter({ active = true, sessionRequest = null, onOpenGame, onBackChange, onImport, onAnalyzeGames, analysisBusy = false, onOpenPosition }: { active?: boolean; sessionRequest?: { at: number; focus: "weakness" | "any" } | null; onOpenGame?: (gameId: string, ply?: number) => void; onBackChange?: (back: { label: string; go: () => void } | null) => void; onImport?: () => void; onAnalyzeGames?: (games: LibraryGame[]) => void; analysisBusy?: boolean; onOpenPosition?: (fen: string, flipped: boolean, past: string[]) => void }) {
   const [stats, setStats] = useState<PracticeStats>(readStats);
   const [sessions, setSessions] = useState<SessionRecord[]>(readSessions);
@@ -134,6 +148,8 @@ function TrainingCenter({ active = true, sessionRequest = null, onOpenGame, onBa
   const [lastAtelier, setLastAtelier] = useState<AtelierId>(() => { const saved = readSavedTab(); return isAtelier(saved) ? saved : "puzzles"; });
   // The hub offers the favourite series as soon as a star is given in a workshop.
   useSyncExternalStore(subscribeFavorites, favoritesRevision);
+  useState(seedShownMedals);
+  const medalsChanged = useSyncExternalStore(subscribeMedals, medalsRevision);
   /** Location, in the large zone on the left, where the Traps workshop places its board. */
   const [calcStage, setCalcStage] = useState<HTMLElement | null>(null);
   const [stripSlot, setStripSlot] = useState<HTMLElement | null>(null);
@@ -207,6 +223,15 @@ function TrainingCenter({ active = true, sessionRequest = null, onOpenGame, onBa
     if (sessionItems.some((item) => !item.move || item.classification === "puzzle" || item.classification === "endgame" || item.classification === "repertoire")) return;
     savePausedSession({ ...common, keys: sessionItems.map((item) => positionKey(item.move as ReviewMove)), flaw: sessionFlaw });
   }, [sessionActive, sessionItems, sessionIndex, sessionFlaw, sessionOffset, sessionStartedAt, sessionId, sessionProgress, workshopKind, sessionName]);
+
+  // A puzzle shown stays open until it is answered: leaving the session does not get rid of it.
+  const shownItem = sessionActive && workshopKind === "puzzle" ? sessionItems[sessionIndex] : undefined;
+  const shownPuzzle = shownItem?.retry ? undefined : shownItem?.move?.puzzle?.id;
+  useEffect(() => { if (shownPuzzle && answeredIndex.current !== sessionIndex) openPuzzle(shownPuzzle); }, [shownPuzzle, sessionId]);
+
+  /** The session whose medals are being presented, and the one waiting for them to be seen before it starts. */
+  const [medalSession, setMedalSession] = useState<SessionRecord | null>(null);
+  const [afterMedals, setAfterMedals] = useState<{ start: () => void } | null>(null);
 
   const [openingTable, setOpeningTable] = useState<OpeningTable | null>(null);
   useEffect(() => {
@@ -367,6 +392,7 @@ function TrainingCenter({ active = true, sessionRequest = null, onOpenGame, onBa
     priorSeconds.current = resume?.seconds ?? 0; segmentStart.current = Date.now();
     lastAnswerAt.current = null;
     answeredIndex.current = null;
+    setMedalSession(null);
     setSessionStartedAt(resume?.startedAt ?? startedAt); setSessionActive(true); setSessionDaily(false); setSessionBank(false); setWorkshopKind(null); setSessionFinished(null); setSelected(null);
     setSessionName(resume?.name ?? null);
     showExercise();
@@ -430,9 +456,19 @@ function TrainingCenter({ active = true, sessionRequest = null, onOpenGame, onBa
   }
   function confirmReplacePaused() {
     if (!pendingStart) return;
-    dropPaused(pendingStart.slot);
+    const { slot, start } = pendingStart;
     setPendingStart(null);
-    pendingStart.start();
+    // The medals of the abandoned session come first, then the new one starts.
+    if (abandonSession(slot)) setAfterMedals({ start });
+    else start();
+  }
+  /** Drops the interrupted session; true when it leaves medals to present. */
+  function abandonSession(slot: "games" | WorkshopKind) {
+    const id = slot === "games" ? undefined : workshops[slot]?.id;
+    dropPaused(slot);
+    const earned = pendingMedals().some((award) => medalSlot(award.id) === slot);
+    if (earned) setMedalSession(sessions.find((session) => session.id === id) ?? null);
+    return earned;
   }
   function launchSession(source: PracticeItem[], flaw?: string, leadKeys?: Set<string>, name?: string, theme?: TacticThemeId, confirmed = false) {
     if (sessionActive) return;
@@ -500,6 +536,8 @@ function TrainingCenter({ active = true, sessionRequest = null, onOpenGame, onBa
       // Only the finished session is erased: the interrupted one of the other family stays.
       if (workshopKind) clearPausedWorkshop(workshopKind);
       else if (!sessionBank) clearPausedSession();
+      if (workshopKind === "endgame") countEndgames();
+      setWorkshops(loadWorkshops());
       setSessionActive(false);
     }
   }
@@ -525,7 +563,7 @@ function TrainingCenter({ active = true, sessionRequest = null, onOpenGame, onBa
     setDetour(null);
     // Leaving after answering the last exercise ends the session: there is nothing left to resume.
     if (answeredIndex.current === sessionIndex && sessionIndex + 1 >= sessionItems.length) { closeSessionExercise(); return; }
-    setSessionActive(false); setSessionItems([]); refresh();
+    setSessionActive(false); setSessionItems([]); setWorkshops(loadWorkshops()); refresh();
   }
 
   /** Same three zones as the workshops: what is worked on, one detail that gives nothing away, and the count (session strip). */
@@ -666,7 +704,7 @@ function TrainingCenter({ active = true, sessionRequest = null, onOpenGame, onBa
       </div>
     </>;
   }
-  function abandonPaused() { if (confirmAbandon) dropPaused(confirmAbandon); setConfirmAbandon(null); }
+  function abandonPaused() { if (confirmAbandon) abandonSession(confirmAbandon); setConfirmAbandon(null); }
   /** Resume / abandon of an interrupted session, the same everywhere; `label` names the session where several can be resumed. */
   function resumeRow(slot: "games" | WorkshopKind, label = L("Reprendre", "Resume"), className = "primary-button") {
     const session = slot === "games" ? paused : workshops[slot];
@@ -766,6 +804,31 @@ function TrainingCenter({ active = true, sessionRequest = null, onOpenGame, onBa
   // The cup is announced in the session's summary, otherwise on leaving the workshop where the day was completed.
   const newCup = cupWon(week, cupSeen);
   const cupAlone = resting && !recap && !learningRun && !timedRun ? newCup : null;
+  // The medals wait for the end of their session: a paused one keeps them out of sight.
+  const waitingMedals = useMemo(pendingMedals, [medalsChanged, puzzleState, sessionActive]);
+  const dailyTheme = sessionDaily ? sessionItems[0]?.move?.puzzle?.theme : undefined;
+  const newMedals = sessionActive || learningRun || timedRun ? [] : waitingMedals.filter(({ id }) => {
+    const slot = medalSlot(id);
+    return !slot || !workshops[slot] || id === dailyTheme;
+  });
+  // A session's medals replace its summary; the week's cup and the result of the problem of the day come before them.
+  const summaryFirst = Boolean(newCup || (sessionFinished && sessionDaily));
+  const showMedals = newMedals.length > 0 && active && !activeMove && !recap && !cupAlone && !(sessionFinished && summaryFirst);
+  function closeMedals() {
+    markMedalsShown(newMedals);
+    setSessionFinished(null); setMedalSession(null); setAfterMedals(null);
+    afterMedals?.start();
+  }
+  function closeSummary() {
+    if (newCup && !dailyResult) setCupSeen(markCupSeen(week, newCup));
+    if (newMedals.length > 0 && !dailyResult) setMedalSession(sessionFinished);
+    setSessionFinished(null);
+  }
+  const seeMedals = newMedals.length > 1 ? L("Voir mes médailles", "See my medals") : L("Voir ma médaille", "See my medal");
+  const comesBack = (slot: "games" | WorkshopKind) => {
+    const left = slot === "puzzle" ? workshops.puzzle : null;
+    return Boolean(left && puzzleState.open?.some(({ id }) => id === left.moves[left.index]?.puzzle?.id)) && <p>{t("training.puzzleComesBack")}</p>;
+  };
   const habitRows = sessionFinished ? sessionHabits(loadThreatReading().log, Date.parse(sessionFinished.startedAt)) : [];
   // Galahad comments on the flaw worked on, then on the thinking habit that changed the most during the session.
   const sessionComment = [sessionFinished ? flawSessionVerdict(sessionFinished, sessions) : null, sessionHabitsComment(habitRows)].filter(Boolean).join(" ") || null;
@@ -780,11 +843,13 @@ function TrainingCenter({ active = true, sessionRequest = null, onOpenGame, onBa
     {confirmAbandon && (
       <ConfirmDialog title={t("training.abandonTitle")} confirmLabel={t("training.abandonConfirm")} onConfirm={abandonPaused} onCancel={() => setConfirmAbandon(null)}>
         <p>{t("training.abandonBody", { count: leftIn(confirmAbandon) })}</p>
+        {comesBack(confirmAbandon)}
       </ConfirmDialog>
     )}
     {pendingStart && (
       <ConfirmDialog title={t("training.replaceTitle")} confirmLabel={t("training.replaceConfirm")} onConfirm={confirmReplacePaused} onCancel={() => setPendingStart(null)}>
         <p>{t("training.replaceBody", { count: leftIn(pendingStart.slot) })}</p>
+        {comesBack(pendingStart.slot)}
       </ConfirmDialog>
     )}
     <div className="training-workspace">
@@ -837,16 +902,19 @@ function TrainingCenter({ active = true, sessionRequest = null, onOpenGame, onBa
         </section>}
     </div>
     {recap && <WeekRecapDialog week={recap} onClose={() => setRecapSeen(markRecapSeen(recap))} />}
-    {cupAlone && <CupWonDialog cup={cupAlone} week={week} onClose={() => setCupSeen(markCupSeen(week, cupAlone))} />}
-    {sessionFinished && !activeMove && <SessionSummaryDialog record={sessionFinished} daily={dailyResult} cup={newCup} closeX={!dailyResult} onClose={() => { if (newCup && !dailyResult) setCupSeen(markCupSeen(week, newCup)); setSessionFinished(null); }}>
-      {dailyResult ? <div className="training-home-actions"><button type="button" className="primary-button" onClick={() => setSessionFinished(null)}><X size={16} aria-hidden="true" />{L("Fermer", "Close")}</button></div> : <>
+    {cupAlone && <CupWonDialog cup={cupAlone} week={week} closeLabel={newMedals.length > 0 ? seeMedals : undefined} onClose={() => setCupSeen(markCupSeen(week, cupAlone))} />}
+    {showMedals && <MedalWonDialog awards={newMedals} themes={puzzleState.themes} record={sessionFinished ?? medalSession} onClose={closeMedals} />}
+    {sessionFinished && !activeMove && !showMedals && <SessionSummaryDialog record={sessionFinished} daily={dailyResult} cup={newCup} closeX={!dailyResult} onClose={closeSummary}>
+      {dailyResult ? <div className="training-home-actions"><button type="button" className="primary-button" onClick={closeSummary}>{newMedals.length > 0 ? seeMedals : <><X size={16} aria-hidden="true" />{L("Fermer", "Close")}</>}</button></div> : <>
         {(newCup || !sessionBank) && <p className="training-daily-line" role="status">{newCup ? cupLine(week) : dailyGoalLine(dayPositions, streak)}</p>}
         {/* Galahad's comment already summarises the thinking habits: no extra table. */}
+
         {!sessionBank && sessionComment && <div className="coach-chat" role="log" aria-label={L("Commentaire de Galahad", "Galahad’s comment")}>
           <CoachBubble white={sessionItems[0]?.move?.color === "w"} mood="hint" speech={sessionComment}>
             <TypedText text={sessionComment} />
           </CoachBubble>
         </div>}
+        {newMedals.length > 0 && <div className="training-home-actions"><button type="button" className="primary-button" onClick={closeSummary}>{seeMedals}</button></div>}
       </>}
     </SessionSummaryDialog>}
   </section></OpenPositionContext.Provider>;

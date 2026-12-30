@@ -4,6 +4,7 @@ import { CircleCheck, Shuffle } from "lucide-react";
 import QueueRowOpen from "./QueueRowOpen";
 import ThemeMedal from "./ThemeMedal";
 import { MEDAL_MIN_PUZZLES, medalAbove, MEDALS, medalName } from "../../lib/themeRatings";
+import { useShownMedals } from "../../hooks/useShownMedals";
 import SearchField from "../SearchField";
 import { Loader } from "../Loader";
 import TimedPuzzles from "./TimedPuzzles";
@@ -44,6 +45,7 @@ export default function PuzzleTrainer({ busy, onStart, stage = null, onBack, tim
   const [failed, setFailed] = useState(false);
   const [search, setSearch] = useState("");
   const [state, setState] = useState(loadPuzzleState);
+  const shownMedal = useShownMedals();
   // The tab stays mounted during the session: the tracking is read again at the end, otherwise the next session draws the same problems again.
   useEffect(() => { if (!busy) setState(loadPuzzleState()); }, [busy]);
   useEffect(() => {
@@ -99,7 +101,7 @@ export default function PuzzleTrainer({ busy, onStart, stage = null, onBack, tim
           {!query && shortcuts && <div className="training-focus-sessions">{shortcuts}</div>}
           {!query && suggested && (
             <article className="training-queue-item theme-row theme-of-day" data-done={suggestedDone >= PUZZLE_SESSION_SIZE || undefined}>
-              <ThemeMedal theme={suggested.theme} medal={state.themes[suggested.theme]?.medal ?? null} />
+              <ThemeMedal theme={suggested.theme} medal={shownMedal(suggested.theme, state.themes[suggested.theme]?.medal ?? null)} />
               <QueueRowOpen label={`${L("Thème du jour", "Theme of the day")} · ${labelOf(suggested.theme)}`} disabled={busy} onClick={() => start(suggested.theme)}>
                 <span className="theme-of-day-eyebrow">{L("Thème du jour", "Theme of the day")}</span>
                 <strong>{labelOf(suggested.theme)}</strong>
@@ -113,8 +115,10 @@ export default function PuzzleTrainer({ busy, onStart, stage = null, onBack, tim
           <div className="training-queue">
             {themes.map(({ id, label }) => {
               const rated = state.themes[id];
-              const medal = rated?.medal ?? null;
-              const next = medalAbove(medal);
+              const held = rated?.medal ?? null;
+              // A medal earned waits for the end of its session: neither it nor what follows shows yet.
+              const medal = shownMedal(id, held);
+              const next = medal === held ? medalAbove(held) : null;
               return (
                 <article key={id} className="training-queue-item theme-row">
                   <ThemeMedal theme={id} medal={medal} />
