@@ -4,6 +4,7 @@
  * “Pure” module: no localStorage, no chess.js, no engine. The rules are Chessgraal HEURISTICS, deliberately
  * cautious: an answer obtained with a lot of help does not count as mastery.
  */
+import { REVIEW_SHARE, scatter } from "./missedExercises";
 import { DAY_MS } from "./numbers";
 
 /* ------------------------------------------------------------------ constantes */
@@ -19,8 +20,6 @@ export const ASSISTED_HINT_LEVEL = 2;
 /** Maximum sizes of the data kept. */
 export const MAX_LOG = 80;
 export const MAX_ENTRIES = 500;
-/** Split of a session: due reviews, then current / lower / upper level. */
-export const REVIEW_SHARE = 0.4;
 export const CURRENT_SHARE = 0.6;
 export const LOWER_SHARE = 0.2;
 /** Maximum share of each level group given to the positions that work on the least successful question. */
@@ -191,6 +190,8 @@ export type SessionCandidate = {
   attempted: boolean;
   /** Review due date (ISO), or null. */
   dueAt: string | null;
+  /** Last attempt (ISO) of a position missed then, or null: it comes back in the next session, due or not. */
+  failedAt?: string | null;
   /** Position that asks the question where the player fails the most (“Que répond l’adversaire ?”, etc.). */
   habit?: boolean;
   /** Position that shows a tactical signal the player missed: favoured before `habit`. */
@@ -210,14 +211,14 @@ function shuffle<T>(items: T[], random: () => number): T[] {
 
 /**
  * Chooses a session's exercises:
- * 1. first the already-worked positions whose review is due (at most 40% of the session, the most overdue
- *    first): this is the retention check;
+ * 1. first the positions missed last time (`failedAt`, the latest first), then those whose review is due (the most
+ *    overdue first), at most 40% of the session together: this is the retention check;
  * 2. the rest at the current level (60%), lower level (20%) and upper level (20%), each group taking
  *    first, up to half of its places, the positions with a missed signal (`missed`), then those that work
  *    on the least successful question (`habit`), drawn at random among them;
  * 3. if a group lacks exercises, the others fill in by level proximity;
  * 4. a position whose review is not due yet only comes when nothing else is left, the soonest due first.
- * The session starts with the current level, then moves away from it.
+ * The session starts with the current level, then moves away from it; the missed positions are at random places in it.
  */
 export function buildAdaptiveSession<T extends SessionCandidate>(
   candidates: T[],
@@ -227,10 +228,13 @@ export function buildAdaptiveSession<T extends SessionCandidate>(
   random: () => number = Math.random,
 ): { picks: T[]; mix: SessionMix } {
   const total = Math.min(size, candidates.length);
+  const failed = candidates
+    .filter((item) => item.failedAt)
+    .sort((first, second) => Date.parse(second.failedAt ?? "") - Date.parse(first.failedAt ?? ""));
   const dueReviews = candidates
-    .filter((item) => item.attempted && isDue({ dueAt: item.dueAt ?? "" }, now))
+    .filter((item) => !item.failedAt && item.attempted && isDue({ dueAt: item.dueAt ?? "" }, now))
     .sort((first, second) => Date.parse(first.dueAt ?? "") - Date.parse(second.dueAt ?? ""));
-  const reviews = dueReviews.slice(0, Math.min(Math.ceil(total * REVIEW_SHARE), dueReviews.length));
+  const reviews = [...failed, ...dueReviews].slice(0, Math.ceil(total * REVIEW_SHARE));
   const taken = new Set(reviews.map((item) => item.key));
   const afterReviews = candidates.filter((item) => !taken.has(item.key));
 
@@ -286,7 +290,7 @@ export function buildAdaptiveSession<T extends SessionCandidate>(
   const ordered = [...picks].sort(
     (first, second) => Math.abs(first.difficulty - level) - Math.abs(second.difficulty - level) || first.difficulty - second.difficulty,
   );
-  return { picks: ordered, mix };
+  return { picks: scatter(ordered.filter((item) => item.failedAt), ordered.filter((item) => !item.failedAt), random), mix };
 }
 
 /* ------------------------------------------------------------------ validated reading from storage */

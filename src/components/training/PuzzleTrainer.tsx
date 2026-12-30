@@ -1,9 +1,9 @@
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import WorkshopHeading from "./WorkshopHeading";
-import { CircleCheck, Shuffle } from "lucide-react";
 import QueueRowOpen from "./QueueRowOpen";
-import ThemeMedal from "./ThemeMedal";
-import { MEDAL_MIN_PUZZLES, medalAbove, MEDALS, medalName } from "../../lib/themeRatings";
+import { MedalTag, ThemePicture } from "./ThemePicture";
+import { MEDAL_MIN_PUZZLES, medalAbove, MEDALS, medalName, medalProgress } from "../../lib/themeRatings";
+import { useShownMedals } from "../../hooks/useShownMedals";
 import SearchField from "../SearchField";
 import { Loader } from "../Loader";
 import TimedPuzzles from "./TimedPuzzles";
@@ -12,8 +12,7 @@ import { puzzleIdea, TACTIC_THEMES, type TacticThemeId } from "../../lib/tacticT
 import type { ReviewMove } from "../../lib/types";
 import { loadTimedState } from "../../lib/puzzleModes";
 import { loadThreatReading, missedSignals } from "../../lib/threatReading";
-import { themeDoneToday, themeOfDay, type ThemeReason } from "../../lib/themeOfDay";
-import { duePuzzleCount, loadPuzzles, loadPuzzleState, pickPuzzles, puzzleToMove, PUZZLE_SESSION_SIZE, withinMedals, type Puzzle } from "../../lib/puzzles";
+import { duePuzzleCount, loadPuzzles, loadPuzzleState, pickPuzzles, puzzleToMove, withinMedals, type Puzzle } from "../../lib/puzzles";
 
 type Props = {
   /** A session is in progress: another cannot be started. */
@@ -26,24 +25,20 @@ type Props = {
   /** Time trial in progress (started from the home page): it takes up the board and this panel. */
   timed: boolean;
   onTimedChange: (running: boolean) => void;
-  /** Problem of the day and Time trial: on mobile, only this panel is visible, the Workshops home is not. */
-  shortcuts?: ReactNode;
-  /** Takes the place of “Mixed session”: the paused session, or nothing on a large screen (the central card launches there). */
-  resume?: ReactNode;
+  /** Launch buttons of the workshop, on a phone only: a large screen has them in the central card. */
+  actions?: ReactNode;
 };
 
 const plain = (text: string) => text.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
 const labelOf = (id: TacticThemeId) => TACTIC_THEMES.find((theme) => theme.id === id)?.label ?? id;
 
-const themeReason = (reason: ThemeReason) => reason === "missed" ? L("Un signal que tu as manqué", "A signal you missed")
-  : reason === "lowest" ? L("Un de tes Elo les plus bas", "One of your lowest Elos") : L("Un thème à découvrir", "A theme to discover");
-
 /** Offline bank of tactical problems: a personal rating, sessions mixing reviews and new problems, by theme of your choice. */
-export default function PuzzleTrainer({ busy, onStart, stage = null, onBack, timed, onTimedChange, shortcuts, resume }: Props) {
+export default function PuzzleTrainer({ busy, onStart, stage = null, onBack, timed, onTimedChange, actions }: Props) {
   const [puzzles, setPuzzles] = useState<Puzzle[] | null>(null);
   const [failed, setFailed] = useState(false);
   const [search, setSearch] = useState("");
   const [state, setState] = useState(loadPuzzleState);
+  const shownMedal = useShownMedals();
   // The tab stays mounted during the session: the tracking is read again at the end, otherwise the next session draws the same problems again.
   useEffect(() => { if (!busy) setState(loadPuzzleState()); }, [busy]);
   useEffect(() => {
@@ -60,19 +55,15 @@ export default function PuzzleTrainer({ busy, onStart, stage = null, onBack, tim
     for (const puzzle of puzzles ?? []) byTheme.set(puzzle.theme, (byTheme.get(puzzle.theme) ?? 0) + 1);
     return byTheme;
   }, [puzzles]);
-  // A newcomer starts with the mixed session: there is no weakness to point at yet.
-  const suggested = useMemo(() => state.log.length > 0 && puzzles
-    ? themeOfDay(TACTIC_THEMES.map(({ id }) => id).filter((id) => counts.has(id)), state.themes, missedSignals(loadThreatReading().log)) : null, [state, puzzles, counts]);
-  const suggestedDone = suggested ? themeDoneToday(state.log, suggested) : 0;
   const due = duePuzzleCount(state, Date.now(), puzzles ?? []);
   const solved = state.log.filter((entry) => entry.ok).length;
 
-  function start(theme: TacticThemeId | null) {
+  function start(theme: TacticThemeId) {
     if (!puzzles) return;
     const fresh = loadPuzzleState();
     setState(fresh);
     const moves = pickPuzzles(puzzles, fresh, { theme, missed: missedSignals(loadThreatReading().log) }).flatMap((puzzle) => puzzleToMove(puzzle) ?? []);
-    if (moves.length) onStart(moves, theme ? labelOf(theme) : undefined);
+    if (moves.length) onStart(moves, labelOf(theme));
   }
 
   const query = plain(search.trim());
@@ -92,41 +83,30 @@ export default function PuzzleTrainer({ busy, onStart, stage = null, onBack, tim
       {!failed && !puzzles && <Loader />}
       {puzzles && (
         <>
-          {!query && resume}
-          {!query && !resume && <button type="button" className="primary-button" disabled={busy} title={L("Séance mixte de problèmes", "Mixed puzzle session")} onClick={() => start(null)}>
-            <Shuffle size={16} aria-hidden="true" />{L("Séance mixte", "Mixed session")} · {PUZZLE_SESSION_SIZE}
-          </button>}
-          {!query && shortcuts && <div className="training-focus-sessions">{shortcuts}</div>}
-          {!query && suggested && (
-            <article className="training-queue-item theme-row theme-of-day" data-done={suggestedDone >= PUZZLE_SESSION_SIZE || undefined}>
-              <ThemeMedal theme={suggested.theme} medal={state.themes[suggested.theme]?.medal ?? null} />
-              <QueueRowOpen label={`${L("Thème du jour", "Theme of the day")} · ${labelOf(suggested.theme)}`} disabled={busy} onClick={() => start(suggested.theme)}>
-                <span className="theme-of-day-eyebrow">{L("Thème du jour", "Theme of the day")}</span>
-                <strong>{labelOf(suggested.theme)}</strong>
-                <span>{themeReason(suggested.reason)}</span>
-              </QueueRowOpen>
-              {suggestedDone >= PUZZLE_SESSION_SIZE
-                ? <p className="theme-row-level theme-of-day-done"><CircleCheck size={22} aria-hidden="true" /><span>{L("Fait", "Done")}</span></p>
-                : <p className="theme-row-level"><strong>{suggestedDone} / {PUZZLE_SESSION_SIZE}</strong><span>{L("aujourd’hui", "today")}</span></p>}
-            </article>
-          )}
+          {!query && actions}
           <div className="training-queue">
             {themes.map(({ id, label }) => {
               const rated = state.themes[id];
-              const medal = rated?.medal ?? null;
-              const next = medalAbove(medal);
+              const held = rated?.medal ?? null;
+              // A medal earned waits for the end of its session: neither it nor what follows shows yet.
+              const medal = shownMedal(id, held);
+              const next = medal === held ? medalAbove(held) : null;
               return (
                 <article key={id} className="training-queue-item theme-row">
-                  <ThemeMedal theme={id} medal={medal} />
+                  <ThemePicture id={id} />
                   <QueueRowOpen label={`${L("Séance aléatoire", "Random session")} · ${label}`} disabled={busy} onClick={() => start(id)}>
                     <strong>{label}</strong>
-                    <span>{puzzleIdea(id)}</span>
+                    <span>{puzzleIdea(id).replace(/ (?=[:;?!])/g, "\u00a0")}</span>
                   </QueueRowOpen>
-                  {rated && <p className="theme-row-level">{rated.played >= MEDAL_MIN_PUZZLES || medal
-                    ? <><strong>{rated.rating}</strong><span>{medal && medalName(medal)}</span>
-                      {/* What the next medal still asks for: its Elo first, then its number of puzzles. */}
-                      {next && <span className="theme-row-next">{medalName(next.id)}{L(" : ", ": ")}{rated.rating < next.from ? next.from : `${rated.played} / ${next.puzzles}`}</span>}</>
-                    : <><strong>{rated.played} / {MEDAL_MIN_PUZZLES}</strong><span>{L("à découvrir", "to discover")}</span></>}</p>}
+                  {rated && (rated.played >= MEDAL_MIN_PUZZLES || medal) && <strong className="theme-row-elo">{rated.rating}</strong>}
+                  {rated && <p className="theme-row-level">
+                    <MedalTag medal={medal} />
+                    {/* What the next medal still asks for: its Elo first, then its number of puzzles. */}
+                    {next && <>
+                      <span className="theme-row-bar" aria-hidden="true"><i style={{ width: `${Math.round(medalProgress(rated) * 100)}%` }} /></span>
+                      <span>{medalName(next.id)}{L(" : ", ": ")}{rated.rating < next.from ? `Elo ${next.from}` : `${rated.played} / ${next.puzzles}`}</span>
+                    </>}
+                  </p>}
                 </article>
               );
             })}

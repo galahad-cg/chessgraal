@@ -11,6 +11,7 @@ import { frenchSan } from "../../lib/reviewFormat";
 import { isTypingTarget } from "../../lib/keyboard";
 import { L } from "../../lib/hints/core";
 import { BOARD_KNIGHT, KNIGHT_EYE, KNIGHT_LIPS, KNIGHT_LIPS_WIDTH, KNIGHT_MARKS, KNIGHT_SQUASH } from "../../lib/boardPieces";
+import { CROWN_BACK, CROWN_FRONT } from "../../lib/crown";
 import { plainCoachText } from "../../lib/coachText";
 import { speak, speakAfter, stopSpeaking, voiceLevel, voiceNamesMove } from "../../lib/speech";
 
@@ -77,8 +78,6 @@ export function silentReaction(verdict: string | null | undefined): { tone: Coac
  * So that it is threaded on and not stuck in front of the head: band curved forwards, points spread apart (the head shows between them) and, in `back`,
  * the rear points, drawn behind the knight.
  */
-const CROWN_FRONT = ["M-6 -1.4L-6.4 -6.6-3.4 -3.2Z", "M-2 -1.4L0 -8 2 -1.4Z", "M6 -1.4L6.4 -6.6 3.4 -3.2Z", "M-6 -1.8Q0 .8 6 -1.8V-.2Q0 2.4 -6 -.2Z"];
-const CROWN_BACK = ["M-4.6 -1.4L-4.2 -6.2-1.4 -2Z", "M4.6 -1.4L4.2 -6.2 1.4 -2Z"];
 function CoachCrown({ placement, back = false }: { placement: string; back?: boolean }) {
   const glint = `coach-glint-${useId().replace(/:/g, "")}`;
   const shapes = back ? CROWN_BACK : CROWN_FRONT;

@@ -1,8 +1,8 @@
-import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
+import { useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import WorkshopHeading from "./WorkshopHeading";
 import MasteryHeading from "./MasteryHeading";
 import { DrillStage } from "./DrillStage";
-import { Flame, Play, RotateCcw } from "lucide-react";
+import { Play, RotateCcw } from "lucide-react";
 import QueueRowOpen from "./QueueRowOpen";
 import AccessibleChessboard from "../board/AccessibleChessboard";
 import SideSelector from "./SideSelector";
@@ -35,7 +35,7 @@ import CutRow from "../CutRow";
 import SearchField from "../SearchField";
 import FavoriteButton from "./FavoriteButton";
 import { useSettledFavorites } from "../../hooks/useSettledFavorites";
-import MyTraining, { DrillEntry, type Scope } from "./MyTraining";
+import MyTraining, { FavoritesNote, type AutoStart, type Scope } from "./MyTraining";
 import { loadFavorites, toggleTrapFavorite } from "../../lib/favorites";
 import { SessionHeading } from "./SessionHeading";
 import { ExploreButton } from "./ExploreButton";
@@ -54,7 +54,7 @@ const camp = (side: "w" | "b") => (side === "w" ? L("Blancs", "White") : L("Noir
 
 /** Opening traps: we discover the line, then replay White's moves from memory (Black replies on its own). `stage`: location of the shared board. */
 
-export default function TrapTrainer({ stage = null, busy = false, autoStart = false, onStarted, onBack, onRunChange }: { stage?: HTMLElement | null; busy?: boolean; /** The hub asks for a mixed series of traps to start straight away; `onStarted` says the request was taken. */ autoStart?: boolean; onStarted?: () => void; onBack?: (back: { label: string; go: () => void } | null) => void; onRunChange?: (running: boolean) => void }) {
+export default function TrapTrainer({ stage = null, busy = false, autoStart = null, onStarted, onBack, onRunChange, actions }: { /** Launch buttons of the workshop, on a phone only. */ actions?: ReactNode; stage?: HTMLElement | null; busy?: boolean; /** The hub asks for a mixed series of traps to start straight away; `onStarted` says the request was taken. */ autoStart?: AutoStart | null; onStarted?: () => void; onBack?: (back: { label: string; go: () => void } | null) => void; onRunChange?: (running: boolean) => void }) {
   const settings = useSettings();
   const pieces = useMemo(() => boardPiecesForTheme(settings.pieceTheme), [settings.pieceTheme]);
   const [progress, setProgress] = useState(loadTrapProgress);
@@ -68,9 +68,10 @@ export default function TrapTrainer({ stage = null, busy = false, autoStart = fa
   useEffect(() => {
     if (!autoStart) return;
     onStarted?.();
-    setSession(null);
-    setDrilling("traps");
-  }, [autoStart, onStarted]);
+    const trap = typeof autoStart === "string" ? undefined : TRAPS.find(({ id }) => id === autoStart.id);
+    setDrilling(typeof autoStart === "string" ? autoStart : false);
+    if (trap) begin(trap, "practice"); else setSession(null);
+  }, [autoStart, onStarted]); // eslint-disable-line react-hooks/exhaustive-deps
   const [message, setMessage] = useState<string | null>(null);
   const { annotatedSquares, toggleSquareAnnotation, clearAnnotations } = useSquareAnnotations();
   const { playBoardSound } = useBoardSound(true, 1.0);
@@ -368,12 +369,13 @@ export default function TrapTrainer({ stage = null, busy = false, autoStart = fa
       <DrillStage stage={stage} board={board} fen={shownFen} orientation={orientation} />
       <WorkshopHeading title={L("Pièges d’ouverture", "Opening traps")} started={Object.keys(progress).length > 0}
         intro={L("Des lignes courtes où l’adversaire perd gros s’il se trompe. Apprends à les jouer, et à les éviter.", "Short lines where one wrong move costs your opponent dearly. Learn to play them, and to avoid them.")}>
-        <MasteryHeading kind="traps" icon={Flame} learned={learned} total={TRAPS.length} due={played - learned}
+        <MasteryHeading kind="traps" learned={learned} total={TRAPS.length} due={played - learned}
           label={L(`${learned} piège(s) appris sur ${TRAPS.length}`, `${learned} of ${TRAPS.length} traps learned`)} />
       </WorkshopHeading>
       <SearchField className="opening-search" value={search} onChange={setSearch} label={L("Chercher un piège", "Search a trap")} placeholder={L("Chercher un piège…", "Search a trap…")} clearLabel={L("Effacer la recherche", "Clear the search")} />
       {!query && <SideSelector value={listSide} onChange={setListSide} counts={{ w: TRAPS.filter((trap) => trap.side === "w").length, b: TRAPS.filter((trap) => trap.side === "b").length }} />}
-      {!query && <DrillEntry favorites={favorites} kind="traps" busy={busy} onStart={setDrilling} />}
+      {!query && actions}
+      {!query && <FavoritesNote favorites={favorites} kind="traps" />}
       <div className="training-queue">
         {/* The favourites come first, those worth a review before the others, each group alphabetical. */}
         {shown.map((trap) => {

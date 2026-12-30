@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState, type ReactNode } from "react";
 import WorkshopHeading from "./WorkshopHeading";
 import MasteryHeading from "./MasteryHeading";
 import { useSessionState } from "../../hooks/useSessionState";
-import { ChevronDown, ChevronRight, Crown, Shuffle } from "lucide-react";
+import { ChevronDown, ChevronRight, Shuffle } from "lucide-react";
 import QueueRowOpen from "./QueueRowOpen";
 import { Loader } from "../Loader";
 import { L } from "../../lib/hints/core";
@@ -10,7 +10,6 @@ import type { ReviewMove } from "../../lib/types";
 import {
   ENDGAME_FAMILIES,
   ENDGAME_GOAL_LABELS,
-  ENDGAME_SESSION_SIZE,
   dueEndgameCount,
   ENDGAME_DRAW_MOVES,
   endgameStatus,
@@ -28,8 +27,8 @@ type Props = {
   /** A session is in progress: another cannot be started. */
   busy: boolean;
   onStart: (moves: ReviewMove[]) => void;
-  /** Takes the place of “Mixed session”: the paused session, or nothing on a large screen (the central card launches there). */
-  resume?: ReactNode;
+  /** Launch buttons of the workshop, on a phone only: a large screen has them in the central card. */
+  actions?: ReactNode;
 };
 
 const STATUS_LABELS: Record<EndgameStatus, string> = {
@@ -39,7 +38,7 @@ const STATUS_LABELS: Record<EndgameStatus, string> = {
 };
 
 /** Fundamental endgames: theory positions judged by the engine, with spaced reviews, by family of your choice. */
-export default function EndgameTrainer({ busy, onStart, resume }: Props) {
+export default function EndgameTrainer({ busy, onStart, actions }: Props) {
   const [drills, setDrills] = useState<EndgameDrill[] | null>(null);
   const [failed, setFailed] = useState(false);
   const [state, setState] = useState(loadEndgameState);
@@ -62,7 +61,7 @@ export default function EndgameTrainer({ busy, onStart, resume }: Props) {
   const [open, setOpen] = useSessionState<Set<EndgameFamily>>("endgame-families-open", new Set());
   const toggle = (id: EndgameFamily) => setOpen((current) => { const next = new Set(current); if (!next.delete(id)) next.add(id); return next; });
 
-  function start(family: EndgameFamily | null) {
+  function start(family: EndgameFamily) {
     if (!drills) return;
     const fresh = loadEndgameState();
     setState(fresh);
@@ -79,16 +78,14 @@ export default function EndgameTrainer({ busy, onStart, resume }: Props) {
     <div className="theme-exercises">
       <WorkshopHeading title={L("Finales fondamentales", "Fundamental endgames")} started={state.log.length > 0}
         intro={L(`Des positions de théorie à jouer jusqu’au bout : gagner jusqu’au mat, ou tenir la nulle ${ENDGAME_DRAW_MOVES} coups. Stockfish défend et juge chacun de tes coups. Plusieurs coups peuvent convenir.`, `Theory positions to play out to the end: win all the way to mate, or hold the draw for ${ENDGAME_DRAW_MOVES} moves. Stockfish defends and judges each of your moves. Several moves may do.`)}>
-        {drills ? <MasteryHeading kind="endgames" icon={Crown} learned={learned} total={drills.length} due={due}
+        {drills ? <MasteryHeading kind="endgames" learned={learned} total={drills.length} due={due}
           label={L(`${learned} finale(s) apprise(s) sur ${drills.length}`, `${learned} of ${drills.length} endgames learned`)} /> : <></>}
       </WorkshopHeading>
       {failed && <div className="training-empty"><p>{L("La banque de finales n’a pas pu être chargée. Recharge la page.", "The endgame bank could not be loaded. Reload the page.")}</p></div>}
       {!failed && !drills && <Loader />}
       {drills && (
         <>
-          {resume || <button type="button" className="primary-button" disabled={busy} title={L("Séance mixte de finales", "Mixed endgame session")} onClick={() => start(null)}>
-            <Shuffle size={16} aria-hidden="true" />{L("Séance mixte", "Mixed session")} · {Math.min(ENDGAME_SESSION_SIZE, drills.length)}
-          </button>}
+          {actions}
           {/* Families folded at the start: all the main lines are seen at a glance, and a family's random session starts without unfolding it. */}
           {byFamily.map((family) => {
             const expanded = open.has(family.id);

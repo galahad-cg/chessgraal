@@ -300,7 +300,7 @@ describe("coach : invariants sur des positions aléatoires", () => {
         const uci = `${move.from}${move.to}${move.promotion ?? ""}`;
         const steps = (Number(move.to[1]) - Number(move.from[1])) * (move.color === "w" ? 1 : -1);
         const hint = pieceHint(fen, uci) ?? "";
-        const expected = steps > 0 ? "avance" : steps < 0 ? "recule" : "latéralement";
+        const expected = steps > 0 ? "peut avancer" : steps < 0 ? "peut reculer" : "latéralement";
         if (!hint.includes(expected)) bad.push(`${fen} ${move.san}: ${hint}`);
         const theme = bestMoveTheme(fen, uci);
         if (theme === "un clouage" || theme === "une enfilade") {

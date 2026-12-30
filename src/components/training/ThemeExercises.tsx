@@ -2,11 +2,12 @@ import { Fragment, useEffect, useMemo, useState } from "react";
 import { useSessionState } from "../../hooks/useSessionState";
 import { ChevronDown, ChevronRight, Play } from "lucide-react";
 import QueueRowOpen from "./QueueRowOpen";
-import ThemeMedal from "./ThemeMedal";
+import { MedalTag, ThemePicture } from "./ThemePicture";
 import { TACTIC_THEMES, exerciseThemes, puzzleIdea, type TacticThemeId } from "../../lib/tacticThemes";
 import { PHASE_LABELS, PHASE_ORDER, phasesForMoves, type GamePhase } from "../../lib/phases";
 import { withinMateLength, type PracticeItem } from "../../lib/trainingQueue";
-import { longestMate, medalName, type ThemeRatings } from "../../lib/themeRatings";
+import { useShownMedals } from "../../hooks/useShownMedals";
+import { longestMate, type ThemeRatings } from "../../lib/themeRatings";
 import type { ReviewMove } from "../../lib/types";
 import { tr } from "../../i18n";
 import { useI18n } from "../../hooks/useI18n";
@@ -40,6 +41,7 @@ export default function ThemeExercises({ items, medals, busy, onStart, onOpen, i
   // A theme chosen from Progress opens even if another one was left open.
   useEffect(() => { if (initialTheme) setOpen(initialTheme); }, [initialTheme, setOpen]);
   // The longer mates can still be opened one by one.
+  const shownMedal = useShownMedals();
   const mateLimit = longestMate(medals.mate?.medal ?? null);
   /** Lines displayed in the open theme: there may be hundreds, they are unrolled in batches. */
   const [limit, setLimit] = useState(PAGE);
@@ -68,7 +70,7 @@ export default function ThemeExercises({ items, medals, busy, onStart, onOpen, i
       {groups.map(({ id, label, idea, entries }) => {
         const expanded = open === id;
         const theme = id === "opening" || id === "middlegame" ? undefined : id;
-        const medal = theme ? medals[theme]?.medal ?? null : null;
+        const medal = theme ? shownMedal(theme, medals[theme]?.medal ?? null) : null;
         const offered = entries.filter((entry) => withinMateLength(entry.item, mateLimit));
         const held = entries.length - offered.length;
         return (
@@ -77,8 +79,8 @@ export default function ThemeExercises({ items, medals, busy, onStart, onOpen, i
           <section className={`theme-group${expanded ? " is-open" : ""}`}>
             <button type="button" className="theme-group-head has-chevron" aria-expanded={expanded} onClick={() => { setOpen(expanded ? null : id); setLimit(PAGE); }}>
               {expanded ? <ChevronDown size={16} aria-hidden="true" /> : <ChevronRight size={16} aria-hidden="true" />}
-              <ThemeMedal theme={id} medal={medal} />
-              <span className="theme-group-titles"><strong>{label}</strong>{medal && <span>{medalName(medal)}</span>}</span>
+              <ThemePicture id={id} />
+              <span className="theme-group-titles"><strong>{label}</strong>{medal && <MedalTag medal={medal} />}</span>
               <span>{t("thx.count", { count: entries.length })}</span>
             </button>
             {expanded && (

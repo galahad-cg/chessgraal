@@ -6,6 +6,7 @@
  */
 import { Chess } from "chess.js";
 import { ASSISTED_HINT_LEVEL, HABIT_SHARE, scheduleNext, isDue, type AdaptiveEntry, type AttemptOutcome, type Difficulty } from "./adaptive";
+import { latestMisses, REVIEW_SHARE, scatter, wasMissed } from "./missedExercises";
 import type { TacticThemeId } from "./tacticThemes";
 import { longestMate, longestTactic, medalAfter, parseThemeRatings, type MedalId, type ThemeRatings } from "./themeRatings";
 import type { ReviewMove } from "./types";
@@ -14,9 +15,8 @@ import { readStoredJson } from "./storageSafety";
 export const PUZZLE_STORAGE_KEY = "chessgraal-puzzles-v1";
 export const PUZZLE_START_RATING = 1200;
 export const PUZZLE_SESSION_SIZE = 10;
-/** Share of the session reserved for puzzles that were failed or are due for review, when there are any. */
-const REVIEW_SHARE = 0.4;
 const MAX_LOG = 200;
+const MAX_OPEN = 20;
 const MAX_ENTRIES = 1500;
 
 export type Puzzle = { id: string; fen: string; moves: string[]; rating: number; theme: TacticThemeId };
@@ -45,7 +45,10 @@ export type PuzzleState = {
   log: PuzzleLogEntry[];
   /** Elo and medal of each theme, kept beyond the bounded log. */
   themes: ThemeRatings;
+  /** Puzzles shown in a session and left unanswered, with the hints already seen: they come back first. */
+  open?: OpenPuzzle[];
 };
+export type OpenPuzzle = { id: string; hints: number };
 
 /* ------------------------------------------------------------------ loading and conversion */
 
@@ -146,15 +149,19 @@ function rateTheme(themes: ThemeRatings, theme: TacticThemeId, puzzleRating: num
 
 export function recordPuzzleResult(state: PuzzleState, puzzle: PuzzleInfo, outcome: AttemptOutcome, now: number = Date.now()): PuzzleState {
   const ok = isCleanSolve(outcome);
+  // Missed earlier the same day, its answer still in mind: playing it again rates nothing, it only moves its review.
+  const before = state.entries[puzzle.id];
+  const rated = !(wasMissed(before) && !isDue(before, now));
   const share = lossShare(outcome);
-  const rating = nextRating(state.rating, puzzle.rating, ok, state.log.length, share);
-  const entries = { ...state.entries, [puzzle.id]: scheduleNext(state.entries[puzzle.id] ?? null, outcome, now) };
+  const rating = rated ? nextRating(state.rating, puzzle.rating, ok, state.log.length, share) : state.rating;
+  const entries = { ...state.entries, [puzzle.id]: scheduleNext(before ?? null, outcome, now) };
   const ids = Object.keys(entries);
   if (ids.length > MAX_ENTRIES) {
     ids.sort((a, b) => Date.parse(entries[a].lastAt) - Date.parse(entries[b].lastAt)).slice(0, ids.length - MAX_ENTRIES).forEach((id) => delete entries[id]);
   }
   const entry: PuzzleLogEntry = { id: puzzle.id, theme: puzzle.theme, puzzleRating: puzzle.rating, ok, ratingAfter: rating, at: new Date(now).toISOString() };
-  return { version: 1, rating, entries, log: [entry, ...state.log].slice(0, MAX_LOG), themes: rateTheme(state.themes, puzzle.theme, puzzle.rating, ok, share) };
+  const open = state.open?.filter(({ id }) => id !== puzzle.id);
+  return { version: 1, rating, entries, log: [entry, ...state.log].slice(0, MAX_LOG), themes: rated ? rateTheme(state.themes, puzzle.theme, puzzle.rating, ok, share) : state.themes, ...(open?.length ? { open } : {}) };
 }
 
 /** Puzzles already worked on whose review is due (failed ones first). */
@@ -186,7 +193,7 @@ function longerFirst(sorted: { puzzle: Puzzle; distance: number }[], random: () 
 }
 
 /**
- * Session: the puzzles to review first (at most 40 %), then new puzzles close to the player's rating, with a bit
+ * Session: the puzzles missed last time, at random places, then the reviews due (at most 40 % together), then new puzzles close to the player's rating, with a bit
  * of randomness so as not to replay always the same ones. `theme` limits the session to one motif; `missed`
  * gives up to half of the new places to the tactical signals the player missed in their own games. The solutions
  * are as long as the medal of their theme allows (`withinMedals`), the longer ones more often.
@@ -201,16 +208,21 @@ export function pickPuzzles(
   const pool = theme ? allowed.filter((puzzle) => puzzle.theme === theme) : allowed;
   // A session on one theme follows the level reached in that theme.
   const level = (theme && state.themes[theme]?.rating) || state.rating;
+  // Left unanswered in an abandoned session: leaving is no way to skip a puzzle.
+  const waiting = (state.open ?? []).flatMap(({ id }) => pool.find((puzzle) => puzzle.id === id) ?? []).slice(0, count);
+  const waits = new Set(waiting.map((puzzle) => puzzle.id));
+  const reviewPlaces = Math.min(Math.floor(count * REVIEW_SHARE), count - waiting.length);
+  const failed = latestMisses(pool.filter((puzzle) => !waits.has(puzzle.id)), (puzzle) => state.entries[puzzle.id], reviewPlaces);
   const toReview = pool
-    .filter((puzzle) => state.entries[puzzle.id] && isDue(state.entries[puzzle.id], now))
+    .filter((puzzle) => !waits.has(puzzle.id) && !failed.includes(puzzle) && state.entries[puzzle.id] && isDue(state.entries[puzzle.id], now))
     .sort((a, b) => Date.parse(state.entries[a.id].dueAt) - Date.parse(state.entries[b.id].dueAt))
-    .slice(0, Math.floor(count * REVIEW_SHARE));
-  const taken = new Set(toReview.map((puzzle) => puzzle.id));
+    .slice(0, reviewPlaces - failed.length);
+  const taken = new Set([...waiting, ...failed, ...toReview].map((puzzle) => puzzle.id));
   const unseen = longerFirst(pool
     .filter((puzzle) => !state.entries[puzzle.id] && !taken.has(puzzle.id))
     .map((puzzle) => ({ puzzle, distance: Math.abs(puzzle.rating - level) + random() * 150 }))
     .sort((a, b) => a.distance - b.distance), random);
-  const slots = count - toReview.length;
+  const slots = count - taken.size;
   const favoured = new Set(unseen.filter(({ puzzle }) => missed?.has(puzzle.theme)).slice(0, Math.round(slots * HABIT_SHARE)));
   // Closest first; shuffled when a motif is favoured, since a block of the same one would give the answers away.
   const fresh = [...favoured, ...unseen.filter((item) => !favoured.has(item))]
@@ -219,11 +231,11 @@ export function pickPuzzles(
     .sort((a, b) => a.order - b.order)
     .map(({ puzzle }) => puzzle);
   // Bank exhausted on this theme: we fill in with puzzles already seen, the oldest first.
-  const filler = fresh.length + toReview.length >= count ? [] : pool
+  const filler = fresh.length >= slots ? [] : pool
     .filter((puzzle) => state.entries[puzzle.id] && !taken.has(puzzle.id))
     .sort((a, b) => Date.parse(state.entries[a.id].lastAt) - Date.parse(state.entries[b.id].lastAt))
-    .slice(0, count - toReview.length - fresh.length);
-  return [...toReview, ...fresh, ...filler];
+    .slice(0, slots - fresh.length);
+  return scatter(failed, [...waiting, ...toReview, ...fresh, ...filler], random, Math.max(1, waiting.length));
 }
 
 /* ------------------------------------------------------------------ stockage */
@@ -239,7 +251,8 @@ export function parsePuzzleState(value: unknown): PuzzleState {
     : [];
   // Saved before the Elo per theme: rebuilt from the log, oldest puzzle first.
   const themes = parseThemeRatings(data.themes) ?? log.reduceRight<ThemeRatings>((rated, entry) => rateTheme(rated, entry.theme, entry.puzzleRating, entry.ok), {});
-  return { version: 1, rating: Number(data.rating), entries: entries as Record<string, AdaptiveEntry>, log: log.slice(0, MAX_LOG), themes };
+  const open = (Array.isArray(data.open) ? data.open : []).filter((item): item is OpenPuzzle => !!item && typeof item.id === "string" && Number.isFinite(item.hints)).slice(-MAX_OPEN);
+  return { version: 1, rating: Number(data.rating), entries: entries as Record<string, AdaptiveEntry>, log: log.slice(0, MAX_LOG), themes, ...(open.length ? { open } : {}) };
 }
 
 export function loadPuzzleState(): PuzzleState {
@@ -253,10 +266,29 @@ export function loadPuzzleState(): PuzzleState {
 /** Records a result (reread, pure update, write) and returns the new state. */
 export function recordPuzzleAttempt(puzzle: PuzzleInfo, outcome: AttemptOutcome, now: number = Date.now()): PuzzleState {
   const next = recordPuzzleResult(loadPuzzleState(), puzzle, outcome, now);
+  save(next);
+  return next;
+}
+
+function save(state: PuzzleState) {
   try {
-    localStorage.setItem(PUZZLE_STORAGE_KEY, JSON.stringify(next));
+    localStorage.setItem(PUZZLE_STORAGE_KEY, JSON.stringify(state));
   } catch {
     // This session's rating stays displayed if the storage is unavailable.
   }
-  return next;
+}
+
+/** A puzzle has just been shown in a session: it stays open until it is answered. */
+export function openPuzzle(id: string) {
+  const state = loadPuzzleState();
+  if (state.open?.some((item) => item.id === id)) return;
+  save({ ...state, open: [...(state.open ?? []), { id, hints: 0 }].slice(-MAX_OPEN) });
+}
+
+/** Hints seen on an open puzzle, still counted when it comes back. */
+export const seenPuzzleHints = (id: string): number => loadPuzzleState().open?.find((item) => item.id === id)?.hints ?? 0;
+export function keepPuzzleHints(id: string, hints: number) {
+  const state = loadPuzzleState();
+  if (!state.open?.some((item) => item.id === id && item.hints < hints)) return;
+  save({ ...state, open: state.open.map((item) => (item.id === id ? { ...item, hints } : item)) });
 }

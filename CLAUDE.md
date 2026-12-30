@@ -15,7 +15,8 @@ Project: React 19 + TypeScript + Vite, chess.js, Stockfish WASM, Vitest.
 ## Working conventions
 - End of a task: commit; finish with a single proposal for the next iteration.
 - Chess vocabulary: established terms only (Lichess themes: "Defensive move", "Exposed king"…), never a made-up name. Galahad's festive mood (`data-mood="knight"`) is reserved for a knight's best move: do not generalise it.
-- Never build the APK unless asked. Release APK: do not bump the version (only a deploy, "mep", bumps it: +0.01, `versionCode` +1, `package.json` aligned), then `npm run android:build`.
+- Never build the APK unless asked. Release APK: do not bump the version (only a deploy bumps it), then `npm run android:build`.
+- Version (three numbers), bumped by each deploy according to the user's words: "mep" alone = last number +1 (1.0.4 → 1.0.5, and 1.0.9 → 1.0.10); "mep mineur" or "mep feature" = second number +1, last back to 0 (1.0.4 → 1.1.0); "mep majeur" = first number +1, others back to 0 (1.0.4 → 2.0.0). Never move the first two numbers without being asked. `versionCode` always +1; `versionName`, `package.json` and `package-lock.json` carry the same version.
 
 ## Parallel threads (Git worktrees)
 Several threads work on this repository at once: any task that modifies files runs in its own worktree, never in the main folder. Read-only questions need none.

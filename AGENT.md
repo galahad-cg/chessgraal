@@ -17,7 +17,7 @@ React 19, TypeScript, Vite, chess.js, Stockfish 19 (Web Worker), react-chessboar
 ## Delivery
 - Web: offline PWA (`public/sw.js`, cache `chessgraal-v1`, `public/manifest.webmanifest`).
 - Crash reports: Sentry (`src/lib/errorReport.ts`), DSN in `VITE_SENTRY_DSN` (Cloudflare Pages production variable, never in the repository), `chessgraal.pages.dev` only (also enforced by the project's Allowed Domains, so not the APK or a dev server), errors only, no personal data.
-- Android: Capacitor (`capacitor.config.ts`, `android/` folder, `applicationId` `com.chessgraal.app`). `npm run android:build` (`scripts/build-android.mjs`) produces `android-apk/Chessgraal.apk` (ignored by git). Version: `versionName` / `versionCode` in `android/app/build.gradle`, kept in line with `package.json`; a delivered APK bumps the version by 0.01 and `versionCode` by 1.
+- Android: Capacitor (`capacitor.config.ts`, `android/` folder, `applicationId` `com.chessgraal.app`). `npm run android:build` (`scripts/build-android.mjs`) produces `android-apk/Chessgraal.apk` (ignored by git). Version: `versionName` / `versionCode` in `android/app/build.gradle`, kept in line with `package.json`; only a deploy bumps the version (rule in `CLAUDE.md`), an APK keeps the current one.
 
 ## Architecture (check the files)
 - `src/App.tsx`: tabs, library and history, launching analyses (single and batch).
@@ -61,8 +61,9 @@ The three boards (Review, Position, Exercise) must stay identical visually and f
 | Search field (magnifier + cross) | `SearchField` (`components/`): Games and Openings; the caller only passes a placement class |
 | Drop-down list | `SelectField` (`components/`): a real `<select>` in the `SearchField` style (Games, Settings, Line, depth); never a bare `<select>` |
 | Drop-down menu (⋯) | `PopupMenu` (`components/`): rows take `popup-menu-item`; Games and Position |
-| Weekly cup (plastic to diamond, one drawing each, outline before it is won) | `WeekCup` (`training/`), steps and past weeks in `lib/weekCups` |
-| Medal (plastic to diamond) | `Medal` (`training/`), same materials as `WeekCup` (`data-metal`); `ThemeMedal` for a tactical theme (Elo, `lib/themeRatings`), `MasteryHeading` on top of Traps, Openings and Endgames (`lib/mastery`) |
+| Weekly cup (plastic to diamond, one drawing each, a shadow before it is won) | `WeekCup` (`training/`), steps and past weeks in `lib/weekCups` |
+| Picture card that starts something (session, exercise of the day, favourites, puzzle rush) | `PlayCard` in `PlayCards` (`training/TrainingCards`: `SessionCard`, `DailyPuzzleCard`, `WorkshopDayCard`, `FavoritesCard`): entry points only, states to do, solved, missed and paused; the week and the past weeks (`WeekCard`) share its frame |
+| Medal (plastic to diamond) | `Medal` (`training/`), same materials as `WeekCup` (`data-metal`); its symbol comes from `DRAWINGS` (`training/drawings`), shared with the day cards; a tactical theme's follows its Elo (`lib/themeRatings`), `MasteryHeading` on top of Traps, Openings and Endgames (`lib/mastery`) |
 | Round close cross | `CloseButton` (`components/`): Settings, exercise, session summary |
 | Window, menu or on-screen “Back” step | `useBackToClose` (`hooks/`): the phone's back closes it (or goes up that step) before leaving the screen |
 | "Hint n/N" button (+ key I) | `HintButton` (`training/`) + `useActionShortcuts`: exercises, openings, traps |

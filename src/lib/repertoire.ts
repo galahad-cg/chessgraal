@@ -7,6 +7,7 @@
 import { Chess } from "chess.js";
 import { scheduleNext, isDue, type AdaptiveEntry, type AttemptOutcome, type Difficulty } from "./adaptive";
 import type { AnalysisInput, PlayerGameSample } from "./diagnostic";
+import { latestMisses, REVIEW_SHARE, scatter } from "./missedExercises";
 import { openingName, matchOpening, fenPositionKey, type OpeningTable } from "./openings";
 import { readStoredJson } from "./storageSafety";
 import { L } from "./hints/core";
@@ -230,16 +231,18 @@ export function groupByOpening(lines: RepertoireLine[]): { opening: string | nul
 }
 
 /**
- * Session: the positions to review first (the most overdue), then the new ones in the game's order (the first moves first),
- * then the oldest. A position already replayed in another's line is not offered twice.
+ * Session: the positions missed last time, at random places; around them, the positions to review first (the most overdue), then the new ones in the game's order (the first moves first),
+ * then the oldest. A position already replayed in another's line is not offered twice, unless it was missed.
  */
 export function pickRepertoire(
   all: RepertoireLine[],
   state: RepertoireState,
-  options: { color?: RepertoireColor | null; opening?: string | null | undefined; count?: number; now?: number } = {},
+  options: { color?: RepertoireColor | null; opening?: string | null | undefined; count?: number; now?: number; random?: () => number } = {},
 ): RepertoireLine[] {
-  const { color = null, count = REPERTOIRE_SESSION_SIZE, now = Date.now() } = options;
-  const pool = all.filter((line) => (!color || line.color === color) && (options.opening === undefined || line.opening === options.opening));
+  const { color = null, count = REPERTOIRE_SESSION_SIZE, now = Date.now(), random = Math.random } = options;
+  const chosen = all.filter((line) => (!color || line.color === color) && (options.opening === undefined || line.opening === options.opening));
+  const failed = latestMisses(chosen, (line) => state.entries[line.id], Math.floor(count * REVIEW_SHARE));
+  const pool = chosen.filter((line) => !failed.includes(line));
   const due = pool
     .filter((line) => state.entries[line.id] && isDue(state.entries[line.id], now))
     .sort((a, b) => Date.parse(state.entries[a.id].dueAt) - Date.parse(state.entries[b.id].dueAt));
@@ -247,11 +250,13 @@ export function pickRepertoire(
   const rest = pool
     .filter((line) => state.entries[line.id] && !isDue(state.entries[line.id], now))
     .sort((a, b) => Date.parse(state.entries[a.id].lastAt) - Date.parse(state.entries[b.id].lastAt));
+  const others = [...due, ...fresh, ...rest];
+  const places = count - failed.length;
   const picked: RepertoireLine[] = [];
   const covered = new Set<string>();
-  for (const line of [...due, ...fresh, ...rest]) {
+  for (const line of [...scatter(failed, others.slice(0, places), random), ...others.slice(places)]) {
     if (picked.length >= count) break;
-    if (covered.has(line.id)) continue;
+    if (covered.has(line.id) && !failed.includes(line)) continue;
     picked.push(line);
     // The positions that the line replays next (the opposing move then yours) count as seen.
     let fen = line.fen;

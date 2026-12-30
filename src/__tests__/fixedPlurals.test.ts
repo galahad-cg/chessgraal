@@ -57,8 +57,18 @@ const NEVER_ONE: Record<string, string> = {
     "src/components/library/BulkAnalysisConfirm.tsx ${count} games",
     "src/components/training/TimedPuzzles.tsx ${TIMED_MAX_ERRORS} erreurs",
     "src/components/training/TimedPuzzles.tsx ${TIMED_MAX_ERRORS} mistakes",
-    "src/components/training/TrainingShortcuts.tsx ${DRILL_ROUNDS} manches",
-    "src/components/training/TrainingShortcuts.tsx ${DRILL_ROUNDS} rounds",
+    "src/components/training/TrainingCards.tsx ${PUZZLE_SESSION_SIZE} exercices",
+    "src/components/training/TrainingCards.tsx ${PUZZLE_SESSION_SIZE} mixed exercises",
+    "src/components/training/TrainingCards.tsx ${DRILL_ROUNDS} exercices",
+    "src/components/training/TrainingCards.tsx ${DRILL_ROUNDS} exercises",
+    "src/components/training/TrainingCards.tsx ${DRILL_ROUNDS} random exercises",
+    "src/components/training/TrainingCards.tsx ${ENDGAME_SESSION_SIZE} exercices",
+    "src/components/training/TrainingCards.tsx ${ENDGAME_SESSION_SIZE} exercises",
+    "src/components/training/TrainingCards.tsx ${TIMED_DURATION_MS / 60_000} minutes",
+    "src/components/training/TrainingCards.tsx ${TIMED_MAX_ERRORS} erreurs",
+    "src/components/training/TrainingCards.tsx ${TIMED_MAX_ERRORS} mistakes",
+    "src/components/training/TrainingShortcuts.tsx ${DRILL_ROUNDS} exercices",
+    "src/components/training/TrainingShortcuts.tsx ${DRILL_ROUNDS} exercises",
     "src/lib/diagnostic.ts ${MIN_GAMES_FOR_DIAGNOSIS} parties",
     "src/lib/diagnostic.ts ${MIN_GAMES_FOR_DIAGNOSIS} analysed games",
   ]),
@@ -87,7 +97,6 @@ const NEVER_ONE: Record<string, string> = {
     "src/lib/tacticThemes.ts ${stats.faults} fautes",
   ]),
   ...because("“moves” is a verb here", [
-    "src/lib/hints/theme.ts ${pronoun} moves",
   ]),
 };
 

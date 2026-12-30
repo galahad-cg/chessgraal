@@ -3,7 +3,7 @@ import { DrillStage } from "./DrillStage";
 import { createPortal } from "react-dom";
 import { SessionStrip, SessionStripSlot } from "./SessionStrip";
 import { Chess } from "chess.js";
-import { ArrowRight, Flame, Play, RotateCcw, Star } from "lucide-react";
+import { ArrowRight, RotateCcw } from "lucide-react";
 import AccessibleChessboard from "../board/AccessibleChessboard";
 import { MoveStripBar, lineStripItems } from "../MoveStrip";
 import CoachSays from "./CoachSays";
@@ -27,8 +27,8 @@ import { L } from "../../lib/hints/core";
 import { givenMove } from "../../lib/hints/moveIdea";
 import { loadFavorites, type Favorites } from "../../lib/favorites";
 import { openingName } from "../../lib/openings";
-import { gambitNote, openingIdea } from "../../lib/openingIdeas";
-import { buildFamilies, familyOf, loadOpeningLines, loadOpeningStudy, loadOpeningVary, nameAt, nodeAt, recordOpeningStudy, withCollections, type BookFamily } from "../../lib/openingBook";
+import { FEATURED_FAMILIES, gambitNote, openingIdea } from "../../lib/openingIdeas";
+import { buildFamilies, familyOf, familySide, loadOpeningLines, loadOpeningStudy, loadOpeningVary, nameAt, nodeAt, recordOpeningStudy, withCollections, type BookFamily } from "../../lib/openingBook";
 import { loadTrapProgress, recordTrapResult } from "../../lib/traps";
 import { paradeNote, trapText } from "../../lib/trapsEn";
 import { DRILL_ROUNDS, acceptedMoves, drawRound, drillItems, isSprung, opponentMove, retarget, roundOver, roundTree, trapDrillItems, varyRound, type DrillItem, type DrillRound } from "../../lib/drill";
@@ -47,56 +47,35 @@ type Play = {
 };
 type Result = { name: string; color: "w" | "b"; errors: number };
 
-/** `mine`: the favourite openings and traps; `mine-openings` / `mine-traps`: only the favourites of that kind; `traps`: a mixed series of all the traps. */
-export type Scope = "mine" | "mine-openings" | "mine-traps" | "traps";
+/** `mine`: the favourite openings and traps; `mine-openings`: the favourite openings only; `openings`: a mixed series of the main openings; `traps`: a mixed series of all the traps. */
+export type Scope = "mine" | "mine-openings" | "openings" | "traps";
+/** What a workshop starts as soon as it opens: a series, or the opening or trap of this id. */
+export type AutoStart = Scope | { id: string };
 
-/** The favourites a series draws from. */
-const scopedFavorites = (scope: Scope): Favorites => {
+/** The openings and traps a series draws from: the favourites, or the main openings on the side they belong to. */
+const scopedFavorites = (scope: Scope, families: readonly BookFamily[]): Favorites => {
+  if (scope === "openings") return { openings: families.filter((family) => FEATURED_FAMILIES.includes(family.id)).map((family) => ({ color: familySide(family), family: family.id, variation: null })), traps: [] };
   const favorites = loadFavorites();
-  return scope === "mine-openings" ? { ...favorites, traps: [] } : scope === "mine-traps" ? { ...favorites, openings: [] } : favorites;
+  return scope === "mine-openings" ? { ...favorites, traps: [] } : favorites;
 };
 
 /** Draws round `number` from the favourites as they stand now: what was just missed weighs more. */
 function newRound(families: readonly BookFamily[], number: number, previousId: string | null, scope: Scope): Play | null {
-  const items = scope === "traps" ? trapDrillItems(loadFavorites(), loadTrapProgress()) : drillItems(scopedFavorites(scope), families, loadOpeningStudy(), loadTrapProgress(), Date.now());
+  const items = scope === "traps" ? trapDrillItems(loadFavorites(), loadTrapProgress()) : drillItems(scopedFavorites(scope, families), families, loadOpeningStudy(), loadTrapProgress(), Date.now());
   if (!items.length) return null;
   const drawn = drawRound(items, previousId);
-  return { items, round: loadOpeningVary() ? varyRound(drawn, families) : drawn, number, sans: [], errors: 0, hints: 0, shown: false, hint: 0, message: null, recorded: false };
+  return { items, round: scope !== "openings" && loadOpeningVary() ? varyRound(drawn, families) : drawn, number, sans: [], errors: 0, hints: 0, shown: false, hint: 0, message: null, recorded: false };
 }
 
 /** What the round was, told once it is over. */
 const roundName = ({ round, sans }: Play) => (round.item.kind === "trap" ? trapText(round.item.trap).name : openingName(nameAt(roundTree(round), sans) ?? round.item.favorite.family));
 
-/** Entry to the series, at the top of the Openings and Traps lists: the first button plays the favourites of this tab, “My favourites” both kinds. */
-export function DrillEntry({ favorites, kind, busy, onStart }: { favorites: Favorites; kind: "openings" | "traps"; busy: boolean; onStart: (scope: Scope) => void }) {
-  const count = favorites.openings.length + favorites.traps.length;
-  const own = favorites[kind].length;
-  const ownScope: Scope = kind === "openings" ? "mine-openings" : "mine-traps";
-  if (!count) return (<>
-    {/* The mixed series needs no favourite: on a phone, where the workshop hub is not on screen, it starts from here. */}
-    {kind === "traps" && <button type="button" className="drill-mobile-series primary-button" disabled={busy} onClick={() => onStart("traps")}><Flame size={16} aria-hidden="true" />{L("Pièges", "Traps")} · {DRILL_ROUNDS}</button>}
-    <p className="training-footnote">{L("Touche l’étoile d’une ouverture ou d’un piège pour composer ton entraînement.", "Tap the star of an opening or a trap to build your training.")}</p>
-  </>);
-  // On a large display the workshop hub launches the series: all that can be left here is the note of an empty tab.
-  const idle = own > 0;
-  return (
-    <div className={`training-queue${idle ? " drill-entry-idle" : ""}`}>
-      <article className="training-queue-item drill-entry" style={{ flexWrap: "wrap" }}>
-        <div className="drill-entry-head" style={{ flex: "1 1 220px" }}>
-          <strong>{L("Mes favoris", "My favourites")}</strong>
-          <span>{favorites.traps.length > 0
-            ? L(`Série de ${DRILL_ROUNDS}, sans annoncer ce qui arrive`, `A series of ${DRILL_ROUNDS}, without saying what is coming`)
-            : L(`Série de ${DRILL_ROUNDS}, sans annoncer l’ouverture`, `A series of ${DRILL_ROUNDS}, without saying which opening is coming`)}</span>
-        </div>
-        <div className="drill-entry-actions">
-          {/* On a phone the workshop hub is not on screen: the series stay reachable from the card. */}
-          {own > 0 && <button type="button" className="drill-mobile-only primary-button" disabled={busy} onClick={() => onStart(ownScope)}><Play size={16} aria-hidden="true" />{kind === "openings" ? L("Ouvertures", "Openings") : L("Pièges", "Traps")}</button>}
-          <button type="button" className={`drill-mobile-only ${own > 0 ? "secondary-button" : "primary-button"}`} disabled={busy} onClick={() => onStart("mine")}><Star size={16} aria-hidden="true" />{L("Mes favoris", "My favourites")}</button>
-        </div>
-        {!own && <p className="training-footnote drill-desktop-note" style={{ flex: "1 1 100%" }}>{kind === "openings" ? L("Aucune ouverture en favori : touche l’étoile d’une ouverture pour la retrouver ici. Tes pièges favoris se lancent depuis “Mes favoris”.", "No favourite opening yet: tap an opening’s star to find it here. Your favourite traps start from “My favourites”.") : L("Aucun piège en favori : touche l’étoile d’un piège pour le retrouver ici. Tes ouvertures favorites se lancent depuis “Mes favoris”.", "No favourite trap yet: tap a trap’s star to find it here. Your favourite openings start from “My favourites”.")}</p>}
-      </article>
-    </div>
-  );
+/** Under the launch buttons of the Openings and Traps lists, as long as no star was given there: what a star is for. */
+export function FavoritesNote({ favorites, kind }: { favorites: Favorites; kind: "openings" | "traps" }) {
+  if (favorites[kind].length > 0) return null;
+  return <p className="favorites-note">{kind === "openings"
+    ? L("Touche l’étoile d’une ouverture pour composer ton entraînement.", "Tap the star of an opening to build your training.")
+    : L("Touche l’étoile d’un piège pour composer ton entraînement.", "Tap the star of a trap to build your training.")}</p>;
 }
 
 /** “My favourites”: a series of positions from the favourite openings and traps, mixed. `stage`: location of the shared board. */
@@ -224,6 +203,7 @@ export default function MyTraining({ stage = null, backLabel, onExit, onBack, sc
     }
     const message = isSprung(play.round, play.sans)
       ? L("Il y a mieux ici. Cherche ce qui fait mal à l’adversaire, ou demande un indice.", "There is better here. Look for what hurts your opponent, or ask for a hint.")
+      : scope === "openings" ? L("Ce coup sort de la théorie. Essaie encore, ou demande un indice.", "That move leaves the theory. Try again, or ask for a hint.")
       : L("Ce coup n’est pas dans ton répertoire. Essaie encore, ou demande un indice.", "That move is not in your repertoire. Try again, or ask for a hint.");
     setPlay({ ...play, errors: play.errors + 1, message });
     return false;
@@ -330,10 +310,10 @@ allowDragging: userTurn,
   return (
     <div className="theme-exercises calc-session trap-session drill-session">
       <DrillStage stage={stage} board={board} fen={shownFen} orientation={orientation} />
-      {stripSlot && createPortal(<SessionStrip wording={L("Manche ", "Round ")} now={play.number} total={DRILL_ROUNDS} />, stripSlot)}
+      {stripSlot && createPortal(<SessionStrip wording={L("Exercice ", "Exercise ")} now={play.number} total={DRILL_ROUNDS} />, stripSlot)}
       <SessionHeading
-        title={scope === "mine-openings" ? L("Ouvertures", "Openings") : scope === "mine" ? L("Mes favoris", "My favourites") : L("Pièges", "Traps")}
-        subtitle={scope === "mine-openings" || scope === "mine-traps" ? L("Mes favoris", "My favourites") : undefined}
+        title={scope === "mine-openings" || scope === "openings" ? L("Ouvertures", "Openings") : scope === "mine" ? L("Mes favoris", "My favourites") : L("Pièges", "Traps")}
+        subtitle={scope === "mine-openings" ? L("Mes favoris", "My favourites") : undefined}
         action={<ExploreButton fen={shownFen} orientation={orientation} past={fens.slice(0, view)} />}
       />
       <CoachSays white={color === "w"} text={coach.text} tone={coach.tone} mood={coach.mood} reaction={mateReaction} />

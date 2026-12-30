@@ -33,6 +33,15 @@ export function medalAfter(held: MedalId | null, rating: number, played: number)
   return next && rating >= next.from && played >= next.puzzles ? next.id : held;
 }
 
+/** Way to the next medal, from 0 to 1, on what it asks for first: the Elo since the medal held, then the number of puzzles. */
+export function medalProgress({ rating, played, medal }: ThemeRating): number {
+  const next = medalAbove(medal);
+  if (!next) return 1;
+  const base = MEDALS[rank(medal)]?.from ?? 0;
+  const share = rating < next.from ? (rating - base) / (next.from - base) : played / next.puzzles;
+  return Math.min(1, Math.max(0, share));
+}
+
 /** The medal an Elo is worth outside the themes, after that many puzzles. */
 export const medalWorth = (rating: number, played: number): MedalId | null =>
   MEDALS.filter((step) => rating >= step.from && played >= step.puzzles).at(-1)?.id ?? null;

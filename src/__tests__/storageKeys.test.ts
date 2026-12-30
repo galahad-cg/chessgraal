@@ -24,6 +24,7 @@ const NOT_BACKED_UP: Record<string, string> = {
   "chessgraal-cup-seen-v1": "weekly cup already announced on this device, a transient display state",
   "chessgraal-week-recap-v1": "last weekly recap closed on this device, a transient display state",
   "chessgraal-theme-of-day-v1": "theme suggested today, drawn again every day",
+  "chessgraal-workshop-of-day-v1": "opening, trap and endgame suggested today, drawn again every day",
   "chessgraal-language-v1": "langue choisie sur cet appareil au premier lancement, propre à l'appareil",
   "chessgraal-move-facts-v1": "themes and flaws deduced from the analyses (IndexedDB), computed again when missing",
   "chessgraal-backup":"marqueur du format de fichier de sauvegarde",

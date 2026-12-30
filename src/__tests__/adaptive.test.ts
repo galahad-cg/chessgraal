@@ -197,6 +197,16 @@ describe("buildAdaptiveSession", () => {
     expect(buildAdaptiveSession(candidates(11, (index) => (index < 3 ? failed : {})), 2, NOW, 10, seeded(5)).picks.filter(isFailed)).toHaveLength(2);
   });
 
+  it("brings the positions missed last time back at once, the latest first, without opening on them", () => {
+    const pool = candidates(30, (index) => (index < 6 ? { attempted: true, dueAt: new Date(NOW + DAY).toISOString(), failedAt: new Date(NOW - index * 60000).toISOString() } : {}));
+    for (let seed = 1; seed < 20; seed += 1) {
+      const { picks } = buildAdaptiveSession(pool, 2, NOW, 10, seeded(seed));
+      expect(picks).toHaveLength(10);
+      expect(picks.filter((item) => item.failedAt).map((item) => item.key).sort()).toEqual(["c0", "c1", "c2", "c3"]);
+      expect(picks[0].failedAt).toBeUndefined();
+    }
+  });
+
   it("starts the session with the level asked, then moves away from it", () => {
     const order = (level: Difficulty) => [...new Set(buildAdaptiveSession(candidates(30), level, NOW, 10, seeded(6)).picks.map((item) => item.difficulty))];
     expect([order(1), order(2), order(3)]).toEqual([[1, 2], [2, 1, 3], [3, 2]]);

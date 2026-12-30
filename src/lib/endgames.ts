@@ -8,6 +8,7 @@ import { Chess } from "chess.js";
 import { getActiveLanguage } from "../i18n";
 import { localizedFields } from "../i18n/labels";
 import { scheduleNext, isDue, type AdaptiveEntry, type AttemptOutcome, type Difficulty } from "./adaptive";
+import { latestMisses, REVIEW_SHARE, scatter } from "./missedExercises";
 import { readStoredJson } from "./storageSafety";
 import type { ReviewMove } from "./types";
 
@@ -144,14 +145,16 @@ export function dueEndgameCount(state: EndgameState, drills: EndgameDrill[], now
   return drills.filter((drill) => endgameStatus(state, drill.id, now) === "due").length;
 }
 
-/** Session: the endgames to review first (the most overdue), then the new ones by increasing level, then the oldest. */
+/** Session: the endgames missed last time, at random places; around them, the endgames to review first (the most overdue), then the new ones by increasing level, then the oldest. */
 export function pickEndgames(
   all: EndgameDrill[],
   state: EndgameState,
-  options: { family?: EndgameFamily | null; count?: number; now?: number } = {},
+  options: { family?: EndgameFamily | null; count?: number; now?: number; random?: () => number } = {},
 ): EndgameDrill[] {
-  const { family = null, count = ENDGAME_SESSION_SIZE, now = Date.now() } = options;
-  const pool = family ? all.filter((drill) => drill.family === family) : all;
+  const { family = null, count = ENDGAME_SESSION_SIZE, now = Date.now(), random = Math.random } = options;
+  const inFamily = family ? all.filter((drill) => drill.family === family) : all;
+  const failed = latestMisses(inFamily, (drill) => state.entries[drill.id], Math.floor(count * REVIEW_SHARE));
+  const pool = inFamily.filter((drill) => !failed.includes(drill));
   const due = pool
     .filter((drill) => state.entries[drill.id] && isDue(state.entries[drill.id], now))
     .sort((a, b) => Date.parse(state.entries[a.id].dueAt) - Date.parse(state.entries[b.id].dueAt));
@@ -159,7 +162,7 @@ export function pickEndgames(
   const rest = pool
     .filter((drill) => state.entries[drill.id] && !isDue(state.entries[drill.id], now))
     .sort((a, b) => Date.parse(state.entries[a.id].lastAt) - Date.parse(state.entries[b.id].lastAt));
-  return [...due, ...fresh, ...rest].slice(0, count);
+  return scatter(failed, [...due, ...fresh, ...rest].slice(0, count - failed.length), random);
 }
 
 /* ------------------------------------------------------------------ stockage */

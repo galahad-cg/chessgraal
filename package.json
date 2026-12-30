@@ -2,7 +2,7 @@
   "name": "chessgraal",
   "private": true,
   "license": "GPL-3.0-or-later",
-  "version": "1.0.3",
+  "version": "1.1.0",
   "type": "module",
   "scripts": {
     "postinstall": "patch-package && node scripts/prepare-stockfish.mjs",
