@@ -16,6 +16,7 @@ import { linePositions, lineSteps, loadTrapProgress, TRAPS, trapPositions, trapS
 import { trapText } from "../../lib/trapsEn";
 import type { ReviewMove } from "../../lib/types";
 import { endgameCandidates, openingCandidates, trapCandidates, workshopOfDay, type DayKind } from "../../lib/workshopOfDay";
+import { DayPagePicture } from "./DayPagePicture";
 import type { AtelierId } from "./trainingTabs";
 import type { useDailyPuzzle } from "./useDailyPuzzle";
 
@@ -81,13 +82,6 @@ function PiecesPicture({ show }: { show: readonly string[] }) {
   return <><span className="play-card-floor" />{show.map((piece) => <span key={piece} className="play-card-piece">{pieces[piece]?.()}</span>)}</>;
 }
 
-/** An exercise of the day still to play: the shadow of a piece, as the next cup is one. The position would give the exercise away, it shows once played. */
-function MysteryPicture({ piece }: { piece: string }) {
-  const pieces = usePieces();
-  return <><span className="play-card-floor" /><span className="play-card-shadow">{pieces[piece]?.()}</span>
-    <svg className="play-card-mystery" viewBox="32 25 16 25"><path className="cup-mystery" d="M34.4 33.4C34.4 26 45.6 26 45.6 33C45.6 37.4 40 37.4 40 42.2M40 47.6V47.7" fill="none" strokeLinecap="round" /></svg></>;
-}
-
 const square = (col: number, row: number) => ({ "--col": col, "--row": row }) as CSSProperties;
 
 /** A position; `solution`: the move played on it, `view`: the side it is seen from, by default the side to move. */
@@ -147,7 +141,7 @@ export function DailyPuzzleCard({ daily, busy, success, onPlayed, onLaunch }: {
   const status = success === "waiting" ? "todo" : daily.status;
   const days = streak > 0 && <span>{L(`série de ${streak} jour${streak > 1 ? "s" : ""}`, `${streak}-day streak`)}</span>;
   return <PlayCard title={L("Problème du jour", "Daily puzzle")} state={status === "todo" ? undefined : status} playing={success === "playing"} onPlayed={onPlayed}
-    picture={status === "todo" ? <MysteryPicture piece="wN" /> : <PositionPicture fen={move?.fenBefore ?? null} solution={status === "solved" ? move?.bestUci ?? undefined : undefined} />}
+    picture={status === "todo" ? <DayPagePicture kind="puzzle" /> : <PositionPicture fen={move?.fenBefore ?? null} solution={status === "solved" ? move?.bestUci ?? undefined : undefined} />}
     details={status === "failed" ? <span><RotateCcw size={13} aria-hidden="true" />{L("Raté, il reviendra en révision", "Missed, it will come back for review")}</span>
       : <><span>{status === "solved" ? <><Check size={15} strokeWidth={2.6} aria-hidden="true" />{L("Réussi", "Solved")}</> : rating ? L(`Niveau ${rating}`, `Level ${rating}`) : "…"}</span>{" "}{days}</>}
     disabled={!move || busy} onStart={() => move && onLaunch(move)} />;
@@ -171,8 +165,6 @@ function openingPicture(id: string, lines: readonly BookLine[] | null): DayPictu
   return { name, fen: linePositions(moves)[moves.length - 1], solution: last.uci, view: familySide({ id, lines: [{ eco: "", name: id, moves }], variations: [] }) };
 }
 
-const DAY_PIECE: Record<DayKind, string> = { opening: "wP", trap: "wQ", endgame: "wK" };
-
 /** The trap once the opponent has made the mistake, before the punishment; its last move once done. */
 function trapPicture(id: string, solved: boolean): DayPicture {
   const trap = TRAPS.find((entry) => entry.id === id)!, last = trap.moves.length - 1;
@@ -194,7 +186,7 @@ export function WorkshopDayCard({ kind, drills = null, busy, success, onPlayed, 
     // The title of an endgame is often its answer (“Get in front of the pawn”): its family until it is played, as in the exercise.
     : { name: (status === "todo" ? ENDGAME_FAMILIES.find(({ id }) => id === drill?.family)?.label : drill?.title) ?? "…", fen: drill?.fen ?? null, solution: status === "solved" ? drill?.pv[0] : undefined };
   return <PlayCard title={dayLabel(kind)} state={status === "todo" ? undefined : status} playing={solved && success === "playing"} onPlayed={onPlayed}
-    picture={status === "todo" ? <MysteryPicture piece={DAY_PIECE[kind]} /> : <PositionPicture fen={shown.fen} solution={shown.solution} view={shown.view} />}
+    picture={status === "todo" ? <DayPagePicture kind={kind} /> : <PositionPicture fen={shown.fen} solution={shown.solution} view={shown.view} />}
     details={<><span>{shown.name}</span>{" "}{status === "solved" ? <span className="is-status"><Check size={15} strokeWidth={2.6} aria-hidden="true" />{kind === "trap" ? L("Réussi", "Done") : L("Réussie", "Done")}</span>
       : status === "failed" && <span className="is-status"><RotateCcw size={13} aria-hidden="true" />{L("À revoir", "To review")}</span>}</>}
     disabled={!pick || busy} onStart={() => pick && onStart(pick.id, solved)} />;

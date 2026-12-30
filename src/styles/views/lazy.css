@@ -1314,10 +1314,22 @@ body.arrow-dragging [data-piece][style*="grabbing"] { opacity: 0 !important; }
 .play-card-piece svg { display: block; width: 100%; height: 100%; }
 .play-card-piece:nth-of-type(3) { left: 62%; }
 .play-card-piece:nth-of-type(4) { --size: 98px; bottom: 2px; left: calc(50% - var(--size) / 2); }
-/* Exercise of the day still to play: the shadow of a piece under a question mark, the one of the next cup. */
-.play-card-shadow { position: absolute; inset: 4% 5%; display: flex; align-items: flex-end; filter: brightness(0); opacity: .5; }
-.play-card-shadow svg { width: 100%; max-height: 100%; aspect-ratio: 1; }
-.play-card-mystery { position: absolute; bottom: 20%; left: 50%; height: 34%; translate: -50%; }
+/* Today's page of a tear-off calendar, in the colours of the pieces; .is-deep: the accent, darker, so an object keeps one tint per theme. */
+.play-card-day { position: absolute; inset: 4% 4% 5%; width: 92%; height: 91%; filter: drop-shadow(0 7px 6px rgb(0 0 0 / .35)); }
+.play-card-day :is(path, rect) { stroke: var(--pc-outline); stroke-width: 3; stroke-linejoin: round; }
+.play-card-day g path { stroke-width: 3.6; }
+.play-card-day .is-sheet { fill: var(--pc-w-fill); }
+.play-card-day .is-under { fill: color-mix(in srgb, var(--pc-w-fill) 78%, var(--pc-outline)); }
+.play-card-day .is-page { fill: color-mix(in srgb, var(--pc-w-fill) 40%, #fff); }
+.play-card-day .is-accent { fill: var(--c-acc); }
+.play-card-day .is-deep { fill: color-mix(in srgb, var(--c-acc) 58%, var(--pc-outline)); }
+.play-card-day .is-metal { fill: color-mix(in srgb, var(--pc-b-rim) 66%, var(--pc-outline)); }
+.play-card-day .is-dark { fill: var(--pc-b-fill); }
+.play-card-day .is-ring { fill: none; stroke: var(--pc-b-rim); stroke-width: 6; stroke-linecap: round; }
+.play-card-day g .is-flat { stroke: none; }
+.play-card-day .is-outline { fill: none; }
+.play-card-day .is-fine { fill: none; stroke-linecap: round; opacity: .6; }
+.play-card-day text { fill: var(--c-on-acc); font: 700 19px var(--font-display); }
 /* Five rows of the position of the day: a square is an eighth of the width, a fifth of the height. */
 .play-card-board { position: absolute; inset: 0; background: conic-gradient(var(--board-dark) 25%, var(--board-light) 0 50%, var(--board-dark) 0 75%, var(--board-light) 0) 0 0 / 25% 40%; }
 .play-card-board[data-top-left="light"] { background: conic-gradient(var(--board-light) 25%, var(--board-dark) 0 50%, var(--board-light) 0 75%, var(--board-dark) 0) 0 0 / 25% 40%; }
