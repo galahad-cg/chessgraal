@@ -14,7 +14,7 @@ const shortcutClass = (primary?: boolean) => (primary ? "primary-button" : "seco
 
 /** Problem of the day. */
 export function DailyPuzzleButton({ daily, busy, onLaunch, primary }: { daily: ReturnType<typeof useDailyPuzzle>; busy: boolean; onLaunch: (move: ReviewMove) => void; primary?: boolean }) {
-  const title = L("Problème du jour", "Daily puzzle") + " · " + (daily.status === "solved" ? L("réussi aujourd’hui", "solved today") : daily.status === "failed" ? L("raté aujourd’hui, il reviendra en révision", "missed today, it will come back for review") : daily.rating ? L(`classement ${daily.rating}`, `rating ${daily.rating}`) : "…")
+  const title = L("Problème du jour", "Daily puzzle") + " · " + (daily.status === "solved" ? L("réussi aujourd’hui", "solved today") : daily.status === "failed" ? L("raté aujourd’hui, il reviendra en révision", "missed today, it will come back for review") : daily.rating ? L(`difficulté ${daily.rating}`, `difficulty ${daily.rating}`) : "…")
     + (daily.streak > 0 ? ` · ${L(`série de ${daily.streak} jour${daily.streak > 1 ? "s" : ""}`, `${daily.streak}-day streak`)}` : "");
   return <button type="button" className={shortcutClass(primary)} title={title} aria-label={L("Problème du jour", "Daily puzzle")} disabled={!daily.move || busy}
     onClick={() => daily.move && onLaunch(daily.move)}>

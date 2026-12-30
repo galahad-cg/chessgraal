@@ -274,6 +274,7 @@ export function lineIntermezzo(fen: string, line: string[], exchangeSquare: stri
  * Lichess's fork, on any move of the line but the last: a piece that does not stand badly attacks at least two pieces (pawns left out),
  * each worth more than itself, or undefended and not attacking it back. `targets` go from the king down, `ply` is the half-move of the
  * fork in the line, `cashed` the square where the forking piece then takes one of its targets (such a fork is preferred; null otherwise).
+ * A piece taken back at once (a queen trade that gives check on the way) forks nothing.
  */
 export function lineFork(fen: string, line: string[]): { fork: LegalMove; targets: { type: PieceSymbol; square: Square }[]; ply: number; cashed: Square | null } | null {
   const steps = lineSteps(fen, line);
@@ -281,7 +282,7 @@ export function lineFork(fen: string, line: string[]): { fork: LegalMove; target
   for (let ply = 0; ply + 1 < steps.length; ply += 2) {
     const fork = steps[ply];
     const from = fork.to as Square;
-    if (badSpot(fork.after, from)) continue;
+    if (steps[ply + 1].to === from || badSpot(fork.after, from)) continue;
     const board = new Chess(fork.after);
     const rival = fork.color === "w" ? "b" : "w";
     const back = board.attackers(from, rival);

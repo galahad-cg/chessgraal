@@ -539,7 +539,7 @@ function TrainingCenter({ active = true, sessionRequest = null, onOpenGame, onBa
     return {
       title: sessionDaily ? L("Problème du jour", "Problem of the day") : sessionName ?? sessionFlaw ?? family,
       subtitle: sessionItems[sessionIndex]?.retry ? L("Deuxième essai", "Second try")
-        : puzzle ? `${L("Classement", "Rating")} ${puzzle.rating}`
+        : puzzle ? `${L("Difficulté", "Difficulty")} ${puzzle.rating}`
         : endgame ? `${L("Objectif : ", "Goal: ")}${ENDGAME_GOAL_LABELS[endgame.goal].toLowerCase()}`
         : undefined,
     };

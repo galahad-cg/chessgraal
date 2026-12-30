@@ -3,7 +3,7 @@ import { getActiveLanguage } from "../i18n";
 import { lbl, localizedFields } from "../i18n/labels";
 import { endgameLesson, missedEndgameLesson } from "./endgameIdea";
 import { endgamePrinciple } from "./endgamePrinciples";
-import { opponentTurnFen, replayLine, solutionThemes } from "./hints";
+import { forksAtOnce, opponentTurnFen, replayLine, solutionThemes } from "./hints";
 import { moveCache } from "./moveFacts";
 import type { ReviewMove } from "./types";
 
@@ -203,6 +203,8 @@ export function exerciseThemes(move: ReviewMove): TacticThemeId[] {
   const known = cache.get(move);
   if (known) return known;
   const themes = new Set(move.bestUci ? solutionThemes(move.fenBefore, move.bestUci, move.pv, move.exchangeSquare ?? null) : []);
+  // In the player's games only the best move is asked: a fork two moves later is not its motif. A puzzle is played to the end of its line.
+  if (!move.puzzle && move.bestUci && themes.has("fork") && !forksAtOnce(move.fenBefore, move.bestUci, move.pv)) themes.delete("fork");
   if ((move.evalBeforeMate ?? 0) > 0 || move.tacticalMotifs?.some((motif) => motif.type === "missed-mate")) themes.add("mate");
   if (parriedThreat(move)) themes.add("defense");
   if (exposedKing(move)) themes.add("exposed-king");
