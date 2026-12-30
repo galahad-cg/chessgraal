@@ -104,7 +104,7 @@ export default function ReviewBoardOverlays({
   const opponentFault = faulty && judged?.color !== undefined && judged.color !== playerColor;
   const faultFen = opponentFault ? judged?.fenBefore : undefined;
   const faultUci = opponentFault ? judged?.uci : undefined;
-  const playedThreats = useMemo(() => (faultFen && faultUci ? playedThreatArrows(faultFen, faultUci).slice(0, 2) : []), [faultFen, faultUci]);
+  const playedThreats = useMemo(() => (faultFen && faultUci ? playedThreatArrows(faultFen, faultUci) : []), [faultFen, faultUci]);
   const refutationUci = opponentFault ? undefined : judged?.reply;
   // A line worse than the move played has no arrow (its card stays, greyed out), except while its card is hovered.
   const weakLines = weakCandidateLines(judged?.lines.lines ?? [], judged?.uci);
