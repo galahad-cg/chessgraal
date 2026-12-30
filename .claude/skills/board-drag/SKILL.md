@@ -11,6 +11,7 @@ PORT=$(node .claude/skills/run-chessgraal/port.mjs)   # this working copy's own 
 (npx vite --port $PORT --strictPort > /tmp/vite-$PORT.log 2>&1 &); sleep 6
 node .claude/skills/board-drag/audit.mjs                # phone 390x844 (touch), landscape tablet 1180x820 (touch), desktop 1280x900 (mouse)
 node .claude/skills/board-drag/audit.mjs --only phone
+node .claude/skills/board-drag/audit.mjs --url https://chessgraal.pages.dev/   # the live site, after a deploy
 node .claude/skills/board-drag/audit.mjs --how tap      # two taps only (or --how drag)
 node .claude/skills/board-drag/audit.mjs --engine webkit # taps on the iPhone's engine (once: npx playwright install webkit)
 ```

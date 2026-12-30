@@ -1,6 +1,6 @@
 // Cross-screen alignment audit: measures the same anchors on Review, Position and Exercise, at desktop and phone size,
 // and prints every anchor that moves from one screen to another. Usage (vite already running):
-//   node .claude/skills/screen-coherence/audit.mjs [--port <default: port.mjs>] [--out <folder>] [--only desktop|wide|tablet|mobile|short, se|small|upright|upright-big] [--extra name=css,name2=css2] [--engine webkit]
+//   node .claude/skills/screen-coherence/audit.mjs [--port <default: port.mjs>] [--url https://chessgraal.pages.dev/] [--out <folder>] [--only desktop|wide|tablet|mobile|short, se|small|upright|upright-big] [--extra name=css,name2=css2] [--engine webkit]
 // --engine webkit is the iPhone's engine: it runs the `mobile` format only, unless --only says otherwise.
 import { createRequire } from "node:module";
 import { readFileSync, mkdirSync } from "node:fs";
@@ -13,7 +13,7 @@ const here = dirname(fileURLToPath(import.meta.url));
 const root = resolve(here, "../../..");
 const playwright = createRequire(root + "/")("playwright");
 const arg = (name, def) => { const i = process.argv.indexOf(`--${name}`); return i > 0 ? process.argv[i + 1] : def; };
-const port = arg("port", String(devPort));
+const url = arg("url", `http://localhost:${arg("port", String(devPort))}/`); // the live site after a deploy
 const out = resolve(arg("out", resolve(root, ".claude/skills/screen-coherence/out")));
 const engine = arg("engine", "chromium");
 const isChromium = engine === "chromium";
@@ -88,7 +88,7 @@ async function run(label, viewport) {
   const page = await browser.newPage({ viewport: VIEWPORTS.desktop, hasTouch: !isChromium && isTouch(viewport) });
   page.on("pageerror", (e) => console.log("PAGE ERROR", e.message));
   await page.addInitScript(() => localStorage.setItem("chessgraal-language-v1", "fr"));
-  await page.goto(`http://localhost:${port}/`);
+  await page.goto(url);
   await page.waitForTimeout(1500);
   await page.getByRole("button", { name: /^Importer( une partie| mes parties)?$/ }).first().click();
   await page.getByRole("button", { name: "Coller un PGN" }).click({ timeout: 3000 }).catch(() => {});

@@ -1,6 +1,6 @@
 // Move input audit of every board, with a finger or the mouse. Drag: the piece lifts, follows, lands, or goes back.
 // Taps: the piece then the square plays the move, an illegal square does not. Exit code 1 when a board fails.
-// Usage (vite already running): node .claude/skills/board-drag/audit.mjs [--port <default: port.mjs>] [--only phone|tablet|upright|desktop] [--how drag|tap] [--engine webkit] [--out <folder>]
+// Usage (vite already running): node .claude/skills/board-drag/audit.mjs [--port <default: port.mjs>] [--url https://chessgraal.pages.dev/] [--only phone|tablet|upright|desktop] [--how drag|tap] [--engine webkit] [--out <folder>]
 // --engine webkit (the iPhone's engine) runs the taps only: a finger cannot be dragged there.
 import { createRequire } from "node:module";
 import { readFileSync, mkdirSync } from "node:fs";
@@ -15,7 +15,7 @@ const require = createRequire(root + "/");
 const playwright = require("playwright");
 const { Chess } = require("chess.js");
 const arg = (name, def) => { const i = process.argv.indexOf(`--${name}`); return i > 0 ? process.argv[i + 1] : def; };
-const port = arg("port", String(devPort));
+const url = arg("url", `http://localhost:${arg("port", String(devPort))}/`); // the live site after a deploy
 const only = arg("only", "");
 const engine = arg("engine", "chromium");
 const wanted = engine === "chromium" ? arg("how", "") : "tap";
@@ -261,7 +261,7 @@ async function session(browser, device, run) {
   page.setDefaultTimeout(15000);
   page.on("pageerror", (e) => fail(device, `page error: ${e.message}`));
   await page.addInitScript(() => localStorage.setItem("chessgraal-language-v1", "fr"));
-  await page.goto(`http://localhost:${port}/`);
+  await page.goto(url);
   await page.waitForTimeout(1500);
   // The import flow only exists at desktop size: set up there, then switch to the device.
   const toDevice = async () => {

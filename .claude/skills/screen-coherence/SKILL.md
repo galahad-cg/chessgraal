@@ -11,6 +11,7 @@ PORT=$(node .claude/skills/run-chessgraal/port.mjs)   # this working copy's own 
 (npx vite --port $PORT --strictPort > /tmp/vite-$PORT.log 2>&1 &); sleep 6
 node .claude/skills/screen-coherence/audit.mjs            # desktop 1280x900 and 1920x910 + landscape tablet 1180x820 (touch) + phone 393x852 + short phone 411x782
 node .claude/skills/screen-coherence/audit.mjs --only mobile --extra moveStrip=.move-strip-bar
+node .claude/skills/screen-coherence/audit.mjs --url https://chessgraal.pages.dev/   # the live site, after a deploy
 node .claude/skills/screen-coherence/audit.mjs --engine webkit   # the iPhone's engine, `mobile` format only, about 1.5 min
 ```
 Run the WebKit line too after a phone layout change (once: `npx playwright install webkit`). Its captures are named `webkit-mobile-*.png`.
