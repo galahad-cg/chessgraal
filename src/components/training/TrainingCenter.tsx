@@ -1,7 +1,7 @@
 import "../../styles/views/lazy.css";
 import { memo, useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import type { ReactNode } from "react";
-import { BookMarked, Download, X, ScanSearch } from "lucide-react";
+import { BookMarked, X } from "lucide-react";
 import type { ReviewMove } from "../../lib/types";
 import ExercisePanel from "./ExercisePanel";
 import DiagnosticPanel from "./DiagnosticPanel";
@@ -20,7 +20,7 @@ import type { LibraryGame } from "../../lib/library";
 import { TrainingSkeleton } from "../TrainingSkeleton";
 import ConfirmDialog from "../ConfirmDialog";
 import TrainingProgressPanel from "./TrainingProgressPanel";
-import { DailyPuzzleCard, dayLabel, FavoritesCard, MistakesCard, PhaseCard, PlayCards, PuzzleRushCard, RepertoireCard, SessionCard, ThemeDayCard, WorkshopCard, WorkshopDayCard } from "./TrainingCards";
+import { DailyPuzzleCard, FirstGamesCard, dayLabel, FavoritesCard, MistakesCard, PhaseCard, PlayCards, PuzzleRushCard, RepertoireCard, SessionCard, ThemeDayCard, WorkshopCard, WorkshopDayCard } from "./TrainingCards";
 import type { AutoStart } from "./MyTraining";
 import { exerciseContextFor } from "./exerciseContext";
 import ThemeExercises from "./ThemeExercises";
@@ -636,7 +636,6 @@ function TrainingCenter({ active = true, sessionRequest = null, onOpenGame, onBa
       tabContent = <>
         <SegmentedControl className="atelier-switch" label={group.label} value={shownTab} onChange={selectTab} options={group.entries.map((entry) => ({ value: entry.id, label: t(`training.tab.${entry.id}`) }))} />
         {compactHome && !activeMove && shownTab === "progress" && <div className="training-home-compact">
-          {needsGames && <p className="training-empty-note">{gamesExplanation()}</p>}
           {wrongPseudo && <p className="training-empty-note" role="status">{wrongPseudoExplanation()}</p>}
           {needsGames || needsPseudo ? firstStepActions() : homeActions()}
         </div>}
@@ -671,27 +670,18 @@ function TrainingCenter({ active = true, sessionRequest = null, onOpenGame, onBa
   // The sample game's side is not a username the user typed: they are simply asked who they are.
   const wrongPseudo = needsPseudo && Boolean(followedPlayer) && followedPlayer !== SAMPLE_PLAYER;
   // Large screen: the hub opens on the week and the streak, on every tab, with the first step (import, username) under them.
-  // Only a player who has not done any exercise yet gets the plain welcome message.
-  const streakHub = !mobile && (!(needsGames || needsPseudo) || sessions.some((record) => record.completed > 0));
+  // Only a player who has not done any exercise yet is asked for the username in a plain message.
+  const streakHub = !mobile && (!needsPseudo || sessions.some((record) => record.completed > 0));
   const wrongPseudoExplanation = () => L(`“${followedPlayer}” n’apparaît dans aucune de tes parties analysées. Corrige ton pseudo : tes erreurs deviendront des exercices.`, `“${followedPlayer}” is in none of your analysed games. Correct your username: your mistakes will then become exercises.`);
   // Imported games waiting for an analysis: that is the step to offer, not another import. The latest ones, enough for a diagnosis.
   const toAnalyze = needsGames && onAnalyzeGames ? [...trainingData.games].sort((a, b) => b.date.localeCompare(a.date)).slice(0, FIRST_ANALYSIS_GAMES) : [];
-  const gamesExplanation = () => toAnalyze.length
-    ? L(`Parties importées : ${trainingData.games.length}. Lance leur analyse : elle repère tes erreurs et en fait des exercices.`, `Imported games: ${trainingData.games.length}. Analyse them: the analysis spots your mistakes and turns them into exercises.`)
-    : L("Ici, les exercices viennent de tes propres parties : importe une partie (PGN), l’analyse repère tes erreurs et en fait des exercices.", "Exercises here come from your own games: import a game (PGN), the analysis spots your mistakes and turns them into exercises.");
   function savePseudo(name: string) { setDefaultPlayer(name); refresh(); }
   function firstStepActions() {
     if (needsPseudo) return <PlayerPrompt players={availablePlayers} onSave={savePseudo} />;
     return <>
-      <div className="training-empty-actions">
-        {toAnalyze.length > 0
-          ? <button type="button" className="primary-button" disabled={analysisBusy} onClick={() => onAnalyzeGames?.(toAnalyze)}><ScanSearch size={16} aria-hidden="true" />{analysisBusy ? L("Analyse en cours…", "Analysing…")
-            : toAnalyze.length === 1 ? L("Analyser ma partie", "Analyse my game") : trainingData.games.length > toAnalyze.length ? L(`Analyser mes ${toAnalyze.length} dernières parties`, `Analyse my last ${toAnalyze.length} games`) : L(`Analyser mes ${toAnalyze.length} parties`, `Analyse my ${toAnalyze.length} games`)}</button>
-          : onImport && <button type="button" className="primary-button" title={L("Importer une partie", "Import a game")} onClick={onImport}><Download size={16} aria-hidden="true" />{L("Importer une partie", "Import a game")}</button>}
-      </div>
       {/* The workshops need no game: offered right away so the tab is never a dead end. */}
-      <p className="training-empty-note">{toAnalyze.length ? L("Sans attendre, ces ateliers se passent de tes parties :", "No need to wait, these workshops do without your games:") : L("Pas de partie ? Ces ateliers n’en ont pas besoin :", "No game? These workshops do not need one:")}</p>
       <PlayCards>
+        {(toAnalyze.length > 0 || onImport) && <FirstGamesCard waiting={toAnalyze.length} latest={trainingData.games.length > toAnalyze.length} busy={toAnalyze.length > 0 && analysisBusy} onStart={() => toAnalyze.length ? onAnalyzeGames?.(toAnalyze) : onImport?.()} />}
         <WorkshopCard workshop="puzzles" onStart={() => { void loadPuzzles().then((bank) => { const moves = puzzleMoves(bank); if (moves.length) launchBankSession(moves, "puzzle"); }).catch(() => {}); }} />
         <WorkshopCard workshop="traps" onStart={() => startLearning("traps", "traps")} />
         <FavoritesCard onStart={startFavorites} />
@@ -849,11 +839,11 @@ function TrainingCenter({ active = true, sessionRequest = null, onOpenGame, onBa
                 : <section className="training-board-empty" data-idle="true">
                   {streakHub ? <>
                     <StreakHeading week={week} dayPositions={dayPositions} />
-                    {(needsGames || needsPseudo) && <p>{wrongPseudo ? wrongPseudoExplanation() : needsPseudo ? L("Donne ton pseudo : tes erreurs deviendront des exercices.", "Give your username: your mistakes will become exercises.") : L("Importe une partie : tes erreurs deviendront des exercices.", "Import a game: your mistakes will become exercises.")}</p>}
+                    {needsPseudo && <p>{wrongPseudo ? wrongPseudoExplanation() : L("Donne ton pseudo : tes erreurs deviendront des exercices.", "Give your username: your mistakes will become exercises.")}</p>}
                   </> : <>
                   <span className="review-eyebrow">{fromGames ? L("MON JEU", "MY GAME") : L("ATELIERS", "WORKSHOPS")}</span>
-                  <h2>{wrongPseudo ? L("Pseudo introuvable", "Username not found") : needsPseudo ? L("Qui es-tu dans tes parties ?", "Who are you in your games?") : needsGames ? L("Aucune partie analysée", "No analysed game") : fromGames ? L("Par quoi commencer ?", "Where to start?") : L("Choisis un exercice", "Choose an exercise")}</h2>
-                  <p>{wrongPseudo ? wrongPseudoExplanation() : needsPseudo ? L("Ton pseudo permet d’attribuer les erreurs à ton camp : elles deviennent alors des exercices.", "Your username lets us attribute the mistakes to your side: they then become exercises.") : needsGames ? gamesExplanation() : fromGames ? (pausedItems.length > 0 ? L("Reprends ta séance en pause ou choisis un autre entraînement.", "Resume your paused session or pick another workout.") : L("Lance une séance sur tes erreurs ou choisis un autre entraînement.", "Start a session on your mistakes or pick another workout.")) : L("Ces exercices ne dépendent pas de tes parties.", "These exercises do not depend on your games.")}</p>
+                  <h2>{wrongPseudo ? L("Pseudo introuvable", "Username not found") : needsPseudo ? L("Qui es-tu dans tes parties ?", "Who are you in your games?") : fromGames ? L("Par quoi commencer ?", "Where to start?") : L("Choisis un exercice", "Choose an exercise")}</h2>
+                  <p>{wrongPseudo ? wrongPseudoExplanation() : needsPseudo ? L("Ton pseudo permet d’attribuer les erreurs à ton camp : elles deviennent alors des exercices.", "Your username lets us attribute the mistakes to your side: they then become exercises.") : fromGames ? (pausedItems.length > 0 ? L("Reprends ta séance en pause ou choisis un autre entraînement.", "Resume your paused session or pick another workout.") : L("Lance une séance sur tes erreurs ou choisis un autre entraînement.", "Start a session on your mistakes or pick another workout.")) : L("Ces exercices ne dépendent pas de tes parties.", "These exercises do not depend on your games.")}</p>
                   {!fromGames && <p className="training-daily-line" role="status">{dailyGoalLine(dayPositions, streak)}</p>}
                   </>}
                   {fromGames ? (needsPseudo || needsGames ? firstStepActions() : homeActions()) : workshopActions(isAtelier(inspectorTab) ? inspectorTab : lastAtelier)}

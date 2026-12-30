@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState, type AnimationEvent, type CSSProperties, type ReactNode } from "react";
-import { Check, Play, RotateCcw } from "lucide-react";
+import { Check, Download, Play, RotateCcw, ScanSearch } from "lucide-react";
 import { useI18n } from "../../hooks/useI18n";
 import { useSettings } from "../../hooks/useSettings";
 import { boardPiecesForTheme } from "../../lib/boardPieces";
@@ -40,6 +40,8 @@ type CardProps = {
   picture: ReactNode;
   /** Main card of the screen: full width, its call to action written on the launch button. */
   action?: string;
+  /** Icon of that button when it does not launch a session. */
+  icon?: ReactNode;
   state?: "solved" | "failed";
   /** The success is played on the card, once. */
   playing?: boolean;
@@ -52,7 +54,7 @@ type CardProps = {
   second?: { label: string; name: string; onClick: () => void };
 };
 
-export function PlayCard({ title, details, picture, action, state, playing, onPlayed, disabled, busy, onStart, second }: CardProps) {
+export function PlayCard({ title, details, picture, action, icon, state, playing, onPlayed, disabled, busy, onStart, second }: CardProps) {
   // The glint is the last step of the success.
   const ended = (event: AnimationEvent) => { if (event.animationName === "play-card-glint") onPlayed?.(); };
   // Two buttons cannot nest: the card is then a plain box, and its launch button reaches over all of it.
@@ -76,7 +78,7 @@ export function PlayCard({ title, details, picture, action, state, playing, onPl
     <span className="play-card-text">
       <span className="play-card-title">{title}</span>{" "}
       <span className="play-card-details">{details}</span>{" "}
-      {action && <span className="play-card-action">{busy ? <span className="button-spinner" aria-hidden="true" /> : <Play size={13} fill="currentColor" aria-hidden="true" />}{action}</span>}
+      {action && <span className="play-card-action">{busy ? <span className="button-spinner" aria-hidden="true" /> : icon ?? <Play size={13} fill="currentColor" aria-hidden="true" />}{action}</span>}
     </span>
   </button>;
 }
@@ -144,6 +146,17 @@ export function MistakesCard({ count, name, paused, busy, onStart, onAbandon }: 
     second={paused ? { label: t("training.abandonConfirm"), name: t("training.abandon"), onClick: onAbandon } : undefined}
     details={paused ? `${L("Séance en pause", "Paused session")} · ${paused}` : L(`${count} position${count > 1 ? "s" : ""} à\u00a0rejouer, tirée${count > 1 ? "s" : ""} de\u00a0tes\u00a0parties`, `${count} position${count > 1 ? "s" : ""} to\u00a0replay, from\u00a0your\u00a0games`)}
     action={paused ? L("Reprendre", "Resume") : L("Commencer", "Start")} />;
+}
+
+/** The same card before there is any mistake to replay: it asks for a first game, or for the analysis of the `waiting` imported ones (the `latest` of them if there are more). */
+export function FirstGamesCard({ waiting, latest, busy, onStart }: { waiting: number; latest: boolean; busy?: boolean; onStart: () => void }) {
+  const { t } = useI18n();
+  const what = waiting === 0 ? L("Importe\u00a0une\u00a0partie", "Import a\u00a0game") : waiting === 1 ? L("Analyse ta partie", "Analyse your game")
+    : latest ? L(`Analyse tes ${waiting} dernières parties`, `Analyse your last ${waiting} games`) : L(`Analyse tes ${waiting} parties`, `Analyse your ${waiting} games`);
+  return <PlayCard title={t("training.mistakes")} picture={<PiecesPicture show={MISTAKE_PIECES} verdict="blunder" />} busy={busy} disabled={busy} onStart={onStart}
+    details={`${what}${L("\u00a0: tes erreurs deviendront des\u00a0exercices", ": your mistakes will\u00a0become exercises")}`}
+    icon={waiting ? <ScanSearch size={14} aria-hidden="true" /> : <Download size={14} aria-hidden="true" />}
+    action={busy ? L("Analyse en cours…", "Analysing…") : waiting ? L("Analyser", "Analyse") : L("Importer", "Import")} />;
 }
 
 function ObjectPicture({ id }: { id: DrawingId }) {
