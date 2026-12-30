@@ -2,7 +2,7 @@ import { Fragment, useEffect, useMemo, useState } from "react";
 import { useSessionState } from "../../hooks/useSessionState";
 import { ChevronDown, ChevronRight, Play } from "lucide-react";
 import QueueRowOpen from "./QueueRowOpen";
-import ThemeMedal from "./ThemeMedal";
+import Medal from "./Medal";
 import { TACTIC_THEMES, exerciseThemes, puzzleIdea, type TacticThemeId } from "../../lib/tacticThemes";
 import { PHASE_LABELS, PHASE_ORDER, phasesForMoves, type GamePhase } from "../../lib/phases";
 import { withinMateLength, type PracticeItem } from "../../lib/trainingQueue";
@@ -79,7 +79,7 @@ export default function ThemeExercises({ items, medals, busy, onStart, onOpen, i
           <section className={`theme-group${expanded ? " is-open" : ""}`}>
             <button type="button" className="theme-group-head has-chevron" aria-expanded={expanded} onClick={() => { setOpen(expanded ? null : id); setLimit(PAGE); }}>
               {expanded ? <ChevronDown size={16} aria-hidden="true" /> : <ChevronRight size={16} aria-hidden="true" />}
-              <ThemeMedal theme={id} medal={medal} />
+              <Medal symbol={id} medal={medal} />
               <span className="theme-group-titles"><strong>{label}</strong>{medal && <span>{medalName(medal)}</span>}</span>
               <span>{t("thx.count", { count: entries.length })}</span>
             </button>

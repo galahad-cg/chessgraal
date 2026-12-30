@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState, type ReactNode } from "react";
 import WorkshopHeading from "./WorkshopHeading";
 import MasteryHeading from "./MasteryHeading";
 import { useSessionState } from "../../hooks/useSessionState";
-import { ChevronDown, ChevronRight, Crown, Shuffle } from "lucide-react";
+import { ChevronDown, ChevronRight, Shuffle } from "lucide-react";
 import QueueRowOpen from "./QueueRowOpen";
 import { Loader } from "../Loader";
 import { L } from "../../lib/hints/core";
@@ -78,7 +78,7 @@ export default function EndgameTrainer({ busy, onStart, actions }: Props) {
     <div className="theme-exercises">
       <WorkshopHeading title={L("Finales fondamentales", "Fundamental endgames")} started={state.log.length > 0}
         intro={L(`Des positions de théorie à jouer jusqu’au bout : gagner jusqu’au mat, ou tenir la nulle ${ENDGAME_DRAW_MOVES} coups. Stockfish défend et juge chacun de tes coups. Plusieurs coups peuvent convenir.`, `Theory positions to play out to the end: win all the way to mate, or hold the draw for ${ENDGAME_DRAW_MOVES} moves. Stockfish defends and judges each of your moves. Several moves may do.`)}>
-        {drills ? <MasteryHeading kind="endgames" icon={Crown} learned={learned} total={drills.length} due={due}
+        {drills ? <MasteryHeading kind="endgames" learned={learned} total={drills.length} due={due}
           label={L(`${learned} finale(s) apprise(s) sur ${drills.length}`, `${learned} of ${drills.length} endgames learned`)} /> : <></>}
       </WorkshopHeading>
       {failed && <div className="training-empty"><p>{L("La banque de finales n’a pas pu être chargée. Recharge la page.", "The endgame bank could not be loaded. Reload the page.")}</p></div>}

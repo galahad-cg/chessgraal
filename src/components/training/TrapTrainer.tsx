@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNod
 import WorkshopHeading from "./WorkshopHeading";
 import MasteryHeading from "./MasteryHeading";
 import { DrillStage } from "./DrillStage";
-import { Flame, Play, RotateCcw } from "lucide-react";
+import { Play, RotateCcw } from "lucide-react";
 import QueueRowOpen from "./QueueRowOpen";
 import AccessibleChessboard from "../board/AccessibleChessboard";
 import SideSelector from "./SideSelector";
@@ -369,7 +369,7 @@ export default function TrapTrainer({ stage = null, busy = false, autoStart = nu
       <DrillStage stage={stage} board={board} fen={shownFen} orientation={orientation} />
       <WorkshopHeading title={L("Pièges d’ouverture", "Opening traps")} started={Object.keys(progress).length > 0}
         intro={L("Des lignes courtes où l’adversaire perd gros s’il se trompe. Apprends à les jouer, et à les éviter.", "Short lines where one wrong move costs your opponent dearly. Learn to play them, and to avoid them.")}>
-        <MasteryHeading kind="traps" icon={Flame} learned={learned} total={TRAPS.length} due={played - learned}
+        <MasteryHeading kind="traps" learned={learned} total={TRAPS.length} due={played - learned}
           label={L(`${learned} piège(s) appris sur ${TRAPS.length}`, `${learned} of ${TRAPS.length} traps learned`)} />
       </WorkshopHeading>
       <SearchField className="opening-search" value={search} onChange={setSearch} label={L("Chercher un piège", "Search a trap")} placeholder={L("Chercher un piège…", "Search a trap…")} clearLabel={L("Effacer la recherche", "Clear the search")} />

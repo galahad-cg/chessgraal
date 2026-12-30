@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import WorkshopHeading from "./WorkshopHeading";
 import QueueRowOpen from "./QueueRowOpen";
-import ThemeMedal from "./ThemeMedal";
+import Medal from "./Medal";
 import { MEDAL_MIN_PUZZLES, medalAbove, MEDALS, medalName } from "../../lib/themeRatings";
 import { useShownMedals } from "../../hooks/useShownMedals";
 import SearchField from "../SearchField";
@@ -93,7 +93,7 @@ export default function PuzzleTrainer({ busy, onStart, stage = null, onBack, tim
               const next = medal === held ? medalAbove(held) : null;
               return (
                 <article key={id} className="training-queue-item theme-row">
-                  <ThemeMedal theme={id} medal={medal} />
+                  <Medal symbol={id} medal={medal} />
                   <QueueRowOpen label={`${L("Séance aléatoire", "Random session")} · ${label}`} disabled={busy} onClick={() => start(id)}>
                     <strong>{label}</strong>
                     <span>{puzzleIdea(id)}</span>

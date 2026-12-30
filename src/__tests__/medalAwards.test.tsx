@@ -1,5 +1,4 @@
 import { act, fireEvent, render, screen } from "@testing-library/react";
-import { Flame } from "lucide-react";
 import MasteryHeading from "../components/training/MasteryHeading";
 import MedalWonDialog from "../components/training/MedalWonDialog";
 import { markMedalsShown, medalShower, pendingMedals, seedShownMedals } from "../lib/medalAwards";
@@ -33,7 +32,7 @@ describe("medals waiting for their award", () => {
 
   it("hides a workshop's new medal in its heading, then shows it", () => {
     seedShownMedals();
-    const { container } = render(<MasteryHeading kind="traps" icon={Flame} learned={1} total={21} label="1 piège appris sur 21" />);
+    const { container } = render(<MasteryHeading kind="traps" learned={1} total={21} label="1 piège appris sur 21" />);
     expect(container).not.toHaveTextContent(/Plastique|encore/i);
     act(() => markMedalsShown(pendingMedals()));
     expect(container).toHaveTextContent("Encore 3 pour le boisPlastique");

@@ -20,7 +20,6 @@ import { trapText } from "../../lib/trapsEn";
 import type { ReviewMove } from "../../lib/types";
 import { endgameCandidates, openingCandidates, trapCandidates, workshopOfDay, type DayKind } from "../../lib/workshopOfDay";
 import { DayPagePicture } from "./DayPagePicture";
-import { THEME_ICON } from "./ThemeMedal";
 import type { AtelierId } from "./trainingTabs";
 import type { useDailyPuzzle } from "./useDailyPuzzle";
 
@@ -164,7 +163,7 @@ export function ThemeDayCard({ bank, state, busy, onStart }: { bank: Puzzle[] | 
   const name = TACTIC_THEMES.find(({ id }) => id === pick.theme)?.label ?? pick.theme;
   const played = themeDoneToday(state.log, pick), done = played >= PUZZLE_SESSION_SIZE;
   const start = () => onStart(pickPuzzles(bank, state, { theme: pick.theme, missed: missedSignals(loadThreatReading().log) }).flatMap((puzzle) => puzzleToMove(puzzle) ?? []), name);
-  return <PlayCard title={L("Thème du jour", "Theme of the day")} state={done ? "solved" : undefined} picture={<DayPagePicture icon={THEME_ICON[pick.theme]} />} disabled={busy} onStart={start}
+  return <PlayCard title={L("Thème du jour", "Theme of the day")} state={done ? "solved" : undefined} picture={<DayPagePicture kind={pick.theme} />} disabled={busy} onStart={start}
     details={<><span>{name}</span>{" "}<span className="is-status">{done ? <><Check size={15} strokeWidth={2.6} aria-hidden="true" />{L("Fait", "Done")}</> : `${played} / ${PUZZLE_SESSION_SIZE}`}</span></>} />;
 }
 

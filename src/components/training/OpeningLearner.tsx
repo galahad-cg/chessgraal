@@ -3,7 +3,7 @@ import WorkshopHeading from "./WorkshopHeading";
 import MasteryHeading from "./MasteryHeading";
 import { DrillStage } from "./DrillStage";
 import { Chess } from "chess.js";
-import { BookOpen, FastForward, Flag, Play, RotateCcw } from "lucide-react";
+import { FastForward, Flag, Play, RotateCcw } from "lucide-react";
 import QueueRowOpen from "./QueueRowOpen";
 import AccessibleChessboard from "../board/AccessibleChessboard";
 import { MoveStripBar, lineStripItems } from "../MoveStrip";
@@ -519,7 +519,7 @@ allowDragging: userTurn,
       {/* Once an opening is chosen, only its card remains: no counters nor favourites/reviews above it to wonder about. */}
       {!selected && <WorkshopHeading title={L("Apprendre une ouverture", "Learn an opening")} started={studied > 0}
         intro={L("Joue la théorie avec les Blancs ou les Noirs : l'adversaire répond, Galahad commente, puis Stockfish prend le relais.", "Play opening theory as White or Black: your opponent answers, Galahad comments, then Stockfish takes over.")}>
-        <MasteryHeading kind="openings" icon={BookOpen} learned={learned} total={null} due={dueList.length}
+        <MasteryHeading kind="openings" learned={learned} total={null} due={dueList.length}
           label={L(`${learned} ouverture(s) apprise(s)`, `${learned} opening(s) learned`)} />
       </WorkshopHeading>}
       {/* The search stays right under the counters: its place does not depend on how many favourites or reviews there are. */}

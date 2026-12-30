@@ -1,24 +1,23 @@
-import { BookOpen, Crown, Flame, type LucideIcon } from "lucide-react";
 import type { CSSProperties, ReactNode } from "react";
 import { L } from "../../lib/hints/core";
 import { lastCount, nextMedal, type MasteryKind } from "../../lib/mastery";
 import type { AwardId, MedalAward } from "../../lib/medalAwards";
 import { TACTIC_THEMES, type TacticThemeId } from "../../lib/tacticThemes";
 import { medalAbove, medalName, type MedalId, type ThemeRatings } from "../../lib/themeRatings";
+import { WORKSHOP_SYMBOL } from "./drawings";
 import Medal from "./Medal";
 import { Confetti } from "./SessionCelebration";
 import { sessionLine } from "./SessionSummaryDialog";
-import { THEME_ICON } from "./ThemeMedal";
 import type { SessionRecord } from "./trainingSessions";
 import { WeekDialog } from "./WeekRecapDialog";
 
-const WORKSHOP: Record<MasteryKind, { icon: LucideIcon; label: () => string }> = {
-  traps: { icon: Flame, label: () => L("Pièges", "Traps") },
-  openings: { icon: BookOpen, label: () => L("Ouvertures", "Openings") },
-  endgames: { icon: Crown, label: () => L("Finales", "Endgames") },
+const WORKSHOP: Record<MasteryKind, () => string> = {
+  traps: () => L("Pièges", "Traps"),
+  openings: () => L("Ouvertures", "Openings"),
+  endgames: () => L("Finales", "Endgames"),
 };
 const isWorkshop = (id: AwardId): id is MasteryKind => id in WORKSHOP;
-const labelOf = (id: AwardId): string => (isWorkshop(id) ? WORKSHOP[id].label() : TACTIC_THEMES.find((theme) => theme.id === id)?.label ?? "");
+const labelOf = (id: AwardId): string => (isWorkshop(id) ? WORKSHOP[id]() : TACTIC_THEMES.find((theme) => theme.id === id)?.label ?? "");
 
 function wonTitle(medal: MedalId): string {
   const name: Record<MedalId, string> = {
@@ -57,9 +56,9 @@ const wait = (seconds: number) => ({ "--wait": `${seconds.toFixed(2)}s` }) as CS
 
 /** The medal held until now turns over like a coin into the new one. */
 function Flip({ award: { id, from, to }, delay }: { award: MedalAward; delay: number }) {
-  const icon = isWorkshop(id) ? WORKSHOP[id].icon : THEME_ICON[id as TacticThemeId];
+  const symbol = isWorkshop(id) ? WORKSHOP_SYMBOL[id] : (id as TacticThemeId);
   return <div className="medal-flip" style={wait(delay)}>
-    <div className="medal-coin"><span><Medal icon={icon} medal={from} /></span><span><Medal icon={icon} medal={to} /></span></div>
+    <div className="medal-coin"><span><Medal symbol={symbol} medal={from} /></span><span><Medal symbol={symbol} medal={to} /></span></div>
   </div>;
 }
 

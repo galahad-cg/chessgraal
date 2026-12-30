@@ -1,5 +1,4 @@
 import { render } from "@testing-library/react";
-import { Flame } from "lucide-react";
 import MasteryHeading from "../components/training/MasteryHeading";
 import { keepMedal, masteryMedal, masterySteps, nextMedal } from "../lib/mastery";
 import { learnedOpenings, type OpeningStudy } from "../lib/openingBook";
@@ -22,7 +21,7 @@ describe("mastery medals", () => {
   });
 
   it("says what is learned, to review and left before the next medal", () => {
-    const { container } = render(<MasteryHeading kind="traps" icon={Flame} learned={12} total={21} due={3} label="12 pièges appris sur 21" />);
+    const { container } = render(<MasteryHeading kind="traps" learned={12} total={21} due={3} label="12 pièges appris sur 21" />);
     expect(container).toHaveTextContent("12 pièges appris sur 213 à revoir · encore 1 pour l’orArgent");
   });
 });

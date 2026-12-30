@@ -1,6 +1,6 @@
 import { useId, type ReactNode } from "react";
-import type { LucideIcon } from "lucide-react";
 import type { MedalId } from "../../lib/themeRatings";
+import { DRAWINGS, type DrawingId } from "./drawings";
 
 /** A point at `angle` (in turns, from the top) and `radius` from the centre of the coin. */
 const at = (angle: number, radius: number) => `${(24 + radius * Math.sin(angle * 2 * Math.PI)).toFixed(2)} ${(24 - radius * Math.cos(angle * 2 * Math.PI)).toFixed(2)}`;
@@ -82,7 +82,7 @@ const COINS: Record<MedalId, Drawing> = {
 };
 
 /** A coin with a symbol struck in the metal earned, an outline before. Decorative: the text next to it says the same in words. */
-export default function Medal({ icon: Icon, medal }: { icon: LucideIcon; medal: MedalId | null }) {
+export default function Medal({ symbol, medal }: { symbol: DrawingId; medal: MedalId | null }) {
   const clip = useId();
   const coin = medal && COINS[medal];
   return <svg className="medal" data-metal={medal ?? "none"} viewBox="0 0 48 48" fill="none" aria-hidden="true">
@@ -102,6 +102,6 @@ export default function Medal({ icon: Icon, medal }: { icon: LucideIcon; medal: 
       </>}
       {coin.front}
     </> : <circle className="metal-empty" cx="24" cy="24" r="22" />}
-    <Icon x={14.5} y={14.5} width={19} height={19} strokeWidth={2.2} />
+    <g className="drawing" transform="translate(13.5 13.5) scale(.21)">{DRAWINGS[symbol]}</g>
   </svg>;
 }
