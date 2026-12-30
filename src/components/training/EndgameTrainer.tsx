@@ -10,7 +10,6 @@ import type { ReviewMove } from "../../lib/types";
 import {
   ENDGAME_FAMILIES,
   ENDGAME_GOAL_LABELS,
-  ENDGAME_SESSION_SIZE,
   dueEndgameCount,
   ENDGAME_DRAW_MOVES,
   endgameStatus,
@@ -28,8 +27,8 @@ type Props = {
   /** A session is in progress: another cannot be started. */
   busy: boolean;
   onStart: (moves: ReviewMove[]) => void;
-  /** Takes the place of “Mixed session”: the paused session, or nothing on a large screen (the central card launches there). */
-  resume?: ReactNode;
+  /** Launch buttons of the workshop, on a phone only: a large screen has them in the central card. */
+  actions?: ReactNode;
 };
 
 const STATUS_LABELS: Record<EndgameStatus, string> = {
@@ -39,7 +38,7 @@ const STATUS_LABELS: Record<EndgameStatus, string> = {
 };
 
 /** Fundamental endgames: theory positions judged by the engine, with spaced reviews, by family of your choice. */
-export default function EndgameTrainer({ busy, onStart, resume }: Props) {
+export default function EndgameTrainer({ busy, onStart, actions }: Props) {
   const [drills, setDrills] = useState<EndgameDrill[] | null>(null);
   const [failed, setFailed] = useState(false);
   const [state, setState] = useState(loadEndgameState);
@@ -62,7 +61,7 @@ export default function EndgameTrainer({ busy, onStart, resume }: Props) {
   const [open, setOpen] = useSessionState<Set<EndgameFamily>>("endgame-families-open", new Set());
   const toggle = (id: EndgameFamily) => setOpen((current) => { const next = new Set(current); if (!next.delete(id)) next.add(id); return next; });
 
-  function start(family: EndgameFamily | null) {
+  function start(family: EndgameFamily) {
     if (!drills) return;
     const fresh = loadEndgameState();
     setState(fresh);
@@ -86,9 +85,7 @@ export default function EndgameTrainer({ busy, onStart, resume }: Props) {
       {!failed && !drills && <Loader />}
       {drills && (
         <>
-          {resume || <button type="button" className="primary-button" disabled={busy} title={L("Séance mixte de finales", "Mixed endgame session")} onClick={() => start(null)}>
-            <Shuffle size={16} aria-hidden="true" />{L("Séance mixte", "Mixed session")} · {Math.min(ENDGAME_SESSION_SIZE, drills.length)}
-          </button>}
+          {actions}
           {/* Families folded at the start: all the main lines are seen at a glance, and a family's random session starts without unfolding it. */}
           {byFamily.map((family) => {
             const expanded = open.has(family.id);

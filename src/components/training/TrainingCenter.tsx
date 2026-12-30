@@ -1,7 +1,7 @@
 import "../../styles/views/lazy.css";
-import { Fragment, memo, useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
+import { memo, useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import type { ReactNode } from "react";
-import { BookMarked, BookOpen, Crown, Download, Play, Puzzle as PuzzleIcon, Target, X, ScanSearch } from "lucide-react";
+import { BookMarked, BookOpen, Crown, Download, Play, Target, X, ScanSearch } from "lucide-react";
 import type { ReviewMove } from "../../lib/types";
 import ExercisePanel from "./ExercisePanel";
 import DiagnosticPanel from "./DiagnosticPanel";
@@ -20,8 +20,8 @@ import type { LibraryGame } from "../../lib/library";
 import { TrainingSkeleton } from "../TrainingSkeleton";
 import ConfirmDialog from "../ConfirmDialog";
 import TrainingProgressPanel from "./TrainingProgressPanel";
-import { DailyPuzzleButton, FavoritesButton, OpeningsButton, PuzzleRushButton, TrapsButton } from "./TrainingShortcuts";
-import type { Scope } from "./MyTraining";
+import { DailyPuzzleButton, dayLabel, FavoritesButton, PuzzleRushButton, WorkshopButton, WorkshopDayButton } from "./TrainingShortcuts";
+import type { AutoStart } from "./MyTraining";
 import { exerciseContextFor } from "./exerciseContext";
 import ThemeExercises from "./ThemeExercises";
 import PuzzleTrainer from "./PuzzleTrainer";
@@ -32,7 +32,7 @@ import OpeningLearner from "./OpeningLearner";
 import { favoritesRevision, loadFavorites, subscribeFavorites } from "../../lib/favorites";
 import RepertoireTrainer from "./RepertoireTrainer";
 import { loadRepertoireState, pickRepertoire, REPERTOIRE_SESSION_SIZE, repertoireToMove } from "../../lib/repertoire";
-import { ENDGAME_FAMILIES, ENDGAME_GOAL_LABELS, ENDGAME_SESSION_SIZE, endgameLearned, endgameToMove, loadEndgameState, loadEndgames, pickEndgames, type EndgameDrill } from "../../lib/endgames";
+import { ENDGAME_FAMILIES, ENDGAME_GOAL_LABELS, endgameLearned, endgameToMove, loadEndgameState, loadEndgames, pickEndgames, type EndgameDrill } from "../../lib/endgames";
 import { dailyStatus, loadDailyState } from "../../lib/puzzleModes";
 import { loadThreatReading, missedSignals, sessionHabits, sessionHabitsComment, weakestAnswer } from "../../lib/threatReading";
 import { showsSignal, trainsAnswerKind } from "../../lib/habitFocus";
@@ -41,7 +41,7 @@ import EndgameStats from "./EndgameStats";
 import { endgameCostLine } from "../../lib/endgameStats";
 import MotifStats from "./MotifStats";
 import { type TacticThemeId } from "../../lib/tacticThemes";
-import { PUZZLE_SESSION_SIZE, loadPuzzles, loadPuzzleState, openPuzzle, pickPuzzles, puzzleToMove, type Puzzle, type PuzzleState } from "../../lib/puzzles";
+import { loadPuzzles, loadPuzzleState, openPuzzle, pickPuzzles, puzzleToMove, type Puzzle, type PuzzleState } from "../../lib/puzzles";
 import { longestMate, medalWorth, mistakeLevel } from "../../lib/themeRatings";
 import FlawStats from "./FlawStats";
 import { CoachBubble, TypedText } from "./ExerciseFeedback";
@@ -288,8 +288,8 @@ function TrainingCenter({ active = true, sessionRequest = null, onOpenGame, onBa
   useEffect(() => { if (inspectorTab !== "puzzles") setTimedRun(false); }, [inspectorTab]);
   /** An opening, a trap or a “My favourites” series is being played: it takes the board, the home card otherwise. */
   const [learningRun, setLearningRun] = useState(false);
-  /** The hub's Openings / Traps buttons start a series straight away: the workshop takes the request when it opens. */
-  const [autoStart, setAutoStart] = useState<Scope | null>(null);
+  /** The launch buttons of the Openings / Traps start straight away: the workshop takes the request when it opens. */
+  const [autoStart, setAutoStart] = useState<AutoStart | null>(null);
   const autoStarted = useCallback(() => setAutoStart(null), []);
   const dailyPuzzle = useDailyPuzzle(sessionActive);
   const backGoRef = useRef(() => {});
@@ -510,7 +510,8 @@ function TrainingCenter({ active = true, sessionRequest = null, onOpenGame, onBa
     if (!confirmed && kind && askReplacePaused(kind, () => launchBankSession(moves, classification, daily, name, true))) return;
     const date = new Date().toISOString();
     beginSession(moves.map((move) => ({ ply: move.ply, classification, accepted: false, date, move })), null, date);
-    setSessionDaily(daily);
+    // The endgame of the day keeps the name, the summary and the medals of any endgame.
+    setSessionDaily(daily && classification === "puzzle");
     setSessionName(name ?? null);
     setSessionBank(true);
     setWorkshopKind(kind);
@@ -534,7 +535,7 @@ function TrainingCenter({ active = true, sessionRequest = null, onOpenGame, onBa
       // Only the finished session is erased: the interrupted one of the other family stays.
       if (workshopKind) clearPausedWorkshop(workshopKind);
       else if (!sessionBank) clearPausedSession();
-      if (workshopKind === "endgame") countEndgames();
+      if (sessionItems.some((item) => item.classification === "endgame")) countEndgames();
       setWorkshops(loadWorkshops());
       setSessionActive(false);
     }
@@ -608,9 +609,9 @@ function TrainingCenter({ active = true, sessionRequest = null, onOpenGame, onBa
         </>
         : waiting;
     } else if (shownTab === "puzzles") {
-      tabContent = <PuzzleTrainer busy={sessionActive} onStart={(moves, name) => launchBankSession(moves, "puzzle", false, name)} stage={calcStage} onBack={setTrainerBack} timed={timedRun} onTimedChange={setTimedRun} shortcuts={mobile ? dailyRushButtons() : undefined} resume={panelResume("puzzle")} />;
+      tabContent = <PuzzleTrainer busy={sessionActive} onStart={(moves, name) => launchBankSession(moves, "puzzle", false, name)} stage={calcStage} onBack={setTrainerBack} timed={timedRun} onTimedChange={setTimedRun} actions={mobile ? workshopActions("puzzles") : undefined} />;
     } else if (shownTab === "finales") {
-      tabContent = <EndgameTrainer busy={sessionActive} onStart={(moves) => launchBankSession(moves, "endgame")} resume={panelResume("endgame")} />;
+      tabContent = <EndgameTrainer busy={sessionActive} onStart={(moves) => launchBankSession(moves, "endgame")} actions={mobile ? workshopActions("finales") : undefined} />;
     } else if (shownTab === "openings") {
       tabContent = <>
         {/* Your own lines, above the theory: folded, and gone while an opening or a drill is open. */}
@@ -618,10 +619,10 @@ function TrainingCenter({ active = true, sessionRequest = null, onOpenGame, onBa
           <summary><BookMarked size={16} aria-hidden="true" />{t("rep.title")}{repertoireLines.length > 0 && <small>{repertoireLines.length}</small>}</summary>
           <RepertoireTrainer lines={repertoireLines} busy={sessionActive} onStart={(moves) => launchBankSession(moves, "repertoire")} noPlayer={!followedPlayer} />
         </details>}
-        <OpeningLearner stage={calcStage} busy={Boolean(activeMove)} focus={learnFocus} autoStart={autoStart && autoStart !== "traps" ? autoStart : null} onStarted={autoStarted} onBack={setTrainerBack} onRunChange={setLearningRun} />
+        <OpeningLearner stage={calcStage} busy={Boolean(activeMove)} focus={learnFocus} autoStart={autoStart} onStarted={autoStarted} onBack={setTrainerBack} onRunChange={setLearningRun} actions={mobile ? workshopActions("openings") : undefined} />
       </>;
     } else if (shownTab === "traps") {
-      tabContent = <TrapTrainer stage={calcStage} busy={Boolean(activeMove)} autoStart={autoStart === "traps"} onStarted={autoStarted} onBack={setTrainerBack} onRunChange={setLearningRun} />;
+      tabContent = <TrapTrainer stage={calcStage} busy={Boolean(activeMove)} autoStart={autoStart} onStarted={autoStarted} onBack={setTrainerBack} onRunChange={setLearningRun} actions={mobile ? workshopActions("traps") : undefined} />;
     }
 
     const group = isAtelier(shownTab) ? { label: t("training.tabWorkshops"), entries: ATELIERS } : isBilan(shownTab) ? { label: t("training.tabReview"), entries: BILAN } : null;
@@ -685,9 +686,9 @@ function TrainingCenter({ active = true, sessionRequest = null, onOpenGame, onBa
       {/* The workshops need no game: offered right away so the tab is never a dead end. */}
       <p className="training-empty-note">{toAnalyze.length ? L("Sans attendre, ces ateliers se passent de tes parties :", "No need to wait, these workshops do without your games:") : L("Pas de partie ? Ces ateliers n’en ont pas besoin :", "No game? These workshops do not need one:")}</p>
       <div className="training-empty-actions training-empty-workshops">
-        <button type="button" className="secondary-button" title={L("Essayer les problèmes", "Try the puzzles")} onClick={() => { void loadPuzzles().then((bank) => { const moves = puzzleMoves(bank); if (moves.length) launchBankSession(moves, "puzzle"); }).catch(() => {}); }}><PuzzleIcon size={16} aria-hidden="true" />{L("Problèmes", "Puzzles")} · {PUZZLE_SESSION_SIZE}</button>
-        {trapsButton()}
-        {myTrainingButton()}
+        <WorkshopButton workshop="puzzles" onStart={() => { void loadPuzzles().then((bank) => { const moves = puzzleMoves(bank); if (moves.length) launchBankSession(moves, "puzzle"); }).catch(() => {}); }} />
+        <WorkshopButton workshop="traps" onStart={() => startLearning("traps", "traps")} />
+        {favoritesButton()}
       </div>
     </>;
   }
@@ -703,12 +704,6 @@ function TrainingCenter({ active = true, sessionRequest = null, onOpenGame, onBa
       <button type="button" className="ghost-button" onClick={() => setConfirmAbandon(slot)}>{t("training.abandon")}</button>
     </div>;
   }
-  /** What takes the place of “Mixed session” in a workshop’s panel. A large screen launches and resumes from the central card: nothing here, to avoid doubles. */
-  const panelResume = (kind: WorkshopKind) => {
-    if (!mobile) return <></>;
-    const row = resumeRow(kind);
-    return row && <div className="training-resume-panel">{row}</div>;
-  };
   function homeActions() {
     // An interrupted session comes first (resume / abandon); the other launches stay offered, but would replace it: confirmation.
     const resuming = !sessionActive && pausedItems.length > 0;
@@ -731,59 +726,42 @@ function TrainingCenter({ active = true, sessionRequest = null, onOpenGame, onBa
     </>;
     return actions;
   }
-  /** Problem of the day and Time trial: in the “Ateliers” hub, and on a phone in the Problems panel. */
-  const dailyButton = (primary = false) => <DailyPuzzleButton primary={primary} daily={dailyPuzzle} busy={sessionActive} onLaunch={(move) => launchBankSession([move], "puzzle", true)} />;
-  const rushButton = () => <PuzzleRushButton busy={sessionActive} onStart={() => { selectTab("puzzles"); setTimedRun(true); }} />;
-  // Same order as the large-screen card (rush, then daily problem).
-  const dailyRushButtons = () => <>{rushButton()}{dailyButton()}</>;
   const puzzleMoves = (bank = puzzleBank) => bank ? pickPuzzles(bank, loadPuzzleState(), { missed: missedSignals(loadThreatReading().log) }).flatMap((puzzle) => puzzleToMove(puzzle) ?? []) : [];
   const endgameMoves = () => endgameBank ? pickEndgames(endgameBank, loadEndgameState(), { family: null }).flatMap((drill) => endgameToMove(drill) ?? []) : [];
-  /** “My favourites” (the favourite openings and traps): launched from the hub, offered only when there are favourites. */
-  const myTrainingButton = (primary = false) => <FavoritesButton primary={primary} onStart={() => { selectTab("openings"); setAutoStart("mine"); }} />;
-  const openingsButton = (primary = false) => <OpeningsButton primary={primary} onStart={() => { selectTab("openings"); setAutoStart("mine-openings"); }} />;
-  const trapsButton = (primary = false) => <TrapsButton primary={primary} onStart={() => { selectTab("traps"); setAutoStart("traps"); }} />;
+  const startLearning = (tab: "openings" | "traps", run: AutoStart) => { selectTab(tab); setAutoStart(run); };
+  /** “My favourites” (the favourite openings and traps), offered only when there are favourites. */
+  const favoritesButton = () => <FavoritesButton onStart={() => startLearning("openings", "mine")} />;
   /**
-   * “Ateliers” hub, central card: it follows the workshop tab. The tab's own launch is the only primary button (centred, on top);
-   * the launches that belong to another tab are left to that tab's own primary button. Shared by every tab: the problem of the day and the
-   * time trial (attached to no tab); “My favourites” (openings and traps) on the two tabs they cover. “Ouvertures” leads with the favourite openings series (or “My favourites” when only traps are starred); with no favourite at all, the problem of the day leads there.
+   * Launches of a workshop, the same in the central card of a large screen and in the workshop's panel on a phone: a random
+   * session of that workshop as the only primary button (or the paused session), then its other launches, its exercise of the day last.
    */
-  function atelierActions() {
-    const launch = (moves: ReviewMove[], kind: "puzzle" | "endgame") => { if (moves.length) launchBankSession(moves, kind); };
-    const tab: AtelierId = isAtelier(inspectorTab) ? inspectorTab : lastAtelier;
+  function workshopActions(tab: AtelierId) {
+    const launch = (moves: ReviewMove[], kind: "puzzle" | "endgame", dayName?: string) => { if (moves.length) launchBankSession(moves, kind, Boolean(dayName), dayName); };
     const favorites = loadFavorites();
-    let main: ReactNode = null;
-    let others: ReactNode[] = [];
+    const main = (button: ReactNode) => <div className="training-home-actions is-main">{button}</div>;
+    let first: ReactNode;
+    let others: ReactNode;
     if (tab === "puzzles") {
-      main = leftIn("puzzle") > 0 && !sessionActive ? resumeRow("puzzle", L("Reprendre les problèmes", "Resume puzzles"))
-        : <div className="training-home-actions is-main">
-          <button type="button" className="primary-button" title={L("Séance mixte de problèmes tactiques", "Mixed session of tactical puzzles")} disabled={!puzzleBank || sessionActive}
-            onClick={() => launch(puzzleMoves(), "puzzle")}><PuzzleIcon size={16} aria-hidden="true" />{L("Problèmes", "Puzzles")} · {PUZZLE_SESSION_SIZE}</button>
-        </div>;
-      others = [rushButton(), dailyButton()];
+      first = resumeRow("puzzle", L("Reprendre les problèmes", "Resume puzzles"))
+        ?? main(<WorkshopButton primary workshop="puzzles" disabled={!puzzleBank || sessionActive} onStart={() => launch(puzzleMoves(), "puzzle")} />);
+      others = <>
+        <PuzzleRushButton busy={sessionActive} onStart={() => { selectTab("puzzles"); setTimedRun(true); }} />
+        <DailyPuzzleButton daily={dailyPuzzle} busy={sessionActive} onLaunch={(move) => launchBankSession([move], "puzzle", true)} />
+      </>;
     } else if (tab === "finales") {
-      main = leftIn("endgame") > 0 && !sessionActive ? resumeRow("endgame", L("Reprendre les finales", "Resume endgames"))
-        : <div className="training-home-actions is-main">
-          <button type="button" className="primary-button" title={L("Séance mixte de finales fondamentales", "Mixed session of fundamental endgames")} disabled={!endgameBank || sessionActive}
-            onClick={() => launch(endgameMoves(), "endgame")}><Crown size={16} aria-hidden="true" />{L("Finales", "Endgames")} · {ENDGAME_SESSION_SIZE}</button>
-        </div>;
-      others = [rushButton(), dailyButton()];
+      first = resumeRow("endgame", L("Reprendre les finales", "Resume endgames"))
+        ?? main(<WorkshopButton primary workshop="finales" disabled={!endgameBank || sessionActive} onStart={() => launch(endgameMoves(), "endgame")} />);
+      others = <WorkshopDayButton kind="endgame" drills={endgameBank} busy={sessionActive}
+        onStart={(id) => launch(endgameBank?.filter((drill) => drill.id === id).flatMap((drill) => endgameToMove(drill) ?? []) ?? [], "endgame", dayLabel("endgame"))} />;
     } else if (tab === "traps") {
-      main = <div className="training-home-actions is-main">{trapsButton(true)}</div>;
-      others = [myTrainingButton(), rushButton(), dailyButton()];
-    } else if (favorites.openings.length > 0) {
-      main = <div className="training-home-actions is-main">{openingsButton(true)}</div>;
-      others = [...(favorites.traps.length > 0 ? [myTrainingButton()] : []), rushButton(), dailyButton()];
-    } else if (favorites.traps.length > 0) {
-      main = <div className="training-home-actions is-main">{myTrainingButton(true)}</div>;
-      others = [rushButton(), dailyButton()];
+      first = main(<WorkshopButton primary workshop="traps" onStart={() => startLearning("traps", "traps")} />);
+      others = <>{favoritesButton()}<WorkshopDayButton kind="trap" busy={sessionActive} onStart={(id) => startLearning("traps", { id })} /></>;
     } else {
-      main = <div className="training-home-actions is-main">{dailyButton(true)}</div>;
-      others = [rushButton()];
+      // The favourite openings when there are some, the main ones otherwise. “My favourites” would only repeat them, unless traps are starred too.
+      first = main(<WorkshopButton primary workshop="openings" onStart={() => startLearning("openings", favorites.openings.length > 0 ? "mine-openings" : "openings")} />);
+      others = <>{favorites.traps.length > 0 && favoritesButton()}<WorkshopDayButton kind="opening" busy={sessionActive} onStart={(id) => startLearning("openings", { id })} /></>;
     }
-    return <>
-      {main}
-      {others.length > 0 && <div className="training-focus-sessions">{others.map((button, index) => <Fragment key={index}>{button}</Fragment>)}</div>}
-    </>;
+    return <div className="workshop-actions">{first}<div className="training-focus-sessions">{others}</div></div>;
   }
   // Only on the resting screen: never over an exercise, a session's summary or another tab.
   const resting = active && !sessionActive && !activeMove && !sessionFinished;
@@ -877,7 +855,7 @@ function TrainingCenter({ active = true, sessionRequest = null, onOpenGame, onBa
                   <p>{wrongPseudo ? wrongPseudoExplanation() : needsPseudo ? L("Ton pseudo permet d’attribuer les erreurs à ton camp : elles deviennent alors des exercices.", "Your username lets us attribute the mistakes to your side: they then become exercises.") : needsGames ? gamesExplanation() : fromGames ? (pausedItems.length > 0 ? L("Reprends ta séance en pause ou choisis un autre entraînement.", "Resume your paused session or pick another workout.") : L("Lance une séance sur tes erreurs ou choisis un autre entraînement.", "Start a session on your mistakes or pick another workout.")) : L("Ces exercices ne dépendent pas de tes parties.", "These exercises do not depend on your games.")}</p>
                   {!fromGames && <p className="training-daily-line" role="status">{dailyGoalLine(dayPositions, streak)}</p>}
                   </>}
-                  {fromGames ? (needsPseudo || needsGames ? firstStepActions() : homeActions()) : atelierActions()}
+                  {fromGames ? (needsPseudo || needsGames ? firstStepActions() : homeActions()) : workshopActions(isAtelier(inspectorTab) ? inspectorTab : lastAtelier)}
                   {streakHub && <CupShelf weeks={weeks} />}
                 </section>}
               inspector={renderInspector(null)}

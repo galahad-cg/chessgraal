@@ -1256,17 +1256,21 @@ body.arrow-dragging [data-piece][style*="grabbing"] { opacity: 0 !important; }
 /* Main launch of a home card: on its own row, centred, exactly as wide as one cell of the grid under it. */
 .training-home-actions.is-main { width: 100%; max-width: 560px; margin-inline: auto; }
 .training-home-actions.is-main > button { flex: 0 0 calc((100% - 10px) / 2); min-width: 0; }
-/* Resume in a workshop panel: full width like the “Mixed session” button it replaces, abandon under it. */
-.training-resume-panel > .training-home-actions { flex-direction: column; align-items: stretch; }
-.training-resume-panel > .training-home-actions > .ghost-button { align-self: center; }
+/* Launches of a workshop: laid out by the central card on a large screen, by the panel itself on a phone (full width, a lone button too, abandon under the resume). */
+.workshop-actions { display: contents; }
+.theme-exercises > .workshop-actions { display: grid; gap: 10px; }
+.favorites-note { margin: 0; color: var(--c-mut); font-size: var(--fs-s); line-height: 1.5; }
 .training-home-actions > button { flex: 0 1 auto; min-width: 150px; }
 :is(.training-home-actions, .training-focus-sessions) > button { display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
 :is(.training-home-actions, .training-focus-sessions) > button > svg { flex: none; }
 .training-focus-sessions { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin: 10px auto 0; width: 100%; max-width: 560px; }
 /* One grid on every home card (Mon jeu, Ateliers) and panel: two buttons per row whatever their number, an odd last one centred at the same width. */
 .training-focus-sessions > button { flex: 0 0 calc((100% - 10px) / 2); min-width: 0; }
-/* Problems panel (narrow): the daily puzzle and the timer share the row. */
-.theme-exercises > .training-focus-sessions { margin: 6px 0 0; max-width: none; }
+.theme-exercises > .workshop-actions > * { margin: 0; max-width: none; }
+.theme-exercises > .workshop-actions > .training-home-actions { flex-direction: column; align-items: stretch; }
+.theme-exercises > .workshop-actions > .training-home-actions > button { flex: none; }
+.theme-exercises > .workshop-actions > .training-home-actions > .ghost-button { align-self: center; }
+.theme-exercises > .workshop-actions > .training-focus-sessions > button:only-child { flex: 1 1 100%; }
 /* Settings (drawer, see below). */
 /* The title repeats the active tab and the dialog's name: hidden on screen, kept for screen readers. */
 .settings-overlay .settings-dialog-heading h2 { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
@@ -2884,20 +2888,6 @@ button.step-button:not(#_):disabled { opacity: .35; cursor: not-allowed; }
 .back-bar-title :is(h3, p) { overflow: hidden; margin: 0; text-overflow: ellipsis; white-space: nowrap; }
 .back-bar-title h3 { color: var(--c-strong); font-size: var(--fs-sm); }
 .back-bar-title p { color: var(--c-mut); font-size: var(--fs-s); }
-/* Favourites card: the series buttons are for the phone (the workshop hub is on screen on a large display); the note replaces them there. */
-.training-queue-item .drill-mobile-only, .drill-mobile-series { display: none; }
-.drill-entry-actions { display: flex; flex-wrap: wrap; gap: 8px; }
-/* On a large display it is not a card: no frame, title or buttons, only what it sets. */
-@media (--desktop) {
-  .training-queue-item.drill-entry { padding: 0; border: 0; background: none; }
-  .drill-entry > :is(.drill-entry-head, .drill-entry-actions), .drill-entry-idle { display: none; }
-}
-@media (--phone) {
-  .training-queue-item .drill-mobile-only, .app-shell .drill-mobile-series { display: inline-flex; justify-content: center; min-height: var(--tap-l); }
-  /* The two launches share the card's width, like every other control of the list; a lone one takes it all. */
-  .drill-entry-actions { display: grid; flex: 1 1 100%; grid-auto-flow: column; grid-auto-columns: 1fr; }
-  .training-queue-item .drill-desktop-note { display: none; }
-}
 /* Low and wide (a phone on its side, a 200 % zoom): the two columns of the desktop without its minimum sizes. The board follows the height, the panel keeps 260 px. */
 @media (--short-landscape) {
   .app-shell:has(.review-layout) .review-layout.highlights-mode .review-live-workspace { --board-size: calc(100dvh - 72px); grid-template-columns: 24px minmax(0, var(--board-size)) clamp(260px, calc(100% - var(--board-size) - 40px), 460px); gap: 8px; }

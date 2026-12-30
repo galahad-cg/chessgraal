@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import WorkshopHeading from "./WorkshopHeading";
-import { CircleCheck, Shuffle } from "lucide-react";
+import { CircleCheck } from "lucide-react";
 import QueueRowOpen from "./QueueRowOpen";
 import ThemeMedal from "./ThemeMedal";
 import { MEDAL_MIN_PUZZLES, medalAbove, MEDALS, medalName } from "../../lib/themeRatings";
@@ -27,10 +27,8 @@ type Props = {
   /** Time trial in progress (started from the home page): it takes up the board and this panel. */
   timed: boolean;
   onTimedChange: (running: boolean) => void;
-  /** Problem of the day and Time trial: on mobile, only this panel is visible, the Workshops home is not. */
-  shortcuts?: ReactNode;
-  /** Takes the place of “Mixed session”: the paused session, or nothing on a large screen (the central card launches there). */
-  resume?: ReactNode;
+  /** Launch buttons of the workshop, on a phone only: a large screen has them in the central card. */
+  actions?: ReactNode;
 };
 
 const plain = (text: string) => text.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
@@ -40,7 +38,7 @@ const themeReason = (reason: ThemeReason) => reason === "missed" ? L("Un signal 
   : reason === "lowest" ? L("Un de tes Elo les plus bas", "One of your lowest Elos") : L("Un thème à découvrir", "A theme to discover");
 
 /** Offline bank of tactical problems: a personal rating, sessions mixing reviews and new problems, by theme of your choice. */
-export default function PuzzleTrainer({ busy, onStart, stage = null, onBack, timed, onTimedChange, shortcuts, resume }: Props) {
+export default function PuzzleTrainer({ busy, onStart, stage = null, onBack, timed, onTimedChange, actions }: Props) {
   const [puzzles, setPuzzles] = useState<Puzzle[] | null>(null);
   const [failed, setFailed] = useState(false);
   const [search, setSearch] = useState("");
@@ -69,12 +67,12 @@ export default function PuzzleTrainer({ busy, onStart, stage = null, onBack, tim
   const due = duePuzzleCount(state, Date.now(), puzzles ?? []);
   const solved = state.log.filter((entry) => entry.ok).length;
 
-  function start(theme: TacticThemeId | null) {
+  function start(theme: TacticThemeId) {
     if (!puzzles) return;
     const fresh = loadPuzzleState();
     setState(fresh);
     const moves = pickPuzzles(puzzles, fresh, { theme, missed: missedSignals(loadThreatReading().log) }).flatMap((puzzle) => puzzleToMove(puzzle) ?? []);
-    if (moves.length) onStart(moves, theme ? labelOf(theme) : undefined);
+    if (moves.length) onStart(moves, labelOf(theme));
   }
 
   const query = plain(search.trim());
@@ -94,11 +92,7 @@ export default function PuzzleTrainer({ busy, onStart, stage = null, onBack, tim
       {!failed && !puzzles && <Loader />}
       {puzzles && (
         <>
-          {!query && resume}
-          {!query && !resume && <button type="button" className="primary-button" disabled={busy} title={L("Séance mixte de problèmes", "Mixed puzzle session")} onClick={() => start(null)}>
-            <Shuffle size={16} aria-hidden="true" />{L("Séance mixte", "Mixed session")} · {PUZZLE_SESSION_SIZE}
-          </button>}
-          {!query && shortcuts && <div className="training-focus-sessions">{shortcuts}</div>}
+          {!query && actions}
           {!query && suggested && (
             <article className="training-queue-item theme-row theme-of-day" data-done={suggestedDone >= PUZZLE_SESSION_SIZE || undefined}>
               <ThemeMedal theme={suggested.theme} medal={shownMedal(suggested.theme, state.themes[suggested.theme]?.medal ?? null)} />

@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
+import { useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import WorkshopHeading from "./WorkshopHeading";
 import MasteryHeading from "./MasteryHeading";
 import { DrillStage } from "./DrillStage";
@@ -46,7 +46,7 @@ import FavoriteButton from "./FavoriteButton";
 import LinkedTraps from "./LinkedTraps";
 import { favoriteLines, openingToReview, reachableTraps } from "../../lib/drill";
 import OpponentVary from "./OpponentVary";
-import MyTraining, { DrillEntry, type Scope } from "./MyTraining";
+import MyTraining, { FavoritesNote, type AutoStart, type Scope } from "./MyTraining";
 import { favoriteId, loadFavorites, setTrapFavorites, toggleOpeningFavorite, toggleTrapFavorite, type OpeningFavorite } from "../../lib/favorites";
 import { SessionHeading } from "./SessionHeading";
 import { ExploreButton } from "./ExploreButton";
@@ -105,10 +105,12 @@ function replay(sans: readonly string[]): Replay {
  * on both sides (the opponent varies), then Stockfish takes over for a few moves and Galahad concludes on the evaluation.
  * `focus`: opening coming from the Diagnosis (French or English name of the family), which preselects family and side.
  */
-export default function OpeningLearner({ stage = null, busy = false, focus = null, autoStart = null, onStarted, onBack, onRunChange }: {
+export default function OpeningLearner({ stage = null, busy = false, focus = null, autoStart = null, onStarted, onBack, onRunChange, actions }: {
   stage?: HTMLElement | null; busy?: boolean; focus?: { opening: string; color: Color; at: number } | null;
-  /** The hub asks for “My favourites” to start straight away; `onStarted` says the request was taken. */
-  autoStart?: Scope | null; onStarted?: () => void;
+  /** Launch buttons of the workshop, on a phone only. */
+  actions?: ReactNode;
+  /** A launch button asks for a series, or for the opening of the day, to start straight away; `onStarted` says the request was taken. */
+  autoStart?: AutoStart | null; onStarted?: () => void;
   onBack?: (back: { label: string; go: () => void } | null) => void;
   onRunChange?: (running: boolean) => void;
 }) {
@@ -141,15 +143,17 @@ export default function OpeningLearner({ stage = null, busy = false, focus = nul
   }, []);
   useEffect(() => () => { lease.current?.release(); lease.current = null; }, []);
 
-  // Arrival from the Diagnosis: the family and the side are preselected, it only remains to start.
   useEffect(() => {
-    if (!autoStart) return;
+    if (!autoStart || (typeof autoStart !== "string" && !families)) return;
     onStarted?.();
-    setSession(null);
+    const family = typeof autoStart === "string" ? undefined : families?.find(({ id }) => id === autoStart.id);
     setSelected(null);
-    setDrilling(autoStart);
-  }, [autoStart, onStarted]);
+    setDrilling(typeof autoStart === "string" ? autoStart : false);
+    // The opening of the day is played as such: the opponent does not turn to another one.
+    if (family) begin(family, null, familySide(family), false); else setSession(null);
+  }, [autoStart, onStarted, families]); // eslint-disable-line react-hooks/exhaustive-deps
 
+  // Arrival from the Diagnosis: the family and the side are preselected, it only remains to start.
   const handledFocus = useRef(0);
   useEffect(() => {
     if (!focus || !families || handledFocus.current === focus.at) return;
@@ -336,10 +340,10 @@ export default function OpeningLearner({ stage = null, busy = false, focus = nul
 
   const input = useMoveInput({ fen: shownFen, enabled: userTurn, onMove: play });
 
-  function begin(family: BookFamily, variation: string | null, side: Color) {
+  function begin(family: BookFamily, variation: string | null, side: Color, varied = vary) {
     setSelected(null);
     const own = variation === null ? family.lines : family.variations.find((candidate) => candidate.id === variation)?.lines ?? family.lines;
-    const altTree = vary && !family.collection && Math.random() < VARY_CHANCE ? variedTree(otherLines, own, side) : null;
+    const altTree = varied && !family.collection && Math.random() < VARY_CHANCE ? variedTree(otherLines, own, side) : null;
     setSession({ family, variation, color: side, sans: [], bookEnd: null, errors: 0, hint: 0, reveal: null, message: null, extra: 0, ended: false, recorded: false, altTree, view: null });
   }
 
@@ -522,7 +526,8 @@ allowDragging: userTurn,
       {!selected && <SearchField className="opening-search" value={search} onChange={setSearch} label={L("Chercher une ouverture", "Search an opening")} placeholder={L("Chercher une ouverture…", "Search an opening…")} clearLabel={L("Effacer la recherche", "Clear the search")} />}
       {/* The list’s setting comes right under the search, where the Traps tab has its side: switching tabs does not move it. */}
       {!selected && !query && favorites.openings.length > 0 && <OpponentVary value={vary} onChange={chooseVary} />}
-      {!selected && !query && <DrillEntry favorites={favorites} kind="openings" busy={busy} onStart={setDrilling} />}
+      {!selected && !query && actions}
+      {!selected && !query && <FavoritesNote favorites={favorites} kind="openings" />}
       {selected ? (
         <div className="training-queue">
           <article className="training-queue-item" style={{ flexWrap: "wrap" }}>
