@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { avoidOverlaps, labelShifts, spreadOffsets, arrowLine, arrowShape, arrowTrack, growingArrow, squareCenter } from "./arrowGeometry";
+import { avoidOverlaps, labelShifts, spreadOffsets, arrowLine, arrowShape, squareCenter } from "./arrowGeometry";
 
 describe("spreadOffsets", () => {
   it("écarte de part et d'autre deux flèches parties de la même case dans la même direction", () => {
@@ -75,24 +75,14 @@ describe("shape of an arrow", () => {
   const numbers = (uci: string) => arrowShape(line(uci), 0.2).split(/[ ,]/).map(Number);
 
   it("starts at the edge of the piece and stops before the centre of its square", () => {
-    const track = arrowTrack(line("a1a8"), 0.2);
-    expect(track[0].y).toBeCloseTo(7.5 - 0.36);
-    expect(track[track.length - 1].y).toBeCloseTo(0.5 + 0.14);
+    const heights = numbers("a1a8").filter((_, i) => i % 2 === 1);
+    expect(Math.max(...heights)).toBeCloseTo(7.5 - 0.36);
+    expect(Math.min(...heights)).toBeCloseTo(0.5 + 0.14);
   });
 
   it("keeps a line behind the head of a one-square arrow, and draws every direction", () => {
-    const track = arrowTrack(line("e2e3"), 0.2);
-    expect(track[0].y).toBeGreaterThan(track[track.length - 2].y);
+    const heights = numbers("e2e3").filter((_, i) => i % 2 === 1);
+    expect(Math.max(...heights) - Math.min(...heights)).toBeGreaterThan(2.3 * 0.2 + 0.15);
     for (const uci of ["e2e3", "a1h8", "g1f3", "b1a3", "h5d1"]) expect(numbers(uci).every(Number.isFinite)).toBe(true);
-  });
-
-  it("grows from nothing to the whole arrow, never further than its square", () => {
-    for (const uci of ["e2e3", "a1h8", "g1f3", "b1a3", "h5d1"]) {
-      expect(growingArrow(line(uci), 0.2, 0)).toBe("");
-      expect(growingArrow(line(uci), 0.2, 1)).toBe(arrowShape(line(uci), 0.2));
-      for (const progress of [0.001, 0.1, 0.5, 0.9, 0.999]) {
-        expect(growingArrow(line(uci), 0.2, progress).split(/[ ,]/).map(Number).every((n) => n > 0 && n < 8)).toBe(true);
-      }
-    }
   });
 });

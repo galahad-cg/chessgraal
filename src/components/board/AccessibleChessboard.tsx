@@ -7,7 +7,7 @@ export default function AccessibleChessboard({ options, onKeySquare }: { options
   return <>
     <ChessboardProvider options={{ ...options, arrowOptions: HIDDEN_LIBRARY_ARROWS }}>
       <Chessboard options={options} />
-      <DrawnArrows fen={options.position} />
+      <DrawnArrows />
     </ChessboardProvider>
     <SquareKeys options={options} onSquare={onKeySquare} />
   </>;

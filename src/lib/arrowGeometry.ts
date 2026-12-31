@@ -147,12 +147,11 @@ function arrowSpine({ from, to, corner, ux, uy, length }: ReturnType<typeof arro
 
 const toPoints = (points: Point[]) => points.map(({ x, y }) => `${x.toFixed(3)},${y.toFixed(3)}`).join(" ");
 
-/** The way a move goes, from the start of its arrow to its tip. */
-export const arrowTrack = (line: ReturnType<typeof arrowLine>, width: number): Point[] => [...arrowSpine(line, width), line.to];
-
-/** Outline of a line that widens towards the slightly notched head standing at `to`, `scale` being the size of that head. */
-function outline(path: Point[], { to, ux, uy }: { to: Point; ux: number; uy: number }, width: number, scale = 1): string {
-  const head = HEAD_LENGTH * width * scale;
+/** Shape of an arrow, as the points of one polygon: a line that widens towards a slightly notched head. */
+export function arrowShape(line: ReturnType<typeof arrowLine>, width: number): string {
+  const { to, ux, uy } = line;
+  const head = HEAD_LENGTH * width;
+  const path = arrowSpine(line, width);
   const left: Point[] = [];
   const right: Point[] = [];
   path.forEach((p, i) => {
@@ -166,33 +165,8 @@ function outline(path: Point[], { to, ux, uy }: { to: Point; ux: number; uy: num
     right.push({ x: p.x - nx, y: p.y - ny });
   });
   const base = { x: to.x - ux * head, y: to.y - uy * head };
-  const wing = HEAD_HALF * width * scale;
+  const wing = HEAD_HALF * width;
   return toPoints([...left, { x: base.x - uy * wing, y: base.y + ux * wing }, to, { x: base.x + uy * wing, y: base.y - ux * wing }, ...right.reverse()]);
-}
-
-/** Shape of an arrow, as the points of one polygon. */
-export const arrowShape = (line: ReturnType<typeof arrowLine>, width: number) => outline(arrowSpine(line, width), line, width);
-
-/** The same arrow while it is being drawn: its head has gone through the part `progress` (0 to 1) of its way, and turns at a knight's elbow. */
-export function growingArrow(line: ReturnType<typeof arrowLine>, width: number, progress: number): string {
-  if (progress <= 0) return "";
-  if (progress >= 1) return arrowShape(line, width);
-  const track = arrowTrack(line, width);
-  const reached = track.map(() => 0);
-  for (let i = 1; i < track.length; i++) reached[i] = reached[i - 1] + Math.hypot(track[i].x - track[i - 1].x, track[i].y - track[i - 1].y);
-  const at = (distance: number) => {
-    const i = Math.max(1, reached.findIndex((d) => d >= distance));
-    return between(track[i - 1], track[i], (distance - reached[i - 1]) / (reached[i] - reached[i - 1] || 1));
-  };
-  const tip = progress * reached[reached.length - 1];
-  // The head grows out of the start, whole as soon as there is room for it.
-  const head = Math.min(HEAD_LENGTH * width, tip * 0.8);
-  const scale = head / (HEAD_LENGTH * width);
-  const neck = tip - head + HEAD_NOTCH * width * scale;
-  const to = at(tip);
-  const base = at(tip - head);
-  const norm = Math.hypot(to.x - base.x, to.y - base.y) || 1;
-  return outline([...track.filter((_, i) => reached[i] < neck), at(neck)], { to, ux: (to.x - base.x) / norm, uy: (to.y - base.y) / norm }, width, scale);
 }
 
 /** Where the letter goes: just behind the head, which stays whole, so that the arrow reads as an arrow. */

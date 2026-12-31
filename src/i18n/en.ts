@@ -495,7 +495,6 @@ export const en: Record<MessageKey, string> = {
   "rv.evalMasked": "Evaluation hidden",
   "rv.evalLabel": "Evaluation: {value}",
   "life.mateIn": "Mate in {n}",
-  "board.replayArrows": "Replay the arrows",
   "rv.boardPanel": "Board and game navigation",
   "rv.checkmate": "Checkmate",
   "rv.resignation": "Resignation",
