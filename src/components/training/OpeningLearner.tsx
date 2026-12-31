@@ -516,6 +516,7 @@ allowDragging: userTurn,
 
   return (
     <div className="theme-exercises">
+      <GameThumbSprite />
       <DrillStage stage={stage} board={board} fen={shownFen} orientation={orientation} />
       {/* Phone: the cards first, what the workshop is and its list under them. */}
       {!selected && !query && actions}
@@ -566,7 +567,6 @@ allowDragging: userTurn,
       ) : (
         <>
           {!families && <p className="training-footnote" role="status">{L("Chargement des ouvertures…", "Loading the openings…")}</p>}
-          <GameThumbSprite />
           <div className="training-queue">
             {shown.map(({ family, favorite: listedFavorite }) => {
               // The row keeps its place; its star follows the favourites as they are now.

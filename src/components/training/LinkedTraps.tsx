@@ -1,6 +1,7 @@
 import { useSessionState } from "../../hooks/useSessionState";
 import { ChevronDown, ChevronRight } from "lucide-react";
 import FavoriteButton from "./FavoriteButton";
+import TrapThumb from "./TrapThumb";
 import { L } from "../../lib/hints/core";
 import { trapText } from "../../lib/trapsEn";
 import type { Trap } from "../../lib/traps";
@@ -39,6 +40,7 @@ export default function LinkedTraps({ traps, hearted, onToggle, onToggleAll, def
           <div className="training-queue">
             {traps.map((trap) => (
               <article key={trap.id} className="training-queue-item">
+                <TrapThumb trap={trap} />
                 <div>
                   <strong>{trapText(trap).name}</strong>
                   <span>{trap.side === "w" ? L("Blancs", "White") : L("Noirs", "Black")}</span>

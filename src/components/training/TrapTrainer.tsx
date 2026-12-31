@@ -5,6 +5,8 @@ import { DrillStage } from "./DrillStage";
 import { Play, RotateCcw } from "lucide-react";
 import QueueRowOpen from "./QueueRowOpen";
 import AccessibleChessboard from "../board/AccessibleChessboard";
+import { GameThumbSprite } from "../board/GameThumb";
+import TrapThumb from "./TrapThumb";
 import SideSelector from "./SideSelector";
 import { MoveStripBar, lineStripItems } from "../MoveStrip";
 import CoachSays from "./CoachSays";
@@ -366,6 +368,7 @@ export default function TrapTrainer({ stage = null, busy = false, autoStart = nu
   const shown = (query ? TRAPS.filter((trap) => plain(trapText(trap).name).includes(query) || plain(trap.id).includes(query)) : TRAPS.filter((trap) => trap.side === listSide)).sort(byFavorite);
   return (
     <div className="theme-exercises">
+      <GameThumbSprite />
       <DrillStage stage={stage} board={board} fen={shownFen} orientation={orientation} />
       {/* Phone: the cards first, what the workshop is and its list under them. */}
       {!query && actions}
@@ -383,6 +386,7 @@ export default function TrapTrainer({ stage = null, busy = false, autoStart = nu
           const entry = progress[trap.id];
           return (
             <article key={trap.id} className="training-queue-item">
+              <TrapThumb trap={trap} />
               <QueueRowOpen label={`${L("Jouer", "Play")} · ${trapText(trap).name}`} disabled={busy} onClick={() => begin(trap, "practice")}>
                 <strong>{trapText(trap).name}</strong>
                 <span>1.{trap.moves[0]} · {goalLabel(trap)}{entry ? ` · ${trapKnown(trap, progress) ? L("appris", "learned") : L("à revoir", "to review")}` : ""}</span>
