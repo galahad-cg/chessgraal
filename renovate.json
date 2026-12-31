@@ -7,7 +7,6 @@
     "dev"
   ],
   "packageRules": [
-    { "matchUpdateTypes": ["major"], "dependencyDashboardApproval": true },
     { "matchDepTypes": ["overrides"], "enabled": false }
   ]
 }
