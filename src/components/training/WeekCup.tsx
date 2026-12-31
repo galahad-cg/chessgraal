@@ -1,5 +1,6 @@
 import { useId, type CSSProperties, type ReactNode } from "react";
 import type { MedalId } from "../../lib/themeRatings";
+import { MYSTERY } from "./drawings";
 import Gem from "./Gem";
 import { PIECE_OUTLINES, pieceTransform } from "../../lib/boardPieces";
 import { dayKey, weekDays } from "../../lib/dailyGoal";
@@ -82,8 +83,6 @@ const CUT = (() => {
 const SPARKS = ["M7 9Q7 14 12 14Q7 14 7 19Q7 14 2 14Q7 14 7 9Z", "M74 12Q74 16 78 16Q74 16 74 20Q74 16 70 16Q74 16 74 12Z", "M70 57.5Q70 62 74.5 62Q70 62 70 66.5Q70 62 65.5 62Q70 62 70 57.5Z", "M11 56.5Q11 60 14.5 60Q11 60 11 63.5Q11 60 7.5 60Q11 60 11 56.5Z"];
 /** The opening: the far wall catches the light under the rim, then the inside darkens towards the bottom. */
 const OPENING = { cx: 40, cy: 21.4, rx: 20.4, ry: 3.5 };
-/** The question mark on the shadow of a cup still to win. */
-const MYSTERY = "M34.4 33.4C34.4 26 45.6 26 45.6 33C45.6 37.4 40 37.4 40 42.2M40 47.6V47.7";
 /** Where the stone sits, the same on the two cups that have one. */
 const SETTING = { x: 40, y: 60, size: 2.4 };
 const STEPS_LINES = <path className="cup-engraving" d={RIM_LINE + "M27 69.5H53M21.5 74H58.5"} />;

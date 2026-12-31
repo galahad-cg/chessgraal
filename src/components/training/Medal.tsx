@@ -1,6 +1,6 @@
 import { useId, type ReactNode } from "react";
 import type { MedalId } from "../../lib/themeRatings";
-import { DRAWINGS, type DrawingId } from "./drawings";
+import { DRAWINGS, MYSTERY, type DrawingId } from "./drawings";
 
 /** A point at `angle` (in turns, from the top) and `radius` from the centre of the coin. */
 const at = (angle: number, radius: number) => `${(24 + radius * Math.sin(angle * 2 * Math.PI)).toFixed(2)} ${(24 - radius * Math.cos(angle * 2 * Math.PI)).toFixed(2)}`;
@@ -81,7 +81,7 @@ const COINS: Record<MedalId, Drawing> = {
   },
 };
 
-/** A coin with a symbol struck in the metal earned, an outline before. Decorative: the text next to it says the same in words. Without a symbol, a plain coin. */
+/** A coin with a symbol struck in the metal earned; before, its shadow with a question mark, like the cup of the week. Decorative: the text next to it says the same in words. Without a symbol, a plain coin. */
 export default function Medal({ symbol, medal }: { symbol?: DrawingId; medal: MedalId | null }) {
   const clip = useId();
   const coin = medal && COINS[medal];
@@ -101,7 +101,7 @@ export default function Medal({ symbol, medal }: { symbol?: DrawingId; medal: Me
         <path className="metal-rim" d={`M${at(.75, coin.face - 2)}A${coin.face - 2} ${coin.face - 2} 0 0 1 ${at(0, coin.face - 2)}`} />
       </>}
       {coin.front}
-    </> : <circle className="metal-empty" cx="24" cy="24" r="22" />}
-    {symbol && <g className="drawing" transform="translate(13.5 13.5) scale(.21)">{DRAWINGS[symbol]}</g>}
+      {symbol && <g className="drawing" transform="translate(13.5 13.5) scale(.21)">{DRAWINGS[symbol]}</g>}
+    </> : <><circle className="cup-shadow" cx="24" cy="24" r="20.5" /><path className="cup-mystery" d={MYSTERY} transform="translate(-16 -13.8)" /></>}
   </svg>;
 }

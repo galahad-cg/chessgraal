@@ -388,7 +388,6 @@ body.arrow-dragging [data-piece][style*="grabbing"] { opacity: 0 !important; }
 .gem-shade { fill:var(--gem-shade); }
 .gem-glint { fill:#fff; opacity:.9; }
 .cup-spark { fill:#fff; stroke:var(--metal-line); stroke-width:.8; }
-.metal-empty { fill:color-mix(in srgb, var(--c-mut) 10%, transparent); stroke:var(--c-mut); stroke-width:1.4px; vector-effect:non-scaling-stroke; opacity:.7; }
 .metal-rim { stroke:#fff; stroke-width:1.6; stroke-linecap:round; opacity:.55; }
 /* Hard white reflection of the plastic, grain of the wood. */
 .plastic-shine { stroke:#fff; stroke-width:2.6; stroke-linecap:round; opacity:.85; }
@@ -400,9 +399,9 @@ body.arrow-dragging [data-piece][style*="grabbing"] { opacity: 0 !important; }
 .cut-edge { stroke:#fff; stroke-width:.6; stroke-linejoin:round; opacity:.75; }
 .cup-handle-light { stroke:var(--metal-light); stroke-width:1; }
 .medal-beads { stroke:var(--metal-light); stroke-width:2; stroke-linecap:round; }
-.medal { flex:none; width:44px; height:44px; overflow:visible; color:var(--metal-line, var(--c-mut)); }
+.medal { flex:none; width:44px; height:44px; overflow:visible; color:var(--metal-line); }
 /* Object of a theme or of a workshop (components/training/drawings.tsx): the same shapes on a medal, struck in its metal, and on a calendar page, in the colours of the pieces. The knight is drawn on the 32-unit grid of the pieces, then enlarged. */
-.medal { --draw-line:5.5px; --draw-ink:var(--metal-line, var(--c-mut)); --draw-dark:var(--draw-ink); --draw-deep:color-mix(in srgb, var(--draw-ink) 65%, var(--metal-shade, var(--app-surface-2))); --draw-accent:var(--metal-shade, color-mix(in srgb, var(--c-mut) 30%, var(--app-surface-2))); --draw-page:var(--metal-light, var(--app-surface-2)); }
+.medal { --draw-line:5.5px; --draw-ink:var(--metal-line); --draw-dark:var(--draw-ink); --draw-deep:color-mix(in srgb, var(--draw-ink) 65%, var(--metal-shade)); --draw-accent:var(--metal-shade); --draw-page:var(--metal-light); }
 .drawing path { stroke: var(--draw-ink); stroke-width: var(--draw-line); stroke-linejoin: round; }
 .drawing .is-crown path { stroke-width: inherit; }
 .drawing .is-page { fill: var(--draw-page); }
@@ -464,7 +463,12 @@ span.theme-picture { flex:none; align-self:stretch; display:grid; place-items:ce
 /* One group opacity: the handles and the rim overlap the bowl without a darker seam. */
 .cup-shadow { fill:#000; stroke:#000; stroke-width:3; opacity:.5; }
 .cup-shadow .cup-shadow-handle { fill:none; }
-.cup-mystery { stroke:#b4b7bf; stroke-width:3.4; opacity:.85; }
+.cup-mystery { stroke:#b4b7bf; stroke-width:3.4; stroke-linecap:round; opacity:.85; }
+/* Fainter on a medal: a list shows a whole column of them. */
+.medal .cup-shadow { stroke-width:1.5; }
+.medal .cup-mystery { opacity:.42; }
+[data-app-scheme="light"] .medal .cup-shadow { opacity:.13; }
+[data-app-scheme="light"] .medal .cup-mystery { stroke:var(--c-mut); opacity:.6; }
 /* The past weeks: the week's card, lower, its picture on the right. On a phone the cups go under the title. */
 .week-shelf { display:flex; flex:none; flex-wrap:wrap; box-sizing:border-box; width:100%; max-width:560px; margin:12px auto 0; overflow:hidden; border:1px solid var(--c-line2); border-radius:14px; background:var(--c-surf2); box-shadow:var(--shadow-card); }
 .week-shelf ol, .week-recap-steps { margin:0; padding:0; list-style:none; }
