@@ -128,11 +128,11 @@ const SESSIONS: Record<AtelierId, { title: () => string; details: () => string; 
   finales: { title: () => L("Finales", "Endgames"), details: () => L(`${ENDGAME_SESSION_SIZE} exercices, selon tes progrès`, `${ENDGAME_SESSION_SIZE} exercises, based on your progress`), pieces: ["bP", "bK", "wK"] },
 };
 
-/** Session of a workshop (drawn at random for the openings and traps, from the level and the reviews for the puzzles and endgames), or the paused one (`paused`: “4/10”), which can be abandoned. */
-export function SessionCard({ workshop, paused, disabled, onStart, onAbandon }: { workshop: AtelierId; paused?: string; disabled?: boolean; onStart: () => void; onAbandon?: () => void }) {
+/** Session of a workshop (drawn at random for the openings and traps, from the level and the reviews for the puzzles and endgames), or the paused one under its own name (`paused`: “4/10”), which can be abandoned. */
+export function SessionCard({ workshop, name, paused, disabled, onStart, onAbandon }: { workshop: AtelierId; name?: string; paused?: string; disabled?: boolean; onStart: () => void; onAbandon?: () => void }) {
   const { t } = useI18n();
   const { title, details, pieces } = SESSIONS[workshop];
-  return <PlayCard title={title()} picture={<PiecesPicture show={pieces} />} disabled={disabled} onStart={onStart}
+  return <PlayCard title={(paused && name) || title()} picture={<PiecesPicture show={pieces} />} disabled={disabled} onStart={onStart}
     second={onAbandon && { label: t("training.abandonConfirm"), name: t("training.abandon"), onClick: onAbandon }}
     details={paused ? `${L("Séance en pause", "Paused session")} · ${paused}` : details()}
     action={paused ? L("Reprendre", "Resume") : L("Commencer", "Start")} />;
@@ -171,11 +171,14 @@ function ObjectPicture({ id }: { id: DrawingId }) {
   return <svg className="play-card-object" viewBox="0 0 100 100"><g className="drawing">{DRAWINGS[id]}</g></svg>;
 }
 
+/** Where the session of a small card stopped (“4/10”): the card resumes it. */
+const pausedLine = (step: string) => `${L("En pause", "Paused")} · ${step}`;
+
 /** Mistakes of the player's games in one phase. */
-export function PhaseCard({ phase, count, disabled, onStart }: { phase: "opening" | "endgame"; count: number; disabled?: boolean; onStart: () => void }) {
+export function PhaseCard({ phase, count, paused, disabled, onStart }: { phase: "opening" | "endgame"; count: number; paused?: string | null; disabled?: boolean; onStart: () => void }) {
   const { t } = useI18n();
   return <PlayCard title={t(`training.focus.${phase}`)} picture={<ObjectPicture id={phase} />} disabled={disabled} onStart={onStart}
-    details={L(`${count} position${count > 1 ? "s" : ""} à\u00a0rejouer`, `${count} position${count > 1 ? "s" : ""} to\u00a0replay`)} />;
+    details={paused ? pausedLine(paused) : L(`${count} position${count > 1 ? "s" : ""} à\u00a0rejouer`, `${count} position${count > 1 ? "s" : ""} to\u00a0replay`)} />;
 }
 
 /** The player's own opening moves, from memory. */
@@ -211,7 +214,7 @@ export function DailyPuzzleCard({ daily, busy, success, onPlayed, onLaunch }: {
 }
 
 /** Theme of the day: a session on the player's weakest theme. None for a newcomer, there is no weakness to point at yet. */
-export function ThemeDayCard({ bank, state, busy, onStart }: { bank: Puzzle[] | null; state: PuzzleState; busy: boolean; onStart: (moves: ReviewMove[], name: string) => void }) {
+export function ThemeDayCard({ bank, state, busy, pausedAt, onStart }: { bank: Puzzle[] | null; state: PuzzleState; busy: boolean; pausedAt: (name: string) => string | null; onStart: (moves: ReviewMove[], name: string) => void }) {
   const pick = useMemo(() => {
     if (!bank || state.log.length === 0) return null;
     const known = new Set(bank.map(({ theme }) => theme));
@@ -220,9 +223,10 @@ export function ThemeDayCard({ bank, state, busy, onStart }: { bank: Puzzle[] | 
   if (!bank || !pick) return null;
   const name = TACTIC_THEMES.find(({ id }) => id === pick.theme)?.label ?? pick.theme;
   const played = themeDoneToday(state.log, pick), done = played >= PUZZLE_SESSION_SIZE;
+  const step = pausedAt(name);
   const start = () => onStart(pickPuzzles(bank, state, { theme: pick.theme, missed: missedSignals(loadThreatReading().log) }).flatMap((puzzle) => puzzleToMove(puzzle) ?? []), name);
   return <PlayCard title={L("Thème du jour", "Theme of the day")} state={done ? "solved" : undefined} picture={<DayPagePicture kind={pick.theme} />} disabled={busy} onStart={start}
-    details={done ? <DoneLine word={L("Fait", "Done")}>{name}</DoneLine> : <><span>{name}</span>{" "}<span className="is-status">{`${played} / ${PUZZLE_SESSION_SIZE}`}</span></>} />;
+    details={done ? <DoneLine word={L("Fait", "Done")}>{name}</DoneLine> : <><span>{name}</span>{" "}<span className="is-status">{step ? pausedLine(step) : `${played} / ${PUZZLE_SESSION_SIZE}`}</span></>} />;
 }
 
 /** Time trial (puzzle rush). */

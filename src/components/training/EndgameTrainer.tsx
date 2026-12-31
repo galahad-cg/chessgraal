@@ -26,7 +26,8 @@ import {
 type Props = {
   /** A session is in progress: another cannot be started. */
   busy: boolean;
-  onStart: (moves: ReviewMove[]) => void;
+  /** `name`: the family picked, shown as the session's title. */
+  onStart: (moves: ReviewMove[], name?: string) => void;
   /** Launch buttons of the workshop, on a phone only: a large screen has them in the central card. */
   actions?: ReactNode;
 };
@@ -61,12 +62,12 @@ export default function EndgameTrainer({ busy, onStart, actions }: Props) {
   const [open, setOpen] = useSessionState<Set<EndgameFamily>>("endgame-families-open", new Set());
   const toggle = (id: EndgameFamily) => setOpen((current) => { const next = new Set(current); if (!next.delete(id)) next.add(id); return next; });
 
-  function start(family: EndgameFamily) {
+  function start(family: EndgameFamily, name: string) {
     if (!drills) return;
     const fresh = loadEndgameState();
     setState(fresh);
     const moves = pickEndgames(drills, fresh, { family }).flatMap((drill) => endgameToMove(drill) ?? []);
-    if (moves.length) onStart(moves);
+    if (moves.length) onStart(moves, name);
   }
 
   function startDrill(drill: EndgameDrill) {
@@ -102,7 +103,7 @@ export default function EndgameTrainer({ busy, onStart, actions }: Props) {
                     </span>
                   </button>
                   {/* Icon only, as in the Problems list. */}
-                  <button type="button" className="ghost-button" disabled={busy} title={`${L("Séance aléatoire", "Random session")} · ${family.label.toLowerCase()}`} aria-label={`${L("Séance aléatoire", "Random session")} · ${family.label.toLowerCase()}`} onClick={() => start(family.id)}><Shuffle size={16} aria-hidden="true" /></button>
+                  <button type="button" className="ghost-button" disabled={busy} title={`${L("Séance aléatoire", "Random session")} · ${family.label.toLowerCase()}`} aria-label={`${L("Séance aléatoire", "Random session")} · ${family.label.toLowerCase()}`} onClick={() => start(family.id, family.label)}><Shuffle size={16} aria-hidden="true" /></button>
                 </div>
                 {expanded && (
                   <div className="theme-group-body">
