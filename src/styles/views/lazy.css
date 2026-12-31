@@ -1061,7 +1061,7 @@ span.theme-picture { flex:none; align-self:stretch; display:grid; place-items:ce
 .training-queue-item > .queue-row-open { flex:1 1 auto; min-width:0; min-height:0; display:block; padding:0; border:0; background:none; color:inherit; font:inherit; text-align:left; cursor:pointer; outline:none; }
 .training-queue-item > .queue-row-open::after { content:""; position:absolute; inset:0; border-radius:inherit; }
 .training-queue-item:has(> .queue-row-open) > :not(.queue-row-open) { position:relative; z-index:1; }
-/* The small board of an opening or a trap is part of the row: a tap on it opens the row too. */
+/* The small board of an opening, a trap or an endgame is part of the row: a tap on it opens the row too. */
 .training-queue-item > .board-thumb { pointer-events:none; }
 .training-queue-item:has(> .queue-row-open:not(:disabled):hover) { background:var(--app-surface-raised); }
 .training-queue-item:has(> .queue-row-open:focus-visible) { outline:2px solid var(--c-acc-line); outline-offset:2px; }

@@ -4,6 +4,7 @@ import MasteryHeading from "./MasteryHeading";
 import { useSessionState } from "../../hooks/useSessionState";
 import { ChevronDown, ChevronRight, Shuffle } from "lucide-react";
 import QueueRowOpen from "./QueueRowOpen";
+import { GameThumb, GameThumbSprite } from "../board/GameThumb";
 import { Loader } from "../Loader";
 import { L } from "../../lib/hints/core";
 import type { ReviewMove } from "../../lib/types";
@@ -77,6 +78,7 @@ export default function EndgameTrainer({ busy, onStart, actions }: Props) {
 
   return (
     <div className="theme-exercises">
+      <GameThumbSprite />
       {/* Phone: the cards first, what the workshop is and its list under them. */}
       {!failed && actions}
       <WorkshopHeading title={L("Finales fondamentales", "Fundamental endgames")} started={state.log.length > 0}
@@ -111,6 +113,8 @@ export default function EndgameTrainer({ busy, onStart, actions }: Props) {
                     <div className="training-queue">
                       {family.drills.map((drill) => (
                         <article key={drill.id} className="training-queue-item">
+                          {/* The starting position, seen from the side to move: the one the user plays. */}
+                          <GameThumb id={`endgame:${drill.id}`} fen={drill.fen} flipped={drill.fen.split(" ")[1] === "b"} />
                           <QueueRowOpen label={`${L("Jouer", "Play")} · ${drill.title}`} disabled={busy} onClick={() => startDrill(drill)}>
                             <strong>{drill.title}</strong>
                             <span>{ENDGAME_GOAL_LABELS[drill.goal]} · {L("niveau", "level")} {drill.level} · {STATUS_LABELS[endgameStatus(state, drill.id, now)]}</span>
