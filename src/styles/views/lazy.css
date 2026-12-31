@@ -356,7 +356,6 @@ body.arrow-dragging [data-piece][style*="grabbing"] { opacity: 0 !important; }
 .training-streak[data-reached] .training-streak-line { color:var(--c-strong); font-weight:700; }
 .training-streak-days li.is-reached[aria-current]:has(.done-seal) { background:none; outline:none; }
 .training-streak-days .done-seal { position:absolute; inset:-8px; width:calc(100% + 16px); height:calc(100% + 16px); filter:drop-shadow(0 3px 4px rgb(0 0 0 / .3)); }
-.training-week-card { margin:0 0 18px; text-align:center; }
 /* Materials of the weekly cups and of the medals, one scale from plastic to diamond: the same in every theme, the outline follows the text. */
 .week-cup { display:block; flex:none; width:var(--cup, 34px); height:auto; aspect-ratio:80 / 82; overflow:visible; }
 [data-metal="plastic"] { --metal-light:#fffaf0; --metal-base:#f2e9d9; --metal-shade:#bda98a; --metal-line:#463a2f; }
@@ -458,12 +457,24 @@ span.theme-picture { flex:none; align-self:stretch; display:grid; place-items:ce
 .training-streak-next > .lucide { flex:none; opacity:.5; }
 .training-streak-next .week-cup { width:calc(var(--cup) * .5); }
 .training-streak-next .week-cup[data-metal="none"] { opacity:1; } /* No lit picture behind it: the shadow in full. */
-/* Too narrow for both side by side: the cup above the days. */
+/* A phone: the same row, smaller, so that the cards under it stay on screen. The days take what the cups leave. */
 @container (max-width: 479.98px) {
-  .training-streak { flex-direction:column; text-align:center; }
-  .training-streak-cups { --cup:80px; flex:none; padding:10px 8px; }
-  .training-streak-body { padding:12px 10px 14px; }
-  .training-streak-days { justify-content:center; }
+  .training-streak { min-height:0; justify-content:center; gap:14px; }
+  .app-shell .training-streak .training-streak-cups { --cup:60px; flex:none; gap:0; padding:0; }
+  .training-streak-next { gap:0; }
+  .training-streak-next > .lucide { width:16px; }
+  .training-streak .training-streak-body { flex:none; padding:4px 0; }
+  .app-shell .training-streak .training-streak-days { --link:4px; --disc:min(30px, calc((100cqi - 148px) / 7)); margin-top:8px; }
+}
+/* A phone held flat: the column is narrower still, the line must not run past the cards. */
+@container (max-width: 319.98px) {
+  .training-streak { gap:10px; }
+  .app-shell .training-streak .training-streak-cups { --cup:44px; }
+}
+/* The smallest phones held flat: this week's cup alone, the days keep a readable size. */
+@container (max-width: 284.98px) {
+  .training-streak-next { display:none; }
+  .app-shell .training-streak .training-streak-days { --disc:min(24px, calc((100cqi - 90px) / 7)); }
 }
 /* A medal or a cup still to win: a metal close to the background, as a list shows a whole column of them. The question mark stands out of it, on its own shade. */
 :is(.medal, .week-cup)[data-metal="none"] { --metal-light:color-mix(in srgb, var(--c-mut) 20%, #14100e); --metal-base:color-mix(in srgb, var(--c-mut) 11%, #100c0b); --metal-shade:#0d0a09; --metal-line:#0a0706; }
@@ -489,7 +500,7 @@ span.theme-picture { flex:none; align-self:stretch; display:grid; place-items:ce
 .week-shelf ol, .week-recap-steps { margin:0; padding:0; list-style:none; }
 .week-shelf ol { --cup:36px; display:flex; flex:2 1 290px; align-items:end; justify-content:center; box-sizing:border-box; padding:10px 8px; background:radial-gradient(70% 120% at 50% 50%, color-mix(in srgb, var(--c-acc) 26%, var(--c-surf3)), var(--c-surf3) 70%, var(--c-surf) 100%); }
 .week-shelf li { flex:0 1 calc(100% / 7); display:grid; justify-items:center; }
-.week-shelf p, .training-week-card .week-shelf p { display:grid; flex:1 1 150px; place-items:center; max-width:none; margin:0; padding:10px 6px; color:var(--c-strong); font:600 var(--fs-m)/1.25 var(--font-display); white-space:nowrap; }
+.week-shelf p { display:grid; flex:1 1 150px; place-items:center; max-width:none; margin:0; padding:10px 6px; color:var(--c-strong); font:600 var(--fs-m)/1.25 var(--font-display); white-space:nowrap; }
 /* Last week's recap: the seven cups on a shelf, with their number of days, the one won in large. */
 .week-recap { width:min(360px, 100%); text-align:center; }
 .week-recap h2 { margin:0 0 4px; color:var(--c-text); font-family:var(--font-display); font-size: var(--fs-2xl); font-weight:600; }

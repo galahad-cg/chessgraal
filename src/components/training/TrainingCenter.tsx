@@ -610,11 +610,12 @@ function TrainingCenter({ active = true, sessionRequest = null, onOpenGame, onBa
       // Before the end of the calculation, the positions already done are listed (sessions wait, the lists are incomplete).
       const waiting = <p className="training-footnote" role="status">{L("Calcul des thèmes de tes erreurs…", "Working out the themes of your mistakes…")}{themesProgress > 0 ? ` ${themesProgress} %` : ""}</p>;
       tabContent = <>
+        {mobile && showsWeek && <StreakHeading week={week} dayPositions={dayPositions} />}
         {compactHome && !activeMove && <div className="training-home-compact">
           {wrongPseudo && <p className="training-empty-note" role="status">{wrongPseudoExplanation()}</p>}
           {needsGames || needsPseudo ? firstStepActions() : homeActions()}
         </div>}
-        <TrainingProgressPanel stats={stats} rate={rate} dueCount={due.length} dayPositions={dayPositions} week={week} weeks={weeks} streak={streak} showWeek={mobile} accuracyTrend={accuracyTrend} onOpenGame={onOpenGame}>
+        <TrainingProgressPanel stats={stats} rate={rate} dueCount={due.length} dayPositions={dayPositions} week={week} weeks={weeks} streak={streak} accuracyTrend={accuracyTrend} onOpenGame={onOpenGame}>
           {diagnosis.analyzedGames > 0 && <>
             {!errorsReady && waiting}
             {themeItems.length > 0 && <ThemeExercises key={focusTheme?.at ?? 0} initialTheme={focusTheme?.id} items={themeItems} medals={puzzleState.themes} busy={sessionActive || !errorsReady} onStart={(list, name, theme) => launchSession(list, undefined, undefined, name, theme)} onOpen={openOne} />}
@@ -666,7 +667,8 @@ function TrainingCenter({ active = true, sessionRequest = null, onOpenGame, onBa
   const wrongPseudo = needsPseudo && Boolean(followedPlayer) && followedPlayer !== SAMPLE_PLAYER;
   // Large screen: the hub opens on the week and the streak, on every tab, with the first step (import, username) under them.
   // Only a player who has not done any exercise yet is asked for the username in a plain message.
-  const streakHub = !mobile && (!needsPseudo || sessions.some((record) => record.completed > 0));
+  const showsWeek = !needsPseudo || sessions.some((record) => record.completed > 0);
+  const streakHub = !mobile && showsWeek;
   const wrongPseudoExplanation = () => L(`“${followedPlayer}” n’apparaît dans aucune de tes parties analysées. Corrige ton pseudo : tes erreurs deviendront des exercices.`, `“${followedPlayer}” is in none of your analysed games. Correct your username: your mistakes will then become exercises.`);
   // Imported games waiting for an analysis: that is the step to offer, not another import. The latest ones, enough for a diagnosis.
   const toAnalyze = needsGames && onAnalyzeGames ? [...trainingData.games].sort((a, b) => b.date.localeCompare(a.date)).slice(0, FIRST_ANALYSIS_GAMES) : [];
