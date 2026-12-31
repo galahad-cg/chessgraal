@@ -425,8 +425,8 @@ body.arrow-dragging [data-piece][style*="grabbing"] { opacity: 0 !important; }
 span.theme-picture { flex:none; align-self:stretch; display:grid; place-items:center; width:84px; min-height:84px; background:radial-gradient(90% 90% at 50% 30%, color-mix(in srgb, var(--c-acc) 38%, var(--c-surf3)), var(--c-surf3) 60%, var(--c-surf) 100%); }
 .theme-picture svg { width:58px; height:58px; overflow:visible; filter:drop-shadow(0 3px 3px rgb(0 0 0 / .35)); }
 .theme-picture .medal { width:64px; height:64px; }
-:is(.dx-weakness > header, .opening-row) .theme-picture { align-self:center; width:52px; min-height:52px; border-radius:10px; }
-:is(.dx-weakness > header, .opening-row) .theme-picture svg { width:44px; height:44px; }
+.dx-weakness > header .theme-picture { align-self:center; width:52px; min-height:52px; border-radius:10px; }
+.dx-weakness > header .theme-picture svg { width:44px; height:44px; }
 /* Theme of the player's own mistakes: the same picture as a theme of the puzzles, over the whole height of its row. */
 .theme-group-head.has-chevron:has(> .theme-picture) { gap:12px; padding:0 12px 0 0; overflow:hidden; }
 /* Top of the traps, openings and endgames workshops: the medal, what is learned, the metal in words. */
@@ -1313,9 +1313,14 @@ span.theme-picture { flex:none; align-self:stretch; display:grid; place-items:ce
 .opening-group { display: grid; gap: 8px; margin-bottom: 12px; }
 .opening-group h4 { margin: 4px 0 0; font-size: var(--fs-s); color: var(--app-muted); font-weight: 700; }
 .opening-row { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(90px, 1fr); gap: 4px 12px; align-items: center; padding: 10px 12px; border: 1px solid var(--app-border); border-radius: var(--app-radius-md); background: var(--app-surface); }
-/* With the picture of its theme: the name over the bar, both beside the picture. */
-.opening-row:has(> .theme-picture) { grid-template-columns: auto minmax(0, 1fr); }
-.opening-row > .theme-picture { grid-row: span 2; }
+/* With the picture of its theme, over the whole height like the other theme lists: the name over the bar, both beside it. */
+.opening-row:has(> .theme-picture) { grid-template-columns: auto minmax(0, 1fr); overflow: hidden; padding: 0 12px 0 0; }
+.opening-row > .theme-picture { grid-row: 1 / span 2; }
+.opening-row:has(> .flaw-train) > .theme-picture { grid-row: 1 / span 3; }
+.theme-picture + .opening-name { align-self: end; padding-top: 10px; }
+.theme-picture ~ .opening-score { align-self: start; }
+.theme-picture ~ :is(.opening-score, .flaw-train):last-child { margin-bottom: 10px; }
+.opening-row > .theme-picture ~ .flaw-train { grid-column: 2; }
 .opening-row.is-work { border-color: rgba(224, 138, 138, .45); }
 .opening-name { display: grid; gap: 2px; min-width: 0; }
 .opening-name strong { font-size: var(--fs-sm); }
