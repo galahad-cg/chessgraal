@@ -4,6 +4,7 @@
  * the board or held for `ENDGAME_DRAW_MOVES` moves), with its own spaced reviews.
  * Pure logic, except for the file loading and the storage at the end of the module.
  */
+import { chunkOnce } from "./loadChunk";
 import { Chess } from "chess.js";
 import { getActiveLanguage } from "../i18n";
 import { localizedFields } from "../i18n/labels";
@@ -78,13 +79,9 @@ export type EndgameState = { version: 1; entries: Record<string, AdaptiveEntry>;
 
 /* ------------------------------------------------------------------ loading and conversion */
 
-let cache: Promise<EndgameDrill[]> | null = null;
-
 /** Loads the bank on demand (separate file). */
-export function loadEndgames(): Promise<EndgameDrill[]> {
-  cache ??= import("../data/endgames.json").then((module) => (module.default as EndgameDrill[]).map((drill) => localizedFields(drill, ["title", "idea"])));
-  return cache;
-}
+export const loadEndgames = chunkOnce<EndgameDrill[]>(() =>
+  import("../data/endgames.json").then((module) => (module.default as EndgameDrill[]).map((drill) => localizedFields(drill, ["title", "idea"]))));
 
 /** Playable exercise: the position as it is, the engine's best move as the solution. No “faulty” move exists. */
 export function endgameToMove(drill: EndgameDrill): ReviewMove | null {

@@ -4,6 +4,7 @@
  *
  * The rating is a simple Elo on the Lichess puzzle scale: a personal landmark, not a game rating.
  */
+import { chunkOnce } from "./loadChunk";
 import { Chess } from "chess.js";
 import { ASSISTED_HINT_LEVEL, HABIT_SHARE, scheduleNext, isDue, type AdaptiveEntry, type AttemptOutcome, type Difficulty } from "./adaptive";
 import { latestMisses, REVIEW_SHARE, scatter, wasMissed } from "./missedExercises";
@@ -52,15 +53,11 @@ export type OpenPuzzle = { id: string; hints: number };
 
 /* ------------------------------------------------------------------ loading and conversion */
 
-let cache: Promise<Puzzle[]> | null = null;
-
 /** Loads the bank on demand (separate file, absent from the application's first load). */
-export function loadPuzzles(): Promise<Puzzle[]> {
-  cache ??= import("../data/puzzles.json").then((module) =>
+export const loadPuzzles = chunkOnce<Puzzle[]>(() =>
+  import("../data/puzzles.json").then((module) =>
     (module.default as [string, string, string, number, TacticThemeId][]).map(([id, fen, moves, rating, theme]) => ({ id, fen, moves: moves.split(" "), rating, theme })),
-  );
-  return cache;
-}
+  ));
 
 /** Difficulty level (1 to 3) of a puzzle from its rating. */
 export function puzzleLevel(rating: number): Difficulty {

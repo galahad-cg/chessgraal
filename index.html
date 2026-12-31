@@ -76,6 +76,38 @@
         window.addEventListener("orientationchange", fit);
       })();
     </script>
+    <!-- A file of the start missing (a deployment still spreading): the host sends a page in its place, which the browser keeps for a year, and the screen would stay empty. Fetched again past that cache, then the page reloads (five times at most). Files loaded later: src/lib/loadChunk.ts. -->
+    <script>
+      (function () {
+        var key = "chessgraal-start-retries", missing = false;
+        function isAsset(url) { return !!url && url.indexOf(location.origin + "/assets/") === 0; }
+        function refresh(url) {
+          return fetch(url, { cache: "reload" }).then(function (r) { return r.ok && (r.headers.get("content-type") || "").indexOf("text/html") < 0; }, function () { return false; });
+        }
+        function onError(event) {
+          if (event.target && isAsset(event.target.src || event.target.href)) missing = true;
+        }
+        window.addEventListener("error", onError, true);
+        window.addEventListener("load", function () {
+          window.removeEventListener("error", onError, true);
+          try {
+            if (!missing) { sessionStorage.removeItem(key); return; }
+            var tries = Number(sessionStorage.getItem(key)) || 0;
+            if (tries >= 5) return;
+            sessionStorage.setItem(key, String(tries + 1));
+          } catch (e) { return; }
+          var urls = [].map.call(document.querySelectorAll("script[src], link[href]"), function (node) { return node.src || node.href; }).filter(isAsset);
+          var left = 5;
+          (function attempt() {
+            setTimeout(function () {
+              Promise.all(urls.map(refresh)).then(function (found) {
+                if (found.every(Boolean) || --left <= 0) location.reload(); else attempt();
+              });
+            }, 1000);
+          })();
+        });
+      })();
+    </script>
     <noscript>
       <style>
         #seo-fallback { position: static !important; width: auto !important; height: auto !important; overflow: visible !important; clip: auto !important; white-space: normal !important; font: 16px/1.5 system-ui, sans-serif; max-width: 40rem; margin: 8vh auto !important; padding: 0 1rem !important; }
