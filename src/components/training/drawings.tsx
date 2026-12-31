@@ -56,14 +56,6 @@ const SWORD = <>
 /** Drawing of each workshop that has a medal. */
 export const WORKSHOP_SYMBOL: Record<MasteryKind, DrawingId> = { traps: "trap", openings: "opening", endgames: "endgame" };
 
-/** The box of the traps, seen from its side: propped up in `trap`, coming down in `trapped`. */
-function TrapBox() {
-  return <>
-    <path className="is-accent" d="M83 94L2.2 28.6L22.3 3.7L103.1 69.1Z" /><path className="is-page" d="M12.2 16.2L22.3 3.7L103.1 69.1L93 81.6Z" /><path className="is-shade" d="M83 94L2.2 28.6L6 24L86.8 89.4ZM93 81.6L12.2 16.2L15.6 12L96.4 77.4Z" /><path className="is-glint" d="M27 38L46 53.4" />
-    <path className="is-deep" d="M82.4 94.8L73.8 87.9L95.2 61.4L103.8 68.4ZM10.1 36.3L1.5 29.3L22.9 2.9L31.5 9.8Z" /><path className="is-nail" d="M11.5 25.5h.01M21.5 13h.01M84 84h.01M94 71.5h.01" />
-  </>;
-}
-
 /** Drawing of each weak point of the diagnosis. */
 export const WEAKNESS_PICTURE: Record<WeaknessId, DrawingId> = { safety: "hanging", "missed-mate": "mate", calculation: "puzzle", conversion: "advantage", opening: "opening", endgame: "endgame" };
 
@@ -107,10 +99,14 @@ export const DRAWINGS: Record<DrawingId, ReactNode> = {
     <path className="is-deep is-flat" d="M50 56V29A27 27 0 0 1 69.1 75.1Z" /><path className="is-fine" d="M50 80V83M23 56H26M74 56H77" />
     <path className="is-bar" d="M50 56L66 34" /><path className="is-ink" d="M46 56A4 4 0 1 0 54 56A4 4 0 1 0 46 56Z" /><path className="is-glint" d="M14.5 48A36.5 36.5 0 0 1 28 27" />
   </>,
-  trap: <g transform="translate(15 13) scale(.86)">
-    <path className="is-fine" d="M-26 95H108" />
-    <path className="is-deep" d="M3.1 30H12.1L7.1 95H-1.9Z" /><Bar d="M4 62C-2 80 -12 90 -27 91" tone="accent" width={3} /><Bar d="M2 62H10" tone="accent" width={4} />
-    <TrapBox />
+  // A wooden box seen in volume, tipped up on its stick with its dark mouth open; `trapped` shows the same one closed.
+  trap: <g transform="translate(12 5) scale(.92)">
+    <path className="is-fine" d="M-10 94H100" />
+    <path className="is-deep" d="M2 88L34 43.3L81.5 31L49.5 75.7Z" /><path className="is-shade" d="M2 88L34 43.3L81.5 31L49.5 75.7Z" /><path className="is-shade" d="M34 43.3L81.5 31L69 48.5L27 59.5L2 88Z" />
+    <Bar d="M62 36L66 92" tone="deep" width={7} />
+    <path className="is-page" d="M34 43.3L81.5 31L66.1 16.2L24.3 27ZM24.3 27L66.1 16.2L50.8 1.4L14.7 10.8Z" /><path className="is-accent" d="M2 88L34 43.3L24.3 27L-4.6 67.4ZM-4.6 67.4L24.3 27L14.7 10.8L-11.2 46.8Z" /><path className="is-shade" d="M2 88L34 43.3L31.3 38.8L0.2 82.2Z" />
+    <path className="is-deep" d="M2 88L6.2 82.2L-7.8 42.2L-11.2 46.8ZM29.9 49.1L34 43.3L14.7 10.8L11.3 15.4Z" />
+    <Bar d="M68 71C72 86 78 92 94 90" tone="accent" width={3} /><Bar d="M60 70H69" tone="accent" width={4} />
   </g>,
   // Scales that tip: the advantage slips to the other side.
   advantage: <>
@@ -174,12 +170,10 @@ export const DRAWINGS: Record<DrawingId, ReactNode> = {
     </g>)}
     <path className="is-deep" d="M30 14H70V24Q70 34 60 34H40Q30 34 30 24Z" /><path className="is-shade" d="M58 14H70V24Q70 34 60 34H54Q58 29 58 14Z" /><path className="is-glint" d="M36 20H47" />
   </>,
-  // The trap going off: the cord is pulled tight, the stick tips outwards and the same box comes down on the piece.
-  trapped: <g transform="translate(25 17) scale(.77)">
-    <path className="is-fine" d="M-26 95H108" />
-    <g transform="translate(-24 0)"><Piece kind="N" tone="page" y={69} size={1.9} /></g>
-    <g transform="rotate(-5 83 94)"><TrapBox /></g>
-    <Bar d="M-13 66L-41 87" tone="accent" width={3} /><Bar d="M-1 92L-20 46" tone="deep" width={7} /><Bar d="M-16.5 67.5L-7 63.5" tone="accent" width={4} />
+  // The trap has gone off: the same box stands closed on the ground, its stick and slack cord in front. What it caught stays hidden.
+  trapped: <g transform="translate(5 -3) scale(.92)">
+    <path className="is-page" d="M10.5 32.4L57 48.1L88.6 35L42 19.3Z" /><path className="is-deep" d="M57.6 93.4L99.1 76.2L93.8 55.6L57.3 70.8ZM57.3 70.8L93.8 55.6L88.6 35L57 48.1Z" /><path className="is-shade" d="M57.6 93.4L99.1 76.2L93.8 55.6L57.3 70.8ZM57.3 70.8L93.8 55.6L88.6 35L57 48.1Z" /><path className="is-accent" d="M0 74L57.6 93.4L57.3 70.8L5.3 53.2ZM5.3 53.2L57.3 70.8L57 48.1L10.5 32.4Z" /><path className="is-shade" d="M0 74L57.6 93.4L57.5 87.1L1.5 68.2Z" /><path className="is-deep" d="M0 74L7.5 76.5L16.6 34.4L10.5 32.4ZM50.1 90.9L57.6 93.4L57 48.1L51 46.1Z" />
+    <Bar d="M52 92C40 100 30 82 16 92C10 96 4 97 0 95" tone="accent" width={3} /><Bar d="M46 94L92 86" tone="deep" width={7} /><Bar d="M56 87.5L57.5 97" tone="accent" width={4} />
   </g>,
   // More weight than the plank can bear.
   overload: <g transform="translate(3 7) scale(.94)">
