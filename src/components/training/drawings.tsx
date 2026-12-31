@@ -54,6 +54,14 @@ const SWORD = <>
 /** Drawing of each workshop that has a medal. */
 export const WORKSHOP_SYMBOL: Record<MasteryKind, DrawingId> = { traps: "trap", openings: "opening", endgames: "endgame" };
 
+/** The box of the traps, seen from its side: propped up in `trap`, coming down in `trapped`. */
+function TrapBox() {
+  return <>
+    <path className="is-accent" d="M83 94L2.2 28.6L22.3 3.7L103.1 69.1Z" /><path className="is-page" d="M12.2 16.2L22.3 3.7L103.1 69.1L93 81.6Z" /><path className="is-shade" d="M83 94L2.2 28.6L6 24L86.8 89.4ZM93 81.6L12.2 16.2L15.6 12L96.4 77.4Z" /><path className="is-glint" d="M27 38L46 53.4" />
+    <path className="is-deep" d="M82.4 94.8L73.8 87.9L95.2 61.4L103.8 68.4ZM10.1 36.3L1.5 29.3L22.9 2.9L31.5 9.8Z" /><path className="is-nail" d="M11.5 25.5h.01M21.5 13h.01M84 84h.01M94 71.5h.01" />
+  </>;
+}
+
 /**
  * What each workshop, theme or phase is about, as an object in a 100 x 100 box: on the calendar page of its card and on its medal, so that both always match.
  * One palette for all, so that they read as one family: cream, accent and brown in each, inside the same dark outline; never a drawing in shades of a single colour.
@@ -91,8 +99,7 @@ export const DRAWINGS: Record<DrawingId, ReactNode> = {
   trap: <g transform="translate(15 13) scale(.86)">
     <path className="is-fine" d="M-26 95H108" />
     <path className="is-deep" d="M3.1 30H12.1L7.1 95H-1.9Z" /><Bar d="M4 62C-2 80 -12 90 -27 91" tone="accent" width={3} /><Bar d="M2 62H10" tone="accent" width={4} />
-    <path className="is-accent" d="M83 94L2.2 28.6L22.3 3.7L103.1 69.1Z" /><path className="is-page" d="M12.2 16.2L22.3 3.7L103.1 69.1L93 81.6Z" /><path className="is-shade" d="M83 94L2.2 28.6L6 24L86.8 89.4ZM93 81.6L12.2 16.2L15.6 12L96.4 77.4Z" /><path className="is-glint" d="M27 38L46 53.4" />
-    <path className="is-deep" d="M82.4 94.8L73.8 87.9L95.2 61.4L103.8 68.4ZM10.1 36.3L1.5 29.3L22.9 2.9L31.5 9.8Z" /><path className="is-nail" d="M11.5 25.5h.01M21.5 13h.01M84 84h.01M94 71.5h.01" />
+    <TrapBox />
   </g>,
   // Scales that tip: the advantage slips to the other side.
   advantage: <>
@@ -156,13 +163,12 @@ export const DRAWINGS: Record<DrawingId, ReactNode> = {
     </g>)}
     <path className="is-deep" d="M30 14H70V24Q70 34 60 34H40Q30 34 30 24Z" /><path className="is-shade" d="M58 14H70V24Q70 34 60 34H54Q58 29 58 14Z" /><path className="is-glint" d="M36 20H47" />
   </>,
-  // The box of the traps, fallen flat: its white edge on top, its battens, the piece seen between its planks, the stick and its cord lying in front.
-  trapped: <g transform="translate(9 6) scale(.86)">
-    <path className="is-deep" d="M4 16H96V88H4Z" /><path className="is-shade" d="M4 16H96V88H4Z" />
-    <Piece kind="N" tone="page" y={52.5} size={2.15} />
-    <path className="is-page" d="M0 0H100V11H0Z" /><path className="is-accent" d="M0 11H100V22H0ZM0 81H100V94H0Z" /><path className="is-shade" d="M0 18H100V22H0ZM0 89H100V94H0Z" />
-    <path className="is-deep" d="M-3 -3H11V97H-3ZM89 -3H103V97H89Z" /><path className="is-nail" d="M4 8h.01M4 86h.01M96 8h.01M96 86h.01" />
-    <Bar d="M34 102C16 110 0 98 -16 107" tone="accent" width={3} /><Bar d="M32 103L82 95" tone="deep" width={7} /><Bar d="M38 98L39.5 106" tone="accent" width={4} />
+  // The trap going off: the cord is pulled tight, the stick tips outwards and the same box comes down on the piece.
+  trapped: <g transform="translate(25 17) scale(.77)">
+    <path className="is-fine" d="M-26 95H108" />
+    <g transform="translate(-24 0)"><Piece kind="N" tone="page" y={69} size={1.9} /></g>
+    <g transform="rotate(-5 83 94)"><TrapBox /></g>
+    <Bar d="M-13 66L-41 87" tone="accent" width={3} /><Bar d="M-1 92L-20 46" tone="deep" width={7} /><Bar d="M-16.5 67.5L-7 63.5" tone="accent" width={4} />
   </g>,
   // More weight than the plank can bear.
   overload: <g transform="translate(3 7) scale(.94)">
