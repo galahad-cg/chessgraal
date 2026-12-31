@@ -18,7 +18,7 @@ function todayLine(dayPositions: number): string {
   return L("Objectif du jour atteint", "Today’s goal reached");
 }
 
-/** The week's card, of the same family as the launches under it: this week's cup with the next one in a dull metal beside it (its material stays a surprise), the days in discs, what is left today; once the goal is reached, today carries the seal of the cards already done. */
+/** The week's card, of the same family as the launches under it: this week's cup with the shadow of the next one beside it (its material stays a surprise), the days in discs, what is left today; once the goal is reached, today carries the seal of the cards already done. */
 export function StreakHeading({ week, dayPositions }: { week: WeekDay[]; dayPositions: number }) {
   const today = dayKey(new Date());
   const cup = cupFor(reachedDays(week));

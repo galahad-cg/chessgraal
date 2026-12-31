@@ -64,10 +64,11 @@ describe("week card", () => {
     expect(screen.getAllByRole("listitem")).toHaveLength(3);
     expect(screen.getByText("3 dernières semaines")).toBeInTheDocument();
   });
-  it("shows the next cup in a dull metal, without its material or its name", () => {
+  it("shows the next cup as a bare shadow, without its relief, its material or its name", () => {
     vi.useFakeTimers({ now });
     const { container } = render(<WeekCard week={weekDays([on(16)])} dayPositions={0} weeks={[]} />);
     expect(container.querySelector(".training-streak-next [data-metal=none]")).toBeInTheDocument();
+    expect(container.querySelector(".training-streak-next .metal-light")).toBeNull();
     expect(container.querySelector("[data-metal=wood]")).toBeNull();
     expect(screen.getByRole("heading")).toHaveTextContent("Coupe en plastique");
     expect(screen.getByRole("heading")).not.toHaveTextContent("bois");

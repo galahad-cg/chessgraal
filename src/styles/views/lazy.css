@@ -464,9 +464,11 @@ span.theme-picture { flex:none; align-self:stretch; display:grid; place-items:ce
 }
 /* A medal or a cup still to win: a metal close to the background, as a list shows a whole column of them. The question mark stands out of it, on its own shade. */
 :is(.medal, .week-cup)[data-metal="none"] { --metal-light:color-mix(in srgb, var(--c-mut) 20%, #14100e); --metal-base:color-mix(in srgb, var(--c-mut) 11%, #100c0b); --metal-shade:#0d0a09; --metal-line:#0a0706; }
-/* A cup shows its metal bare, with no lighter face: a little lighter, or its relief is lost. */
-.week-cup[data-metal="none"] { --metal-light:color-mix(in srgb, var(--c-mut) 42%, #14100e); --metal-base:color-mix(in srgb, var(--c-mut) 20%, #14100e); --metal-shade:color-mix(in srgb, var(--c-mut) 7%, #0d0a09); }
+/* The cup is a flat shadow: one colour for the bowl, the rim and the handles, so that nothing shows but its outline. */
+.cup-shadow { fill:var(--metal-base); stroke:var(--metal-base); stroke-width:3; }
+.cup-shadow-handle { stroke:var(--metal-base); }
 [data-app-scheme="light"] :is(.medal, .week-cup)[data-metal="none"] { --metal-light:color-mix(in srgb, var(--c-mut) 16%, #f4efe7); --metal-base:color-mix(in srgb, var(--c-mut) 30%, #f4efe7); --metal-shade:color-mix(in srgb, var(--c-mut) 48%, #f4efe7); --metal-line:color-mix(in srgb, var(--c-mut) 70%, #f4efe7); }
+[data-app-scheme="light"] .week-cup[data-metal="none"] { --metal-base:color-mix(in srgb, var(--c-mut) 78%, #f4efe7); --metal-line:var(--c-mut); }
 /* Half see-through: the light of the card tints the metal, which steps back behind what is won. */
 :is(.medal, .week-cup)[data-metal="none"] { opacity:.6; }
 .medal[data-metal="none"] .metal-rim { opacity:.16; }
@@ -475,6 +477,9 @@ span.theme-picture { flex:none; align-self:stretch; display:grid; place-items:ce
 .week-cup .mystery-mark path + path { stroke:color-mix(in srgb, var(--c-mut) 80%, #100c0b); }
 [data-app-scheme="light"] .mystery-mark { stroke:#fff; }
 [data-app-scheme="light"] .mystery-mark path + path { stroke:color-mix(in srgb, var(--c-mut) 72%, var(--metal-base)); }
+/* On its shadow the question mark is the light part, in light themes too. */
+[data-app-scheme="light"] .week-cup .mystery-mark { stroke:var(--metal-line); }
+[data-app-scheme="light"] .week-cup .mystery-mark path + path { stroke:#f4efe7; }
 /* The past weeks: the week's card, lower, its picture on the right. On a phone the cups go under the title. */
 .week-shelf { display:flex; flex:none; flex-wrap:wrap; box-sizing:border-box; width:100%; max-width:560px; margin:12px auto 0; overflow:hidden; border:1px solid var(--c-line2); border-radius:14px; background:var(--c-surf2); box-shadow:var(--shadow-card); }
 .week-shelf ol, .week-recap-steps { margin:0; padding:0; list-style:none; }
