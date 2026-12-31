@@ -262,7 +262,7 @@ export default function PositionView({ depth, playBoardSound }: PositionViewProp
   const [copyDrag, setCopyDrag] = useState(false);
   const input = useMoveInput({ fen: baseFen, enabled: playing, onMove: playMove });
   const { clearSelection } = input;
-  // Right click: square highlighted in red, as in the Review; cleared on left click and on change of position.
+  // Right click: square marked, as in the Review; cleared on left click and on change of position.
   const { annotatedSquares, toggleSquareAnnotation, clearAnnotations } = useSquareAnnotations();
   useEffect(() => { clearAnnotations(); }, [shownFen, clearAnnotations]);
 
@@ -391,7 +391,7 @@ export default function PositionView({ depth, playBoardSound }: PositionViewProp
       else if (piece) place(targetSquare, piece, copying ? current : setPiece(current, sourceSquare, null));
       return true;
     }),
-    // Click: places the piece chosen in the palette; Ctrl+click: places the last piece again; right click: red highlight of the square (in Edit: removes the piece).
+    // Click: places the piece chosen in the palette; Ctrl+click: places the last piece again; right click: marks the square (in Edit: removes the piece).
     onSquareClick: ({ square }) => {
       clearAnnotations();
       // Variation displayed outside a game: the board is read-only (navigation by arrows / buttons).
@@ -404,7 +404,7 @@ export default function PositionView({ depth, playBoardSound }: PositionViewProp
       if (!ctrl && toolFromRing.current) setTool(null);
     },
     onSquareRightClick: ({ square }) => {
-      // Edit: right click removes the piece from the square (no red highlight).
+      // Edit: right click removes the piece from the square (no mark).
       if (!playing && editable) { update(setPiece(current, square, null)); return; }
       if (playing) clearSelection();
       toggleSquareAnnotation(square);

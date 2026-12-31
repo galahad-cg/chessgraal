@@ -27,7 +27,7 @@ export function useExerciseBoardView({
   lineSteps: LineStep[] | null | undefined;
   lineStartFen: string;
   lineIndex: number | null;
-  annotatedSquares: Iterable<string>;
+  annotatedSquares: ReadonlyMap<string, string>;
   selectedSquare: string | null;
   legalTargets: readonly string[];
   captureTargets: readonly string[];
