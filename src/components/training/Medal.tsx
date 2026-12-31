@@ -42,8 +42,10 @@ type Drawing = {
   front?: ReactNode;
 };
 
-/** Reflection on the plastic. */
-const SHINE = <path className="plastic-shine" d={`M${at(.72, 16.8)}A16.8 16.8 0 0 1 ${at(.9, 16.8)}M${at(.955, 16.8)}h.01`} />;
+/** Plastic: a moulded token, with the blocks of a poker chip on its rim and the crisp curved reflection of a glossy toy. */
+const BLOCKS = <><path className="metal-shade" d="M48 4V48H8Z" opacity=".35" /><path className="plastic-block" d={turns(8).map((turn) => `M${at(turn + 1 / 16, 16)}L${at(turn + 1 / 16, 22)}`).join("")} /></>;
+const GLOSS = <><path className="metal-base" d={disc(17)} /><path className="metal-shade" d="M42 6V42H6Z" opacity=".3" /><path className="plastic-gloss" d="M4 4H40Q17 11 8 34Z" /></>;
+const SHINE = <path className="plastic-shine" d={`M${at(.74, 14.2)}A14.2 14.2 0 0 1 ${at(.89, 14.2)}M${at(.945, 14.2)}h.01`} />;
 /** Rings of the wood, open here and there, off the centre like those of a real trunk. */
 const RINGS = <path className="wood-grain" d="M12.6 31.5A13.6 13.6 0 0 1 20 11M24.5 10.4A13.6 13.6 0 0 1 36.6 29M34 33.4A13.6 13.6 0 0 1 16.5 35.4M14.6 25A9.8 9.8 0 0 1 28 15.4M33.2 21A9.8 9.8 0 0 1 20 33.2" />;
 const SIDE_SHADE = <path className="metal-shade" d="M48 4V48H8Z" opacity=".45" />;
@@ -64,12 +66,12 @@ const CUT_FACE = <><path className="metal-base" d={[0, 1, 2, 3, 4].map((i) => FA
 
 /**
  * One coin, richer at each step like the cups: it keeps what the one before had, or a grander version of it, and adds to it.
- * Plastic: bare and shiny. Wood: a slice of a trunk, its bark and its rings. Bronze: satin, eight flat sides. Silver: polished, those sides drawn out into eight points, a ring of beads. Gold: rays.
+ * Plastic: a glossy token with blocks on its rim. Wood: a slice of a trunk, its bark and its rings. Bronze: satin, eight flat sides. Silver: polished, those sides drawn out into eight points, a ring of beads. Gold: rays.
  * Platinum: brushed, more rays, long and short in turn. Diamond: cut in facets, longer rays, sparkles.
  * No stones, unlike the cups: at the size of a list they are mere dots that compete with the symbol.
  */
 const COINS: Record<MedalId, Drawing> = {
-  plastic: { edge: disc(20.5), face: 0, front: SHINE },
+  plastic: { edge: disc(21), face: 17, edgeLight: BLOCKS, faceLight: GLOSS, front: SHINE },
   wood: { edge: disc(21.5), face: 17.5, front: RINGS },
   bronze: { edge: OCTAGON, face: 16.5, edgeLight: SATIN_EDGE, faceLight: SATIN_FACE },
   silver: { edge: STAR, face: 14.8, beads: true, ...POLISHED },
@@ -81,8 +83,8 @@ const COINS: Record<MedalId, Drawing> = {
   },
 };
 
-/** The medal still to win: a coin of dull dark metal, whose edge gives nothing away about the one to come. */
-const MYSTERY_COIN: Drawing = { edge: disc(20.5), face: 14.8, beads: true, edgeLight: SATIN_EDGE, faceLight: SATIN_FACE };
+/** The medal still to win: a plain blank of dull dark metal, barer than the first medal so that winning one is always a step up. */
+const MYSTERY_COIN: Drawing = { edge: disc(20.5), face: 17.5 };
 
 /** A coin with a symbol struck in the metal earned; before, a dull one with a question mark, like the cup of the week. Decorative: the text next to it says the same in words. Without a symbol, a plain coin. */
 export default function Medal({ symbol, medal }: { symbol?: DrawingId; medal: MedalId | null }) {
