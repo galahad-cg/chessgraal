@@ -1389,6 +1389,8 @@ span.theme-picture { flex:none; align-self:stretch; display:grid; place-items:ce
 .play-card-square.is-moved { z-index: 1; }
 /* An object alone, without the calendar page: not an exercise of the day. */
 .play-card-object { position: absolute; inset: 11% 0; width: 100%; height: 78%; overflow: visible; filter: drop-shadow(0 7px 6px rgb(0 0 0 / .35)); }
+/* The medal held for the theme of the session, its wings and sparkles inside the card. */
+.play-card-object > .medal { display: block; width: 86%; height: 92%; margin: auto; translate: 0 8%; }
 /* On the main card, the drawing of the paused session: whole, off the edge of a narrow card, where the pieces fade out. */
 .play-card.is-main .play-card-art:has(.play-card-object) { mask: none; }
 .play-card.is-main .play-card-object { left: 8px; width: calc(100% - 22px); }

@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState, type AnimationEvent, type CSSProperties, 
 import { Download, Play, RotateCcw, ScanSearch } from "lucide-react";
 import { useI18n } from "../../hooks/useI18n";
 import { useSettings } from "../../hooks/useSettings";
+import { useShownMedals } from "../../hooks/useShownMedals";
 import { boardPiecesForTheme } from "../../lib/boardPieces";
 import { cardPosition } from "../../lib/cardPosition";
 import { DRILL_ROUNDS, favoritesToReview } from "../../lib/drill";
@@ -12,7 +13,7 @@ import { familyMoves, familySide, loadOpeningLines, loadOpeningStudy, type BookL
 import { openingName } from "../../lib/openings";
 import { REPERTOIRE_SESSION_SIZE } from "../../lib/repertoire";
 import { TIMED_DURATION_MS, TIMED_MAX_ERRORS } from "../../lib/puzzleModes";
-import { pickPuzzles, puzzleToMove, PUZZLE_SESSION_SIZE, type Puzzle, type PuzzleState } from "../../lib/puzzles";
+import { loadPuzzleState, pickPuzzles, puzzleToMove, PUZZLE_SESSION_SIZE, type Puzzle, type PuzzleState } from "../../lib/puzzles";
 import { TACTIC_THEMES } from "../../lib/tacticThemes";
 import { themeDoneToday, themeOfDay } from "../../lib/themeOfDay";
 import { loadThreatReading, missedSignals } from "../../lib/threatReading";
@@ -24,6 +25,7 @@ import ClassificationIcon from "../review/ClassificationIcon";
 import { DayPagePicture } from "./DayPagePicture";
 import DoneSeal from "./DoneSeal";
 import { DRAWINGS, sessionDrawing, type DrawingId } from "./drawings";
+import Medal from "./Medal";
 import type { AtelierId } from "./trainingTabs";
 import type { useDailyPuzzle } from "./useDailyPuzzle";
 
@@ -132,7 +134,7 @@ const SESSIONS: Record<AtelierId, { title: () => string; details: () => string; 
 export function SessionCard({ workshop, name, paused, disabled, onStart, onAbandon }: { workshop: AtelierId; name?: string; paused?: string; disabled?: boolean; onStart: () => void; onAbandon?: () => void }) {
   const { t } = useI18n();
   const { title, details, pieces } = SESSIONS[workshop];
-  return <PlayCard title={(paused && name) || title()} picture={paused && name ? <ObjectPicture id={sessionDrawing(name) ?? (workshop === "finales" ? "endgame" : "puzzle")} /> : <PiecesPicture show={pieces} />} disabled={disabled} onStart={onStart}
+  return <PlayCard title={(paused && name) || title()} picture={paused && name ? <ThemeMedalPicture name={name} fallback={<ObjectPicture id={sessionDrawing(name) ?? (workshop === "finales" ? "endgame" : "puzzle")} />} /> : <PiecesPicture show={pieces} />} disabled={disabled} onStart={onStart}
     second={onAbandon && { label: t("training.abandonConfirm"), name: t("training.abandon"), onClick: onAbandon }}
     details={paused ? `${L("Séance en pause", "Paused session")} · ${paused}` : details()}
     action={paused ? L("Reprendre", "Resume") : L("Commencer", "Start")} />;
@@ -151,7 +153,7 @@ export function MistakesCard({ count, name, paused, busy, onStart, onAbandon }: 
   const { t } = useI18n();
   const drawing = paused && name ? sessionDrawing(name) : null;
   return <PlayCard title={(paused && name) || t("training.mistakes")} busy={busy} onStart={onStart}
-    picture={drawing ? <ObjectPicture id={drawing} /> : <PiecesPicture show={MISTAKE_PIECES} verdict="blunder" />}
+    picture={drawing && name ? <ThemeMedalPicture name={name} fallback={<ObjectPicture id={drawing} />} /> : <PiecesPicture show={MISTAKE_PIECES} verdict="blunder" />}
     second={paused ? { label: t("training.abandonConfirm"), name: t("training.abandon"), onClick: onAbandon } : undefined}
     details={paused ? `${L("Séance en pause", "Paused session")} · ${paused}` : L(`${count} position${count > 1 ? "s" : ""} à\u00a0rejouer, tirée${count > 1 ? "s" : ""} de\u00a0tes\u00a0parties`, `${count} position${count > 1 ? "s" : ""} to\u00a0replay, from\u00a0your\u00a0games`)}
     action={paused ? L("Reprendre", "Resume") : L("Commencer", "Start")} />;
@@ -170,6 +172,14 @@ export function FirstGamesCard({ waiting, latest, busy, onStart }: { waiting: nu
 
 function ObjectPicture({ id }: { id: DrawingId }) {
   return <svg className="play-card-object" viewBox="0 0 100 100"><g className="drawing">{DRAWINGS[id]}</g></svg>;
+}
+
+/** Picture of a session on a theme: the medal held for it, which carries its drawing, else `fallback`. */
+function ThemeMedalPicture({ name, fallback }: { name: string; fallback: ReactNode }) {
+  const shownMedal = useShownMedals();
+  const theme = TACTIC_THEMES.find(({ label }) => label === name)?.id;
+  const medal = theme ? shownMedal(theme, loadPuzzleState().themes[theme]?.medal ?? null) : null;
+  return medal ? <span className="play-card-object"><Medal symbol={theme} medal={medal} /></span> : fallback;
 }
 
 /** Where the session of a small card stopped (“4/10”): the card resumes it. */
@@ -226,7 +236,7 @@ export function ThemeDayCard({ bank, state, busy, pausedAt, onStart }: { bank: P
   const played = themeDoneToday(state.log, pick), done = played >= PUZZLE_SESSION_SIZE;
   const step = pausedAt(name);
   const start = () => onStart(pickPuzzles(bank, state, { theme: pick.theme, missed: missedSignals(loadThreatReading().log) }).flatMap((puzzle) => puzzleToMove(puzzle) ?? []), name);
-  return <PlayCard title={L("Thème du jour", "Theme of the day")} state={done ? "solved" : undefined} picture={<DayPagePicture kind={pick.theme} />} disabled={busy} onStart={start}
+  return <PlayCard title={L("Thème du jour", "Theme of the day")} state={done ? "solved" : undefined} picture={<ThemeMedalPicture name={name} fallback={<DayPagePicture kind={pick.theme} />} />} disabled={busy} onStart={start}
     details={done ? <DoneLine word={L("Fait", "Done")}>{name}</DoneLine> : <><span>{name}</span>{" "}<span className="is-status">{step ? pausedLine(step) : `${played} / ${PUZZLE_SESSION_SIZE}`}</span></>} />;
 }
 
