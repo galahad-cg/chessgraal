@@ -367,6 +367,8 @@ export default function TrapTrainer({ stage = null, busy = false, autoStart = nu
   return (
     <div className="theme-exercises">
       <DrillStage stage={stage} board={board} fen={shownFen} orientation={orientation} />
+      {/* Phone: the cards first, what the workshop is and its list under them. */}
+      {!query && actions}
       <WorkshopHeading title={L("Pièges d’ouverture", "Opening traps")} started={Object.keys(progress).length > 0}
         intro={L("Des lignes courtes où l’adversaire perd gros s’il se trompe. Apprends à les jouer, et à les éviter.", "Short lines where one wrong move costs your opponent dearly. Learn to play them, and to avoid them.")}>
         <MasteryHeading kind="traps" learned={learned} total={TRAPS.length} due={played - learned}
@@ -374,7 +376,6 @@ export default function TrapTrainer({ stage = null, busy = false, autoStart = nu
       </WorkshopHeading>
       <SearchField className="opening-search" value={search} onChange={setSearch} label={L("Chercher un piège", "Search a trap")} placeholder={L("Chercher un piège…", "Search a trap…")} clearLabel={L("Effacer la recherche", "Clear the search")} />
       {!query && <SideSelector value={listSide} onChange={setListSide} counts={{ w: TRAPS.filter((trap) => trap.side === "w").length, b: TRAPS.filter((trap) => trap.side === "b").length }} />}
-      {!query && actions}
       {!query && <FavoritesNote favorites={favorites} kind="traps" />}
       <div className="training-queue">
         {/* The favourites come first, those worth a review before the others, each group alphabetical. */}

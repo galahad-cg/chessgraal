@@ -75,6 +75,8 @@ export default function PuzzleTrainer({ busy, onStart, stage = null, onBack, tim
 
   return (
     <div className="theme-exercises">
+      {/* Phone: the cards first, what the workshop is and its list under them. */}
+      {!failed && !query && actions}
       <WorkshopHeading title={L("Problèmes tactiques", "Tactical puzzles")} started={state.log.length > 0}
         intro={L("Des positions types, hors ligne, à jouer sans moteur : trouve le meilleur coup, puis la suite. Ton classement monte à chaque problème réussi du premier coup et sans indice ; avec un seul indice, il baisse deux fois moins qu’après un échec.", "Typical positions, offline, to play without an engine: find the best move, then the follow-up. Your rating goes up with each puzzle solved first time and without a hint; with a single hint, it drops half as much as after a failure.")}
         metrics={[[L("Classement", "Rating"), state.rating], [L("Réussis", "Solved"), solved], [L("Joués", "Played"), state.log.length], [L("À revoir", "To review"), due]]} />
@@ -83,7 +85,6 @@ export default function PuzzleTrainer({ busy, onStart, stage = null, onBack, tim
       {!failed && !puzzles && <Loader />}
       {puzzles && (
         <>
-          {!query && actions}
           <div className="training-queue">
             {themes.map(({ id, label }) => {
               const rated = state.themes[id];

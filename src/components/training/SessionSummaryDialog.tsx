@@ -15,6 +15,8 @@ export function sessionTitle({ attempts, successes }: Pick<SessionRecord, "attem
   return successes / Math.max(1, attempts) >= 0.7 ? L("Bravo, bien joué !", "Well done, nicely played!") : L("Tu progresses !", "You’re making progress!");
 }
 
+/** Said above a cup won today: it comes from the day's goal (one won on an earlier day may be announced later). */
+export const goalReachedEyebrow = (): string => L("OBJECTIF DU JOUR ATTEINT", "DAILY GOAL REACHED");
 export const cupWonTitle = (cup: MedalId): string => L(`${cupName(cup)} gagnée !`, `${cupName(cup)} won!`);
 
 /** “8/10 exercices · 80 % de réussite · 6 min 12 s”; the success is left out when a gauge already says it. */
@@ -25,7 +27,7 @@ export function sessionLine(record: SessionRecord, withRate: boolean): string {
 }
 
 /** End-of-session summary in an overlaid window: once closed, the page underneath is exactly the one from before. */
-export default function SessionSummaryDialog({ record, daily, cup, closeX = true, onClose, children }: {
+export default function SessionSummaryDialog({ record, daily, cup, goalReached = false, closeX = true, onClose, children }: {
   record: SessionRecord;
   /** Cross at the top right; to be removed when the content already has its own “Fermer” button. */
   closeX?: boolean;
@@ -33,6 +35,8 @@ export default function SessionSummaryDialog({ record, daily, cup, closeX = true
   daily?: { solved: boolean };
   /** Week's cup won by this session: it takes the place of the gauge. */
   cup?: MedalId | null;
+  /** The daily goal is reached: said above the cup it gives. */
+  goalReached?: boolean;
   onClose: () => void;
   children?: ReactNode;
 }) {
@@ -56,7 +60,7 @@ export default function SessionSummaryDialog({ record, daily, cup, closeX = true
           <p>{daily.solved ? L(`Résolu en ${formatDuration(record.durationSeconds)}.`, `Solved in ${formatDuration(record.durationSeconds)}.`) : L("Il reviendra en révision.", "It will come back for review.")}</p>
         </> : <>
           {cup ? <CupCelebration cup={cup} /> : <SessionCelebration attempts={record.attempts} successes={record.successes} />}
-          <span className="review-eyebrow">{L("SÉANCE TERMINÉE", "SESSION FINISHED")}</span>
+          <span className="review-eyebrow">{cup && goalReached ? goalReachedEyebrow() : L("SÉANCE TERMINÉE", "SESSION FINISHED")}</span>
           <h2 id="session-summary-title">{cup ? cupWonTitle(cup) : sessionTitle(record)}</h2>
           {/* The gauge already says the success: here only the path. */}
           <p>{sessionLine(record, Boolean(cup))}</p>

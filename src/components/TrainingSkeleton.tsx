@@ -27,15 +27,15 @@ export function TrainingSkeleton() {
         <i className="sk-block skeleton-gauge" />
         <div className="skeleton-board sk-block" />
         <div className="skeleton-inspector">
-          {/* Same order as the Training home: tabs (My game / Workshops), sub-tabs, start buttons (phone only), figures, goals. */}
+          {/* Same order as the Training home: tabs, start buttons (phone only), figures, goals. */}
           <div className="skeleton-tabs">
+            <i className="sk-block skeleton-tab" />
+            <i className="sk-block skeleton-tab" />
+            <i className="sk-block skeleton-tab" />
             <i className="sk-block skeleton-tab" />
             <i className="sk-block skeleton-tab" />
           </div>
           <div className="skeleton-body">
-            <div className="skeleton-switch">
-              <i className="sk-block" /><i className="sk-block" /><i className="sk-block" /><i className="sk-block" />
-            </div>
             <div className="skeleton-actions">
               <i className="sk-block skeleton-pill" />
               <i className="sk-block skeleton-line skeleton-line-short skeleton-link" />

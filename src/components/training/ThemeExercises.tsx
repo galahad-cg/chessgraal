@@ -1,4 +1,4 @@
-import { Fragment, useEffect, useMemo, useState } from "react";
+import { Fragment, useEffect, useMemo, useRef, useState } from "react";
 import { useSessionState } from "../../hooks/useSessionState";
 import { ChevronDown, ChevronRight, Play } from "lucide-react";
 import QueueRowOpen from "./QueueRowOpen";
@@ -14,6 +14,8 @@ import { useI18n } from "../../hooks/useI18n";
 
 const SESSION_SIZE = 10;
 const PAGE = 20;
+/** Themes listed at first: the diagnosis comes right under them. */
+const FIRST_THEMES = 3;
 /** Exercises with no recognised tactic are sorted by phase of the game; the endgame is also a theme of the puzzles, with its medal. */
 type GroupId = TacticThemeId | GamePhase;
 const isPhase = (id: GroupId): id is GamePhase => PHASE_ORDER.includes(id as GamePhase);
@@ -27,7 +29,7 @@ type Props = {
   /** `name`: the theme picked, shown as the session's title; `theme`: the one whose medal leads the session. */
   onStart: (items: PracticeItem[], name?: string, theme?: TacticThemeId) => void;
   onOpen: (move: ReviewMove) => void;
-  /** Theme open on arrival (chosen from Progress). */
+  /** Theme open on arrival, brought into view (chosen from the diagnosis). */
   initialTheme?: TacticThemeId | null;
 };
 
@@ -38,8 +40,16 @@ const labelOf = (id: TacticThemeId) => TACTIC_THEMES.find((theme) => theme.id ==
 export default function ThemeExercises({ items, medals, busy, onStart, onOpen, initialTheme = null }: Props) {
   const { t } = useI18n();
   const [open, setOpen] = useSessionState<GroupId | null>("theme-exercises-open", initialTheme);
-  // A theme chosen from Progress opens even if another one was left open.
+  const openHead = useRef<HTMLButtonElement>(null);
+  // A theme chosen from the diagnosis opens even if another one was left open.
   useEffect(() => { if (initialTheme) setOpen(initialTheme); }, [initialTheme, setOpen]);
+  useEffect(() => {
+    if (!initialTheme || open !== initialTheme) return;
+    openHead.current?.scrollIntoView({ block: "center" });
+    openHead.current?.focus({ preventScroll: true });
+    // Once, on arrival: opening it again by hand does not move the page.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [initialTheme, open === initialTheme]);
   // The longer mates can still be opened one by one.
   const shownMedal = useShownMedals();
   const mateLimit = longestMate(medals.mate?.medal ?? null);
@@ -58,6 +68,9 @@ export default function ThemeExercises({ items, medals, busy, onStart, onOpen, i
       .map((phase) => ({ id: phase, label: PHASE_LABELS[phase], idea: phase === "endgame" ? puzzleIdea(phase) : t(`thx.${phase}Idea`), entries: untagged.filter((entry) => entry.phase === phase) }))
       .filter((group) => group.entries.length > 0),
   ];
+  /** A theme left open further down the list keeps it unrolled. */
+  const [all, setAll] = useState(false);
+  const unrolled = all || groups.length <= FIRST_THEMES + 1 || groups.findIndex((group) => group.id === open) >= FIRST_THEMES;
   const firstPhase = groups.find((group) => isPhase(group.id))?.id;
 
   return (
@@ -67,7 +80,7 @@ export default function ThemeExercises({ items, medals, busy, onStart, onOpen, i
         <p>{t("thx.intro")}</p>
       </div></div>
       {groups.length === 0 && <div className="training-empty"><p>{t("thx.empty")}</p></div>}
-      {groups.map(({ id, label, idea, entries }) => {
+      {(unrolled ? groups : groups.slice(0, FIRST_THEMES)).map(({ id, label, idea, entries }) => {
         const expanded = open === id;
         const theme = id === "opening" || id === "middlegame" ? undefined : id;
         const medal = theme ? shownMedal(theme, medals[theme]?.medal ?? null) : null;
@@ -77,7 +90,7 @@ export default function ThemeExercises({ items, medals, busy, onStart, onOpen, i
           <Fragment key={id}>
           {id === firstPhase && <h4 className="theme-exercises-part">{t("thx.noTactic")}</h4>}
           <section className={`theme-group${expanded ? " is-open" : ""}`}>
-            <button type="button" className="theme-group-head has-chevron" aria-expanded={expanded} onClick={() => { setOpen(expanded ? null : id); setLimit(PAGE); }}>
+            <button type="button" ref={expanded ? openHead : undefined} className="theme-group-head has-chevron" aria-expanded={expanded} onClick={() => { setAll(unrolled); setOpen(expanded ? null : id); setLimit(PAGE); }}>
               {expanded ? <ChevronDown size={16} aria-hidden="true" /> : <ChevronRight size={16} aria-hidden="true" />}
               <ThemePicture id={id} medal={theme ? medal : undefined} />
               <span className="theme-group-titles"><strong>{label}</strong>{medal && <span>{medalName(medal)}</span>}</span>
@@ -111,6 +124,7 @@ export default function ThemeExercises({ items, medals, busy, onStart, onOpen, i
           </Fragment>
         );
       })}
+      {!unrolled && <button type="button" className="ghost-button theme-exercises-all" onClick={() => setAll(true)}><ChevronDown size={16} aria-hidden="true" />{t("thx.all", { count: groups.length })}</button>}
     </div>
   );
 }
