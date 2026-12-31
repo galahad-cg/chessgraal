@@ -90,6 +90,17 @@ export const familyMoves = (lines: readonly BookLine[], family: string): string[
   lines.filter(({ name }) => name === family).sort((a, b) => a.moves.length - b.moves.length)[0]?.moves ?? [];
 
 /**
+ * Moves leading to the position that names an opening, or one of its variations (1.e4 c5 for the Sicilian): the shortest line under
+ * that exact name, or the shortest of all when the name only exists with a longer one. A collection is only White's first move.
+ */
+export function namingMoves(family: BookFamily, variation: string | null): string[] {
+  if (family.collection && !variation) return [family.collection];
+  const lines = (variation ? family.variations.find((candidate) => candidate.id === variation)?.lines : null) ?? family.lines;
+  const named = familyMoves(lines, family.collection || !variation ? variation || family.id : `${family.id}: ${variation}`);
+  return named.length ? named : lines.reduce((shortest, line) => (line.moves.length < shortest.moves.length ? line : shortest)).moves;
+}
+
+/**
  * Family matching an opening name coming from elsewhere (Diagnostic, PGN header), British or American spelling:
  * the family is that of the name before “:”. `null` if the database does not know it.
  */

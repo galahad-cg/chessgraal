@@ -1,6 +1,7 @@
 import { memo, useEffect, useRef, useState } from "react";
 import { Chess } from "chess.js";
 import { PIECE_OUTLINES } from "../../lib/boardPieces";
+import "./GameThumb.css";
 
 type Dot = { x: number; y: number; color: "w" | "b"; kind: string };
 
@@ -12,11 +13,11 @@ const KINDS = Object.keys(PIECE_OUTLINES);
  */
 export function GameThumbSprite() {
   return (
-    <svg className="library-thumb-sprite" width="0" height="0" aria-hidden="true" focusable="false">
+    <svg className="board-thumb-sprite" width="0" height="0" aria-hidden="true" focusable="false">
       {(["w", "b"] as const).flatMap((color) => KINDS.map((kind) => (
         <symbol key={color + kind} id={`gt-${color}${kind}`} viewBox="0 0 32 32">
-          <path d={PIECE_OUTLINES[kind]} className="library-thumb-halo" />
-          <path d={PIECE_OUTLINES[kind]} className={`library-thumb-${color}`} />
+          <path d={PIECE_OUTLINES[kind]} className="board-thumb-halo" />
+          <path d={PIECE_OUTLINES[kind]} className={`board-thumb-${color}`} />
         </symbol>
       )))}
     </svg>
@@ -50,7 +51,7 @@ function finalDots(id: string, pgn: string): Dot[] {
 }
 
 /**
- * Thumbnail of a game's final position, seen from the followed player's side.
+ * Thumbnail of the position a list of moves ends on: a game's last one, or the one that names an opening. Seen from the player's side.
  * The position is only computed once the row is near the screen, so a long list opens as fast as a short one.
  */
 export const GameThumb = memo(function GameThumb({ id, pgn, flipped }: { id: string; pgn: string; flipped: boolean }) {
@@ -75,9 +76,9 @@ export const GameThumb = memo(function GameThumb({ id, pgn, flipped }: { id: str
   }, [dots, id, pgn]);
 
   return (
-    <svg ref={ref} className="library-thumb" viewBox="0 0 8 8" aria-hidden="true" focusable="false">
-      <rect width="8" height="8" className="library-thumb-light" />
-      <path d={DARK_SQUARES} className="library-thumb-dark" />
+    <svg ref={ref} className="board-thumb" viewBox="0 0 8 8" aria-hidden="true" focusable="false">
+      <rect width="8" height="8" className="board-thumb-light" />
+      <path d={DARK_SQUARES} className="board-thumb-dark" />
       {/* Seen from Black's side, the squares are mirrored (the pattern is symmetric), never the pieces, which stay upright. */}
       {dots?.map((dot) => (
         <use key={`${dot.x}${dot.y}`} href={`#gt-${dot.color}${dot.kind}`} x={(flipped ? 7 - dot.x : dot.x) + 0.02} y={(flipped ? 7 - dot.y : dot.y) + 0.02} width="0.96" height="0.96" />

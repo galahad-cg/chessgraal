@@ -5,7 +5,7 @@ import type { LibraryGame } from '../../lib/library';
 import { dayLabel, outcomeLabel, type GameSummary } from '../../lib/gameSummary';
 import { L } from '../../lib/hints/core';
 import { useI18n } from '../../hooks/useI18n';
-import { GameThumb } from './GameThumb';
+import { GameThumb } from '../board/GameThumb';
 import { gameOpening } from '../../lib/gameOpening';
 import { openingName, type OpeningTable } from '../../lib/openings';
 import type { ReviewMove } from '../../lib/types';

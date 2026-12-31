@@ -6,6 +6,7 @@ import { Chess } from "chess.js";
 import { FastForward, Flag, Play, RotateCcw } from "lucide-react";
 import QueueRowOpen from "./QueueRowOpen";
 import AccessibleChessboard from "../board/AccessibleChessboard";
+import { GameThumb, GameThumbSprite } from "../board/GameThumb";
 import { MoveStripBar, lineStripItems } from "../MoveStrip";
 import CoachSays from "./CoachSays";
 import { isTypingTarget } from "../../lib/keyboard";
@@ -32,7 +33,7 @@ import { sideToMoveLine } from "./exerciseConstants";
 import { englishFamilyName, openingName, variationName } from "../../lib/openings";
 import { FEATURED_FAMILIES, openingIdea, positionVerdict } from "../../lib/openingIdeas";
 import {
-  buildFamilies, dueStudies, learnedOpenings, familyOf, familySide, findFamily, loadOpeningLines, loadOpeningStudy, mainMove, nameAt, nodeAt, loadOpeningVary, pickReply, recordOpeningStudy, saveOpeningVary, VARY_CHANCE, studyId, studyStatus, treeFor, variedTree, withCollections,
+  buildFamilies, dueStudies, learnedOpenings, familyOf, familySide, findFamily, loadOpeningLines, loadOpeningStudy, mainMove, nameAt, namingMoves, nodeAt, loadOpeningVary, pickReply, recordOpeningStudy, saveOpeningVary, VARY_CHANCE, studyId, studyStatus, treeFor, variedTree, withCollections,
   type BookFamily, type BookLine, type BookNode,
 } from "../../lib/openingBook";
 import type { EngineEval } from "../../lib/types";
@@ -565,6 +566,7 @@ allowDragging: userTurn,
       ) : (
         <>
           {!families && <p className="training-footnote" role="status">{L("Chargement des ouvertures…", "Loading the openings…")}</p>}
+          <GameThumbSprite />
           <div className="training-queue">
             {shown.map(({ family, favorite: listedFavorite }) => {
               // The row keeps its place; its star follows the favourites as they are now.
@@ -572,9 +574,11 @@ allowDragging: userTurn,
               const shownFavorite = favorite ?? listedFavorite;
               const mine: OpeningFavorite = shownFavorite ?? { color: familySide(family), family: family.id, variation: null };
               const due = dueFor(family, shownFavorite);
+              const thumbId = `opening:${family.id}:${mine.variation ?? ""}`;
               return (
                 <div key={listedFavorite ? favoriteId(listedFavorite) : family.id} className="opening-group">
                 <article className="training-queue-item">
+                  <GameThumb key={thumbId} id={thumbId} pgn={namingMoves(family, mine.variation).join(" ")} flipped={mine.color === "b"} />
                   {/* The whole row plays: a review when one is due, otherwise the opening's page. */}
                   <QueueRowOpen label={`${due ? L("Revoir", "Review") : L("Jouer", "Play")} · ${openingName(family.id)}`} disabled={busy} onClick={due ? () => begin(due.family, due.variation, due.side) : () => { setListColor(mine.color); setSelected({ family, variation: mine.variation }); }}>
                     <strong>{openingName(family.id)}</strong>
