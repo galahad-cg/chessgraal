@@ -465,6 +465,8 @@ span.theme-picture { flex:none; align-self:stretch; display:grid; place-items:ce
 /* A cup shows its metal bare, with no lighter face: a little lighter, or its relief is lost. */
 .week-cup[data-metal="none"] { --metal-light:color-mix(in srgb, var(--c-mut) 42%, #14100e); --metal-base:color-mix(in srgb, var(--c-mut) 20%, #14100e); --metal-shade:color-mix(in srgb, var(--c-mut) 7%, #0d0a09); }
 [data-app-scheme="light"] :is(.medal, .week-cup)[data-metal="none"] { --metal-light:color-mix(in srgb, var(--c-mut) 16%, #f4efe7); --metal-base:color-mix(in srgb, var(--c-mut) 30%, #f4efe7); --metal-shade:color-mix(in srgb, var(--c-mut) 48%, #f4efe7); --metal-line:color-mix(in srgb, var(--c-mut) 70%, #f4efe7); }
+/* Half see-through: the light of the card tints the metal, which steps back behind what is won. */
+:is(.medal, .week-cup)[data-metal="none"] { opacity:.6; }
 .medal[data-metal="none"] .metal-rim { opacity:.16; }
 .mystery-mark { stroke:var(--metal-line); stroke-width:3.8; stroke-linecap:round; stroke-linejoin:round; }
 .mystery-mark path + path { stroke:color-mix(in srgb, var(--c-mut) 62%, var(--metal-base)); }
