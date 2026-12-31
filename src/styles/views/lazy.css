@@ -336,9 +336,9 @@ body.arrow-dragging [data-piece][style*="grabbing"] { opacity: 0 !important; }
 @media (max-width: 800px), (--phone-touch) { .training-session-progress { min-width:0; } }
 /* Iteration 10 — progress tracking and session history */
 .training-progress-card { padding:20px 22px; margin:0 0 18px; border:1px solid var(--app-border); border-radius:var(--app-radius-lg); background:var(--app-surface); }
-/* The week, a card of the same family as the launches (.play-card): this week's cup in the picture, then the days in discs linked between two practised days, today's ring filling with its goal. It heads the hub on a large screen and the phone's Progress tab. */
+/* The week, a plain heading: it opens nothing, so no frame, which is kept for the cards to click (.play-card). This week's cup, then the days in discs linked between two practised days, today's ring filling with its goal. It heads the hub on a large screen and the phone's Progress tab. */
 .training-week { container-type:inline-size; flex:none; width:100%; max-width:560px; margin:0 auto 12px; }
-.training-streak { display:flex; align-items:stretch; min-width:0; min-height:132px; overflow:hidden; border:1px solid var(--c-line2); border-radius:14px; background:var(--c-surf2); box-shadow:var(--shadow-card); text-align:left; }
+.training-streak { display:flex; align-items:stretch; min-width:0; min-height:132px; text-align:left; }
 .training-streak-body { display:flex; flex:1; flex-direction:column; justify-content:center; min-width:0; padding:14px 18px; }
 .training-streak .training-streak-title { margin:0; color:var(--c-strong); font:600 18px/1.2 var(--font-display); }
 .training-streak-days { --disc:32px; --link:8px; display:flex; flex:none; gap:var(--link); margin:12px 0 0; padding:0; list-style:none; color:var(--c-mut); font-size: var(--fs-s); font-weight:600; }
@@ -350,15 +350,10 @@ body.arrow-dragging [data-piece][style*="grabbing"] { opacity: 0 !important; }
 .training-streak-days li[aria-current]:not(.is-reached)::after { content:""; position:absolute; inset:0; border-radius:50%; background:conic-gradient(var(--app-green) var(--goal), var(--app-border) 0); -webkit-mask:radial-gradient(closest-side, transparent calc(100% - 3px), #000 calc(100% - 3px)); mask:radial-gradient(closest-side, transparent calc(100% - 3px), #000 calc(100% - 3px)); }
 .training-streak-days li.is-reached[aria-current] { color:var(--c-on-acc); outline:2px solid var(--app-green); outline-offset:2px; }
 .training-streak .training-streak-line { max-width:none; margin:4px 0 0; color:var(--c-text2); font-size: var(--fs-sm); line-height:1.45; }
-/* What is done today, the goal of the week card or a card's exercise. */
-.training-streak, .play-card { --card-reached:linear-gradient(100deg, var(--c-acc-soft), color-mix(in srgb, var(--c-acc) 22%, var(--c-acc-soft))); }
-/* Goal of the day reached: the card takes the accent of the main launch, today its seal. */
-.training-streak[data-reached] { border-color:var(--c-acc-line); background:var(--card-reached); }
+/* What is done today: a card's exercise. */
+.play-card { --card-reached:linear-gradient(100deg, var(--c-acc-soft), color-mix(in srgb, var(--c-acc) 22%, var(--c-acc-soft))); }
+/* Goal of the day reached: the line stands out, today takes its seal. */
 .training-streak[data-reached] .training-streak-line { color:var(--c-strong); font-weight:700; }
-/* At the head of the hub it opens nothing: no frame, so that every framed card there is one to click. */
-.training-board-empty .training-streak { overflow:visible; border-color:transparent; background:none; box-shadow:none; }
-.training-board-empty .training-streak-cups { background:none; }
-.training-board-empty .training-streak-next .week-cup[data-metal="none"] { opacity:1; } /* No lit picture behind it: the shadow in full. */
 .training-streak-days li.is-reached[aria-current]:has(.done-seal) { background:none; outline:none; }
 .training-streak-days .done-seal { position:absolute; inset:-8px; width:calc(100% + 16px); height:calc(100% + 16px); filter:drop-shadow(0 3px 4px rgb(0 0 0 / .3)); }
 .training-week-card { margin:0 0 18px; text-align:center; }
@@ -454,7 +449,7 @@ span.theme-picture { flex:none; align-self:stretch; display:grid; place-items:ce
 .training-queue-item .theme-row-level span { margin-top:0; font-size:var(--fs-s); white-space:nowrap; }
 .theme-row-bar { flex:1; min-width:24px; height:5px; overflow:hidden; border-radius:999px; background:color-mix(in srgb, var(--c-mut) 28%, transparent); }
 .theme-row-bar i { display:block; height:100%; border-radius:inherit; background:var(--c-acc); }
-.training-streak-cups { --cup:92px; display:grid; flex:0 0 40%; grid-auto-flow:column; place-content:center; align-items:end; gap:4px; box-sizing:border-box; padding:12px 8px; background:radial-gradient(90% 90% at 50% 45%, color-mix(in srgb, var(--c-acc) 38%, var(--c-surf3)), var(--c-surf3) 60%, var(--c-surf) 100%); }
+.training-streak-cups { --cup:92px; display:grid; flex:0 0 40%; grid-auto-flow:column; place-content:center; align-items:end; gap:4px; box-sizing:border-box; padding:12px 8px; }
 /* The drawings stand at the bottom of their frame: lifted to the middle of the picture, more for the low bowl alone. */
 .training-streak-cups > * { translate:0 calc(var(--cup) * -.08); }
 .training-streak-cups > .week-cup[data-metal="none"] { translate:0 calc(var(--cup) * -.2); }
@@ -462,6 +457,7 @@ span.theme-picture { flex:none; align-self:stretch; display:grid; place-items:ce
 .training-streak-next { display:flex; align-items:center; gap:4px; color:var(--c-text2); }
 .training-streak-next > .lucide { flex:none; opacity:.5; }
 .training-streak-next .week-cup { width:calc(var(--cup) * .5); }
+.training-streak-next .week-cup[data-metal="none"] { opacity:1; } /* No lit picture behind it: the shadow in full. */
 /* Too narrow for both side by side: the cup above the days. */
 @container (max-width: 479.98px) {
   .training-streak { flex-direction:column; text-align:center; }
