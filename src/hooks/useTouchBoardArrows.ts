@@ -13,9 +13,9 @@ const fireMouse = (type: "mousedown" | "mouseup" | "mouseover" | "contextmenu", 
  * Finger arrows on all boards (as on chess.com): long press on a square, then drag to another.
  * react-chessboard already draws arrows with a dragged right click: we replay this gesture to it with mouse events
  * (right click down, hover, release); it takes care of the drawing, the duplicate that erases itself and the erasing on click.
- * A long press without dragging keeps its role (red square, no key held), a quick drag stays a piece move.
+ * A long press without dragging keeps its role (marked square), a quick drag stays a piece move.
  * The browser sends its context menu during the long press, before knowing whether the finger will slide: it is held back
- * until release, and replayed only if no arrow was drawn (otherwise every arrow also placed a red square).
+ * until release, and replayed only if no arrow was drawn (otherwise every arrow also marked a square).
  */
 export function useTouchBoardArrows() {
   useEffect(() => {

@@ -48,7 +48,7 @@ The three boards (Review, Position, Exercise) must stay identical visually and f
 | Selection, legal moves, promotion | `useMoveInput({ fen, enabled, onMove })` + `PromotionPicker` (`board/`) |
 | The board itself | `AccessibleChessboard` (`board/`), never a bare `<Chessboard>`: named squares for the keyboard and screen readers (`SquareKeys`) |
 | Square styles | `lastMoveSquareStyles`, `threatSquareStyles`, `interactionSquareStyles`, `mergeSquareStyles` (`lib/lastMove`) |
-| Right click = red square (all boards) | `useSquareAnnotations` + `interactionSquareStyles(annotatedSquares, …)`; cleared by a left click |
+| Right click = marked square, in the colour of the arrows for the key held (all boards) | `useSquareAnnotations` + `interactionSquareStyles(annotatedSquares, …)`; cleared by a left click |
 | Drawn arrows (all boards) | react-chessboard on right-click drag; by finger: long press then drag (`useTouchBoardArrows`, installed in `App`); a click clears them |
 | Player banners + captured pieces | `ReviewPlayerProfile` (`board/`) via `top`/`bottom` of `BoardWorkspace` |
 | Verdict or mate badge | `VerdictBadge` + `matedKingSquare` (`lib/exerciseSequence`) |

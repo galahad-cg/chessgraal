@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 
-/** Colours of a marked square: red alone, else the arrow colour of the key held. Ctrl arrows are red already: Ctrl squares take the orange of the plain arrows. */
-const MARK = { plain: "rgba(196, 73, 61, .72)", shift: "rgba(76, 175, 80, .75)", ctrl: "rgba(255, 150, 0, .78)", alt: "rgba(156, 39, 176, .62)" };
+/** Colours of a marked square: those of react-chessboard's arrows, key by key, so that a key means one colour on the whole board. */
+const MARK = { plain: "rgba(255, 170, 0, .78)", shift: "rgba(76, 175, 80, .75)", ctrl: "rgba(244, 67, 54, .72)", alt: "rgba(156, 39, 176, .62)" };
 
 /** Same priority as the arrows. On a Mac, Ctrl + click is itself the right click (button 0): it stays plain. */
 function markColour(event: MouseEvent): string {

@@ -22,9 +22,9 @@ describe("useSquareAnnotations", () => {
   it("removes a mark of the same colour and replaces one of another colour", () => {
     const { result } = renderHook(() => useSquareAnnotations());
     rightClick(result, "e4");
-    const red = result.current.annotatedSquares.get("e4");
+    const plain = result.current.annotatedSquares.get("e4");
     rightClick(result, "e4", { shiftKey: true });
-    expect(result.current.annotatedSquares.get("e4")).not.toBe(red);
+    expect(result.current.annotatedSquares.get("e4")).not.toBe(plain);
     rightClick(result, "e4", { shiftKey: true });
     expect(result.current.annotatedSquares.size).toBe(0);
   });
