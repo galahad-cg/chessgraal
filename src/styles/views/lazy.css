@@ -355,6 +355,10 @@ body.arrow-dragging [data-piece][style*="grabbing"] { opacity: 0 !important; }
 /* Goal of the day reached: the card takes the accent of the main launch, today its seal. */
 .training-streak[data-reached] { border-color:var(--c-acc-line); background:var(--card-reached); }
 .training-streak[data-reached] .training-streak-line { color:var(--c-strong); font-weight:700; }
+/* At the head of the hub it opens nothing: no frame, so that every framed card there is one to click. */
+.training-board-empty .training-streak { overflow:visible; border-color:transparent; background:none; box-shadow:none; }
+.training-board-empty .training-streak-cups { background:none; }
+.training-board-empty .training-streak-next .week-cup[data-metal="none"] { opacity:1; } /* No lit picture behind it: the shadow in full. */
 .training-streak-days li.is-reached[aria-current]:has(.done-seal) { background:none; outline:none; }
 .training-streak-days .done-seal { position:absolute; inset:-8px; width:calc(100% + 16px); height:calc(100% + 16px); filter:drop-shadow(0 3px 4px rgb(0 0 0 / .3)); }
 .training-week-card { margin:0 0 18px; text-align:center; }
@@ -485,10 +489,11 @@ span.theme-picture { flex:none; align-self:stretch; display:grid; place-items:ce
 [data-app-scheme="light"] .week-cup .mystery-mark path + path { stroke:#f4efe7; }
 /* The past weeks: the week's card, lower, its picture on the right. On a phone the cups go under the title. */
 .week-shelf { display:flex; flex:none; flex-wrap:wrap; box-sizing:border-box; width:100%; max-width:560px; margin:12px auto 0; overflow:hidden; border:1px solid var(--c-line2); border-radius:14px; background:var(--c-surf2); box-shadow:var(--shadow-card); }
+.training-progress-panel > .week-shelf { margin:0 0 18px; }
 .week-shelf ol, .week-recap-steps { margin:0; padding:0; list-style:none; }
 .week-shelf ol { --cup:36px; display:flex; flex:2 1 290px; align-items:end; justify-content:center; box-sizing:border-box; padding:10px 8px; background:radial-gradient(70% 120% at 50% 50%, color-mix(in srgb, var(--c-acc) 26%, var(--c-surf3)), var(--c-surf3) 70%, var(--c-surf) 100%); }
 .week-shelf li { flex:0 1 calc(100% / 7); display:grid; justify-items:center; }
-.week-shelf p, .training-board-empty .week-shelf p, .training-week-card .week-shelf p { display:grid; flex:1 1 150px; place-items:center; max-width:none; margin:0; padding:10px 6px; color:var(--c-strong); font:600 var(--fs-m)/1.25 var(--font-display); white-space:nowrap; }
+.week-shelf p, .training-week-card .week-shelf p { display:grid; flex:1 1 150px; place-items:center; max-width:none; margin:0; padding:10px 6px; color:var(--c-strong); font:600 var(--fs-m)/1.25 var(--font-display); white-space:nowrap; }
 /* Last week's recap: the seven cups on a shelf, with their number of days, the one won in large. */
 .week-recap { width:min(360px, 100%); text-align:center; }
 .week-recap h2 { margin:0 0 4px; color:var(--c-text); font-family:var(--font-display); font-size: var(--fs-2xl); font-weight:600; }
@@ -1143,10 +1148,9 @@ span.theme-picture { flex:none; align-self:stretch; display:grid; place-items:ce
 /* The title stays at the same height on every hub tab, however many rows of buttons follow it: a spacer of fixed size
    above instead of centring the content (138 px is half of the tallest content, so that one is still centred). */
 .training-board-empty { --hub:526px; } /* Height of the tallest tab, Puzzles or Traps with favourites: every tab makes room for them, so the week stays put from one to the next. */
-.training-board-empty:has(> .week-shelf) { --hub:620px; }
 .training-board-empty::before { content:""; flex:0 1 max(0px, min(50% - 138px, 100% - var(--hub))); }
 .training-board-empty:has(> .training-week)::before { flex-basis:max(0px, min(50% - 138px, (100% - var(--hub)) * .6)); } /* A little low for Puzzles, a little high for the short tabs. */
-/* A low computer window: the past weeks fit without scrolling. */
+/* A low computer window: the cards fit without scrolling. */
 @media (max-height:760px) { .training-board-empty:has(> .training-week) { padding-block:10px; } }
 .training-board-empty::after { content:""; flex:1 1 0; }
 /* The board's light background must not overflow the empty card's rounded corners. */

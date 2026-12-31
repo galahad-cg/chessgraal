@@ -18,7 +18,7 @@ function todayLine(dayPositions: number): string {
   return L("Objectif du jour atteint", "Today’s goal reached");
 }
 
-/** The week's card, of the same family as the launches under it: this week's cup with the shadow of the next one beside it (its material stays a surprise), the days in discs, what is left today; once the goal is reached, today carries the seal of the cards already done. */
+/** The week: a card in the phone's panel, a plain heading above the launches on a large screen (nothing to click, so no frame): this week's cup with the shadow of the next one beside it (its material stays a surprise), the days in discs, what is left today; once the goal is reached, today carries the seal of the cards already done. */
 export function StreakHeading({ week, dayPositions }: { week: WeekDay[]; dayPositions: number }) {
   const today = dayKey(new Date());
   const cup = cupFor(reachedDays(week));
@@ -47,7 +47,7 @@ export function StreakHeading({ week, dayPositions }: { week: WeekDay[]; dayPosi
   </div></div>;
 }
 
-/** The cups of the past weeks, a low card under the launches. It starts at the first one won: no empty week before it. */
+/** The cups of the past weeks, a low card of the “Mon jeu” tab. It starts at the first one won: no empty week before it. */
 export function CupShelf({ weeks: past }: { weeks: PastWeek[] }) {
   const first = past.findIndex((week) => cupFor(week.days));
   if (first < 0) return null;

@@ -65,7 +65,7 @@ import { FOCUS_SESSIONS, ATELIERS, isAtelier, type AtelierId, type InspectorTab 
 import { clearPausedSession, clearPausedWorkshop, isPausedSession, loadPausedSession, loadPausedWorkshop, savePausedSession, savePausedWorkshop, type PausedSession, type SessionAsked, type WorkshopKind } from "../../lib/pausedSession";
 import { wasMissed } from "../../lib/missedExercises";
 import { readSessions, saveSession, sessionEnd, subscribePractice, type SessionRecord } from "./trainingSessions";
-import { CupShelf, StreakHeading } from "./WeekCard";
+import { StreakHeading } from "./WeekCard";
 import DoneSeal from "./DoneSeal";
 import WeekRecapDialog, { CupWonDialog } from "./WeekRecapDialog";
 import { rememberReminderWeakness, resyncTrainingReminder } from "../../lib/trainingReminder";
@@ -842,7 +842,6 @@ function TrainingCenter({ active = true, sessionRequest = null, onOpenGame, onBa
                   {!fromGames && <p className="training-daily-line" role="status">{dailyGoalLine(dayPositions, streak)}</p>}
                   </>}
                   {isAtelier(homeTab) ? workshopActions(homeTab) : needsPseudo || needsGames ? firstStepActions() : homeActions()}
-                  {streakHub && <CupShelf weeks={weeks} />}
                 </section>}
               inspector={renderInspector(null)}
             />
