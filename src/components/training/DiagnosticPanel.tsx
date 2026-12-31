@@ -8,11 +8,10 @@ import { L } from "../../lib/hints/core";
 import type { ReviewMove } from "../../lib/types";
 import "./DiagnosticPanel.css";
 import { SegmentedControl } from "../SegmentedControl";
-import type { DrawingId } from "./drawings";
+import { WEAKNESS_PICTURE } from "./drawings";
 import { ThemePicture } from "./ThemePicture";
 
 /** The object of each weakness, the one of its theme or workshop when it has one. */
-const WEAKNESS_PICTURE: Record<WeaknessId, DrawingId> = { safety: "hanging", "missed-mate": "mate", calculation: "puzzle", conversion: "advantage", opening: "opening", endgame: "endgame" };
 
 type Props = {
   diagnosis: Diagnosis;

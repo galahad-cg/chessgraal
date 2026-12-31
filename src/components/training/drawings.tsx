@@ -1,9 +1,11 @@
 import type { ReactNode } from "react";
 import { KNIGHT_EYE, KNIGHT_MARKS, PIECE_OUTLINES, PIECE_RELIEF } from "../../lib/boardPieces";
 import { CROWN_BACK, CROWN_FRONT } from "../../lib/crown";
+import type { WeaknessId } from "../../lib/diagnostic";
+import { WEAKNESS_META } from "../../lib/diagnosticWeaknesses";
 import type { MasteryKind } from "../../lib/mastery";
 import type { GamePhase } from "../../lib/phases";
-import type { TacticThemeId } from "../../lib/tacticThemes";
+import { TACTIC_THEMES, type TacticThemeId } from "../../lib/tacticThemes";
 import type { DayKind } from "../../lib/workshopOfDay";
 
 export type DrawingId = "puzzle" | "repertoire" | "favorites" | "rush" | "advantage" | DayKind | GamePhase | TacticThemeId;
@@ -60,6 +62,15 @@ function TrapBox() {
     <path className="is-accent" d="M83 94L2.2 28.6L22.3 3.7L103.1 69.1Z" /><path className="is-page" d="M12.2 16.2L22.3 3.7L103.1 69.1L93 81.6Z" /><path className="is-shade" d="M83 94L2.2 28.6L6 24L86.8 89.4ZM93 81.6L12.2 16.2L15.6 12L96.4 77.4Z" /><path className="is-glint" d="M27 38L46 53.4" />
     <path className="is-deep" d="M82.4 94.8L73.8 87.9L95.2 61.4L103.8 68.4ZM10.1 36.3L1.5 29.3L22.9 2.9L31.5 9.8Z" /><path className="is-nail" d="M11.5 25.5h.01M21.5 13h.01M84 84h.01M94 71.5h.01" />
   </>;
+}
+
+/** Drawing of each weak point of the diagnosis. */
+export const WEAKNESS_PICTURE: Record<WeaknessId, DrawingId> = { safety: "hanging", "missed-mate": "mate", calculation: "puzzle", conversion: "advantage", opening: "opening", endgame: "endgame" };
+
+/** Drawing of the theme or weak point a session is named after; `null` for any other name (an endgame family, a session paused in another language). */
+export function sessionDrawing(name: string): DrawingId | null {
+  const theme = TACTIC_THEMES.find(({ label }) => label === name)?.id;
+  return theme ?? (Object.keys(WEAKNESS_PICTURE) as WeaknessId[]).map((id) => WEAKNESS_META[id].title === name ? WEAKNESS_PICTURE[id] : null).find(Boolean) ?? null;
 }
 
 /**

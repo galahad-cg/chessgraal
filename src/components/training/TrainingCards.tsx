@@ -23,7 +23,7 @@ import { endgameCandidates, openingCandidates, trapCandidates, workshopOfDay, ty
 import ClassificationIcon from "../review/ClassificationIcon";
 import { DayPagePicture } from "./DayPagePicture";
 import DoneSeal from "./DoneSeal";
-import { DRAWINGS, type DrawingId } from "./drawings";
+import { DRAWINGS, sessionDrawing, type DrawingId } from "./drawings";
 import type { AtelierId } from "./trainingTabs";
 import type { useDailyPuzzle } from "./useDailyPuzzle";
 
@@ -128,11 +128,11 @@ const SESSIONS: Record<AtelierId, { title: () => string; details: () => string; 
   finales: { title: () => L("Finales", "Endgames"), details: () => L(`${ENDGAME_SESSION_SIZE} exercices, selon tes progrès`, `${ENDGAME_SESSION_SIZE} exercises, based on your progress`), pieces: ["bP", "bK", "wK"] },
 };
 
-/** Session of a workshop (drawn at random for the openings and traps, from the level and the reviews for the puzzles and endgames), or the paused one under its own name (`paused`: “4/10”), which can be abandoned. */
+/** Session of a workshop (drawn at random for the openings and traps, from the level and the reviews for the puzzles and endgames), or the paused one under its own name and drawing (`paused`: “4/10”), which can be abandoned. */
 export function SessionCard({ workshop, name, paused, disabled, onStart, onAbandon }: { workshop: AtelierId; name?: string; paused?: string; disabled?: boolean; onStart: () => void; onAbandon?: () => void }) {
   const { t } = useI18n();
   const { title, details, pieces } = SESSIONS[workshop];
-  return <PlayCard title={(paused && name) || title()} picture={<PiecesPicture show={pieces} />} disabled={disabled} onStart={onStart}
+  return <PlayCard title={(paused && name) || title()} picture={paused && name ? <ObjectPicture id={sessionDrawing(name) ?? (workshop === "finales" ? "endgame" : "puzzle")} /> : <PiecesPicture show={pieces} />} disabled={disabled} onStart={onStart}
     second={onAbandon && { label: t("training.abandonConfirm"), name: t("training.abandon"), onClick: onAbandon }}
     details={paused ? `${L("Séance en pause", "Paused session")} · ${paused}` : details()}
     action={paused ? L("Reprendre", "Resume") : L("Commencer", "Start")} />;
@@ -146,11 +146,12 @@ export function WorkshopCard({ workshop, onStart }: { workshop: "puzzles" | "tra
 
 const MISTAKE_PIECES = ["bP", "bR", "wB"];
 
-/** Session on the mistakes of the player's own games, or the paused one under its own name. */
+/** Session on the mistakes of the player's own games, or the paused one under its own name and drawing. */
 export function MistakesCard({ count, name, paused, busy, onStart, onAbandon }: { count: number; name?: string | null; paused?: string | null; busy?: boolean; onStart: () => void; onAbandon: () => void }) {
   const { t } = useI18n();
+  const drawing = paused && name ? sessionDrawing(name) : null;
   return <PlayCard title={(paused && name) || t("training.mistakes")} busy={busy} onStart={onStart}
-    picture={<PiecesPicture show={MISTAKE_PIECES} verdict="blunder" />}
+    picture={drawing ? <ObjectPicture id={drawing} /> : <PiecesPicture show={MISTAKE_PIECES} verdict="blunder" />}
     second={paused ? { label: t("training.abandonConfirm"), name: t("training.abandon"), onClick: onAbandon } : undefined}
     details={paused ? `${L("Séance en pause", "Paused session")} · ${paused}` : L(`${count} position${count > 1 ? "s" : ""} à\u00a0rejouer, tirée${count > 1 ? "s" : ""} de\u00a0tes\u00a0parties`, `${count} position${count > 1 ? "s" : ""} to\u00a0replay, from\u00a0your\u00a0games`)}
     action={paused ? L("Reprendre", "Resume") : L("Commencer", "Start")} />;
