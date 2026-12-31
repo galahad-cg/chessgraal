@@ -207,8 +207,9 @@ const GROUP_MOVES: Record<OpeningGroup, readonly (readonly [piece: string, col: 
 };
 
 /** The centre of the board, close up: only the moves just played, large enough to be read on a small card. */
-function CentrePicture({ moves }: { moves: (typeof GROUP_MOVES)[OpeningGroup] }) {
+export function CentrePicture({ group }: { group: OpeningGroup }) {
   const pieces = usePieces();
+  const moves = GROUP_MOVES[group];
   return <span className="play-card-centre"><span className="play-card-board" data-top-left="light">
     {moves.map(([piece, col, row]) => <span key={piece} className="play-card-square" style={square(col, row)}>{pieces[piece]?.()}</span>)}
   </span></span>;
@@ -216,7 +217,7 @@ function CentrePicture({ moves }: { moves: (typeof GROUP_MOVES)[OpeningGroup] })
 
 /** Random session on the main openings of one group. */
 export function OpeningGroupCard({ id, label, moves, disabled, onStart }: { id: OpeningGroup; label: string; moves: string; disabled?: boolean; onStart: () => void }) {
-  return <PlayCard title={label} picture={<CentrePicture moves={GROUP_MOVES[id]} />} disabled={disabled} onStart={onStart} details={moves} />;
+  return <PlayCard title={label} picture={<CentrePicture group={id} />} disabled={disabled} onStart={onStart} details={moves} />;
 }
 
 /** The player's own opening moves, from memory. */

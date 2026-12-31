@@ -427,6 +427,8 @@ body.arrow-dragging [data-piece][style*="grabbing"] { opacity: 0 !important; }
 span.theme-picture { flex:none; align-self:stretch; display:grid; place-items:center; width:84px; min-height:84px; background:radial-gradient(90% 90% at 50% 30%, color-mix(in srgb, var(--c-acc) 38%, var(--c-surf3)), var(--c-surf3) 60%, var(--c-surf) 100%); }
 .theme-picture svg { width:58px; height:58px; overflow:visible; filter:drop-shadow(0 3px 3px rgb(0 0 0 / .35)); }
 .theme-picture .medal { width:64px; height:64px; }
+.theme-picture:has(> .play-card-centre) { position:relative; overflow:hidden; }
+.theme-picture .play-card-square svg { width:94%; height:94%; }
 .dx-weakness > header .theme-picture { align-self:center; width:52px; min-height:52px; border-radius:10px; }
 .dx-weakness > header .theme-picture svg { width:44px; height:44px; }
 /* Theme of the player's own mistakes, family of endgames: the same picture as a theme of the puzzles, over the whole height of its row. */
@@ -1482,7 +1484,7 @@ span.theme-picture { flex:none; align-self:stretch; display:grid; place-items:ce
 }
 /* The centre of the board (files c to f, ranks 4 to 6) always whole, whatever the shape of the picture. */
 .play-card-centre { position: absolute; inset: 0; container-type: size; }
-.play-card .play-card-centre > .play-card-board { --square: min(25cqw, 100cqh / 3); inset: 0 auto auto calc(50% - 4 * var(--square)); width: calc(8 * var(--square)); height: calc(6 * var(--square)); min-height: 0; background-size: 25% calc(100% / 3); transform: none; }
+.play-card-centre > .play-card-board.play-card-board { --square: min(25cqw, 100cqh / 3); inset: 0 auto auto calc(50% - 4 * var(--square)); width: calc(8 * var(--square)); height: calc(6 * var(--square)); min-height: 0; background-size: 25% calc(100% / 3); transform: none; }
 .play-card-centre .play-card-square { top: calc(var(--row) * var(--square)); height: var(--square); }
 /* Equal launches (`pairs`), two by two: picture beside the title where there is room, above it on a phone. */
 .play-cards-grid + .is-pairs { margin-top: 12px; }
