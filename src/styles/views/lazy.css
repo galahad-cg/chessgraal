@@ -769,14 +769,15 @@ span.theme-picture { flex:none; align-self:stretch; display:grid; place-items:ce
 /* The arrows drawn by the user, above the app's: see-through, as several of them share the board. */
 .drawn-arrows { z-index:5; }
 .drawn-arrows .arrow-tint { opacity:.65; }
-/* A line drawn again from its first move: the arrows step back, each one comes back in its turn. */
-.drawn-arrows.is-replaying .arrow-tint:not(.is-replayed) { opacity:.13; }
-/* Over the faded arrow (.13), .6 gives the .65 of an arrow at rest; the end is instant, a fade back would blink. */
-.drawn-arrows .arrow-tint.is-replayed { opacity:.6; }
-.drawn-arrows:not(.is-replaying) .arrow-tint { transition:none; }
-/* In the band under the board, left of the clock: same place on every screen, and nothing shifts when it appears. */
-.replay-arrows { position:absolute; z-index:6; top:calc(100% + 8px); right:72px; display:grid; place-items:center; width:44px; height:28px; min-height:0; padding:0; border:0; border-radius:var(--app-radius-md); background:transparent; color:var(--c-strong); cursor:pointer; }
-.replay-arrows:hover { background:color-mix(in srgb, var(--c-text) 10%, transparent); }
+/* In the band under the board, in its middle: same place on every screen, and nothing shifts when it appears. */
+.replay-arrows { position:absolute; z-index:6; top:calc(100% + 8px); left:50%; display:inline-flex; align-items:center; gap:6px; height:28px; min-height:0; padding:0 12px 0 8px; border:1px solid var(--app-border); border-radius:var(--app-radius-md); background:var(--app-surface); color:var(--c-strong); font-size:var(--fs-sm); font-weight:700; white-space:nowrap; cursor:pointer; transform:translateX(-50%); }
+.replay-arrows:hover { background:color-mix(in srgb, var(--c-text) 10%, var(--app-surface)); }
+/* The player's name and captured pieces stop short of it. */
+.review-live-board-panel:has(.replay-arrows) .bottom-player .review-player-details { flex:0 1 auto; max-width:calc(50% - 60px); }
+@media (max-width: 650px) {
+  .replay-arrows { width:44px; padding:0; justify-content:center; }
+  .replay-arrows > span { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }
+}
 .best-moves-arrows g { transition:opacity .15s ease; }
 .review-live-board [data-square] { transition:background-color .12s ease; }
 @media (max-width: 1000px), (--phone-touch) {

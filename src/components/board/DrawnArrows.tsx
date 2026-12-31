@@ -1,6 +1,6 @@
-import { useEffect, useId, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { defaultArrowOptions, useChessboardContext } from "react-chessboard";
-import { arrowLine, arrowShape, arrowTrack, squareCenter, toPoints } from "../../lib/arrowGeometry";
+import { arrowLine, arrowShape, growingArrow, squareCenter } from "../../lib/arrowGeometry";
 import { playableArrows } from "../../lib/drawnLine";
 import { tr } from "../../i18n";
 
@@ -13,9 +13,11 @@ const WIDTH = 0.17;
 
 /** Moves a line needs before it can be replayed. */
 const REPLAY_FROM = 3;
-/** Time an arrow takes to be drawn again, and from one arrow to the next (ms). */
-const REPLAY_DRAW = 340;
-const REPLAY_STEP = 460;
+/** On a replay (ms): the board stays empty for a moment, then each arrow takes its time to be drawn, with a pause before the next. */
+const REPLAY_EMPTY = 250;
+const REPLAY_DRAW = 480;
+const REPLAY_STEP = 640;
+const easeInOut = (t: number) => t * t * (3 - 2 * t);
 
 type Drawn = { uci: string; color: string };
 
@@ -24,7 +26,7 @@ const byColor = <T extends Drawn>(arrows: T[]): [string, T[]][] => [...new Set(a
 
 /** The app's replay circle with one of our arrows in it. */
 const ReplayIcon = () => (
-  <svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true">
+  <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
     <path d="M5.2 6.6A9 9 0 1 1 3 12M4.6 2.4v4.8h4.8" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
     <path transform="translate(2.1 2.5) scale(.8)" d="M8.3 16.6 13.1 10.4 11.2 9 17 7.4 16.6 13.3 14.9 11.8 9.5 17.6Z" fill={PLAIN} stroke={PLAIN} strokeWidth=".7" strokeLinejoin="round" />
   </svg>
@@ -32,7 +34,7 @@ const ReplayIcon = () => (
 
 /**
  * The arrows drawn by the user, on every board. Each has the colour of the key held, if any: the app never picks one.
- * From three moves that can be played one after the other, a button under the board draws the line again from its first one, to find its order back, whatever the colours.
+ * From three moves that can be played one after the other, a button under the board clears them all and draws them again in the order of the user, whatever their colours.
  * An arrow never moves once drawn, whatever is drawn after it: those of one piece share the start of their path, like branches.
  * `canReplay` is false where something else takes the place of the button.
  */
@@ -42,26 +44,22 @@ export default function DrawnArrows({ fen, canReplay = true }: { fen: unknown; c
   const drawing = newArrowStartSquare && over && over !== newArrowStartSquare ? `${newArrowStartSquare}${over}` : null;
   const drawingColor = newArrowOverSquare?.color ?? PLAIN;
 
-  const shapes = useMemo(() => {
+  const { shapes, isLine } = useMemo(() => {
     const done: Drawn[] = internalArrows.map((arrow) => ({ uci: arrow.startSquare + arrow.endSquare, color: arrow.color })).filter(({ uci }) => uci !== drawing);
     const all = drawing ? [...done, { uci: drawing, color: drawingColor }] : done;
-    if (all.length === 0) return [];
-    const played = playableArrows(typeof fen === "string" ? fen : "", all.map(({ uci }) => uci));
-    return all.map(({ uci, color }, index) => {
-      const line = arrowLine(squareCenter(uci.slice(0, 2), boardOrientation), squareCenter(uci.slice(2, 4), boardOrientation), 0);
-      return { uci, points: arrowShape(line, WIDTH), track: arrowTrack(line, WIDTH), order: index < played ? index : -1, color };
-    });
+    return {
+      shapes: all.map(({ uci, color }) => {
+        const line = arrowLine(squareCenter(uci.slice(0, 2), boardOrientation), squareCenter(uci.slice(2, 4), boardOrientation), 0);
+        return { uci, line, points: arrowShape(line, WIDTH), color };
+      }),
+      isLine: done.length >= REPLAY_FROM && playableArrows(typeof fen === "string" ? fen : "", done.map(({ uci }) => uci)) >= REPLAY_FROM,
+    };
   }, [internalArrows, drawing, drawingColor, fen, boardOrientation]);
 
-  const line = useMemo(() => {
-    const moves = shapes.filter(({ uci, order }) => order >= 0 && uci !== drawing).sort((a, b) => a.order - b.order);
-    return canReplay && moves.length >= REPLAY_FROM ? moves : [];
-  }, [shapes, drawing, canReplay]);
-  const id = useId();
   const board = useRef<SVGSVGElement>(null);
   // A new object on each press, so that a press during the replay starts it again.
-  const [run, setRun] = useState<{ line: typeof line } | null>(null);
-  const replaying = run?.line === line;
+  const [run, setRun] = useState<{ shapes: typeof shapes } | null>(null);
+  const replaying = run?.shapes === shapes;
 
   // A press on the squares goes back to the arrows at once.
   useEffect(() => {
@@ -76,36 +74,38 @@ export default function DrawnArrows({ fen, canReplay = true }: { fen: unknown; c
     if (!replaying || !board.current) return;
     // Less motion: each arrow appears at once, in its turn.
     const still = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
-    const running = [...board.current.querySelectorAll<SVGPolylineElement>("mask polyline")].map((track) =>
-      track.animate?.([{ strokeDashoffset: 1 }, { strokeDashoffset: 0 }], { duration: still ? 1 : REPLAY_DRAW, delay: Number(track.dataset.order) * REPLAY_STEP, fill: "both", easing: "ease-out" }));
-    const end = window.setTimeout(() => setRun(null), line.length * REPLAY_STEP);
-    return () => { window.clearTimeout(end); running.forEach((animation) => animation?.cancel()); };
-  }, [run, replaying, line]);
+    const bodies = shapes.map(({ uci }) => board.current?.querySelector(`[data-arrow="${uci}"]`));
+    const start = performance.now();
+    let frame = 0;
+    const draw = (now: number) => {
+      const elapsed = now - start - REPLAY_EMPTY;
+      shapes.forEach(({ line }, order) => {
+        const progress = Math.min(1, Math.max(0, (elapsed - order * REPLAY_STEP) / REPLAY_DRAW));
+        bodies[order]?.setAttribute("points", growingArrow(line, WIDTH, still ? Math.ceil(progress) : easeInOut(progress)));
+      });
+      if (elapsed < (shapes.length - 1) * REPLAY_STEP + REPLAY_DRAW) frame = requestAnimationFrame(draw);
+      else setRun(null);
+    };
+    draw(start);
+    return () => {
+      cancelAnimationFrame(frame);
+      shapes.forEach(({ points }, order) => bodies[order]?.setAttribute("points", points));
+    };
+  }, [run, replaying, shapes]);
 
   if (shapes.length === 0) return null;
   return <>
     <svg ref={board} className={`best-moves-arrows drawn-arrows${replaying ? " is-replaying" : ""}`} viewBox="0 0 8 8" aria-hidden="true">
       {byColor(shapes).map(([color, arrows]) => (
         <g key={color} className="arrow-tint" style={{ fill: color, stroke: color }}>
-          {arrows.map(({ uci, points }) => <polygon key={uci} className="arrow-body" data-arrow={uci} points={points} />)}
-        </g>
-      ))}
-      {replaying && byColor(line).map(([color, arrows]) => (
-        <g key={`replay ${color}`} className="arrow-tint is-replayed" style={{ fill: color, stroke: color }}>
-          {arrows.map(({ uci, points, track, order }) => (
-            <g key={uci}>
-              <mask id={`${id}${uci}`} maskUnits="userSpaceOnUse" x="0" y="0" width="8" height="8">
-                <polyline data-order={order} points={toPoints(track)} pathLength={1} strokeDasharray="1 1.1" fill="none" stroke="#fff" strokeWidth={WIDTH * 3.8} />
-              </mask>
-              <polygon className="arrow-body" mask={`url(#${id}${uci})`} points={points} />
-            </g>
-          ))}
+          {arrows.map(({ uci, points }) => <polygon key={`${uci} ${boardOrientation}`} className="arrow-body" data-arrow={uci} points={points} />)}
         </g>
       ))}
     </svg>
-    {line.length > 0 && (
-      <button type="button" className="replay-arrows" aria-label={tr("board.replayArrows")} title={tr("board.replayArrows")} onClick={() => setRun({ line })}>
+    {canReplay && isLine && (
+      <button type="button" className="replay-arrows" title={tr("board.replayArrows")} onClick={() => setRun({ shapes })}>
         <ReplayIcon />
+        <span>{tr("board.replayArrows")}</span>
       </button>
     )}
   </>;
