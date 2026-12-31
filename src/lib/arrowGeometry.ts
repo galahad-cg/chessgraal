@@ -150,15 +150,6 @@ export const toPoints = (points: Point[]) => points.map(({ x, y }) => `${x.toFix
 /** The way a move goes, from the start of its arrow to its tip. */
 export const arrowTrack = (line: ReturnType<typeof arrowLine>, width: number): Point[] => [...arrowSpine(line, width), line.to];
 
-/** Whether `point` is within `reach` squares of the line of an arrow. */
-export const isNearTrack = (point: Point, track: Point[], reach: number): boolean => track.some((b, i) => {
-  if (i === 0) return false;
-  const a = track[i - 1];
-  const length2 = (b.x - a.x) ** 2 + (b.y - a.y) ** 2 || 1;
-  const on = between(a, b, Math.max(0, Math.min(1, ((point.x - a.x) * (b.x - a.x) + (point.y - a.y) * (b.y - a.y)) / length2)));
-  return Math.hypot(point.x - on.x, point.y - on.y) <= reach;
-});
-
 /** Outline of an arrow, as the points of one polygon: a line that widens towards a slightly notched head. */
 export function arrowShape(line: ReturnType<typeof arrowLine>, width: number): string {
   const { to, ux, uy } = line;

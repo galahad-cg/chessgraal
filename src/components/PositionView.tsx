@@ -576,7 +576,7 @@ export default function PositionView({ depth, playBoardSound }: PositionViewProp
           board={
             <>
               <Chessboard />
-              <DrawnArrows fen={boardOptions.position} />
+              <DrawnArrows fen={boardOptions.position} canReplay={!editing} />
               <SquareKeys options={boardOptions} />
               {listedArrows.length > 0 && <BestMovesArrows orientation={orientation} highlightedRank={candidates.hovered} color={ARROW_COLORS[rootSide]} arrows={listedArrows} />}
               {hoverArrow && <BestMovesArrows orientation={orientation} highlightedRank={hoverArrow.rank} color={ARROW_COLORS[rootSide]} arrows={[hoverArrow]} />}

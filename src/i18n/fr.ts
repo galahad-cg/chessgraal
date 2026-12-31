@@ -496,6 +496,7 @@ export const fr = {
   "rv.evalMasked": "Évaluation masquée",
   "rv.evalLabel": "Évaluation : {value}",
   "life.mateIn": "Mat en {n}",
+  "board.replayArrows": "Rejouer les flèches",
   "rv.boardPanel": "Plateau et navigation de la partie",
   "rv.checkmate": "Échec et mat",
   "rv.resignation": "Abandon",

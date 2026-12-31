@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { avoidOverlaps, labelShifts, spreadOffsets, arrowLine, arrowShape, arrowTrack, isNearTrack, squareCenter } from "./arrowGeometry";
+import { avoidOverlaps, labelShifts, spreadOffsets, arrowLine, arrowShape, arrowTrack, squareCenter } from "./arrowGeometry";
 
 describe("spreadOffsets", () => {
   it("écarte de part et d'autre deux flèches parties de la même case dans la même direction", () => {
@@ -84,11 +84,5 @@ describe("shape of an arrow", () => {
     const track = arrowTrack(line("e2e3"), 0.2);
     expect(track[0].y).toBeGreaterThan(track[track.length - 2].y);
     for (const uci of ["e2e3", "a1h8", "g1f3", "b1a3", "h5d1"]) expect(numbers(uci).every(Number.isFinite)).toBe(true);
-  });
-
-  it("is hovered along its line, bend included", () => {
-    const track = arrowTrack(line("g1f3"), 0.2);
-    expect(isNearTrack({ x: 6.5, y: 6.5 }, track, 0.2)).toBe(true);
-    expect(isNearTrack({ x: 5.5, y: 6.5 }, track, 0.2)).toBe(false);
   });
 });

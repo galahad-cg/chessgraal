@@ -774,6 +774,9 @@ span.theme-picture { flex:none; align-self:stretch; display:grid; place-items:ce
 /* Over the faded arrow (.13), .6 gives the .65 of an arrow at rest; the end is instant, a fade back would blink. */
 .drawn-arrows .arrow-tint.is-replayed { opacity:.6; }
 .drawn-arrows:not(.is-replaying) .arrow-tint { transition:none; }
+/* In the band under the board, left of the clock: same place on every screen, and nothing shifts when it appears. */
+.replay-arrows { position:absolute; z-index:6; top:calc(100% + 8px); right:72px; display:grid; place-items:center; width:44px; height:28px; min-height:0; padding:0; border:0; border-radius:var(--app-radius-md); background:transparent; color:var(--c-strong); cursor:pointer; }
+.replay-arrows:hover { background:color-mix(in srgb, var(--c-text) 10%, transparent); }
 .best-moves-arrows g { transition:opacity .15s ease; }
 .review-live-board [data-square] { transition:background-color .12s ease; }
 @media (max-width: 1000px), (--phone-touch) {

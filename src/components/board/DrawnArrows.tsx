@@ -1,7 +1,8 @@
 import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { defaultArrowOptions, useChessboardContext } from "react-chessboard";
-import { arrowLine, arrowShape, arrowTrack, isNearTrack, squareCenter, toPoints } from "../../lib/arrowGeometry";
+import { arrowLine, arrowShape, arrowTrack, squareCenter, toPoints } from "../../lib/arrowGeometry";
 import { drawnLineSides } from "../../lib/drawnLine";
+import { tr } from "../../i18n";
 
 /** The library still records the arrows drawn with a right click, `DrawnArrows` draws them: its own are transparent. */
 export const HIDDEN_LIBRARY_ARROWS = { ...defaultArrowOptions, opacity: 0, activeOpacity: 0 };
@@ -13,26 +14,31 @@ const WIDTH = 0.17;
 
 /** Moves a line needs before it can be replayed: with two, the colours already say which one comes first. */
 const REPLAY_FROM = 3;
-/** Rest of the mouse on an arrow that starts the replay (ms): crossing the board to draw the next arrow does not. */
-const HOVER_REST = 220;
 /** Time an arrow takes to be drawn again, and from one arrow to the next (ms). */
 const REPLAY_DRAW = 340;
 const REPLAY_STEP = 460;
-/** How close to the middle of an arrow the mouse counts as on it, in squares. */
-const HOVER_REACH = 0.2;
 
 type Drawn = { uci: string; color: string };
 
 /** The arrows of one colour are painted as one flat shape: where two share a path, the tint does not darken. */
 const byColor = <T extends Drawn>(arrows: T[]): [string, T[]][] => [...new Set(arrows.map(({ color }) => color))].map((color) => [color, arrows.filter((arrow) => arrow.color === color)]);
 
+/** The app's replay circle with one of our arrows in it. */
+const ReplayIcon = () => (
+  <svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true">
+    <path d="M5.2 6.6A9 9 0 1 1 3 12M4.6 2.4v4.8h4.8" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+    <path transform="translate(2.1 2.5) scale(.8)" d="M8.3 16.6 13.1 10.4 11.2 9 17 7.4 16.6 13.3 14.9 11.8 9.5 17.6Z" fill={PLAIN} stroke={PLAIN} strokeWidth=".7" strokeLinejoin="round" />
+  </svg>
+);
+
 /**
  * The arrows drawn by the user, on every board. Moves drawn one after the other as a playable line take one colour per side,
- * and resting the mouse on one of them draws the line again from its first move, to find its order back;
+ * and from three moves on a button under the board draws the line again from its first one, to find its order back;
  * an arrow drawn with a key keeps the colour of that key and stays out of the line.
  * An arrow never moves once drawn, whatever is drawn after it: those of one piece share the start of their path, like branches.
+ * `canReplay` is false where something else takes the place of the button.
  */
-export default function DrawnArrows({ fen }: { fen: unknown }) {
+export default function DrawnArrows({ fen, canReplay = true }: { fen: unknown; canReplay?: boolean }) {
   const { internalArrows, newArrowStartSquare, newArrowOverSquare, boardOrientation } = useChessboardContext();
   const over = newArrowOverSquare?.square;
   const drawing = newArrowStartSquare && over && over !== newArrowStartSquare ? `${newArrowStartSquare}${over}` : null;
@@ -51,44 +57,23 @@ export default function DrawnArrows({ fen }: { fen: unknown }) {
   }, [internalArrows, drawing, drawingColor, fen, boardOrientation]);
 
   const line = useMemo(() => {
-    const moves = drawing ? [] : shapes.filter(({ order }) => order >= 0).sort((a, b) => a.order - b.order);
-    return moves.length >= REPLAY_FROM ? moves : [];
-  }, [shapes, drawing]);
+    const moves = shapes.filter(({ uci, order }) => order >= 0 && uci !== drawing).sort((a, b) => a.order - b.order);
+    return canReplay && moves.length >= REPLAY_FROM ? moves : [];
+  }, [shapes, drawing, canReplay]);
   const id = useId();
   const board = useRef<SVGSVGElement>(null);
-  const [replayed, setReplayed] = useState<typeof line | null>(null);
-  const replaying = replayed === line && line.length > 0;
+  // A new object on each press, so that a press during the replay starts it again.
+  const [run, setRun] = useState<{ line: typeof line } | null>(null);
+  const replaying = run?.line === line;
 
-  // The arrows let every click through to the squares, so the mouse is read from the board around them.
+  // A press on the squares goes back to the arrows at once.
   useEffect(() => {
-    const svg = board.current;
-    const host = svg?.parentElement;
-    if (!svg || !host || line.length === 0) return;
-    let timer = 0;
-    // The mouse is still on the arrow it has just drawn: it has to leave it first.
-    let on = true;
-    const move = (event: PointerEvent) => {
-      if (event.pointerType !== "mouse") return;
-      const box = svg.getBoundingClientRect();
-      const point = { x: ((event.clientX - box.left) / box.width) * 8, y: ((event.clientY - box.top) / box.height) * 8 };
-      const near = event.buttons === 0 && line.some(({ track }) => isNearTrack(point, track, HOVER_REACH));
-      if (near === on) return;
-      on = near;
-      window.clearTimeout(timer);
-      if (near) timer = window.setTimeout(() => setReplayed(line), HOVER_REST);
-    };
-    const stop = () => { window.clearTimeout(timer); setReplayed(null); };
-    const leave = () => { on = false; window.clearTimeout(timer); };
-    host.addEventListener("pointermove", move);
+    const host = board.current?.parentElement;
+    if (!host || !replaying) return;
+    const stop = (event: PointerEvent) => { if (!(event.target as Element).closest(".replay-arrows")) setRun(null); };
     host.addEventListener("pointerdown", stop);
-    host.addEventListener("pointerleave", leave);
-    return () => {
-      window.clearTimeout(timer);
-      host.removeEventListener("pointermove", move);
-      host.removeEventListener("pointerdown", stop);
-      host.removeEventListener("pointerleave", leave);
-    };
-  }, [line]);
+    return () => host.removeEventListener("pointerdown", stop);
+  }, [replaying]);
 
   useEffect(() => {
     if (!replaying || !board.current) return;
@@ -96,12 +81,12 @@ export default function DrawnArrows({ fen }: { fen: unknown }) {
     const still = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
     const running = [...board.current.querySelectorAll<SVGPolylineElement>("mask polyline")].map((track) =>
       track.animate?.([{ strokeDashoffset: 1 }, { strokeDashoffset: 0 }], { duration: still ? 1 : REPLAY_DRAW, delay: Number(track.dataset.order) * REPLAY_STEP, fill: "both", easing: "ease-out" }));
-    const end = window.setTimeout(() => setReplayed(null), line.length * REPLAY_STEP);
+    const end = window.setTimeout(() => setRun(null), line.length * REPLAY_STEP);
     return () => { window.clearTimeout(end); running.forEach((animation) => animation?.cancel()); };
-  }, [replaying, line]);
+  }, [run, replaying, line]);
 
   if (shapes.length === 0) return null;
-  return (
+  return <>
     <svg ref={board} className={`best-moves-arrows drawn-arrows${replaying ? " is-replaying" : ""}`} viewBox="0 0 8 8" aria-hidden="true">
       {byColor(shapes).map(([color, arrows]) => (
         <g key={color} className="arrow-tint" style={{ fill: color, stroke: color }}>
@@ -121,5 +106,10 @@ export default function DrawnArrows({ fen }: { fen: unknown }) {
         </g>
       ))}
     </svg>
-  );
+    {line.length > 0 && (
+      <button type="button" className="replay-arrows" aria-label={tr("board.replayArrows")} title={tr("board.replayArrows")} onClick={() => setRun({ line })}>
+        <ReplayIcon />
+      </button>
+    )}
+  </>;
 }
