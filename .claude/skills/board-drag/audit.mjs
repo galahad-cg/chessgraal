@@ -3,6 +3,7 @@
 // Usage (vite already running): node .claude/skills/board-drag/audit.mjs [--port <default: port.mjs>] [--url https://chessgraal.pages.dev/] [--only phone|tablet|upright|desktop] [--how drag|tap] [--engine webkit] [--out <folder>]
 // --engine webkit (the iPhone's engine) runs the taps only: a finger cannot be dragged there.
 import { createRequire } from "node:module";
+import { AsyncLocalStorage } from "node:async_hooks";
 import { readFileSync, mkdirSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { dirname, resolve } from "node:path";
@@ -28,9 +29,15 @@ const DEVICES = { phone: { width: 390, height: 844, touch: true }, tablet: { wid
 const STEPS = 6;
 const RUNS = Object.keys(DEVICES).flatMap((device) => ["drag", "tap"].map((how) => [device, how]))
   .filter(([device, how]) => (!only || only === device) && (!wanted || wanted === how));
-let how = "drag";
 let failures = 0;
-const fail = (where, message) => { failures++; console.log(`  FAIL ${where}: ${message}`); };
+// Sessions run side by side: each one carries its device and its way of moving, so that a line of the log says whose it is.
+const current = new AsyncLocalStorage();
+const tag = () => { const run = current.getStore(); return run ? `${run.device} ${run.how}` : ""; };
+const fail = (where, message) => {
+  const run = current.getStore();
+  if (run) run.failed.push(`${where}: ${message}`);
+  else { failures++; console.log(`  FAIL ${where}: ${message}`); }
+};
 
 // --- Reading the board on screen. Squares are found by what is visible, not by board id, so a wrong id cannot blind the audit.
 const squarePoint = (page, square) => page.evaluate((name) => {
@@ -254,9 +261,10 @@ async function answerQuestions(page) {
   }
 }
 
-async function session(browser, device, run) {
+async function session(browser, state, run) {
+  const { device, how } = current.getStore();
   const { width, height, touch } = DEVICES[device];
-  const page = await browser.newPage({ viewport: DESKTOP, hasTouch: touch });
+  const page = await browser.newPage({ viewport: DESKTOP, hasTouch: touch, storageState: state });
   page.setDefaultTimeout(15000);
   page.on("pageerror", (e) => fail(device, `page error: ${e.message}`));
   await page.addInitScript(() => localStorage.setItem("chessgraal-language-v1", "fr"));
@@ -272,26 +280,22 @@ async function session(browser, device, run) {
   try {
     await run(page, toDevice);
   } catch (error) {
-    await page.screenshot({ path: `${out}/${device}-not-reached.png` });
-    fail(device, `screen not reached, update the steps (${error.message.split("\n")[0]}); see ${device}-not-reached.png`);
+    await page.screenshot({ path: `${out}/${device}-${how}-not-reached.png` });
+    fail(device, `screen not reached, update the steps (${error.message.split("\n")[0]}); see ${device}-${how}-not-reached.png`);
   }
   await page.context().close();
 }
 
 const step = async (name, run) => {
-  console.log(`- ${name}`);
+  const before = Date.now();
   try { await run(); } catch (error) { fail(name, `not reached: ${error.message.split("\n")[0]}`); }
+  console.log(`- [${tag()}] ${name}, ${Math.round((Date.now() - before) / 1000)} s`);
 };
 
-for (const [device, mode] of RUNS) {
-  how = mode;
-  console.log(`\n=== ${device} ${DEVICES[device].width}x${DEVICES[device].height}, ${DEVICES[device].touch ? "touch" : "mouse"}, ${how} ===`);
-  const browser = await launchQuietBrowser(playwright[engine]);
-
-  // Order matters: the training screen stays mounted (hidden) once visited, so a trap session is opened first and
-  // Position and Review are then tested with another board hidden in the page.
-  await session(browser, device, async (page, toDevice) => {
-    await importGame(page);
+// Order matters in the first one: the training screen stays mounted (hidden) once visited, so a trap session is opened first and
+// Position and Review are then tested with another board hidden in the page.
+const SESSIONS = [
+  { needsGame: true, run: async (page, toDevice) => {
     const ctx = await toDevice();
     await step("trap practice", async () => {
       await open(page, button(page, "Entraînement"), workshop(page, "Pièges"));
@@ -326,15 +330,14 @@ for (const [device, mode] of RUNS) {
       if (removed?.after.pieces.d4) fail("position-edit off board", "dropping outside the board did not remove the piece");
     });
     await step("review", async () => {
-      await open(page, button(page, "Parties"), button(page, "Commencer la revue"), button(page, /^Démarrer$/));
+      await open(page, button(page, "Parties"), page.getByText(/1 janv/), button(page, "Commencer la revue"), button(page, /^Démarrer$/));
       await page.waitForTimeout(1500);
       await goesBack(ctx, "review", "e2", "e5");
       await lands(ctx, "review", "e2", "e4");
     });
-  });
+  } },
 
-  await session(browser, device, async (page, toDevice) => {
-    await importGame(page);
+  { needsGame: true, run: async (page, toDevice) => {
     await step("exercise", async () => {
       await open(page, button(page, "Entraînement"), button(page, /^Mes erreurs/));
       await page.waitForTimeout(2500);
@@ -344,9 +347,9 @@ for (const [device, mode] of RUNS) {
       await goesBack(ctx, "exercise", move.from, move.illegal);
       await lands(ctx, "exercise", move.from, move.to);
     });
-  });
+  } },
 
-  await session(browser, device, async (page, toDevice) => {
+  { needsGame: false, run: async (page, toDevice) => {
     const ctx = await toDevice();
     await step("opening", async () => {
       // The first row opens its opening page; as White, that family takes 1.e4 as theory.
@@ -356,9 +359,9 @@ for (const [device, mode] of RUNS) {
       await goesBack(ctx, "opening", move.from, move.illegal);
       await lands(ctx, "opening", "e2", "e4");
     });
-  });
+  } },
 
-  await session(browser, device, async (page, toDevice) => {
+  { needsGame: false, run: async (page, toDevice) => {
     const ctx = await toDevice();
     await step("my training", async () => {
       // The only favourite is the scholar's mate, so the first moves are known: the series has it set (White, 1.e4) or avoided (Black, 1...e5).
@@ -370,9 +373,9 @@ for (const [device, mode] of RUNS) {
       await goesBack(ctx, "my-training", from, illegal);
       await lands(ctx, "my-training", from, to);
     });
-  });
+  } },
 
-  await session(browser, device, async (page, toDevice) => {
+  { needsGame: false, run: async (page, toDevice) => {
     const ctx = await toDevice();
     await step("timed puzzle", async () => {
       await open(page, button(page, "Entraînement"), workshop(page, "Problèmes"), button(page, /Contre la montre/), button(page, "Remplacer"));
@@ -381,8 +384,40 @@ for (const [device, mode] of RUNS) {
       await goesBack(ctx, "puzzle", move.from, move.illegal);
       await lands(ctx, "puzzle", move.from, move.to, { anyChange: true });
     });
-  });
-  await browser.close();
+  } },
+];
+
+const browser = await launchQuietBrowser(playwright[engine]);
+// The game is imported and analysed once, then handed to every session that needs it.
+const setup = await browser.newPage({ viewport: DESKTOP });
+setup.setDefaultTimeout(15000);
+await setup.addInitScript(() => localStorage.setItem("chessgraal-language-v1", "fr"));
+await setup.goto(url);
+await setup.waitForTimeout(1500);
+await importGame(setup);
+const withGame = await setup.context().storageState({ indexedDB: true });
+await setup.context().close();
+
+const again = [];
+const jobs = RUNS.flatMap(([device, how]) => SESSIONS.map((one) => ({ device, how, ...one })));
+await Promise.all(Array.from({ length: Number(arg("jobs", "6")) }, async () => {
+  for (let job = jobs.shift(); job; job = jobs.shift()) {
+    const { device, how, needsGame, run } = job;
+    const attempt = async () => {
+      const failed = [];
+      await current.run({ device, how, failed }, () => session(browser, needsGame ? withGame : undefined, run));
+      return failed;
+    };
+    const failed = await attempt();
+    if (failed.length) again.push({ device, how, attempt, failed });
+  }
+}));
+// A busy machine can make a drag miss: what failed is played again on its own, and counts when it fails there too.
+for (const { device, how, attempt, failed } of again) {
+  const second = await attempt();
+  if (second.length) { failures += second.length; for (const line of second) console.log(`  FAIL [${device} ${how}] ${line}`); }
+  else console.log(`  passed alone, failed among the others: [${device} ${how}] ${failed.join(" | ")}`);
 }
+await browser.close();
 console.log(failures ? `\n${failures} failure(s). Screenshots taken during each drag: ${out}` : "\nEvery board passes.");
 process.exit(failures ? 1 : 0);

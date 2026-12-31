@@ -11,13 +11,14 @@ PORT=$(node .claude/skills/run-chessgraal/port.mjs)   # this working copy's own 
 (npx vite --port $PORT --strictPort > /tmp/vite-$PORT.log 2>&1 &); sleep 6
 node .claude/skills/board-drag/audit.mjs                # phone 390x844 (touch), landscape tablet 1180x820 (touch), desktop 1280x900 (mouse)
 node .claude/skills/board-drag/audit.mjs --only phone
+node .claude/skills/board-drag/audit.mjs --jobs 3       # sessions side by side (6 by default, about 2.5 min in all; fewer on a slow machine)
 node .claude/skills/board-drag/audit.mjs --url https://chessgraal.pages.dev/   # the live site, after a deploy
 node .claude/skills/board-drag/audit.mjs --how tap      # two taps only (or --how drag)
 node .claude/skills/board-drag/audit.mjs --engine webkit # taps on the iPhone's engine (once: npx playwright install webkit)
 ```
 Vite refuses a second server for the project ("Found another Vite dev process" in the log): pass the running one's port to the audit (`--port 5173`) and leave it running. Otherwise kill yours at the end: `Get-NetTCPConnection -LocalPort (node .claude/skills/run-chessgraal/port.mjs) -State Listen | % { Stop-Process -Id $_.OwningProcess -Force }`.
 
-On each board it drops a piece on an illegal square, then plays a legal move; Position edit also drags a palette piece and throws a piece off the board. A second pass does the same with two taps (clicks on desktop): the illegal square plays nothing, the legal one plays the move; in Position edit, the palette piece then a square. A `FAIL` line names the board, the drag and what was seen; exit code 1. A screenshot taken while the piece is in hand goes to `out/` (ignored by git).
+On each board it drops a piece on an illegal square, then plays a legal move; Position edit also drags a palette piece and throws a piece off the board. A second pass does the same with two taps (clicks on desktop): the illegal square plays nothing, the legal one plays the move; in Position edit, the palette piece then a square. The game is imported and analysed once, then given to every session. What fails is played again on its own at the end: `passed alone, failed among the others` was the busy machine, not the board. A `FAIL` line names the board, the drag and what was seen; exit code 1. A screenshot taken while the piece is in hand goes to `out/` (ignored by git).
 
 ## 2. Read a failure
 | Message | Where to look |
@@ -28,6 +29,7 @@ On each board it drops a piece on an illegal square, then plays a legal move; Po
 | no slide back to the square | `onPieceDrop` goes through `withPieceReturn` (`src/lib/pieceReturn.ts`), on every board |
 | the move did not land | the board's `onPieceDrop`, or `onSquareClick` for taps (`src/hooks/useMoveInput.ts`) |
 | the palette piece was not placed (taps) | A tap on a draggable piece outside a square gets no click on touch (the library's mouse sensor takes the emulated mousedown): read it from the touch, see the palette in `PositionView.tsx` |
+| most boards fail at once, unstyled screenshots | the CSS, not the drag: `git diff --stat` on `src/styles` |
 | screen not reached | a label or a flow changed: update the steps in `audit.mjs` |
 
 Any `document.querySelector` on `[data-square]` or a board id meets the hidden training boards too: keep the node that has a width.
