@@ -771,6 +771,9 @@ span.theme-picture { flex:none; align-self:stretch; display:grid; place-items:ce
 .drawn-arrows .arrow-tint { opacity:.65; }
 /* A line drawn again from its first move: the arrows step back, each one comes back in its turn. */
 .drawn-arrows.is-replaying .arrow-tint:not(.is-replayed) { opacity:.13; }
+/* Over the faded arrow (.13), .6 gives the .65 of an arrow at rest; the end is instant, a fade back would blink. */
+.drawn-arrows .arrow-tint.is-replayed { opacity:.6; }
+.drawn-arrows:not(.is-replaying) .arrow-tint { transition:none; }
 .best-moves-arrows g { transition:opacity .15s ease; }
 .review-live-board [data-square] { transition:background-color .12s ease; }
 @media (max-width: 1000px), (--phone-touch) {
