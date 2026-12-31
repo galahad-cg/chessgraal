@@ -119,9 +119,8 @@ export const DRAWINGS: Record<DrawingId, ReactNode> = {
     </g>)}
   </>,
   smothered: <>
-    <path className="is-deep" d="M0 8H34V29H0ZM17 29H51V50H17ZM85 29H100V50H85ZM68 50H100V71H68ZM0 71H17V92H0ZM51 71H85V92H51Z" /><path className="is-accent" d="M34 8H68V29H34ZM51 29H85V50H51ZM0 50H34V71H0ZM17 71H51V92H17Z" />
-    <path className="is-page" d="M68 8H100V29H68ZM0 29H17V50H0ZM34 50H68V71H34ZM85 71H100V92H85Z" />
-    <path className="is-shade" d="M0 22H100V29H0ZM0 43H100V50H0ZM0 64H100V71H0ZM0 85H100V92H0Z" /><path className="is-glint" d="M5 14H18M39 14H54M73 14H84M22 35H35M56 35H71M5 56H18M39 56H54M73 56H84M22 77H37M56 77H69" />
+    <path className="is-deep" d="M0 8H42V36H0ZM68 36H100V64H68ZM42 64H100V92H42Z" /><path className="is-accent" d="M42 8H100V36H42ZM0 36H21V64H0ZM21 36H68V64H21ZM0 64H42V92H0Z" />
+    <path className="is-shade" d="M0 28H100V36H0ZM0 56H100V64H0ZM0 84H100V92H0Z" /><path className="is-glint" d="M50 16H72M8 72H24" />
   </>,
   fork: <g transform="translate(-1 6) rotate(32 50 50) translate(7.5 7) scale(.85)">
     <path className="is-accent" d="M44 60H56L59 100A9 9 0 0 1 41 100Z" /><path className="is-shade" d="M51 60H56L59 100A9 9 0 0 1 50 109Z" /><path className="is-nail" d="M50 78h.01M50 95h.01" />
@@ -139,10 +138,9 @@ export const DRAWINGS: Record<DrawingId, ReactNode> = {
   discovered: <>
     <Piece kind="R" tone="page" y={62} size={2.3} />
     {[undefined, "matrix(-1 0 0 1 100 0)"].map((side) => <g key={side ?? "left"} transform={side}>
-      <path className="is-deep" d="M0 14H40C38 38 24 52 9 58L15 96H0Z" /><path className="is-shade" d="M31 14H40C38 38 24 52 9 58C22 46 29 32 31 14ZM8 60L15 96H9Z" />
-      <path className="is-glint" d="M8 28C8 36 6 42 4 47M20 28C19 35 16 41 13 45" /><path className="is-accent" d="M-3 52L12 50L14 61L-3 62Z" />
+      <path className="is-deep" d="M0 14H36C35 44 26 70 12 96H0Z" /><path className="is-shade" d="M26 14H36C35 44 26 70 12 96H4C18 70 26 44 26 14Z" />
     </g>)}
-    <path className="is-accent" d="M-5 2H105V15Q94 27 83 15Q72 27 61 15Q50 27 39 15Q28 27 17 15Q6 27 -5 15Z" /><path className="is-glint" d="M1 8H30" />
+    <path className="is-accent" d="M-5 2H105V20H-5Z" /><path className="is-glint" d="M1 8H30" />
   </>,
   // The sign of double check in chess notation, of the family of the one of mate.
   "double-check": <Sign d="M26 40V86M3 63H49M70 8V54M47 31H93" />,
@@ -158,13 +156,13 @@ export const DRAWINGS: Record<DrawingId, ReactNode> = {
     </g>)}
     <path className="is-deep" d="M30 14H70V24Q70 34 60 34H40Q30 34 30 24Z" /><path className="is-shade" d="M58 14H70V24Q70 34 60 34H54Q58 29 58 14Z" /><path className="is-glint" d="M36 20H47" />
   </>,
-  // The box of the traps, fallen: the piece shows between its planks, the stick lies in front.
-  trapped: <g transform="translate(6 9) scale(.88)">
-    <path className="is-page" d="M6 14H94V86H6Z" /><path className="is-shade" d="M6 14H94V86H6Z" />
-    <Piece kind="N" tone="deep" y={48.5} size={2.3} />
-    <path className="is-accent" d="M0 6H100V22H0ZM0 74H100V91H0Z" /><path className="is-shade" d="M0 15H100V22H0ZM0 83H100V91H0Z" /><path className="is-glint" d="M22 11H46" />
-    <path className="is-deep" d="M-3 3H11V94H-3ZM89 3H103V94H89Z" /><path className="is-nail" d="M4 13h.01M4 83h.01M96 13h.01M96 83h.01" />
-    <path className="is-fine" d="M-12 95H112" /><Bar d="M22 95L72 88" tone="deep" width={6} />
+  // The box of the traps, fallen flat: its white edge on top, its battens, the piece seen between its planks, the stick and its cord lying in front.
+  trapped: <g transform="translate(9 6) scale(.86)">
+    <path className="is-deep" d="M4 16H96V88H4Z" /><path className="is-shade" d="M4 16H96V88H4Z" />
+    <Piece kind="N" tone="page" y={52.5} size={2.15} />
+    <path className="is-page" d="M0 0H100V11H0Z" /><path className="is-accent" d="M0 11H100V22H0ZM0 81H100V94H0Z" /><path className="is-shade" d="M0 18H100V22H0ZM0 89H100V94H0Z" />
+    <path className="is-deep" d="M-3 -3H11V97H-3ZM89 -3H103V97H89Z" /><path className="is-nail" d="M4 8h.01M4 86h.01M96 8h.01M96 86h.01" />
+    <Bar d="M34 102C16 110 0 98 -16 107" tone="accent" width={3} /><Bar d="M32 103L82 95" tone="deep" width={7} /><Bar d="M38 98L39.5 106" tone="accent" width={4} />
   </g>,
   // More weight than the plank can bear.
   overload: <g transform="translate(3 7) scale(.94)">
