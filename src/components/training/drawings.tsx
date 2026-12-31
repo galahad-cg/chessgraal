@@ -53,8 +53,9 @@ const SWORD = <>
   <path className="is-deep" d="M44 72H56V94H44Z" /><path className="is-accent" d="M24 62H76V73H24ZM42 98A8 8 0 1 0 58 98A8 8 0 1 0 42 98Z" /><path className="is-glint" d="M29 66H44" />
 </>;
 
-/** The question mark on the shadow of a cup or of a medal still to win, on the grid of the cups. */
-export const MYSTERY = "M34.4 33.4C34.4 26 45.6 26 45.6 33C45.6 37.4 40 37.4 40 42.2M40 47.6V47.7";
+const QUESTION = "M-5.6 -3.6C-5.6 -11 5.6 -11 5.6 -4C5.6 .4 0 .4 0 5.2M0 10.6V10.7";
+/** The question mark struck on a cup or a medal still to win, around the origin: its shade, then the mark. */
+export const MYSTERY = <g className="mystery-mark"><path d={QUESTION} transform="translate(0 1.3)" /><path d={QUESTION} /></g>;
 
 /** Drawing of each workshop that has a medal. */
 export const WORKSHOP_SYMBOL: Record<MasteryKind, DrawingId> = { traps: "trap", openings: "opening", endgames: "endgame" };

@@ -104,6 +104,6 @@ export default function Medal({ symbol, medal }: { symbol?: DrawingId; medal: Me
     </>}
     {coin.front}
     {medal ? symbol && <g className="drawing" transform="translate(13.5 13.5) scale(.21)">{DRAWINGS[symbol]}</g>
-      : <g className="medal-mystery" transform="translate(-9.6 -7.1) scale(.84)"><path d={MYSTERY} transform="translate(0 1.3)" /><path d={MYSTERY} /></g>}
+      : <g transform="translate(24 24) scale(.84)">{MYSTERY}</g>}
   </svg>;
 }

@@ -156,19 +156,19 @@ function Candies({ monday }: { monday: Date }) {
 /** All that is above the front lip of the bowl, which hides the bottom of the sweets. */
 const ABOVE_LIP = "M-20 -120H100V21.6H60A20 3.2 0 0 1 20 21.6H-20Z";
 
-/** A week's cup: in its material once won, its bare shadow before. `engraved` adds what is unreadable on a small one: a question mark on the shadow, the piece, or the sweets in the plastic bowl, in the colours of the week of `monday` (this week by default). Decorative: the text next to it says the same. */
+/** A week's cup: in its material once won; before, its shape in a dull metal, without its ornaments. `engraved` adds what is unreadable on a small one: a question mark on the cup still to win, the piece, or the sweets in the plastic bowl, in the colours of the week of `monday` (this week by default). Decorative: the text next to it says the same. */
 export default function WeekCup({ cup, won, engraved = false, monday }: { cup: MedalId; won: boolean; engraved?: boolean; monday?: Date }) {
   const clip = useId();
   const { light, piece, body, drop, handles, front } = CUPS[cup];
   return <svg className="week-cup" data-metal={won ? cup : "none"} data-engraved={engraved || undefined} viewBox="0 0 80 82" fill="none" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-    <g transform={drop ? `translate(0 ${drop})` : undefined}>{won ? <>
+    <g transform={drop ? `translate(0 ${drop})` : undefined}>
       <clipPath id={clip}><path d={body} /></clipPath>
       {handles && <><path className="cup-handle-line" d={handles.d} strokeWidth={handles.width + 3} /><path className="cup-handle" d={handles.d} strokeWidth={handles.width} /><path className="cup-handle-light" d={handles.d} /></>}
       <path className="metal-base" d={body} />
       <g clipPath={`url(#${clip})`}>
-        {light}
+        {won ? light : BRONZE}
       </g>
-      {front}
+      {won && front}
       <path className="metal-line" d={body} />
       <ellipse className="metal-light metal-line" cx="40" cy="21" rx="24" ry="5" />
       <clipPath id={`${clip}-inside`}><ellipse {...OPENING} /></clipPath>
@@ -177,16 +177,13 @@ export default function WeekCup({ cup, won, engraved = false, monday }: { cup: M
         <ellipse className="cup-hollow" cx="40" cy="23.6" rx="19.6" ry="4.1" />
         <ellipse className="cup-depth" cx="40" cy="25.2" rx="17" ry="3.7" />
       </g>
-      {engraved && cup === "plastic" && <>
+      {engraved && won && cup === "plastic" && <>
         <clipPath id={`${clip}-lip`}><path d={ABOVE_LIP} /></clipPath>
         <g clipPath={`url(#${clip}-lip)`}><Candies monday={monday ?? weekDays([])[0].date} /></g>
       </>}
       {/* The board's proportions; the pawn, shorter, is raised to the middle of the bowl. */}
-      {engraved && piece && <path className="metal-dark" d={PIECE_OUTLINES[piece]} transform={`translate(30.4 ${piece === "P" ? 29.8 : 30.85}) scale(.6) ${pieceTransform(piece)}`} />}
-    </> : <><g className="cup-shadow">
-      {handles && <path className="cup-shadow-handle" d={handles.d} strokeWidth={handles.width + 3} />}
-      <path d={body} />
-      <ellipse cx="40" cy="21" rx="24" ry="5" />
-    </g>{engraved && <path className="cup-mystery" d={MYSTERY} />}</>}</g>
+      {engraved && won && piece && <path className="metal-dark" d={PIECE_OUTLINES[piece]} transform={`translate(30.4 ${piece === "P" ? 29.8 : 30.85}) scale(.6) ${pieceTransform(piece)}`} />}
+      {engraved && !won && <g transform="translate(40 38.8) scale(.84)">{MYSTERY}</g>}
+    </g>
   </svg>;
 }
