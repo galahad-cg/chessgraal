@@ -103,13 +103,14 @@ export const DRAWINGS: Record<DrawingId, ReactNode> = {
     <path className="is-deep is-flat" d="M50 56V29A27 27 0 0 1 69.1 75.1Z" /><path className="is-fine" d="M50 80V83M23 56H26M74 56H77" />
     <path className="is-bar" d="M50 56L66 34" /><path className="is-ink" d="M46 56A4 4 0 1 0 54 56A4 4 0 1 0 46 56Z" /><path className="is-glint" d="M14.5 48A36.5 36.5 0 0 1 28 27" />
   </>,
-  // A wooden box seen in volume, tipped up on its forked stick with its dark mouth open: its corner sits in the fork and hides the near branch; `trapped` shows the same one closed.
+  // A wooden box seen in volume, tipped up on its forked stick with its dark mouth open: its corner sits in the fork, one branch inside the box (under its shadow), the other outside; `trapped` shows the same one closed.
   trap: <g transform="translate(12 5) scale(.92)">
     <path className="is-fine" d="M-10 94H100" />
-    <path className="is-deep" d="M2 88L34 43.3L81.5 31L49.5 75.7Z" /><path className="is-shade" d="M2 88L34 43.3L81.5 31L49.5 75.7Z" /><path className="is-shade" d="M34 43.3L81.5 31L69 48.5L27 59.5L2 88Z" />
+    <path className="is-deep" d="M2 88L34 43.3L81.5 31L49.5 75.7Z" /><path className="is-shade" d="M2 88L34 43.3L81.5 31L49.5 75.7Z" />
+    <Bar d="M72 71C76 86 82 91 97 89" tone="accent" width={3} /><Bar d="M72 92L70 62M54 36L70 62L90 27" tone="deep" width={7} /><Bar d="M66 71H76" tone="accent" width={4} />
+    <path className="is-shade" d="M34 43.3L81.5 31L69 48.5L27 59.5L2 88Z" />
     <path className="is-page" d="M34 43.3L81.5 31L66.1 16.2L24.3 27ZM24.3 27L66.1 16.2L50.8 1.4L14.7 10.8Z" /><path className="is-accent" d="M2 88L34 43.3L24.3 27L-4.6 67.4ZM-4.6 67.4L24.3 27L14.7 10.8L-11.2 46.8Z" /><path className="is-shade" d="M2 88L34 43.3L31.3 38.8L0.2 82.2Z" />
     <path className="is-deep" d="M2 88L6.2 82.2L-7.8 42.2L-11.2 46.8ZM29.9 49.1L34 43.3L14.7 10.8L11.3 15.4Z" />
-    <Bar d="M76 72C80 86 86 91 100 89" tone="accent" width={3} /><Bar d="M75 92C77 78 70 66 73 54C75 45 84 42 88 27" tone="deep" width={7} /><Bar d="M69.5 71H78.5" tone="accent" width={4} />
   </g>,
   // Scales that tip: the advantage slips to the other side.
   advantage: <>
