@@ -355,7 +355,7 @@ body.arrow-dragging [data-piece][style*="grabbing"] { opacity: 0 !important; }
 /* Goal of the day reached: the line stands out, today takes its seal. */
 .training-streak[data-reached] .training-streak-line { color:var(--c-strong); font-weight:700; }
 .training-streak-days li.is-reached[aria-current]:has(.done-seal) { background:none; outline:none; }
-.training-streak-days .done-seal { position:absolute; inset:-8px; width:calc(100% + 16px); height:calc(100% + 16px); filter:drop-shadow(0 3px 4px rgb(0 0 0 / .3)); }
+.training-streak-days .done-seal { position:absolute; inset:calc(var(--disc) * -.11); width:calc(var(--disc) * 1.22); height:calc(var(--disc) * 1.22); filter:drop-shadow(0 3px 4px rgb(0 0 0 / .3)); }
 /* Materials of the weekly cups and of the medals, one scale from plastic to diamond: the same in every theme, the outline follows the text. */
 .week-cup { display:block; flex:none; width:var(--cup, 34px); height:auto; aspect-ratio:80 / 82; overflow:visible; }
 [data-metal="plastic"] { --metal-light:#fffaf0; --metal-base:#f2e9d9; --metal-shade:#bda98a; --metal-line:#463a2f; }
