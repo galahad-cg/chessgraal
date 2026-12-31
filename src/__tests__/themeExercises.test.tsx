@@ -31,4 +31,25 @@ it("sorts the exercises without a tactic by phase, each with its icon, and start
     fireEvent.click(screen.getByRole("button", { name: /Séance/ }));
   }
   expect(onStart.mock.calls).toEqual([[[opening], "Ouverture", undefined], [[middlegame], "Milieu de partie", undefined], [[endgame], "Finale", "endgame"]]);
+  // The open theme is remembered for the session: closed again for the next test.
+  fireEvent.click(screen.getByText("Finale"));
+});
+
+it("folds the whole list back, even with a theme open further down", () => {
+  // Three phases and three tactics: enough themes for the list to be cut.
+  const mate = { ...quiet(opening.move!.fenBefore, 5, "g1f3", "Nf3") };
+  mate.move = { ...mate.move!, evalBeforeMate: 1 };
+  const hanging = quiet("4k3/8/8/3q4/8/2N5/8/4K3 w - - 0 30", 59, "c3d5", "Nxd5");
+  const fork = quiet("r3k3/8/8/3N4/8/8/8/4K3 w - - 0 30", 61, "d5c7", "Nc7+");
+  const { container } = render(<ThemeExercises items={[mate, hanging, fork, opening, middlegame, endgame]} medals={{}} busy={false} onStart={() => undefined} onOpen={() => undefined} />);
+  const titles = () => container.querySelectorAll(".theme-group").length;
+  expect(titles()).toBe(3);
+  fireEvent.click(screen.getByRole("button", { name: /Tous les thèmes/ }));
+  expect(titles()).toBeGreaterThan(4);
+  fireEvent.click(screen.getByText("Finale"));
+  const fold = screen.getByRole("button", { name: "Réduire la liste" });
+  expect(fold.getAttribute("aria-expanded")).toBe("true");
+  fireEvent.click(fold);
+  expect(titles()).toBe(3);
+  expect(screen.getByRole("button", { name: /Tous les thèmes/ })).toBeTruthy();
 });

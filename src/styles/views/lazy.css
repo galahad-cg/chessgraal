@@ -425,10 +425,10 @@ body.arrow-dragging [data-piece][style*="grabbing"] { opacity: 0 !important; }
 span.theme-picture { flex:none; align-self:stretch; display:grid; place-items:center; width:84px; min-height:84px; background:radial-gradient(90% 90% at 50% 30%, color-mix(in srgb, var(--c-acc) 38%, var(--c-surf3)), var(--c-surf3) 60%, var(--c-surf) 100%); }
 .theme-picture svg { width:58px; height:58px; overflow:visible; filter:drop-shadow(0 3px 3px rgb(0 0 0 / .35)); }
 .theme-picture .medal { width:64px; height:64px; }
-:is(.theme-group-head, .dx-weakness > header, .opening-row) .theme-picture { align-self:center; width:52px; min-height:52px; border-radius:10px; }
-:is(.theme-group-head, .dx-weakness > header, .opening-row) .theme-picture svg { width:44px; height:44px; }
-/* The wings of the last medals reach past the coin, upwards most of all: smaller and lower, they stay in the tile. */
-:is(.theme-group-head, .dx-weakness > header, .opening-row) .theme-picture .medal { width:41px; height:41px; translate:0 2px; }
+:is(.dx-weakness > header, .opening-row) .theme-picture { align-self:center; width:52px; min-height:52px; border-radius:10px; }
+:is(.dx-weakness > header, .opening-row) .theme-picture svg { width:44px; height:44px; }
+/* Theme of the player's own mistakes: the same picture as a theme of the puzzles, over the whole height of its row. */
+.theme-group-head.has-chevron:has(> .theme-picture) { gap:12px; padding:0 12px 0 0; overflow:hidden; }
 /* Top of the traps, openings and endgames workshops: the medal, what is learned, the metal in words. */
 .mastery-heading { display:flex; align-items:center; gap:12px; overflow:hidden; padding:0 12px 0 0; border:1px solid var(--app-border); border-radius:var(--app-radius-md); background:var(--app-surface-2); }
 .mastery-heading p { flex:1; min-width:0; margin:0; padding:12px 0; }
@@ -1088,10 +1088,10 @@ span.theme-picture { flex:none; align-self:stretch; display:grid; place-items:ce
 .theme-group-titles { display:grid; gap:2px; min-width:0; }
 .theme-group-titles strong { color:var(--c-text); font-size: var(--fs-m); }
 .theme-group-head .theme-group-titles { color:inherit; font-size:inherit; }
-/* Theme list: the chevron comes first like on the endgame families and the linked traps, the count stays on the right. */
+/* Theme list: the picture holds the left edge, the count and the chevron stay on the right. */
 .theme-group-head.has-chevron { align-items:center; gap:8px; }
 .theme-group-head.has-chevron > svg:not(.medal) { flex:none; color:var(--c-mut); }
-.theme-group-head.has-chevron > span:last-child { flex:none; margin-left:auto; }
+.theme-group-head.has-chevron > .theme-group-count { flex:none; margin-left:auto; }
 .theme-group-row > :is(.primary-button, .secondary-button) { flex:none; padding:6px 10px; font-size: var(--fs-s); }
 .theme-exercises > section > :is(.primary-button, .secondary-button) { justify-self:end; margin-top:2px; padding:8px 12px; font-size: var(--fs-s); }
 .calc-stage-slot { width:100%; height:100%; }
@@ -1129,6 +1129,7 @@ span.theme-picture { flex:none; align-self:stretch; display:grid; place-items:ce
 .training-progress-panel > .training-progress-card { margin:14px 0; padding:14px; }
 .training-progress-panel > .training-progress-card:first-child { margin-top:0; }
 .training-progress-panel .accuracy-trend > :first-child { margin-top:0; }
+.training-progress-panel > * + .theme-exercises { margin-top:18px; }
 .training-progress-panel > .theme-exercises + * { margin-top:26px; }
 .training-progress-panel .accuracy-trend > :last-child { margin-bottom:0; }
 /* Same card as the other sections (Progress, Weak point…), but a tightened padding like the neighbouring .opening-row bubbles (“Piece en prise”…), rather than the generous padding designed for a two-column layout. */
@@ -2714,9 +2715,19 @@ button.step-button:not(#_):disabled { opacity: .35; cursor: not-allowed; }
 }
 /* Board without hairline or shadow: the panel carrying it (overflow) cut them off sharply on the left and right and left only a line at the top and bottom. */
 .review-live-board { box-shadow: none; }
-/* Tabs: 14 px, 12 px where five names would not fit. */
+/* Tabs: 14 px, 12 px where five names would not fit (a narrow phone, or the panel of a phone held flat). */
 .inspector-tabs button { font-size: var(--fs-m); }
 @media (max-width: 374px) { .inspector-tabs button { font-size: var(--fs-s); } }
+.inspector-tabs { container-type: inline-size; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; }
+.inspector-tabs::-webkit-scrollbar { display: none; }
+.inspector-tabs button:focus-visible { outline-offset: -3px; } /* The row clips what sticks out of it. */
+/* Narrower still, a name keeps its width and the row slides under the finger: never one name over the next. */
+@container (max-width: 345px) {
+  .inspector-tabs button:nth-last-child(n + 5), .inspector-tabs button:nth-last-child(n + 5) ~ button { flex-shrink: 0; padding-inline: 4px; font-size: 12px; letter-spacing: -.01em; }
+}
+@container (max-width: 295px) {
+  .inspector-tabs button:nth-last-child(n + 5), .inspector-tabs button:nth-last-child(n + 5) ~ button { padding-inline: 7px; }
+}
 .training-inspector-content .inspector-muted, .training-inspector-content .review-eyebrow + p { font-size: var(--fs-sm); }
 .training-inspector-content .review-eyebrow { font-size: var(--fs-s); letter-spacing: .08em; }
 /* Inspector section titles: same serif as the card titles, more legible than the 14 px bold. */

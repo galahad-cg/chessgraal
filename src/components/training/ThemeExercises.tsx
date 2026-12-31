@@ -1,6 +1,6 @@
 import { Fragment, useEffect, useMemo, useRef, useState } from "react";
 import { useSessionState } from "../../hooks/useSessionState";
-import { ChevronDown, ChevronRight, Play } from "lucide-react";
+import { ChevronDown, ChevronRight, ChevronUp, Play } from "lucide-react";
 import QueueRowOpen from "./QueueRowOpen";
 import { ThemePicture } from "./ThemePicture";
 import { TACTIC_THEMES, exerciseThemes, puzzleIdea, type TacticThemeId } from "../../lib/tacticThemes";
@@ -70,7 +70,16 @@ export default function ThemeExercises({ items, medals, busy, onStart, onOpen, i
   ];
   /** A theme left open further down the list keeps it unrolled. */
   const [all, setAll] = useState(false);
-  const unrolled = all || groups.length <= FIRST_THEMES + 1 || groups.findIndex((group) => group.id === open) >= FIRST_THEMES;
+  const foldable = groups.length > FIRST_THEMES + 1;
+  const unrolled = all || !foldable || groups.findIndex((group) => group.id === open) >= FIRST_THEMES;
+  const foldButton = useRef<HTMLButtonElement>(null);
+  function fold() {
+    // A theme open among those put away closes with them, otherwise it would keep the list unrolled.
+    if (groups.findIndex((group) => group.id === open) >= FIRST_THEMES) setOpen(null);
+    setAll(false);
+    // The list shortens above the button: the page follows it.
+    window.requestAnimationFrame(() => foldButton.current?.scrollIntoView?.({ block: "nearest" }));
+  }
   const firstPhase = groups.find((group) => isPhase(group.id))?.id;
 
   return (
@@ -91,10 +100,10 @@ export default function ThemeExercises({ items, medals, busy, onStart, onOpen, i
           {id === firstPhase && <h4 className="theme-exercises-part">{t("thx.noTactic")}</h4>}
           <section className={`theme-group${expanded ? " is-open" : ""}`}>
             <button type="button" ref={expanded ? openHead : undefined} className="theme-group-head has-chevron" aria-expanded={expanded} onClick={() => { setAll(unrolled); setOpen(expanded ? null : id); setLimit(PAGE); }}>
-              {expanded ? <ChevronDown size={16} aria-hidden="true" /> : <ChevronRight size={16} aria-hidden="true" />}
               <ThemePicture id={id} medal={theme ? medal : undefined} />
               <span className="theme-group-titles"><strong>{label}</strong>{medal && <span>{medalName(medal)}</span>}</span>
-              <span>{t("thx.count", { count: entries.length })}</span>
+              <span className="theme-group-count">{t("thx.count", { count: entries.length })}</span>
+              {expanded ? <ChevronDown size={16} aria-hidden="true" /> : <ChevronRight size={16} aria-hidden="true" />}
             </button>
             {expanded && (
               <div className="theme-group-body">
@@ -124,7 +133,10 @@ export default function ThemeExercises({ items, medals, busy, onStart, onOpen, i
           </Fragment>
         );
       })}
-      {!unrolled && <button type="button" className="ghost-button theme-exercises-all" onClick={() => setAll(true)}><ChevronDown size={16} aria-hidden="true" />{t("thx.all", { count: groups.length })}</button>}
+      {foldable && <button type="button" ref={foldButton} className="ghost-button theme-exercises-all" aria-expanded={unrolled} onClick={() => (unrolled ? fold() : setAll(true))}>
+        {unrolled ? <ChevronUp size={16} aria-hidden="true" /> : <ChevronDown size={16} aria-hidden="true" />}
+        {unrolled ? t("thx.fold") : t("thx.all", { count: groups.length })}
+      </button>}
     </div>
   );
 }
