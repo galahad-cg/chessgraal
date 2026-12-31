@@ -454,6 +454,7 @@ export const fr = {
   "thx.also": " · aussi : {themes}",
   "thx.play": "Jouer",
   "thx.all": "Tous les thèmes · {count}",
+  "thx.fold": "Réduire la liste",
   "thx.more": "Plus · {count}",
   "cls.brilliant": "Brillant",
   "cls.great": "Excellent",

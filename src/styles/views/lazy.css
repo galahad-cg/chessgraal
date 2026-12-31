@@ -295,7 +295,7 @@ body.arrow-dragging [data-piece][style*="grabbing"] { opacity: 0 !important; }
 .theme-group-head { display:flex; width:100%; align-items:baseline; justify-content:space-between; gap:12px; padding:10px 12px; background:none; border:0; color:var(--app-text); font:inherit; text-align:left; cursor:pointer; }
 .theme-group-head span { color:var(--app-muted); font-size: var(--fs-sm); }
 .theme-exercises-part { margin:12px 0 0; }
-.theme-group-body { display:grid; gap:10px; padding:0 12px 12px; }
+.theme-group-body { display:grid; gap:10px; padding:10px 12px 12px; }
 .theme-group-idea { margin:0; color:var(--app-muted); font-size: var(--fs-m); }
 .theme-group-body .training-queue { margin-top:0; }
 .opening-group > .training-queue-item { border:0; background:none; }
@@ -315,6 +315,8 @@ body.arrow-dragging [data-piece][style*="grabbing"] { opacity: 0 !important; }
 .opening-group > .linked-traps.is-nested.is-open > .theme-group-row { border-radius:0; }
 .linked-traps .theme-group-body { margin:0 0 12px 20px; padding:0 0 0 10px; border-left:2px solid var(--app-border-strong); }
 .linked-traps .theme-group-body .training-queue-item { border:0; background:none; }
+.linked-traps .training-queue-item > .board-thumb { --thumb:48px; }
+.linked-traps .training-queue-item > .board-thumb + div { flex:1; min-width:0; }
 .theme-group { transition:border-color .15s, background .15s; }
 .theme-group:hover { border-color:var(--app-border-strong); }
 .theme-group-head { border-radius:var(--app-radius-md); transition:background .15s; }
@@ -336,9 +338,9 @@ body.arrow-dragging [data-piece][style*="grabbing"] { opacity: 0 !important; }
 @media (max-width: 800px), (--phone-touch) { .training-session-progress { min-width:0; } }
 /* Iteration 10 — progress tracking and session history */
 .training-progress-card { padding:20px 22px; margin:0 0 18px; border:1px solid var(--app-border); border-radius:var(--app-radius-lg); background:var(--app-surface); }
-/* The week, a card of the same family as the launches (.play-card): this week's cup in the picture, then the days in discs linked between two practised days, today's ring filling with its goal. It heads the hub on a large screen and the phone's Progress tab. */
+/* The week, a plain heading: it opens nothing, so no frame, which is kept for the cards to click (.play-card). This week's cup, then the days in discs linked between two practised days, today's ring filling with its goal. It heads the hub on a large screen and the phone's Progress tab. */
 .training-week { container-type:inline-size; flex:none; width:100%; max-width:560px; margin:0 auto 12px; }
-.training-streak { display:flex; align-items:stretch; min-width:0; min-height:132px; overflow:hidden; border:1px solid var(--c-line2); border-radius:14px; background:var(--c-surf2); box-shadow:var(--shadow-card); text-align:left; }
+.training-streak { display:flex; align-items:stretch; min-width:0; min-height:132px; text-align:left; }
 .training-streak-body { display:flex; flex:1; flex-direction:column; justify-content:center; min-width:0; padding:14px 18px; }
 .training-streak .training-streak-title { margin:0; color:var(--c-strong); font:600 18px/1.2 var(--font-display); }
 .training-streak-days { --disc:32px; --link:8px; display:flex; flex:none; gap:var(--link); margin:12px 0 0; padding:0; list-style:none; color:var(--c-mut); font-size: var(--fs-s); font-weight:600; }
@@ -350,14 +352,12 @@ body.arrow-dragging [data-piece][style*="grabbing"] { opacity: 0 !important; }
 .training-streak-days li[aria-current]:not(.is-reached)::after { content:""; position:absolute; inset:0; border-radius:50%; background:conic-gradient(var(--app-green) var(--goal), var(--app-border) 0); -webkit-mask:radial-gradient(closest-side, transparent calc(100% - 3px), #000 calc(100% - 3px)); mask:radial-gradient(closest-side, transparent calc(100% - 3px), #000 calc(100% - 3px)); }
 .training-streak-days li.is-reached[aria-current] { color:var(--c-on-acc); outline:2px solid var(--app-green); outline-offset:2px; }
 .training-streak .training-streak-line { max-width:none; margin:4px 0 0; color:var(--c-text2); font-size: var(--fs-sm); line-height:1.45; }
-/* What is done today, the goal of the week card or a card's exercise. */
-.training-streak, .play-card { --card-reached:linear-gradient(100deg, var(--c-acc-soft), color-mix(in srgb, var(--c-acc) 22%, var(--c-acc-soft))); }
-/* Goal of the day reached: the card takes the accent of the main launch, today its seal. */
-.training-streak[data-reached] { border-color:var(--c-acc-line); background:var(--card-reached); }
+/* What is done today: a card's exercise. */
+.play-card { --card-reached:linear-gradient(100deg, var(--c-acc-soft), color-mix(in srgb, var(--c-acc) 22%, var(--c-acc-soft))); }
+/* Goal of the day reached: the line stands out, today takes its seal. */
 .training-streak[data-reached] .training-streak-line { color:var(--c-strong); font-weight:700; }
 .training-streak-days li.is-reached[aria-current]:has(.done-seal) { background:none; outline:none; }
-.training-streak-days .done-seal { position:absolute; inset:-8px; width:calc(100% + 16px); height:calc(100% + 16px); filter:drop-shadow(0 3px 4px rgb(0 0 0 / .3)); }
-.training-week-card { margin:0 0 18px; text-align:center; }
+.training-streak-days .done-seal { position:absolute; inset:calc(var(--disc) * -.11); width:calc(var(--disc) * 1.22); height:calc(var(--disc) * 1.22); filter:drop-shadow(0 3px 4px rgb(0 0 0 / .3)); }
 /* Materials of the weekly cups and of the medals, one scale from plastic to diamond: the same in every theme, the outline follows the text. */
 .week-cup { display:block; flex:none; width:var(--cup, 34px); height:auto; aspect-ratio:80 / 82; overflow:visible; }
 [data-metal="plastic"] { --metal-light:#fffaf0; --metal-base:#f2e9d9; --metal-shade:#bda98a; --metal-line:#463a2f; }
@@ -375,6 +375,7 @@ body.arrow-dragging [data-piece][style*="grabbing"] { opacity: 0 !important; }
 /* Ornaments of the cups: handles, engraved lines, stones. */
 .cup-handle-line { stroke:var(--metal-line); }
 .cup-handle { stroke:var(--metal-base); }
+.wing-shade { opacity:.75; }
 .cup-engraving { stroke:var(--metal-line); stroke-width:1.4; opacity:.75; }
 /* Inside of the cups: the shade of the material, darker towards the bottom, by the same rule for all. */
 .cup-hollow { fill:color-mix(in srgb, var(--metal-shade) 75%, var(--metal-line)); }
@@ -388,10 +389,11 @@ body.arrow-dragging [data-piece][style*="grabbing"] { opacity: 0 !important; }
 .gem-shade { fill:var(--gem-shade); }
 .gem-glint { fill:#fff; opacity:.9; }
 .cup-spark { fill:#fff; stroke:var(--metal-line); stroke-width:.8; }
-.metal-empty { fill:color-mix(in srgb, var(--c-mut) 10%, transparent); stroke:var(--c-mut); stroke-width:1.4px; vector-effect:non-scaling-stroke; opacity:.7; }
 .metal-rim { stroke:#fff; stroke-width:1.6; stroke-linecap:round; opacity:.55; }
 /* Hard white reflection of the plastic, grain of the wood. */
 .plastic-shine { stroke:#fff; stroke-width:2.6; stroke-linecap:round; opacity:.85; }
+.plastic-block { stroke:var(--metal-shade); stroke-width:5.5; }
+.plastic-gloss { fill:#fff; opacity:.7; }
 .wood-grain { stroke:var(--metal-shade); stroke-width:1.5; stroke-linecap:round; opacity:.85; }
 .medal .wood-grain { opacity:.5; }
 /* White glint of the polished metals, brushed lines of the platinum, cut edges of the diamond. */
@@ -400,9 +402,9 @@ body.arrow-dragging [data-piece][style*="grabbing"] { opacity: 0 !important; }
 .cut-edge { stroke:#fff; stroke-width:.6; stroke-linejoin:round; opacity:.75; }
 .cup-handle-light { stroke:var(--metal-light); stroke-width:1; }
 .medal-beads { stroke:var(--metal-light); stroke-width:2; stroke-linecap:round; }
-.medal { flex:none; width:44px; height:44px; overflow:visible; color:var(--metal-line, var(--c-mut)); }
+.medal { flex:none; width:44px; height:44px; overflow:visible; color:var(--metal-line); }
 /* Object of a theme or of a workshop (components/training/drawings.tsx): the same shapes on a medal, struck in its metal, and on a calendar page, in the colours of the pieces. The knight is drawn on the 32-unit grid of the pieces, then enlarged. */
-.medal { --draw-line:5.5px; --draw-ink:var(--metal-line, var(--c-mut)); --draw-dark:var(--draw-ink); --draw-deep:color-mix(in srgb, var(--draw-ink) 65%, var(--metal-shade, var(--app-surface-2))); --draw-accent:var(--metal-shade, color-mix(in srgb, var(--c-mut) 30%, var(--app-surface-2))); --draw-page:var(--metal-light, var(--app-surface-2)); }
+.medal { --draw-line:5.5px; --draw-ink:var(--metal-line); --draw-dark:var(--draw-ink); --draw-deep:color-mix(in srgb, var(--draw-ink) 65%, var(--metal-shade)); --draw-accent:var(--metal-shade); --draw-page:var(--metal-light); }
 .drawing path { stroke: var(--draw-ink); stroke-width: var(--draw-line); stroke-linejoin: round; }
 .drawing .is-crown path { stroke-width: inherit; }
 .drawing .is-page { fill: var(--draw-page); }
@@ -425,8 +427,12 @@ body.arrow-dragging [data-piece][style*="grabbing"] { opacity: 0 !important; }
 span.theme-picture { flex:none; align-self:stretch; display:grid; place-items:center; width:84px; min-height:84px; background:radial-gradient(90% 90% at 50% 30%, color-mix(in srgb, var(--c-acc) 38%, var(--c-surf3)), var(--c-surf3) 60%, var(--c-surf) 100%); }
 .theme-picture svg { width:58px; height:58px; overflow:visible; filter:drop-shadow(0 3px 3px rgb(0 0 0 / .35)); }
 .theme-picture .medal { width:64px; height:64px; }
-:is(.theme-group-head, .dx-weakness > header, .opening-row) .theme-picture { align-self:center; width:52px; min-height:52px; border-radius:10px; }
-:is(.theme-group-head, .dx-weakness > header, .opening-row) .theme-picture svg { width:44px; height:44px; }
+.theme-picture:has(> .play-card-centre) { position:relative; overflow:hidden; }
+.theme-picture .play-card-square svg { width:94%; height:94%; }
+.dx-weakness > header .theme-picture { align-self:center; width:52px; min-height:52px; border-radius:10px; }
+.dx-weakness > header .theme-picture svg { width:44px; height:44px; }
+/* Theme of the player's own mistakes, family of endgames: the same picture as a theme of the puzzles, over the whole height of its row. */
+.theme-group-head.has-chevron:has(> .theme-picture) { gap:12px; padding:0 12px 0 0; overflow:hidden; }
 /* Top of the traps, openings and endgames workshops: the medal, what is learned, the metal in words. */
 .mastery-heading { display:flex; align-items:center; gap:12px; overflow:hidden; padding:0 12px 0 0; border:1px solid var(--app-border); border-radius:var(--app-radius-md); background:var(--app-surface-2); }
 .mastery-heading p { flex:1; min-width:0; margin:0; padding:12px 0; }
@@ -446,7 +452,7 @@ span.theme-picture { flex:none; align-self:stretch; display:grid; place-items:ce
 .training-queue-item .theme-row-level span { margin-top:0; font-size:var(--fs-s); white-space:nowrap; }
 .theme-row-bar { flex:1; min-width:24px; height:5px; overflow:hidden; border-radius:999px; background:color-mix(in srgb, var(--c-mut) 28%, transparent); }
 .theme-row-bar i { display:block; height:100%; border-radius:inherit; background:var(--c-acc); }
-.training-streak-cups { --cup:92px; display:grid; flex:0 0 40%; grid-auto-flow:column; place-content:center; align-items:end; gap:4px; box-sizing:border-box; padding:12px 8px; background:radial-gradient(90% 90% at 50% 45%, color-mix(in srgb, var(--c-acc) 38%, var(--c-surf3)), var(--c-surf3) 60%, var(--c-surf) 100%); }
+.training-streak-cups { --cup:92px; display:grid; flex:0 0 40%; grid-auto-flow:column; place-content:center; align-items:end; gap:4px; box-sizing:border-box; padding:12px 8px; }
 /* The drawings stand at the bottom of their frame: lifted to the middle of the picture, more for the low bowl alone. */
 .training-streak-cups > * { translate:0 calc(var(--cup) * -.08); }
 .training-streak-cups > .week-cup[data-metal="none"] { translate:0 calc(var(--cup) * -.2); }
@@ -454,23 +460,51 @@ span.theme-picture { flex:none; align-self:stretch; display:grid; place-items:ce
 .training-streak-next { display:flex; align-items:center; gap:4px; color:var(--c-text2); }
 .training-streak-next > .lucide { flex:none; opacity:.5; }
 .training-streak-next .week-cup { width:calc(var(--cup) * .5); }
-/* Too narrow for both side by side: the cup above the days. */
+.training-streak-next .week-cup[data-metal="none"] { opacity:1; } /* No lit picture behind it: the shadow in full. */
+/* A phone: the same row, smaller, so that the cards under it stay on screen. The days take what the cups leave. */
 @container (max-width: 479.98px) {
-  .training-streak { flex-direction:column; text-align:center; }
-  .training-streak-cups { --cup:80px; flex:none; padding:10px 8px; }
-  .training-streak-body { padding:12px 10px 14px; }
-  .training-streak-days { justify-content:center; }
+  .training-streak { min-height:0; justify-content:center; gap:14px; }
+  .app-shell .training-streak .training-streak-cups { --cup:60px; flex:none; gap:0; padding:0; }
+  .training-streak-next { gap:0; }
+  .training-streak-next > .lucide { width:16px; }
+  .training-streak .training-streak-body { flex:none; padding:4px 0; }
+  .app-shell .training-streak .training-streak-days { --link:4px; --disc:min(30px, calc((100cqi - 148px) / 7)); margin-top:8px; }
 }
-/* One group opacity: the handles and the rim overlap the bowl without a darker seam. */
-.cup-shadow { fill:#000; stroke:#000; stroke-width:3; opacity:.5; }
-.cup-shadow .cup-shadow-handle { fill:none; }
-.cup-mystery { stroke:#b4b7bf; stroke-width:3.4; opacity:.85; }
+/* A phone held flat: the column is narrower still, the line must not run past the cards. */
+@container (max-width: 319.98px) {
+  .training-streak { gap:10px; }
+  .app-shell .training-streak .training-streak-cups { --cup:44px; }
+}
+/* The smallest phones held flat: this week's cup alone, the days keep a readable size. */
+@container (max-width: 284.98px) {
+  .training-streak-next { display:none; }
+  .app-shell .training-streak .training-streak-days { --disc:min(24px, calc((100cqi - 90px) / 7)); }
+}
+/* A medal or a cup still to win: a metal close to the background, as a list shows a whole column of them. The question mark stands out of it, on its own shade. */
+:is(.medal, .week-cup)[data-metal="none"] { --metal-light:color-mix(in srgb, var(--c-mut) 20%, #14100e); --metal-base:color-mix(in srgb, var(--c-mut) 11%, #100c0b); --metal-shade:#0d0a09; --metal-line:#0a0706; }
+/* The cup is a flat shadow: one colour for the bowl, the rim and the handles, so that nothing shows but its outline. */
+.cup-shadow { fill:var(--metal-base); stroke:var(--metal-base); stroke-width:3; }
+.cup-shadow-handle { stroke:var(--metal-base); }
+[data-app-scheme="light"] :is(.medal, .week-cup)[data-metal="none"] { --metal-light:color-mix(in srgb, var(--c-mut) 16%, #f4efe7); --metal-base:color-mix(in srgb, var(--c-mut) 30%, #f4efe7); --metal-shade:color-mix(in srgb, var(--c-mut) 48%, #f4efe7); --metal-line:color-mix(in srgb, var(--c-mut) 70%, #f4efe7); }
+[data-app-scheme="light"] .week-cup[data-metal="none"] { --metal-base:color-mix(in srgb, var(--c-mut) 78%, #f4efe7); --metal-line:var(--c-mut); }
+/* Half see-through: the light of the card tints the metal, which steps back behind what is won. */
+:is(.medal, .week-cup)[data-metal="none"] { opacity:.6; }
+.medal[data-metal="none"] .metal-rim { opacity:.16; }
+.mystery-mark { stroke:var(--metal-line); stroke-width:3.8; stroke-linecap:round; stroke-linejoin:round; }
+.mystery-mark path + path { stroke:color-mix(in srgb, var(--c-mut) 62%, var(--metal-base)); }
+.week-cup .mystery-mark path + path { stroke:color-mix(in srgb, var(--c-mut) 80%, #100c0b); }
+[data-app-scheme="light"] .mystery-mark { stroke:#fff; }
+[data-app-scheme="light"] .mystery-mark path + path { stroke:color-mix(in srgb, var(--c-mut) 72%, var(--metal-base)); }
+/* On its shadow the question mark is the light part, in light themes too. */
+[data-app-scheme="light"] .week-cup .mystery-mark { stroke:var(--metal-line); }
+[data-app-scheme="light"] .week-cup .mystery-mark path + path { stroke:#f4efe7; }
 /* The past weeks: the week's card, lower, its picture on the right. On a phone the cups go under the title. */
 .week-shelf { display:flex; flex:none; flex-wrap:wrap; box-sizing:border-box; width:100%; max-width:560px; margin:12px auto 0; overflow:hidden; border:1px solid var(--c-line2); border-radius:14px; background:var(--c-surf2); box-shadow:var(--shadow-card); }
+.training-progress-panel > .week-shelf { margin:0 0 18px; }
 .week-shelf ol, .week-recap-steps { margin:0; padding:0; list-style:none; }
 .week-shelf ol { --cup:36px; display:flex; flex:2 1 290px; align-items:end; justify-content:center; box-sizing:border-box; padding:10px 8px; background:radial-gradient(70% 120% at 50% 50%, color-mix(in srgb, var(--c-acc) 26%, var(--c-surf3)), var(--c-surf3) 70%, var(--c-surf) 100%); }
 .week-shelf li { flex:0 1 calc(100% / 7); display:grid; justify-items:center; }
-.week-shelf p, .training-board-empty .week-shelf p, .training-week-card .week-shelf p { display:grid; flex:1 1 150px; place-items:center; max-width:none; margin:0; padding:10px 6px; color:var(--c-strong); font:600 var(--fs-m)/1.25 var(--font-display); white-space:nowrap; }
+.week-shelf p { display:grid; flex:1 1 150px; place-items:center; max-width:none; margin:0; padding:10px 6px; color:var(--c-strong); font:600 var(--fs-m)/1.25 var(--font-display); white-space:nowrap; }
 /* Last week's recap: the seven cups on a shelf, with their number of days, the one won in large. */
 .week-recap { width:min(360px, 100%); text-align:center; }
 .week-recap h2 { margin:0 0 4px; color:var(--c-text); font-family:var(--font-display); font-size: var(--fs-2xl); font-weight:600; }
@@ -754,6 +788,11 @@ span.theme-picture { flex:none; align-self:stretch; display:grid; place-items:ce
 .review-live-board { position:relative; }
 .best-moves-arrows { position:absolute; z-index:4; inset:0; width:100%; height:100%; pointer-events:none; }
 .best-arrow-shape { opacity:.96; }
+/* The stroke rounds the corners of the shape; same colour as the fill, so no outline shows. */
+.arrow-body { stroke-width:.03; stroke-linejoin:round; }
+/* The arrows drawn by the user, above the app's: see-through, as several of them share the board. */
+.drawn-arrows { z-index:5; }
+.drawn-arrows .arrow-tint { opacity:.65; }
 .best-moves-arrows g { transition:opacity .15s ease; }
 .review-live-board [data-square] { transition:background-color .12s ease; }
 @media (max-width: 1000px), (--phone-touch) {
@@ -1024,6 +1063,8 @@ span.theme-picture { flex:none; align-self:stretch; display:grid; place-items:ce
 .training-queue-item > .queue-row-open { flex:1 1 auto; min-width:0; min-height:0; display:block; padding:0; border:0; background:none; color:inherit; font:inherit; text-align:left; cursor:pointer; outline:none; }
 .training-queue-item > .queue-row-open::after { content:""; position:absolute; inset:0; border-radius:inherit; }
 .training-queue-item:has(> .queue-row-open) > :not(.queue-row-open) { position:relative; z-index:1; }
+/* The small board of an opening, a trap or an endgame is part of the row: a tap on it opens the row too. */
+.training-queue-item > .board-thumb { pointer-events:none; }
 .training-queue-item:has(> .queue-row-open:not(:disabled):hover) { background:var(--app-surface-raised); }
 .training-queue-item:has(> .queue-row-open:focus-visible) { outline:2px solid var(--c-acc-line); outline-offset:2px; }
 .training-queue-item:has(> .queue-row-open:disabled) { cursor:default; }
@@ -1053,10 +1094,11 @@ span.theme-picture { flex:none; align-self:stretch; display:grid; place-items:ce
 .theme-group-titles { display:grid; gap:2px; min-width:0; }
 .theme-group-titles strong { color:var(--c-text); font-size: var(--fs-m); }
 .theme-group-head .theme-group-titles { color:inherit; font-size:inherit; }
-/* Theme list: the chevron comes first like on the endgame families and the linked traps, the count stays on the right. */
+/* Theme list: the picture holds the left edge, the count and the chevron stay on the right. */
 .theme-group-head.has-chevron { align-items:center; gap:8px; }
 .theme-group-head.has-chevron > svg:not(.medal) { flex:none; color:var(--c-mut); }
-.theme-group-head.has-chevron > span:last-child { flex:none; margin-left:auto; }
+.theme-group-head.has-chevron > .theme-group-titles + svg { margin-left:auto; }
+.theme-group-head.has-chevron > .theme-group-count { flex:none; margin-left:auto; }
 .theme-group-row > :is(.primary-button, .secondary-button) { flex:none; padding:6px 10px; font-size: var(--fs-s); }
 .theme-exercises > section > :is(.primary-button, .secondary-button) { justify-self:end; margin-top:2px; padding:8px 12px; font-size: var(--fs-s); }
 .calc-stage-slot { width:100%; height:100%; }
@@ -1094,6 +1136,7 @@ span.theme-picture { flex:none; align-self:stretch; display:grid; place-items:ce
 .training-progress-panel > .training-progress-card { margin:14px 0; padding:14px; }
 .training-progress-panel > .training-progress-card:first-child { margin-top:0; }
 .training-progress-panel .accuracy-trend > :first-child { margin-top:0; }
+.training-progress-panel > * + .theme-exercises { margin-top:18px; }
 .training-progress-panel > .theme-exercises + * { margin-top:26px; }
 .training-progress-panel .accuracy-trend > :last-child { margin-bottom:0; }
 /* Same card as the other sections (Progress, Weak point…), but a tightened padding like the neighbouring .opening-row bubbles (“Piece en prise”…), rather than the generous padding designed for a two-column layout. */
@@ -1119,11 +1162,10 @@ span.theme-picture { flex:none; align-self:stretch; display:grid; place-items:ce
 .review-live-board > .training-board-empty { box-sizing:border-box; width:100%; height:100%; min-height:0; }
 /* The title stays at the same height on every hub tab, however many rows of buttons follow it: a spacer of fixed size
    above instead of centring the content (138 px is half of the tallest content, so that one is still centred). */
-.training-board-empty { --hub:526px; } /* Height of the tallest tab, Puzzles or Traps with favourites: every tab makes room for them, so the week stays put from one to the next. */
-.training-board-empty:has(> .week-shelf) { --hub:620px; }
+.training-board-empty { --hub:572px; } /* Height of the tallest tab, Endgames: every tab makes room for them, so the week stays put from one to the next. */
 .training-board-empty::before { content:""; flex:0 1 max(0px, min(50% - 138px, 100% - var(--hub))); }
 .training-board-empty:has(> .training-week)::before { flex-basis:max(0px, min(50% - 138px, (100% - var(--hub)) * .6)); } /* A little low for Puzzles, a little high for the short tabs. */
-/* A low computer window: the past weeks fit without scrolling. */
+/* A low computer window: the cards fit without scrolling. */
 @media (max-height:760px) { .training-board-empty:has(> .training-week) { padding-block:10px; } }
 .training-board-empty::after { content:""; flex:1 1 0; }
 /* The board's light background must not overflow the empty card's rounded corners. */
@@ -1278,9 +1320,14 @@ span.theme-picture { flex:none; align-self:stretch; display:grid; place-items:ce
 .opening-group { display: grid; gap: 8px; margin-bottom: 12px; }
 .opening-group h4 { margin: 4px 0 0; font-size: var(--fs-s); color: var(--app-muted); font-weight: 700; }
 .opening-row { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(90px, 1fr); gap: 4px 12px; align-items: center; padding: 10px 12px; border: 1px solid var(--app-border); border-radius: var(--app-radius-md); background: var(--app-surface); }
-/* With the picture of its theme: the name over the bar, both beside the picture. */
-.opening-row:has(> .theme-picture) { grid-template-columns: auto minmax(0, 1fr); }
-.opening-row > .theme-picture { grid-row: span 2; }
+/* With the picture of its theme, over the whole height like the other theme lists: the name over the bar, both beside it. */
+.opening-row:has(> .theme-picture) { grid-template-columns: auto minmax(0, 1fr); overflow: hidden; padding: 0 12px 0 0; }
+.opening-row > .theme-picture { grid-row: 1 / span 2; }
+.opening-row:has(> .flaw-train) > .theme-picture { grid-row: 1 / span 3; }
+.theme-picture + .opening-name { align-self: end; padding-top: 10px; }
+.theme-picture ~ .opening-score { align-self: start; }
+.theme-picture ~ :is(.opening-score, .flaw-train):last-child { margin-bottom: 10px; }
+.opening-row > .theme-picture ~ .flaw-train { grid-column: 2; }
 .opening-row.is-work { border-color: rgba(224, 138, 138, .45); }
 .opening-name { display: grid; gap: 2px; min-width: 0; }
 .opening-name strong { font-size: var(--fs-sm); }
@@ -1366,6 +1413,11 @@ span.theme-picture { flex:none; align-self:stretch; display:grid; place-items:ce
 .play-card-square.is-moved { z-index: 1; }
 /* An object alone, without the calendar page: not an exercise of the day. */
 .play-card-object { position: absolute; inset: 11% 0; width: 100%; height: 78%; overflow: visible; filter: drop-shadow(0 7px 6px rgb(0 0 0 / .35)); }
+/* The medal held for the theme of the session, its wings and sparkles inside the card. */
+.play-card-object > .medal { display: block; width: 86%; height: 92%; margin: auto; translate: 0 8%; }
+/* On the main card, the drawing of the paused session: whole, off the edge of a narrow card, where the pieces fade out. */
+.play-card.is-main .play-card-art:has(.play-card-object) { mask: none; }
+.play-card.is-main .play-card-object { left: 8px; width: calc(100% - 22px); }
 /* Exercise of the day done (the card takes the accent, its result carries the seal; nothing covers the drawing) or missed (faded picture). */
 .play-card[data-state="solved"] { border-color: var(--c-acc-line); background: var(--card-reached); }
 .play-card.is-done { cursor: default; }
@@ -1430,23 +1482,44 @@ span.theme-picture { flex:none; align-self:stretch; display:grid; place-items:ce
   .play-card.has-second .play-card-piece:is(:nth-of-type(2), :nth-of-type(3)) { display: none; }
   .play-card-second { padding-inline: 10px; }
 }
+/* The centre of the board (files c to f, ranks 4 to 6) always whole, whatever the shape of the picture. */
+.play-card-centre { position: absolute; inset: 0; container-type: size; }
+.play-card-centre > .play-card-board.play-card-board { --square: min(25cqw, 100cqh / 3); inset: 0 auto auto calc(50% - 4 * var(--square)); width: calc(8 * var(--square)); height: calc(6 * var(--square)); min-height: 0; background-size: 25% calc(100% / 3); transform: none; }
+.play-card-centre .play-card-square { top: calc(var(--row) * var(--square)); height: var(--square); }
+/* Equal launches (`pairs`), two by two: picture beside the title where there is room, above it on a phone. */
+.play-cards-grid + .is-pairs { margin-top: 12px; }
+.is-pairs .play-card-title { text-wrap: balance; }
+@container (max-width: 499.98px) {
+  .play-cards-grid + .is-pairs { margin-top: 8px; }
+  .is-pairs .play-card-art { max-height: 84px; }
+}
+@container (min-width: 400px) {
+  .play-cards-grid.is-pairs > .play-card { flex-direction: row; align-items: center; min-height: 84px; }
+  .play-cards-grid.is-pairs > .play-card .play-card-art { flex: 0 0 38%; align-self: stretch; aspect-ratio: auto; max-height: none; }
+  .play-cards-grid.is-pairs > .play-card .play-card-text { flex: 1; min-width: 0; }
+}
+@container (min-width: 400px) and (max-width: 499.98px) {
+  .play-cards-grid.is-pairs > .play-card .play-card-art { flex-basis: 35%; }
+  .play-cards-grid.is-pairs > .play-card .play-card-text { padding-inline: 10px 6px; }
+}
 /* Three cards beside the main one, if any: on one row, or the last one as a strip under the first two. */
 @container (min-width: 500px) {
-  .play-cards-grid:has(> .play-card:not(.is-main) ~ .play-card ~ .play-card) { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .play-cards-grid:not(.is-pairs):has(> .play-card:not(.is-main) ~ .play-card ~ .play-card) { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .play-cards-grid:has(> .play-card:not(.is-main) ~ .play-card ~ .play-card) > .play-card:not(.is-main) .play-card-text { padding-inline: 12px; }
   .play-cards-grid:has(> .play-card:not(.is-main) ~ .play-card ~ .play-card) > .play-card:not(.is-main) .play-card-title { font-size: 17px; }
   /* A third of the width: one fact per line, or a dot is left alone at the start of one. */
   .play-cards-grid:has(> .play-card:not(.is-main) ~ .play-card ~ .play-card) > .play-card:not(.is-main) .play-card-details > span { flex-basis: 100%; }
   .play-cards-grid:has(> .play-card:not(.is-main) ~ .play-card ~ .play-card) > .play-card:not(.is-main) .play-card-details > span + span::before { content: none; }
+  .play-cards-grid > .play-card.is-main .play-card-art:has(.play-card-object) { flex-basis: 180px; } /* One drawing, not three pieces: a long name keeps to one line. */
 }
 @container (min-width: 600px) {
   .play-cards-grid > .play-card.is-main .play-card-art { flex-basis: 258px; }
 }
 @container (max-width: 499.98px) {
-  :where(.play-cards-grid > .play-card:not(.is-main) ~ .play-card) ~ .play-card:not(.is-main) { grid-column: 1 / -1; flex-direction: row; align-items: center; min-height: 60px; }
-  :where(.play-cards-grid > .play-card:not(.is-main) ~ .play-card) ~ .play-card:not(.is-main) .play-card-art { flex: 0 0 30%; align-self: stretch; aspect-ratio: auto; max-height: none; }
-  :where(.play-cards-grid > .play-card:not(.is-main) ~ .play-card) ~ .play-card:not(.is-main) .play-card-text { flex: 1; min-width: 0; }
-  :where(.play-cards-grid > .play-card:not(.is-main) ~ .play-card) ~ .play-card:not(.is-main) .play-card-action.is-round { width: 40px; height: 40px; }
+  :where(.play-cards-grid:not(.is-pairs) > .play-card:not(.is-main) ~ .play-card) ~ .play-card:not(.is-main) { grid-column: 1 / -1; flex-direction: row; align-items: center; min-height: 60px; }
+  :where(.play-cards-grid:not(.is-pairs) > .play-card:not(.is-main) ~ .play-card) ~ .play-card:not(.is-main) .play-card-art { flex: 0 0 30%; align-self: stretch; aspect-ratio: auto; max-height: none; }
+  :where(.play-cards-grid:not(.is-pairs) > .play-card:not(.is-main) ~ .play-card) ~ .play-card:not(.is-main) .play-card-text { flex: 1; min-width: 0; }
+  :where(.play-cards-grid:not(.is-pairs) > .play-card:not(.is-main) ~ .play-card) ~ .play-card:not(.is-main) .play-card-action.is-round { width: 40px; height: 40px; }
 }
 /* Low screen: one card per line, its picture on the left. */
 @media (--short-landscape) {
@@ -2674,9 +2747,19 @@ button.step-button:not(#_):disabled { opacity: .35; cursor: not-allowed; }
 }
 /* Board without hairline or shadow: the panel carrying it (overflow) cut them off sharply on the left and right and left only a line at the top and bottom. */
 .review-live-board { box-shadow: none; }
-/* Tabs: 14 px, 12 px where five names would not fit. */
+/* Tabs: 14 px, 12 px where five names would not fit (a narrow phone, or the panel of a phone held flat). */
 .inspector-tabs button { font-size: var(--fs-m); }
 @media (max-width: 374px) { .inspector-tabs button { font-size: var(--fs-s); } }
+.inspector-tabs { container-type: inline-size; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; }
+.inspector-tabs::-webkit-scrollbar { display: none; }
+.inspector-tabs button:focus-visible { outline-offset: -3px; } /* The row clips what sticks out of it. */
+/* Narrower still, a name keeps its width and the row slides under the finger: never one name over the next. */
+@container (max-width: 345px) {
+  .inspector-tabs button:nth-last-child(n + 5), .inspector-tabs button:nth-last-child(n + 5) ~ button { flex-shrink: 0; padding-inline: 4px; font-size: 12px; letter-spacing: -.01em; }
+}
+@container (max-width: 295px) {
+  .inspector-tabs button:nth-last-child(n + 5), .inspector-tabs button:nth-last-child(n + 5) ~ button { padding-inline: 7px; }
+}
 .training-inspector-content .inspector-muted, .training-inspector-content .review-eyebrow + p { font-size: var(--fs-sm); }
 .training-inspector-content .review-eyebrow { font-size: var(--fs-s); letter-spacing: .08em; }
 /* Inspector section titles: same serif as the card titles, more legible than the 14 px bold. */
@@ -3084,6 +3167,13 @@ button.step-button:not(#_):disabled { opacity: .35; cursor: not-allowed; }
 .back-bar-title :is(h3, p) { overflow: hidden; margin: 0; text-overflow: ellipsis; white-space: nowrap; }
 .back-bar-title h3 { color: var(--c-strong); font-size: var(--fs-sm); }
 .back-bar-title p { color: var(--c-mut); font-size: var(--fs-s); }
+@media (--desktop) {
+  /* No board at rest: the launches take the whole height, not the board's square, and no row is kept for the players. */
+  .app-shell .review-layout.highlights-mode .review-live-board:has(> .training-board-empty) { aspect-ratio: auto; height: auto !important; min-height: 100%; margin: 0; }
+  .app-shell:has(.review-layout) .review-layout.highlights-mode .review-live-workspace:has(.training-board-empty) { grid-template-rows: minmax(0, 1fr); }
+  .app-shell:has(.review-layout) .review-layout.highlights-mode .review-live-board-panel:has(.training-board-empty) { align-self: stretch; padding-block: 0; }
+  .app-shell .review-live-board-panel:has(.training-board-empty) > .review-live-player { display: none; }
+}
 /* Low and wide (a phone on its side, a 200 % zoom): the two columns of the desktop without its minimum sizes. The board follows the height, the panel keeps 260 px. */
 @media (--short-landscape) {
   .app-shell:has(.review-layout) .review-layout.highlights-mode .review-live-workspace { --board-size: calc(100dvh - 72px); grid-template-columns: 24px minmax(0, var(--board-size)) clamp(260px, calc(100% - var(--board-size) - 40px), 460px); gap: 8px; }
@@ -3099,10 +3189,6 @@ button.step-button:not(#_):disabled { opacity: .35; cursor: not-allowed; }
   .app-shell .review-layout.highlights-mode .exercise-inspector-body > .session-identity > .trap-practice-bar { display: none; }
   /* Four sections do not fit on one row of a 260 px panel. */
   @media (max-width: 900px) { .app-shell .review-layout .segmented:has(> button:nth-child(4)) { grid-auto-flow: row; grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-  /* No board at rest: the launches take the whole height, not the board's square. */
-  .app-shell .review-layout.highlights-mode .review-live-board:has(> .training-board-empty) { aspect-ratio: auto; height: auto !important; min-height: 100%; margin: 0; }
-  .app-shell:has(.review-layout) .review-layout.highlights-mode .review-live-workspace:has(.training-board-empty) { grid-template-rows: minmax(0, 1fr); }
-  .app-shell:has(.review-layout) .review-layout.highlights-mode .review-live-board-panel:has(.training-board-empty) { align-self: stretch; padding-block: 0; }
   .app-shell .review-live-board > .training-board-empty { height: auto; padding: 12px; }
   .app-shell .training-streak-days { --disc: 28px; --link: 4px; margin-top: 8px; }
   .app-shell .training-streak-cups { --cup: 58px; flex-basis: 34%; padding-block: 10px; }

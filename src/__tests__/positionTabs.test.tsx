@@ -30,25 +30,25 @@ describe("PositionView : onglets Exploration / Édition", () => {
     expect(screen.queryAllByRole("group", { name: /Pièces à poser/ })).toHaveLength(0);
   });
 
-  it("le plateau porte les bandeaux Blancs / Noirs et le clic droit colore une case en rouge", () => {
+  it("le plateau porte les bandeaux Blancs / Noirs et le clic droit marque une case", () => {
     const { container } = view();
     expect(screen.getByText("Noirs")).toBeTruthy();
     expect(screen.getByText("Blancs")).toBeTruthy();
     const square = container.querySelector('[data-square="e4"]') as HTMLElement;
     fireEvent.contextMenu(square);
-    expect(container.innerHTML).toContain("196, 73, 61");
+    expect(container.innerHTML).toContain("255, 170, 0");
     fireEvent.click(square);
-    expect(container.innerHTML).not.toContain("196, 73, 61");
+    expect(container.innerHTML).not.toContain("255, 170, 0");
   });
 
-  it("en Édition, le clic droit retire la pièce de la case au lieu de la colorer en rouge", () => {
+  it("en Édition, le clic droit retire la pièce de la case au lieu de la marquer", () => {
     const { container } = view();
     fireEvent.click(screen.getByRole("tab", { name: "Édition" }));
     const square = () => container.querySelector('[data-square="e2"]') as HTMLElement;
     expect(square().querySelector("svg, [data-piece]")).toBeTruthy();
     fireEvent.contextMenu(square());
     expect(square().querySelector("svg, [data-piece]")).toBeNull();
-    expect(container.innerHTML).not.toContain("196, 73, 61");
+    expect(container.innerHTML).not.toContain("255, 170, 0");
     // The screen's state survives from one render to the next (module): we restore the starting position and the exploration for the following tests.
     fireEvent.click(screen.getByRole("button", { name: "Menu" }));
     fireEvent.click(screen.getByRole("button", { name: "Position de départ" }));

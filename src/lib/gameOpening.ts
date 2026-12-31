@@ -1,3 +1,4 @@
+import { plainText } from "./plainText";
 import { Chess } from "chess.js";
 import { lastOpening, MAX_THEORY_PLY, openingName, type OpeningTable } from "./openings";
 import { plainMoves } from "./pgnMoves";
@@ -37,11 +38,6 @@ export function gameOpening(id: string, pgn: string, table: OpeningTable, analys
   }
   cache.set(id, found);
   return found;
-}
-
-/** Lower-case, accent-free text. */
-export function plainText(text: string): string {
-  return text.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
 }
 
 /** Whether a search query (any case, accents optional) matches an opening: its name in the active language, its English name or its ECO code. */

@@ -1,18 +1,21 @@
 import type { ReactNode } from "react";
 import { KNIGHT_EYE, KNIGHT_MARKS, PIECE_OUTLINES, PIECE_RELIEF } from "../../lib/boardPieces";
 import { CROWN_BACK, CROWN_FRONT } from "../../lib/crown";
+import type { WeaknessId } from "../../lib/diagnostic";
+import { WEAKNESS_META } from "../../lib/diagnosticWeaknesses";
+import { ENDGAME_FAMILIES, type EndgameFamily } from "../../lib/endgames";
 import type { MasteryKind } from "../../lib/mastery";
 import type { GamePhase } from "../../lib/phases";
-import type { TacticThemeId } from "../../lib/tacticThemes";
+import { TACTIC_THEMES, type TacticThemeId } from "../../lib/tacticThemes";
 import type { DayKind } from "../../lib/workshopOfDay";
 
-export type DrawingId = "puzzle" | "repertoire" | "favorites" | "rush" | "advantage" | DayKind | GamePhase | TacticThemeId;
+export type DrawingId = "puzzle" | "repertoire" | "favorites" | "rush" | "advantage" | EndgameFamily | DayKind | GamePhase | TacticThemeId;
 
 type Tone = "accent" | "deep" | "page";
 
-/** A piece of the board, centred on 50, y; its outline keeps the thickness of the other objects. */
-function Piece({ kind, tone, y, size }: { kind: "P" | "R" | "B" | "N"; tone: Tone; y: number; size: number }) {
-  return <g transform={`translate(50 ${y}) scale(${size}) translate(-16 -15.5)`}>
+/** A piece of the board, centred on x, y; its outline keeps the thickness of the other objects. */
+function Piece({ kind, tone, x = 50, y, size }: { kind: "P" | "R" | "B" | "N" | "Q"; tone: Tone; x?: number; y: number; size: number }) {
+  return <g transform={`translate(${x} ${y}) scale(${size}) translate(-16 -15.5)`}>
     <path className={`is-${tone}`} d={PIECE_OUTLINES[kind]} style={{ strokeWidth: `calc(var(--draw-line) / ${size})` }} />
     <path className="is-shade" d={PIECE_RELIEF[kind].shade} /><path className="is-shine" d={PIECE_RELIEF[kind].shine} />
     {kind === "N" && <><path className="is-mark" d={KNIGHT_MARKS} /><path className="is-ink is-flat" d={KNIGHT_EYE} /></>}
@@ -51,13 +54,26 @@ const SWORD = <>
   <path className="is-deep" d="M44 72H56V94H44Z" /><path className="is-accent" d="M24 62H76V73H24ZM42 98A8 8 0 1 0 58 98A8 8 0 1 0 42 98Z" /><path className="is-glint" d="M29 66H44" />
 </>;
 
+const QUESTION = "M-5.6 -3.6C-5.6 -11 5.6 -11 5.6 -4C5.6 .4 0 .4 0 5.2M0 10.6V10.7";
+/** The question mark struck on a cup or a medal still to win, around the origin: its shade, then the mark. */
+export const MYSTERY = <g className="mystery-mark"><path d={QUESTION} transform="translate(0 1.3)" /><path d={QUESTION} /></g>;
+
 /** Drawing of each workshop that has a medal. */
 export const WORKSHOP_SYMBOL: Record<MasteryKind, DrawingId> = { traps: "trap", openings: "opening", endgames: "endgame" };
+
+/** Drawing of each weak point of the diagnosis. */
+export const WEAKNESS_PICTURE: Record<WeaknessId, DrawingId> = { safety: "hanging", "missed-mate": "mate", calculation: "puzzle", conversion: "advantage", opening: "opening", endgame: "endgame" };
+
+/** Drawing of the theme, endgame family or weak point a session is named after; `null` for any other name (a session paused in another language). */
+export function sessionDrawing(name: string): DrawingId | null {
+  const theme = TACTIC_THEMES.find(({ label }) => label === name)?.id ?? ENDGAME_FAMILIES.find(({ label }) => label === name)?.id;
+  return theme ?? (Object.keys(WEAKNESS_PICTURE) as WeaknessId[]).map((id) => WEAKNESS_META[id].title === name ? WEAKNESS_PICTURE[id] : null).find(Boolean) ?? null;
+}
 
 /**
  * What each workshop, theme or phase is about, as an object in a 100 x 100 box: on the calendar page of its card and on its medal, so that both always match.
  * One palette for all, so that they read as one family: cream, accent and brown in each, inside the same dark outline; never a drawing in shades of a single colour.
- * A piece only where it is the subject itself. The trap: a box propped on a stick, set and empty, the cord running outwards to whoever pulls it (“trapped” is the same box fallen on its piece). The endgame: a finish flag.
+ * A piece only where it is the subject itself. The trap: a box propped on a forked stick, set and empty, the cord running outwards to whoever pulls it (“trapped” is the same box fallen on its piece). The endgame: a finish flag.
  */
 export const DRAWINGS: Record<DrawingId, ReactNode> = {
   puzzle: <>
@@ -68,12 +84,12 @@ export const DRAWINGS: Record<DrawingId, ReactNode> = {
     <path className="is-deep" d="M8 28H112V102H8Z" /><path className="is-page" d="M60 32C48 20 28 19 15 22V93C28 90 48 91 60 101C72 91 92 90 105 93V22C92 19 72 20 60 32Z" />
     <path className="is-fine" d="M60 32V100M25 38C34 36 43 38 50 42M25 52C34 50 43 52 50 56M25 66C34 64 43 66 50 70" /><path className="is-accent" d="M78 21H92V56L85 49L78 56Z" />
   </g>,
-  // A closed notebook, its ribbon hanging out: the moves known by heart.
+  // A closed notebook, a label on its cover, its ribbon hanging out: the moves known by heart.
   repertoire: <g transform="translate(3 1)">
     <path className="is-page" d="M22 76H86V92H22C16 92 14 88 14 85S16 76 22 76Z" /><path className="is-fine" d="M24 80H84M24 86H84" />
     <path className="is-accent" d="M22 4H86V78H22C16 78 14 82 14 85S16 92 22 92H86V97H20C11 97 7 91 7 84V18C7 9 13 4 22 4Z" /><path className="is-deep" d="M22 4V78C16 78 14 82 14 85S16 92 22 92V97H20C11 97 7 91 7 84V18C7 9 13 4 22 4Z" />
     <path className="is-deep" d="M62 78H76V106L69 99L62 106Z" /><path className="is-shade" d="M62 78H76V84H62Z" />
-    <g transform="translate(4 0)"><Piece kind="P" tone="page" y={41} size={1.75} /></g>
+    <path className="is-page" d="M34 18H74V44H34Z" /><path className="is-fine" d="M41 27H67M41 35H58" />
   </g>,
   // The star of the favourites button, cut in facets.
   favorites: <>
@@ -88,11 +104,14 @@ export const DRAWINGS: Record<DrawingId, ReactNode> = {
     <path className="is-deep is-flat" d="M50 56V29A27 27 0 0 1 69.1 75.1Z" /><path className="is-fine" d="M50 80V83M23 56H26M74 56H77" />
     <path className="is-bar" d="M50 56L66 34" /><path className="is-ink" d="M46 56A4 4 0 1 0 54 56A4 4 0 1 0 46 56Z" /><path className="is-glint" d="M14.5 48A36.5 36.5 0 0 1 28 27" />
   </>,
-  trap: <g transform="translate(15 13) scale(.86)">
-    <path className="is-fine" d="M-26 95H108" />
-    <path className="is-deep" d="M3.1 30H12.1L7.1 95H-1.9Z" /><Bar d="M4 62C-2 80 -12 90 -27 91" tone="accent" width={3} /><Bar d="M2 62H10" tone="accent" width={4} />
-    <path className="is-accent" d="M83 94L2.2 28.6L22.3 3.7L103.1 69.1Z" /><path className="is-page" d="M12.2 16.2L22.3 3.7L103.1 69.1L93 81.6Z" /><path className="is-shade" d="M83 94L2.2 28.6L6 24L86.8 89.4ZM93 81.6L12.2 16.2L15.6 12L96.4 77.4Z" /><path className="is-glint" d="M27 38L46 53.4" />
-    <path className="is-deep" d="M82.4 94.8L73.8 87.9L95.2 61.4L103.8 68.4ZM10.1 36.3L1.5 29.3L22.9 2.9L31.5 9.8Z" /><path className="is-nail" d="M11.5 25.5h.01M21.5 13h.01M84 84h.01M94 71.5h.01" />
+  // A wooden box seen in volume, tipped up on its forked stick with its dark mouth open: its corner sits in the fork, one branch inside the box (under its shadow), the other outside; `trapped` shows the same one closed.
+  trap: <g transform="translate(12 5) scale(.92)">
+    <path className="is-fine" d="M-10 94H100" />
+    <path className="is-deep" d="M2 88L34 43.3L81.5 31L49.5 75.7Z" /><path className="is-shade" d="M2 88L34 43.3L81.5 31L49.5 75.7Z" />
+    <Bar d="M72 71C76 86 82 91 97 89" tone="accent" width={3} /><Bar d="M72 92L70 62M54 36L70 62L90 27" tone="deep" width={7} /><Bar d="M66 71H76" tone="accent" width={4} />
+    <path className="is-shade" d="M34 43.3L81.5 31L69 48.5L27 59.5L2 88Z" />
+    <path className="is-page" d="M34 43.3L81.5 31L66.1 16.2L24.3 27ZM24.3 27L66.1 16.2L50.8 1.4L14.7 10.8Z" /><path className="is-accent" d="M2 88L34 43.3L24.3 27L-4.6 67.4ZM-4.6 67.4L24.3 27L14.7 10.8L-11.2 46.8Z" /><path className="is-shade" d="M2 88L34 43.3L31.3 38.8L0.2 82.2Z" />
+    <path className="is-deep" d="M2 88L6.2 82.2L-7.8 42.2L-11.2 46.8ZM29.9 49.1L34 43.3L14.7 10.8L11.3 15.4Z" />
   </g>,
   // Scales that tip: the advantage slips to the other side.
   advantage: <>
@@ -108,6 +127,12 @@ export const DRAWINGS: Record<DrawingId, ReactNode> = {
     <path className="is-shade" d="M43.3 17.6L47.5 16.5L51.8 14.9L56 13L60.3 11.1V59.1L56 61L51.8 62.9L47.5 64.5L43.3 65.6Z" />
     <path className="is-accent" d="M15 6H23V99H15Z" /><path className="is-shade" d="M19 6H23V99H19Z" /><path className="is-deep" d="M13 5A6 6 0 1 0 25 5A6 6 0 1 0 13 5Z" />
   </>,
+  // Families of endgames: the pieces each is about, the second one behind.
+  pions: <><Piece kind="P" tone="accent" x={72} y={44} size={2.3} /><Piece kind="P" tone="page" x={36} y={56} size={2.9} /></>,
+  tours: <><Piece kind="R" tone="accent" x={73} y={44} size={2.3} /><Piece kind="R" tone="page" x={35} y={56} size={2.9} /></>,
+  // The queen behind and smaller: the widest piece would hide the other two.
+  pieces: <><Piece kind="Q" tone="deep" x={52} y={30} size={2.2} /><Piece kind="B" tone="page" x={30} y={57} size={2.7} /><Piece kind="P" tone="accent" x={74} y={62} size={2.3} /></>,
+  mineures: <><Piece kind="N" tone="accent" x={71} y={46} size={2.4} /><Piece kind="B" tone="page" x={34} y={54} size={2.9} /></>,
   middlegame: <><g transform="rotate(-42 50 50)">{SWORD}</g><g transform="rotate(42 50 50)">{SWORD}</g></>,
   // The sign of mate in chess notation.
   mate: <g transform="translate(2 6) scale(.93)"><Sign d="M37 5L26 85M72 5L61 85M8 28H90M4 62H86" /></g>,
@@ -119,9 +144,8 @@ export const DRAWINGS: Record<DrawingId, ReactNode> = {
     </g>)}
   </>,
   smothered: <>
-    <path className="is-deep" d="M0 8H34V29H0ZM17 29H51V50H17ZM85 29H100V50H85ZM68 50H100V71H68ZM0 71H17V92H0ZM51 71H85V92H51Z" /><path className="is-accent" d="M34 8H68V29H34ZM51 29H85V50H51ZM0 50H34V71H0ZM17 71H51V92H17Z" />
-    <path className="is-page" d="M68 8H100V29H68ZM0 29H17V50H0ZM34 50H68V71H34ZM85 71H100V92H85Z" />
-    <path className="is-shade" d="M0 22H100V29H0ZM0 43H100V50H0ZM0 64H100V71H0ZM0 85H100V92H0Z" /><path className="is-glint" d="M5 14H18M39 14H54M73 14H84M22 35H35M56 35H71M5 56H18M39 56H54M73 56H84M22 77H37M56 77H69" />
+    <path className="is-deep" d="M0 8H42V36H0ZM68 36H100V64H68ZM42 64H100V92H42Z" /><path className="is-accent" d="M42 8H100V36H42ZM0 36H21V64H0ZM21 36H68V64H21ZM0 64H42V92H0Z" />
+    <path className="is-shade" d="M0 28H100V36H0ZM0 56H100V64H0ZM0 84H100V92H0Z" /><path className="is-glint" d="M50 16H72M8 72H24" />
   </>,
   fork: <g transform="translate(-1 6) rotate(32 50 50) translate(7.5 7) scale(.85)">
     <path className="is-accent" d="M44 60H56L59 100A9 9 0 0 1 41 100Z" /><path className="is-shade" d="M51 60H56L59 100A9 9 0 0 1 50 109Z" /><path className="is-nail" d="M50 78h.01M50 95h.01" />
@@ -139,10 +163,9 @@ export const DRAWINGS: Record<DrawingId, ReactNode> = {
   discovered: <>
     <Piece kind="R" tone="page" y={62} size={2.3} />
     {[undefined, "matrix(-1 0 0 1 100 0)"].map((side) => <g key={side ?? "left"} transform={side}>
-      <path className="is-deep" d="M0 14H40C38 38 24 52 9 58L15 96H0Z" /><path className="is-shade" d="M31 14H40C38 38 24 52 9 58C22 46 29 32 31 14ZM8 60L15 96H9Z" />
-      <path className="is-glint" d="M8 28C8 36 6 42 4 47M20 28C19 35 16 41 13 45" /><path className="is-accent" d="M-3 52L12 50L14 61L-3 62Z" />
+      <path className="is-deep" d="M0 14H36C35 44 26 70 12 96H0Z" /><path className="is-shade" d="M26 14H36C35 44 26 70 12 96H4C18 70 26 44 26 14Z" />
     </g>)}
-    <path className="is-accent" d="M-5 2H105V15Q94 27 83 15Q72 27 61 15Q50 27 39 15Q28 27 17 15Q6 27 -5 15Z" /><path className="is-glint" d="M1 8H30" />
+    <path className="is-accent" d="M-5 2H105V20H-5Z" /><path className="is-glint" d="M1 8H30" />
   </>,
   // The sign of double check in chess notation, of the family of the one of mate.
   "double-check": <Sign d="M26 40V86M3 63H49M70 8V54M47 31H93" />,
@@ -158,13 +181,10 @@ export const DRAWINGS: Record<DrawingId, ReactNode> = {
     </g>)}
     <path className="is-deep" d="M30 14H70V24Q70 34 60 34H40Q30 34 30 24Z" /><path className="is-shade" d="M58 14H70V24Q70 34 60 34H54Q58 29 58 14Z" /><path className="is-glint" d="M36 20H47" />
   </>,
-  // The box of the traps, fallen: the piece shows between its planks, the stick lies in front.
-  trapped: <g transform="translate(6 9) scale(.88)">
-    <path className="is-page" d="M6 14H94V86H6Z" /><path className="is-shade" d="M6 14H94V86H6Z" />
-    <Piece kind="N" tone="deep" y={48.5} size={2.3} />
-    <path className="is-accent" d="M0 6H100V22H0ZM0 74H100V91H0Z" /><path className="is-shade" d="M0 15H100V22H0ZM0 83H100V91H0Z" /><path className="is-glint" d="M22 11H46" />
-    <path className="is-deep" d="M-3 3H11V94H-3ZM89 3H103V94H89Z" /><path className="is-nail" d="M4 13h.01M4 83h.01M96 13h.01M96 83h.01" />
-    <path className="is-fine" d="M-12 95H112" /><Bar d="M22 95L72 88" tone="deep" width={6} />
+  // The trap has gone off: the same box stands closed on the ground, its stick and slack cord in front. What it caught stays hidden.
+  trapped: <g transform="translate(5 -3) scale(.92)">
+    <path className="is-page" d="M10.5 32.4L57 48.1L88.6 35L42 19.3Z" /><path className="is-deep" d="M57.6 93.4L99.1 76.2L93.8 55.6L57.3 70.8ZM57.3 70.8L93.8 55.6L88.6 35L57 48.1Z" /><path className="is-shade" d="M57.6 93.4L99.1 76.2L93.8 55.6L57.3 70.8ZM57.3 70.8L93.8 55.6L88.6 35L57 48.1Z" /><path className="is-accent" d="M0 74L57.6 93.4L57.3 70.8L5.3 53.2ZM5.3 53.2L57.3 70.8L57 48.1L10.5 32.4Z" /><path className="is-shade" d="M0 74L57.6 93.4L57.5 87.1L1.5 68.2Z" /><path className="is-deep" d="M0 74L7.5 76.5L16.6 34.4L10.5 32.4ZM50.1 90.9L57.6 93.4L57 48.1L51 46.1Z" />
+    <Bar d="M52 92C40 100 30 82 16 92C10 96 4 97 0 95" tone="accent" width={3} /><Bar d="M42 95L76 89M97 76L76 89L99 97" tone="deep" width={7} /><Bar d="M56 87.5L57.5 97" tone="accent" width={4} />
   </g>,
   // More weight than the plank can bear.
   overload: <g transform="translate(3 7) scale(.94)">

@@ -14,7 +14,7 @@ const ENTRIES: Entry[] = [
   { id: "furious", title: "Furieux", when: "Gaffe.", what: "Œil furieux et recul de la tête, halo rouge, petites volutes de fumée qui sortent du museau.", tone: "danger", mood: "furious" },
   { id: "thinking", title: "Réfléchit", when: "Pendant qu'il écrit ou analyse.", what: "Aucune animation : l’avatar reste au repos pendant que Stockfish calcule ; seuls les trois points de saisie s’animent dans la bulle.", tone: "neutral", mood: "thinking" },
   { id: "hint", title: "Indice", when: "Il donne un indice.", what: "Œil ambré.", tone: "neutral", mood: "hint" },
-  { id: "sleeping", title: "Endormi", when: "Après plusieurs clics sur son avatar.", what: "Tête qui s'affaisse, œil fermé, “z Z Z” qui montent.", tone: "neutral", mood: "sleeping", asleep: true },
+  { id: "sleeping", title: "Endormi", when: "Après un appui long (2 s) ou un triple clic sur son avatar.", what: "Tête qui s'affaisse, œil fermé, “z Z Z” qui montent.", tone: "neutral", mood: "sleeping", asleep: true },
   { id: "startled", title: "Réveil en sursaut", when: "Tu joues un coup pendant qu'il dort.", what: "La tête se redresse d'un coup, l'œil grand ouvert.", tone: "neutral", mood: "neutral", startled: true },
   { id: "won", title: "Mat donné", when: "Tu mats l'adversaire.", what: "La couronne tombe sur la tête, puis la même célébration que le meilleur coup au cavalier (clin d’œil, ruade, grand sourire), avec le reflet sur le corps et sur la couronne en même temps.", tone: "success", mood: "happy", life: "won" },
   { id: "mated", title: "Mat subi", when: "Tu te fais mater.", what: "Œil en croix, gris, le cavalier tombe.", tone: "danger", mood: "neutral", life: "mated" },

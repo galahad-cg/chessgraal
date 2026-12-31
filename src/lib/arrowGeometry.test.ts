@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { avoidOverlaps, labelShifts, spreadOffsets } from "./BoardOverlays";
+import { avoidOverlaps, labelShifts, spreadOffsets, arrowLine, arrowShape, squareCenter } from "./arrowGeometry";
 
 describe("spreadOffsets", () => {
   it("écarte de part et d'autre deux flèches parties de la même case dans la même direction", () => {
@@ -55,14 +55,34 @@ describe("avoidOverlaps", () => {
 });
 
 describe("labelShifts", () => {
-  it("steps the second letter back only a little when two arrows aim at the same square from different sides", () => {
-    const [first, second] = labelShifts([{ uci: "c4d5" }, { uci: "c3d5" }], 1);
+  it("leaves letters in place when two arrows stop around the same square from different sides", () => {
+    expect(labelShifts([{ uci: "c4d5" }, { uci: "c3d5" }], 1)).toEqual([0, 0]);
+  });
+
+  it("steps the second letter back when both arrows come from the same side", () => {
+    const [first, second] = labelShifts([{ uci: "c4d5" }, { uci: "b3d5" }], 1);
     expect(first).toBe(0);
-    expect(second).toBeGreaterThan(0);
-    expect(second).toBeLessThanOrEqual(0.25);
+    expect(second).toBeGreaterThan(0.45);
   });
 
   it("leaves letters in place when their arrows do not meet", () => {
     expect(labelShifts([{ uci: "c4d5" }, { uci: "g8f6" }], 1)).toEqual([0, 0]);
+  });
+});
+
+describe("shape of an arrow", () => {
+  const line = (uci: string) => arrowLine(squareCenter(uci.slice(0, 2), "white"), squareCenter(uci.slice(2, 4), "white"), 0);
+  const numbers = (uci: string) => arrowShape(line(uci), 0.2).split(/[ ,]/).map(Number);
+
+  it("starts at the edge of the piece and stops before the centre of its square", () => {
+    const heights = numbers("a1a8").filter((_, i) => i % 2 === 1);
+    expect(Math.max(...heights)).toBeCloseTo(7.5 - 0.36);
+    expect(Math.min(...heights)).toBeCloseTo(0.5 + 0.14);
+  });
+
+  it("keeps a line behind the head of a one-square arrow, and draws every direction", () => {
+    const heights = numbers("e2e3").filter((_, i) => i % 2 === 1);
+    expect(Math.max(...heights) - Math.min(...heights)).toBeGreaterThan(2.3 * 0.2 + 0.15);
+    for (const uci of ["e2e3", "a1h8", "g1f3", "b1a3", "h5d1"]) expect(numbers(uci).every(Number.isFinite)).toBe(true);
   });
 });

@@ -42,6 +42,7 @@ const CTRL_KEY = IS_MAC ? "⌘" : "Ctrl";
 import InspectorTabs from "./InspectorTabs";
 import { useIsMobile } from "../lib/mobile";
 import PositionCoach, { usePositionCoach, useReferenceEval } from "./PositionCoach";
+import DrawnArrows, { HIDDEN_LIBRARY_ARROWS } from "./board/DrawnArrows";
 import { BestMovesArrows, VerdictBadge } from "./review/BoardOverlays";
 import PromotionPicker from "./board/PromotionPicker";
 import { BASE_BOARD_OPTIONS, boardIsMeasurable } from "../lib/boardTheme";
@@ -262,7 +263,7 @@ export default function PositionView({ depth, playBoardSound }: PositionViewProp
   const [copyDrag, setCopyDrag] = useState(false);
   const input = useMoveInput({ fen: baseFen, enabled: playing, onMove: playMove });
   const { clearSelection } = input;
-  // Right click: square highlighted in red, as in the Review; cleared on left click and on change of position.
+  // Right click: square marked, as in the Review; cleared on left click and on change of position.
   const { annotatedSquares, toggleSquareAnnotation, clearAnnotations } = useSquareAnnotations();
   useEffect(() => { clearAnnotations(); }, [shownFen, clearAnnotations]);
 
@@ -354,6 +355,7 @@ export default function PositionView({ depth, playBoardSound }: PositionViewProp
   } : {};
 
   const boardOptions: ChessboardOptions = {
+    arrowOptions: HIDDEN_LIBRARY_ARROWS,
     ...BASE_BOARD_OPTIONS, id: "position",
     // Alt+drag copies: the original stays visible on its square.
     ...(copyDrag ? { draggingPieceGhostStyle: COPY_DRAG_GHOST } : {}),
@@ -391,7 +393,7 @@ export default function PositionView({ depth, playBoardSound }: PositionViewProp
       else if (piece) place(targetSquare, piece, copying ? current : setPiece(current, sourceSquare, null));
       return true;
     }),
-    // Click: places the piece chosen in the palette; Ctrl+click: places the last piece again; right click: red highlight of the square (in Edit: removes the piece).
+    // Click: places the piece chosen in the palette; Ctrl+click: places the last piece again; right click: marks the square (in Edit: removes the piece).
     onSquareClick: ({ square }) => {
       clearAnnotations();
       // Variation displayed outside a game: the board is read-only (navigation by arrows / buttons).
@@ -404,7 +406,7 @@ export default function PositionView({ depth, playBoardSound }: PositionViewProp
       if (!ctrl && toolFromRing.current) setTool(null);
     },
     onSquareRightClick: ({ square }) => {
-      // Edit: right click removes the piece from the square (no red highlight).
+      // Edit: right click removes the piece from the square (no mark).
       if (!playing && editable) { update(setPiece(current, square, null)); return; }
       if (playing) clearSelection();
       toggleSquareAnnotation(square);
@@ -574,6 +576,7 @@ export default function PositionView({ depth, playBoardSound }: PositionViewProp
           board={
             <>
               <Chessboard />
+              <DrawnArrows />
               <SquareKeys options={boardOptions} />
               {listedArrows.length > 0 && <BestMovesArrows orientation={orientation} highlightedRank={candidates.hovered} color={ARROW_COLORS[rootSide]} arrows={listedArrows} />}
               {hoverArrow && <BestMovesArrows orientation={orientation} highlightedRank={hoverArrow.rank} color={ARROW_COLORS[rootSide]} arrows={[hoverArrow]} />}

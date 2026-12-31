@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it } from "vitest";
-import { PAUSED_SESSION_KEY, clearPausedSession, clearPausedWorkshop, loadPausedSession, loadPausedWorkshop, savePausedSession, savePausedWorkshop } from "../lib/pausedSession";
+import { PAUSED_SESSION_KEY, clearPausedSession, clearPausedWorkshop, isPausedSession, loadPausedSession, loadPausedWorkshop, savePausedSession, savePausedWorkshop } from "../lib/pausedSession";
 
 describe("pausedSession", () => {
   beforeEach(() => localStorage.removeItem(PAUSED_SESSION_KEY));
@@ -43,6 +43,26 @@ describe("pausedSession", () => {
     clearPausedWorkshop("puzzle");
     expect(loadPausedWorkshop("puzzle")).toBeNull();
     expect(loadPausedSession()?.keys).toEqual(["a"]);
+  });
+
+  it("knows the session a launch button started, to resume it instead of asking to replace it", () => {
+    const at = (...boards: string[]) => boards.map((fenBefore) => ({ ply: 1, fenBefore })) as Parameters<typeof savePausedWorkshop>[0]["moves"];
+    const puzzles = { kind: "puzzle" as const, index: 0, startedAt: "2026-12-31T10:00:00.000Z", id: "w1" };
+    // By theme or family.
+    expect(isPausedSession({ ...puzzles, name: "Mat", moves: at("a", "b") }, { name: "Mat" })).toBe(true);
+    expect(isPausedSession({ ...puzzles, name: "Mat", moves: at("a", "b") }, { name: "Fourchette" })).toBe(false);
+    expect(isPausedSession({ ...puzzles, name: "Mat", moves: at("a", "b") }, {})).toBe(false);
+    // Mixed session, even with one exercise left; a single exercise only answers to itself.
+    expect(isPausedSession({ ...puzzles, moves: at("a", "b") }, {})).toBe(true);
+    expect(isPausedSession({ ...puzzles, offset: 9, moves: at("a") }, {})).toBe(true);
+    expect(isPausedSession({ ...puzzles, offset: 9, moves: at("a") }, { only: "a" })).toBe(false);
+    expect(isPausedSession({ ...puzzles, moves: at("a") }, { only: "a" })).toBe(true);
+    expect(isPausedSession({ ...puzzles, moves: at("a") }, { only: "b" })).toBe(false);
+    expect(isPausedSession({ ...puzzles, moves: at("a") }, {})).toBe(false);
+    // Mistakes: by flaw as well as by name.
+    expect(isPausedSession({ keys: ["a", "b"], index: 0, flaw: "Pièce en prise" }, { flaw: "Pièce en prise" })).toBe(true);
+    expect(isPausedSession({ keys: ["a", "b"], index: 0, flaw: "Pièce en prise" }, {})).toBe(false);
+    expect(isPausedSession({ keys: ["a"], index: 0, flaw: null }, {})).toBe(true);
   });
 
   it("still reads the second tries saved by an earlier version, and drops damaged ones", () => {

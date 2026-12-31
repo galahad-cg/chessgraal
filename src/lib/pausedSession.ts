@@ -32,6 +32,19 @@ export const pausedWorkshopKey = (kind: WorkshopKind) => `chessgraal-paused-${ki
 
 export type PausedWorkshop = Omit<PausedSession, "keys" | "flaw"> & { kind: WorkshopKind; moves: ReviewMove[] };
 
+/** What a launch button asks for: the name of its session (theme, family, weak point), or its only exercise (position). */
+export type SessionAsked = { name?: string | null; flaw?: string | null; only?: string };
+
+/** The paused session is the one this launch button started: it is resumed, not replaced. */
+export function isPausedSession(paused: PausedSession | PausedWorkshop, { name, flaw, only }: SessionAsked): boolean {
+  if ((paused.name ?? null) !== (name ?? null) || (("flaw" in paused && paused.flaw) || null) !== (flaw ?? null)) return false;
+  if (name || flaw) return true;
+  // Without a name, a single exercise is not the mixed session, nor another exercise.
+  const exercises = "moves" in paused ? paused.moves.map((move) => move.fenBefore) : paused.keys;
+  const single = (paused.offset ?? 0) + exercises.length === 1;
+  return only ? single && exercises[0] === only : !single || !("moves" in paused);
+}
+
 const count = (value: unknown): number => (typeof value === "number" && Number.isFinite(value) && value >= 0 ? Math.floor(value) : 0);
 
 const places = (value: unknown): { retries?: number[] } => {

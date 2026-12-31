@@ -15,7 +15,7 @@ import { gameOpening, openingMatchesQuery, sideErrors } from '../../lib/gameOpen
 import { useI18n } from '../../hooks/useI18n';
 import { HeroCard } from '../HeroCard';
 import { LibraryCard, NO_PROGRESS } from './LibraryCard';
-import { GameThumbSprite } from './GameThumb';
+import { GameThumbSprite } from '../board/GameThumb';
 import LibrarySummary, { recordText } from './LibrarySummary';
 import LibraryBulkToolbar from './LibraryBulkToolbar';
 import LibrarySyncButton from './LibrarySyncButton';

@@ -1,6 +1,6 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import WeekRecapDialog from "../components/training/WeekRecapDialog";
-import WeekCard, { CupShelf } from "../components/training/WeekCard";
+import { CupShelf, StreakHeading } from "../components/training/WeekCard";
 import { dayKey, weekDays } from "../lib/dailyGoal";
 import { cupFor, markRecapSeen, nextCup, pastWeeks, readRecapSeen, recapDue } from "../lib/weekCups";
 
@@ -64,10 +64,11 @@ describe("week card", () => {
     expect(screen.getAllByRole("listitem")).toHaveLength(3);
     expect(screen.getByText("3 dernières semaines")).toBeInTheDocument();
   });
-  it("shows the next cup as a shadow, without its material or its name", () => {
+  it("shows the next cup as a bare shadow, without its relief, its material or its name", () => {
     vi.useFakeTimers({ now });
-    const { container } = render(<WeekCard week={weekDays([on(16)])} dayPositions={0} weeks={[]} />);
-    expect(container.querySelector(".training-streak-next .cup-shadow")).toBeInTheDocument();
+    const { container } = render(<StreakHeading week={weekDays([on(16)])} dayPositions={0} />);
+    expect(container.querySelector(".training-streak-next [data-metal=none]")).toBeInTheDocument();
+    expect(container.querySelector(".training-streak-next .metal-light")).toBeNull();
     expect(container.querySelector("[data-metal=wood]")).toBeNull();
     expect(screen.getByRole("heading")).toHaveTextContent("Coupe en plastique");
     expect(screen.getByRole("heading")).not.toHaveTextContent("bois");
@@ -75,7 +76,7 @@ describe("week card", () => {
   });
   it("says what is left today, then that the goal is reached", () => {
     vi.useFakeTimers({ now });
-    const card = (sessions: Parameters<typeof weekDays>[0], done: number) => <WeekCard week={weekDays(sessions)} dayPositions={done} weeks={[]} />;
+    const card = (sessions: Parameters<typeof weekDays>[0], done: number) => <StreakHeading week={weekDays(sessions)} dayPositions={done} />;
     const { rerender } = render(card([on(17, 9)], 9));
     expect(screen.getByRole("status")).toHaveTextContent("Encore 1 exercice aujourd’hui");
     rerender(card([on(16), on(17)], 10));

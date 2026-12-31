@@ -453,6 +453,7 @@ export const en: Record<MessageKey, string> = {
   "thx.also": " · also: {themes}",
   "thx.play": "Play",
   "thx.all": "All themes · {count}",
+  "thx.fold": "Show fewer themes",
   "thx.more": "More · {count}",
   "cls.brilliant": "Brilliant",
   "cls.great": "Great",

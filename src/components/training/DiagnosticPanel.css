@@ -22,7 +22,6 @@
 .dx-rule { color: var(--c-acc-text); font-size: var(--fs-s); line-height: 1.55; }
 .dx-rule strong { color: var(--app-green-text, var(--c-acc-text)); }
 /* Training tabs: long labels are cut, in the same type size as the Review tabs. */
-.training-center .training-inspector .inspector-tabs button { padding: 0 2px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .dx-weakness > header { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 4px 12px; margin-bottom: 10px; }
 .dx-weakness > header .theme-picture { grid-row: span 2; }
 .dx-weakness > header .dx-chip { justify-self: start; }

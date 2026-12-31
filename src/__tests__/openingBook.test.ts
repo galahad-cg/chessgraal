@@ -1,5 +1,6 @@
 import { Chess } from "chess.js";
-import { buildFamilies, buildTree, familySide, findFamily, loadOpeningLines, mainDepth, mainMove, nameAt, nodeAt, parseOpeningLines, pickReply, recordOpeningStudy, loadOpeningStudy, studyId, studyStatus, dueStudies, variationOf } from "../lib/openingBook";
+import { buildFamilies, buildTree, familiesInGroup, familySide, findFamily, loadOpeningLines, mainDepth, mainMove, nameAt, namingMoves, nodeAt, openingGroup, parseOpeningLines, pickReply, recordOpeningStudy, loadOpeningStudy, studyId, studyStatus, dueStudies, variationOf } from "../lib/openingBook";
+import { FEATURED_FAMILIES } from "../lib/openingIdeas";
 
 const sample = parseOpeningLines([
   ["B20", "Sicilian Defense", "e4 c5"],
@@ -17,6 +18,23 @@ describe("livre d'ouvertures", () => {
     expect(families[0].variations.map((variation) => variation.id).sort()).toEqual(["", "Closed", "Modern Variations", "Najdorf Variation"].sort());
     expect(variationOf("Sicilian Defense: Najdorf Variation, English Attack")).toBe("Najdorf Variation");
     expect(variationOf("Italian Game")).toBe("");
+  });
+
+  it("donne la position qui nomme l'ouverture, ou la variante choisie", () => {
+    const [sicilian] = buildFamilies(sample);
+    expect(namingMoves(sicilian, null)).toEqual(["e4", "c5"]);
+    expect(namingMoves(sicilian, "")).toEqual(["e4", "c5"]);
+    expect(namingMoves(sicilian, "Najdorf Variation").at(-1)).toBe("a6");
+  });
+
+  it("rejoue la position de chaque ouverture et variante de la base", async () => {
+    for (const family of buildFamilies(await loadOpeningLines())) {
+      for (const variation of [null, ...family.variations.map(({ id }) => id)]) {
+        const chess = new Chess();
+        chess.loadPgn(namingMoves(family, variation).join(" "), { strict: false });
+        expect(chess.history()).toEqual(namingMoves(family, variation));
+      }
+    }
   });
 
   it("retrouve une famille malgré l'orthographe britannique ou la variante", () => {
@@ -100,5 +118,22 @@ describe("suivi des ouvertures étudiées", () => {
   it("ignore un stockage corrompu", () => {
     localStorage.setItem("chessgraal-opening-study-v1", JSON.stringify({ x: 3, y: { streak: "a" } }));
     expect(loadOpeningStudy()).toEqual({});
+  });
+
+  it("classe une ouverture d'après le premier coup de chaque camp", () => {
+    const groups = [["e4", "e5"], ["e4", "c5"], ["d4", "d5"], ["d4", "Nf6"], ["c4", "e5"], ["d4"]].map(openingGroup);
+    expect(groups).toEqual(["open", "semi-open", "closed", "semi-closed", null, null]);
+  });
+
+  it("donne à chaque groupe de quoi remplir une séance, avec ses seules lignes", async () => {
+    const families = buildFamilies(await loadOpeningLines()).filter(({ id }) => FEATURED_FAMILIES.includes(id));
+    for (const group of ["open", "semi-open", "closed", "semi-closed"] as const) {
+      const own = familiesInGroup(families, group);
+      expect(own.length).toBeGreaterThanOrEqual(4);
+      for (const { lines, variations } of own) {
+        expect(lines.length).toBeGreaterThan(0);
+        for (const { moves } of [...lines, ...variations.flatMap((variation) => variation.lines)]) expect(openingGroup(moves)).toBe(group);
+      }
+    }
   });
 });

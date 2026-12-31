@@ -1,4 +1,4 @@
-import { createContext, Fragment, useCallback, useContext, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent, type ReactNode } from "react";
+import { createContext, Fragment, useCallback, useContext, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent, type MouseEvent, type ReactNode } from "react";
 import { prefersReducedMotion } from "../../lib/mobile";
 import { FRESH_MS, LifeReactionContext } from "../review/GalahadReactions";
 import { MATE_CLAC_MS } from "../../lib/boardSound";
@@ -6,6 +6,7 @@ import { ChevronDown, Play, RotateCcw, X } from "lucide-react";
 import { useSettings } from "../../hooks/useSettings";
 import { useEngineBusy } from "../../hooks/useEngineBusy";
 import { useMoreBelow } from "./useMoreBelow";
+import { useNapGesture } from "./useNapGesture";
 import { glossarySegments, type GlossaryEntry } from "../../lib/glossary";
 import { frenchSan } from "../../lib/reviewFormat";
 import { isTypingTarget } from "../../lib/keyboard";
@@ -266,9 +267,6 @@ const TypingHeld = createContext(false);
 
 /** Beyond that, the bubble writes itself without waiting for the voice: a synthesis that is too slow must not leave it empty. */
 const VOICE_WAIT_MS = 4000;
-/** Trick: `NAP_TAPS` clicks on the avatar, each within `NAP_TAP_GAP_MS` of the previous, put him to sleep. */
-const NAP_TAPS = 5;
-const NAP_TAP_GAP_MS = 500;
 
 /** For each segment: true if it is a term of the “Motif : Fourchette · Clouage.” list (the sentence that names the motif), not a term of the comment. */
 function motifTerms(segments: ReturnType<typeof glossarySegments>): boolean[] {
@@ -498,24 +496,7 @@ export function CoachBubble({ bare = false, keepSize = false, silent = false, to
   }, [holdsSize, typing, sleeping]);
   // Review: Galahad's state (mate, in bad shape) and his reactions to mistakes; elsewhere, none.
   const reaction = useContext(LifeReactionContext);
-  // Little trick: five quick clicks in a row on the avatar put him to sleep; the slightest following click or key wakes him.
-  const [napping, setNapping] = useState(false);
-  const taps = useRef({ count: 0, last: 0 });
-  const tapAvatar = () => {
-    const now = Date.now();
-    taps.current = { count: now - taps.current.last <= NAP_TAP_GAP_MS ? taps.current.count + 1 : 1, last: now };
-    if (taps.current.count < NAP_TAPS) return false;
-    taps.current.count = 0;
-    setNapping(true);
-    return true;
-  };
-  useEffect(() => {
-    if (!napping) return;
-    const wake = () => setNapping(false);
-    const events = ["pointerdown", "keydown"] as const;
-    events.forEach((name) => window.addEventListener(name, wake));
-    return () => events.forEach((name) => window.removeEventListener(name, wake));
-  }, [napping]);
+  const { napping, handlers: napHandlers, isNapClick } = useNapGesture();
   const asleep = sleeping || napping;
   // Woken with a start: the effect's cleanup only runs at the end of the sleep.
   const [startled, setStartled] = useState(false);
@@ -602,10 +583,10 @@ export function CoachBubble({ bare = false, keepSize = false, silent = false, to
         {...(avatarAction && !asleep ? {
           role: "button", tabIndex: 0, "aria-label": avatarAction.label, title: `${avatarAction.label} (${L("Entrée", "Enter")})`
 , "aria-keyshortcuts": "Enter", "data-action": avatarAction.state,
-          // The 5th click puts Galahad to sleep instead of toggling the variation (the 4 previous ones opened and closed it).
-          onClick: () => { if (!tapAvatar()) avatarAction.onToggle(); },
+          // The 3rd click puts Galahad to sleep instead of toggling the variation (the two before opened and closed it).
+          onClick: (event: MouseEvent<HTMLSpanElement>) => { if (!isNapClick(event)) avatarAction.onToggle(); },
           onKeyDown: (event: KeyboardEvent<HTMLSpanElement>) => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); avatarAction.onToggle(); } },
-        } : { "aria-hidden": true, onClick: tapAvatar })}>
+        } : { "aria-hidden": true, onClick: isNapClick })} {...napHandlers}>
         <CoachCyberAvatar white={white} />
         {asleep && <span className="coach-zzz"><i>z</i><i>Z</i><i>Z</i></span>}
         {avatarAction && !asleep && (

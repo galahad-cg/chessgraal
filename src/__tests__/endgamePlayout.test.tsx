@@ -22,6 +22,9 @@ vi.mock("../lib/endgames", async (original) => ({ ...(await original<typeof impo
 // Simplified board: one clickable square per coordinate used.
 vi.mock("react-chessboard", () => ({
   defaultPieces: {},
+  defaultArrowOptions: { color: "#ffaa00" },
+  useChessboardContext: () => ({ internalArrows: [], newArrowStartSquare: null, newArrowOverSquare: null, boardOrientation: "white" }),
+  ChessboardProvider: ({ children }: { children: import("react").ReactNode }) => children,
   Chessboard: ({ options }: { options: { onSquareClick?: (arg: { square: string }) => void } }) => (
     <div>
       {["a1", "a7", "g7", "f6", "g6", "h8", "g8"].map((square) => (

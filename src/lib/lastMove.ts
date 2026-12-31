@@ -150,18 +150,18 @@ export function hintSquareStyles(square: string): Record<string, CSSProperties> 
 }
 
 /**
- * Interaction styles: red annotations (right click), then selected square, then dots of the legal moves,
+ * Interaction styles: marked squares (right click, each with its colour), then selected square, then dots of the legal moves,
  * each overriding the previous one on the same square.
  */
 export function interactionSquareStyles(
-  annotatedSquares: Iterable<string>,
+  annotatedSquares: Iterable<readonly [square: string, colour: string]>,
   selectedSquare: string | null,
   legalTargets: readonly string[],
   /** Legal targets that hold a piece (captures): a dot would sit behind it, they get a ring around the piece instead. */
   captureTargets: readonly string[] = [],
 ): Record<string, CSSProperties> {
   const styles: Record<string, CSSProperties> = {};
-  for (const square of annotatedSquares) styles[square] = { background: "rgba(196, 73, 61, 0.72)" };
+  for (const [square, colour] of annotatedSquares) styles[square] = { background: colour };
   if (selectedSquare) styles[selectedSquare] = { background: "rgba(246, 220, 86, .48)" };
   for (const square of legalTargets) {
     styles[square] = captureTargets.includes(square)

@@ -131,7 +131,7 @@ export default function App() {
   useEffect(() => { if (settingsOpen) { setSpot(null); setFocusGame(null); setArrowSpot(false); } }, [settingsOpen]);
   useEffect(forgetModelVoice, []);
   useTouchBoardArrows();
-  const trainingVisited = useTrainingMount(activeTab);
+  const trainingVisited = useTrainingMount(activeTab, TrainingCenter.preload);
   // The other views are downloaded in the background once the first screen is up: without it the first visit would wait on the network.
   useEffect(() => {
     // Settings and Import are light and always one click away: fetched right after the first render, not at the idle moment.

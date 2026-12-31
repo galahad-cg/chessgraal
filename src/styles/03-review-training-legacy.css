@@ -30,3 +30,5 @@
 @keyframes verdict-pop { from { opacity:0; scale:.55; } to { opacity:1; scale:1; } }
 [data-piece] svg, [data-piece] img { display:block; }
 [role="button"]:has(> [data-piece]):focus-visible { outline:3px solid #fff; outline-offset:-5px; box-shadow:inset 0 0 0 7px #16161e; }
+/* On the board, the keyboard goes through `SquareKeys`, which has its own ring: a piece only takes the focus from a press, and Shift, Ctrl or Alt (coloured arrows) would ring it. */
+[data-square] [role="button"]:has(> [data-piece]):focus-visible { outline:none; box-shadow:none; }

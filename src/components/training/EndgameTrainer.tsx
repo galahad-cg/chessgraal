@@ -2,14 +2,17 @@ import { useEffect, useMemo, useState, type ReactNode } from "react";
 import WorkshopHeading from "./WorkshopHeading";
 import MasteryHeading from "./MasteryHeading";
 import { useSessionState } from "../../hooks/useSessionState";
-import { ChevronDown, ChevronRight, Shuffle } from "lucide-react";
 import QueueRowOpen from "./QueueRowOpen";
+import FoldedGroup from "./FoldedGroup";
+import { ThemePicture } from "./ThemePicture";
+import { GameThumb, GameThumbSprite } from "../board/GameThumb";
 import { Loader } from "../Loader";
 import { L } from "../../lib/hints/core";
 import type { ReviewMove } from "../../lib/types";
 import {
   ENDGAME_FAMILIES,
   ENDGAME_GOAL_LABELS,
+  ENDGAME_SESSION_SIZE,
   dueEndgameCount,
   ENDGAME_DRAW_MOVES,
   endgameStatus,
@@ -26,7 +29,8 @@ import {
 type Props = {
   /** A session is in progress: another cannot be started. */
   busy: boolean;
-  onStart: (moves: ReviewMove[]) => void;
+  /** `name`: the family picked, shown as the session's title. */
+  onStart: (moves: ReviewMove[], name?: string) => void;
   /** Launch buttons of the workshop, on a phone only: a large screen has them in the central card. */
   actions?: ReactNode;
 };
@@ -61,12 +65,12 @@ export default function EndgameTrainer({ busy, onStart, actions }: Props) {
   const [open, setOpen] = useSessionState<Set<EndgameFamily>>("endgame-families-open", new Set());
   const toggle = (id: EndgameFamily) => setOpen((current) => { const next = new Set(current); if (!next.delete(id)) next.add(id); return next; });
 
-  function start(family: EndgameFamily) {
+  function start(family: EndgameFamily, name: string) {
     if (!drills) return;
     const fresh = loadEndgameState();
     setState(fresh);
     const moves = pickEndgames(drills, fresh, { family }).flatMap((drill) => endgameToMove(drill) ?? []);
-    if (moves.length) onStart(moves);
+    if (moves.length) onStart(moves, name);
   }
 
   function startDrill(drill: EndgameDrill) {
@@ -76,6 +80,7 @@ export default function EndgameTrainer({ busy, onStart, actions }: Props) {
 
   return (
     <div className="theme-exercises">
+      <GameThumbSprite />
       {/* Phone: the cards first, what the workshop is and its list under them. */}
       {!failed && actions}
       <WorkshopHeading title={L("Finales fondamentales", "Fundamental endgames")} started={state.log.length > 0}
@@ -87,39 +92,24 @@ export default function EndgameTrainer({ busy, onStart, actions }: Props) {
       {!failed && !drills && <Loader />}
       {drills && (
         <>
-          {/* Families folded at the start: all the main lines are seen at a glance, and a family's random session starts without unfolding it. */}
+          {/* Families folded at the start: all the main lines are seen at a glance. Same header and same body as a theme of the player's own mistakes. */}
           {byFamily.map((family) => {
-            const expanded = open.has(family.id);
             const familyLearned = family.drills.filter((drill) => endgameLearned(state, drill.id)).length;
             return (
-              <section key={family.id} className={`theme-group${expanded ? " is-open" : ""}`}>
-                <div className="theme-group-row">
-                  <button type="button" className="theme-group-head" aria-expanded={expanded} onClick={() => toggle(family.id)}>
-                    {expanded ? <ChevronDown size={16} aria-hidden="true" /> : <ChevronRight size={16} aria-hidden="true" />}
-                    <span className="theme-group-titles">
-                      <strong>{family.label}</strong>
-                      <span>{L(`${familyLearned} apprise(s) sur ${family.drills.length}`, `${familyLearned} of ${family.drills.length} learned`)}</span>
-                    </span>
-                  </button>
-                  {/* Icon only, as in the Problems list. */}
-                  <button type="button" className="ghost-button" disabled={busy} title={`${L("Séance aléatoire", "Random session")} · ${family.label.toLowerCase()}`} aria-label={`${L("Séance aléatoire", "Random session")} · ${family.label.toLowerCase()}`} onClick={() => start(family.id)}><Shuffle size={16} aria-hidden="true" /></button>
-                </div>
-                {expanded && (
-                  <div className="theme-group-body">
-                    <p className="theme-group-idea">{family.intro}</p>
-                    <div className="training-queue">
-                      {family.drills.map((drill) => (
-                        <article key={drill.id} className="training-queue-item">
-                          <QueueRowOpen label={`${L("Jouer", "Play")} · ${drill.title}`} disabled={busy} onClick={() => startDrill(drill)}>
-                            <strong>{drill.title}</strong>
-                            <span>{ENDGAME_GOAL_LABELS[drill.goal]} · {L("niveau", "level")} {drill.level} · {STATUS_LABELS[endgameStatus(state, drill.id, now)]}</span>
-                          </QueueRowOpen>
-                        </article>
-                      ))}
-                    </div>
-                  </div>
-                )}
-              </section>
+              <FoldedGroup key={family.id} picture={<ThemePicture id={family.id} />} label={family.label} idea={family.intro}
+                progress={L(`${familyLearned} apprise(s) sur ${family.drills.length}`, `${familyLearned} of ${family.drills.length} learned`)} rounds={Math.min(ENDGAME_SESSION_SIZE, family.drills.length)}
+                expanded={open.has(family.id)} busy={busy} onToggle={() => toggle(family.id)} onStart={() => start(family.id, family.label)}>
+                  {family.drills.map((drill) => (
+                    <article key={drill.id} className="training-queue-item">
+                      {/* The starting position, seen from the side to move: the one the user plays. */}
+                      <GameThumb id={`endgame:${drill.id}`} fen={drill.fen} flipped={drill.fen.split(" ")[1] === "b"} />
+                      <QueueRowOpen label={`${L("Jouer", "Play")} · ${drill.title}`} disabled={busy} onClick={() => startDrill(drill)}>
+                        <strong>{drill.title}</strong>
+                        <span>{ENDGAME_GOAL_LABELS[drill.goal]} · {L("niveau", "level")} {drill.level} · {STATUS_LABELS[endgameStatus(state, drill.id, now)]}</span>
+                      </QueueRowOpen>
+                    </article>
+                  ))}
+              </FoldedGroup>
             );
           })}
         </>

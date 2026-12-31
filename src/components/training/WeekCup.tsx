@@ -1,22 +1,39 @@
 import { useId, type CSSProperties, type ReactNode } from "react";
 import type { MedalId } from "../../lib/themeRatings";
+import { MYSTERY } from "./drawings";
 import Gem from "./Gem";
 import { PIECE_OUTLINES, pieceTransform } from "../../lib/boardPieces";
 import { dayKey, weekDays } from "../../lib/dailyGoal";
 import { hash } from "../../lib/puzzleModes";
+import Wings, { blade, type Blade } from "./Wings";
 
 /** The same bowl for every cup; `foot` runs from the left of the stem (36.5 54.5) to its right (43.5 54.5). */
 const onFoot = (foot: string) => `M16 21C16 41 26 53 36.5 54.5${foot}C54 53 64 41 64 21Z`;
-/** The feet, a little more at each step: a stub, a short stem, a tall one, a knop, a plinth, a plinth of two steps. */
+/** The feet, a little more at each step: a stub, a short stem, a tall one, a knop, a plinth, a plinth of two steps, then of three. */
 const STUB = onFoot("C36 56 34.5 56.6 32.5 57C31 57.4 30.5 58.2 30.5 60H49.5C49.5 58.2 49 57.4 47.5 57C45.5 56.6 44 56 43.5 54.5");
 const SHORT = onFoot("V60.5C36 64.5 33 67 27 68.2C24.8 68.7 24 70.8 24 73.5H56C56 70.8 55.2 68.7 53 68.2C47 67 44 64.5 43.5 60.5V54.5");
 const TALL = onFoot("V63C36 68 33 71.5 25 73C22.5 73.5 22 76 22 79H58C58 76 57.5 73.5 55 73C47 71.5 44 68 43.5 63V54.5");
-const KNOP = "L36.5 57.5C33.5 58 33.5 62 36.5 62.5", KNOP_BACK = "C46.5 62 46.5 58 43.5 57.5L43.5 54.5";
-const KNOPPED = onFoot(`${KNOP}C36 68 33 71.5 25 73C22.5 73.5 22 76 22 79H58C58 76 57.5 73.5 55 73C47 71.5 44 68 43.5 62.5${KNOP_BACK}`);
-const PLINTH = onFoot(`${KNOP}C36 66.5 33 69 27 70C25 70.4 24 71.5 24 73.5H18.5V79H61.5V73.5H56C56 71.5 55 70.4 53 70C47 69 44 66.5 43.5 62.5${KNOP_BACK}`);
-const STEPS = onFoot(`${KNOP}C36 65 33.5 66.6 29.5 67.2C27.8 67.5 27 68.3 27 69.5H21.5V74H15V79H65V74H58.5V69.5H53C53 68.3 52.2 67.5 50.5 67.2C46.5 66.6 44 65 43.5 62.5${KNOP_BACK}`);
+const KNOP = "L36.5 56.5C31.8 57.3 31.8 62.7 36.5 63.5", KNOP_BACK = "C48.2 62.7 48.2 57.3 43.5 56.5L43.5 54.5";
+const KNOPPED = onFoot(`${KNOP}C36 68 33 71.5 25 73C22.5 73.5 22 76 22 79H58C58 76 57.5 73.5 55 73C47 71.5 44 68 43.5 63.5${KNOP_BACK}`);
+const PLINTH = onFoot(`${KNOP}C36 66.5 33 68.4 28 69.2C26 69.6 25 70.6 25 72.5H17V79H63V72.5H55C55 70.6 54 69.6 52 69.2C47 68.4 44 66.5 43.5 63.5${KNOP_BACK}`);
+const STEPS = onFoot(`${KNOP}C36 65.4 33.5 66.4 30.5 66.8C28.8 67.1 28 67.7 28 68.5H21V73.5H13V79H67V73.5H59V68.5H52C52 67.7 51.2 67.1 49.5 66.8C46.5 66.4 44 65.4 43.5 63.5${KNOP_BACK}`);
+const THREE_STEPS = onFoot(`${KNOP}C36 64.8 34 65.4 30 65.4H27V69.8H18.5V74.3H9.5V79H70.5V74.3H61.5V69.8H53V65.4H50C46 65.4 44 64.8 43.5 63.5${KNOP_BACK}`);
 const RINGS = { d: "M18 28C8 25 8 40 21 40M62 28C72 25 72 40 59 40", width: 3 };
 const HANDLES = { d: "M18 28C5 24 5 45 23 44M62 28C75 24 75 45 57 44", width: 3 };
+
+/** The wings of the last three cups in place of handles, the lowest blade first: a single one, like a horn, then one more and taller at each step. */
+const ONE_BLADE = [
+  blade("18 28", "10 26", "4 11", "0 38", "25 46", "21.5 37", "5 32"),
+];
+const TWO_BLADES = [
+  blade("22 40", "12 39", "4 30", "7 47", "31 51", "26.5 45.5", "9.5 43"),
+  blade("18 27", "10 23", "5 5", "-1 33", "24 43", "21 35", "4.5 28"),
+];
+const THREE_BLADES = [
+  blade("26 45", "15 46", "7 41", "13 54", "34 54", "30 49.5", "14 50"),
+  blade("21 37", "9 36", "2 25", "4 46", "29 49", "25 43", "6.5 41"),
+  blade("18 25", "11 17", "8 -4", "-5 27", "23 41", "20.5 33", "3 22"),
+];
 
 type Drawing = {
   /** Piece engraved on the bowl, in the order of their value; none on the first cup. */
@@ -27,13 +44,14 @@ type Drawing = {
   drop?: number;
   /** Handles, drawn as thick strokes behind the bowl. */
   handles?: { d: string; width: number };
+  /** Wings instead of handles, their left side: the right one mirrors it. */
+  wings?: Blade[];
   /** How the material takes the light. */
   light: ReactNode;
   /** Ornaments, over the cup. */
   front?: ReactNode;
 };
 
-const SCROLLS = { d: "M17 27C6 20 1 31 7 38C11 43 17 44 23 45M12 31C10 30 8.5 32 10 34M63 27C74 20 79 31 73 38C69 43 63 44 57 45M68 31C70 30 71.5 32 70 34", width: 2.6 };
 /** Line engraved under the rim. None under the piece: the bowl is too narrow there. */
 const RIM_LINE = "M17 27.5C26 31 54 31 63 27.5";
 /** Reflection on the plastic bowl. */
@@ -79,19 +97,16 @@ const CUT = (() => {
 })();
 
 /** Sparkles around the last cup, clockwise from the top left. */
-const SPARKS = ["M7 9Q7 14 12 14Q7 14 7 19Q7 14 2 14Q7 14 7 9Z", "M74 12Q74 16 78 16Q74 16 74 20Q74 16 70 16Q74 16 74 12Z", "M70 57.5Q70 62 74.5 62Q70 62 70 66.5Q70 62 65.5 62Q70 62 70 57.5Z", "M11 56.5Q11 60 14.5 60Q11 60 11 63.5Q11 60 7.5 60Q11 60 11 56.5Z"];
+const SPARKS = ["M29 2Q29 7 34 7Q29 7 29 12Q29 7 24 7Q29 7 29 2Z", "M53 5Q53 9 57 9Q53 9 53 13Q53 9 49 9Q53 9 53 5Z", "M70 57.5Q70 62 74.5 62Q70 62 70 66.5Q70 62 65.5 62Q70 62 70 57.5Z", "M11 56.5Q11 60 14.5 60Q11 60 11 63.5Q11 60 7.5 60Q11 60 11 56.5Z"];
 /** The opening: the far wall catches the light under the rim, then the inside darkens towards the bottom. */
 const OPENING = { cx: 40, cy: 21.4, rx: 20.4, ry: 3.5 };
-/** The question mark on the shadow of a cup still to win. */
-const MYSTERY = "M34.4 33.4C34.4 26 45.6 26 45.6 33C45.6 37.4 40 37.4 40 42.2M40 47.6V47.7";
 /** Where the stone sits, the same on the two cups that have one. */
 const SETTING = { x: 40, y: 60, size: 2.4 };
-const STEPS_LINES = <path className="cup-engraving" d={RIM_LINE + "M27 69.5H53M21.5 74H58.5"} />;
 
 /**
  * One cup, richer at each step: it keeps what the one before had, or a grander version of it, and adds to it.
  * Plastic: bare and shiny, on a stub of a foot. Wood: a short stem, its grain, a piece engraved. Bronze: satin, a tall stem, small handles. Silver: polished, large handles, engraved lines, a knop.
- * Gold: scrolls, a plinth. Platinum: brushed, an emerald on the knop, a second step under the plinth. Diamond: cut in facets, a ruby, sparkles.
+ * Gold: wings of one blade instead of handles, a plinth. Platinum: brushed, a second blade, an emerald on the knop, a second step under the plinth. Diamond: cut in facets, a third blade, a third step, a ruby, sparkles.
  * One stone at most, rarer each time: more of them compete with the piece. The piece engraved goes up too, from the pawn to the king.
  */
 const CUPS: Record<MedalId, Drawing> = {
@@ -99,20 +114,20 @@ const CUPS: Record<MedalId, Drawing> = {
   wood: { light: WOOD, piece: "P", body: SHORT, drop: 5.5 },
   bronze: { light: BRONZE, piece: "N", body: TALL, handles: RINGS },
   silver: { light: POLISHED, piece: "B", body: KNOPPED, handles: HANDLES, front: <path className="cup-engraving" d={RIM_LINE + "M25 74.5H55"} /> },
-  gold: { light: POLISHED, piece: "R", body: PLINTH, handles: SCROLLS, front: <path className="cup-engraving" d={RIM_LINE + "M24 73.5H56"} /> },
+  gold: { light: POLISHED, piece: "R", body: PLINTH, wings: ONE_BLADE, front: <path className="cup-engraving" d={RIM_LINE + "M25 72.5H55"} /> },
   platinum: {
     light: BRUSHED,
     piece: "Q",
     body: STEPS,
-    handles: SCROLLS,
-    front: <>{STEPS_LINES}<Gem stone="emerald" {...SETTING} /></>,
+    wings: TWO_BLADES,
+    front: <><path className="cup-engraving" d={RIM_LINE + "M28 68.5H52M21 73.5H59"} /><Gem stone="emerald" {...SETTING} /></>,
   },
   diamond: {
     light: CUT,
     piece: "K",
-    body: STEPS,
-    handles: SCROLLS,
-    front: <>{STEPS_LINES}<Gem stone="ruby" {...SETTING} />
+    body: THREE_STEPS,
+    wings: THREE_BLADES,
+    front: <><path className="cup-engraving" d={RIM_LINE + "M27 69.8H53M18.5 74.3H61.5"} /><Gem stone="ruby" {...SETTING} />
       {SPARKS.map((d, i) => <path key={d} className="cup-spark" style={{ "--i": i } as CSSProperties} d={d} />)}</>,
   },
 };
@@ -157,12 +172,12 @@ function Candies({ monday }: { monday: Date }) {
 /** All that is above the front lip of the bowl, which hides the bottom of the sweets. */
 const ABOVE_LIP = "M-20 -120H100V21.6H60A20 3.2 0 0 1 20 21.6H-20Z";
 
-/** A week's cup: in its material once won, its bare shadow before. `engraved` adds what is unreadable on a small one: a question mark on the shadow, the piece, or the sweets in the plastic bowl, in the colours of the week of `monday` (this week by default). Decorative: the text next to it says the same. */
+/** A week's cup: in its material once won; before, its bare shadow, which gives away neither its opening nor its relief. `engraved` adds what is unreadable on a small one: a question mark on the shadow, the piece, or the sweets in the plastic bowl, in the colours of the week of `monday` (this week by default). Decorative: the text next to it says the same. */
 export default function WeekCup({ cup, won, engraved = false, monday }: { cup: MedalId; won: boolean; engraved?: boolean; monday?: Date }) {
   const clip = useId();
-  const { light, piece, body, drop, handles, front } = CUPS[cup];
+  const { light, piece, body, drop, handles, wings, front } = CUPS[cup];
   return <svg className="week-cup" data-metal={won ? cup : "none"} data-engraved={engraved || undefined} viewBox="0 0 80 82" fill="none" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-    <g transform={drop ? `translate(0 ${drop})` : undefined}>{won ? <>
+    <g transform={drop ? `translate(0 ${drop})` : undefined}>{wings && <Wings blades={wings} width={80} shadow={!won} />}{won ? <>
       <clipPath id={clip}><path d={body} /></clipPath>
       {handles && <><path className="cup-handle-line" d={handles.d} strokeWidth={handles.width + 3} /><path className="cup-handle" d={handles.d} strokeWidth={handles.width} /><path className="cup-handle-light" d={handles.d} /></>}
       <path className="metal-base" d={body} />
@@ -184,10 +199,11 @@ export default function WeekCup({ cup, won, engraved = false, monday }: { cup: M
       </>}
       {/* The board's proportions; the pawn, shorter, is raised to the middle of the bowl. */}
       {engraved && piece && <path className="metal-dark" d={PIECE_OUTLINES[piece]} transform={`translate(30.4 ${piece === "P" ? 29.8 : 30.85}) scale(.6) ${pieceTransform(piece)}`} />}
-    </> : <><g className="cup-shadow">
+    </> : <>
       {handles && <path className="cup-shadow-handle" d={handles.d} strokeWidth={handles.width + 3} />}
-      <path d={body} />
-      <ellipse cx="40" cy="21" rx="24" ry="5" />
-    </g>{engraved && <path className="cup-mystery" d={MYSTERY} />}</>}</g>
+      <path className="cup-shadow" d={body} />
+      <ellipse className="cup-shadow" cx="40" cy="21" rx="24" ry="5" />
+      {engraved && <g transform="translate(40 38.8) scale(.84)">{MYSTERY}</g>}
+    </>}</g>
   </svg>;
 }
