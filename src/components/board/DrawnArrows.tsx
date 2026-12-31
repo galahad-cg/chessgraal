@@ -1,15 +1,15 @@
 import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { defaultArrowOptions, useChessboardContext } from "react-chessboard";
 import { arrowLine, arrowShape, arrowTrack, squareCenter, toPoints } from "../../lib/arrowGeometry";
-import { drawnLineSides } from "../../lib/drawnLine";
+import { drawnSides } from "../../lib/drawnLine";
 import { tr } from "../../i18n";
 
 /** The library still records the arrows drawn with a right click, `DrawnArrows` draws them: its own are transparent. */
 export const HIDDEN_LIBRARY_ARROWS = { ...defaultArrowOptions, opacity: 0, activeOpacity: 0 };
 
-/** Colour of an arrow drawn without any key: White's in a line, Black's has its own in each theme. */
+/** Colour of an arrow drawn without any key: White's, Black's has its own in each theme. */
 const PLAIN = defaultArrowOptions.color;
-const BLACK_IN_LINE = "var(--arrow-line-b)";
+const BLACK = "var(--arrow-line-b)";
 const WIDTH = 0.17;
 
 /** Moves a line needs before it can be replayed: with two, the colours already say which one comes first. */
@@ -32,9 +32,9 @@ const ReplayIcon = () => (
 );
 
 /**
- * The arrows drawn by the user, on every board. Moves drawn one after the other as a playable line take one colour per side,
- * and from three moves on a button under the board draws the line again from its first one, to find its order back;
- * an arrow drawn with a key keeps the colour of that key and stays out of the line.
+ * The arrows drawn by the user, on every board. Each takes the colour of its piece's side, from the start of the drag.
+ * From three moves that can be played one after the other, a button under the board draws the line again from its first one, to find its order back;
+ * an arrow drawn with a key has the colour of that key and stays out of the line.
  * An arrow never moves once drawn, whatever is drawn after it: those of one piece share the start of their path, like branches.
  * `canReplay` is false where something else takes the place of the button.
  */
@@ -49,10 +49,10 @@ export default function DrawnArrows({ fen, canReplay = true }: { fen: unknown; c
     const all = drawing ? [...done, { uci: drawing, color: drawingColor }] : done;
     if (all.length === 0) return [];
     const plain = all.filter(({ color }) => color === PLAIN).map(({ uci }) => uci);
-    const sides = typeof fen === "string" ? drawnLineSides(fen, plain) : [];
+    const { sides, played } = drawnSides(typeof fen === "string" ? fen : "", plain);
     return all.map(({ uci, color }) => {
       const line = arrowLine(squareCenter(uci.slice(0, 2), boardOrientation), squareCenter(uci.slice(2, 4), boardOrientation), 0);
-      return { uci, points: arrowShape(line, WIDTH), track: arrowTrack(line, WIDTH), order: color === PLAIN && plain.indexOf(uci) < sides.length ? plain.indexOf(uci) : -1, color: color === PLAIN && sides[plain.indexOf(uci)] === "b" ? BLACK_IN_LINE : color };
+      return { uci, points: arrowShape(line, WIDTH), track: arrowTrack(line, WIDTH), order: color === PLAIN && plain.indexOf(uci) < played ? plain.indexOf(uci) : -1, color: color === PLAIN && sides[plain.indexOf(uci)] === "b" ? BLACK : color };
     });
   }, [internalArrows, drawing, drawingColor, fen, boardOrientation]);
 
