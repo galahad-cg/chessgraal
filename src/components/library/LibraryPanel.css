@@ -401,3 +401,16 @@
   .library-header-actions { justify-content: flex-end; }
   .library-header-actions > .library-import-button { flex: 0 1 220px; }
 }
+/* A phone held flat (or a very low window): the header and the filters would leave the list a strip of a few lines. The whole page scrolls, as on an upright phone, and gives the games the full height. */
+@media (--short-landscape) {
+  .library-panel { padding-top: 0; overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain; scrollbar-color: var(--c-line2) transparent; scrollbar-width: thin; }
+  .library-panel > * { flex-shrink: 0; }
+  .library-list, .library-list.has-selection { flex: none; overflow: visible; padding-bottom: 20px; }
+  .library-header { padding-top: 14px; }
+  /* Only the month stays pinned: two lines would take a quarter of the screen. */
+  .library-columns { position: relative; }
+  .library-month { top: 0; }
+  .library-bulk-count { min-width: 0; }
+  /* In the flow at the end of the page, held at the bottom of the screen: the last game stays reachable above it. */
+  .library-bulk-anchor { position: sticky; inset: auto auto 10px; order: 1; padding-bottom: 10px; }
+}
