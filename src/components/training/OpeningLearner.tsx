@@ -3,8 +3,9 @@ import WorkshopHeading from "./WorkshopHeading";
 import MasteryHeading from "./MasteryHeading";
 import { DrillStage } from "./DrillStage";
 import { Chess } from "chess.js";
-import { ChevronDown, ChevronRight, FastForward, Flag, Play, RotateCcw } from "lucide-react";
+import { FastForward, Flag, Play, RotateCcw } from "lucide-react";
 import QueueRowOpen from "./QueueRowOpen";
+import FoldedGroup from "./FoldedGroup";
 import { CentrePicture } from "./TrainingCards";
 import AccessibleChessboard from "../board/AccessibleChessboard";
 import { GameThumb, GameThumbSprite } from "../board/GameThumb";
@@ -28,7 +29,7 @@ import { boardPiecesForTheme } from "../../lib/boardPieces";
 import { checkSquareStyles, interactionSquareStyles, lastMoveFromFen, lastMoveSquareStyles, mergeSquareStyles, moveHintSquareStyles } from "../../lib/lastMove";
 import { acquireEngine, type EngineLease } from "../../lib/enginePool";
 import { cacheEvaluation, getCachedEvaluation } from "../../lib/evaluationCache";
-import { formatNumber, tr } from "../../i18n";
+import { formatNumber } from "../../i18n";
 import { L } from "../../lib/hints/core";
 import { givenMove, opponentThreat } from "../../lib/hints/moveIdea";
 import { sideToMoveLine } from "./exerciseConstants";
@@ -43,6 +44,7 @@ import { withPieceReturn } from "../../lib/pieceReturn";
 import HintButton from "./HintButton";
 import { useActionShortcuts } from "../../hooks/useActionShortcuts";
 import SearchField from "../SearchField";
+import { searchMatches } from "../../lib/plainText";
 import SelectField from "../SelectField";
 import SideSelector from "./SideSelector";
 import FavoriteButton from "./FavoriteButton";
@@ -78,7 +80,6 @@ const EVAL_DEPTH = 12;
 const FEATURED = new Set(FEATURED_FAMILIES);
 
 const camp = (side: Color) => (side === "w" ? L("Blancs", "White") : L("Noirs", "Black"));
-const plain = (text: string) => text.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
 const variationLabel = (id: string | null) => (id === null ? L("Toutes les variantes", "All variations") : id === "" ? L("Ligne de base", "Base line") : variationName(id));
 
 /** Stockfish evaluation of a position, via the cache shared with the Review. */
@@ -485,9 +486,9 @@ allowDragging: userTurn,
 
   /* ---------------------------------------------------------------- choice of the opening */
   const now = Date.now();
-  const query = plain(search.trim());
+  const query = search.trim();
   const all = families ?? [];
-  const matches = (family: BookFamily) => plain(family.id).includes(query) || plain(openingName(family.id)).includes(query);
+  const matches = (family: BookFamily) => searchMatches(family.id, query) || searchMatches(openingName(family.id), query);
   // The favourites come first (those worth a review before the others, each group alphabetical), each with its side and variation; their family is not listed a second time.
   const byName = (a: BookFamily, b: BookFamily) => openingName(a.id).localeCompare(openingName(b.id), undefined, { sensitivity: "base" });
   const hearted = listed.openings.flatMap((favorite) => {
@@ -565,7 +566,7 @@ allowDragging: userTurn,
       </WorkshopHeading>}
       {/* The search stays right under the counters: its place does not depend on how many favourites or reviews there are. */}
       {!selected && <SearchField className="opening-search" value={search} onChange={setSearch} label={L("Chercher une ouverture", "Search an opening")} placeholder={L("Chercher une ouverture…", "Search an opening…")} clearLabel={L("Effacer la recherche", "Clear the search")} />}
-      {/* The list’s setting comes right under the search, where the Traps tab has its side: switching tabs does not move it. */}
+      {/* The list’s setting comes right under the search. */}
       {!selected && !query && favorites.openings.length > 0 && <OpponentVary value={vary} onChange={chooseVary} />}
       {!selected && !query && <FavoritesNote favorites={favorites} kind="openings" />}
       {selected ? (
@@ -608,28 +609,13 @@ allowDragging: userTurn,
             {first.map(renderRow)}
             {/* Same header and same body as a family of endgames. */}
             {groups.map((group) => {
-              const expanded = openGroups.has(group.id);
               const count = group.rows.filter(({ family }) => openingLearned(study, family.id)).length;
               return (
-                <section key={group.id} className={`theme-group${expanded ? " is-open" : ""}`}>
-                  <button type="button" className="theme-group-head has-chevron" aria-expanded={expanded} onClick={() => toggleGroup(group.id)}>
-                    <span className="theme-picture" aria-hidden="true"><CentrePicture group={group.id} /></span>
-                    <span className="theme-group-titles">
-                      <strong>{group.label()}</strong>
-                      <span>{L(`${count} apprise(s) sur ${group.rows.length}`, `${count} of ${group.rows.length} learned`)}</span>
-                    </span>
-                    {expanded ? <ChevronDown size={16} aria-hidden="true" /> : <ChevronRight size={16} aria-hidden="true" />}
-                  </button>
-                  {expanded && (
-                    <div className="theme-group-body">
-                      <p className="theme-group-idea">{group.idea()}</p>
-                      <button type="button" className="secondary-button" disabled={busy} title={`${L("Séance aléatoire", "Random session")} · ${group.label()}`} onClick={() => setDrilling(group.id)}>
-                        <Play size={16} aria-hidden="true" />{tr("thx.session", { count: DRILL_ROUNDS })}
-                      </button>
-                      <div className="training-queue">{group.rows.map(renderRow)}</div>
-                    </div>
-                  )}
-                </section>
+                <FoldedGroup key={group.id} picture={<span className="theme-picture" aria-hidden="true"><CentrePicture group={group.id} /></span>} label={group.label()} idea={group.idea()}
+                  progress={L(`${count} apprise(s) sur ${group.rows.length}`, `${count} of ${group.rows.length} learned`)} rounds={DRILL_ROUNDS}
+                  expanded={openGroups.has(group.id)} busy={busy} onToggle={() => toggleGroup(group.id)} onStart={() => setDrilling(group.id)}>
+                  {group.rows.map(renderRow)}
+                </FoldedGroup>
               );
             })}
             {ungrouped.map(renderRow)}

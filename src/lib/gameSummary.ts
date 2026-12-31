@@ -1,6 +1,6 @@
 import type { LibraryGame } from "./library";
 import { L, inFrench } from "./hints/core";
-import { plainText } from "./gameOpening";
+import { plainText } from "./plainText";
 
 /**
  * What a line of the Games page shows of a game, read from the PGN headers without replaying the moves:

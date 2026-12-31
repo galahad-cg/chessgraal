@@ -7,7 +7,8 @@ import QueueRowOpen from "./QueueRowOpen";
 import AccessibleChessboard from "../board/AccessibleChessboard";
 import { GameThumbSprite } from "../board/GameThumb";
 import TrapThumb from "./TrapThumb";
-import SideSelector from "./SideSelector";
+import FoldedGroup from "./FoldedGroup";
+import { CentrePicture } from "./TrainingCards";
 import { MoveStripBar, lineStripItems } from "../MoveStrip";
 import CoachSays from "./CoachSays";
 import HintButton from "./HintButton";
@@ -27,7 +28,7 @@ import { isTypingTarget } from "../../lib/keyboard";
 import { L } from "../../lib/hints/core";
 import { givenMove } from "../../lib/hints/moveIdea";
 import { paradeNote, trapText } from "../../lib/trapsEn";
-import { trapKnown, trapToReview } from "../../lib/drill";
+import { DRILL_ROUNDS, trapKnown, trapToReview } from "../../lib/drill";
 import { TRAPS, linePositions, lineSteps, loadTrapProgress, numberedMove, paradeLine, recordTrapResult, userMoveCount, userParity, variantLine, type Trap, type TrapVariant } from "../../lib/traps";
 import { frenchSan } from "../../lib/reviewFormat";
 import { START_FEN } from "../../lib/fenEditor";
@@ -37,7 +38,10 @@ import CutRow from "../CutRow";
 import SearchField from "../SearchField";
 import FavoriteButton from "./FavoriteButton";
 import { useSettledFavorites } from "../../hooks/useSettledFavorites";
-import MyTraining, { FavoritesNote, type AutoStart, type Scope } from "./MyTraining";
+import { useSessionState } from "../../hooks/useSessionState";
+import { openingGroup, type OpeningGroup } from "../../lib/openingBook";
+import { searchMatches } from "../../lib/plainText";
+import MyTraining, { FavoritesNote, OPENING_GROUPS, type AutoStart, type Scope } from "./MyTraining";
 import { loadFavorites, toggleTrapFavorite } from "../../lib/favorites";
 import { SessionHeading } from "./SessionHeading";
 import { ExploreButton } from "./ExploreButton";
@@ -51,7 +55,6 @@ type Session = { trap: Trap; mode: Mode; line: string[]; varied: string | null; 
 const REPLY_DELAY_MS = 650;
 const goalLabel = (trap: Trap) => (trap.goal === "mat" ? L(`Mat en ${userMoveCount(trap)} coup(s)`, `Mate in ${userMoveCount(trap)} move(s)`) : trap.goal === "dame" ? L("Gain de la dame", "Win the queen") : L("Gain d’une pièce", "Win a piece"));
 const goalWon = (trap: Trap) => (trap.goal === "mat" ? L("Échec et mat !", "Checkmate!") : trap.goal === "dame" ? L("Dame gagnée !", "Queen won!") : L("Pièce gagnée !", "Piece won!"));
-const plain = (text: string) => text.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
 const camp = (side: "w" | "b") => (side === "w" ? L("Blancs", "White") : L("Noirs", "Black"));
 
 /** Opening traps: we discover the line, then replay White's moves from memory (Black replies on its own). `stage`: location of the shared board. */
@@ -61,12 +64,13 @@ export default function TrapTrainer({ stage = null, busy = false, autoStart = nu
   const pieces = useMemo(() => boardPiecesForTheme(settings.pieceTheme), [settings.pieceTheme]);
   const [progress, setProgress] = useState(loadTrapProgress);
   const [favorites, setFavorites] = useState(loadFavorites);
-  const [listSide, setListSide] = useState<"w" | "b">("w");
+  const [openGroups, setOpenGroups] = useSessionState<Set<OpeningGroup>>("trap-groups-open", new Set());
+  const toggleGroup = (id: OpeningGroup) => setOpenGroups((current) => { const next = new Set(current); if (!next.delete(id)) next.add(id); return next; });
   const [search, setSearch] = useState("");
   const [session, setSession] = useState<Session | null>(null);
   const [drilling, setDrilling] = useState<false | Scope>(false);
   // The list keeps its order while stars are given or removed (see useSettledFavorites).
-  const listed = useSettledFavorites(favorites, `${listSide}|${search}|${drilling ? 1 : 0}|${session ? 1 : 0}`);
+  const listed = useSettledFavorites(favorites, `${search}|${drilling ? 1 : 0}|${session ? 1 : 0}`);
   useEffect(() => {
     if (!autoStart) return;
     onStarted?.();
@@ -360,12 +364,31 @@ export default function TrapTrainer({ stage = null, busy = false, autoStart = nu
 
   const learned = TRAPS.filter((trap) => trapKnown(trap, progress)).length;
   const played = TRAPS.filter((trap) => progress[trap.id]).length;
-  // Hearted traps first: those worth a review, then the others, each group alphabetical; the rest keeps the book's order.
-  const favoriteRank = (trap: Trap) => listed.traps.includes(trap.id) ? (trapToReview(trap, progress) ? 0 : 1) : 2;
-  const byFavorite = (a: Trap, b: Trap) => favoriteRank(a) - favoriteRank(b) || (favoriteRank(a) < 2 ? trapText(a).name.localeCompare(trapText(b).name, undefined, { sensitivity: "base" }) : 0);
-  // A search looks through both sides (the side selector is hidden meanwhile): the name or the first moves.
-  const query = plain(search.trim());
-  const shown = (query ? TRAPS.filter((trap) => plain(trapText(trap).name).includes(query) || plain(trap.id).includes(query)) : TRAPS.filter((trap) => trap.side === listSide)).sort(byFavorite);
+  // Hearted traps first: those worth a review, then the others, each group alphabetical; then the traps already played and to review; the rest is White's traps, then Black's, in the book's order.
+  const favoriteRank = (trap: Trap) => listed.traps.includes(trap.id) ? (trapToReview(trap, progress) ? 0 : 1) : progress[trap.id] && trapToReview(trap, progress) ? 2 : 3;
+  const byFavorite = (a: Trap, b: Trap) => favoriteRank(a) - favoriteRank(b) || (favoriteRank(a) < 2 ? trapText(a).name.localeCompare(trapText(b).name, undefined, { sensitivity: "base" }) : Number(a.side === "b") - Number(b.side === "b"));
+  const query = search.trim();
+  const shown = TRAPS.filter((trap) => searchMatches(trapText(trap).name, query) || searchMatches(trap.id, query)).sort(byFavorite);
+  // Without a search, only the favourites and the reviews due are listed as such: the rest is folded by group, a trap outside the four groups keeping a row of its own.
+  const inPlace = (trap: Trap) => Boolean(query) || favoriteRank(trap) < 3;
+  const first = shown.filter(inPlace);
+  const rest = shown.filter((trap) => !inPlace(trap));
+  const groups = OPENING_GROUPS.map((group) => ({ ...group, traps: rest.filter((trap) => openingGroup(trap.moves) === group.id) })).filter(({ traps }) => traps.length > 0);
+  const ungrouped = rest.filter((trap) => !openingGroup(trap.moves));
+
+  const renderRow = (trap: Trap) => (
+    <article key={trap.id} className="training-queue-item">
+      <TrapThumb trap={trap} />
+      <QueueRowOpen label={`${L("Jouer", "Play")} · ${trapText(trap).name}`} disabled={busy} onClick={() => begin(trap, "practice")}>
+        <strong>{trapText(trap).name}</strong>
+        <span>{camp(trap.side)} · {goalLabel(trap)}{progress[trap.id] ? ` · ${trapKnown(trap, progress) ? L("appris", "learned") : L("à revoir", "to review")}` : ""}</span>
+      </QueueRowOpen>
+      <div className="training-queue-actions">
+        <FavoriteButton on={favorites.traps.includes(trap.id)} name={trapText(trap).name} onToggle={() => setFavorites(toggleTrapFavorite(trap.id))} />
+      </div>
+    </article>
+  );
+
   return (
     <div className="theme-exercises">
       <GameThumbSprite />
@@ -378,25 +401,21 @@ export default function TrapTrainer({ stage = null, busy = false, autoStart = nu
           label={L(`${learned} piège(s) appris sur ${TRAPS.length}`, `${learned} of ${TRAPS.length} traps learned`)} />
       </WorkshopHeading>
       <SearchField className="opening-search" value={search} onChange={setSearch} label={L("Chercher un piège", "Search a trap")} placeholder={L("Chercher un piège…", "Search a trap…")} clearLabel={L("Effacer la recherche", "Clear the search")} />
-      {!query && <SideSelector value={listSide} onChange={setListSide} counts={{ w: TRAPS.filter((trap) => trap.side === "w").length, b: TRAPS.filter((trap) => trap.side === "b").length }} />}
       {!query && <FavoritesNote favorites={favorites} kind="traps" />}
       <div className="training-queue">
-        {/* The favourites come first, those worth a review before the others, each group alphabetical. */}
-        {shown.map((trap) => {
-          const entry = progress[trap.id];
+        {first.map(renderRow)}
+        {/* Same groups, same header and same body as the openings. */}
+        {groups.map(({ id, label, idea, traps }) => {
+          const count = traps.filter((trap) => trapKnown(trap, progress)).length;
           return (
-            <article key={trap.id} className="training-queue-item">
-              <TrapThumb trap={trap} />
-              <QueueRowOpen label={`${L("Jouer", "Play")} · ${trapText(trap).name}`} disabled={busy} onClick={() => begin(trap, "practice")}>
-                <strong>{trapText(trap).name}</strong>
-                <span>1.{trap.moves[0]} · {goalLabel(trap)}{entry ? ` · ${trapKnown(trap, progress) ? L("appris", "learned") : L("à revoir", "to review")}` : ""}</span>
-              </QueueRowOpen>
-              <div className="training-queue-actions">
-                <FavoriteButton on={favorites.traps.includes(trap.id)} name={trapText(trap).name} onToggle={() => setFavorites(toggleTrapFavorite(trap.id))} />
-              </div>
-            </article>
+            <FoldedGroup key={id} picture={<span className="theme-picture" aria-hidden="true"><CentrePicture group={id} /></span>} label={label()} idea={idea()}
+              progress={L(`${count} appris sur ${traps.length}`, `${count} of ${traps.length} learned`)} rounds={DRILL_ROUNDS}
+              expanded={openGroups.has(id)} busy={busy} onToggle={() => toggleGroup(id)} onStart={() => setDrilling(`traps:${id}`)}>
+              {traps.map(renderRow)}
+            </FoldedGroup>
           );
         })}
+        {ungrouped.map(renderRow)}
         {query && !shown.length && <p className="training-footnote">{L("Aucun piège de ce nom.", "No trap with that name.")}</p>}
       </div>
 

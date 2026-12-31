@@ -5,6 +5,7 @@ import { ThemePicture } from "./ThemePicture";
 import { MEDAL_MIN_PUZZLES, medalAbove, MEDALS, medalName, medalProgress } from "../../lib/themeRatings";
 import { useShownMedals } from "../../hooks/useShownMedals";
 import SearchField from "../SearchField";
+import { plainText, searchMatches } from "../../lib/plainText";
 import { Loader } from "../Loader";
 import TimedPuzzles from "./TimedPuzzles";
 import { L } from "../../lib/hints/core";
@@ -29,7 +30,6 @@ type Props = {
   actions?: ReactNode;
 };
 
-const plain = (text: string) => text.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
 const labelOf = (id: TacticThemeId) => TACTIC_THEMES.find((theme) => theme.id === id)?.label ?? id;
 
 /** Offline bank of tactical problems: a personal rating, sessions mixing reviews and new problems, by theme of your choice. */
@@ -66,8 +66,8 @@ export default function PuzzleTrainer({ busy, onStart, stage = null, onBack, tim
     if (moves.length) onStart(moves, labelOf(theme));
   }
 
-  const query = plain(search.trim());
-  const themes = TACTIC_THEMES.filter((theme) => counts.has(theme.id) && (!query || plain(theme.label).includes(query) || plain(puzzleIdea(theme.id)).includes(query)));
+  const query = search.trim();
+  const themes = TACTIC_THEMES.filter((theme) => counts.has(theme.id) && (!query || searchMatches(theme.label, query) || plainText(puzzleIdea(theme.id)).includes(plainText(query))));
 
   if (timed && puzzles) {
     return <TimedPuzzles puzzles={withinMedals(puzzles, state.themes)} rating={state.rating} best={timedBest} stage={stage} onBack={onBack} onExit={() => onTimedChange(false)} />;
