@@ -28,7 +28,7 @@ import { givenMove } from "../../lib/hints/moveIdea";
 import { loadFavorites, type Favorites } from "../../lib/favorites";
 import { openingName } from "../../lib/openings";
 import { FEATURED_FAMILIES, gambitNote, openingIdea } from "../../lib/openingIdeas";
-import { buildFamilies, familyOf, familySide, loadOpeningLines, loadOpeningStudy, loadOpeningVary, nameAt, nodeAt, recordOpeningStudy, withCollections, type BookFamily } from "../../lib/openingBook";
+import { buildFamilies, familiesInGroup, familyOf, familySide, loadOpeningLines, loadOpeningStudy, loadOpeningVary, nameAt, nodeAt, recordOpeningStudy, withCollections, type BookFamily, type OpeningGroup } from "../../lib/openingBook";
 import { loadTrapProgress, recordTrapResult } from "../../lib/traps";
 import { paradeNote, trapText } from "../../lib/trapsEn";
 import { DRILL_ROUNDS, acceptedMoves, drawRound, drillItems, isSprung, opponentMove, retarget, roundOver, roundTree, trapDrillItems, varyRound, type DrillItem, type DrillRound } from "../../lib/drill";
@@ -47,24 +47,35 @@ type Play = {
 };
 type Result = { name: string; color: "w" | "b"; errors: number };
 
-/** `mine`: the favourite openings and traps; `mine-openings`: the favourite openings only; `openings`: a mixed series of the main openings; `traps`: a mixed series of all the traps. */
-export type Scope = "mine" | "mine-openings" | "openings" | "traps";
+/** `mine`: the favourite openings and traps; `mine-openings`: the favourite openings only; `openings`: a mixed series of the main openings; `traps`: a mixed series of all the traps; a group: the main openings of that group. */
+export type Scope = "mine" | "mine-openings" | "openings" | "traps" | OpeningGroup;
 /** What a workshop starts as soon as it opens: a series, or the opening or trap of this id. */
 export type AutoStart = Scope | { id: string };
 
+/** The groups of openings, in the order of their cards. The word joiner (U+2060) keeps “semi-ouvertes” on one line. */
+export const OPENING_GROUPS: readonly { id: OpeningGroup; label: () => string; moves: () => string }[] = [
+  { id: "open", label: () => L("Parties ouvertes", "Open Games"), moves: () => "1.e4 e5" },
+  { id: "semi-open", label: () => L("Parties semi-\u2060ouvertes", "Semi-\u2060Open Games"), moves: () => L("1.e4, autres réponses", "1.e4, other replies") },
+  { id: "closed", label: () => L("Parties fermées", "Closed Games"), moves: () => "1.d4 d5" },
+  { id: "semi-closed", label: () => L("Parties semi-\u2060fermées", "Semi-\u2060Closed Games"), moves: () => L("1.d4, autres réponses", "1.d4, other replies") },
+];
+const groupOf = (scope: Scope) => OPENING_GROUPS.find(({ id }) => id === scope);
+
 /** The openings and traps a series draws from: the favourites, or the main openings on the side they belong to. */
 const scopedFavorites = (scope: Scope, families: readonly BookFamily[]): Favorites => {
-  if (scope === "openings") return { openings: families.filter((family) => FEATURED_FAMILIES.includes(family.id)).map((family) => ({ color: familySide(family), family: family.id, variation: null })), traps: [] };
+  if (scope === "openings" || groupOf(scope)) return { openings: families.filter((family) => FEATURED_FAMILIES.includes(family.id)).map((family) => ({ color: familySide(family), family: family.id, variation: null })), traps: [] };
   const favorites = loadFavorites();
   return scope === "mine-openings" ? { ...favorites, traps: [] } : favorites;
 };
 
 /** Draws round `number` from the favourites as they stand now: what was just missed weighs more. */
-function newRound(families: readonly BookFamily[], number: number, previousId: string | null, scope: Scope): Play | null {
+function newRound(book: readonly BookFamily[], number: number, previousId: string | null, scope: Scope): Play | null {
+  const group = groupOf(scope);
+  const families = group ? familiesInGroup(book, group.id) : book;
   const items = scope === "traps" ? trapDrillItems(loadFavorites(), loadTrapProgress()) : drillItems(scopedFavorites(scope, families), families, loadOpeningStudy(), loadTrapProgress(), Date.now());
   if (!items.length) return null;
   const drawn = drawRound(items, previousId);
-  return { items, round: scope !== "openings" && loadOpeningVary() ? varyRound(drawn, families) : drawn, number, sans: [], errors: 0, hints: 0, shown: false, hint: 0, message: null, recorded: false };
+  return { items, round: scope !== "openings" && !group && loadOpeningVary() ? varyRound(drawn, families) : drawn, number, sans: [], errors: 0, hints: 0, shown: false, hint: 0, message: null, recorded: false };
 }
 
 /** What the round was, told once it is over. */
@@ -201,9 +212,16 @@ export default function MyTraining({ stage = null, backLabel, onExit, onBack, sc
       setPlay({ ...play, round: retarget(play.items, play.round, next), sans: next, hint: 0, message: null });
       return true;
     }
+    const group = groupOf(scope);
+    if (group && play.sans.length < 2) {
+      // The first moves make the group: another one is a different opening, not a mistake.
+      const name = group.label().replace("\u2060", "");
+      setPlay({ ...play, message: L(`Cette séance porte sur les ${name.toLowerCase()}. Essaie un autre coup.`, `This session is about the ${name}. Try another move.`) });
+      return false;
+    }
     const message = isSprung(play.round, play.sans)
       ? L("Il y a mieux ici. Cherche ce qui fait mal à l’adversaire, ou demande un indice.", "There is better here. Look for what hurts your opponent, or ask for a hint.")
-      : scope === "openings" ? L("Ce coup sort de la théorie. Essaie encore, ou demande un indice.", "That move leaves the theory. Try again, or ask for a hint.")
+      : scope === "openings" || group ? L("Ce coup sort de la théorie. Essaie encore, ou demande un indice.", "That move leaves the theory. Try again, or ask for a hint.")
       : L("Ce coup n’est pas dans ton répertoire. Essaie encore, ou demande un indice.", "That move is not in your repertoire. Try again, or ask for a hint.");
     setPlay({ ...play, errors: play.errors + 1, message });
     return false;
@@ -312,8 +330,8 @@ allowDragging: userTurn,
       <DrillStage stage={stage} board={board} fen={shownFen} orientation={orientation} />
       {stripSlot && createPortal(<SessionStrip wording={L("Exercice ", "Exercise ")} now={play.number} total={DRILL_ROUNDS} />, stripSlot)}
       <SessionHeading
-        title={scope === "mine-openings" || scope === "openings" ? L("Ouvertures", "Openings") : scope === "mine" ? L("Mes favoris", "My favourites") : L("Pièges", "Traps")}
-        subtitle={scope === "mine-openings" ? L("Mes favoris", "My favourites") : undefined}
+        title={scope === "mine-openings" || scope === "openings" || groupOf(scope) ? L("Ouvertures", "Openings") : scope === "mine" ? L("Mes favoris", "My favourites") : L("Pièges", "Traps")}
+        subtitle={scope === "mine-openings" ? L("Mes favoris", "My favourites") : groupOf(scope)?.label()}
         action={<ExploreButton fen={shownFen} orientation={orientation} past={fens.slice(0, view)} />}
       />
       <CoachSays white={color === "w"} text={coach.text} tone={coach.tone} mood={coach.mood} reaction={mateReaction} />

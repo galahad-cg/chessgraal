@@ -100,6 +100,19 @@ export function namingMoves(family: BookFamily, variation: string | null): strin
   return named.length ? named : lines.reduce((shortest, line) => (line.moves.length < shortest.moves.length ? line : shortest)).moves;
 }
 
+/** The classical groups of openings, told by the first move of each side (the flank openings belong to none). */
+export type OpeningGroup = "open" | "semi-open" | "closed" | "semi-closed";
+
+export const openingGroup = ([first, reply]: readonly string[]): OpeningGroup | null =>
+  !reply ? null : first === "e4" ? (reply === "e5" ? "open" : "semi-open") : first === "d4" ? (reply === "d5" ? "closed" : "semi-closed") : null;
+
+/** The families of a group, on their lines that start as it does (the Queen's Gambit Declined also has lines with 1…Nf6). */
+export const familiesInGroup = (families: readonly BookFamily[], group: OpeningGroup): BookFamily[] =>
+  families.filter((family) => !family.collection && openingGroup(namingMoves(family, null)) === group).map((family) => {
+    const own = (lines: readonly BookLine[]) => lines.filter(({ moves }) => openingGroup(moves) === group);
+    return { ...family, lines: own(family.lines), variations: family.variations.map(({ id, lines }) => ({ id, lines: own(lines) })).filter(({ lines }) => lines.length > 0) };
+  });
+
 /**
  * Family matching an opening name coming from elsewhere (Diagnostic, PGN header), British or American spelling:
  * the family is that of the name before “:”. `null` if the database does not know it.

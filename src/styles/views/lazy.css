@@ -1480,6 +1480,10 @@ span.theme-picture { flex:none; align-self:stretch; display:grid; place-items:ce
   .play-card.has-second .play-card-piece:is(:nth-of-type(2), :nth-of-type(3)) { display: none; }
   .play-card-second { padding-inline: 10px; }
 }
+/* The centre of the board (files c to f, ranks 4 to 6) always whole, whatever the shape of the picture. */
+.play-card-centre { position: absolute; inset: 0; container-type: size; }
+.play-card .play-card-centre > .play-card-board { --square: min(25cqw, 100cqh / 3); inset: 0 auto auto calc(50% - 4 * var(--square)); width: calc(8 * var(--square)); height: calc(6 * var(--square)); min-height: 0; background-size: 25% calc(100% / 3); transform: none; }
+.play-card-centre .play-card-square { top: calc(var(--row) * var(--square)); height: var(--square); }
 /* Equal launches (`pairs`), two by two: picture beside the title where there is room, above it on a phone. */
 .play-cards-grid + .is-pairs { margin-top: 12px; }
 .is-pairs .play-card-title { text-wrap: balance; }
@@ -1491,6 +1495,10 @@ span.theme-picture { flex:none; align-self:stretch; display:grid; place-items:ce
   .play-cards-grid.is-pairs > .play-card { flex-direction: row; align-items: center; min-height: 84px; }
   .play-cards-grid.is-pairs > .play-card .play-card-art { flex: 0 0 38%; align-self: stretch; aspect-ratio: auto; max-height: none; }
   .play-cards-grid.is-pairs > .play-card .play-card-text { flex: 1; min-width: 0; }
+}
+@container (min-width: 400px) and (max-width: 499.98px) {
+  .play-cards-grid.is-pairs > .play-card .play-card-art { flex-basis: 35%; }
+  .play-cards-grid.is-pairs > .play-card .play-card-text { padding-inline: 10px 6px; }
 }
 /* Three cards beside the main one, if any: on one row, or the last one as a strip under the first two. */
 @container (min-width: 500px) {

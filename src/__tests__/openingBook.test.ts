@@ -1,5 +1,6 @@
 import { Chess } from "chess.js";
-import { buildFamilies, buildTree, familySide, findFamily, loadOpeningLines, mainDepth, mainMove, nameAt, namingMoves, nodeAt, parseOpeningLines, pickReply, recordOpeningStudy, loadOpeningStudy, studyId, studyStatus, dueStudies, variationOf } from "../lib/openingBook";
+import { buildFamilies, buildTree, familiesInGroup, familySide, findFamily, loadOpeningLines, mainDepth, mainMove, nameAt, namingMoves, nodeAt, openingGroup, parseOpeningLines, pickReply, recordOpeningStudy, loadOpeningStudy, studyId, studyStatus, dueStudies, variationOf } from "../lib/openingBook";
+import { FEATURED_FAMILIES } from "../lib/openingIdeas";
 
 const sample = parseOpeningLines([
   ["B20", "Sicilian Defense", "e4 c5"],
@@ -117,5 +118,22 @@ describe("suivi des ouvertures étudiées", () => {
   it("ignore un stockage corrompu", () => {
     localStorage.setItem("chessgraal-opening-study-v1", JSON.stringify({ x: 3, y: { streak: "a" } }));
     expect(loadOpeningStudy()).toEqual({});
+  });
+
+  it("classe une ouverture d'après le premier coup de chaque camp", () => {
+    const groups = [["e4", "e5"], ["e4", "c5"], ["d4", "d5"], ["d4", "Nf6"], ["c4", "e5"], ["d4"]].map(openingGroup);
+    expect(groups).toEqual(["open", "semi-open", "closed", "semi-closed", null, null]);
+  });
+
+  it("donne à chaque groupe de quoi remplir une séance, avec ses seules lignes", async () => {
+    const families = buildFamilies(await loadOpeningLines()).filter(({ id }) => FEATURED_FAMILIES.includes(id));
+    for (const group of ["open", "semi-open", "closed", "semi-closed"] as const) {
+      const own = familiesInGroup(families, group);
+      expect(own.length).toBeGreaterThanOrEqual(4);
+      for (const { lines, variations } of own) {
+        expect(lines.length).toBeGreaterThan(0);
+        for (const { moves } of [...lines, ...variations.flatMap((variation) => variation.lines)]) expect(openingGroup(moves)).toBe(group);
+      }
+    }
   });
 });

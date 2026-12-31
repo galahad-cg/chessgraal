@@ -20,8 +20,8 @@ import type { LibraryGame } from "../../lib/library";
 import { TrainingSkeleton } from "../TrainingSkeleton";
 import ConfirmDialog from "../ConfirmDialog";
 import TrainingProgressPanel from "./TrainingProgressPanel";
-import { DailyPuzzleCard, EndgameFamilyCard, FirstGamesCard, dayLabel, FavoritesCard, MistakesCard, PhaseCard, PlayCards, PuzzleRushCard, RepertoireCard, SessionCard, ThemeDayCard, WorkshopCard, WorkshopDayCard } from "./TrainingCards";
-import type { AutoStart } from "./MyTraining";
+import { DailyPuzzleCard, EndgameFamilyCard, FirstGamesCard, OpeningGroupCard, dayLabel, FavoritesCard, MistakesCard, PhaseCard, PlayCards, PuzzleRushCard, RepertoireCard, SessionCard, ThemeDayCard, WorkshopCard, WorkshopDayCard } from "./TrainingCards";
+import { OPENING_GROUPS, type AutoStart } from "./MyTraining";
 import { exerciseContextFor } from "./exerciseContext";
 import ThemeExercises from "./ThemeExercises";
 import PuzzleTrainer from "./PuzzleTrainer";
@@ -743,7 +743,7 @@ function TrainingCenter({ active = true, sessionRequest = null, onOpenGame, onBa
     </PlayCards>;
     // The favourite openings when there are some, the main ones otherwise. “My favourites” would only repeat them, unless traps are starred too.
     const favorites = loadFavorites();
-    return <PlayCards>
+    return <PlayCards pairs={OPENING_GROUPS.map(({ id, label, moves }) => <OpeningGroupCard key={id} id={id} label={label()} moves={moves()} disabled={sessionActive} onStart={() => startLearning("openings", id)} />)}>
       <SessionCard workshop="openings" onStart={() => startLearning("openings", favorites.openings.length > 0 ? "mine-openings" : "openings")} />
       {dayCard("opening", (id) => startLearning("openings", { id }))}
       {favorites.traps.length > 0 && <FavoritesCard onStart={startFavorites} />}

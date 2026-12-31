@@ -9,7 +9,7 @@ import { DRILL_ROUNDS, favoritesToReview } from "../../lib/drill";
 import { ENDGAME_FAMILIES, ENDGAME_SESSION_SIZE, loadEndgameState, type EndgameDrill, type EndgameFamily } from "../../lib/endgames";
 import { loadFavorites } from "../../lib/favorites";
 import { L } from "../../lib/hints/core";
-import { familyMoves, familySide, loadOpeningLines, loadOpeningStudy, type BookLine } from "../../lib/openingBook";
+import { familyMoves, familySide, loadOpeningLines, loadOpeningStudy, type BookLine, type OpeningGroup } from "../../lib/openingBook";
 import { openingName } from "../../lib/openings";
 import { REPERTOIRE_SESSION_SIZE } from "../../lib/repertoire";
 import { TIMED_DURATION_MS, TIMED_MAX_ERRORS } from "../../lib/puzzleModes";
@@ -198,6 +198,25 @@ export function EndgameFamilyCard({ id, label, count, paused, disabled, onStart 
   const drills = Math.min(ENDGAME_SESSION_SIZE, count);
   return <PlayCard title={label} picture={<ObjectPicture id={id} />} disabled={disabled} onStart={onStart}
     details={paused ? pausedLine(paused) : L(`${drills} exercice${drills > 1 ? "s" : ""}`, `${drills} exercise${drills > 1 ? "s" : ""}`)} />;
+}
+
+/** The first move of each side that tells a group: piece, column from the a-file, row from the sixth rank. */
+const GROUP_MOVES: Record<OpeningGroup, readonly (readonly [piece: string, col: number, row: number])[]> = {
+  open: [["wP", 4, 2], ["bP", 4, 1]], "semi-open": [["wP", 4, 2], ["bP", 2, 1]],
+  closed: [["wP", 3, 2], ["bP", 3, 1]], "semi-closed": [["wP", 3, 2], ["bN", 5, 0]],
+};
+
+/** The centre of the board, close up: only the moves just played, large enough to be read on a small card. */
+function CentrePicture({ moves }: { moves: (typeof GROUP_MOVES)[OpeningGroup] }) {
+  const pieces = usePieces();
+  return <span className="play-card-centre"><span className="play-card-board" data-top-left="light">
+    {moves.map(([piece, col, row]) => <span key={piece} className="play-card-square" style={square(col, row)}>{pieces[piece]?.()}</span>)}
+  </span></span>;
+}
+
+/** Random session on the main openings of one group. */
+export function OpeningGroupCard({ id, label, moves, disabled, onStart }: { id: OpeningGroup; label: string; moves: string; disabled?: boolean; onStart: () => void }) {
+  return <PlayCard title={label} picture={<CentrePicture moves={GROUP_MOVES[id]} />} disabled={disabled} onStart={onStart} details={moves} />;
 }
 
 /** The player's own opening moves, from memory. */
