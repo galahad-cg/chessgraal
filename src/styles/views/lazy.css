@@ -375,6 +375,7 @@ body.arrow-dragging [data-piece][style*="grabbing"] { opacity: 0 !important; }
 /* Ornaments of the cups: handles, engraved lines, stones. */
 .cup-handle-line { stroke:var(--metal-line); }
 .cup-handle { stroke:var(--metal-base); }
+.cup-wing-shade { opacity:.75; }
 .cup-engraving { stroke:var(--metal-line); stroke-width:1.4; opacity:.75; }
 /* Inside of the cups: the shade of the material, darker towards the bottom, by the same rule for all. */
 .cup-hollow { fill:color-mix(in srgb, var(--metal-shade) 75%, var(--metal-line)); }
