@@ -68,12 +68,12 @@ export const DRAWINGS: Record<DrawingId, ReactNode> = {
     <path className="is-deep" d="M8 28H112V102H8Z" /><path className="is-page" d="M60 32C48 20 28 19 15 22V93C28 90 48 91 60 101C72 91 92 90 105 93V22C92 19 72 20 60 32Z" />
     <path className="is-fine" d="M60 32V100M25 38C34 36 43 38 50 42M25 52C34 50 43 52 50 56M25 66C34 64 43 66 50 70" /><path className="is-accent" d="M78 21H92V56L85 49L78 56Z" />
   </g>,
-  // A closed notebook, its ribbon hanging out: the moves known by heart.
+  // A closed notebook, a label on its cover, its ribbon hanging out: the moves known by heart.
   repertoire: <g transform="translate(3 1)">
     <path className="is-page" d="M22 76H86V92H22C16 92 14 88 14 85S16 76 22 76Z" /><path className="is-fine" d="M24 80H84M24 86H84" />
     <path className="is-accent" d="M22 4H86V78H22C16 78 14 82 14 85S16 92 22 92H86V97H20C11 97 7 91 7 84V18C7 9 13 4 22 4Z" /><path className="is-deep" d="M22 4V78C16 78 14 82 14 85S16 92 22 92V97H20C11 97 7 91 7 84V18C7 9 13 4 22 4Z" />
     <path className="is-deep" d="M62 78H76V106L69 99L62 106Z" /><path className="is-shade" d="M62 78H76V84H62Z" />
-    <g transform="translate(4 0)"><Piece kind="P" tone="page" y={41} size={1.75} /></g>
+    <path className="is-page" d="M34 18H74V44H34Z" /><path className="is-fine" d="M41 27H67M41 35H58" />
   </g>,
   // The star of the favourites button, cut in facets.
   favorites: <>
