@@ -1,5 +1,6 @@
 import type { OpponentChoice } from "../../lib/hints";
-import { avoidOverlaps, BestMovesArrows, labelShifts, spreadOffsets } from "../review/BoardOverlays";
+import { avoidOverlaps, labelShifts, spreadOffsets } from "../../lib/arrowGeometry";
+import { BestMovesArrows } from "../review/BoardOverlays";
 
 // The answers that have an arrow, in order: also the letter written on it.
 const ARROW_LETTERS = ["A", "B", "C"];

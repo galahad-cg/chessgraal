@@ -1,144 +1,17 @@
+import { arrowLine, arrowShape, arrowStop, avoidOverlaps, BEST_ARROW_WIDTHS, LABEL_RADIUS, labelPoint, spreadOffsets, squareCenter } from "../../lib/arrowGeometry";
 import { squareToCell } from "../../lib/boardGeometry";
 import { classificationLabel, frenchSan } from "../../lib/reviewFormat";
 import ClassificationIcon from "./ClassificationIcon";
 import { tr } from "../../i18n";
 import { L } from "../../lib/hints/core";
 
-/** Centre of the square in board units (1 = one square), for SVG layers in viewBox 0 0 8 8. */
-function squareCenter(square: string, orientation: "white" | "black") {
-  const { column, row } = squareToCell(square, orientation);
-  return { x: column + 0.5, y: row + 0.5 };
-}
-
-// Best-move arrows: the thickness decreases with rank (1st = best move).
-const BEST_ARROW_WIDTHS = [0.2, 0.15, 0.11, 0.08, 0.055];
 /** Share of the arrow's colour (the rest is white) according to rank. */
 const BEST_ARROW_STRENGTH = [100, 75, 55, 40, 28];
-/** Gap between two side-by-side arrows, in squares (a little more than the sum of their half-thicknesses). */
-const ARROW_SPREAD = 0.22;
-/**
- * Arrows starting from the same square in the same direction (e7→e6 and e7→e5): they would overlap, so they are moved apart on either
- * side of the axis, the best on the reference side. Knight moves (bent path) are not grouped.
- */
-export function spreadOffsets(arrows: { uci: string; rank: number }[]): Map<string, number> {
-  const groups = new Map<string, { uci: string; rank: number }[]>();
-  for (const arrow of arrows) {
-    const dx = arrow.uci.charCodeAt(2) - arrow.uci.charCodeAt(0);
-    const dy = arrow.uci.charCodeAt(3) - arrow.uci.charCodeAt(1);
-    if ((Math.abs(dx) === 1 && Math.abs(dy) === 2) || (Math.abs(dx) === 2 && Math.abs(dy) === 1)) continue;
-    const key = `${arrow.uci.slice(0, 2)}:${Math.sign(dx)},${Math.sign(dy)}`;
-    groups.set(key, [...(groups.get(key) ?? []), arrow]);
-  }
-  const offsets = new Map<string, number>();
-  for (const [key, group] of groups) {
-    const [origin, signs] = key.split(":");
-    const [dx, dy] = signs.split(",").map(Number);
-    // Opposite arrows from the same square (c5→c3 and c5→c8) would read as one double-headed line: each direction keeps to its own right,
-    // i.e. to opposite sides of the axis, the best nearest to it.
-    const opposed = groups.has(`${origin}:${-dx},${-dy}`);
-    if (!opposed && group.length < 2) continue;
-    group.sort((a, b) => a.rank - b.rank).forEach((arrow, index) => offsets.set(arrow.uci, opposed ? ARROW_SPREAD / 3 + index * ARROW_SPREAD : (index - (group.length - 1) / 2) * ARROW_SPREAD));
-  }
-  return offsets;
-}
-
-type Point = { x: number; y: number };
-const isKnightMove = (uci: string) => {
-  const dx = Math.abs(uci.charCodeAt(2) - uci.charCodeAt(0));
-  const dy = Math.abs(uci.charCodeAt(3) - uci.charCodeAt(1));
-  return (dx === 1 && dy === 2) || (dx === 2 && dy === 1);
-};
-/** Straight legs of a move's arrow, in file/rank units: one for a straight move, two for a knight (long side first, or short side first when `short`). */
-function arrowLegs(uci: string, short = false): [Point, Point][] {
-  const from = { x: uci.charCodeAt(0), y: uci.charCodeAt(1) };
-  const to = { x: uci.charCodeAt(2), y: uci.charCodeAt(3) };
-  if (!isKnightMove(uci)) return [[from, to]];
-  const horizontalFirst = (Math.abs(to.x - from.x) > Math.abs(to.y - from.y)) !== short;
-  const corner = horizontalFirst ? { x: to.x, y: from.y } : { x: from.x, y: to.y };
-  return [[from, corner], [corner, to]];
-}
-/** Two legs on the same line that share more than half a square: drawn one over the other, they would read as one arrow. */
-function legsOverlap([a0, a1]: [Point, Point], [b0, b1]: [Point, Point]) {
-  const ux = a1.x - a0.x, uy = a1.y - a0.y, vx = b1.x - b0.x, vy = b1.y - b0.y;
-  if (Math.abs(ux * vy - uy * vx) > 1e-9 || Math.abs((b0.x - a0.x) * uy - (b0.y - a0.y) * ux) > 1e-9) return false;
-  const norm = Math.hypot(ux, uy);
-  const along = (p: Point) => ((p.x - a0.x) * ux + (p.y - a0.y) * uy) / norm;
-  return Math.min(norm, Math.max(along(b0), along(b1))) - Math.max(0, Math.min(along(b0), along(b1))) > 0.5;
-}
-const arrowsOverlap = (a: string, b: string, shortA = false) => arrowLegs(a, shortA).some((legA) => arrowLegs(b).some((legB) => legsOverlap(legA, legB)));
-/**
- * Arrows of different pieces running along the same line (a queen along the 3rd rank and the last leg of a knight's L):
- * a knight whose L overlaps another arrow takes its other route (short side first) when that one is free; two straight arrows
- * are moved apart on either side of the line. Same-origin arrows are left to `spreadOffsets` (`taken`).
- */
-export function avoidOverlaps(ucis: string[], taken: Map<string, number> = new Map()): { bend: Set<string>; offsets: Map<string, number> } {
-  const bend = new Set<string>();
-  const offsets = new Map<string, number>();
-  ucis.forEach((uci, i) => {
-    const others = ucis.filter((_, j) => j !== i);
-    if (isKnightMove(uci) && others.some((other) => arrowsOverlap(uci, other)) && !others.some((other) => arrowsOverlap(uci, other, true))) bend.add(uci);
-  });
-  ucis.forEach((a, i) => ucis.slice(i + 1).forEach((b) => {
-    if (a === b || isKnightMove(a) || isKnightMove(b) || taken.has(a) || taken.has(b) || offsets.has(a) || offsets.has(b) || a.slice(0, 2) === b.slice(0, 2) || !arrowsOverlap(a, b)) return;
-    const [[a0, a1]] = arrowLegs(a);
-    const [[b0, b1]] = arrowLegs(b);
-    const same = (a1.x - a0.x) * (b1.x - b0.x) + (a1.y - a0.y) * (b1.y - b0.y) > 0;
-    // Same direction: opposite sides of the axis; opposite directions: each to its own right, which is already opposite sides.
-    offsets.set(a, same ? -ARROW_SPREAD / 2 : ARROW_SPREAD / 2);
-    offsets.set(b, ARROW_SPREAD / 2);
-  }));
-  return { bend, offsets };
-}
-
-const LABEL_RADIUS = 0.23;
-
-/** The line of an arrow from square centre to square centre, shifted sideways by `offset`: its bend if a knight's, and the direction of its head. */
-function arrowLine(rawFrom: { x: number; y: number }, rawTo: { x: number; y: number }, offset: number, bend?: boolean) {
-  // Two opposite arrows (c5→d4 and d4→c5) overlap: each is shifted to its right so that both can be seen.
-  const norm = Math.hypot(rawTo.x - rawFrom.x, rawTo.y - rawFrom.y) || 1;
-  const shiftX = -((rawTo.y - rawFrom.y) / norm) * offset;
-  const shiftY = ((rawTo.x - rawFrom.x) / norm) * offset;
-  const from = { x: rawFrom.x + shiftX, y: rawFrom.y + shiftY };
-  const to = { x: rawTo.x + shiftX, y: rawTo.y + shiftY };
-  const dx = Math.abs(to.x - from.x);
-  const dy = Math.abs(to.y - from.y);
-  // Knight: bent path (long side of the L first), the head follows the last segment.
-  const knight = (dx === 1 && dy === 2) || (dx === 2 && dy === 1);
-  const corner = knight ? ((dx > dy) !== Boolean(bend) ? { x: to.x, y: from.y } : { x: from.x, y: to.y }) : null;
-  const last = corner ?? from;
-  const length = Math.hypot(to.x - last.x, to.y - last.y);
-  return { from, to, corner, length, ux: (to.x - last.x) / length, uy: (to.y - last.y) / length };
-}
-
-/** Where the letter goes: just behind the head, which stays whole, so that the arrow reads as an arrow. */
-function labelPoint({ to, ux, uy, length }: ReturnType<typeof arrowLine>, width: number, shift: number) {
-  const back = Math.min(2.2 * width + LABEL_RADIUS + 0.02 + shift, length);
-  return { x: to.x - ux * back, y: to.y - uy * back };
-}
-
-/** Space kept between two letters, in squares. */
-const LABEL_GAP = 0.06;
-
-/** For each labelled arrow, the few squares its letter steps back so as not to cover an earlier one. */
-export function labelShifts(arrows: { uci: string; offset?: number; bend?: boolean }[], rank: number): number[] {
-  const placed: { x: number; y: number }[] = [];
-  return arrows.map(({ uci, offset = 0, bend }) => {
-    const line = arrowLine(squareCenter(uci.slice(0, 2), "white"), squareCenter(uci.slice(2, 4), "white"), offset, bend);
-    const covers = (shift: number) => {
-      const point = labelPoint(line, BEST_ARROW_WIDTHS[rank], shift);
-      return placed.some((other) => Math.hypot(other.x - point.x, other.y - point.y) < 2 * LABEL_RADIUS + LABEL_GAP);
-    };
-    let shift = 0;
-    while (shift < 0.6 && covers(shift)) shift += 0.05;
-    placed.push(labelPoint(line, BEST_ARROW_WIDTHS[rank], shift));
-    return shift;
-  });
-}
-
 export function BestMovesArrows({ arrows, orientation, highlightedRank, color = "var(--arrow-w, #f59e0b)", opacity = 1, layer }: { /** Draws only the arrows or only their letters, for letters above every arrow. */ layer?: "shapes" | "labels"; arrows: { uci: string; rank: number; offset?: number; bend?: boolean; /** Letter of the answer the arrow stands for, written on it: the colour is not its only link to the button. */ label?: string; /** Squares added between the letter and the head, to keep two letters apart. */ labelShift?: number; /** Full colour whatever the rank: the colour identifies the arrow. */ pure?: boolean }[]; orientation: "white" | "black"; highlightedRank: number | null; color?: string; opacity?: number }) {
   const center = (square: string) => squareCenter(square, orientation);
   const spread = spreadOffsets(arrows);
   const avoid = avoidOverlaps(arrows.map((arrow) => arrow.uci), spread);
+  const ucis = arrows.map((arrow) => arrow.uci);
   return (
     <svg className="best-moves-arrows" viewBox="0 0 8 8" aria-hidden="true" style={opacity < 1 ? { opacity } : undefined}>
       {/* The longest arrows first, the short ones on top: two aligned moves (Bd6 and Bc5) both stay visible. */}
@@ -147,25 +20,15 @@ export function BestMovesArrows({ arrows, orientation, highlightedRank, color = 
         const b = center(arrow.uci.slice(2, 4));
         return { ...arrow, offset: (arrow.offset ?? 0) + (spread.get(arrow.uci) ?? 0) + (avoid.offsets.get(arrow.uci) ?? 0), bend: arrow.bend || avoid.bend.has(arrow.uci), length: Math.hypot(b.x - a.x, b.y - a.y) };
       }).sort((a, b) => b.length - a.length || b.rank - a.rank).map(({ uci, rank, offset = 0, bend, label, labelShift = 0, pure }) => {
-        const line = arrowLine(center(uci.slice(0, 2)), center(uci.slice(2, 4)), offset, bend);
-        const { from, to, corner, ux, uy } = line;
+        const line = arrowLine(center(uci.slice(0, 2)), center(uci.slice(2, 4)), offset, bend, arrowStop(uci, ucis));
         const width = BEST_ARROW_WIDTHS[rank] ?? BEST_ARROW_WIDTHS[BEST_ARROW_WIDTHS.length - 1];
         // The lower the variation, the lighter the arrow: superimposed arrows can be told apart.
         const tint = rank === 0 || pure ? color : `color-mix(in srgb, ${color} ${BEST_ARROW_STRENGTH[rank] ?? BEST_ARROW_STRENGTH[BEST_ARROW_STRENGTH.length - 1]}%, #fff)`;
-        // The arrow goes from the centre of the starting square to the centre of the arrival square, like the arrows drawn with a right click
-        // (at least one square long: the head always fits).
-        const headLength = 2.2 * width;
-        const headHalf = 1.7 * width;
-        const baseX = to.x - ux * headLength;
-        const baseY = to.y - uy * headLength;
-        const shaft = `${from.x},${from.y} ${corner ? `${corner.x},${corner.y} ` : ""}${baseX},${baseY}`;
         const letter = labelPoint(line, width, labelShift);
-        const head = `${to.x},${to.y} ${baseX - uy * headHalf},${baseY + ux * headHalf} ${baseX + uy * headHalf},${baseY - ux * headHalf}`;
         return (
           <g key={uci} opacity={highlightedRank === null || highlightedRank === rank ? 1 : 0.18}>
             <g className="best-arrow-shape">
-              {layer !== "labels" && <polyline fill="none" style={{ stroke: tint }} strokeWidth={width} points={shaft} />}
-              {layer !== "labels" && <polygon style={{ fill: tint }} points={head} />}
+              {layer !== "labels" && <polygon className="arrow-body" style={{ fill: tint, stroke: tint }} points={arrowShape(line, width)} />}
               {label && layer !== "shapes" && (
                 <g className="best-arrow-label">
                   <circle cx={letter.x} cy={letter.y} r={LABEL_RADIUS} style={{ fill: tint }} />

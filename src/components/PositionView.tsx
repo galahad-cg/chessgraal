@@ -42,6 +42,7 @@ const CTRL_KEY = IS_MAC ? "⌘" : "Ctrl";
 import InspectorTabs from "./InspectorTabs";
 import { useIsMobile } from "../lib/mobile";
 import PositionCoach, { usePositionCoach, useReferenceEval } from "./PositionCoach";
+import DrawnArrows, { HIDDEN_LIBRARY_ARROWS } from "./board/DrawnArrows";
 import { BestMovesArrows, VerdictBadge } from "./review/BoardOverlays";
 import PromotionPicker from "./board/PromotionPicker";
 import { BASE_BOARD_OPTIONS, boardIsMeasurable } from "../lib/boardTheme";
@@ -354,6 +355,7 @@ export default function PositionView({ depth, playBoardSound }: PositionViewProp
   } : {};
 
   const boardOptions: ChessboardOptions = {
+    arrowOptions: HIDDEN_LIBRARY_ARROWS,
     ...BASE_BOARD_OPTIONS, id: "position",
     // Alt+drag copies: the original stays visible on its square.
     ...(copyDrag ? { draggingPieceGhostStyle: COPY_DRAG_GHOST } : {}),
@@ -574,6 +576,7 @@ export default function PositionView({ depth, playBoardSound }: PositionViewProp
           board={
             <>
               <Chessboard />
+              <DrawnArrows fen={boardOptions.position} />
               <SquareKeys options={boardOptions} />
               {listedArrows.length > 0 && <BestMovesArrows orientation={orientation} highlightedRank={candidates.hovered} color={ARROW_COLORS[rootSide]} arrows={listedArrows} />}
               {hoverArrow && <BestMovesArrows orientation={orientation} highlightedRank={hoverArrow.rank} color={ARROW_COLORS[rootSide]} arrows={[hoverArrow]} />}
