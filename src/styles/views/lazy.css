@@ -375,7 +375,7 @@ body.arrow-dragging [data-piece][style*="grabbing"] { opacity: 0 !important; }
 /* Ornaments of the cups: handles, engraved lines, stones. */
 .cup-handle-line { stroke:var(--metal-line); }
 .cup-handle { stroke:var(--metal-base); }
-.cup-wing-shade { opacity:.75; }
+.wing-shade { opacity:.75; }
 .cup-engraving { stroke:var(--metal-line); stroke-width:1.4; opacity:.75; }
 /* Inside of the cups: the shade of the material, darker towards the bottom, by the same rule for all. */
 .cup-hollow { fill:color-mix(in srgb, var(--metal-shade) 75%, var(--metal-line)); }
@@ -429,6 +429,8 @@ span.theme-picture { flex:none; align-self:stretch; display:grid; place-items:ce
 .theme-picture .medal { width:64px; height:64px; }
 :is(.theme-group-head, .dx-weakness > header, .opening-row) .theme-picture { align-self:center; width:52px; min-height:52px; border-radius:10px; }
 :is(.theme-group-head, .dx-weakness > header, .opening-row) .theme-picture svg { width:44px; height:44px; }
+/* The wings of the last medals reach past the coin, upwards most of all: smaller and lower, they stay in the tile. */
+:is(.theme-group-head, .dx-weakness > header, .opening-row) .theme-picture .medal { width:41px; height:41px; translate:0 2px; }
 /* Top of the traps, openings and endgames workshops: the medal, what is learned, the metal in words. */
 .mastery-heading { display:flex; align-items:center; gap:12px; overflow:hidden; padding:0 12px 0 0; border:1px solid var(--app-border); border-radius:var(--app-radius-md); background:var(--app-surface-2); }
 .mastery-heading p { flex:1; min-width:0; margin:0; padding:12px 0; }

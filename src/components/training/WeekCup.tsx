@@ -5,6 +5,7 @@ import Gem from "./Gem";
 import { PIECE_OUTLINES, pieceTransform } from "../../lib/boardPieces";
 import { dayKey, weekDays } from "../../lib/dailyGoal";
 import { hash } from "../../lib/puzzleModes";
+import Wings, { blade, type Blade } from "./Wings";
 
 /** The same bowl for every cup; `foot` runs from the left of the stem (36.5 54.5) to its right (43.5 54.5). */
 const onFoot = (foot: string) => `M16 21C16 41 26 53 36.5 54.5${foot}C54 53 64 41 64 21Z`;
@@ -20,9 +21,6 @@ const THREE_STEPS = onFoot(`${KNOP}C36 64.8 34 65.4 30 65.4H27V69.8H18.5V74.3H9.
 const RINGS = { d: "M18 28C8 25 8 40 21 40M62 28C72 25 72 40 59 40", width: 3 };
 const HANDLES = { d: "M18 28C5 24 5 45 23 44M62 28C75 24 75 45 57 44", width: 3 };
 
-/** A blade of the left wing, from its root behind the bowl up to its tip and back; `shade` is its lower half. */
-const blade = (top: string, topCurve: string, tip: string, lowCurve: string, low: string, middle: string, middleCurve: string) =>
-  ({ d: `M${top}Q${topCurve} ${tip}Q${lowCurve} ${low}Z`, shade: `M${middle}Q${middleCurve} ${tip}Q${lowCurve} ${low}Z` });
 /** The wings of the last three cups in place of handles, the lowest blade first: a single one, like a horn, then one more and taller at each step. */
 const ONE_BLADE = [
   blade("18 28", "10 26", "4 11", "0 38", "25 46", "21.5 37", "5 32"),
@@ -47,7 +45,7 @@ type Drawing = {
   /** Handles, drawn as thick strokes behind the bowl. */
   handles?: { d: string; width: number };
   /** Wings instead of handles, their left side: the right one mirrors it. */
-  wings?: typeof ONE_BLADE;
+  wings?: Blade[];
   /** How the material takes the light. */
   light: ReactNode;
   /** Ornaments, over the cup. */
@@ -178,11 +176,8 @@ const ABOVE_LIP = "M-20 -120H100V21.6H60A20 3.2 0 0 1 20 21.6H-20Z";
 export default function WeekCup({ cup, won, engraved = false, monday }: { cup: MedalId; won: boolean; engraved?: boolean; monday?: Date }) {
   const clip = useId();
   const { light, piece, body, drop, handles, wings, front } = CUPS[cup];
-  const wing = wings?.map(({ d, shade }) => won
-    ? <g key={d}><path className="metal-light" d={d} /><path className="metal-shade cup-wing-shade" d={shade} /><path className="metal-line" d={d} /></g>
-    : <path key={d} className="cup-shadow" d={d} />);
   return <svg className="week-cup" data-metal={won ? cup : "none"} data-engraved={engraved || undefined} viewBox="0 0 80 82" fill="none" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-    <g transform={drop ? `translate(0 ${drop})` : undefined}>{wing}{wing && <g transform="matrix(-1 0 0 1 80 0)">{wing}</g>}{won ? <>
+    <g transform={drop ? `translate(0 ${drop})` : undefined}>{wings && <Wings blades={wings} width={80} shadow={!won} />}{won ? <>
       <clipPath id={clip}><path d={body} /></clipPath>
       {handles && <><path className="cup-handle-line" d={handles.d} strokeWidth={handles.width + 3} /><path className="cup-handle" d={handles.d} strokeWidth={handles.width} /><path className="cup-handle-light" d={handles.d} /></>}
       <path className="metal-base" d={body} />

@@ -1,6 +1,7 @@
 import { useId, type ReactNode } from "react";
 import type { MedalId } from "../../lib/themeRatings";
 import { DRAWINGS, MYSTERY, type DrawingId } from "./drawings";
+import Wings, { blade, type Blade } from "./Wings";
 
 /** A point at `angle` (in turns, from the top) and `radius` from the centre of the coin. */
 const at = (angle: number, radius: number) => `${(24 + radius * Math.sin(angle * 2 * Math.PI)).toFixed(2)} ${(24 - radius * Math.cos(angle * 2 * Math.PI)).toFixed(2)}`;
@@ -11,11 +12,6 @@ const disc = (radius: number) => `M${at(0, radius)}A${radius} ${radius} 0 1 1 ${
 const star = (count: number, tip: number, hollow: number) => `M${turns(count).map((turn) => `${at(turn, tip)}L${at(turn + .5 / count, hollow)}`).join("L")}Z`;
 /** A flat-sided edge, one side up. */
 const sides = (count: number, radius: number) => `M${turns(count).map((turn) => at(turn + .5 / count, radius)).join("L")}Z`;
-/** Pointed rays around the coin, long and short in turn. */
-const rays = (count: number, long: number, short: number) => turns(count).map((turn, i) => `M${at(turn - .42 / count, 18.5)}L${at(turn, i % 2 ? short : long)}L${at(turn + .42 / count, 18.5)}Z`).join("");
-
-/** The side of each ray turned away from the light. */
-const raysShade = (count: number, long: number, short: number) => turns(count).map((turn, i) => `M${at(turn, 18.5)}L${at(turn, i % 2 ? short : long)}L${at(turn + .42 / count, 18.5)}Z`).join("");
 /** A slice of the coin between two angles, the way a struck metal throws the light back. */
 const slice = (from: number, to: number) => `M24 24L${at(from, 32)}L${at((from + to) / 2, 34)}L${at(to, 32)}Z`;
 
@@ -23,16 +19,28 @@ const STAR = star(8, 24.4, 19.4);
 const OCTAGON = sides(8, 22.6);
 const COIN = disc(19.4);
 const BEADS = turns(24).map((turn) => `M${at(turn, 17.2)}h.01`).join("");
-const SPARKS = ["M8 -3.3Q8 0.5 11.8 0.5Q8 0.5 8 4.3Q8 0.5 4.2 0.5Q8 0.5 8 -3.3Z", "M40 -2.5Q40 0.5 43 0.5Q40 0.5 40 3.5Q40 0.5 37 0.5Q40 0.5 40 -2.5Z"];
+const SPARKS = ["M18.5 -4.8Q18.5 -1 22.3 -1Q18.5 -1 18.5 2.8Q18.5 -1 14.7 -1Q18.5 -1 18.5 -4.8Z", "M30.5 -2.8Q30.5 0 33.3 0Q30.5 0 30.5 2.8Q30.5 0 27.7 0Q30.5 0 30.5 -2.8Z"];
+/** The wings, like those of the cups: one blade, then one more and taller at each step. */
+const ONE_BLADE = [
+  blade("9 16", "3 14", "-2 2", "-8 28", "14 40", "8 29", "-3 21"),
+];
+const TWO_BLADES = [
+  blade("8 28", "1 27", "-3 17", "-4 37", "16 41", "10 36", "-1.5 31"),
+  blade("9 13", "4 9", "2 -2", "-7 21", "9 34", "7 23", "-2 14"),
+];
+const THREE_BLADES = [
+  blade("12 37", "4 38", "-1 31", "4 46", "21 44", "16 41", "2 41"),
+  blade("8 26", "0 25", "-4.5 13", "-5 33", "13 39", "9 33", "-3 27"),
+  blade("10 12", "5 6", "4 -6", "-7 17", "9 32", "7 21", "-1 10"),
+];
 
 type Drawing = {
   /** Outline of the coin. */
   edge: string;
   /** Radius of the face that carries the symbol. */
   face: number;
-  /** Rays behind the coin, and their side in the shade. */
-  behind?: string;
-  behindShade?: string;
+  /** Wings behind the coin, their left side: the right one mirrors it. */
+  wings?: Blade[];
   /** How the metal takes the light, on the edge and on the face. */
   edgeLight?: ReactNode;
   faceLight?: ReactNode;
@@ -66,8 +74,8 @@ const CUT_FACE = <><path className="metal-base" d={[0, 1, 2, 3, 4].map((i) => FA
 
 /**
  * One coin, richer at each step like the cups: it keeps what the one before had, or a grander version of it, and adds to it.
- * Plastic: a glossy token with blocks on its rim. Wood: a slice of a trunk, its bark and its rings. Bronze: satin, eight flat sides. Silver: polished, those sides drawn out into eight points, a ring of beads. Gold: rays.
- * Platinum: brushed, more rays, long and short in turn. Diamond: cut in facets, longer rays, sparkles.
+ * Plastic: a glossy token with blocks on its rim. Wood: a slice of a trunk, its bark and its rings. Bronze: satin, eight flat sides. Silver: polished, those sides drawn out into eight points, a ring of beads. Gold: wings of one blade.
+ * Platinum: brushed, a second blade. Diamond: cut in facets, a third blade, sparkles.
  * No stones, unlike the cups: at the size of a list they are mere dots that compete with the symbol.
  */
 const COINS: Record<MedalId, Drawing> = {
@@ -75,10 +83,10 @@ const COINS: Record<MedalId, Drawing> = {
   wood: { edge: disc(21.5), face: 17.5, front: RINGS },
   bronze: { edge: OCTAGON, face: 16.5, edgeLight: SATIN_EDGE, faceLight: SATIN_FACE },
   silver: { edge: STAR, face: 14.8, beads: true, ...POLISHED },
-  gold: { edge: COIN, face: 14.8, beads: true, behind: rays(12, 24, 24), behindShade: raysShade(12, 24, 24), ...POLISHED },
-  platinum: { edge: COIN, face: 14.8, beads: true, behind: rays(16, 25.5, 22.5), behindShade: raysShade(16, 25.5, 22.5), edgeLight: POLISHED_EDGE, faceLight: BRUSHED_FACE },
+  gold: { edge: COIN, face: 14.8, beads: true, wings: ONE_BLADE, ...POLISHED },
+  platinum: { edge: COIN, face: 14.8, beads: true, wings: TWO_BLADES, edgeLight: POLISHED_EDGE, faceLight: BRUSHED_FACE },
   diamond: {
-    edge: COIN, face: 14.8, beads: true, behind: rays(16, 28, 24.5), behindShade: raysShade(16, 28, 24.5), edgeLight: POLISHED_EDGE, faceLight: CUT_FACE,
+    edge: COIN, face: 14.8, beads: true, wings: THREE_BLADES, edgeLight: POLISHED_EDGE, faceLight: CUT_FACE,
     front: <>{SPARKS.map((d) => <path key={d} className="cup-spark" d={d} />)}</>,
   },
 };
@@ -92,7 +100,7 @@ export default function Medal({ symbol, medal }: { symbol?: DrawingId; medal: Me
   const coin = medal ? COINS[medal] : MYSTERY_COIN;
   return <svg className="medal" data-metal={medal ?? "none"} viewBox="0 0 48 48" fill="none" aria-hidden="true">
     <clipPath id={clip}><path d={coin.edge} /></clipPath>
-    {coin.behind && <><path className="metal-base" d={coin.behind} /><path className="metal-shade" d={coin.behindShade} opacity=".7" /><path className="metal-line" d={coin.behind} strokeLinejoin="round" /></>}
+    {coin.wings && <Wings blades={coin.wings} width={48} />}
     <path className="metal-base" d={coin.edge} />
     <g clipPath={`url(#${clip})`}>{coin.edgeLight ?? SIDE_SHADE}</g>
     <path className="metal-line" d={coin.edge} strokeLinejoin="round" />
