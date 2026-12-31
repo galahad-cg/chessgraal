@@ -3,18 +3,19 @@ import { KNIGHT_EYE, KNIGHT_MARKS, PIECE_OUTLINES, PIECE_RELIEF } from "../../li
 import { CROWN_BACK, CROWN_FRONT } from "../../lib/crown";
 import type { WeaknessId } from "../../lib/diagnostic";
 import { WEAKNESS_META } from "../../lib/diagnosticWeaknesses";
+import { ENDGAME_FAMILIES, type EndgameFamily } from "../../lib/endgames";
 import type { MasteryKind } from "../../lib/mastery";
 import type { GamePhase } from "../../lib/phases";
 import { TACTIC_THEMES, type TacticThemeId } from "../../lib/tacticThemes";
 import type { DayKind } from "../../lib/workshopOfDay";
 
-export type DrawingId = "puzzle" | "repertoire" | "favorites" | "rush" | "advantage" | DayKind | GamePhase | TacticThemeId;
+export type DrawingId = "puzzle" | "repertoire" | "favorites" | "rush" | "advantage" | EndgameFamily | DayKind | GamePhase | TacticThemeId;
 
 type Tone = "accent" | "deep" | "page";
 
-/** A piece of the board, centred on 50, y; its outline keeps the thickness of the other objects. */
-function Piece({ kind, tone, y, size }: { kind: "P" | "R" | "B" | "N"; tone: Tone; y: number; size: number }) {
-  return <g transform={`translate(50 ${y}) scale(${size}) translate(-16 -15.5)`}>
+/** A piece of the board, centred on x, y; its outline keeps the thickness of the other objects. */
+function Piece({ kind, tone, x = 50, y, size }: { kind: "P" | "R" | "B" | "N" | "Q"; tone: Tone; x?: number; y: number; size: number }) {
+  return <g transform={`translate(${x} ${y}) scale(${size}) translate(-16 -15.5)`}>
     <path className={`is-${tone}`} d={PIECE_OUTLINES[kind]} style={{ strokeWidth: `calc(var(--draw-line) / ${size})` }} />
     <path className="is-shade" d={PIECE_RELIEF[kind].shade} /><path className="is-shine" d={PIECE_RELIEF[kind].shine} />
     {kind === "N" && <><path className="is-mark" d={KNIGHT_MARKS} /><path className="is-ink is-flat" d={KNIGHT_EYE} /></>}
@@ -63,9 +64,9 @@ export const WORKSHOP_SYMBOL: Record<MasteryKind, DrawingId> = { traps: "trap", 
 /** Drawing of each weak point of the diagnosis. */
 export const WEAKNESS_PICTURE: Record<WeaknessId, DrawingId> = { safety: "hanging", "missed-mate": "mate", calculation: "puzzle", conversion: "advantage", opening: "opening", endgame: "endgame" };
 
-/** Drawing of the theme or weak point a session is named after; `null` for any other name (an endgame family, a session paused in another language). */
+/** Drawing of the theme, endgame family or weak point a session is named after; `null` for any other name (a session paused in another language). */
 export function sessionDrawing(name: string): DrawingId | null {
-  const theme = TACTIC_THEMES.find(({ label }) => label === name)?.id;
+  const theme = TACTIC_THEMES.find(({ label }) => label === name)?.id ?? ENDGAME_FAMILIES.find(({ label }) => label === name)?.id;
   return theme ?? (Object.keys(WEAKNESS_PICTURE) as WeaknessId[]).map((id) => WEAKNESS_META[id].title === name ? WEAKNESS_PICTURE[id] : null).find(Boolean) ?? null;
 }
 
@@ -126,6 +127,12 @@ export const DRAWINGS: Record<DrawingId, ReactNode> = {
     <path className="is-shade" d="M43.3 17.6L47.5 16.5L51.8 14.9L56 13L60.3 11.1V59.1L56 61L51.8 62.9L47.5 64.5L43.3 65.6Z" />
     <path className="is-accent" d="M15 6H23V99H15Z" /><path className="is-shade" d="M19 6H23V99H19Z" /><path className="is-deep" d="M13 5A6 6 0 1 0 25 5A6 6 0 1 0 13 5Z" />
   </>,
+  // Families of endgames: the pieces each is about, the second one behind.
+  pions: <><Piece kind="P" tone="accent" x={72} y={44} size={2.3} /><Piece kind="P" tone="page" x={36} y={56} size={2.9} /></>,
+  tours: <><Piece kind="R" tone="accent" x={73} y={44} size={2.3} /><Piece kind="R" tone="page" x={35} y={56} size={2.9} /></>,
+  // The queen behind and smaller: the widest piece would hide the other two.
+  pieces: <><Piece kind="Q" tone="deep" x={52} y={30} size={2.2} /><Piece kind="B" tone="page" x={30} y={57} size={2.7} /><Piece kind="P" tone="accent" x={74} y={62} size={2.3} /></>,
+  mineures: <><Piece kind="N" tone="accent" x={71} y={46} size={2.4} /><Piece kind="B" tone="page" x={34} y={54} size={2.9} /></>,
   middlegame: <><g transform="rotate(-42 50 50)">{SWORD}</g><g transform="rotate(42 50 50)">{SWORD}</g></>,
   // The sign of mate in chess notation.
   mate: <g transform="translate(2 6) scale(.93)"><Sign d="M37 5L26 85M72 5L61 85M8 28H90M4 62H86" /></g>,

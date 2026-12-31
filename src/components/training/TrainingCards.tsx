@@ -6,7 +6,7 @@ import { useShownMedals } from "../../hooks/useShownMedals";
 import { boardPiecesForTheme } from "../../lib/boardPieces";
 import { cardPosition } from "../../lib/cardPosition";
 import { DRILL_ROUNDS, favoritesToReview } from "../../lib/drill";
-import { ENDGAME_FAMILIES, ENDGAME_SESSION_SIZE, loadEndgameState, type EndgameDrill } from "../../lib/endgames";
+import { ENDGAME_FAMILIES, ENDGAME_SESSION_SIZE, loadEndgameState, type EndgameDrill, type EndgameFamily } from "../../lib/endgames";
 import { loadFavorites } from "../../lib/favorites";
 import { L } from "../../lib/hints/core";
 import { familyMoves, familySide, loadOpeningLines, loadOpeningStudy, type BookLine } from "../../lib/openingBook";
@@ -33,8 +33,9 @@ import type { useDailyPuzzle } from "./useDailyPuzzle";
  * Cards that open a session: a picture, a title, a line of facts. Only for entry points, the buttons of an exercise stay buttons.
  * Styles: `.play-card` in `styles/views/lazy.css`.
  */
-export function PlayCards({ children }: { children: ReactNode }) {
-  return <div className="play-cards"><div className="play-cards-grid">{children}</div></div>;
+/** `pairs`: equal launches under the cards, two by two at every width. */
+export function PlayCards({ children, pairs }: { children: ReactNode; pairs?: ReactNode }) {
+  return <div className="play-cards"><div className="play-cards-grid">{children}</div>{pairs && <div className="play-cards-grid is-pairs">{pairs}</div>}</div>;
 }
 
 type CardProps = {
@@ -190,6 +191,13 @@ export function PhaseCard({ phase, count, paused, disabled, onStart }: { phase: 
   const { t } = useI18n();
   return <PlayCard title={t(`training.focus.${phase}`)} picture={<ObjectPicture id={phase} />} disabled={disabled} onStart={onStart}
     details={paused ? pausedLine(paused) : L(`${count} position${count > 1 ? "s" : ""} à\u00a0rejouer`, `${count} position${count > 1 ? "s" : ""} to\u00a0replay`)} />;
+}
+
+/** Random session on one family of endgames. */
+export function EndgameFamilyCard({ id, label, count, paused, disabled, onStart }: { id: EndgameFamily; label: string; count: number; paused?: string | null; disabled?: boolean; onStart: () => void }) {
+  const drills = Math.min(ENDGAME_SESSION_SIZE, count);
+  return <PlayCard title={label} picture={<ObjectPicture id={id} />} disabled={disabled} onStart={onStart}
+    details={paused ? pausedLine(paused) : L(`${drills} exercice${drills > 1 ? "s" : ""}`, `${drills} exercise${drills > 1 ? "s" : ""}`)} />;
 }
 
 /** The player's own opening moves, from memory. */

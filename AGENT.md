@@ -50,7 +50,7 @@ The three boards (Review, Position, Exercise) must stay identical visually and f
 | Square styles | `lastMoveSquareStyles`, `threatSquareStyles`, `interactionSquareStyles`, `mergeSquareStyles` (`lib/lastMove`) |
 | Right click = marked square, in the colour of the arrows for the key held (all boards) | `useSquareAnnotations` + `interactionSquareStyles(annotatedSquares, …)`; cleared by a left click |
 | Drawn arrows (all boards) | react-chessboard on right-click drag; by finger: long press then drag (`useTouchBoardArrows`, installed in `App`); a click clears them |
-| Small board of a list row (last position of a game, naming position of an opening, a trap once set, start of an endgame) | `GameThumb` + one `GameThumbSprite` per list (`board/`); size with `--thumb` |
+| Small board of a list row (last position of a game, naming position of an opening, a trap once set, start of an endgame, a mistake to replay) | `GameThumb` + one `GameThumbSprite` per list (`board/`); size with `--thumb` |
 | Player banners + captured pieces | `ReviewPlayerProfile` (`board/`) via `top`/`bottom` of `BoardWorkspace` |
 | Verdict or mate badge | `VerdictBadge` + `matedKingSquare` (`lib/exerciseSequence`) |
 | Galahad's reactions to moves (Review) | `useGalahadLife` + `LifeReactionContext` (`review/GalahadReactions.tsx`), read by `CoachBubble`; evaluation bar and pawn figures unchanged (`lib/galahadLife`) |

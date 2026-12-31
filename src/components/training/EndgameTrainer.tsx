@@ -2,15 +2,18 @@ import { useEffect, useMemo, useState, type ReactNode } from "react";
 import WorkshopHeading from "./WorkshopHeading";
 import MasteryHeading from "./MasteryHeading";
 import { useSessionState } from "../../hooks/useSessionState";
-import { ChevronDown, ChevronRight, Shuffle } from "lucide-react";
+import { ChevronDown, ChevronRight, Play } from "lucide-react";
 import QueueRowOpen from "./QueueRowOpen";
+import { ThemePicture } from "./ThemePicture";
 import { GameThumb, GameThumbSprite } from "../board/GameThumb";
 import { Loader } from "../Loader";
 import { L } from "../../lib/hints/core";
+import { tr } from "../../i18n";
 import type { ReviewMove } from "../../lib/types";
 import {
   ENDGAME_FAMILIES,
   ENDGAME_GOAL_LABELS,
+  ENDGAME_SESSION_SIZE,
   dueEndgameCount,
   ENDGAME_DRAW_MOVES,
   endgameStatus,
@@ -90,26 +93,26 @@ export default function EndgameTrainer({ busy, onStart, actions }: Props) {
       {!failed && !drills && <Loader />}
       {drills && (
         <>
-          {/* Families folded at the start: all the main lines are seen at a glance, and a family's random session starts without unfolding it. */}
+          {/* Families folded at the start: all the main lines are seen at a glance. Same header and same body as a theme of the player's own mistakes. */}
           {byFamily.map((family) => {
             const expanded = open.has(family.id);
             const familyLearned = family.drills.filter((drill) => endgameLearned(state, drill.id)).length;
             return (
               <section key={family.id} className={`theme-group${expanded ? " is-open" : ""}`}>
-                <div className="theme-group-row">
-                  <button type="button" className="theme-group-head" aria-expanded={expanded} onClick={() => toggle(family.id)}>
-                    {expanded ? <ChevronDown size={16} aria-hidden="true" /> : <ChevronRight size={16} aria-hidden="true" />}
-                    <span className="theme-group-titles">
-                      <strong>{family.label}</strong>
-                      <span>{L(`${familyLearned} apprise(s) sur ${family.drills.length}`, `${familyLearned} of ${family.drills.length} learned`)}</span>
-                    </span>
-                  </button>
-                  {/* Icon only, as in the Problems list. */}
-                  <button type="button" className="ghost-button" disabled={busy} title={`${L("Séance aléatoire", "Random session")} · ${family.label.toLowerCase()}`} aria-label={`${L("Séance aléatoire", "Random session")} · ${family.label.toLowerCase()}`} onClick={() => start(family.id, family.label)}><Shuffle size={16} aria-hidden="true" /></button>
-                </div>
+                <button type="button" className="theme-group-head has-chevron" aria-expanded={expanded} onClick={() => toggle(family.id)}>
+                  <ThemePicture id={family.id} />
+                  <span className="theme-group-titles">
+                    <strong>{family.label}</strong>
+                    <span>{L(`${familyLearned} apprise(s) sur ${family.drills.length}`, `${familyLearned} of ${family.drills.length} learned`)}</span>
+                  </span>
+                  {expanded ? <ChevronDown size={16} aria-hidden="true" /> : <ChevronRight size={16} aria-hidden="true" />}
+                </button>
                 {expanded && (
                   <div className="theme-group-body">
                     <p className="theme-group-idea">{family.intro}</p>
+                    <button type="button" className="secondary-button" disabled={busy} title={`${L("Séance aléatoire", "Random session")} · ${family.label.toLowerCase()}`} onClick={() => start(family.id, family.label)}>
+                      <Play size={16} aria-hidden="true" />{tr("thx.session", { count: Math.min(ENDGAME_SESSION_SIZE, family.drills.length) })}
+                    </button>
                     <div className="training-queue">
                       {family.drills.map((drill) => (
                         <article key={drill.id} className="training-queue-item">

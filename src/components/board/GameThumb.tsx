@@ -63,7 +63,7 @@ const pieceSize = (count: number) => count <= 8 ? 1.4 : 0.96;
 const pieceStart = (square: number, size: number) => Math.min(Math.max(square + (1 - size) / 2, 0), 8 - size);
 
 /**
- * Thumbnail of a position: the one a list of moves ends on (a game's last one, the one that names an opening), or `fen` (an endgame). Seen from the player's side.
+ * Thumbnail of a position: the one a list of moves ends on (a game's last one, the one that names an opening), or `fen` (an endgame, a mistake to replay). Seen from the player's side.
  * The position is only computed once the row is near the screen, so a long list opens as fast as a short one.
  */
 export const GameThumb = memo(function GameThumb({ id, pgn, fen, flipped }: { id: string; flipped: boolean } & Shown) {

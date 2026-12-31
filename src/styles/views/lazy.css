@@ -429,7 +429,7 @@ span.theme-picture { flex:none; align-self:stretch; display:grid; place-items:ce
 .theme-picture .medal { width:64px; height:64px; }
 .dx-weakness > header .theme-picture { align-self:center; width:52px; min-height:52px; border-radius:10px; }
 .dx-weakness > header .theme-picture svg { width:44px; height:44px; }
-/* Theme of the player's own mistakes: the same picture as a theme of the puzzles, over the whole height of its row. */
+/* Theme of the player's own mistakes, family of endgames: the same picture as a theme of the puzzles, over the whole height of its row. */
 .theme-group-head.has-chevron:has(> .theme-picture) { gap:12px; padding:0 12px 0 0; overflow:hidden; }
 /* Top of the traps, openings and endgames workshops: the medal, what is learned, the metal in words. */
 .mastery-heading { display:flex; align-items:center; gap:12px; overflow:hidden; padding:0 12px 0 0; border:1px solid var(--app-border); border-radius:var(--app-radius-md); background:var(--app-surface-2); }
@@ -1095,6 +1095,7 @@ span.theme-picture { flex:none; align-self:stretch; display:grid; place-items:ce
 /* Theme list: the picture holds the left edge, the count and the chevron stay on the right. */
 .theme-group-head.has-chevron { align-items:center; gap:8px; }
 .theme-group-head.has-chevron > svg:not(.medal) { flex:none; color:var(--c-mut); }
+.theme-group-head.has-chevron > .theme-group-titles + svg { margin-left:auto; }
 .theme-group-head.has-chevron > .theme-group-count { flex:none; margin-left:auto; }
 .theme-group-row > :is(.primary-button, .secondary-button) { flex:none; padding:6px 10px; font-size: var(--fs-s); }
 .theme-exercises > section > :is(.primary-button, .secondary-button) { justify-self:end; margin-top:2px; padding:8px 12px; font-size: var(--fs-s); }
@@ -1159,7 +1160,7 @@ span.theme-picture { flex:none; align-self:stretch; display:grid; place-items:ce
 .review-live-board > .training-board-empty { box-sizing:border-box; width:100%; height:100%; min-height:0; }
 /* The title stays at the same height on every hub tab, however many rows of buttons follow it: a spacer of fixed size
    above instead of centring the content (138 px is half of the tallest content, so that one is still centred). */
-.training-board-empty { --hub:526px; } /* Height of the tallest tab, Puzzles or Traps with favourites: every tab makes room for them, so the week stays put from one to the next. */
+.training-board-empty { --hub:572px; } /* Height of the tallest tab, Endgames: every tab makes room for them, so the week stays put from one to the next. */
 .training-board-empty::before { content:""; flex:0 1 max(0px, min(50% - 138px, 100% - var(--hub))); }
 .training-board-empty:has(> .training-week)::before { flex-basis:max(0px, min(50% - 138px, (100% - var(--hub)) * .6)); } /* A little low for Puzzles, a little high for the short tabs. */
 /* A low computer window: the cards fit without scrolling. */
@@ -1479,9 +1480,21 @@ span.theme-picture { flex:none; align-self:stretch; display:grid; place-items:ce
   .play-card.has-second .play-card-piece:is(:nth-of-type(2), :nth-of-type(3)) { display: none; }
   .play-card-second { padding-inline: 10px; }
 }
+/* Equal launches (`pairs`), two by two: picture beside the title where there is room, above it on a phone. */
+.play-cards-grid + .is-pairs { margin-top: 12px; }
+.is-pairs .play-card-title { text-wrap: balance; }
+@container (max-width: 499.98px) {
+  .play-cards-grid + .is-pairs { margin-top: 8px; }
+  .is-pairs .play-card-art { max-height: 84px; }
+}
+@container (min-width: 400px) {
+  .play-cards-grid.is-pairs > .play-card { flex-direction: row; align-items: center; min-height: 84px; }
+  .play-cards-grid.is-pairs > .play-card .play-card-art { flex: 0 0 38%; align-self: stretch; aspect-ratio: auto; max-height: none; }
+  .play-cards-grid.is-pairs > .play-card .play-card-text { flex: 1; min-width: 0; }
+}
 /* Three cards beside the main one, if any: on one row, or the last one as a strip under the first two. */
 @container (min-width: 500px) {
-  .play-cards-grid:has(> .play-card:not(.is-main) ~ .play-card ~ .play-card) { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .play-cards-grid:not(.is-pairs):has(> .play-card:not(.is-main) ~ .play-card ~ .play-card) { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .play-cards-grid:has(> .play-card:not(.is-main) ~ .play-card ~ .play-card) > .play-card:not(.is-main) .play-card-text { padding-inline: 12px; }
   .play-cards-grid:has(> .play-card:not(.is-main) ~ .play-card ~ .play-card) > .play-card:not(.is-main) .play-card-title { font-size: 17px; }
   /* A third of the width: one fact per line, or a dot is left alone at the start of one. */
@@ -1493,10 +1506,10 @@ span.theme-picture { flex:none; align-self:stretch; display:grid; place-items:ce
   .play-cards-grid > .play-card.is-main .play-card-art { flex-basis: 258px; }
 }
 @container (max-width: 499.98px) {
-  :where(.play-cards-grid > .play-card:not(.is-main) ~ .play-card) ~ .play-card:not(.is-main) { grid-column: 1 / -1; flex-direction: row; align-items: center; min-height: 60px; }
-  :where(.play-cards-grid > .play-card:not(.is-main) ~ .play-card) ~ .play-card:not(.is-main) .play-card-art { flex: 0 0 30%; align-self: stretch; aspect-ratio: auto; max-height: none; }
-  :where(.play-cards-grid > .play-card:not(.is-main) ~ .play-card) ~ .play-card:not(.is-main) .play-card-text { flex: 1; min-width: 0; }
-  :where(.play-cards-grid > .play-card:not(.is-main) ~ .play-card) ~ .play-card:not(.is-main) .play-card-action.is-round { width: 40px; height: 40px; }
+  :where(.play-cards-grid:not(.is-pairs) > .play-card:not(.is-main) ~ .play-card) ~ .play-card:not(.is-main) { grid-column: 1 / -1; flex-direction: row; align-items: center; min-height: 60px; }
+  :where(.play-cards-grid:not(.is-pairs) > .play-card:not(.is-main) ~ .play-card) ~ .play-card:not(.is-main) .play-card-art { flex: 0 0 30%; align-self: stretch; aspect-ratio: auto; max-height: none; }
+  :where(.play-cards-grid:not(.is-pairs) > .play-card:not(.is-main) ~ .play-card) ~ .play-card:not(.is-main) .play-card-text { flex: 1; min-width: 0; }
+  :where(.play-cards-grid:not(.is-pairs) > .play-card:not(.is-main) ~ .play-card) ~ .play-card:not(.is-main) .play-card-action.is-round { width: 40px; height: 40px; }
 }
 /* Low screen: one card per line, its picture on the left. */
 @media (--short-landscape) {
@@ -3144,6 +3157,13 @@ button.step-button:not(#_):disabled { opacity: .35; cursor: not-allowed; }
 .back-bar-title :is(h3, p) { overflow: hidden; margin: 0; text-overflow: ellipsis; white-space: nowrap; }
 .back-bar-title h3 { color: var(--c-strong); font-size: var(--fs-sm); }
 .back-bar-title p { color: var(--c-mut); font-size: var(--fs-s); }
+@media (--desktop) {
+  /* No board at rest: the launches take the whole height, not the board's square, and no row is kept for the players. */
+  .app-shell .review-layout.highlights-mode .review-live-board:has(> .training-board-empty) { aspect-ratio: auto; height: auto !important; min-height: 100%; margin: 0; }
+  .app-shell:has(.review-layout) .review-layout.highlights-mode .review-live-workspace:has(.training-board-empty) { grid-template-rows: minmax(0, 1fr); }
+  .app-shell:has(.review-layout) .review-layout.highlights-mode .review-live-board-panel:has(.training-board-empty) { align-self: stretch; padding-block: 0; }
+  .app-shell .review-live-board-panel:has(.training-board-empty) > .review-live-player { display: none; }
+}
 /* Low and wide (a phone on its side, a 200 % zoom): the two columns of the desktop without its minimum sizes. The board follows the height, the panel keeps 260 px. */
 @media (--short-landscape) {
   .app-shell:has(.review-layout) .review-layout.highlights-mode .review-live-workspace { --board-size: calc(100dvh - 72px); grid-template-columns: 24px minmax(0, var(--board-size)) clamp(260px, calc(100% - var(--board-size) - 40px), 460px); gap: 8px; }
@@ -3159,10 +3179,6 @@ button.step-button:not(#_):disabled { opacity: .35; cursor: not-allowed; }
   .app-shell .review-layout.highlights-mode .exercise-inspector-body > .session-identity > .trap-practice-bar { display: none; }
   /* Four sections do not fit on one row of a 260 px panel. */
   @media (max-width: 900px) { .app-shell .review-layout .segmented:has(> button:nth-child(4)) { grid-auto-flow: row; grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-  /* No board at rest: the launches take the whole height, not the board's square. */
-  .app-shell .review-layout.highlights-mode .review-live-board:has(> .training-board-empty) { aspect-ratio: auto; height: auto !important; min-height: 100%; margin: 0; }
-  .app-shell:has(.review-layout) .review-layout.highlights-mode .review-live-workspace:has(.training-board-empty) { grid-template-rows: minmax(0, 1fr); }
-  .app-shell:has(.review-layout) .review-layout.highlights-mode .review-live-board-panel:has(.training-board-empty) { align-self: stretch; padding-block: 0; }
   .app-shell .review-live-board > .training-board-empty { height: auto; padding: 12px; }
   .app-shell .training-streak-days { --disc: 28px; --link: 4px; margin-top: 8px; }
   .app-shell .training-streak-cups { --cup: 58px; flex-basis: 34%; padding-block: 10px; }

@@ -3,6 +3,7 @@ import { useSessionState } from "../../hooks/useSessionState";
 import { ChevronDown, ChevronRight, ChevronUp, Play } from "lucide-react";
 import QueueRowOpen from "./QueueRowOpen";
 import { ThemePicture } from "./ThemePicture";
+import { GameThumb, GameThumbSprite } from "../board/GameThumb";
 import { TACTIC_THEMES, exerciseThemes, puzzleIdea, type TacticThemeId } from "../../lib/tacticThemes";
 import { PHASE_LABELS, PHASE_ORDER, phasesForMoves, type GamePhase } from "../../lib/phases";
 import { withinMateLength, type PracticeItem } from "../../lib/trainingQueue";
@@ -84,6 +85,7 @@ export default function ThemeExercises({ items, medals, busy, onStart, onOpen, i
 
   return (
     <div className="theme-exercises">
+      <GameThumbSprite />
       <div className="training-card-heading"><div>
         <h3>{t("thx.title")}</h3>
         <p>{t("thx.intro")}</p>
@@ -117,6 +119,8 @@ export default function ThemeExercises({ items, medals, busy, onStart, onOpen, i
                     const others = themes.filter((theme) => theme !== id).map(labelOf);
                     return (
                       <article key={`${move.fenBefore}-${move.ply}`} className="training-queue-item">
+                        {/* The position to solve, seen from the player's side: the one the exercise opens on. */}
+                        <GameThumb id={`mistake:${move.fenBefore}`} fen={move.fenBefore} flipped={move.color === "b"} />
                         <QueueRowOpen label={`${t("thx.play")} · ${item.gameLabel ? `${item.gameLabel} · ` : ""}${move.moveNumber}${move.color === "w" ? "." : "…"}`} onClick={() => onOpen(move)}>
                           <strong>{item.gameLabel ? `${item.gameLabel} · ` : ""}{move.moveNumber}{move.color === "w" ? "." : "…"}</strong>
                           <span>{statusOf(item)}{others.length ? t("thx.also", { themes: others.join(", ").toLowerCase() }) : ""}</span>

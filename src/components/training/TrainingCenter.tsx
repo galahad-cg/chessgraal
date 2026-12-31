@@ -20,7 +20,7 @@ import type { LibraryGame } from "../../lib/library";
 import { TrainingSkeleton } from "../TrainingSkeleton";
 import ConfirmDialog from "../ConfirmDialog";
 import TrainingProgressPanel from "./TrainingProgressPanel";
-import { DailyPuzzleCard, FirstGamesCard, dayLabel, FavoritesCard, MistakesCard, PhaseCard, PlayCards, PuzzleRushCard, RepertoireCard, SessionCard, ThemeDayCard, WorkshopCard, WorkshopDayCard } from "./TrainingCards";
+import { DailyPuzzleCard, EndgameFamilyCard, FirstGamesCard, dayLabel, FavoritesCard, MistakesCard, PhaseCard, PlayCards, PuzzleRushCard, RepertoireCard, SessionCard, ThemeDayCard, WorkshopCard, WorkshopDayCard } from "./TrainingCards";
 import type { AutoStart } from "./MyTraining";
 import { exerciseContextFor } from "./exerciseContext";
 import ThemeExercises from "./ThemeExercises";
@@ -33,7 +33,7 @@ import type { DayKind } from "../../lib/workshopOfDay";
 import { favoritesRevision, loadFavorites, subscribeFavorites } from "../../lib/favorites";
 import RepertoireTrainer from "./RepertoireTrainer";
 import { loadRepertoireState, pickRepertoire, repertoireToMove } from "../../lib/repertoire";
-import { ENDGAME_FAMILIES, ENDGAME_GOAL_LABELS, endgameLearned, endgameToMove, loadEndgameState, loadEndgames, pickEndgames, type EndgameDrill } from "../../lib/endgames";
+import { ENDGAME_FAMILIES, ENDGAME_GOAL_LABELS, endgameLearned, endgameToMove, loadEndgameState, loadEndgames, pickEndgames, type EndgameDrill, type EndgameFamily } from "../../lib/endgames";
 import { dailyStatus, loadDailyState } from "../../lib/puzzleModes";
 import { loadThreatReading, missedSignals, sessionHabits, sessionHabitsComment, weakestAnswer } from "../../lib/threatReading";
 import { showsSignal, trainsAnswerKind } from "../../lib/habitFocus";
@@ -706,7 +706,7 @@ function TrainingCenter({ active = true, sessionRequest = null, onOpenGame, onBa
     </PlayCards>;
   }
   const puzzleMoves = (bank = puzzleBank) => bank ? pickPuzzles(bank, loadPuzzleState(), { missed: missedSignals(loadThreatReading().log) }).flatMap((puzzle) => puzzleToMove(puzzle) ?? []) : [];
-  const endgameMoves = () => endgameBank ? pickEndgames(endgameBank, loadEndgameState(), { family: null }).flatMap((drill) => endgameToMove(drill) ?? []) : [];
+  const endgameMoves = (family: EndgameFamily | null = null) => endgameBank ? pickEndgames(endgameBank, loadEndgameState(), { family }).flatMap((drill) => endgameToMove(drill) ?? []) : [];
   const startLearning = (tab: "openings" | "traps", run: AutoStart) => { setInspectorTab(tab); setAutoStart(run); };
   /** “My favourites”: the favourite openings and traps. */
   const startFavorites = () => startLearning("openings", "mine");
@@ -730,7 +730,9 @@ function TrainingCenter({ active = true, sessionRequest = null, onOpenGame, onBa
       <ThemeDayCard bank={puzzleBank} state={puzzleState} busy={sessionActive} pausedAt={(name) => pausedAt("puzzle", { name })} onStart={(moves, name) => { if (moves.length) launchBankSession(moves, "puzzle", false, name); }} />
       <PuzzleRushCard busy={sessionActive} onStart={() => { setInspectorTab("puzzles"); setTimedRun(true); }} />
     </PlayCards>;
-    if (tab === "finales") return <PlayCards>
+    // One card per family: a random session on it, or its paused one.
+    if (tab === "finales") return <PlayCards pairs={endgameBank && ENDGAME_FAMILIES.map(({ id, label }) => <EndgameFamilyCard key={id} id={id} label={label} count={endgameBank.filter(({ family }) => family === id).length}
+      paused={pausedAt("endgame", { name: label })} disabled={sessionActive} onStart={() => launchBankSession(endgameMoves(id), "endgame", false, label)} />)}>
       {sessionCard("endgame", "finales", Boolean(endgameBank), () => launch(endgameMoves(), "endgame"))}
       {dayCard("endgame", (id) => launch(endgameBank?.filter((drill) => drill.id === id).flatMap((drill) => endgameToMove(drill) ?? []) ?? [], "endgame", dayLabel("endgame")))}
     </PlayCards>;
