@@ -72,7 +72,7 @@ export function sessionDrawing(name: string): DrawingId | null {
 /**
  * What each workshop, theme or phase is about, as an object in a 100 x 100 box: on the calendar page of its card and on its medal, so that both always match.
  * One palette for all, so that they read as one family: cream, accent and brown in each, inside the same dark outline; never a drawing in shades of a single colour.
- * A piece only where it is the subject itself. The trap: a box propped on a stick, set and empty, the cord running outwards to whoever pulls it (“trapped” is the same box fallen on its piece). The endgame: a finish flag.
+ * A piece only where it is the subject itself. The trap: a box propped on a forked stick, set and empty, the cord running outwards to whoever pulls it (“trapped” is the same box fallen on its piece). The endgame: a finish flag.
  */
 export const DRAWINGS: Record<DrawingId, ReactNode> = {
   puzzle: <>
@@ -103,14 +103,13 @@ export const DRAWINGS: Record<DrawingId, ReactNode> = {
     <path className="is-deep is-flat" d="M50 56V29A27 27 0 0 1 69.1 75.1Z" /><path className="is-fine" d="M50 80V83M23 56H26M74 56H77" />
     <path className="is-bar" d="M50 56L66 34" /><path className="is-ink" d="M46 56A4 4 0 1 0 54 56A4 4 0 1 0 46 56Z" /><path className="is-glint" d="M14.5 48A36.5 36.5 0 0 1 28 27" />
   </>,
-  // A wooden box seen in volume, tipped up on its stick with its dark mouth open; `trapped` shows the same one closed.
+  // A wooden box seen in volume, tipped up on its forked stick with its dark mouth open: its corner sits in the fork and hides the near branch; `trapped` shows the same one closed.
   trap: <g transform="translate(12 5) scale(.92)">
     <path className="is-fine" d="M-10 94H100" />
     <path className="is-deep" d="M2 88L34 43.3L81.5 31L49.5 75.7Z" /><path className="is-shade" d="M2 88L34 43.3L81.5 31L49.5 75.7Z" /><path className="is-shade" d="M34 43.3L81.5 31L69 48.5L27 59.5L2 88Z" />
-    <Bar d="M62 36L66 92" tone="deep" width={7} />
     <path className="is-page" d="M34 43.3L81.5 31L66.1 16.2L24.3 27ZM24.3 27L66.1 16.2L50.8 1.4L14.7 10.8Z" /><path className="is-accent" d="M2 88L34 43.3L24.3 27L-4.6 67.4ZM-4.6 67.4L24.3 27L14.7 10.8L-11.2 46.8Z" /><path className="is-shade" d="M2 88L34 43.3L31.3 38.8L0.2 82.2Z" />
     <path className="is-deep" d="M2 88L6.2 82.2L-7.8 42.2L-11.2 46.8ZM29.9 49.1L34 43.3L14.7 10.8L11.3 15.4Z" />
-    <Bar d="M68 71C72 86 78 92 94 90" tone="accent" width={3} /><Bar d="M60 70H69" tone="accent" width={4} />
+    <Bar d="M76 72C80 86 86 91 100 89" tone="accent" width={3} /><Bar d="M75 92C77 78 70 66 73 54C75 45 84 42 88 27" tone="deep" width={7} /><Bar d="M69.5 71H78.5" tone="accent" width={4} />
   </g>,
   // Scales that tip: the advantage slips to the other side.
   advantage: <>
@@ -177,7 +176,7 @@ export const DRAWINGS: Record<DrawingId, ReactNode> = {
   // The trap has gone off: the same box stands closed on the ground, its stick and slack cord in front. What it caught stays hidden.
   trapped: <g transform="translate(5 -3) scale(.92)">
     <path className="is-page" d="M10.5 32.4L57 48.1L88.6 35L42 19.3Z" /><path className="is-deep" d="M57.6 93.4L99.1 76.2L93.8 55.6L57.3 70.8ZM57.3 70.8L93.8 55.6L88.6 35L57 48.1Z" /><path className="is-shade" d="M57.6 93.4L99.1 76.2L93.8 55.6L57.3 70.8ZM57.3 70.8L93.8 55.6L88.6 35L57 48.1Z" /><path className="is-accent" d="M0 74L57.6 93.4L57.3 70.8L5.3 53.2ZM5.3 53.2L57.3 70.8L57 48.1L10.5 32.4Z" /><path className="is-shade" d="M0 74L57.6 93.4L57.5 87.1L1.5 68.2Z" /><path className="is-deep" d="M0 74L7.5 76.5L16.6 34.4L10.5 32.4ZM50.1 90.9L57.6 93.4L57 48.1L51 46.1Z" />
-    <Bar d="M52 92C40 100 30 82 16 92C10 96 4 97 0 95" tone="accent" width={3} /><Bar d="M46 94L92 86" tone="deep" width={7} /><Bar d="M56 87.5L57.5 97" tone="accent" width={4} />
+    <Bar d="M52 92C40 100 30 82 16 92C10 96 4 97 0 95" tone="accent" width={3} /><Bar d="M42 95L76 89M97 76L76 89L99 97" tone="deep" width={7} /><Bar d="M56 87.5L57.5 97" tone="accent" width={4} />
   </g>,
   // More weight than the plank can bear.
   overload: <g transform="translate(3 7) scale(.94)">
