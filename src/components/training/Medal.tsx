@@ -81,27 +81,29 @@ const COINS: Record<MedalId, Drawing> = {
   },
 };
 
-/** A coin with a symbol struck in the metal earned; before, its shadow with a question mark, like the cup of the week. Decorative: the text next to it says the same in words. Without a symbol, a plain coin. */
+/** The medal still to win: a coin of dull dark metal, whose edge gives nothing away about the one to come. */
+const MYSTERY_COIN: Drawing = { edge: disc(20.5), face: 14.8, beads: true, edgeLight: SATIN_EDGE, faceLight: SATIN_FACE };
+
+/** A coin with a symbol struck in the metal earned; before, a dull one with a question mark, like the cup of the week. Decorative: the text next to it says the same in words. Without a symbol, a plain coin. */
 export default function Medal({ symbol, medal }: { symbol?: DrawingId; medal: MedalId | null }) {
   const clip = useId();
-  const coin = medal && COINS[medal];
+  const coin = medal ? COINS[medal] : MYSTERY_COIN;
   return <svg className="medal" data-metal={medal ?? "none"} viewBox="0 0 48 48" fill="none" aria-hidden="true">
-    {coin ? <>
-      <clipPath id={clip}><path d={coin.edge} /></clipPath>
-      {coin.behind && <><path className="metal-base" d={coin.behind} /><path className="metal-shade" d={coin.behindShade} opacity=".7" /><path className="metal-line" d={coin.behind} strokeLinejoin="round" /></>}
-      <path className="metal-base" d={coin.edge} />
-      <g clipPath={`url(#${clip})`}>{coin.edgeLight ?? SIDE_SHADE}</g>
-      <path className="metal-line" d={coin.edge} strokeLinejoin="round" />
-      {coin.beads && <path className="medal-beads" d={BEADS} />}
-      {coin.face > 0 && <>
-        <clipPath id={`${clip}-face`}><circle cx="24" cy="24" r={coin.face} /></clipPath>
-        <circle className="metal-light" cx="24" cy="24" r={coin.face} />
-        <g clipPath={`url(#${clip}-face)`}>{coin.faceLight}</g>
-        <circle className="metal-line" cx="24" cy="24" r={coin.face} />
-        <path className="metal-rim" d={`M${at(.75, coin.face - 2)}A${coin.face - 2} ${coin.face - 2} 0 0 1 ${at(0, coin.face - 2)}`} />
-      </>}
-      {coin.front}
-      {symbol && <g className="drawing" transform="translate(13.5 13.5) scale(.21)">{DRAWINGS[symbol]}</g>}
-    </> : <><circle className="cup-shadow" cx="24" cy="24" r="20.5" /><path className="cup-mystery" d={MYSTERY} transform="translate(-16 -13.8)" /></>}
+    <clipPath id={clip}><path d={coin.edge} /></clipPath>
+    {coin.behind && <><path className="metal-base" d={coin.behind} /><path className="metal-shade" d={coin.behindShade} opacity=".7" /><path className="metal-line" d={coin.behind} strokeLinejoin="round" /></>}
+    <path className="metal-base" d={coin.edge} />
+    <g clipPath={`url(#${clip})`}>{coin.edgeLight ?? SIDE_SHADE}</g>
+    <path className="metal-line" d={coin.edge} strokeLinejoin="round" />
+    {coin.beads && <path className="medal-beads" d={BEADS} />}
+    {coin.face > 0 && <>
+      <clipPath id={`${clip}-face`}><circle cx="24" cy="24" r={coin.face} /></clipPath>
+      <circle className="metal-light" cx="24" cy="24" r={coin.face} />
+      <g clipPath={`url(#${clip}-face)`}>{coin.faceLight}</g>
+      <circle className="metal-line" cx="24" cy="24" r={coin.face} />
+      <path className="metal-rim" d={`M${at(.75, coin.face - 2)}A${coin.face - 2} ${coin.face - 2} 0 0 1 ${at(0, coin.face - 2)}`} />
+    </>}
+    {coin.front}
+    {medal ? symbol && <g className="drawing" transform="translate(13.5 13.5) scale(.21)">{DRAWINGS[symbol]}</g>
+      : <g className="medal-mystery" transform="translate(-9.6 -7.1) scale(.84)"><path d={MYSTERY} transform="translate(0 1.3)" /><path d={MYSTERY} /></g>}
   </svg>;
 }
