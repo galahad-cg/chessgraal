@@ -3,7 +3,7 @@ import { L } from "../../lib/hints/core";
 import { lastCount, nextMedal, type MasteryKind } from "../../lib/mastery";
 import type { AwardId, MedalAward } from "../../lib/medalAwards";
 import { TACTIC_THEMES, type TacticThemeId } from "../../lib/tacticThemes";
-import { medalAbove, medalName, type MedalId, type ThemeRatings } from "../../lib/themeRatings";
+import { medalAbove, medalNeeds, medalName, type MedalId, type ThemeRatings } from "../../lib/themeRatings";
 import { WORKSHOP_SYMBOL } from "./drawings";
 import Medal from "./Medal";
 import { Confetti } from "./SessionCelebration";
@@ -34,22 +34,21 @@ function wonTitle(medal: MedalId): string {
 
 /** What the medal after this one still asks for. */
 function nextLine({ id, to }: MedalAward, themes: ThemeRatings): string {
-  const above = medalAbove(to);
-  if (!above) return L("C’est la plus haute médaille.", "This is the highest medal.");
+  if (!medalAbove(to)) return L("C’est la plus haute médaille.", "This is the highest medal.");
   if (isWorkshop(id)) {
     const count = lastCount(id);
     const next = count && nextMedal(count.learned, count.total, to);
     return next ? L(`${medalName(next.id)} : encore ${next.left} à apprendre`, `${medalName(next.id)}: ${next.left} more to learn`) : "";
   }
   const rated = themes[id];
-  if (!rated) return "";
-  const elo = Math.max(0, Math.ceil(above.from - rated.rating));
-  const puzzles = Math.max(0, above.puzzles - rated.played);
+  const next = rated && medalNeeds({ ...rated, medal: to });
+  if (!next) return "";
+  const { id: above, elo, puzzles } = next;
   const needs = [
     elo > 0 ? `${elo} Elo` : "",
     puzzles > 0 ? L(`${puzzles} problème(s)`, `${puzzles} puzzle(s)`) : "",
   ].filter(Boolean).join(L(" et ", " and "));
-  return needs ? L(`${medalName(above.id)} : encore ${needs}`, `${medalName(above.id)}: ${needs} to go`) : "";
+  return needs ? L(`${medalName(above)} : encore ${needs}`, `${medalName(above)}: ${needs} to go`) : "";
 }
 
 const wait = (seconds: number) => ({ "--wait": `${seconds.toFixed(2)}s` }) as CSSProperties;

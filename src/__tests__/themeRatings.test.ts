@@ -1,7 +1,7 @@
 import { puzzleRatingDelta } from "../components/training/exerciseMessages";
 import { emptyPuzzleState, parsePuzzleState, pickPuzzles, recordPuzzleResult, type Puzzle, type PuzzleState } from "../lib/puzzles";
 import type { TacticThemeId } from "../lib/tacticThemes";
-import { longestMate, longestTactic, MEDALS, medalAfter, medalProgress, medalWorth, mistakeLevel } from "../lib/themeRatings";
+import { longestMate, longestTactic, MEDALS, medalAfter, medalNeeds, medalProgress, medalWorth, mistakeLevel } from "../lib/themeRatings";
 
 const NOW = Date.parse("2026-11-17T12:00:00Z");
 const play = (state: PuzzleState, theme: TacticThemeId, ok: boolean, rating = 1300, times = 1) => {
@@ -20,6 +20,12 @@ describe("Elo and medal per theme", () => {
     expect(medalAfter("plastic", 2100, 300)).toBe("wood");
     expect(medalAfter("diamond", 900, 200)).toBe("diamond");
     expect(MEDALS.map(({ from, puzzles }, index) => medalAfter(MEDALS[index - 1]?.id ?? null, from, puzzles))).toEqual(MEDALS.map(({ id }) => id));
+  });
+
+  it("says what the next medal still asks for", () => {
+    expect(medalNeeds({ rating: 1559.4, played: 100, medal: "silver" })).toEqual({ id: "gold", elo: 41, puzzles: 30 });
+    expect(medalNeeds({ rating: 1700, played: 129, medal: "silver" })).toEqual({ id: "gold", elo: 0, puzzles: 1 });
+    expect(medalNeeds({ rating: 2300, played: 300, medal: "diamond" })).toBeNull();
   });
 
   it("fills the bar towards the next medal: the Elo first, then the puzzles", () => {

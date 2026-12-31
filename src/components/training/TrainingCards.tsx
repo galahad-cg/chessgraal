@@ -14,7 +14,8 @@ import { openingName } from "../../lib/openings";
 import { REPERTOIRE_SESSION_SIZE } from "../../lib/repertoire";
 import { TIMED_DURATION_MS, TIMED_MAX_ERRORS } from "../../lib/puzzleModes";
 import { loadPuzzleState, pickPuzzles, puzzleToMove, PUZZLE_SESSION_SIZE, type Puzzle, type PuzzleState } from "../../lib/puzzles";
-import { TACTIC_THEMES } from "../../lib/tacticThemes";
+import { TACTIC_THEMES, type TacticThemeId } from "../../lib/tacticThemes";
+import { medalName, medalNeeds, type ThemeRatings } from "../../lib/themeRatings";
 import { themeDoneToday, themeOfDay } from "../../lib/themeOfDay";
 import { loadThreatReading, missedSignals } from "../../lib/threatReading";
 import { linePositions, lineSteps, loadTrapProgress, TRAPS, trapPositions, trapSteps } from "../../lib/traps";
@@ -182,6 +183,16 @@ function ThemeMedalPicture({ name, fallback }: { name: string; fallback: ReactNo
   return medal ? <span className="play-card-object"><Medal symbol={theme} medal={medal} /></span> : fallback;
 }
 
+/** What the next medal of a theme asks for first, its Elo then its puzzles: “Or : encore 40 Elo”, as in the award window. Nothing while a medal waits for its award. */
+function NextMedalLine({ theme, themes }: { theme: TacticThemeId; themes: ThemeRatings }) {
+  const shownMedal = useShownMedals();
+  const rated = themes[theme];
+  const next = rated && shownMedal(theme, rated.medal) === rated.medal ? medalNeeds(rated) : null;
+  if (!next || !(next.elo || next.puzzles)) return null;
+  const need = next.elo ? `${next.elo}\u00a0Elo` : L(`${next.puzzles}\u00a0problème${next.puzzles > 1 ? "s" : ""}`, `${next.puzzles}\u00a0puzzle${next.puzzles > 1 ? "s" : ""}`);
+  return <span className="is-status">{L(`${medalName(next.id)}\u00a0: encore ${need}`, `${medalName(next.id)}: ${need} to go`)}</span>;
+}
+
 /** Where the session of a small card stopped (“4/10”): the card resumes it. */
 const pausedLine = (step: string) => `${L("En pause", "Paused")} · ${step}`;
 
@@ -237,7 +248,7 @@ export function ThemeDayCard({ bank, state, busy, pausedAt, onStart }: { bank: P
   const step = pausedAt(name);
   const start = () => onStart(pickPuzzles(bank, state, { theme: pick.theme, missed: missedSignals(loadThreatReading().log) }).flatMap((puzzle) => puzzleToMove(puzzle) ?? []), name);
   return <PlayCard title={L("Thème du jour", "Theme of the day")} state={done ? "solved" : undefined} picture={<ThemeMedalPicture name={name} fallback={<DayPagePicture kind={pick.theme} />} />} disabled={busy} onStart={start}
-    details={done ? <DoneLine word={L("Fait", "Done")}>{name}</DoneLine> : <><span>{name}</span>{" "}<span className="is-status">{step ? pausedLine(step) : `${played} / ${PUZZLE_SESSION_SIZE}`}</span></>} />;
+    details={done ? <DoneLine word={L("Fait", "Done")}>{name}</DoneLine> : <><span>{name}</span>{" "}<span className="is-status">{step ? pausedLine(step) : `${played} / ${PUZZLE_SESSION_SIZE}`}</span><NextMedalLine theme={pick.theme} themes={state.themes} /></>} />;
 }
 
 /** Time trial (puzzle rush). */
