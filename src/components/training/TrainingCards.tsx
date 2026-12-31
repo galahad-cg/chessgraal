@@ -174,7 +174,7 @@ function ObjectPicture({ id }: { id: DrawingId }) {
   return <svg className="play-card-object" viewBox="0 0 100 100"><g className="drawing">{DRAWINGS[id]}</g></svg>;
 }
 
-/** Picture of a session on a theme: the medal held for it, which carries its drawing, else `fallback`. */
+/** Picture of a paused session on a theme, the only medal among the cards: the one held for it, which carries its drawing, else `fallback`. */
 function ThemeMedalPicture({ name, fallback }: { name: string; fallback: ReactNode }) {
   const shownMedal = useShownMedals();
   const theme = TACTIC_THEMES.find(({ label }) => label === name)?.id;
@@ -236,7 +236,7 @@ export function ThemeDayCard({ bank, state, busy, pausedAt, onStart }: { bank: P
   const played = themeDoneToday(state.log, pick), done = played >= PUZZLE_SESSION_SIZE;
   const step = pausedAt(name);
   const start = () => onStart(pickPuzzles(bank, state, { theme: pick.theme, missed: missedSignals(loadThreatReading().log) }).flatMap((puzzle) => puzzleToMove(puzzle) ?? []), name);
-  return <PlayCard title={L("Thème du jour", "Theme of the day")} state={done ? "solved" : undefined} picture={<ThemeMedalPicture name={name} fallback={<DayPagePicture kind={pick.theme} />} />} disabled={busy} onStart={start}
+  return <PlayCard title={L("Thème du jour", "Theme of the day")} state={done ? "solved" : undefined} picture={<DayPagePicture kind={pick.theme} />} disabled={busy} onStart={start}
     details={done ? <DoneLine word={L("Fait", "Done")}>{name}</DoneLine> : <><span>{name}</span>{" "}<span className="is-status">{step ? pausedLine(step) : `${played} / ${PUZZLE_SESSION_SIZE}`}</span></>} />;
 }
 
