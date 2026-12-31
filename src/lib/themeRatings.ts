@@ -33,12 +33,6 @@ export function medalAfter(held: MedalId | null, rating: number, played: number)
   return next && rating >= next.from && played >= next.puzzles ? next.id : held;
 }
 
-/** What the medal after the one held still asks for: Elo points and puzzles, null after the last one. */
-export function medalNeeds({ rating, played, medal }: ThemeRating): { id: MedalId; elo: number; puzzles: number } | null {
-  const next = medalAbove(medal);
-  return next && { id: next.id, elo: Math.max(0, Math.ceil(next.from - rating)), puzzles: Math.max(0, next.puzzles - played) };
-}
-
 /** Way to the next medal, from 0 to 1, on what it asks for first: the Elo since the medal held, then the number of puzzles. */
 export function medalProgress({ rating, played, medal }: ThemeRating): number {
   const next = medalAbove(medal);
