@@ -1,6 +1,6 @@
 import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { defaultArrowOptions, useChessboardContext } from "react-chessboard";
-import { arrowLine, arrowShape, arrowStop, arrowTrack, avoidOverlaps, isNearTrack, spreadOffsets, squareCenter, toPoints } from "../../lib/arrowGeometry";
+import { arrowLine, arrowShape, arrowTrack, isNearTrack, squareCenter, toPoints } from "../../lib/arrowGeometry";
 import { drawnLineSides } from "../../lib/drawnLine";
 
 /** The library still records the arrows drawn with a right click, `DrawnArrows` draws them: its own are transparent. */
@@ -10,8 +10,6 @@ export const HIDDEN_LIBRARY_ARROWS = { ...defaultArrowOptions, opacity: 0, activ
 const PLAIN = defaultArrowOptions.color;
 const BLACK_IN_LINE = "var(--arrow-line-b)";
 const WIDTH = 0.17;
-/** Heads of two drawn arrows side by side need more room than the app's, which are apart by `ARROW_SPREAD`. */
-const LANE = 1.35;
 
 /** Moves a line needs before it can be replayed: with two, the colours already say which one comes first. */
 const REPLAY_FROM = 3;
@@ -25,20 +23,14 @@ const HOVER_REACH = 0.2;
 
 type Drawn = { uci: string; color: string };
 
-function layout(ucis: string[]) {
-  const spread = spreadOffsets(ucis.map((uci, rank) => ({ uci, rank })));
-  const avoid = avoidOverlaps(ucis, spread);
-  return (uci: string) => ({
-    offset: (spread.get(uci) ?? avoid.offsets.get(uci) ?? 0) * LANE,
-    bend: avoid.bend.has(uci),
-    stop: arrowStop(uci, ucis),
-  });
-}
+/** The arrows of one colour are painted as one flat shape: where two share a path, the tint does not darken. */
+const byColor = <T extends Drawn>(arrows: T[]): [string, T[]][] => [...new Set(arrows.map(({ color }) => color))].map((color) => [color, arrows.filter((arrow) => arrow.color === color)]);
 
 /**
  * The arrows drawn by the user, on every board. Moves drawn one after the other as a playable line take one colour per side,
  * and resting the mouse on one of them draws the line again from its first move, to find its order back;
  * an arrow drawn with a key keeps the colour of that key and stays out of the line.
+ * An arrow never moves once drawn, whatever is drawn after it: those of one piece share the start of their path, like branches.
  */
 export default function DrawnArrows({ fen }: { fen: unknown }) {
   const { internalArrows, newArrowStartSquare, newArrowOverSquare, boardOrientation } = useChessboardContext();
@@ -52,12 +44,8 @@ export default function DrawnArrows({ fen }: { fen: unknown }) {
     if (all.length === 0) return [];
     const plain = all.filter(({ color }) => color === PLAIN).map(({ uci }) => uci);
     const sides = typeof fen === "string" ? drawnLineSides(fen, plain) : [];
-    // The arrow being drawn makes room for itself; those already there do not move until it is dropped.
-    const settled = layout(done.map(({ uci }) => uci));
-    const joining = layout(all.map(({ uci }) => uci));
     return all.map(({ uci, color }) => {
-      const { offset, bend, stop } = uci === drawing ? joining(uci) : settled(uci);
-      const line = arrowLine(squareCenter(uci.slice(0, 2), boardOrientation), squareCenter(uci.slice(2, 4), boardOrientation), offset, bend, stop);
+      const line = arrowLine(squareCenter(uci.slice(0, 2), boardOrientation), squareCenter(uci.slice(2, 4), boardOrientation), 0);
       return { uci, points: arrowShape(line, WIDTH), track: arrowTrack(line, WIDTH), order: color === PLAIN && plain.indexOf(uci) < sides.length ? plain.indexOf(uci) : -1, color: color === PLAIN && sides[plain.indexOf(uci)] === "b" ? BLACK_IN_LINE : color };
     });
   }, [internalArrows, drawing, drawingColor, fen, boardOrientation]);
@@ -106,8 +94,8 @@ export default function DrawnArrows({ fen }: { fen: unknown }) {
     if (!replaying || !board.current) return;
     // Less motion: each arrow appears at once, in its turn.
     const still = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
-    const running = [...board.current.querySelectorAll("mask polyline")].map((track, i) =>
-      track.animate?.([{ strokeDashoffset: 1 }, { strokeDashoffset: 0 }], { duration: still ? 1 : REPLAY_DRAW, delay: i * REPLAY_STEP, fill: "both", easing: "ease-out" }));
+    const running = [...board.current.querySelectorAll<SVGPolylineElement>("mask polyline")].map((track) =>
+      track.animate?.([{ strokeDashoffset: 1 }, { strokeDashoffset: 0 }], { duration: still ? 1 : REPLAY_DRAW, delay: Number(track.dataset.order) * REPLAY_STEP, fill: "both", easing: "ease-out" }));
     const end = window.setTimeout(() => setReplayed(null), line.length * REPLAY_STEP);
     return () => { window.clearTimeout(end); running.forEach((animation) => animation?.cancel()); };
   }, [replaying, line]);
@@ -115,13 +103,21 @@ export default function DrawnArrows({ fen }: { fen: unknown }) {
   if (shapes.length === 0) return null;
   return (
     <svg ref={board} className={`best-moves-arrows drawn-arrows${replaying ? " is-replaying" : ""}`} viewBox="0 0 8 8" aria-hidden="true">
-      {shapes.map(({ uci, points, color }) => <polygon key={uci} className={`arrow-body${uci === drawing ? " is-drawing" : ""}`} data-arrow={uci} style={{ fill: color, stroke: color }} points={points} />)}
-      {replaying && line.map(({ uci, points, track, color }) => (
-        <g key={uci}>
-          <mask id={`${id}${uci}`} maskUnits="userSpaceOnUse" x="0" y="0" width="8" height="8">
-            <polyline points={toPoints(track)} pathLength={1} strokeDasharray="1 1.1" fill="none" stroke="#fff" strokeWidth={WIDTH * 3.8} />
-          </mask>
-          <polygon className="arrow-body is-replayed" mask={`url(#${id}${uci})`} style={{ fill: color, stroke: color }} points={points} />
+      {byColor(shapes).map(([color, arrows]) => (
+        <g key={color} className="arrow-tint" style={{ fill: color, stroke: color }}>
+          {arrows.map(({ uci, points }) => <polygon key={uci} className="arrow-body" data-arrow={uci} points={points} />)}
+        </g>
+      ))}
+      {replaying && byColor(line).map(([color, arrows]) => (
+        <g key={`replay ${color}`} className="arrow-tint is-replayed" style={{ fill: color, stroke: color }}>
+          {arrows.map(({ uci, points, track, order }) => (
+            <g key={uci}>
+              <mask id={`${id}${uci}`} maskUnits="userSpaceOnUse" x="0" y="0" width="8" height="8">
+                <polyline data-order={order} points={toPoints(track)} pathLength={1} strokeDasharray="1 1.1" fill="none" stroke="#fff" strokeWidth={WIDTH * 3.8} />
+              </mask>
+              <polygon className="arrow-body" mask={`url(#${id}${uci})`} points={points} />
+            </g>
+          ))}
         </g>
       ))}
     </svg>
