@@ -1,28 +1,15 @@
 /** Collection of the followed player's games: colour, result, date, opening family. */
 import { phasesForMoves } from "./phases";
 import { getDefaultPlayer } from "./defaultPlayer";
+import { playerSide } from "./playerSide";
 import type { AnalysisInput, GameInput, GameResult, PlayerGameSample, PlayerMove } from "./diagnosticTypes";
 import { L } from "./hints/core";
 
 /* ------------------------------------------------------------------ collection of the player's games */
 
-function normalizeName(name: string): string {
-  return name.trim().toLocaleLowerCase();
-}
-
-/**
- * Followed player's colour from the PGN names. Same rule as the Training Centre:
- * chosen name → exact match (case-insensitive); otherwise the default username (settings) contained in the name.
- * Returns null when the PGN does not allow it to be established: the colour is never guessed.
- */
+/** Followed player's colour from the PGN names (see `playerSide`): the chosen name, otherwise the username of the settings. */
 export function resolvePlayerColor(white: string, black: string, playerName: string): "w" | "b" | null {
-  const target = normalizeName(playerName);
-  const whiteName = normalizeName(white);
-  const blackName = normalizeName(black);
-  if (target) return whiteName === target ? "w" : blackName === target ? "b" : null;
-  const fallback = normalizeName(getDefaultPlayer());
-  if (!fallback) return null;
-  return whiteName.includes(fallback) ? "w" : blackName.includes(fallback) ? "b" : null;
+  return playerSide(white, black, playerName.trim() || getDefaultPlayer());
 }
 
 /** Timestamp of the game from the PGN headers (UTCDate/UTCTime or Date/StartTime), or null. */

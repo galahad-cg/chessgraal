@@ -67,7 +67,7 @@ export const en: Record<MessageKey, string> = {
   "settings.close": "Close settings",
   "settings.general": "General",
   "settings.player": "Tracked player’s username",
-  "settings.playerHint": "To focus the Review and the exercises on your games.",
+  "settings.playerHint": "Enter it in full, to focus the Review and the exercises on your games.",
   "settings.playerPlaceholder": "Your username (PGN headers)",
   "settings.depth": "Analysis depth",
   "settings.depth.veryFast": "Very fast",

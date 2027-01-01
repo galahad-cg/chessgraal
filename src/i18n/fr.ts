@@ -68,7 +68,7 @@ export const fr = {
   "settings.close": "Fermer les paramètres",
   "settings.general": "Général",
   "settings.player": "Pseudo du joueur suivi",
-  "settings.playerHint": "Pour centrer le Bilan et les exercices sur tes parties.",
+  "settings.playerHint": "À écrire en entier, pour centrer le Bilan et les exercices sur tes parties.",
   "settings.playerPlaceholder": "Ton pseudo (en-têtes PGN)",
   "settings.depth": "Profondeur d’analyse",
   "settings.depth.veryFast": "Très rapide",

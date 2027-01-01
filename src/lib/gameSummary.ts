@@ -1,3 +1,4 @@
+import { playerSide } from "./playerSide";
 import type { LibraryGame } from "./library";
 import { L, inFrench } from "./hints/core";
 import { plainText } from "./plainText";
@@ -88,8 +89,7 @@ export function countMoves(pgn: string): number {
 }
 
 export function summarizeGame(game: LibraryGame, player: string): GameSummary {
-  const tracked = player.trim().toLowerCase();
-  const side = !tracked ? null : game.white.toLowerCase().includes(tracked) ? "w" : game.black.toLowerCase().includes(tracked) ? "b" : null;
+  const side = playerSide(game.white, game.black, player);
   const decided = game.result === "1-0" || game.result === "0-1";
   const won = (side === "w" && game.result === "1-0") || (side === "b" && game.result === "0-1");
   const outcome: Outcome = game.result === "1/2-1/2" ? "draw" : !decided ? "open" : !side ? "finished" : won ? "win" : "loss";
