@@ -427,8 +427,6 @@ body.arrow-dragging [data-piece][style*="grabbing"] { opacity: 0 !important; }
 span.theme-picture { flex:none; align-self:stretch; display:grid; place-items:center; width:84px; min-height:84px; background:radial-gradient(90% 90% at 50% 30%, color-mix(in srgb, var(--c-acc) 38%, var(--c-surf3)), var(--c-surf3) 60%, var(--c-surf) 100%); }
 .theme-picture svg { width:58px; height:58px; overflow:visible; filter:drop-shadow(0 3px 3px rgb(0 0 0 / .35)); }
 .theme-picture .medal { width:64px; height:64px; }
-.theme-picture:has(> .play-card-centre) { position:relative; overflow:hidden; }
-.theme-picture .play-card-square svg { width:94%; height:94%; }
 .dx-weakness > header .theme-picture { align-self:center; width:52px; min-height:52px; border-radius:10px; }
 .dx-weakness > header .theme-picture svg { width:44px; height:44px; }
 /* Theme of the player's own mistakes, family of endgames: the same picture as a theme of the puzzles, over the whole height of its row. */

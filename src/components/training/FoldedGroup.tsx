@@ -3,7 +3,7 @@ import { ChevronDown, ChevronRight, Play } from "lucide-react";
 import { L } from "../../lib/hints/core";
 import { tr } from "../../i18n";
 
-/** A folded group of a workshop's list (family of endgames, group of openings or traps): picture, name and progress; open, its idea, a random session and its rows. */
+/** A folded group of a workshop's list (family of endgames): picture, name and progress; open, its idea, a random session and its rows. */
 export default function FoldedGroup({ picture, label, progress, idea, rounds, expanded, busy, onToggle, onStart, children }: {
   picture: ReactNode; label: string; progress: string; idea: string; /** Exercises in the random session. */ rounds: number;
   expanded: boolean; busy: boolean; onToggle: () => void; onStart: () => void; children: ReactNode;

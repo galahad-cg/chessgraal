@@ -5,15 +5,12 @@ import { DrillStage } from "./DrillStage";
 import { Chess } from "chess.js";
 import { FastForward, Flag, Play, RotateCcw } from "lucide-react";
 import QueueRowOpen from "./QueueRowOpen";
-import FoldedGroup from "./FoldedGroup";
-import { CentrePicture } from "./TrainingCards";
 import AccessibleChessboard from "../board/AccessibleChessboard";
 import { GameThumb, GameThumbSprite } from "../board/GameThumb";
 import { MoveStripBar, lineStripItems } from "../MoveStrip";
 import CoachSays from "./CoachSays";
 import { isTypingTarget } from "../../lib/keyboard";
 import { useSettings } from "../../hooks/useSettings";
-import { useSessionState } from "../../hooks/useSessionState";
 import { useSettledFavorites } from "../../hooks/useSettledFavorites";
 import { useBoardSound } from "../../hooks/useBoardSound";
 import { useMoveInput } from "../../hooks/useMoveInput";
@@ -36,7 +33,7 @@ import { sideToMoveLine } from "./exerciseConstants";
 import { englishFamilyName, openingName, variationName } from "../../lib/openings";
 import { FEATURED_FAMILIES, openingIdea, positionVerdict } from "../../lib/openingIdeas";
 import {
-  buildFamilies, dueStudies, learnedOpenings, openingLearned, familiesInGroup, type OpeningGroup, familyOf, familySide, findFamily, loadOpeningLines, loadOpeningStudy, mainMove, nameAt, namingMoves, nodeAt, loadOpeningVary, pickReply, recordOpeningStudy, saveOpeningVary, VARY_CHANCE, studyId, studyStatus, treeFor, variedTree, withCollections,
+  buildFamilies, dueStudies, learnedOpenings, familyOf, familySide, findFamily, loadOpeningLines, loadOpeningStudy, mainMove, nameAt, namingMoves, nodeAt, loadOpeningVary, pickReply, recordOpeningStudy, saveOpeningVary, VARY_CHANCE, studyId, studyStatus, treeFor, variedTree, withCollections,
   type BookFamily, type BookLine, type BookNode,
 } from "../../lib/openingBook";
 import type { EngineEval } from "../../lib/types";
@@ -49,9 +46,9 @@ import SelectField from "../SelectField";
 import SideSelector from "./SideSelector";
 import FavoriteButton from "./FavoriteButton";
 import LinkedTraps from "./LinkedTraps";
-import { DRILL_ROUNDS, favoriteLines, openingToReview, reachableTraps } from "../../lib/drill";
+import { favoriteLines, openingToReview, reachableTraps } from "../../lib/drill";
 import OpponentVary from "./OpponentVary";
-import MyTraining, { FavoritesNote, OPENING_GROUPS, type AutoStart, type Scope } from "./MyTraining";
+import MyTraining, { FavoritesNote, type AutoStart, type Scope } from "./MyTraining";
 import { favoriteId, loadFavorites, setTrapFavorites, toggleOpeningFavorite, toggleTrapFavorite, type OpeningFavorite } from "../../lib/favorites";
 import { SessionHeading } from "./SessionHeading";
 import { ExploreButton } from "./ExploreButton";
@@ -134,9 +131,6 @@ export default function OpeningLearner({ stage = null, busy = false, focus = nul
   const [drilling, setDrilling] = useState<false | Scope>(false);
   // The list keeps its order while stars are given or removed (see useSettledFavorites).
   const listed = useSettledFavorites(favorites, `${search}|${selected?.family.id ?? ""}|${drilling ? 1 : 0}|${session ? 1 : 0}`);
-  const [openGroups, setOpenGroups] = useSessionState<Set<OpeningGroup>>("opening-groups-open", new Set());
-  const toggleGroup = (id: OpeningGroup) => setOpenGroups((current) => { const next = new Set(current); if (!next.delete(id)) next.add(id); return next; });
-  const groupIds = useMemo(() => OPENING_GROUPS.map((group) => ({ ...group, families: new Set(familiesInGroup(families ?? [], group.id).map(({ id }) => id)) })), [families]);
   const { annotatedSquares, toggleSquareAnnotation, clearAnnotations } = useSquareAnnotations();
   const { playBoardSound } = useBoardSound(true, 1.0);
   const lease = useRef<EngineLease | null>(null);
@@ -510,12 +504,6 @@ allowDragging: userTurn,
     // The collections of defences are not openings: they have their own block above the list (a hearted one stays among the favourites).
     .filter((family) => !family.collection && !listed.openings.some((favorite) => favorite.family === family.id));
   const shown: Row[] = [...hearted, ...others.map((family) => ({ family, favorite: null }))].slice(0, 60);
-  // Without a search, only the favourites and the reviews due are listed as such: the rest is folded by group, an opening outside the four groups keeping a row of its own.
-  const inPlace = ({ family, favorite }: Row) => Boolean(query || favorite || dueFor(family, null));
-  const first = shown.filter(inPlace);
-  const rest = shown.filter((row) => !inPlace(row));
-  const groups = groupIds.map((group) => ({ ...group, rows: rest.filter(({ family }) => group.families.has(family.id)) })).filter(({ rows }) => rows.length > 0);
-  const ungrouped = rest.filter(({ family }) => !groupIds.some((group) => group.families.has(family.id)));
   const toggle = (favorite: OpeningFavorite) => setFavorites(toggleOpeningFavorite(favorite));
   const toggleTrap = (id: string) => setFavorites(toggleTrapFavorite(id));
   const toggleAllTraps = (ids: string[], on: boolean) => setFavorites(setTrapFavorites(ids, on));
@@ -606,19 +594,7 @@ allowDragging: userTurn,
         <>
           {!families && <p className="training-footnote" role="status">{L("Chargement des ouvertures…", "Loading the openings…")}</p>}
           <div className="training-queue">
-            {first.map(renderRow)}
-            {/* Same header and same body as a family of endgames. */}
-            {groups.map((group) => {
-              const count = group.rows.filter(({ family }) => openingLearned(study, family.id)).length;
-              return (
-                <FoldedGroup key={group.id} picture={<span className="theme-picture" aria-hidden="true"><CentrePicture group={group.id} /></span>} label={group.label()} idea={group.idea()}
-                  progress={L(`${count} apprise(s) sur ${group.rows.length}`, `${count} of ${group.rows.length} learned`)} rounds={DRILL_ROUNDS}
-                  expanded={openGroups.has(group.id)} busy={busy} onToggle={() => toggleGroup(group.id)} onStart={() => setDrilling(group.id)}>
-                  {group.rows.map(renderRow)}
-                </FoldedGroup>
-              );
-            })}
-            {ungrouped.map(renderRow)}
+            {shown.map(renderRow)}
             {families && !shown.length && <p className="training-footnote">{L("Aucune ouverture de ce nom.", "No opening with that name.")}</p>}
             {!query && families && <p className="training-footnote">{L("Les grandes ouvertures sont listées. Cherche un nom pour accéder aux autres.", "The main openings are listed. Search a name to reach the others.")}</p>}
           </div>

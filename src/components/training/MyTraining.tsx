@@ -53,15 +53,11 @@ export type Scope = "mine" | "mine-openings" | "openings" | "traps" | OpeningGro
 export type AutoStart = Scope | { id: string };
 
 /** The groups of openings, in the order of their cards. The word joiner (U+2060) keeps “semi-ouvertes” on one line. */
-export const OPENING_GROUPS: readonly { id: OpeningGroup; label: () => string; moves: () => string; idea: () => string }[] = [
-  { id: "open", label: () => L("Parties ouvertes", "Open Games"), moves: () => "1.e4 e5",
-    idea: () => L("Les deux pions roi avancent de deux cases : les pièces sortent vite et les rois sont visés tôt.", "Both king's pawns advance two squares: the pieces come out fast and the kings are targeted early.") },
-  { id: "semi-open", label: () => L("Parties semi-\u2060ouvertes", "Semi-\u2060Open Games"), moves: () => L("1.e4, autres réponses", "1.e4, other replies"),
-    idea: () => L("Les Noirs répondent à 1.e4 autrement que par 1...e5 : les deux camps n'ont pas la même structure de pions.", "Black answers 1.e4 with something other than 1...e5: the two sides get different pawn structures.") },
-  { id: "closed", label: () => L("Parties fermées", "Closed Games"), moves: () => "1.d4 d5",
-    idea: () => L("Les deux pions dame se font face : le centre s’ouvre plus tard et la lutte tourne autour de d5.", "The queen's pawns face each other: the centre opens later and the fight is about d5.") },
-  { id: "semi-closed", label: () => L("Parties semi-\u2060fermées", "Semi-\u2060Closed Games"), moves: () => L("1.d4, autres réponses", "1.d4, other replies"),
-    idea: () => L("Les Noirs répondent à 1.d4 autrement que par 1...d5, souvent par 1...Cf6, pour contester le centre plus tard.", "Black answers 1.d4 with something other than 1...d5, often 1...Nf6, to challenge the centre later.") },
+export const OPENING_GROUPS: readonly { id: OpeningGroup; label: () => string; moves: () => string }[] = [
+  { id: "open", label: () => L("Parties ouvertes", "Open Games"), moves: () => "1.e4 e5" },
+  { id: "semi-open", label: () => L("Parties semi-\u2060ouvertes", "Semi-\u2060Open Games"), moves: () => L("1.e4, autres réponses", "1.e4, other replies") },
+  { id: "closed", label: () => L("Parties fermées", "Closed Games"), moves: () => "1.d4 d5" },
+  { id: "semi-closed", label: () => L("Parties semi-\u2060fermées", "Semi-\u2060Closed Games"), moves: () => L("1.d4, autres réponses", "1.d4, other replies") },
 ];
 const ofTraps = (scope: Scope) => scope.startsWith("traps");
 const groupOf = (scope: Scope) => OPENING_GROUPS.find(({ id }) => id === scope.replace("traps:", ""));
