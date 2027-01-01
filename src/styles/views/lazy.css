@@ -227,7 +227,7 @@
 
 /* Pedagogical coach V1 */
 
-.exercise-panel { margin-top: 18px; padding: 18px; border: 1px solid var(--border, #d9dee8); border-radius: var(--app-radius-lg); background: var(--panel, rgba(127,127,127,.04)); }
+.exercise-panel { margin-top: 18px; padding: 18px; border: 1px solid var(--app-border); border-radius: var(--app-radius-lg); background: var(--app-surface); }
 
 .exercise-actions { display: flex; flex-wrap: wrap; gap: 8px; }
 
@@ -448,7 +448,7 @@ span.theme-picture { flex:none; align-self:stretch; display:grid; place-items:ce
 .training-queue-item.theme-row:has(> .queue-row-open) > .theme-row-elo { position:absolute; top:10px; right:12px; font:600 18px/1.2 var(--font-display); font-variant-numeric:tabular-nums; }
 .theme-row-level { grid-column:2; display:flex; align-items:center; gap:10px; margin:0; padding-bottom:10px; }
 .training-queue-item .theme-row-level span { margin-top:0; font-size:var(--fs-s); white-space:nowrap; }
-.theme-row-bar { flex:1; min-width:24px; height:5px; overflow:hidden; border-radius:999px; background:color-mix(in srgb, var(--c-mut) 28%, transparent); }
+.theme-row-bar { flex:1; min-width:24px; height:5px; overflow:hidden; border-radius:var(--radius-pill); background:color-mix(in srgb, var(--c-mut) 28%, transparent); }
 .theme-row-bar i { display:block; height:100%; border-radius:inherit; background:var(--c-acc); }
 .training-streak-cups { --cup:92px; display:grid; flex:0 0 40%; grid-auto-flow:column; place-content:center; align-items:end; gap:4px; box-sizing:border-box; padding:12px 8px; }
 /* The drawings stand at the bottom of their frame: lifted to the middle of the picture, more for the low bowl alone. */
@@ -519,7 +519,7 @@ span.theme-picture { flex:none; align-self:stretch; display:grid; place-items:ce
 .medal-award { max-height:calc(100dvh - 32px); overflow:hidden auto; }
 .medal-award > p > * { display:block; }
 .medal-award > p > * + * { margin-top:6px; }
-.medal-award > p strong { color:var(--c-text); font-size: var(--fs-md); }
+.medal-award > p strong { color:var(--c-text); font-size: var(--fs-l); }
 .medal-award > h2 { line-height:1.25; text-wrap:balance; }
 .medal-row { display:flex; justify-content:center; padding:14px 0 6px; }
 .medal-won { display:grid; justify-items:center; align-content:start; gap:8px; }
@@ -571,7 +571,7 @@ span.theme-picture { flex:none; align-self:stretch; display:grid; place-items:ce
     display: flex;
     flex-direction: column;
     gap: 8px;
-    height: calc(100dvh - var(--app-nav-height, 52px));
+    height: calc(100dvh - 52px);
     min-height: 0;
     padding: 8px 12px 10px;
     overflow-y: auto;
@@ -822,8 +822,8 @@ span.theme-picture { flex:none; align-self:stretch; display:grid; place-items:ce
 .review-inspector-bar > button:hover:not(:disabled) { background:var(--c-surf2); color:var(--c-text); }
 .review-inspector-bar > button:disabled { cursor:default; opacity:.6; }
 .review-analysis-progress { display:grid; flex:0 0 auto; grid-template-columns:minmax(0,1fr) auto; column-gap:10px; align-items:center; padding:7px 14px 8px; border-bottom:1px solid var(--c-line); color:var(--c-mut); font-size: var(--fs-s); }
-.review-analysis-progress button { grid-column:2; grid-row:1 / span 2; height:28px; padding:0 10px; border:1px solid var(--c-line); border-radius: var(--app-radius-sm); background:transparent; color:var(--c-text); font-size: var(--fs-s); font-weight:750; cursor:pointer; }
-.review-analysis-progress button:hover { background:var(--c-surf2); }
+.review-analysis-progress button { grid-column:2; grid-row:1 / span 2; }
+@media (pointer: fine) { .review-analysis-progress button { min-height:var(--tap-xs); padding:0 12px; } }
 .review-analysis-progress span { display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
 .review-analysis-progress progress { display:block; width:100%; height:5px; margin-top:5px; overflow:hidden; border:0; border-radius: var(--app-radius-xs); appearance:none; background:var(--c-surf2); }
 .review-analysis-progress progress::-webkit-progress-bar { background:var(--c-surf2); }
@@ -1175,9 +1175,6 @@ span.theme-picture { flex:none; align-self:stretch; display:grid; place-items:ce
 .settings-overlay .game-settings-view { max-width:640px; max-height:100%; margin:0; padding:0; }
 .settings-overlay .settings-dialog-heading { display:flex; align-items:flex-start; justify-content:space-between; gap:12px; }
 .settings-overlay .settings-version { margin: 12px 0 0; text-align: center; font-size: var(--fs-s); opacity: .55; }
-/* Shared round “close / leave” button (CloseButton). */
-.close-button { flex:none; display:inline-flex; align-items:center; justify-content:center; width:32px; height:32px; padding:0; border:1px solid var(--app-border); border-radius:50%; background:var(--app-surface-2); color:var(--app-text); cursor:pointer; }
-.close-button:hover:not(:disabled) { background:var(--app-surface-raised); }
 .game-settings-view { width:100%; max-width:880px; margin:0 auto; padding:32px; overflow-y:auto; }
 .game-settings-panel { width:100%; max-height:none; padding:clamp(20px,4vw,32px); border-color:var(--app-border); border-radius:var(--app-radius-lg); background:var(--app-surface); color:var(--app-text); box-shadow:none; }
 .game-settings-panel>p { color:var(--app-muted); }
@@ -1350,7 +1347,7 @@ span.theme-picture { flex:none; align-self:stretch; display:grid; place-items:ce
 /* In the panel (phone, tablet held upright), as wide as the search and the lists around them. */
 .training-inspector :is(.play-cards, .training-week, .week-shelf) { max-width: none; }
 .play-cards-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
-.play-card { position: relative; display: flex; flex-direction: column; min-width: 0; padding: 0; overflow: hidden; border: 1px solid var(--c-line2); border-radius: 14px; background: var(--c-surf2); color: var(--c-text); box-shadow: var(--shadow-card); text-align: left; cursor: pointer; transition: transform var(--dur-base) var(--ease-out), border-color var(--dur-base); }
+.play-card { position: relative; display: flex; flex-direction: column; min-width: 0; padding: 0; overflow: hidden; border: 1px solid var(--c-line2); border-radius: var(--app-radius-lg); background: var(--c-surf2); color: var(--c-text); box-shadow: var(--shadow-card); text-align: left; cursor: pointer; transition: transform var(--dur-base) var(--ease-out), border-color var(--dur-base); }
 .play-card :is(span, svg) { pointer-events: none; }
 /* Never as tall as the main card, which the eye must meet first. */
 .play-card-art { position: relative; display: block; overflow: hidden; aspect-ratio: 8 / 5; max-height: 112px; }
@@ -1360,7 +1357,7 @@ span.theme-picture { flex:none; align-self:stretch; display:grid; place-items:ce
 .play-card-art:has(.is-dial) { --aim: 54.7%; }
 .play-card-picture { position: absolute; top: 0; left: 0; display: block; width: 100%; height: 100%; overflow: hidden; background: radial-gradient(90% 90% at 50% 18%, color-mix(in srgb, var(--c-acc) 38%, var(--c-surf3)), var(--c-surf3) 60%, var(--c-surf) 100%); }
 .play-card-text { position: relative; display: block; padding: 11px 14px 13px; }
-.play-card-title { display: block; color: var(--c-strong); font: 600 18px/1.2 var(--font-display); }
+.play-card-title { display: block; color: var(--c-strong); font: 600 var(--fs-xl)/1.2 var(--font-display); }
 .play-card-details { display: flex; flex-wrap: wrap; column-gap: 5px; margin-top: 4px; color: var(--c-text2); font-size: var(--fs-sm); line-height: 1.45; }
 .play-card-details > span { display: inline-flex; align-items: flex-start; gap: 5px; }
 .play-card-details > span + span::before { content: "·"; }
@@ -1368,20 +1365,22 @@ span.theme-picture { flex:none; align-self:stretch; display:grid; place-items:ce
 .play-card-details > .is-status { flex-basis: 100%; }
 .play-card-details > span + .is-status::before { content: none; }
 .play-card-details svg { flex: none; margin-top: 2px; }
-.play-card.is-main { grid-column: 1 / -1; flex-direction: row-reverse; align-items: center; min-height: 116px; border-color: var(--c-acc-line); background: linear-gradient(100deg, var(--c-acc-soft) 30%, color-mix(in srgb, var(--c-acc) 34%, var(--c-acc-soft))); }
+.play-card.is-main { grid-column: 1 / -1; flex-direction: row-reverse; align-items: center; min-height: 116px; border-color: var(--c-acc-line); background: radial-gradient(ellipse 60% 130% at 82% 75%, color-mix(in oklab, var(--c-acc) 62%, var(--c-acc-soft)), transparent) var(--c-acc-soft); }
+/* On a dark theme the accent is a light that glows behind the pieces; on a light one it is a plain wash. */
+:root[data-app-scheme="light"] .play-card.is-main { background: linear-gradient(100deg, var(--c-acc-soft) 30%, color-mix(in srgb, var(--c-acc) 34%, var(--c-acc-soft))); }
 .play-card.is-main .play-card-text { flex: 1; min-width: 0; padding: 16px 0 16px 20px; }
-.play-card.is-main .play-card-title { font-size: 24px; }
+.play-card.is-main .play-card-title { font-size: var(--fs-3xl); }
 .play-card.is-main .play-card-details { text-wrap: balance; }
 .play-card.is-main .play-card-art { flex: 0 0 46%; align-self: stretch; aspect-ratio: auto; max-height: none; }
 .play-card.is-main .play-card-picture { background: none; }
-.play-card-action { display: inline-flex; align-items: center; gap: 6px; margin-top: 11px; padding: 7px 14px; border-radius: 999px; background: var(--c-acc); color: var(--c-on-acc); font-size: var(--fs-sm); font-weight: 700; }
+.play-card-action { display: inline-flex; align-items: center; gap: 6px; margin-top: 11px; padding: 7px 14px; border-radius: var(--radius-pill); background: var(--c-acc); color: var(--c-on-acc); font-size: var(--fs-sm); font-weight: 700; }
 .play-card-action.is-round { display: none; }
 /* Main card with a second choice: a box, whose launch button is stretched over it (hence nothing positioned between them, and no scale on that button). */
 .play-card.has-second .play-card-text { position: static; }
 .play-card-actions { display: flex; flex-wrap: wrap; gap: 8px 2px; margin-top: 11px; }
 .play-card-actions > button { margin: 0; border: 0; font-family: inherit; line-height: inherit; cursor: pointer; }
 .play-card-actions .play-card-action::after { content: ""; position: absolute; z-index: 1; inset: 0; }
-.play-card-second { position: relative; z-index: 2; padding: 7px 14px; border-radius: 999px; background: none; color: var(--c-text2); font-size: var(--fs-sm); font-weight: 600; transition: background-color var(--dur-base), color var(--dur-base); }
+.play-card-second { position: relative; z-index: 2; padding: 7px 14px; border-radius: var(--radius-pill); background: none; color: var(--c-text2); font-size: var(--fs-sm); font-weight: 600; transition: background-color var(--dur-base), color var(--dur-base); }
 .play-card-second::after { content: ""; position: absolute; inset: -7px 0; }
 .play-card-actions > button:focus-visible { outline: 2px solid var(--c-acc); outline-offset: 2px; }
 /* Pieces standing on a board, which alone melts into the card: the pieces stay whole. */
@@ -1466,14 +1465,14 @@ span.theme-picture { flex:none; align-self:stretch; display:grid; place-items:ce
 @container (max-width: 439.98px) {
   .play-cards-grid { gap: 8px; }
   .play-card-text { padding: 9px 11px 11px; }
-  .play-card-title { font-size: 16px; }
+  .play-card-title { font-size: var(--fs-l); }
   .play-card-details { font-size: var(--fs-s); line-height: 1.35; }
   /* One fact per line: they never fit side by side. */
   .play-card:not(.is-main) .play-card-details > span { flex-basis: 100%; }
   .play-card-details > span + span::before { content: none; }
   .play-card.is-main { min-height: 128px; }
   .play-card.is-main .play-card-text { padding: 12px 0 12px 14px; }
-  .play-card.is-main .play-card-title { font-size: 20px; }
+  .play-card.is-main .play-card-title { font-size: var(--fs-2xl); }
   .play-card-piece { --size: 46px; left: 3%; }
   .play-card-piece:nth-of-type(3) { right: 3%; left: auto; }
   .play-card-piece:nth-of-type(4) { --size: 64px; }
@@ -1655,8 +1654,9 @@ details.settings-column[open]::details-content { block-size: auto; }
 .position-card-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
 .position-card-text strong { font-size: var(--fs-sm); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .position-card-text small { font-size: var(--fs-s); opacity: .7; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.position-delete { position: absolute; top: 4px; right: 4px; width: 22px; height: 22px; padding: 0; border: 0; border-radius: 50%; background: rgba(0,0,0,.55); color: #fff; line-height: 1; cursor: pointer; opacity: 0; transition: opacity .15s; }
-.position-list li:hover .position-delete, .position-delete:focus-visible { opacity: 1; }
+/* On the miniature's corner: revealed by the mouse, always there on a touch screen. Its own fill, since a board shows through. */
+.close-button.position-delete { position: absolute; top: 12px; right: 12px; background: var(--app-surface-2); }
+@media (hover: hover) { .position-delete { opacity: 0; transition: opacity .15s; } .position-list li:hover .position-delete, .position-delete:focus-visible { opacity: 1; } }
 .fen-thumb { display: grid; grid-template-columns: repeat(8, 1fr); grid-template-rows: repeat(8, 1fr); aspect-ratio: 1; width: 100%; overflow: hidden; border-radius: var(--app-radius-xs); }
 .fen-thumb span { display: block; min-width: 0; min-height: 0; }
 .fen-thumb .light { background: var(--board-light); }
@@ -1694,7 +1694,7 @@ details.settings-column[open]::details-content { block-size: auto; }
 .review-square-verdict.checkmate,
 .review-square-verdict.resignation { background: #0f172a; border-color: #f8fafc; color: #fff; }
 .position-loaded { position: relative; padding-right: 40px; }
-.position-loaded-close { position: absolute; top: 50%; right: 6px; display: grid; place-items: center; width: 28px; height: 28px; padding: 0; border: 0; border-radius: var(--app-radius-sm); background: transparent; color: inherit; opacity: .7; cursor: pointer; transform: translateY(-50%); }
+.position-loaded-close { position: absolute; top: 50%; right: 4px; transform: translateY(-50%); }
 .position-loaded-close:hover { opacity: 1; background: color-mix(in srgb, var(--c-text) 10%, transparent); }
 .candidate-head .candidate-score { display: inline-flex; align-items: center; gap: 4px; }
 .candidate-played-spin { animation: spin 1s linear infinite; }
@@ -1955,10 +1955,9 @@ details.settings-column[open]::details-content { block-size: auto; }
   :is(.game-review-layout, .exercise-panel) .review-gesture-hint .gesture-demo { width: 60px; }
   @container (max-width: 300px) { :is(.game-review-layout, .exercise-panel) .review-gesture-hint .gesture-demo { display: none; } }
 :is(.game-review-layout, .exercise-panel) .review-gesture-hint p { flex: 1 1 auto; margin: 0; }
-  :is(.game-review-layout, .exercise-panel) .review-gesture-hint .gesture-hint-close { flex: 0 0 auto; display: inline-grid; place-items: center; width: 44px; height: 44px; margin: -8px 0; border: 0; border-radius: var(--app-radius-md); background: transparent; color: var(--c-mut); cursor: pointer; }
-  :is(.game-review-layout, .exercise-panel) .review-gesture-hint .gesture-hint-close:hover { color: var(--c-text); background: color-mix(in srgb, var(--c-acc) 10%, transparent); }
+  :is(.game-review-layout, .exercise-panel) .review-gesture-hint .gesture-hint-close { margin: -8px 0; }
   /* Animated demo: a finger acts on a miniature of the gesture (3.4 s loop). */
-  .gesture-demo { flex: 0 0 auto; width: 96px; height: auto; border-radius: 8px; overflow: hidden; background: var(--c-bg2, rgba(127, 127, 127, 0.12)); }
+  .gesture-demo { flex: 0 0 auto; width: 96px; height: auto; border-radius: 8px; overflow: hidden; background: var(--c-surf2); }
   .gesture-demo .gd-light { fill: color-mix(in srgb, var(--c-text2) 16%, transparent); }
   .gesture-demo .gd-dark { fill: color-mix(in srgb, var(--c-text2) 30%, transparent); }
   .gesture-demo .gd-arrow, .gesture-demo .gd-arrow-head { fill: none; stroke: var(--arrow-w, #f59e0b); stroke-width: 5; stroke-linecap: round; stroke-linejoin: round; opacity: 0.9; }
@@ -2175,7 +2174,7 @@ details.settings-column[open]::details-content { block-size: auto; }
 .review-intro-chart figcaption { margin-top: 6px; color: var(--c-text2); font-size: var(--fs-s); text-align: center; }
 .summary-export { display: block; margin: 8px auto 4px; padding: 6px 10px; border: 0; background: transparent; color: var(--c-text2); font-size: var(--fs-s); text-decoration: underline; cursor: pointer; }
 .summary-export:hover { color: var(--c-text); }
-.summary-fold { border-top: 1px solid var(--c-border, color-mix(in srgb, var(--c-text) 8%, transparent)); padding: 10px 0; }
+.summary-fold { border-top: 1px solid var(--c-line); padding: 10px 0; }
 .summary-fold > summary { min-height: 24px; cursor: pointer; color: var(--c-strong); font-size: var(--fs-m); font-weight: 800; list-style: none; display: flex; justify-content: space-between; align-items: center; }
 .summary-fold > summary::-webkit-details-marker { display: none; }
 .summary-fold > summary::after { content: "▾"; color: var(--c-text2); transition: transform .15s; }
@@ -2295,7 +2294,6 @@ details.settings-column[open]::details-content { block-size: auto; }
   .position-layout:not(.game-review-layout) .position-loaded { margin: 14px 12px 6px; padding: 10px 52px 10px 14px; gap: 3px; border: 1px solid var(--app-green-border); border-radius: var(--app-radius-lg); background: var(--app-green-soft); }
   .position-layout:not(.game-review-layout) .position-loaded strong { font-size: var(--fs-l); line-height: 1.25; }
   .position-layout:not(.game-review-layout) .position-loaded small { font-size: var(--fs-sm); line-height: 1.3; opacity: .72; }
-  .position-layout:not(.game-review-layout) .position-loaded-close { right: 4px; background: color-mix(in srgb, var(--c-text) 8%, transparent); border-radius: 50%; }
   .position-layout:not(.game-review-layout) .review-live-workspace > .review-live-board-panel { order: -1; }
   /* Same bar as the Review (“At the very top” setting): rounded strip, inset by 8 px, placed in the 16 px above the board. */
   /* --pos-board-top: top of the board common to Exploration and Edit (it does not move when changing tabs) = screen height minus the board and what follows it (move bar, navigation menu), capped at 200 px. */
@@ -2401,8 +2399,8 @@ details.settings-column[open]::details-content { block-size: auto; }
 .position-card.active, .position-card.active:is(:hover, :focus-visible) { border-color: var(--app-green-border); background: var(--app-green-soft); }
 @media (prefers-reduced-motion: reduce) { .position-card { transition: none; } .position-card:is(:hover, :focus-visible, :active) { transform: none; } }
 /* The cards' entry animation (.library-card, .opening-row) lives only in 08-polish-overrides.css, loaded on every screen. */
-:is(.primary-button, .secondary-button, .tertiary-button, .ghost-button, .danger-button, .library-open, .library-import-button) { transition: transform var(--dur-fast) var(--ease-out), background-color var(--dur-base) ease, border-color var(--dur-base) ease, box-shadow var(--dur-base) ease; }
-:is(.primary-button, .secondary-button, .tertiary-button, .ghost-button, .danger-button, .library-open, .library-import-button):active:not(:disabled) { transform: scale(.97); }
+:is(.primary-button, .secondary-button, .tertiary-button, .ghost-button, .danger-button, .library-open) { transition: transform var(--dur-fast) var(--ease-out), background-color var(--dur-base) ease, border-color var(--dur-base) ease, box-shadow var(--dur-base) ease; }
+:is(.primary-button, .secondary-button, .tertiary-button, .ghost-button, .danger-button, .library-open):active:not(:disabled) { transform: scale(.97); }
 :is(.live-move-cell, .opening-score, .opening-stats, .library-stat, .library-accuracy, .line-nav-counter, .motif-stats, .flaw-stats, .inspector-stat-pair) { font-variant-numeric: tabular-nums; }
 
 /* End of session: success gauge that fills up and a rain of confetti */
@@ -2615,8 +2613,8 @@ button.step-button:not(#_):disabled { opacity: .35; cursor: not-allowed; }
   :is(.primary-button, .secondary-button, .tertiary-button, .ghost-button, .danger-button) { min-height: var(--tap-l); }
 }
 @media (pointer: coarse), (max-width: 900px) {
-  :is(.inspector-tabs button, .theme-group-body button, .library-open, .search-field-input, .select-field, .library-menu-trigger, .position-loaded-close, .close-button, .back-bar-button, .library-import-button, .library-month button, .position-icon-button) { min-height: var(--tap-l); }
-  :is(.library-open.is-open, .library-import-button, .position-icon-button, .library-menu-trigger, .position-loaded-close, .close-button, .back-bar-button) { min-width: 44px; }
+  :is(.inspector-tabs button, .theme-group-body button, .library-open, .search-field-input, .select-field, .library-menu-trigger, .close-button, .back-bar-button, .library-month button, .position-icon-button) { min-height: var(--tap-l); }
+  :is(.library-open.is-open, .position-icon-button, .library-menu-trigger, .close-button, .back-bar-button) { min-width: 44px; }
   /* The 44 px round button replaces the 36 px text one in a bar that keeps its old height (the button overflows it by 2 px): no shift of what lies below. */
   .back-bar { align-items: flex-start; height: calc(6px + var(--tap-s)); padding-top: 0; }
   /* Touch screens: back and close are a bare chevron / cross (the 44 px hit area stays), the round pastille is for the desktop where it floats over the board. */
@@ -2734,7 +2732,7 @@ button.step-button:not(#_):disabled { opacity: .35; cursor: not-allowed; }
 @media (max-width: 700px) {
   .exercise-actions:has(> .exercise-steps) > button[data-arrow-answer] { gap: 2px; padding-inline: 2px; font-size: var(--fs-m); }
 }
-.training-inspector-content .exercise-actions .exercise-answers > button:hover:not(:disabled) { border-color: var(--app-accent, var(--c-accent, currentColor)); }
+.training-inspector-content .exercise-actions .exercise-answers > button:hover:not(:disabled) { border-color: var(--c-acc); }
 .exercise-actions .answer-text { display: inline-flex; flex-direction: column; align-items: center; gap: 6px; min-width: 0; }
 @media (--phone) {
   .exercise-panel-workspace .exercise-actions .exercise-answers { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; }
@@ -2923,12 +2921,12 @@ button.step-button:not(#_):disabled { opacity: .35; cursor: not-allowed; }
 /* Same look for all the answers, letters and written ones. */
 .training-inspector-content .exercise-actions button[data-arrow-answer], .training-inspector-content .exercise-actions .exercise-answers > button { border: 1.5px solid color-mix(in srgb, var(--app-text) 28%, transparent); background: var(--c-surf3); color: var(--app-text); box-shadow: 0 2px 0 color-mix(in srgb, var(--app-text) 16%, transparent), inset 0 1px 0 color-mix(in srgb, var(--app-text) 8%, transparent); }
 .training-inspector-content .exercise-actions .exercise-answers > button { font-weight: 700; }
-.training-inspector-content .exercise-actions button[data-arrow-answer]:hover:not(:disabled), .training-inspector-content .exercise-actions .exercise-answers > button:hover:not(:disabled) { border-color: var(--app-accent, var(--c-accent, currentColor)); background: color-mix(in srgb, var(--app-text) 7%, var(--c-surf3)); }
+.training-inspector-content .exercise-actions button[data-arrow-answer]:hover:not(:disabled), .training-inspector-content .exercise-actions .exercise-answers > button:hover:not(:disabled) { border-color: var(--c-acc); background: color-mix(in srgb, var(--app-text) 7%, var(--c-surf3)); }
 .training-inspector-content .exercise-actions button[data-arrow-answer]:active:not(:disabled), .training-inspector-content .exercise-actions .exercise-answers > button:active:not(:disabled) { transform: translateY(1px); box-shadow: none; }
 .exercise-panel-workspace .exercise-actions > button[data-arrow-answer] { min-height: var(--tap-xl); padding-inline: 6px; }
 /* Answers: a plain button like the others, holding either a letter alone or the answer written in full. */
 :is(.training-inspector-content, .exercise-panel-workspace) .exercise-actions button.answer-choice.answer-choice { display: flex; flex-direction: row; align-items: stretch; justify-content: flex-start; gap: 0; padding: 0; overflow: hidden; border-radius: 12px; text-align: left; }
-.exercise-actions .answer-choice .answer-key { flex: 1 1 auto; display: grid; place-items: center; font-size: var(--fs-md, 15px); font-weight: 800; line-height: 1; color: var(--app-text); position: relative; isolation: isolate; }
+.exercise-actions .answer-choice .answer-key { flex: 1 1 auto; display: grid; place-items: center; font-size: var(--fs-l); font-weight: 800; line-height: 1; color: var(--app-text); position: relative; isolation: isolate; }
 /* A round dot behind the letter, in the colour of the answer's arrow (neutral for “?”). */
 .exercise-actions .answer-choice .answer-key::before { content: ""; position: absolute; top: 50%; left: 50%; width: 26px; height: 26px; border-radius: 50%; transform: translate(-50%, -50%); z-index: -1; background: color-mix(in srgb, var(--app-text) 62%, var(--app-surface)); }
 .exercise-actions .answer-choice:not([style*="--col"]) .answer-key { color: var(--app-surface); }

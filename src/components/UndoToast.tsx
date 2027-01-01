@@ -29,7 +29,7 @@ export default function UndoToast({
   return (
     <div className="undo-toast" role="status" style={{ "--undo-duration": `${duration}ms` } as CSSProperties}>
       <span>{message}</span>
-      {onUndo && <button type="button" className="undo-toast-action" onClick={onUndo}>{actionLabel ?? t("common.cancel")}</button>}
+      {onUndo && <button type="button" className="secondary-button" onClick={onUndo}>{actionLabel ?? t("common.cancel")}</button>}
       <span className="undo-toast-timer" aria-hidden="true" />
     </div>
   );

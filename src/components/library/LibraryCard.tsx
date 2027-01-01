@@ -1,3 +1,4 @@
+import { tr } from "../../i18n";
 import { memo, useEffect, useMemo, useRef } from 'react';
 import { Check, ChevronRight, ScanSearch, Sparkles, Target } from 'lucide-react';
 
@@ -132,7 +133,7 @@ export const LibraryCard = memo(function LibraryCard({ game, summary, analyzed, 
       </div>
       {accuracy !== null && (
         <span className="library-accuracy" role="img" aria-label={L(`Précision : ${accuracy} %`, `Accuracy: ${accuracy}%`)} title={L(`Précision : ${accuracy} %`, `Accuracy: ${accuracy}%`)}>
-          <Target size={14} aria-hidden="true" /><b>{accuracy} %</b>
+          <Target size={14} aria-hidden="true" /><b>{tr("fmt.percent", { value: accuracy })}</b>
         </span>
       )}
       <button
@@ -152,7 +153,7 @@ export const LibraryCard = memo(function LibraryCard({ game, summary, analyzed, 
         }
       >
         {isAnalyzing ? (
-          <><span className="button-spinner" aria-hidden="true" />{progress.total > 0 ? `${Math.floor((progress.done / progress.total) * 100)} %` : L('Analyse…', 'Analysing…')}</>
+          <><span className="button-spinner" aria-hidden="true" />{progress.total > 0 ? tr("fmt.percent", { value: Math.floor((progress.done / progress.total) * 100) }) : L('Analyse…', 'Analysing…')}</>
         ) : selecting ? (
           <><Check size={13} aria-hidden="true" /><span className="library-open-label">{toggleShort}</span></>
         ) : analyzed ? (

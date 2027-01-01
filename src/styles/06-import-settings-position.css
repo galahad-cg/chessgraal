@@ -11,23 +11,21 @@
 @media (max-width: 520px) { .analysis-dock-text.is-series { white-space: normal; } .analysis-dock-text.is-series .analysis-dock-sep, .analysis-dock-text.is-series .analysis-dock-versus { display: none; } }
 .analysis-dock-pct { flex: 0 0 auto; min-width: 5ch; text-align: right; font-variant-numeric: tabular-nums; }
 .analysis-dock-bar { position: absolute; left: 0; right: 0; bottom: 0; height: 4px; background: var(--c-acc); transform-origin: left; transition: transform .3s linear; }
-.analysis-dock-stop, .analysis-dock-close { display: inline-flex; flex: 0 0 auto; align-items: center; justify-content: center; border-radius: 50%; cursor: pointer; font: inherit; }
-.analysis-dock-stop { width: 34px; height: 34px; padding: 0; border: 1px solid color-mix(in srgb, var(--cls-blunder) 55%, transparent); background: transparent; color: var(--cls-blunder); }
+.analysis-dock-stop { display: inline-flex; flex: 0 0 auto; align-items: center; justify-content: center; border-radius: 50%; cursor: pointer; width: var(--tap-xs); height: var(--tap-xs); padding: 0; border: 1px solid color-mix(in srgb, var(--cls-blunder) 55%, transparent); background: transparent; color: var(--cls-blunder); }
 .analysis-dock-stop:hover { background: color-mix(in srgb, var(--cls-blunder) 12%, transparent); }
-.analysis-dock-close { width: 30px; height: 30px; padding: 0; border: 0; background: transparent; color: var(--c-text2); }
-.analysis-dock-close:hover { color: var(--c-text); }
+@media (pointer: coarse) { .analysis-dock-stop { width: var(--tap-l); height: var(--tap-l); } }
 /* Minimise sits far from the destructive Stop button so a tap cannot hit the wrong one. */
-.analysis-dock-close + .analysis-dock-stop { margin-left: 18px; }
+.close-button + .analysis-dock-stop { margin-left: 18px; }
 /* Collapsed: a small badge in the corner, off the board. */
 .undo-toast.analysis-dock.is-collapsed { left: auto; right: 16px; width: auto; min-width: 0; gap: 6px; margin-inline: 0; padding: 7px 12px 9px; cursor: pointer; font: inherit; font-size: var(--fs-sm); font-weight: 700; }
 .undo-toast-timer { position: absolute; left: 0; right: 0; bottom: 0; height: 4px; background: var(--c-acc); transform-origin: left; animation: undo-toast-drain var(--undo-duration, 8s) linear forwards; }
 @keyframes undo-toast-drain { from { transform: scaleX(1); } to { transform: scaleX(0); } }
-.undo-toast-action { min-height: var(--tap-m); padding: 0 18px; border: 1px solid var(--c-acc); border-radius: var(--app-radius-md); background: color-mix(in srgb, var(--c-acc) 14%, transparent); font-size: var(--fs-m); color: var(--c-acc); font: inherit; font-weight: 700; cursor: pointer; }
-.undo-toast-action:hover { background: color-mix(in srgb, var(--c-acc) 14%, transparent); }
-@media (--phone) { .undo-toast { right: 16px; left: 16px; width: auto; min-width: 0; margin-inline: 0; bottom: calc(76px + env(safe-area-inset-bottom)); font-size: var(--fs-m); } .undo-toast-action { min-height: var(--tap-l); } }
+.undo-toast:not(.analysis-dock, :has(> button)) { padding-right: 20px; }
+@media (--phone) { .undo-toast { right: 16px; left: 16px; width: auto; min-width: 0; margin-inline: 0; bottom: calc(76px + env(safe-area-inset-bottom)); font-size: var(--fs-m); } }
 @media (--desktop) {
   .undo-toast { min-width: 280px; gap: 16px; padding: 8px 8px 10px 16px; border-radius: var(--app-radius-lg); font-size: var(--fs-sm); bottom: 20px; }
-  .undo-toast-action { min-height: 30px; padding: 0 12px; font-size: var(--fs-sm); }
+  .undo-toast:not(.analysis-dock, :has(> button)) { padding-right: 16px; }
+  .undo-toast > .secondary-button { min-height: var(--tap-xs); padding: 0 12px; }
 }
 /* A phone held sideways: the banners sit at the foot of the right-hand panel, off the board and the main button in the middle. */
 @media (--short-landscape) {

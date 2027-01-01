@@ -1,6 +1,7 @@
 import { useContext } from "react";
 import { createPortal } from "react-dom";
-import { NotebookPen, X } from "lucide-react";
+import { NotebookPen } from "lucide-react";
+import CloseButton from "../CloseButton";
 import { BackTitleSlot } from "../training/SessionHeading";
 import { tr } from "../../i18n";
 import type { GestureTip } from "../../lib/gestureTips";
@@ -44,7 +45,7 @@ export function GestureHint({ tip, onDismiss }: { tip: GestureTip; onDismiss: ()
     <div className="review-gesture-hint" role="note" aria-label={tr("rv.gestures.title")}>
       <GestureDemo tip={tip} />
       <p>{tr(`rv.gestures.${tip}`)}</p>
-      <button type="button" className="gesture-hint-close" aria-label={tr("rv.gestures.ok")} onClick={onDismiss}><X size={16} aria-hidden="true" /></button>
+      <CloseButton className="gesture-hint-close" label={tr("rv.gestures.ok")} onClick={onDismiss} />
     </div>
   );
 }
@@ -55,7 +56,7 @@ export function AnalysisProgress({ progress, onStop }: { progress: { done: numbe
     <div className="review-analysis-progress">
       <span role="status" aria-live="polite" title={progress.label}>{progress.label}</span>
       {progress.total > 0 && <progress max={progress.total} value={progress.done} aria-label={tr("rv.progressAria")} />}
-      <button type="button" onClick={onStop}>{tr("rv.stop")}</button>
+      <button type="button" className="tertiary-button" onClick={onStop}>{tr("rv.stop")}</button>
     </div>
   );
 }

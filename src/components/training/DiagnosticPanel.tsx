@@ -103,7 +103,7 @@ export default function DiagnosticPanel({ diagnosis, busy, openingCost = null, t
 
       {hasGames && diagnosis.accuracy !== null && (
         <section className="dx-verdict">
-          <strong>{diagnosis.accuracy} %</strong>
+          <strong>{t("fmt.percent", { value: diagnosis.accuracy })}</strong>
           <div>
             <span>{L("de précision moyenne", "average accuracy")}</span>
             {reliable && trend && <p>{trend}</p>}

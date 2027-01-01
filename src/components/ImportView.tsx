@@ -214,7 +214,7 @@ export default function ImportView({
           <div className="pgn-editor-footer">
             {busy && (
               <div className="import-progress" role="status" aria-live="polite">
-                <span title={progressLabel}>{progressTotal > 0 && `${Math.floor((progressDone / progressTotal) * 100)} % · `}{progressLabel || t("import.analyzing")}</span>
+                <span title={progressLabel}>{progressTotal > 0 && `${t("fmt.percent", { value: Math.floor((progressDone / progressTotal) * 100) })} · `}{progressLabel || t("import.analyzing")}</span>
                 {progressTotal > 0 && <progress max={progressTotal} value={progressDone} aria-label={t("import.progress")} />}
               </div>
             )}

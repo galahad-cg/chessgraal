@@ -610,7 +610,7 @@ function TrainingCenter({ active = true, sessionRequest = null, onOpenGame, onBa
       tabContent = exerciseContent;
     } else if (shownTab === "progress") {
       // Before the end of the calculation, the positions already done are listed (sessions wait, the lists are incomplete).
-      const waiting = <p className="training-footnote" role="status">{L("Calcul des thèmes de tes erreurs…", "Working out the themes of your mistakes…")}{themesProgress > 0 ? ` ${themesProgress} %` : ""}</p>;
+      const waiting = <p className="training-footnote" role="status">{L("Calcul des thèmes de tes erreurs…", "Working out the themes of your mistakes…")}{themesProgress > 0 ? ` ${t("fmt.percent", { value: themesProgress })}` : ""}</p>;
       tabContent = <>
         {mobile && showsWeek && <StreakHeading week={week} dayPositions={dayPositions} />}
         {compactHome && !activeMove && <div className="training-home-compact">

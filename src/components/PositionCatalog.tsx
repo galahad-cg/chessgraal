@@ -1,5 +1,6 @@
 import { Copy, Save } from "lucide-react";
 import { useState } from "react";
+import CloseButton from "./CloseButton";
 import type { PieceRenderObject } from "react-chessboard";
 import { parseFenParts } from "../lib/fenEditor";
 import { useI18n } from "../hooks/useI18n";
@@ -119,7 +120,7 @@ export default function PositionCatalog({ positions, currentFen, pieces, onSave,
                     {item.tag && <span className="position-tag-badge">{item.tag}</span>}
                   </span>
                 </button>
-                <button type="button" className="position-delete" aria-label={t("catalog.deleteNamed", { title: item.title || t("catalog.thePosition") })} title={t("catalog.delete")} onClick={() => onDelete(item.id)}>×</button>
+                <CloseButton className="position-delete" label={t("catalog.deleteNamed", { title: item.title || t("catalog.thePosition") })} title={t("catalog.delete")} onClick={() => onDelete(item.id)} />
               </li>
             ))}
           </ul>

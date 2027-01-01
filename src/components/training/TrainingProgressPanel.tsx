@@ -33,7 +33,7 @@ export default function TrainingProgressPanel({ stats, rate, dueCount, dayPositi
       {/* Nothing to chart either: one empty state, not two boxes in two styles. */}
       {!accuracyTrend && <span>{t("acc.empty")}</span>}
     </p>}
-    {!fresh && <div className="training-progress-metrics"><article><span>{L("Tentatives", "Attempts")}</span><strong>{stats.attempts}</strong></article><article><span>{L("Réussites", "Successes")}</span><strong>{stats.successes}</strong></article><article><span>{L("Taux", "Rate")}</span><strong>{rate}%</strong></article><article><span>{L("À réviser", "To review")}</span><strong>{dueCount}</strong></article></div>}
+    {!fresh && <div className="training-progress-metrics"><article><span>{L("Tentatives", "Attempts")}</span><strong>{stats.attempts}</strong></article><article><span>{L("Réussites", "Successes")}</span><strong>{stats.successes}</strong></article><article><span>{L("Taux", "Rate")}</span><strong>{t("fmt.percent", { value: rate })}</strong></article><article><span>{L("À réviser", "To review")}</span><strong>{dueCount}</strong></article></div>}
     {children}
     {(accuracyTrend || !fresh) && <AccuracyTrend trend={accuracyTrend} onOpen={onOpenGame} />}
   </div>;
