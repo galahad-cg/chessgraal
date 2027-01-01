@@ -543,8 +543,12 @@ span.theme-picture { flex:none; align-self:stretch; display:grid; place-items:ce
   85% { transform:rotateY(540deg) scale(1.04); }
   100% { transform:rotateY(540deg); }
 }
+/* Hidden, so neither a double tap nor Enter reaches it before the last medal has turned over. */
+.week-recap > .late-button { animation:late-button .3s var(--wait) ease-out backwards; }
+.week-recap:focus { outline:none; }
+@keyframes late-button { from { visibility:hidden; opacity:0; } }
 @keyframes medal-reveal { from { opacity:0; transform:translateY(4px); } }
-@media (prefers-reduced-motion: reduce) { .medal-coin, .medal-reveal { animation:none; } }
+@media (prefers-reduced-motion: reduce) { .medal-coin, .medal-reveal, .week-recap > .late-button { animation:none; } }
 .week-recap > .primary-button { justify-content:center; width:100%; min-height:44px; }
 /* Nothing of the current week shows around the recap. */
 .training-center:has(> .week-recap-backdrop:not([data-over-screen])) .training-board-empty > * { visibility:hidden; }

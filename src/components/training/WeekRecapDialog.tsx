@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { useBackToClose } from "../../hooks/useBackToClose";
 import { useFocusTrap } from "../../hooks/useFocusTrap";
 import { L } from "../../lib/hints/core";
@@ -18,7 +18,7 @@ function panelInsets(): string | undefined {
 }
 
 /** Window about the week or a medal, in the place where the week is shown. */
-export function WeekDialog({ title, line, onClose, before, eyebrow, overScreen = false, closeLabel, className = "", children }: {
+export function WeekDialog({ title, line, onClose, before, eyebrow, overScreen = false, reward = false, closeLabel, closeAfter, className = "", children }: {
   title: ReactNode;
   line: ReactNode;
   onClose: () => void;
@@ -26,7 +26,11 @@ export function WeekDialog({ title, line, onClose, before, eyebrow, overScreen =
   eyebrow?: string | null;
   /** Centred on the screen, like the session's summary it follows. */
   overScreen?: boolean;
+  /** Shown once: a stray tap beside the window must not skip it. */
+  reward?: boolean;
   closeLabel?: string;
+  /** Seconds before the button appears, in a place kept from the start. */
+  closeAfter?: number;
   className?: string;
   children?: ReactNode;
 }) {
@@ -47,14 +51,20 @@ export function WeekDialog({ title, line, onClose, before, eyebrow, overScreen =
     return () => window.removeEventListener("keydown", onKey);
   }, [onClose]);
 
-  return <div className="confirm-backdrop week-recap-backdrop" data-over-screen={overScreen || undefined} style={{ padding }} onClick={onClose}>
-    <div ref={dialog} className={`confirm-dialog week-recap ${className}`.trim()} role="dialog" aria-modal="true" aria-labelledby="week-recap-title" aria-describedby="week-recap-result" onClick={(event) => event.stopPropagation()}>
+  return <div className="confirm-backdrop week-recap-backdrop" data-over-screen={overScreen || undefined} style={{ padding }} onClick={reward ? undefined : onClose}>
+    <div ref={dialog} tabIndex={-1} className={`confirm-dialog week-recap ${className}`.trim()} role="dialog" aria-modal="true" aria-labelledby="week-recap-title" aria-describedby="week-recap-result" onClick={(event) => event.stopPropagation()}>
       {before}
       {eyebrow && <span className="review-eyebrow">{eyebrow}</span>}
       <h2 id="week-recap-title">{title}</h2>
       <p id="week-recap-result">{line}</p>
       {children}
-      <button type="button" className="primary-button" onClick={onClose}>{closeLabel ?? L("Fermer", "Close")}</button>
+      <button
+        type="button"
+        className={closeAfter === undefined ? "primary-button" : "primary-button late-button"}
+        style={closeAfter === undefined ? undefined : { "--wait": `${closeAfter.toFixed(2)}s` } as CSSProperties}
+        onAnimationEnd={closeAfter === undefined ? undefined : (event) => event.currentTarget.focus()}
+        onClick={onClose}
+      >{closeLabel ?? L("Fermer", "Close")}</button>
     </div>
   </div>;
 }
@@ -75,5 +85,5 @@ export default function WeekRecapDialog({ week, onClose }: { week: PastWeek; onC
 
 /** Cup won outside a session (traps, openings, time trial), which has no summary to show it in. */
 export function CupWonDialog({ cup, week, goalReached = false, closeLabel, onClose }: { cup: MedalId; week: WeekDay[]; goalReached?: boolean; closeLabel?: string; onClose: () => void }) {
-  return <WeekDialog eyebrow={goalReached ? goalReachedEyebrow() : null} title={cupWonTitle(cup)} line={cupLine(week)} closeLabel={closeLabel} onClose={onClose} before={<CupCelebration cup={cup} />} />;
+  return <WeekDialog reward eyebrow={goalReached ? goalReachedEyebrow() : null} title={cupWonTitle(cup)} line={cupLine(week)} closeLabel={closeLabel} onClose={onClose} before={<CupCelebration cup={cup} />} />;
 }

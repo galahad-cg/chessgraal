@@ -25,7 +25,11 @@ describe("cup won", () => {
   });
   it("takes the place of the gauge in the session's summary", () => {
     const record = { id: "s", startedAt: "", completedAt: "", status: "completed", planned: 10, completed: 10, attempts: 10, successes: 8, durationSeconds: 46 } as const;
-    render(<SessionSummaryDialog record={record} cup="plastic" onClose={() => {}} />);
+    const onClose = vi.fn();
+    render(<SessionSummaryDialog record={record} cup="plastic" onClose={onClose} />);
+    fireEvent.click(screen.getByRole("dialog").parentElement as HTMLElement);
+    expect(onClose).not.toHaveBeenCalled();
+    expect(screen.getByRole("button", { name: "Fermer le bilan" })).toBeTruthy();
     expect(screen.getByRole("dialog", { name: "Coupe en plastique gagnée !" })).toHaveTextContent("10/10 exercices · 80 % de réussite · 46 s");
     expect(screen.queryByRole("img", { name: /Réussite/ })).toBeNull();
   });
@@ -33,6 +37,8 @@ describe("cup won", () => {
     const onClose = vi.fn();
     render(<CupWonDialog cup="bronze" week={week([16, 17, 18], 18)} onClose={onClose} />);
     expect(screen.getByRole("dialog", { name: "Coupe de bronze gagnée !" })).toHaveAccessibleDescription(/Objectif atteint 3 jours sur 7/);
+    fireEvent.click(screen.getByRole("dialog").parentElement as HTMLElement);
+    expect(onClose).not.toHaveBeenCalled();
     fireEvent.click(screen.getByRole("button", { name: "Fermer" }));
     expect(onClose).toHaveBeenCalled();
   });
