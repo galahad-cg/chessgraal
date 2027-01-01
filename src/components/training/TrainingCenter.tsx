@@ -22,7 +22,6 @@ import ConfirmDialog from "../ConfirmDialog";
 import TrainingProgressPanel from "./TrainingProgressPanel";
 import { DailyPuzzleCard, EndgameFamilyCard, FirstGamesCard, OpeningGroupCard, dayLabel, FavoritesCard, MistakesCard, PhaseCard, PlayCards, PuzzleRushCard, RepertoireCard, SessionCard, ThemeDayCard, WorkshopCard, WorkshopDayCard } from "./TrainingCards";
 import { OPENING_GROUPS, type AutoStart } from "./MyTraining";
-import type { OpeningGroup } from "../../lib/openingBook";
 import { exerciseContextFor } from "./exerciseContext";
 import ThemeExercises from "./ThemeExercises";
 import PuzzleTrainer from "./PuzzleTrainer";
@@ -739,16 +738,14 @@ function TrainingCenter({ active = true, sessionRequest = null, onOpenGame, onBa
       {sessionCard("endgame", "finales", Boolean(endgameBank), () => launch(endgameMoves(), "endgame"))}
       {dayCard("endgame", (id) => launch(endgameBank?.filter((drill) => drill.id === id).flatMap((drill) => endgameToMove(drill) ?? []) ?? [], "endgame", dayLabel("endgame")))}
     </PlayCards>;
-    // One card per group of openings, the same for the openings and their traps.
-    const groupCards = (start: (id: OpeningGroup) => void) => OPENING_GROUPS.map(({ id, label, moves }) => <OpeningGroupCard key={id} id={id} label={label()} moves={moves()} disabled={sessionActive} onStart={() => start(id)} />);
-    if (tab === "traps") return <PlayCards pairs={groupCards((id) => startLearning("traps", `traps:${id}`))}>
+    if (tab === "traps") return <PlayCards>
       <SessionCard workshop="traps" onStart={() => startLearning("traps", "traps")} />
       {dayCard("trap", (id) => startLearning("traps", { id }))}
       <FavoritesCard onStart={startFavorites} />
     </PlayCards>;
     // The favourite openings when there are some, the main ones otherwise. “My favourites” would only repeat them, unless traps are starred too.
     const favorites = loadFavorites();
-    return <PlayCards pairs={groupCards((id) => startLearning("openings", id))}>
+    return <PlayCards pairs={OPENING_GROUPS.map(({ id, label, moves }) => <OpeningGroupCard key={id} id={id} label={label()} moves={moves()} disabled={sessionActive} onStart={() => startLearning("openings", id)} />)}>
       <SessionCard workshop="openings" onStart={() => startLearning("openings", favorites.openings.length > 0 ? "mine-openings" : "openings")} />
       {dayCard("opening", (id) => startLearning("openings", { id }))}
       {favorites.traps.length > 0 && <FavoritesCard onStart={startFavorites} />}
