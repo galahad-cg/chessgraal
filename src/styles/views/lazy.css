@@ -413,6 +413,7 @@ body.arrow-dragging [data-piece][style*="grabbing"] { opacity: 0 !important; }
 .drawing .is-ink { fill: var(--draw-ink); }
 .drawing .is-bar { fill: none; stroke-linecap: round; }
 .drawing .is-mark { fill: none; stroke-width: .9; stroke-linecap: round; }
+.drawing .is-slit { stroke-width: 1.3; }
 .drawing .is-dark { fill: var(--draw-dark); }
 .drawing .is-flat { stroke: none; }
 /* Light from the top left, over the fills. A medal is too small for the glints and nails: they would only blur its drawing. */
