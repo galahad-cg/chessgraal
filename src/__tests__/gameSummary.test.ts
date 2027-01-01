@@ -23,6 +23,7 @@ describe("summarizeGame", () => {
 
   it("reste neutre sans joueur suivi ou s'il n'a pas joué", () => {
     expect(summarizeGame(game(), "")).toMatchObject({ side: null, outcome: "finished", opponent: "", opponentElo: "" });
+    expect(summarizeGame(game(), "Player")).toMatchObject({ side: null, outcome: "finished" });
     expect(summarizeGame(game(), "Personne")).toMatchObject({ side: null, outcome: "finished" });
   });
 

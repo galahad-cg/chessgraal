@@ -42,7 +42,7 @@ describe("back button", () => {
   it("goes from the licences back to the settings before closing them", () => {
     const onClosing = vi.fn();
     const noop = () => {};
-    render(<SettingsView depth={16} onDepthChange={noop} busy={false} settings={loadReviewSettings()} onSettingsChange={noop} onBoardSoundsToggle={noop} boardSoundError="" onClose={noop} onClosing={onClosing} />);
+    render(<SettingsView depth={16} onDepthChange={noop} busy={false} gameCount={0} resetDisabled={false} onResetAll={noop} settings={loadReviewSettings()} onSettingsChange={noop} onBoardSoundsToggle={noop} boardSoundError="" onClose={noop} onClosing={onClosing} />);
     fireEvent.click(screen.getByRole("button", { name: /Licences/ }));
     act(() => { closeTopLayer(); });
     expect(screen.getByRole("button", { name: /Licences/ })).toBeTruthy();

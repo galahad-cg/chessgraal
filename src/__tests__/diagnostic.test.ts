@@ -124,7 +124,12 @@ describe("players offered when the username is missing", () => {
 describe("identification du joueur", () => {
   it("détecte Joueur1 par défaut, sans tenir compte de la casse", () => {
     expect(resolvePlayerColor("JOUEUR1", "x", "")).toBe("w");
-    expect(resolvePlayerColor("x", "joueur1_77", "")).toBe("b");
+    expect(resolvePlayerColor("x", "joueur1", "")).toBe("b");
+  });
+
+  it("does not take a longer name that contains the username for the user", () => {
+    expect(resolvePlayerColor("x", "joueur1_77", "")).toBeNull();
+    expect(resolvePlayerColor("joueur1_77", "Joueur1", "")).toBe("b");
   });
 
   it("utilise l'égalité exacte quand un nom est choisi", () => {

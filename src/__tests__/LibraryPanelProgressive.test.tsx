@@ -31,7 +31,6 @@ function renderPanel(onAnalyze = vi.fn()) {
       onImport={() => {}}
       onOpenSettings={() => {}}
       onRemoveDuplicates={() => {}}
-      onResetAll={() => {}}
     />,
   );
 }

@@ -33,6 +33,8 @@
 .library-title { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
 .library-summary { display: grid; flex: 1 0 100%; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0; order: 3; min-width: 0; }
+/* Before the phone block, which takes this margin back: there the button has a row of its own, aligned on the cards. */
+.library-stat + .library-analyze-all { margin-left: 24px; }
 .library-stat { display: grid; align-content: start; gap: 8px; min-width: 0; padding: 2px 24px 2px 0; }
 .library-stat + .library-stat { padding-left: 24px; border-left: 1px solid var(--c-line); }
 .library-stat-label { color: var(--c-mut); font-size: var(--fs-s); font-weight: 800; letter-spacing: .09em; text-transform: uppercase; }
@@ -325,20 +327,21 @@
   .library-middle { display: none; }
 }
 
-/* Narrow phones (320 px): the name must stay readable, so the opponent's Elo and the accuracy icon give way, and the thumbnail shrinks. */
-@media (max-width: 380px) {
-  /* The search field needs the room: “Filters” keeps its icon and its number (the accessible name stays). */
+@media (max-width: 560px) {
+  /* On every upright phone the search field needs the room, so “Filters” keeps its icon and its number (the accessible name stays). */
   .library-filters-trigger > span:not(.library-filters-count) { display: none; }
   .library-filters-trigger { width: 44px; justify-content: center; padding: 0; position: relative; }
   .library-filters-count { position: absolute; top: -6px; right: -6px; }
+}
+
+/* Narrow phones (320 px): the name must stay readable, so the opponent's Elo and the accuracy icon give way, and the thumbnail shrinks. */
+@media (max-width: 380px) {
   .library-card { --thumb: 40px; padding-left: 14px; }
   /* The record (“4 V 3 D 3 N”) stays on one line in its half-width card. */
   .library-record { gap: 8px; font-size: var(--fs-xl, 20px); }
   .library-record small { margin-left: -2px; }
   .library-list.has-selection .library-card { --sel: 28px; padding-left: 4px; }
   .library-opponent { margin-left: 10px; }
-  .library-analyze-all svg { display: none; }
-  .library-analyze-all { padding: 0 8px; }
   .library-elo,
   .library-accuracy svg { display: none; }
   .library-open.is-open { margin-left: 0; }
@@ -369,7 +372,6 @@
 }
 
 .library-analyze-all { align-self: end; justify-content: center; white-space: nowrap; }
-.library-stat + .library-analyze-all { margin-left: 24px; }
 /* Nothing but the button to show: it shares the row of Fetch and Import instead of taking one of its own. */
 @media (min-width: 561px) {
   .library-summary:has(> .library-analyze-all:only-child) { display: flex; flex: 1 1 0; order: 0; min-width: max-content; }

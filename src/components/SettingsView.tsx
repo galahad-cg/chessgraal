@@ -1,5 +1,5 @@
 import "../styles/views/lazy.css";
-import { Bell, Download, Grid3x3, MessageCircle, Moon, SlidersHorizontal, Sun, Upload } from "lucide-react";
+import { Bell, Download, Grid3x3, MessageCircle, Moon, SlidersHorizontal, Sun, Trash2, Upload } from "lucide-react";
 import { useEffect, useRef, useState, type ChangeEvent, type Dispatch, type SetStateAction, type SyntheticEvent } from "react";
 import LicensesNote from "./LicensesNote";
 import CloseButton from "./CloseButton";
@@ -42,6 +42,12 @@ type SettingsViewProps = {
   depth: number;
   onDepthChange: (depth: number) => void;
   busy: boolean;
+  /** Number of imported games, named in the confirmation of the reset. */
+  gameCount: number;
+  /** An analysis is running: it would write into the data being erased. */
+  resetDisabled: boolean;
+  /** Erases all the data of this device, once confirmed here. */
+  onResetAll: () => void;
   settings: ReviewSettings;
   onSettingsChange: Dispatch<SetStateAction<ReviewSettings>>;
   /** Called when sounds are enabled (test sound) or disabled. */
@@ -89,6 +95,9 @@ export default function SettingsView({
   depth,
   onDepthChange,
   busy,
+  gameCount,
+  resetDisabled,
+  onResetAll,
   settings,
   onSettingsChange,
   onBoardSoundsToggle,
@@ -128,6 +137,7 @@ export default function SettingsView({
     }
   };
 
+  const [confirmingReset, setConfirmingReset] = useState(false);
   const [pendingBackup, setPendingBackup] = useState<File | null>(null);
 
   const chooseBackup = (event: ChangeEvent<HTMLInputElement>) => {
@@ -201,10 +211,10 @@ export default function SettingsView({
   }, [closing]);
 
   useEffect(() => {
-    const onKeyDown = (event: KeyboardEvent) => { if (event.key === "Escape" && !pendingBackup) close(); };
+    const onKeyDown = (event: KeyboardEvent) => { if (event.key === "Escape" && !pendingBackup && !confirmingReset) close(); };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [onClose, pendingBackup]); // eslint-disable-line react-hooks/exhaustive-deps -- `close` depends only on `onClose`.
+  }, [onClose, pendingBackup, confirmingReset]); // eslint-disable-line react-hooks/exhaustive-deps -- `close` depends only on `onClose`.
 
   return (
     <>
@@ -313,6 +323,10 @@ export default function SettingsView({
             <input ref={fileInput} type="file" accept="application/json,.json" hidden onChange={chooseBackup} />
           </span>
         </div>
+        <div className="review-setting-row">
+          <span><strong>{t("settings.reset")}</strong><small>{t("settings.resetHint")}</small></span>
+          <button type="button" className="danger-button" disabled={resetDisabled} onClick={() => setConfirmingReset(true)}><Trash2 size={16} aria-hidden="true" />{t("settings.resetAction")}</button>
+        </div>
         <PersistentStorageRow />
         </details>
         <details className="settings-column" name="settings-section" {...section("coach")}>
@@ -396,6 +410,18 @@ export default function SettingsView({
     {pendingBackup && (
       <ConfirmDialog title={t("settings.restoreTitle")} confirmLabel={t("settings.restoreConfirm")} onConfirm={() => void importData(pendingBackup)} onCancel={() => setPendingBackup(null)}>
         <p>{t("settings.restoreBody", { name: pendingBackup.name })}</p>
+      </ConfirmDialog>
+    )}
+    {confirmingReset && (
+      <ConfirmDialog title={t("app.resetTitle")} confirmLabel={t("app.resetConfirm")} onConfirm={() => { setConfirmingReset(false); onResetAll(); }} onCancel={() => setConfirmingReset(false)}>
+        <p>{t("app.resetIntro")}</p>
+        <ul>
+          <li>{t("app.resetLibrary", { count: gameCount })}</li>
+          <li>{t("app.resetHistory")}</li>
+          <li>{t("app.resetProgress")}</li>
+          <li>{t("app.resetSaved")}</li>
+        </ul>
+        <p><strong>{t("app.resetWarning")}</strong>{t("app.resetWarningRest")}</p>
       </ConfirmDialog>
     )}
     </>

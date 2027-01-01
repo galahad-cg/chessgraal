@@ -30,7 +30,6 @@ import BackBar from "./components/BackBar";
 import { BackTitleSlot } from "./components/training/SessionHeading";
 import LibraryPanel from "./components/library/LibraryPanel";
 import { markGameOpened } from "./lib/openedGames";
-import ConfirmDialog from "./components/ConfirmDialog";
 import BulkAnalysisConfirm from "./components/library/BulkAnalysisConfirm";
 import { BULK_CONFIRM_FROM } from "./lib/analysisSpeed";
 import UndoToast from "./components/UndoToast";
@@ -72,7 +71,6 @@ export default function App() {
   const [library, setLibrary] = useState<LibraryGame[]>(loadLibrary);
   const [initial] = useState(() => initialView(library));
   const [pgn, setPgn] = useState(initial.game?.pgn ?? "");
-  const [confirmingReset, setConfirmingReset] = useState(false);
   const [pendingSeries, setPendingSeries] = useState<LibraryGame[] | null>(null);
   const [undoDelete, setUndoDelete] = useState<{ games: LibraryGame[]; analyses: StoredAnalysis[]; label?: string } | null>(null);
   const dismissUndoDelete = useCallback(() => setUndoDelete(null), []);
@@ -388,7 +386,6 @@ export default function App() {
   }
 
   async function performReset() {
-    setConfirmingReset(false);
     await clearAllData();
     // Screens that stay mounted still hold the erased data and could save it again: reload to read everything afresh.
     window.location.reload();
@@ -424,18 +421,6 @@ export default function App() {
       {(activeTab === "results" || activeTab === "position") && <h2 className="sr-only">{screenName}</h2>}
       {pendingSeries && (
         <BulkAnalysisConfirm games={pendingSeries} depth={depth} onCancel={() => setPendingSeries(null)} onConfirm={() => { const games = pendingSeries; setPendingSeries(null); void analyzeSelectedGames(games); }} />
-      )}
-      {confirmingReset && (
-        <ConfirmDialog title={t("app.resetTitle")} confirmLabel={t("app.resetConfirm")} onConfirm={performReset} onCancel={() => setConfirmingReset(false)}>
-          <p>{t("app.resetIntro")}</p>
-          <ul>
-            <li>{t("app.resetLibrary", { count: library.length })}</li>
-            <li>{t("app.resetHistory")}</li>
-            <li>{t("app.resetProgress")}</li>
-            <li>{t("app.resetSaved")}</li>
-          </ul>
-          <p><strong>{t("app.resetWarning")}</strong>{t("app.resetWarningRest")}</p>
-        </ConfirmDialog>
       )}
       {undoDelete && (
         <UndoToast
@@ -492,7 +477,6 @@ export default function App() {
               onOpenSettings={() => { setHighlightPlayer(true); setSettingsOpen(true); }}
               onRemoveDuplicates={handleRemoveDuplicates}
               onDeleteGames={handleDeleteGames}
-              onResetAll={() => setConfirmingReset(true)}
               onAnalyzeSelected={(games) => (games.length > BULK_CONFIRM_FROM ? setPendingSeries(games) : void analyzeSelectedGames(games))}
               focusGame={focusGame}
               analysisBusy={busy || bulkAnalysis !== null}
@@ -538,6 +522,9 @@ export default function App() {
             depth={depth}
             onDepthChange={setDepth}
             busy={busy}
+            gameCount={library.length}
+            resetDisabled={busy || bulkAnalysis !== null}
+            onResetAll={() => void performReset()}
             settings={reviewSettings}
             onSettingsChange={setReviewSettings}
             onBoardSoundsToggle={(enabled) => {

@@ -13,7 +13,8 @@ describe("defaultPlayer", () => {
   it("mémorise un autre pseudo et l'utilise pour trouver la couleur", () => {
     setDefaultPlayer("  Magnus  ");
     expect(getDefaultPlayer()).toBe("Magnus");
-    expect(resolvePlayerColor("adversaire", "magnus_2", "")).toBe("b");
+    expect(resolvePlayerColor("adversaire", "magnus", "")).toBe("b");
+    expect(resolvePlayerColor("adversaire", "magnus_2", "")).toBeNull();
     expect(resolvePlayerColor("Joueur1", "adversaire", "")).toBeNull();
   });
 

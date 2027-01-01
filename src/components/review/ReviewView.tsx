@@ -38,6 +38,7 @@ import { resignedKingSquare } from "../../lib/gameSummary";
 import { downloadTextFile } from "../../lib/download";
 import { annotatedPgn } from "../../lib/pgnExport";
 import { getDefaultPlayer } from "../../lib/defaultPlayer";
+import { playerSide } from "../../lib/playerSide";
 import { clockAfterPlies, formatClock, inspectClocks } from "../../lib/clocks";
 import { checkSquareStyles, interactionSquareStyles, lastMoveFromFen, lastMoveSquareStyles, mergeSquareStyles } from "../../lib/lastMove";
 import { displayClassification, getPlayerName, getTacticalMotifs, whitePovScore } from "../../lib/reviewFormat";
@@ -168,9 +169,8 @@ export default function ReviewView({ result, pgn, index, onIndexChange: setIndex
   const lineCount = settings.bestLines;
   const whitePlayer = getPlayerName(result.game.headers, "White");
   const blackPlayer = getPlayerName(result.game.headers, "Black");
-  const trackedPlayer = getDefaultPlayer().toLocaleLowerCase();
   // Centred on the tracked player; failing identification, on White.
-  const playerColor: "w" | "b" = trackedPlayer && blackPlayer.toLocaleLowerCase().includes(trackedPlayer) && !whitePlayer.toLocaleLowerCase().includes(trackedPlayer) ? "b" : "w";
+  const playerColor = playerSide(whitePlayer, blackPlayer, getDefaultPlayer()) ?? "w";
   // The move that ends the game (mate, resignation, draw, stalemate) is always commented, animation included, whatever the setting.
   // “Coups de l'adversaire” setting unchecked: Galahad stays but only reacts (avatar alone, on the tracked player's side), no best-move arrows, no variations on its moves (red arrows kept).
   const endsGame = currentMove !== null && (currentMove.san.endsWith("#") || (currentMove === result.moves.at(-1) && (result.game.headers.Result ?? "*") !== "*"));
