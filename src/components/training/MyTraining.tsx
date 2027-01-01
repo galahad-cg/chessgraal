@@ -282,8 +282,9 @@ allowDragging: userTurn,
             </article>
           ))}
         </div>
-        <div className="calc-choices">
-          <button type="button" className="primary-button" onClick={() => { if (!families) return; setResults([]); setSummary(false); setPlay(newRound(families, 1, null, scope)); }}><RotateCcw size={16} aria-hidden="true" />{L("Relancer", "Start again")}</button>
+        <div className="calc-choices" ref={actionsRef}>
+          <button type="button" className="secondary-button" onClick={() => { if (!families) return; setResults([]); setSummary(false); setPlay(newRound(families, 1, null, scope)); }}><RotateCcw size={16} aria-hidden="true" />{L("Relancer", "Start again")}</button>
+          <button type="button" className="primary-button" title={L("Terminer et revenir à l’accueil (Entrée)", "Finish and go back to the home screen (Enter)")} aria-keyshortcuts="Enter" onClick={onExit}><ArrowRight size={16} aria-hidden="true" />{L("Terminer", "Finish")}</button>
         </div>
       </div>
     );
