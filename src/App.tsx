@@ -51,9 +51,9 @@ const PositionView = lazyPreloaded(() => import("./components/PositionView"));
 const ReviewView = lazyPreloaded(() => import("./components/review/ReviewView"));
 const preloadable = { training: TrainingCenter, settings: SettingsView, import: ImportView, position: PositionView, review: ReviewView };
 
-/** Tab with no address: Training once a game is analysed (there are mistakes to replay); before that Games, where the next step is (import, then analyse). */
-function defaultTab(games: LibraryGame[]): "library" | "training" {
-  return games.some((game) => hasValidAnalysis(game.id)) ? "training" : "library";
+/** Tab with no address: Games, the first entry of the navigation (import welcome while the library is empty). */
+function defaultTab(_games: LibraryGame[]): "library" | "training" {
+  return "library";
 }
 
 /** Screen to open on load according to the address: the Review of an analysed game, otherwise the default tab. */

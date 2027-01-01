@@ -27,7 +27,7 @@ export function clampReviewPly(ply: number, moveCount: number): number {
   return Math.min(Math.max(ply, 0), moveCount);
 }
 
-/** `null`: empty or unknown address (the application then starts on its default tab). */
+/** `null`: empty or unknown address (the application then starts on the list of games). */
 export function parseRoute(hash: string): Route | null {
   const [path, query = ""] = hash.replace(/^#\/?/, "").split("?");
   const [slug, id, ply] = path.split("/");
