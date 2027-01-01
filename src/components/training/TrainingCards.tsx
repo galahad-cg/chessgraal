@@ -207,7 +207,7 @@ const GROUP_MOVES: Record<OpeningGroup, readonly (readonly [piece: string, col: 
 };
 
 /** The centre of the board, close up: only the moves just played, large enough to be read on a small card. */
-export function CentrePicture({ group }: { group: OpeningGroup }) {
+function CentrePicture({ group }: { group: OpeningGroup }) {
   const pieces = usePieces();
   const moves = GROUP_MOVES[group];
   return <span className="play-card-centre"><span className="play-card-board" data-top-left="light">

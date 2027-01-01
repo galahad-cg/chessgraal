@@ -1,25 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { trapDrillItems } from "../lib/drill";
-import { openingGroup, type OpeningGroup } from "../lib/openingBook";
 import { plainText, searchMatches } from "../lib/plainText";
-import { TRAPS } from "../lib/traps";
-
-const none = { openings: [], traps: [] };
-const GROUPS: OpeningGroup[] = ["open", "semi-open", "closed", "semi-closed"];
-
-describe("traps by group of openings", () => {
-  it("puts every trap in one group, except the fool's mate", () => {
-    expect(TRAPS.filter((trap) => !openingGroup(trap.moves)).map(({ id }) => id)).toEqual(["fou"]);
-  });
-  it("draws a group's session from its own traps only", () => {
-    for (const group of GROUPS) {
-      const items = trapDrillItems(none, {}, group);
-      expect(items.length).toBeGreaterThan(1);
-      expect(items.every(({ trap }) => openingGroup(trap.moves) === group)).toBe(true);
-    }
-    expect(trapDrillItems(none, {})).toHaveLength(TRAPS.length);
-  });
-});
 
 describe("plainText", () => {
   it("ignores case, accents, curly apostrophes and the hyphen between words", () => {

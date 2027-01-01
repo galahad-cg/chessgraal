@@ -47,24 +47,19 @@ type Play = {
 };
 type Result = { name: string; color: "w" | "b"; errors: number };
 
-/** `mine`: the favourite openings and traps; `mine-openings`: the favourite openings only; `openings`: a mixed series of the main openings; `traps`: a mixed series of all the traps; a group: the main openings of that group, or its traps (`traps:`). */
-export type Scope = "mine" | "mine-openings" | "openings" | "traps" | OpeningGroup | `traps:${OpeningGroup}`;
+/** `mine`: the favourite openings and traps; `mine-openings`: the favourite openings only; `openings`: a mixed series of the main openings; `traps`: a mixed series of all the traps; a group: the main openings of that group. */
+export type Scope = "mine" | "mine-openings" | "openings" | "traps" | OpeningGroup;
 /** What a workshop starts as soon as it opens: a series, or the opening or trap of this id. */
 export type AutoStart = Scope | { id: string };
 
 /** The groups of openings, in the order of their cards. The word joiner (U+2060) keeps “semi-ouvertes” on one line. */
-export const OPENING_GROUPS: readonly { id: OpeningGroup; label: () => string; moves: () => string; idea: () => string }[] = [
-  { id: "open", label: () => L("Parties ouvertes", "Open Games"), moves: () => "1.e4 e5",
-    idea: () => L("Les deux pions roi avancent de deux cases : les pièces sortent vite et les rois sont visés tôt.", "Both king's pawns advance two squares: the pieces come out fast and the kings are targeted early.") },
-  { id: "semi-open", label: () => L("Parties semi-\u2060ouvertes", "Semi-\u2060Open Games"), moves: () => L("1.e4, autres réponses", "1.e4, other replies"),
-    idea: () => L("Les Noirs répondent à 1.e4 autrement que par 1...e5 : les deux camps n'ont pas la même structure de pions.", "Black answers 1.e4 with something other than 1...e5: the two sides get different pawn structures.") },
-  { id: "closed", label: () => L("Parties fermées", "Closed Games"), moves: () => "1.d4 d5",
-    idea: () => L("Les deux pions dame se font face : le centre s’ouvre plus tard et la lutte tourne autour de d5.", "The queen's pawns face each other: the centre opens later and the fight is about d5.") },
-  { id: "semi-closed", label: () => L("Parties semi-\u2060fermées", "Semi-\u2060Closed Games"), moves: () => L("1.d4, autres réponses", "1.d4, other replies"),
-    idea: () => L("Les Noirs répondent à 1.d4 autrement que par 1...d5, souvent par 1...Cf6, pour contester le centre plus tard.", "Black answers 1.d4 with something other than 1...d5, often 1...Nf6, to challenge the centre later.") },
+export const OPENING_GROUPS: readonly { id: OpeningGroup; label: () => string; moves: () => string }[] = [
+  { id: "open", label: () => L("Parties ouvertes", "Open Games"), moves: () => "1.e4 e5" },
+  { id: "semi-open", label: () => L("Parties semi-\u2060ouvertes", "Semi-\u2060Open Games"), moves: () => L("1.e4, autres réponses", "1.e4, other replies") },
+  { id: "closed", label: () => L("Parties fermées", "Closed Games"), moves: () => "1.d4 d5" },
+  { id: "semi-closed", label: () => L("Parties semi-\u2060fermées", "Semi-\u2060Closed Games"), moves: () => L("1.d4, autres réponses", "1.d4, other replies") },
 ];
-const ofTraps = (scope: Scope) => scope.startsWith("traps");
-const groupOf = (scope: Scope) => OPENING_GROUPS.find(({ id }) => id === scope.replace("traps:", ""));
+const groupOf = (scope: Scope) => OPENING_GROUPS.find(({ id }) => id === scope);
 
 /** The openings and traps a series draws from: the favourites, or the main openings on the side they belong to. */
 const scopedFavorites = (scope: Scope, families: readonly BookFamily[]): Favorites => {
@@ -77,7 +72,7 @@ const scopedFavorites = (scope: Scope, families: readonly BookFamily[]): Favorit
 function newRound(book: readonly BookFamily[], number: number, previousId: string | null, scope: Scope): Play | null {
   const group = groupOf(scope);
   const families = group ? familiesInGroup(book, group.id) : book;
-  const items = ofTraps(scope) ? trapDrillItems(loadFavorites(), loadTrapProgress(), group?.id) : drillItems(scopedFavorites(scope, families), families, loadOpeningStudy(), loadTrapProgress(), Date.now());
+  const items = scope === "traps" ? trapDrillItems(loadFavorites(), loadTrapProgress()) : drillItems(scopedFavorites(scope, families), families, loadOpeningStudy(), loadTrapProgress(), Date.now());
   if (!items.length) return null;
   const drawn = drawRound(items, previousId);
   return { items, round: scope !== "openings" && !group && loadOpeningVary() ? varyRound(drawn, families) : drawn, number, sans: [], errors: 0, hints: 0, shown: false, hint: 0, message: null, recorded: false };
@@ -226,7 +221,7 @@ export default function MyTraining({ stage = null, backLabel, onExit, onBack, sc
     }
     const message = isSprung(play.round, play.sans)
       ? L("Il y a mieux ici. Cherche ce qui fait mal à l’adversaire, ou demande un indice.", "There is better here. Look for what hurts your opponent, or ask for a hint.")
-      : scope === "openings" || ofTraps(scope) || group ? L("Ce coup sort de la théorie. Essaie encore, ou demande un indice.", "That move leaves the theory. Try again, or ask for a hint.")
+      : scope === "openings" || scope === "traps" || group ? L("Ce coup sort de la théorie. Essaie encore, ou demande un indice.", "That move leaves the theory. Try again, or ask for a hint.")
       : L("Ce coup n’est pas dans ton répertoire. Essaie encore, ou demande un indice.", "That move is not in your repertoire. Try again, or ask for a hint.");
     setPlay({ ...play, errors: play.errors + 1, message });
     return false;
@@ -335,7 +330,7 @@ allowDragging: userTurn,
       <DrillStage stage={stage} board={board} fen={shownFen} orientation={orientation} />
       {stripSlot && createPortal(<SessionStrip wording={L("Exercice ", "Exercise ")} now={play.number} total={DRILL_ROUNDS} />, stripSlot)}
       <SessionHeading
-        title={ofTraps(scope) ? L("Pièges", "Traps") : scope === "mine" ? L("Mes favoris", "My favourites") : L("Ouvertures", "Openings")}
+        title={scope === "traps" ? L("Pièges", "Traps") : scope === "mine" ? L("Mes favoris", "My favourites") : L("Ouvertures", "Openings")}
         subtitle={scope === "mine-openings" ? L("Mes favoris", "My favourites") : groupOf(scope)?.label()}
         action={<ExploreButton fen={shownFen} orientation={orientation} past={fens.slice(0, view)} />}
       />

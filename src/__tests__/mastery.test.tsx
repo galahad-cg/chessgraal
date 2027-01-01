@@ -1,7 +1,7 @@
 import { render } from "@testing-library/react";
 import MasteryHeading from "../components/training/MasteryHeading";
 import { keepMedal, masteryMedal, masterySteps, nextMedal } from "../lib/mastery";
-import { learnedOpenings, openingLearned, type OpeningStudy } from "../lib/openingBook";
+import { learnedOpenings } from "../lib/openingBook";
 
 beforeEach(() => localStorage.clear());
 
@@ -29,10 +29,4 @@ describe("mastery medals", () => {
 
 it("counts an opening once per side, after two clean runs in a row", () => {
   expect(learnedOpenings({ "w|Italian Game|*": entry(2), "w|Italian Game|Evans": entry(3), "b|Italian Game|*": entry(2), "w|Ruy Lopez|*": entry(1) })).toBe(2);
-});
-
-it("counts an opening as learned from either side or variation, never from another opening", () => {
-  const study: OpeningStudy = { "b|Italian Game|Evans": entry(2), "w|Ruy Lopez|*": entry(1) };
-  expect(openingLearned(study, "Italian Game")).toBe(true);
-  expect(openingLearned(study, "Ruy Lopez")).toBe(false);
 });

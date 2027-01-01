@@ -427,8 +427,6 @@ body.arrow-dragging [data-piece][style*="grabbing"] { opacity: 0 !important; }
 span.theme-picture { flex:none; align-self:stretch; display:grid; place-items:center; width:84px; min-height:84px; background:radial-gradient(90% 90% at 50% 30%, color-mix(in srgb, var(--c-acc) 38%, var(--c-surf3)), var(--c-surf3) 60%, var(--c-surf) 100%); }
 .theme-picture svg { width:58px; height:58px; overflow:visible; filter:drop-shadow(0 3px 3px rgb(0 0 0 / .35)); }
 .theme-picture .medal { width:64px; height:64px; }
-.theme-picture:has(> .play-card-centre) { position:relative; overflow:hidden; }
-.theme-picture .play-card-square svg { width:94%; height:94%; }
 .dx-weakness > header .theme-picture { align-self:center; width:52px; min-height:52px; border-radius:10px; }
 .dx-weakness > header .theme-picture svg { width:44px; height:44px; }
 /* Theme of the player's own mistakes, family of endgames: the same picture as a theme of the puzzles, over the whole height of its row. */
@@ -2506,8 +2504,15 @@ details.settings-column[open]::details-content { block-size: auto; }
   /* Training home (Review / Off-game tabs, no board): the column does not depend on the screen's height, it takes the full width (--col-max). */
   .review-layout.highlights-mode.training-home:not(:has(.trap-session, .calc-session)) .review-live-workspace { width: min(100%, var(--col-max)); }
   /* Full-width tab background and hairline (like the bottom navigation); only the active underline stays in the column. Height = that of the tab bar (45 px). */
-  .exercise-panel-workspace.training-home { position: relative; }
-  .exercise-panel-workspace.training-home::before { content: ""; position: absolute; top: 0; left: 0; right: 0; height: 45px; box-sizing: border-box; border-bottom: 1px solid var(--app-border); background: var(--app-surface); pointer-events: none; }
+  /* Both stay at the top while the page scrolls; the search of a list sticks right under them. */
+  .exercise-panel-workspace.training-home { --tabs-h: 45px; }
+  .exercise-panel-workspace.training-home::before { content: ""; display: block; position: sticky; z-index: 5; top: 0; height: var(--tabs-h); margin-bottom: calc(-1 * var(--tabs-h)); box-sizing: border-box; border-bottom: 1px solid var(--app-border); background: var(--app-surface); pointer-events: none; }
+  .training-home .training-inspector > .inspector-tabs { position: sticky; z-index: 6; top: 0; }
+  .training-home .theme-exercises > .opening-search { top: calc(var(--tabs-h) - 1px); } /* No gap: the rows would show through it. */
+  /* Held under the tabs, the field becomes a second full-width band: at the width of the cards, the rows showed on both sides. The text does not move. */
+  .training-home .theme-exercises > .opening-search[data-stuck]::before { content: ""; position: absolute; z-index: -1; inset: 0 calc(50% - 50vw); border-bottom: 1px solid var(--app-border); background: var(--app-surface); pointer-events: none; }
+  .training-home .theme-exercises > .opening-search[data-stuck] .search-field-input:not(:focus) { border-color: transparent; background: none; }
+  .training-center:has(.training-home) { scroll-padding-top: 98px; } /* Tabs and search: nothing brought into view hides under them. */
   /* In a session (trap, puzzle) or once an item is chosen (is-focused) the tabs are replaced by the “‹ Back” header: no tab band, no hairline across Galahad nor behind the heading. */
   .exercise-panel-workspace.training-home:has(.trap-session, .calc-session, .training-inspector.is-focused)::before { display: none; }
   /* Common top of the board (Training, Review, Position): the board does not move from one tab to another. It is bounded by the Review, the most demanding:

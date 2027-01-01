@@ -3,7 +3,7 @@
  * follows an opening's theory, or makes the mistake that opens a trap, or parries it. Pure logic.
  */
 import { favoriteId, type Favorites, type OpeningFavorite } from "./favorites";
-import { VARY_CHANCE, buildTree, variedLines, nodeAt, openingGroup, replyChoices, studyStatus, treeFor, variedTree, type BookFamily, type BookLine, type BookNode, type OpeningGroup, type OpeningStudy } from "./openingBook";
+import { VARY_CHANCE, buildTree, variedLines, nodeAt, replyChoices, studyStatus, treeFor, variedTree, type BookFamily, type BookLine, type BookNode, type OpeningStudy } from "./openingBook";
 import { TRAPS, paradeLine, variantLine, type Trap, type TrapParade, type TrapProgress } from "./traps";
 
 export const DRILL_ROUNDS = 5;
@@ -124,9 +124,9 @@ const trapItem = (trap: Trap, progress: TrapProgress, boost = 1): TrapItem => {
 /** Weight of a hearted trap in the mixed series of traps, relative to the others. */
 const HEARTED_BOOST = 3;
 
-/** The mixed series of traps: every trap (or those of a group of openings), either side, the hearted ones and those not yet mastered coming up more often. */
-export function trapDrillItems(favorites: Favorites, progress: TrapProgress, group?: OpeningGroup): TrapItem[] {
-  return TRAPS.filter((trap) => !group || openingGroup(trap.moves) === group).map((trap) => trapItem(trap, progress, favorites.traps.includes(trap.id) ? HEARTED_BOOST : 1));
+/** The mixed series of traps: every trap, either side, the hearted ones and those not yet mastered coming up more often. */
+export function trapDrillItems(favorites: Favorites, progress: TrapProgress): TrapItem[] {
+  return TRAPS.map((trap) => trapItem(trap, progress, favorites.traps.includes(trap.id) ? HEARTED_BOOST : 1));
 }
 
 /** How many favourites are worth a review: an opening (either side) that is new or due, a trap not yet played flawlessly. Needs no opening book. */

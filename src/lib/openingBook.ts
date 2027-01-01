@@ -309,11 +309,6 @@ export function learnedOpenings(study: OpeningStudy): number {
   return new Set(Object.entries(study).filter(([, entry]) => entry.streak >= 2).map(([id]) => id.split("|").slice(0, 2).join("|"))).size;
 }
 
-/** Whether this opening counts among the learned ones, on either side. */
-export function openingLearned(study: OpeningStudy, family: string): boolean {
-  return Object.entries(study).some(([id, entry]) => entry.streak >= 2 && id.split("|")[1] === family);
-}
-
 /** Openings already worked on whose review is due, the most overdue first. */
 export function dueStudies(study: OpeningStudy, now: number): string[] {
   return Object.entries(study)
