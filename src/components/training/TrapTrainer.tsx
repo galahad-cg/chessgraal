@@ -400,7 +400,7 @@ export default function TrapTrainer({ stage = null, busy = false, autoStart = nu
         <MasteryHeading kind="traps" learned={learned} total={TRAPS.length} due={played - learned}
           label={L(`${learned} piège(s) appris sur ${TRAPS.length}`, `${learned} of ${TRAPS.length} traps learned`)} />
       </WorkshopHeading>
-      <SearchField className="opening-search" value={search} onChange={setSearch} label={L("Chercher un piège", "Search a trap")} placeholder={L("Chercher un piège…", "Search a trap…")} clearLabel={L("Effacer la recherche", "Clear the search")} />
+      <SearchField sticky className="opening-search" value={search} onChange={setSearch} label={L("Chercher un piège", "Search a trap")} placeholder={L("Chercher un piège…", "Search a trap…")} clearLabel={L("Effacer la recherche", "Clear the search")} />
       {!query && <FavoritesNote favorites={favorites} kind="traps" />}
       <div className="training-queue">
         {first.map(renderRow)}

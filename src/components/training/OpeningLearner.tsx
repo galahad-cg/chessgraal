@@ -565,7 +565,7 @@ allowDragging: userTurn,
           label={L(`${learned} ouverture(s) apprise(s)`, `${learned} opening(s) learned`)} />
       </WorkshopHeading>}
       {/* The search stays right under the counters: its place does not depend on how many favourites or reviews there are. */}
-      {!selected && <SearchField className="opening-search" value={search} onChange={setSearch} label={L("Chercher une ouverture", "Search an opening")} placeholder={L("Chercher une ouverture…", "Search an opening…")} clearLabel={L("Effacer la recherche", "Clear the search")} />}
+      {!selected && <SearchField sticky className="opening-search" value={search} onChange={setSearch} label={L("Chercher une ouverture", "Search an opening")} placeholder={L("Chercher une ouverture…", "Search an opening…")} clearLabel={L("Effacer la recherche", "Clear the search")} />}
       {/* The list’s setting comes right under the search. */}
       {!selected && !query && favorites.openings.length > 0 && <OpponentVary value={vary} onChange={chooseVary} />}
       {!selected && !query && <FavoritesNote favorites={favorites} kind="openings" />}
