@@ -40,7 +40,7 @@ export const fr = {
   "app.resetProgress": "ta progression (entraînement, problèmes, ateliers) et tes favoris",
   "app.resetSaved": "les positions enregistrées et les pseudos mémorisés",
   "app.resetWarning": "Sans sauvegarde, rien de tout cela ne pourra être récupéré",
-  "app.resetWarningRest": " (les parties, elles, peuvent être réimportées depuis leurs PGN). Les réglages sont conservés et tes comptes Chess.com et Lichess ne sont pas touchés.",
+  "app.resetWarningRest": " (les parties, elles, peuvent être réimportées depuis leurs PGN). Les réglages sont conservés.",
   "app.fileEmpty": "Le fichier sélectionné est vide.",
   "app.importing": "Import en cours…",
   "app.importAdded": "{count} partie(s) ajoutée(s) dans Parties.",
