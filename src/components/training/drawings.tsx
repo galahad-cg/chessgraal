@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { KNIGHT_EYE, KNIGHT_MARKS, PIECE_OUTLINES, PIECE_RELIEF } from "../../lib/boardPieces";
+import { BISHOP_SLIT, KNIGHT_EYE, KNIGHT_MARKS, PIECE_OUTLINES, PIECE_RELIEF } from "../../lib/boardPieces";
 import { CROWN_BACK, CROWN_FRONT } from "../../lib/crown";
 import type { WeaknessId } from "../../lib/diagnostic";
 import { WEAKNESS_META } from "../../lib/diagnosticWeaknesses";
@@ -19,6 +19,7 @@ function Piece({ kind, tone, x = 50, y, size }: { kind: "P" | "R" | "B" | "N" | 
     <path className={`is-${tone}`} d={PIECE_OUTLINES[kind]} style={{ strokeWidth: `calc(var(--draw-line) / ${size})` }} />
     <path className="is-shade" d={PIECE_RELIEF[kind].shade} /><path className="is-shine" d={PIECE_RELIEF[kind].shine} />
     {kind === "N" && <><path className="is-mark" d={KNIGHT_MARKS} /><path className="is-ink is-flat" d={KNIGHT_EYE} /></>}
+    {kind === "B" && <path className="is-mark is-slit" d={BISHOP_SLIT} />}
   </g>;
 }
 
