@@ -82,7 +82,10 @@ export function PlayCard({ title, details, picture, action, icon, state, playing
     </span>
   </div>;
   return <button type="button" className={`play-card${action ? " is-main" : ""}`} data-state={state} disabled={disabled} aria-busy={busy || undefined} onClick={onStart}>
-    <span className="play-card-art" aria-hidden="true"><span className="play-card-picture">{picture}</span></span>
+    <span className="play-card-art" aria-hidden="true">
+      <span className="play-card-picture">{picture}</span>
+      {!action && <span className="play-card-action is-round"><Play size={22} fill="currentColor" /></span>}
+    </span>
     <span className="play-card-text">
       <span className="play-card-title">{title}</span>{" "}
       <span className="play-card-details">{details}</span>{" "}
