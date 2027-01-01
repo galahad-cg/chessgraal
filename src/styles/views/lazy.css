@@ -1443,11 +1443,13 @@ span.theme-picture { flex:none; align-self:stretch; display:grid; place-items:ce
 /* With a mouse, every card answers the same way: its launch button, quiet at rest, switches on, and the picture comes barely closer inside its frame. The card itself never moves. */
 @media (hover: hover) {
   .play-card-action { background: color-mix(in srgb, var(--c-acc) 16%, transparent); color: var(--c-strong); box-shadow: inset 0 0 0 1.5px var(--c-acc-line); transition: background-color var(--dur-base), color var(--dur-base), box-shadow var(--dur-base), transform var(--dur-fast) var(--ease-out); }
-  /* On every card the picture steps back under a light veil, tinted like the card on the main one. The other cards carry no button at rest: it shows in the centre of the picture. */
+  /* On every card the picture steps back under a light veil; on the main one, which has no frame around it, it turns translucent. The other cards carry no button at rest: it shows in the centre of the picture. */
   .play-card-action.is-round { position: absolute; z-index: 3; inset: var(--aim-inset); display: grid; place-items: center; box-sizing: border-box; width: 44px; height: 44px; margin: auto; padding: 0; background: var(--c-acc); color: var(--c-on-acc); opacity: 0; transition: opacity var(--dur-base), transform var(--dur-base); }
   .play-card-action.is-round svg { margin-left: 3px; }
-  .play-card-art::after { --veil: var(--c-surf); content: ""; position: absolute; z-index: 2; inset: 0; background: color-mix(in srgb, var(--veil) 45%, transparent); opacity: 0; transition: opacity var(--dur-base); }
-  .play-card.is-main .play-card-art::after { --veil: color-mix(in srgb, var(--c-acc) 16%, var(--c-surf)); mask: linear-gradient(90deg, transparent, #000 6%); }
+  .play-card-art::after { content: ""; position: absolute; z-index: 2; inset: 0; background: color-mix(in srgb, var(--c-surf) 45%, transparent); opacity: 0; transition: opacity var(--dur-base); }
+  .play-card.is-main .play-card-art::after { content: none; }
+  .play-card.is-main .play-card-picture { transition: opacity var(--dur-base); }
+  .play-card.is-main:is(:hover, :focus-visible):not(:disabled, .is-done, :has(.play-card-second:hover)) .play-card-picture { opacity: .55; }
   .play-card:is(:hover, :focus-visible):not(:disabled, .is-done, .is-main) .play-card-action.is-round { opacity: 1; }
   .play-card:is(:hover, :focus-visible):not(:disabled, .is-done, :has(.play-card-second:hover)) .play-card-art::after { opacity: 1; }
   .play-card:is(:hover, :focus-visible):not(:disabled, .is-done, :has(.play-card-second:hover)) { border-color: var(--c-acc); }
