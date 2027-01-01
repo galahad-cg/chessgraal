@@ -33,6 +33,8 @@
 .library-title { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
 .library-summary { display: grid; flex: 1 0 100%; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0; order: 3; min-width: 0; }
+/* Before the phone block, which takes this margin back: there the button has a row of its own, aligned on the cards. */
+.library-stat + .library-analyze-all { margin-left: 24px; }
 .library-stat { display: grid; align-content: start; gap: 8px; min-width: 0; padding: 2px 24px 2px 0; }
 .library-stat + .library-stat { padding-left: 24px; border-left: 1px solid var(--c-line); }
 .library-stat-label { color: var(--c-mut); font-size: var(--fs-s); font-weight: 800; letter-spacing: .09em; text-transform: uppercase; }
@@ -369,7 +371,6 @@
 }
 
 .library-analyze-all { align-self: end; justify-content: center; white-space: nowrap; }
-.library-stat + .library-analyze-all { margin-left: 24px; }
 /* Nothing but the button to show: it shares the row of Fetch and Import instead of taking one of its own. */
 @media (min-width: 561px) {
   .library-summary:has(> .library-analyze-all:only-child) { display: flex; flex: 1 1 0; order: 0; min-width: max-content; }
