@@ -127,6 +127,7 @@ export default function MyTraining({ stage = null, backLabel, onExit, onBack, sc
   const fen = fens[fens.length - 1];
   const color = play?.round.item.color ?? "w";
   const finished = Boolean(play && roundOver(play.round, play.sans));
+  const lastRound = Boolean(play && play.number >= DRILL_ROUNDS);
   const userToMove = fen.split(" ")[1] === color;
   const userTurn = Boolean(play && !summary && !finished && userToMove);
 
@@ -186,7 +187,8 @@ export default function MyTraining({ stage = null, backLabel, onExit, onBack, sc
   useIdleStage(stage, summary);
 
   const leaveRef = useRef(onExit);
-  leaveRef.current = onExit;
+  // The last round is over: leaving goes through the summary, like the button under the board.
+  leaveRef.current = lastRound && finished && !summary ? () => setSummary(true) : onExit;
   const actionsRef = useRef<HTMLDivElement>(null);
   useActionShortcuts(actionsRef);
   useEffect(() => {
@@ -318,7 +320,6 @@ allowDragging: userTurn,
     coach = { text: L("Joue comme dans une vraie partie : je ne te dis pas ce que tu affrontes.", "Play as in a real game: I will not say what you are facing.") };
   }
 
-  const lastRound = play.number >= DRILL_ROUNDS;
   const next = () => {
     if (lastRound || !families) { setSummary(true); return; }
     setPlay(newRound(families, play.number + 1, play.round.item.id, scope));
