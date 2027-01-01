@@ -8,7 +8,6 @@
 .popup-menu-item { display: flex; flex: none; align-items: center; gap: 10px; box-sizing: border-box; width: 100%; min-height: var(--tap-m); padding: 8px 10px; border: 0; border-radius: var(--app-radius-md); background: transparent; color: inherit; font: inherit; font-size: var(--fs-sm); font-weight: 500; text-align: left; cursor: pointer; }
 .popup-menu-item svg, .popup-menu-item .switch { flex: none; }
 .popup-menu-item:hover:not(:disabled) { background: var(--c-acc-soft); }
-.popup-menu-item.is-danger { color: var(--c-danger-text); }
 .popup-menu-item:disabled, .popup-menu-item:has(:disabled) { opacity: .5; cursor: default; }
 
 @media (--phone) {

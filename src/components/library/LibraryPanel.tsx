@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Search, ChevronRight, ChevronDown, FileUp, MoreHorizontal, Play, SlidersHorizontal, CloudDownload, CopyMinus, Trash2, CircleCheck } from 'lucide-react';
+import { Search, ChevronRight, ChevronDown, FileUp, MoreHorizontal, Play, SlidersHorizontal, CloudDownload, CopyMinus, CircleCheck } from 'lucide-react';
 import SearchField from '../SearchField';
 import SelectField from '../SelectField';
 
@@ -51,7 +51,6 @@ type LibraryPanelProps = {
   onTrySample?: () => void;
   onOpenSettings?: () => void;
   onRemoveDuplicates?: () => void;
-  onResetAll?: () => void;
   /** Game to show (return from the analysis banner): the list reveals it, scrolls to it and highlights it. `at` renews the request. */
   focusGame?: { id: string; at: number } | null;
 };
@@ -80,7 +79,6 @@ export default function LibraryPanel({
   onTrySample,
   onOpenSettings,
   onRemoveDuplicates,
-  onResetAll,
   focusGame = null,
 }: LibraryPanelProps) {
   const { t, language } = useI18n();
@@ -377,16 +375,13 @@ export default function LibraryPanel({
               <FileUp size={16} aria-hidden="true" />{t("library.import")}
             </button>
           )}
-          {(onRemoveDuplicates || onResetAll || (onSync && sync.available)) && (
+          {(onRemoveDuplicates || (onSync && sync.available)) && (
             <PopupMenu className="library-menu" triggerClassName="library-menu-trigger menu-more" icon={<MoreHorizontal size={18} aria-hidden="true" />} label={t("library.manage")} title={t("library.manage")} role="menu">{(closeMenu) => <>
               {onSync && sync.available && (["chesscom", "lichess"] as const).map((site) => (
                 <button key={site} type="button" role="menuitem" className="popup-menu-item" disabled={syncing} title={sync.hintOf(site)} onClick={() => { closeMenu(); sync.run(site); }}><CloudDownload size={16} aria-hidden="true" />{t("library.syncFrom", { site: SITE_LABEL[site] })}</button>
               ))}
               {onRemoveDuplicates && (
                 <button type="button" role="menuitem" className="popup-menu-item" disabled={analysisBusy} onClick={() => { closeMenu(); onRemoveDuplicates(); }}><CopyMinus size={16} aria-hidden="true" />{t("library.removeDuplicates")}</button>
-              )}
-              {onResetAll && (
-                <button type="button" role="menuitem" className="popup-menu-item is-danger" disabled={analysisBusy} onClick={() => { closeMenu(); onResetAll(); }}><Trash2 size={16} aria-hidden="true" />{t("library.resetData")}</button>
               )}
             </>}</PopupMenu>
           )}

@@ -13,7 +13,7 @@ describe("LibraryPanel: analyse all", () => {
   it("analyses the games from the top of the list to the bottom", () => {
     const onAnalyzeSelected = vi.fn();
     render(<LibraryPanel games={games} onAnalyze={() => {}} onAnalyzeSelected={onAnalyzeSelected} analysisBusy={false} bulkProgress={null} bulkStatus=""
-      positionProgress={{ done: 0, total: 0, label: "" }} analysisError="" analyzingGameId="" onImport={() => {}} onOpenSettings={() => {}} onRemoveDuplicates={() => {}} onResetAll={() => {}} />);
+      positionProgress={{ done: 0, total: 0, label: "" }} analysisError="" analyzingGameId="" onImport={() => {}} onOpenSettings={() => {}} onRemoveDuplicates={() => {}} />);
     fireEvent.click(screen.getByRole("button", { name: /(Analyser les|Analyse) 3|3 (parties|games)/ }));
     expect(onAnalyzeSelected.mock.calls[0][0].map((game: LibraryGame) => game.id)).toEqual(["2026.03.20", "2026.02.11", "2026.01.05"]);
   });

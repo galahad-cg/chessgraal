@@ -6,7 +6,7 @@ import { recordAnalysisSpeed } from "../lib/analysisSpeed";
 
 const noop = () => {};
 const openGroups = (highlightPlayer = false) => {
-  const { container } = render(<SettingsView depth={16} onDepthChange={noop} busy={false} settings={loadReviewSettings()} onSettingsChange={noop} onBoardSoundsToggle={noop} boardSoundError="" onClose={noop} highlightPlayer={highlightPlayer} />);
+  const { container } = render(<SettingsView depth={16} onDepthChange={noop} busy={false} gameCount={0} resetDisabled={false} onResetAll={noop} settings={loadReviewSettings()} onSettingsChange={noop} onBoardSoundsToggle={noop} boardSoundError="" onClose={noop} highlightPlayer={highlightPlayer} />);
   return Array.from(container.querySelectorAll("details[open] > summary"), (summary) => summary.textContent?.trim());
 };
 
@@ -24,7 +24,7 @@ describe("Settings groups", () => {
 
   it("give the time of a game at the chosen depth, once measured on this device", () => {
     const depthHint = () => {
-      const { container, unmount } = render(<SettingsView depth={17} onDepthChange={noop} busy={false} settings={loadReviewSettings()} onSettingsChange={noop} onBoardSoundsToggle={noop} boardSoundError="" onClose={noop} />);
+      const { container, unmount } = render(<SettingsView depth={17} onDepthChange={noop} busy={false} gameCount={0} resetDisabled={false} onResetAll={noop} settings={loadReviewSettings()} onSettingsChange={noop} onBoardSoundsToggle={noop} boardSoundError="" onClose={noop} />);
       const text = Array.from(container.querySelectorAll("small"), (hint) => hint.textContent ?? "").find((hint) => hint.startsWith("Équilibré"));
       unmount();
       return text;
