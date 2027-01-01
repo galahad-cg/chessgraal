@@ -139,6 +139,14 @@ async function run(label, viewport) {
         if (Math.max(...middles) - Math.min(...middles) > 2) broken.push(`${name}: buttons on several lines`);
         else if (Math.max(...heights) - Math.min(...heights) > 1) broken.push(`${name}: button heights ${[...new Set(heights)].join(" / ")}`);
       }
+      // A row of actions fills its line, in equal shares (only an icon button keeps its own size).
+      for (const row of [...document.querySelectorAll(".calc-choices")].filter(shown)) {
+        const boxes = [...row.querySelectorAll(":scope > button")].filter(shown);
+        if (!boxes.length) continue;
+        const line = row.getBoundingClientRect(), end = Math.max(...boxes.map((x) => x.getBoundingClientRect().right));
+        const widths = boxes.filter((x) => x.innerText.trim()).map((x) => x.getBoundingClientRect().width);
+        if (line.right - end > 2 || Math.max(...widths) - Math.min(...widths) > 2) broken.push(`.calc-choices: the buttons do not share the whole line (${widths.map(Math.round).join(" / ")} of ${Math.round(line.width)})`);
+      }
       // Every icon-only button on screen, named by its icon and classes: one control, one size.
       const icons = [...document.querySelectorAll("button")].filter((x) => shown(x) && !x.innerText.trim() && x.querySelector("svg.lucide")).map((x) => {
         const icon = [...x.querySelector("svg.lucide").classList].filter((c) => c.startsWith("lucide-")).pop().slice(7);
@@ -313,6 +321,8 @@ async function run(label, viewport) {
   await tryClick(page.getByRole("button", { name: /Contre la montre/ }));
   await tryClick(page.getByRole("button", { name: "Remplacer" }));
   await measure("puzzle-timed");
+  await tryClick(page.getByRole("button", { name: "Abandonner" }));
+  await measure("puzzle-over");
   // Opening learner: same session frame as a trap, with a taller practice row.
   await page.reload();
   await page.waitForTimeout(1500);

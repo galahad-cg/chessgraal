@@ -67,6 +67,7 @@ The three boards (Review, Position, Exercise) must stay identical visually and f
 | Medal (plastic to diamond) | `Medal` (`training/`), same materials as `WeekCup` (`data-metal`); its symbol comes from `DRAWINGS` (`training/drawings`), shared with the day cards; a tactical theme's follows its Elo (`lib/themeRatings`), `MasteryHeading` on top of Traps, Openings and Endgames (`lib/mastery`) |
 | Round close cross | `CloseButton` (`components/`): Settings, exercise, session summary |
 | Window, menu or on-screen “Back” step | `useBackToClose` (`hooks/`): the phone's back closes it (or goes up that step) before leaving the screen |
+| Row of actions (under a board, on an end screen) | `calc-choices` (exercises: `exercise-actions`): the buttons fill the line, in equal shares, the main one on the right; one alone takes it whole. Only a small button of a list row keeps its text’s width; an icon button has a fixed size |
 | "Hint n/N" button (+ key I) | `HintButton` (`training/`) + `useActionShortcuts`: exercises, openings, traps |
 | Move strip | `MoveStripBar`; without `previous`/`next` when there is nothing to browse (memory training) |
 | Move table | `MoveTable` (number / White / Black, verdict badges, scrolls in its box): Review, and Position on a computer |

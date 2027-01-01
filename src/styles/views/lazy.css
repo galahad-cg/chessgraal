@@ -1113,7 +1113,7 @@ span.theme-picture { flex:none; align-self:stretch; display:grid; place-items:ce
 .exercise-inspector-body > .theme-exercises + .exercise-actions { margin-top: 8px; }
 .trap-session .calc-choices { display:flex; flex-wrap:wrap; gap:7px; }
 /* Same buttons as in an exercise (Hint…): they share the row's width and have the same height. */
-.trap-session .calc-choices > button { flex: 1 1 0; min-width: 0; min-height: 36px; padding: 6px 11px; font-size: var(--fs-s); }
+.trap-session .calc-choices > button { min-height: 36px; padding: 6px 11px; font-size: var(--fs-s); }
 .trap-session > .primary-button { justify-self:start; }
 .trap-session .trap-line-chips { flex-wrap:wrap; gap:6px; }
 /* A row cut by the screen edge (CutRow) fades out on that side and shows a chevron: a sliver of the next chip does not say there is more. */
@@ -1136,6 +1136,8 @@ span.theme-picture { flex:none; align-self:stretch; display:grid; place-items:ce
 }
 .calc-hint { margin:0; font-size: var(--fs-s); color:var(--c-mut); }
 .calc-choices { display:flex; flex-wrap:wrap; gap:6px; align-items:center; }
+/* A row of actions fills the line, in equal shares, in a session as on its summary; only an icon button keeps its own size. */
+.calc-choices > button:not(.favorite-button) { flex: 1 1 0; min-width: 0; }
 .training-progress-panel > .training-progress-card { margin:14px 0; padding:14px; }
 .training-progress-panel > .training-progress-card:first-child { margin-top:0; }
 .training-progress-panel .accuracy-trend > :first-child { margin-top:0; }

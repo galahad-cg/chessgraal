@@ -73,6 +73,7 @@ A new button, row or swapped set goes into `ANCHORS`, `LOOKS`, `ROWS` or `SLOTS`
 ## Buttons: what the user has asked for
 - **One control, one size, one place.** Passing from one tab or screen to another, a button that stays or takes another's place does not move by a pixel (menu, eraser, undo, ‹ ›, Explore).
 - **One action, one icon.** ↩ (back to the game, leave a line) is the curved `Undo2`, never the right-angled `CornerUpLeft`. Before adding an icon, grep how the same action is drawn elsewhere.
+- **Button width follows the role.** A row of actions (`.calc-choices`, `.exercise-actions`), end screens included, fills the line, in equal shares; an action alone on its line takes it whole; a small button inside a list row keeps the width of its text; an icon button has a fixed size. Main action on the right. The audit fails a `.calc-choices` that leaves a gap; it does not play a series to its end, so look at “Série terminée” by hand.
 - A control wanted on “every screen” (Explore, favourite star, play, review) is checked on every screen that could have it, not only the one in the capture.
 - Lists (workshops): icon-only Play and Review on every row, the whole row plays, one column of stars, 8 px between rows. Not measured: read the screenshots.
 
