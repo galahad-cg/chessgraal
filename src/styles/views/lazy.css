@@ -2506,8 +2506,12 @@ details.settings-column[open]::details-content { block-size: auto; }
   /* Training home (Review / Off-game tabs, no board): the column does not depend on the screen's height, it takes the full width (--col-max). */
   .review-layout.highlights-mode.training-home:not(:has(.trap-session, .calc-session)) .review-live-workspace { width: min(100%, var(--col-max)); }
   /* Full-width tab background and hairline (like the bottom navigation); only the active underline stays in the column. Height = that of the tab bar (45 px). */
-  .exercise-panel-workspace.training-home { position: relative; }
-  .exercise-panel-workspace.training-home::before { content: ""; position: absolute; top: 0; left: 0; right: 0; height: 45px; box-sizing: border-box; border-bottom: 1px solid var(--app-border); background: var(--app-surface); pointer-events: none; }
+  /* Both stay at the top while the page scrolls; the search of a list sticks right under them. */
+  .exercise-panel-workspace.training-home { --tabs-h: 45px; }
+  .exercise-panel-workspace.training-home::before { content: ""; display: block; position: sticky; z-index: 5; top: 0; height: var(--tabs-h); margin-bottom: calc(-1 * var(--tabs-h)); box-sizing: border-box; border-bottom: 1px solid var(--app-border); background: var(--app-surface); pointer-events: none; }
+  .training-home .training-inspector > .inspector-tabs { position: sticky; z-index: 6; top: 0; }
+  .training-home .theme-exercises > .opening-search { top: calc(var(--tabs-h) - 1px); } /* No gap: the rows would show through it. */
+  .training-center:has(.training-home) { scroll-padding-top: 98px; } /* Tabs and search: nothing brought into view hides under them. */
   /* In a session (trap, puzzle) or once an item is chosen (is-focused) the tabs are replaced by the “‹ Back” header: no tab band, no hairline across Galahad nor behind the heading. */
   .exercise-panel-workspace.training-home:has(.trap-session, .calc-session, .training-inspector.is-focused)::before { display: none; }
   /* Common top of the board (Training, Review, Position): the board does not move from one tab to another. It is bounded by the Review, the most demanding:

@@ -309,6 +309,8 @@ function TrainingCenter({ active = true, sessionRequest = null, onOpenGame, onBa
   useEffect(() => () => onBackChange?.(null), [onBackChange]);
   // Phone back button (APK and installed web app): same as the Back arrow.
   useBackToClose(() => (backLabel ? backGoRef.current() : trainerBack?.go()), active && Boolean(backActive));
+  /** A tab opens at its top: the page on a phone, the panel on a desktop. */
+  const openTab = (tab: InspectorTab) => { setInspectorTab(tab); for (const box of [centerRef.current, centerRef.current?.querySelector(".training-inspector-content")]) box?.scrollTo?.(0, 0); };
   // An exercise that opens starts again from the top: on phone, the scrolling of the previous list would hide Galahad, above the board.
   useEffect(() => { if (activeMove) centerRef.current?.scrollTo(0, 0); }, [activeMove]);
 
@@ -644,7 +646,7 @@ function TrainingCenter({ active = true, sessionRequest = null, onOpenGame, onBa
 
     return <aside className={`training-inspector${activeMove || trainerBack ? " is-focused" : ""}`}>
       {/* An exercise on screen takes the whole panel: no tab for it (it would appear and vanish with the session), the session strip below carries the count. */}
-      {!(activeMove && shownTab === "exercise") && <InspectorTabs label={t("training.tabsLabel")} value={shownTab} onChange={setInspectorTab} tabs={HOME_TABS.map((id) => ({ id, label: t(`training.tab.${id}`) }))} />}
+      {!(activeMove && shownTab === "exercise") && <InspectorTabs label={t("training.tabsLabel")} value={shownTab} onChange={openTab} tabs={HOME_TABS.map((id) => ({ id, label: t(`training.tab.${id}`) }))} />}
       {!activeMove && sessionActive && shownTab !== "puzzles" && shownTab !== "finales" && shownTab !== "traps" && (shownTab !== "openings" || sessionItems[0]?.classification === "repertoire") && <div className="training-toolbar">
         <button className="ghost-button" type="button" onClick={quitSession}><X size={16} aria-hidden="true" />{t("training.quit")}</button>
       </div>}
