@@ -166,7 +166,7 @@ export function FirstGamesCard({ waiting, latest, busy, onStart }: { waiting: nu
   const what = waiting === 0 ? L("Importe\u00a0une\u00a0partie", "Import a\u00a0game") : waiting === 1 ? L("Analyse ta partie", "Analyse your game")
     : latest ? L(`Analyse tes ${waiting} dernières parties`, `Analyse your last ${waiting} games`) : L(`Analyse tes ${waiting} parties`, `Analyse your ${waiting} games`);
   return <PlayCard title={t("training.mistakes")} picture={<PiecesPicture show={MISTAKE_PIECES} verdict="blunder" />} busy={busy} disabled={busy} onStart={onStart}
-    details={`${what}${L("\u00a0: tes erreurs deviendront des\u00a0exercices", ": your mistakes will\u00a0become exercises")}`}
+    details={`${what}${L(" pour\u00a0rejouer tes\u00a0erreurs", " to\u00a0replay your\u00a0mistakes")}`}
     icon={waiting ? <ScanSearch size={14} aria-hidden="true" /> : <Download size={14} aria-hidden="true" />}
     action={busy ? L("Analyse en cours…", "Analysing…") : waiting ? L("Analyser", "Analyse") : L("Importer", "Import")} />;
 }

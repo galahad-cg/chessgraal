@@ -18,7 +18,7 @@ export default function FlawStats({ stats, total, positions, onTrain }: { stats:
             </div>
             <div className="opening-score">
               <div className="training-bar"><i style={{ width: `${Math.round((stat.games / total) * 100)}%` }} /></div>
-              <strong>{Math.round((stat.games / total) * 100)}%</strong>
+              <strong>{t("fmt.percent", { value: Math.round((stat.games / total) * 100) })}</strong>
             </div>
             {index === 0 && <span className="opening-errors flaw-advice">{stat.advice}</span>}
             {index === 0 && onTrain && positions > 0 && (

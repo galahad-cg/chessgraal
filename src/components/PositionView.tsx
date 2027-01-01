@@ -9,7 +9,7 @@ import { ARROW_COLORS, checkSquareStyles, interactionSquareStyles, mergeSquareSt
 import { nextLineArrow } from "../lib/lineArrow";
 import { useLineEndMoves } from "../hooks/useLineEndMoves";
 import type { PromotionPiece } from "../lib/promotion";
-import { X, Eraser, Undo2, FlipHorizontal2, RotateCcw, Save, Trash2, Crown, MoreHorizontal, Copy, Check, ClipboardPaste } from "lucide-react";
+import { Eraser, Undo2, FlipHorizontal2, RotateCcw, Save, Trash2, Crown, MoreHorizontal, Copy, Check, ClipboardPaste } from "lucide-react";
 import { Chessboard, ChessboardProvider, SparePiece, type ChessboardOptions } from "react-chessboard";
 import CandidateExplorer from "./review/CandidateExplorer";
 import LineNavBar from "./review/LineNavBar";
@@ -21,6 +21,7 @@ import { MoveStripBar } from "./MoveStrip";
 import { usePositionOpening, useTheoryPlies } from "../lib/useOpeningMatch";
 import { displayClassification } from "../lib/reviewFormat";
 import { addPosition, loadPositions, removePosition, restorePosition, updatePosition, type SavedPosition } from "../lib/positionCatalog";
+import CloseButton from "./CloseButton";
 import UndoToast from "./UndoToast";
 import { useCandidateLines } from "../hooks/useCandidateLines";
 import { useMoveInput } from "../hooks/useMoveInput";
@@ -630,7 +631,7 @@ export default function PositionView({ depth, playBoardSound }: PositionViewProp
                   <p className="position-loaded">
                     <strong>{loaded.title || t("position.untitled")}</strong>
                     <small>{loaded.subtitle}{loaded.tag && ` · ${loaded.tag}`}{playing ? ` · ${t("position.inPlay")}` : loaded.fen !== fen && ` · ${t("position.modified")}`}</small>
-                    <button type="button" className="position-loaded-close" title={t("position.leaveTitle")} aria-label={t("position.leave")} onClick={() => { setLoadedId(null); startEditing(); setHistory([]); }}><X size={16} aria-hidden="true" /></button>
+                    <CloseButton className="position-loaded-close" label={t("position.leave")} title={t("position.leaveTitle")} onClick={() => { setLoadedId(null); startEditing(); setHistory([]); }} />
                   </p>
                 )}
                 {playing ? (

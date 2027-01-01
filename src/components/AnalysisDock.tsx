@@ -1,5 +1,7 @@
+import { tr } from "../i18n";
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
-import { ChevronUp, Minus, Square, X } from "lucide-react";
+import { ChevronUp, Minus, Square } from "lucide-react";
+import CloseButton from "./CloseButton";
 import type { LibraryGame } from "../lib/library";
 import { L } from "../lib/hints/core";
 import { useI18n } from "../hooks/useI18n";
@@ -61,7 +63,7 @@ export default function AnalysisDock({ running, finished, games, progress, depth
       const expand = L("Afficher l'analyse", "Show the analysis");
       return (
         <button type="button" className="undo-toast analysis-dock is-collapsed" onClick={() => setCollapsed(false)} aria-label={expand} title={expand}>
-          <span className="analysis-dock-pct">{progress.total > 0 ? `${pct} %` : L("Analyse", "Analysis")}</span>
+          <span className="analysis-dock-pct">{progress.total > 0 ? tr("fmt.percent", { value: pct }) : L("Analyse", "Analysis")}</span>
           <ChevronUp size={14} aria-hidden="true" />
           <span className="analysis-dock-bar" aria-hidden="true" style={fill} />
         </button>
@@ -70,8 +72,8 @@ export default function AnalysisDock({ running, finished, games, progress, depth
     return (
       <div className="undo-toast analysis-dock is-running" role="status" aria-live="polite">
         <span className={`analysis-dock-text${lead && timed ? " is-series" : ""}`}>{lead && <><span className="analysis-dock-lead">{lead}</span><span className="analysis-dock-sep"> · </span></>}<span className="analysis-dock-versus">{versus(running.gameId)}</span></span>
-        {progress.total > 0 && <strong className="analysis-dock-pct">{pct} %</strong>}
-        <button type="button" className="analysis-dock-close" onClick={() => setCollapsed(true)} aria-label={L("Réduire", "Minimise")} title={L("Réduire", "Minimise")}><Minus size={14} aria-hidden="true" /></button>
+        {progress.total > 0 && <strong className="analysis-dock-pct">{tr("fmt.percent", { value: pct })}</strong>}
+        <CloseButton label={L("Réduire", "Minimise")} onClick={() => setCollapsed(true)} icon={Minus} />
         <button type="button" className="analysis-dock-stop" onClick={onStop} aria-label={stop} title={stop}><Square size={12} fill="currentColor" aria-hidden="true" /></button>
         <span className="analysis-dock-bar" aria-hidden="true" style={{ transform: `scaleX(${progress.total > 0 ? progress.done / progress.total : 0})` }} />
       </div>
@@ -82,8 +84,8 @@ export default function AnalysisDock({ running, finished, games, progress, depth
   return (
     <div className="undo-toast analysis-dock" role="status" aria-live="polite" style={{ "--undo-duration": `${FINISHED_MS}ms` } as CSSProperties}>
       <span className="analysis-dock-text">{many ? L(`${finished.gameIds.length} parties analysées`, `${finished.gameIds.length} games analysed`) : `${L("Analyse terminée", "Analysis finished")} · ${versus(finished.gameIds[0])}`}</span>
-      <button type="button" className="undo-toast-action" onClick={onOpen}>{many ? L("Voir les parties", "Show games") : L("Ouvrir", "Open")}</button>
-      <button type="button" className="analysis-dock-close" onClick={onDismiss} aria-label={L("Fermer", "Close")}><X size={14} aria-hidden="true" /></button>
+      <button type="button" className="secondary-button" onClick={onOpen}>{many ? L("Voir les parties", "Show games") : L("Ouvrir", "Open")}</button>
+      <CloseButton label={L("Fermer", "Close")} onClick={onDismiss} />
       <span className="undo-toast-timer" aria-hidden="true" />
     </div>
   );

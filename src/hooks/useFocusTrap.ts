@@ -10,14 +10,21 @@ export function useFocusTrap(containerRef: RefObject<HTMLElement | null>, active
     if (!container) return;
     const previouslyFocused = document.activeElement as HTMLElement | null;
     const focusables = () => Array.from(container.querySelectorAll<HTMLElement>(FOCUSABLE));
-    if (!container.contains(document.activeElement)) (focusables()[0] ?? container).focus();
+    if (!container.contains(document.activeElement)) {
+      focusables()[0]?.focus();
+      // No button yet, or one still hidden: the dialog itself takes the focus.
+      if (!container.contains(document.activeElement)) container.focus();
+    }
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key !== "Tab") return;
       const items = focusables();
       if (!items.length) return;
       const first = items[0];
       const last = items[items.length - 1];
-      if (event.shiftKey && document.activeElement === first) {
+      if (document.activeElement === container) {
+        event.preventDefault();
+        (event.shiftKey ? last : first).focus();
+      } else if (event.shiftKey && document.activeElement === first) {
         event.preventDefault();
         last.focus();
       } else if (!event.shiftKey && document.activeElement === last) {

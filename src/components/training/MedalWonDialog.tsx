@@ -84,6 +84,8 @@ export default function MedalWonDialog({ awards, themes, record, onClose }: {
   return <WeekDialog
     className="medal-award"
     overScreen={record !== null}
+    reward
+    closeAfter={end}
     onClose={onClose}
     before={<div className="session-celebration">
       <Confetti after={end - .1} />

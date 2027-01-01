@@ -1,5 +1,4 @@
-import type { ReactNode } from "react";
-import { X } from "lucide-react";
+import { X, type LucideIcon } from "lucide-react";
 
 type Props = {
   /** Accessible label (and default tooltip). */
@@ -7,16 +6,15 @@ type Props = {
   onClick: () => void;
   title?: string;
   className?: string;
-  /** Visible text next to the cross (hidden on phone by the caller's stylesheet). */
-  children?: ReactNode;
+  /** Same round button for a neighbouring action (minimise a banner): another icon than the cross. */
+  icon?: LucideIcon;
 };
 
-/** Shared round “close / leave” button (settings, exercise…). */
-export default function CloseButton({ label, onClick, title, className = "", children }: Props) {
+/** Shared round “close / leave” button (settings, banners, saved positions…). `className` only places it. */
+export default function CloseButton({ label, onClick, title, className = "", icon: Icon = X }: Props) {
   return (
     <button type="button" className={`close-button ${className}`.trim()} title={title ?? label} aria-label={label} onClick={onClick}>
-      <X size={15} strokeWidth={2.5} aria-hidden="true" />
-      {children}
+      <Icon size={15} strokeWidth={2.5} aria-hidden="true" />
     </button>
   );
 }

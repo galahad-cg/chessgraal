@@ -57,7 +57,7 @@ export default function LibrarySummary({
         )}
         {/* No counter beside it: the “To analyse” and “Analysed” filters below already give both numbers. */}
         {pendingCount > 0 && onAnalyzeAll && (
-          <button type="button" className="library-import-button library-analyze-all" onClick={onAnalyzeAll} disabled={analysisBusy}>
+          <button type="button" className="primary-button library-analyze-all" onClick={onAnalyzeAll} disabled={analysisBusy}>
             <ScanSearch size={16} aria-hidden="true" />{pendingCount === 1 ? L('Analyser la partie', 'Analyse the game') : pendingCount > 999 ? L('Tout analyser', 'Analyse all') : L(`Analyser les ${pendingCount}`, `Analyse all ${pendingCount}`)}
           </button>
         )}

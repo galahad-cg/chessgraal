@@ -35,9 +35,9 @@ export default function LibraryBulkToolbar({
         {showSelection && selectedGames.length > 0 && (
           <>
             <strong className="library-bulk-count">{L(`${count} sélectionnée${selectedGames.length !== 1 ? 's' : ''}`, `${count} selected`)}</strong>
-            <button type="button" className="secondary" onClick={onClearSelection} disabled={analysisBusy}>{L('Effacer la sélection', 'Clear selection')}</button>
-            {onDelete && <button type="button" className="library-bulk-delete" onClick={onDelete} disabled={analysisBusy}><Trash2 size={13} aria-hidden="true" /> {L('Supprimer', 'Delete')}</button>}
-            <button type="button" className="library-bulk-run" onClick={onAnalyzeSelected} disabled={analysisBusy}>
+            <button type="button" className="tertiary-button library-bulk-clear" onClick={onClearSelection} disabled={analysisBusy}>{L('Effacer la sélection', 'Clear selection')}</button>
+            {onDelete && <button type="button" className="danger-button library-bulk-delete" onClick={onDelete} disabled={analysisBusy}><Trash2 size={13} aria-hidden="true" /> {L('Supprimer', 'Delete')}</button>}
+            <button type="button" className="primary-button" onClick={onAnalyzeSelected} disabled={analysisBusy}>
               <ScanSearch size={13} aria-hidden="true" /> {selectedGames.length === 1 ? L('Analyser la partie', 'Analyse the game') : L(`Analyser les ${count} parties`, `Analyse the ${count} games`)}
             </button>
           </>

@@ -37,8 +37,8 @@
 .danger-button:hover:not(:disabled) {
   background: linear-gradient(180deg, color-mix(in srgb, var(--c-danger-bg-hover) 90%, white), var(--c-danger-bg-hover));
 }
-:is(.primary-button, .secondary-button, .tertiary-button, .ghost-button, .danger-button, .library-open, .library-import-button) { transition: transform var(--dur-fast) var(--ease-out), background-color var(--dur-base) ease, border-color var(--dur-base) ease, box-shadow var(--dur-base) ease; }
-:is(.primary-button, .secondary-button, .tertiary-button, .ghost-button, .danger-button, .library-open, .library-import-button):active:not(:disabled) { transform: scale(.97); }
+:is(.primary-button, .secondary-button, .tertiary-button, .ghost-button, .danger-button, .library-open) { transition: transform var(--dur-fast) var(--ease-out), background-color var(--dur-base) ease, border-color var(--dur-base) ease, box-shadow var(--dur-base) ease; }
+:is(.primary-button, .secondary-button, .tertiary-button, .ghost-button, .danger-button, .library-open):active:not(:disabled) { transform: scale(.97); }
 /* Typography: tighter headings (Inter is designed for body text, its large sizes benefit from being tightened); fixed-width digits where they align. */
 :is(h1, h2, h3) { letter-spacing: -.015em; }
 :is(.live-move-cell, .opening-score, .opening-stats, .library-stat, .library-accuracy, .line-nav-counter, .motif-stats, .flaw-stats, .inspector-stat-pair) { font-variant-numeric: tabular-nums; }
@@ -65,8 +65,8 @@
 
 @media (prefers-reduced-motion: reduce) {
   .app-view > *, :is(.library-card, .opening-row) { animation: none; }
-  :is(.primary-button, .secondary-button, .tertiary-button, .ghost-button, .danger-button, .library-open, .library-import-button) { transition: none; }
-  :is(.primary-button, .secondary-button, .tertiary-button, .ghost-button, .danger-button, .library-open, .library-import-button):active:not(:disabled) { transform: none; }
+  :is(.primary-button, .secondary-button, .tertiary-button, .ghost-button, .danger-button, .library-open) { transition: none; }
+  :is(.primary-button, .secondary-button, .tertiary-button, .ghost-button, .danger-button, .library-open):active:not(:disabled) { transform: none; }
 }
 
 @keyframes session-gauge-fill { from { stroke-dashoffset: 213.63; } }
@@ -145,14 +145,18 @@
 }
 :is(.primary-button, .secondary-button, .tertiary-button, .ghost-button, .danger-button):focus-visible { outline: 2px solid var(--c-acc); outline-offset: 2px; }
 :is(.primary-button, .secondary-button, .tertiary-button, .ghost-button, .danger-button):disabled { opacity: .45; cursor: not-allowed; box-shadow: none; }
+/* Shared round “close / leave” button (CloseButton). */
+.close-button { flex: none; display: inline-flex; align-items: center; justify-content: center; width: var(--tap-xs); height: var(--tap-xs); padding: 0; border: 1px solid var(--app-border); border-radius: 50%; background: var(--app-surface-2); color: var(--app-text); cursor: pointer; }
+.close-button:hover:not(:disabled) { background: var(--app-surface-raised); }
+@media (pointer: coarse), (max-width: 900px) { .close-button { border-color: transparent; background: transparent; } }
 /* Touch screen: target of at least 44 px for buttons that have no more specific dense setting. */
 @media (pointer: coarse) {
   :is(.primary-button, .secondary-button, .tertiary-button, .ghost-button, .danger-button) { min-height: var(--tap-l); }
 }
 /* 44 px touch targets (WCAG 2.5.5) on a touch or narrow screen; desktop density does not change. */
 @media (pointer: coarse), (max-width: 900px) {
-  :is(.inspector-tabs button, .theme-group-body button, .library-open, .search-field-input, .library-filters-trigger, .select-field, .library-menu-trigger, .position-loaded-close, .close-button, .back-bar-button, .library-import-button, .library-month button, .position-icon-button, .move-note-add, .summary-export) { min-height: var(--tap-l); }
-  :is(.library-open.is-open, .library-import-button, .position-icon-button, .library-menu-trigger, .position-loaded-close, .close-button, .back-bar-button) { min-width: 44px; }
+  :is(.inspector-tabs button, .theme-group-body button, .library-open, .search-field-input, .library-filters-trigger, .select-field, .library-menu-trigger, .close-button, .back-bar-button, .library-month button, .position-icon-button, .move-note-add, .summary-export) { min-height: var(--tap-l); }
+  :is(.library-open.is-open, .position-icon-button, .library-menu-trigger, .close-button, .back-bar-button) { min-width: 44px; }
   .library-check { position: relative; }
   .library-check::before { content: ""; position: absolute; inset: calc((100% - var(--tap-l)) / 2); }
   /* “Select all” sits at the top of the scrolling list, which clips what goes above it: its area reaches down instead. */
@@ -177,9 +181,6 @@
   font-optical-sizing: auto;
 }
 :is(.library-card b, .library-welcome-steps b) { font-family: var(--font-display); font-weight: 600; }
-/* A single amber action per screen: the next step. Games waiting for analysis: “Analyse all”; otherwise “Fetch” when an account is remembered, “Import” when none is. The others and the ⋯ menu stay neutral (.is-quiet). */
-.library-import-button.is-quiet { border-color: var(--c-line2); background: var(--c-surf2); color: var(--c-text); box-shadow: none; }
-.library-import-button.is-quiet:hover:not(:disabled) { border-color: var(--c-acc-line); background: var(--c-surf3); }
 /* Review: accuracy and summary counters in serif, like the other key figures. */
 :is(.summary-accuracy-row td, .inspector-stat-pair strong) { font-family: var(--font-display); font-weight: 600; }
 /* Import and Settings: card and group titles in serif, text at 13 px minimum (except small screens, already handled above). */

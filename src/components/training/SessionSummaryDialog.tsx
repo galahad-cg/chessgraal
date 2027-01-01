@@ -27,7 +27,7 @@ export function sessionLine(record: SessionRecord, withRate: boolean): string {
 }
 
 /** End-of-session summary in an overlaid window: once closed, the page underneath is exactly the one from before. */
-export default function SessionSummaryDialog({ record, daily, cup, goalReached = false, closeX = true, onClose, children }: {
+export default function SessionSummaryDialog({ record, daily, cup, goalReached = false, closeX = true, medalsNext = false, onClose, children }: {
   record: SessionRecord;
   /** Cross at the top right; to be removed when the content already has its own “Fermer” button. */
   closeX?: boolean;
@@ -37,6 +37,8 @@ export default function SessionSummaryDialog({ record, daily, cup, goalReached =
   cup?: MedalId | null;
   /** The daily goal is reached: said above the cup it gives. */
   goalReached?: boolean;
+  /** Medals follow: their button is the only way on, no cross. */
+  medalsNext?: boolean;
   onClose: () => void;
   children?: ReactNode;
 }) {
@@ -49,10 +51,11 @@ export default function SessionSummaryDialog({ record, daily, cup, goalReached =
     return () => window.removeEventListener("keydown", onKey);
   }, [onClose]);
 
+  // A reward is shown once: a stray tap beside the window must not skip it.
   return (
-    <div className="confirm-backdrop session-summary-backdrop" onClick={onClose}>
+    <div className="confirm-backdrop session-summary-backdrop" onClick={cup || medalsNext ? undefined : onClose}>
       <div ref={dialog} className="confirm-dialog session-summary" role="dialog" aria-modal="true" aria-labelledby="session-summary-title" onClick={(event) => event.stopPropagation()}>
-        {closeX && <CloseButton className="session-summary-x" label={L("Fermer le bilan", "Close the summary")} onClick={onClose} />}
+        {closeX && !medalsNext && <CloseButton className="session-summary-x" label={L("Fermer le bilan", "Close the summary")} onClick={onClose} />}
         {daily ? <>
           <div className="session-celebration"><CalendarDays className="session-daily-icon" size={44} aria-hidden="true" /></div>
           <span className="review-eyebrow">{L("PROBLÈME DU JOUR", "DAILY PUZZLE")}</span>

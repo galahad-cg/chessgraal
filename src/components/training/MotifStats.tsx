@@ -21,7 +21,7 @@ function MotifList({ title, entries, faults, trainable, onTrain }: { title: stri
             </div>
             <div className="opening-score">
               <div className="training-bar"><i style={{ width: `${pct}%` }} /></div>
-              <strong>{pct}%</strong>
+              <strong>{t("fmt.percent", { value: pct })}</strong>
             </div>
             {index === 0 && train && <button type="button" className="secondary-button flaw-train" title={t("motif.trainTitle")} onClick={() => train(entry.id)}><Dumbbell size={16} aria-hidden="true" />{t("motif.train")}</button>}
           </article>

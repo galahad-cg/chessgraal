@@ -7,7 +7,7 @@ export default function LibrarySyncButton({ sync, syncing, quiet }: { sync: Sync
   const { t } = useI18n();
   if (!sync.available) return null;
   return (
-    <button type="button" className={`library-import-button library-sync-button${quiet ? " is-quiet" : ""}`} title={sync.hintOf("all")} aria-label={t("library.sync")} disabled={syncing}
+    <button type="button" className={`${quiet ? "secondary" : "primary"}-button library-sync-button`} title={sync.hintOf("all")} aria-label={t("library.sync")} disabled={syncing}
       onClick={() => sync.run("all")}>
       <CloudDownload size={16} aria-hidden="true" className={syncing ? "is-pulsing" : undefined} />{t("library.sync")}
     </button>

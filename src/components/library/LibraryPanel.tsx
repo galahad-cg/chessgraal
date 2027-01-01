@@ -373,7 +373,7 @@ export default function LibraryPanel({
           {/* One accent at most: none while games wait for analysis, else “Fetch” with a remembered account, else “Import”. */}
           {onSync && <LibrarySyncButton sync={sync} syncing={syncing} quiet={games.length > analyzedCount || !sync.linked} />}
           {onImport && (
-            <button type="button" className={`library-import-button${games.length > analyzedCount || (onSync && sync.linked) ? ' is-quiet' : ''}`} onClick={onImport}>
+            <button type="button" className={`${games.length > analyzedCount || (onSync && sync.linked) ? 'secondary' : 'primary'}-button`} onClick={onImport}>
               <FileUp size={16} aria-hidden="true" />{t("library.import")}
             </button>
           )}

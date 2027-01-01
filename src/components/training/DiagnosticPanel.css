@@ -44,4 +44,4 @@
 .repertoire-fold > summary > small { color: var(--app-muted); font-size: var(--fs-s); font-variant-numeric: tabular-nums; }
 .repertoire-fold .theme-exercises > .training-card-heading:first-child h3 { display: none; }
 /* Under the figures of the Progress tab. */
-.training-progress-panel > .dx-panel { margin-top: 6px; }
+.training-progress-panel > * + .dx-panel { margin-top: 26px; }

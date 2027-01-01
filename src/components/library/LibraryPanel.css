@@ -56,9 +56,7 @@
 .library-form i.is-loss { background: var(--lib-loss); }
 
 .library-header-actions { display: flex; flex-shrink: 0; align-items: center; gap: 8px; margin-left: auto; }
-.library-import-button { display: inline-flex; align-items: center; gap: 7px; min-height: 38px; padding: 0 14px; border: 1px solid var(--c-acc-line); border-radius: var(--app-radius-md); background: var(--c-acc-soft); color: var(--c-acc-text); font: inherit; font-size: var(--fs-sm); font-weight: 700; cursor: pointer; }
-.library-import-button:hover { border-color: var(--c-acc); background: var(--c-acc-soft2); }
-.library-sync-button:disabled { opacity: .7; cursor: progress; }
+.library-sync-button:disabled { cursor: progress; }
 .library-sync-button .is-pulsing { animation: library-fetch 0.9s ease-in-out infinite; }
 @keyframes library-fetch { 0%, 100% { transform: translateY(-2px); } 50% { transform: translateY(2px); } }
 @media (prefers-reduced-motion: reduce) { .library-sync-button .is-pulsing { animation: none; } }
@@ -82,7 +80,7 @@
 .library-filters-trigger svg { color: var(--c-mut); }
 /* A setting differs from the default: the button says so by its border and its number, not by colour alone. */
 .library-filters-trigger.is-active { border-color: var(--c-acc-line); background: var(--c-acc-soft); }
-.library-filters-count { display: grid; place-items: center; min-width: 18px; height: 18px; padding: 0 5px; border-radius: 9px; background: var(--c-acc); color: var(--c-on-acc, #1a1208); font-size: var(--fs-xs, 12px); font-weight: 800; line-height: 1; }
+.library-filters-count { display: grid; place-items: center; min-width: 18px; height: 18px; padding: 0 5px; border-radius: var(--radius-pill); background: var(--c-acc); color: var(--c-on-acc, #1a1208); font-size: var(--fs-xs, 12px); font-weight: 800; line-height: 1; }
 .library-filters-panel { display: grid; gap: 12px; padding: 6px; min-width: 240px; }
 .library-filters-field { display: grid; gap: 4px; }
 .library-filters-field > span { color: var(--c-text2); font-size: var(--fs-s); font-weight: 700; }
@@ -101,14 +99,10 @@
 .library-bulk-toolbar { font-variant-numeric: tabular-nums; }
 /* Fixed width: “1 sélectionnée” → “2 sélectionnées” must not push “Effacer la sélection” sideways. */
 .library-bulk-count { min-width: 15ch; color: var(--c-text); font-size: var(--fs-sm); }
-.library-bulk-toolbar button { display: inline-flex; align-items: center; gap: 6px; min-height: 30px; padding: 0 12px; border: 1px solid var(--c-acc-line); border-radius: var(--app-radius-md); background: var(--c-acc); color: var(--c-on-acc); font: inherit; font-size: var(--fs-s); font-weight: 700; cursor: pointer; }
-.library-bulk-toolbar button svg { flex-shrink: 0; }
-.library-bulk-toolbar button.secondary { background: transparent; color: var(--c-text2); }
+@media (pointer: fine) { .library-bulk-toolbar button { min-height: var(--tap-xs); } }
 .library-bulk-toolbar button.library-bulk-delete { margin-left: auto; }
-/* Over the frosted bar the plain danger line vanishes (dark green on Broceliande): a filled button with a border drawn from the text colour holds in every theme. */
-.library-bulk-toolbar button.library-bulk-delete { border-color: color-mix(in srgb, var(--c-danger-text) 55%, transparent); background: var(--c-danger-bg); color: var(--c-danger-text); }
-.library-bulk-toolbar button.library-bulk-delete:hover:not(:disabled) { background: var(--c-danger-bg-hover); border-color: var(--c-danger-text); }
-.library-bulk-toolbar button:disabled { opacity: .5; cursor: not-allowed; }
+/* Over the frosted bar the plain danger line vanishes (dark green on Broceliande): a border drawn from the text colour holds in every theme. */
+.library-bulk-toolbar .library-bulk-delete { border-color: color-mix(in srgb, var(--c-danger-text) 55%, transparent); }
 .library-bulk-status,
 .library-bulk-error { display: flex; flex: 1 1 260px; flex-wrap: wrap; align-items: center; gap: 4px 8px; min-width: 0; color: var(--c-text2); }
 .library-bulk-error { color: var(--lib-loss); }
@@ -257,7 +251,7 @@
   .library-header { gap: 8px; padding: 10px 0; }
   /* A single row of three controls of the same height: Fetch and Import share the width, ⋯ is a square. */
   .library-header-actions { display: flex; gap: 8px; width: 100%; margin-left: 0; }
-  .library-header-actions > .library-import-button { flex: 1 1 0; min-width: 0; height: 44px; justify-content: center; }
+  .library-header-actions > button { flex: 1 1 0; min-width: 0; height: 44px; justify-content: center; }
   .library-menu { flex: 0 0 44px; }
   .library-menu-trigger { width: 44px; height: 44px; }
   .library-summary { grid-template-columns: 1fr 1fr; gap: 8px; }
@@ -268,7 +262,7 @@
   /* The dots say “the last games” by themselves (their label for screen readers keeps the count): the card gives its height back. */
   .library-stat-sub { display: none; }
   .library-summary > .library-stat:only-child { grid-column: 1 / -1; }
-  .library-summary > .library-analyze-all.library-import-button { grid-column: 1 / -1; justify-self: stretch; margin: 0; min-height: 44px; }
+  .library-summary > .library-analyze-all { grid-column: 1 / -1; justify-self: stretch; margin: 0; min-height: 44px; }
   .library-toolbar { gap: 6px; padding-bottom: 8px; }
   .library-segmented { width: 100%; }
   /* The number goes under the label: 4 tabs with 3 digits fit without overflowing. */
@@ -279,13 +273,12 @@
   /* On phone the bar is tall: it sits above the navigation so as not to hide the games to tick. */
   .library-bulk-anchor { position: fixed; left: 12px; right: 12px; bottom: calc(72px + env(safe-area-inset-bottom)); }
   /* Two columns: the count and “Effacer” at the top, then “Supprimer” and “Analyser” at equal width. */
-  .library-bulk-toolbar { display: grid; grid-template-columns: 1fr 1fr; align-items: center; gap: 10px; width: 100%; padding: 12px; background: linear-gradient(var(--c-acc-soft2), var(--c-acc-soft2)), var(--c-bg); }
-  .library-bulk-toolbar button { justify-content: center; min-height: 42px; font-size: var(--fs-sm); }
-  .library-bulk-toolbar button.secondary { grid-column: 2; grid-row: 1; justify-self: end; min-height: var(--tap-xs); padding: 0 4px; border-color: transparent; font-size: var(--fs-s); text-decoration: underline; }
+  .library-bulk-toolbar { display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 10px; width: 100%; padding: 12px; background: linear-gradient(var(--c-acc-soft2), var(--c-acc-soft2)), var(--c-bg); }
+  .library-bulk-toolbar .library-bulk-clear { grid-column: 2; grid-row: 1; justify-self: end; }
   .library-bulk-count { grid-column: 1; grid-row: 1; min-width: 0; }
   .library-bulk-toolbar button.library-bulk-delete { margin-left: 0; }
   .library-bulk-status, .library-bulk-error { grid-column: 1 / -1; }
-  .library-list.has-selection { padding-bottom: 120px; }
+  .library-list.has-selection { padding-bottom: 140px; }
 
   .library-list { flex: none; margin: 0; padding: 0 0 16px; overflow: visible; }
   .library-columns { height: 30px; }
@@ -375,24 +368,17 @@
   .library-card { transition: none; }
 }
 
-/* “Importer” button: light accent gradient (same modernisation attempt) */
-.library-import-button {
-  background: linear-gradient(180deg, color-mix(in srgb, var(--c-acc-soft) 88%, white), var(--c-acc-soft));
-  box-shadow: 0 1px 0 color-mix(in srgb, white 7%, transparent) inset;
-}
 .library-analyze-all { align-self: end; justify-content: center; white-space: nowrap; }
 .library-stat + .library-analyze-all { margin-left: 24px; }
 /* Nothing but the button to show: it shares the row of Fetch and Import instead of taking one of its own. */
 @media (min-width: 561px) {
   .library-summary:has(> .library-analyze-all:only-child) { display: flex; flex: 1 1 0; order: 0; min-width: max-content; }
 }
-.library-analyze-all:disabled { opacity: .55; cursor: default; }
-.library-import-button:hover:not(:disabled) { background: linear-gradient(180deg, color-mix(in srgb, var(--c-acc-soft2) 88%, white), var(--c-acc-soft2)); }
 .library-card { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
 /* Tablet: Fetch and Import no longer stretch over the full width (340 px each), they keep a button width and sit on the right as on desktop. */
 @media (min-width: 561px) and (max-width: 900px) {
   .library-header-actions { justify-content: flex-end; }
-  .library-header-actions > .library-import-button { flex: 0 1 220px; }
+  .library-header-actions > button { flex: 0 1 220px; }
 }
 /* A phone held flat (or a very low window): the header and the filters would leave the list a strip of a few lines. The whole page scrolls, as on an upright phone, and gives the games the full height. */
 @media (--short-landscape) {

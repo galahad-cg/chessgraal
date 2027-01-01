@@ -20,6 +20,14 @@ describe("bilan de fin de séance en fenêtre", () => {
     expect(onClose).toHaveBeenCalledTimes(3);
   });
 
+  it("leaves only the medals' button when medals follow", () => {
+    const onClose = vi.fn();
+    render(<SessionSummaryDialog record={record} medalsNext onClose={onClose}><button type="button">Voir ma médaille</button></SessionSummaryDialog>);
+    fireEvent.click(screen.getByRole("dialog").parentElement as HTMLElement);
+    expect(onClose).not.toHaveBeenCalled();
+    expect(screen.getAllByRole("button")).toHaveLength(1);
+  });
+
   it("problème du jour : le résultat du problème, sans jauge ni bilan de séance", () => {
     const { rerender } = render(<SessionSummaryDialog record={record} daily={{ solved: true }} onClose={() => {}} />);
     expect(screen.getByRole("dialog", { name: "Réussi !" })).toBeTruthy();

@@ -610,7 +610,7 @@ function TrainingCenter({ active = true, sessionRequest = null, onOpenGame, onBa
       tabContent = exerciseContent;
     } else if (shownTab === "progress") {
       // Before the end of the calculation, the positions already done are listed (sessions wait, the lists are incomplete).
-      const waiting = <p className="training-footnote" role="status">{L("Calcul des thèmes de tes erreurs…", "Working out the themes of your mistakes…")}{themesProgress > 0 ? ` ${themesProgress} %` : ""}</p>;
+      const waiting = <p className="training-footnote" role="status">{L("Calcul des thèmes de tes erreurs…", "Working out the themes of your mistakes…")}{themesProgress > 0 ? ` ${t("fmt.percent", { value: themesProgress })}` : ""}</p>;
       tabContent = <>
         {mobile && showsWeek && <StreakHeading week={week} dayPositions={dayPositions} />}
         {compactHome && !activeMove && <div className="training-home-compact">
@@ -857,7 +857,7 @@ function TrainingCenter({ active = true, sessionRequest = null, onOpenGame, onBa
     {recap && <WeekRecapDialog week={recap} onClose={() => setRecapSeen(markRecapSeen(recap))} />}
     {cupAlone && <CupWonDialog cup={cupAlone} week={week} goalReached={goalReached} closeLabel={newMedals.length > 0 ? seeMedals : undefined} onClose={() => setCupSeen(markCupSeen(week, cupAlone))} />}
     {showMedals && <MedalWonDialog awards={newMedals} themes={puzzleState.themes} record={sessionFinished ?? medalSession} onClose={closeMedals} />}
-    {sessionFinished && !activeMove && !showMedals && <SessionSummaryDialog record={sessionFinished} daily={dailyResult} cup={newCup} goalReached={goalReached} closeX={!dailyResult} onClose={closeSummary}>
+    {sessionFinished && !activeMove && !showMedals && <SessionSummaryDialog record={sessionFinished} daily={dailyResult} cup={newCup} goalReached={goalReached} closeX={!dailyResult} medalsNext={newMedals.length > 0} onClose={closeSummary}>
       {dailyResult ? <div className="training-home-actions"><button type="button" className="primary-button" onClick={closeSummary}>{newMedals.length > 0 ? seeMedals : <><X size={16} aria-hidden="true" />{L("Fermer", "Close")}</>}</button></div> : <>
         {newCup ? <p className="training-daily-line" role="status">{cupLine(week)}</p>
           : <p className="training-daily-line" role="status" data-reached={goalReached || undefined}>{goalReached && <DoneSeal />}{dailyGoalLine(dayPositions, streak)}</p>}
