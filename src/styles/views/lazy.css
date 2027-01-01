@@ -278,7 +278,10 @@ body.arrow-dragging [data-piece][style*="grabbing"] { opacity: 0 !important; }
 .player-prompt small { color:var(--c-mut); font-size: var(--fs-s); }
 .player-prompt-chips { display:flex; flex-wrap:wrap; justify-content:center; gap:6px; }
 .player-prompt-chips button { max-width:100%; overflow-wrap:anywhere; }
-.training-empty-note { margin:16px 0 0; color:color-mix(in srgb, var(--c-text) 75%, var(--c-mut)); font-size: var(--fs-m); line-height:1.5; text-align:center; }
+/* Phone: why the username is asked for, above the field (on a large screen the home board says it). */
+.player-prompt-intro { max-width:360px; margin:12px auto 8px; text-align:center; }
+.player-prompt-intro h2 { margin:0 0 6px; color:var(--c-text); font-size: var(--fs-xl); line-height:1.25; text-wrap:balance; }
+.player-prompt-intro p { margin:0; color:color-mix(in srgb, var(--c-text) 75%, var(--c-mut)); font-size: var(--fs-m); line-height:1.5; overflow-wrap:anywhere; text-wrap:pretty; }
 .training-queue { display:grid; gap:8px; margin-top:16px; }
 .training-queue-item { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:12px; background:var(--app-surface-2); border:1px solid var(--app-border); border-radius:var(--app-radius-md); }
 .training-queue-item strong,.training-queue-item span { display:block; }
@@ -2750,7 +2753,7 @@ button.step-button:not(#_):disabled { opacity: .35; cursor: not-allowed; }
 .exercise-panel-workspace [style*="--pick"]:hover { box-shadow: inset 0 0 0 4px var(--pick); background-color: color-mix(in srgb, var(--pick) 28%, transparent); }
 /* Move strip without arrows (memory training of openings and traps): it takes the full width, on computer as on phone. */
 .review-live-controls.move-strip-bar.no-steps, .exercise-panel-workspace .trap-session .move-strip-bar.no-steps { grid-template-columns: minmax(0, 1fr); }
-:is(.training-board-empty h2, .library-title, .live-inspector-heading h3, .training-card-heading h3, .settings-licenses-heading h2) {
+:is(.training-board-empty h2, .player-prompt-intro h2, .library-title, .live-inspector-heading h3, .training-card-heading h3, .settings-licenses-heading h2) {
   font-family: var(--font-display);
   font-weight: 600;
   letter-spacing: -.01em;

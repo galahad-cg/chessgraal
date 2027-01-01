@@ -614,7 +614,10 @@ function TrainingCenter({ active = true, sessionRequest = null, onOpenGame, onBa
       tabContent = <>
         {mobile && showsWeek && <StreakHeading week={week} dayPositions={dayPositions} />}
         {compactHome && !activeMove && <div className="training-home-compact">
-          {wrongPseudo && <p className="training-empty-note" role="status">{wrongPseudoExplanation()}</p>}
+          {needsPseudo && <div className="player-prompt-intro">
+            {!showsWeek && <h2>{pseudoTitle()}</h2>}
+            <p role={wrongPseudo ? "status" : undefined}>{pseudoReason()}</p>
+          </div>}
           {needsGames || needsPseudo ? firstStepActions() : homeActions()}
         </div>}
         <TrainingProgressPanel stats={stats} rate={rate} dueCount={due.length} dayPositions={dayPositions} week={week} weeks={weeks} streak={streak} accuracyTrend={accuracyTrend} onOpenGame={onOpenGame}>
@@ -671,7 +674,12 @@ function TrainingCenter({ active = true, sessionRequest = null, onOpenGame, onBa
   // Only a player who has not done any exercise yet is asked for the username in a plain message.
   const showsWeek = !needsPseudo || sessions.some((record) => record.completed > 0);
   const streakHub = !mobile && showsWeek;
-  const wrongPseudoExplanation = () => L(`“${followedPlayer}” n’apparaît dans aucune de tes parties analysées. Corrige ton pseudo : tes erreurs deviendront des exercices.`, `“${followedPlayer}” is in none of your analysed games. Correct your username: your mistakes will then become exercises.`);
+  const wrongPseudoExplanation = () => L(`“${followedPlayer}” n’apparaît dans aucune de tes parties analysées. Corrige ton pseudo\u00a0: tes erreurs deviendront des exercices.`, `“${followedPlayer}” is in none of your analysed games. Correct your username: your mistakes will then become exercises.`);
+  const pseudoTitle = () => wrongPseudo ? L("Pseudo introuvable", "Username not found") : L("Qui es-tu dans tes parties ?", "Who are you in your games?");
+  /** Why the username is asked for: shorter under the week, which already is the heading. */
+  const pseudoReason = () => wrongPseudo ? wrongPseudoExplanation()
+    : showsWeek ? L("Donne ton pseudo\u00a0: tes erreurs deviendront des exercices.", "Give your username: your mistakes will become exercises.")
+    : L("Ton pseudo permet d’attribuer les erreurs à ton camp\u00a0: elles deviennent alors des exercices.", "Your username lets us attribute the mistakes to your side: they then become exercises.");
   // Imported games waiting for an analysis: that is the step to offer, not another import. The latest ones, enough for a diagnosis.
   const toAnalyze = needsGames && onAnalyzeGames ? [...trainingData.games].sort((a, b) => b.date.localeCompare(a.date)).slice(0, FIRST_ANALYSIS_GAMES) : [];
   function savePseudo(name: string) { setDefaultPlayer(name); refresh(); }
@@ -838,11 +846,11 @@ function TrainingCenter({ active = true, sessionRequest = null, onOpenGame, onBa
                 : <section className="training-board-empty" data-idle="true">
                   {streakHub ? <>
                     <StreakHeading week={week} dayPositions={dayPositions} />
-                    {needsPseudo && <p>{wrongPseudo ? wrongPseudoExplanation() : L("Donne ton pseudo : tes erreurs deviendront des exercices.", "Give your username: your mistakes will become exercises.")}</p>}
+                    {needsPseudo && <p>{pseudoReason()}</p>}
                   </> : <>
                   <span className="review-eyebrow">{homeTab !== "exercise" && t(`training.tab.${homeTab}`).toUpperCase()}</span>
-                  <h2>{wrongPseudo ? L("Pseudo introuvable", "Username not found") : needsPseudo ? L("Qui es-tu dans tes parties ?", "Who are you in your games?") : fromGames ? L("Par quoi commencer ?", "Where to start?") : L("Choisis un exercice", "Choose an exercise")}</h2>
-                  <p>{wrongPseudo ? wrongPseudoExplanation() : needsPseudo ? L("Ton pseudo permet d’attribuer les erreurs à ton camp : elles deviennent alors des exercices.", "Your username lets us attribute the mistakes to your side: they then become exercises.") : fromGames ? (pausedItems.length > 0 ? L("Reprends ta séance en pause ou choisis un autre entraînement.", "Resume your paused session or pick another workout.") : L("Lance une séance sur tes erreurs ou choisis un autre entraînement.", "Start a session on your mistakes or pick another workout.")) : L("Ces exercices ne dépendent pas de tes parties.", "These exercises do not depend on your games.")}</p>
+                  <h2>{needsPseudo ? pseudoTitle() : fromGames ? L("Par quoi commencer ?", "Where to start?") : L("Choisis un exercice", "Choose an exercise")}</h2>
+                  <p>{needsPseudo ? pseudoReason() : fromGames ? (pausedItems.length > 0 ? L("Reprends ta séance en pause ou choisis un autre entraînement.", "Resume your paused session or pick another workout.") : L("Lance une séance sur tes erreurs ou choisis un autre entraînement.", "Start a session on your mistakes or pick another workout.")) : L("Ces exercices ne dépendent pas de tes parties.", "These exercises do not depend on your games.")}</p>
                   {!fromGames && <p className="training-daily-line" role="status">{dailyGoalLine(dayPositions, streak)}</p>}
                   </>}
                   {isAtelier(homeTab) ? workshopActions(homeTab) : needsPseudo || needsGames ? firstStepActions() : homeActions()}
