@@ -201,7 +201,7 @@ async function run(label, viewport) {
       const cardName = (x) => `card “${x.querySelector(".play-card-title").innerText}”`;
       for (const x of cards) {
         const b = x.getBoundingClientRect(), art = x.querySelector(".play-card-art").getBoundingClientRect();
-        for (const part of x.querySelectorAll(".play-card-title, .play-card-details, .play-card-actions, .play-card-action:not(.is-round)")) {
+        for (const part of x.querySelectorAll(".play-card-title, .play-card-details, .play-card-actions, .play-card-action")) {
           const p = part.getBoundingClientRect();
           if (part.scrollWidth > part.clientWidth + 1 && getComputedStyle(part).display !== "inline-flex" || p.right > b.right + 1 || p.bottom > b.bottom - 4 || p.top < b.top + 4) covered.push(`${cardName(x)}: .${part.classList[0]} is cut or touches the edge`);
           if (p.left < art.right - 1 && p.right > art.left + 1 && p.top < art.bottom - 1 && p.bottom > art.top + 1) covered.push(`${cardName(x)}: .${part.classList[0]} runs over the picture`);
