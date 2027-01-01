@@ -342,8 +342,6 @@
   .library-record small { margin-left: -2px; }
   .library-list.has-selection .library-card { --sel: 28px; padding-left: 4px; }
   .library-opponent { margin-left: 10px; }
-  .library-analyze-all svg { display: none; }
-  .library-analyze-all { padding: 0 8px; }
   .library-elo,
   .library-accuracy svg { display: none; }
   .library-open.is-open { margin-left: 0; }
