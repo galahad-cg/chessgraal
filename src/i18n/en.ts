@@ -37,7 +37,7 @@ export const en: Record<MessageKey, string> = {
   "app.resetLibrary": "the imported games ({count})",
   "app.resetHistory": "the history, analyses and notes",
   "app.resetProgress": "your progress (training, puzzles, workshops) and favourites",
-  "app.resetSaved": "the saved positions and the linked Chess.com and Lichess accounts",
+  "app.resetSaved": "the saved positions, your username and the linked Chess.com and Lichess accounts",
   "app.resetWarning": "Without a backup, none of this can be recovered",
   "app.resetWarningRest": " (the games themselves can be re-imported from their PGN files). Your settings are kept.",
   "app.fileEmpty": "The selected file is empty.",

@@ -38,7 +38,7 @@ export const fr = {
   "app.resetLibrary": "les parties importées ({count})",
   "app.resetHistory": "l’historique, les analyses et les notes",
   "app.resetProgress": "ta progression (entraînement, problèmes, ateliers) et tes favoris",
-  "app.resetSaved": "les positions enregistrées et les comptes Chess.com et Lichess liés",
+  "app.resetSaved": "les positions enregistrées, ton pseudo et les comptes Chess.com et Lichess liés",
   "app.resetWarning": "Sans sauvegarde, rien de tout cela ne pourra être récupéré",
   "app.resetWarningRest": " (les parties, elles, peuvent être réimportées depuis leurs PGN). Les réglages sont conservés.",
   "app.fileEmpty": "Le fichier sélectionné est vide.",
