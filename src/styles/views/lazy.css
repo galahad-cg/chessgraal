@@ -1372,7 +1372,7 @@ span.theme-picture { flex:none; align-self:stretch; display:grid; place-items:ce
 .play-card.is-main .play-card-text { flex: 1; min-width: 0; padding: 16px 0 16px 20px; }
 .play-card.is-main .play-card-title { font-size: 24px; }
 .play-card.is-main .play-card-details { text-wrap: balance; }
-.play-card.is-main .play-card-art { flex: 0 0 46%; align-self: stretch; aspect-ratio: auto; max-height: none; mask: linear-gradient(90deg, transparent, #000 22%); }
+.play-card.is-main .play-card-art { flex: 0 0 46%; align-self: stretch; aspect-ratio: auto; max-height: none; }
 .play-card.is-main .play-card-picture { background: none; }
 .play-card-action { display: inline-flex; align-items: center; gap: 6px; margin-top: 11px; padding: 7px 14px; border-radius: 999px; background: var(--c-acc); color: var(--c-on-acc); font-size: var(--fs-sm); font-weight: 700; }
 .play-card-action.is-round { display: none; }
@@ -1384,7 +1384,8 @@ span.theme-picture { flex:none; align-self:stretch; display:grid; place-items:ce
 .play-card-second { position: relative; z-index: 2; padding: 7px 14px; border-radius: 999px; background: none; color: var(--c-text2); font-size: var(--fs-sm); font-weight: 600; transition: background-color var(--dur-base), color var(--dur-base); }
 .play-card-second::after { content: ""; position: absolute; inset: -7px 0; }
 .play-card-actions > button:focus-visible { outline: 2px solid var(--c-acc); outline-offset: 2px; }
-/* Pieces standing on a board. */
+/* Pieces standing on a board, which alone melts into the card: the pieces stay whole. */
+.play-card-ground { position: absolute; inset: 0; mask: linear-gradient(90deg, transparent, #000 22%); }
 .play-card-floor { position: absolute; inset: auto -30% -14px; height: 120px; background: conic-gradient(var(--board-dark) 25%, var(--board-light) 0 50%, var(--board-dark) 0 75%, var(--board-light) 0) 50% 0 / 64px 64px; opacity: .8; transform: perspective(230px) rotateX(58deg); transform-origin: 50% 100%; mask: linear-gradient(transparent, #000 60%); }
 .play-card-piece { --size: 78px; position: absolute; bottom: 10px; left: 8%; width: var(--size); height: var(--size); filter: drop-shadow(0 7px 5px rgb(0 0 0 / .38)); }
 .play-card-piece svg { display: block; width: 100%; height: 100%; }
@@ -1413,8 +1414,7 @@ span.theme-picture { flex:none; align-self:stretch; display:grid; place-items:ce
 .play-card-object { position: absolute; inset: 11% 0; width: 100%; height: 78%; overflow: visible; filter: drop-shadow(0 7px 6px rgb(0 0 0 / .35)); }
 /* The medal held for the theme of the session, its wings and sparkles inside the card. */
 .play-card-object > .medal { display: block; width: 86%; height: 92%; margin: auto; translate: 0 8%; }
-/* On the main card, the drawing of the paused session: whole, off the edge of a narrow card, where the pieces fade out. */
-.play-card.is-main .play-card-art:has(.play-card-object) { mask: none; }
+/* On the main card, the drawing of the paused session: off the edge of a narrow card. */
 .play-card.is-main .play-card-object { left: 8px; width: calc(100% - 22px); }
 /* Exercise of the day done (the card takes the accent, its result carries the seal; nothing covers the drawing) or missed (faded picture). */
 .play-card[data-state="solved"] { border-color: var(--c-acc-line); background: var(--card-reached); }
@@ -1443,11 +1443,13 @@ span.theme-picture { flex:none; align-self:stretch; display:grid; place-items:ce
 /* With a mouse, every card answers the same way: its launch button, quiet at rest, switches on, and the picture comes barely closer inside its frame. The card itself never moves. */
 @media (hover: hover) {
   .play-card-action { background: color-mix(in srgb, var(--c-acc) 16%, transparent); color: var(--c-strong); box-shadow: inset 0 0 0 1.5px var(--c-acc-line); transition: background-color var(--dur-base), color var(--dur-base), box-shadow var(--dur-base), transform var(--dur-fast) var(--ease-out); }
-  /* On every card the picture steps back under a light veil, tinted like the card on the main one. The other cards carry no button at rest: it shows in the centre of the picture. */
+  /* On every card the picture steps back under a light veil; on the main one, which has no frame around it, it turns translucent. The other cards carry no button at rest: it shows in the centre of the picture. */
   .play-card-action.is-round { position: absolute; z-index: 3; inset: var(--aim-inset); display: grid; place-items: center; box-sizing: border-box; width: 44px; height: 44px; margin: auto; padding: 0; background: var(--c-acc); color: var(--c-on-acc); opacity: 0; transition: opacity var(--dur-base), transform var(--dur-base); }
   .play-card-action.is-round svg { margin-left: 3px; }
-  .play-card-art::after { --veil: var(--c-surf); content: ""; position: absolute; z-index: 2; inset: 0; background: color-mix(in srgb, var(--veil) 45%, transparent); opacity: 0; transition: opacity var(--dur-base); }
-  .play-card.is-main .play-card-art::after { --veil: color-mix(in srgb, var(--c-acc) 16%, var(--c-surf)); }
+  .play-card-art::after { content: ""; position: absolute; z-index: 2; inset: 0; background: color-mix(in srgb, var(--c-surf) 45%, transparent); opacity: 0; transition: opacity var(--dur-base); }
+  .play-card.is-main .play-card-art::after { content: none; }
+  .play-card.is-main .play-card-picture { transition: opacity var(--dur-base); }
+  .play-card.is-main:is(:hover, :focus-visible):not(:disabled, .is-done, :has(.play-card-second:hover)) .play-card-picture { opacity: .55; }
   .play-card:is(:hover, :focus-visible):not(:disabled, .is-done, .is-main) .play-card-action.is-round { opacity: 1; }
   .play-card:is(:hover, :focus-visible):not(:disabled, .is-done, :has(.play-card-second:hover)) .play-card-art::after { opacity: 1; }
   .play-card:is(:hover, :focus-visible):not(:disabled, .is-done, :has(.play-card-second:hover)) { border-color: var(--c-acc); }

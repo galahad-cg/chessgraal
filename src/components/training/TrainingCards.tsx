@@ -101,7 +101,7 @@ function usePieces() {
 /** Three pieces of the chosen set, standing on a board: left, right, then the large one in front, with the verdict of its move (`verdict`) as on the board of the Review. */
 function PiecesPicture({ show, verdict }: { show: readonly string[]; verdict?: string }) {
   const pieces = usePieces();
-  return <><span className="play-card-floor" />{show.map((piece, index) => <span key={piece} className="play-card-piece">{pieces[piece]?.()}{verdict && index === show.length - 1 && <span className={`review-square-verdict ${verdict}`}><ClassificationIcon classification={verdict} /></span>}</span>)}</>;
+  return <><span className="play-card-ground"><span className="play-card-floor" /></span>{show.map((piece, index) => <span key={piece} className="play-card-piece">{pieces[piece]?.()}{verdict && index === show.length - 1 && <span className={`review-square-verdict ${verdict}`}><ClassificationIcon classification={verdict} /></span>}</span>)}</>;
 }
 
 const square = (col: number, row: number) => ({ "--col": col, "--row": row }) as CSSProperties;
