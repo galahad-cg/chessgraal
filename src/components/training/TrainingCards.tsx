@@ -123,9 +123,7 @@ const SESSIONS: Record<AtelierId, { title: () => string; details: () => string; 
   puzzles: { title: () => L("Problèmes", "Puzzles"), details: () => L(`${PUZZLE_SESSION_SIZE} exercices\u00a0variés de\u00a0ton\u00a0niveau`, `${PUZZLE_SESSION_SIZE} mixed exercises, at your level`), pieces: ["bR", "wQ", "wN"] },
   openings: {
     title: () => L("Ouvertures", "Openings"), pieces: ["bN", "wB", "wP"],
-    details: () => loadFavorites().openings.length > 0
-      ? L(`${DRILL_ROUNDS} exercices\u00a0au\u00a0hasard parmi\u00a0tes\u00a0favoris`, `${DRILL_ROUNDS} random\u00a0exercises from\u00a0your\u00a0favourites`)
-      : L(`${DRILL_ROUNDS} exercices au hasard`, `${DRILL_ROUNDS} random exercises`),
+    details: () => L(`${DRILL_ROUNDS} exercices au hasard`, `${DRILL_ROUNDS} random exercises`),
   },
   traps: { title: () => L("Pièges", "Traps"), details: () => L(`${DRILL_ROUNDS} exercices au hasard`, `${DRILL_ROUNDS} random exercises`), pieces: ["bQ", "bB", "wR"] },
   finales: { title: () => L("Finales", "Endgames"), details: () => L(`${ENDGAME_SESSION_SIZE} exercices, selon tes progrès`, `${ENDGAME_SESSION_SIZE} exercises, based on your progress`), pieces: ["bP", "bK", "wK"] },

@@ -47,8 +47,8 @@ type Play = {
 };
 type Result = { name: string; color: "w" | "b"; errors: number };
 
-/** `mine`: the favourite openings and traps; `mine-openings`: the favourite openings only; `openings`: a mixed series of the main openings; `traps`: a mixed series of all the traps; a group: the main openings of that group. */
-export type Scope = "mine" | "mine-openings" | "openings" | "traps" | OpeningGroup;
+/** `mine`: the favourite openings and traps; `openings`: a mixed series of the main openings; `traps`: a mixed series of all the traps; a group: the main openings of that group. */
+export type Scope = "mine" | "openings" | "traps" | OpeningGroup;
 /** What a workshop starts as soon as it opens: a series, or the opening or trap of this id. */
 export type AutoStart = Scope | { id: string };
 
@@ -64,8 +64,7 @@ const groupOf = (scope: Scope) => OPENING_GROUPS.find(({ id }) => id === scope);
 /** The openings and traps a series draws from: the favourites, or the main openings on the side they belong to. */
 const scopedFavorites = (scope: Scope, families: readonly BookFamily[]): Favorites => {
   if (scope === "openings" || groupOf(scope)) return { openings: families.filter((family) => FEATURED_FAMILIES.includes(family.id)).map((family) => ({ color: familySide(family), family: family.id, variation: null })), traps: [] };
-  const favorites = loadFavorites();
-  return scope === "mine-openings" ? { ...favorites, traps: [] } : favorites;
+  return loadFavorites();
 };
 
 /** Draws round `number` from the favourites as they stand now: what was just missed weighs more. */
@@ -331,7 +330,7 @@ allowDragging: userTurn,
       {stripSlot && createPortal(<SessionStrip wording={L("Exercice ", "Exercise ")} now={play.number} total={DRILL_ROUNDS} />, stripSlot)}
       <SessionHeading
         title={scope === "traps" ? L("Pièges", "Traps") : scope === "mine" ? L("Mes favoris", "My favourites") : L("Ouvertures", "Openings")}
-        subtitle={scope === "mine-openings" ? L("Mes favoris", "My favourites") : groupOf(scope)?.label()}
+        subtitle={groupOf(scope)?.label()}
         action={<ExploreButton fen={shownFen} orientation={orientation} past={fens.slice(0, view)} />}
       />
       <CoachSays white={color === "w"} text={coach.text} tone={coach.tone} mood={coach.mood} reaction={mateReaction} />

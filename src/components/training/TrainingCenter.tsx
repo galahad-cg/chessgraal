@@ -30,7 +30,7 @@ import EndgameTrainer from "./EndgameTrainer";
 import TrapTrainer from "./TrapTrainer";
 import OpeningLearner from "./OpeningLearner";
 import type { DayKind } from "../../lib/workshopOfDay";
-import { favoritesRevision, loadFavorites, subscribeFavorites } from "../../lib/favorites";
+import { favoritesRevision, subscribeFavorites } from "../../lib/favorites";
 import RepertoireTrainer from "./RepertoireTrainer";
 import { loadRepertoireState, pickRepertoire, repertoireToMove } from "../../lib/repertoire";
 import { ENDGAME_FAMILIES, ENDGAME_GOAL_LABELS, endgameLearned, endgameToMove, loadEndgameState, loadEndgames, pickEndgames, type EndgameDrill, type EndgameFamily } from "../../lib/endgames";
@@ -743,12 +743,10 @@ function TrainingCenter({ active = true, sessionRequest = null, onOpenGame, onBa
       {dayCard("trap", (id) => startLearning("traps", { id }))}
       <FavoritesCard onStart={startFavorites} />
     </PlayCards>;
-    // The favourite openings when there are some, the main ones otherwise. “My favourites” would only repeat them, unless traps are starred too.
-    const favorites = loadFavorites();
     return <PlayCards pairs={OPENING_GROUPS.map(({ id, label, moves }) => <OpeningGroupCard key={id} id={id} label={label()} moves={moves()} disabled={sessionActive} onStart={() => startLearning("openings", id)} />)}>
-      <SessionCard workshop="openings" onStart={() => startLearning("openings", favorites.openings.length > 0 ? "mine-openings" : "openings")} />
+      <SessionCard workshop="openings" onStart={() => startLearning("openings", "openings")} />
       {dayCard("opening", (id) => startLearning("openings", { id }))}
-      {favorites.traps.length > 0 && <FavoritesCard onStart={startFavorites} />}
+      <FavoritesCard onStart={startFavorites} />
     </PlayCards>;
   }
   // Only on the resting screen: never over an exercise, a session's summary or another tab.
