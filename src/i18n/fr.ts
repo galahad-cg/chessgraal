@@ -32,15 +32,15 @@ export const fr = {
   "common.close": "Fermer",
 
   // Application
-  "app.resetTitle": "Réinitialiser toutes les données ?",
+  "app.resetTitle": "Réinitialiser toutes les données\u00a0?",
   "app.resetConfirm": "Tout supprimer",
   "app.resetIntro": "Seront supprimés définitivement :",
   "app.resetLibrary": "les parties importées ({count})",
   "app.resetHistory": "l’historique, les analyses et les notes",
   "app.resetProgress": "ta progression (entraînement, problèmes, ateliers) et tes favoris",
-  "app.resetSaved": "les positions enregistrées, ton pseudo et les comptes Chess.com et Lichess liés",
+  "app.resetSaved": "les positions enregistrées et les pseudos mémorisés",
   "app.resetWarning": "Sans sauvegarde, rien de tout cela ne pourra être récupéré",
-  "app.resetWarningRest": " (les parties, elles, peuvent être réimportées depuis leurs PGN). Les réglages sont conservés.",
+  "app.resetWarningRest": " (les parties, elles, peuvent être réimportées depuis leurs PGN). Les réglages sont conservés et tes comptes Chess.com et Lichess ne sont pas touchés.",
   "app.fileEmpty": "Le fichier sélectionné est vide.",
   "app.importing": "Import en cours…",
   "app.importAdded": "{count} partie(s) ajoutée(s) dans Parties.",
